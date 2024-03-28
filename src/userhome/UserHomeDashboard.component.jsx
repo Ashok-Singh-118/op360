@@ -1,0 +1,206 @@
+import { Card } from "primereact/card";
+import { Dialog } from "primereact/dialog";
+import { useEffect, useState } from "react";
+import UserDetails from "./UserDetails";
+import { InputText } from "primereact/inputtext";
+import { Button } from "primereact/button";
+import Notification from "./Notification";
+
+
+export default function UserHomeDashboard() {
+  const [currentUser, setCurrentUser] = useState({});
+  const [content, setContent] = useState();
+  const [transactions, setTransactions] = useState([]);
+  let [password,setPassword] = useState('');
+
+  const userId = "subhsd@dff";
+
+  useEffect(() => {
+    setCurrentUser({ userId: "kisoloy.roy@greenwave.co.in" });
+
+    //================GET USER ID FROM CONTEXT THEN PASS IT===================//
+
+    const fetchUserDetailsByUserId = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/userbyuserid?userId=" + userId
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data);
+
+          setCurrentUser(data.payload);
+
+          console.log(currentUser);
+
+          setContent(
+            <UserDetails user={data.payload} transactions={transactions}/>
+          );
+        });
+    };
+
+    fetchUserDetailsByUserId();
+
+  }, []);
+
+  useEffect(() => {
+    const getTransactions = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
+          userId
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
+
+          setTransactions(data.payload);
+
+          console.log(transactions);
+        });
+    };
+
+    getTransactions();
+
+  }, []);
+
+  const passwordSubmitHandler = () => {
+
+        console.log(password);
+
+        handlePasswordUpdate({userId : currentUser.userId, password : password})
+  }
+
+  const handlePasswordUpdate = (user) => {
+
+    const changePassword = async () => {
+
+    const options =  {
+        method : 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body : JSON.stringify(user)};
+
+      await fetch('http://localhost:8082/usermodule/changepassword',options)
+      .then(resp => resp.json())
+      .then(data => {
+
+          console.log(data.payload);
+
+
+      });
+
+    }   
+    changePassword();
+
+    }
+
+    
+  const cardStyle = {
+    position: "relative",
+    height: 170,
+    width: 500,
+    margin: 50,
+  };
+
+  const renderChangePassword = () => {
+    return (
+      <div>
+        
+        <label htmlFor="username" style={{fontSize : '2rem'}}>Password</label>
+
+        <InputText
+          placeholder="enter new password"
+          onChange={(event) => {
+
+        //    setPassword(event.target.value);
+
+           console.log(event.target.value);
+
+           password = (event.target.value);
+
+           console.log(password);
+
+          }}
+        ></InputText>
+
+        <Button label="Confirm" onClick={passwordSubmitHandler}></Button>
+
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      <Card
+        onClick={() =>
+          setContent(
+            <UserDetails user={currentUser} transactions={transactions} />
+          )
+        }
+        style={cardStyle}
+      >
+        <h2 style={{ position: "relative", bottom: 40, left: 150 }}>
+          Account Info
+        </h2>
+        <i
+          className="pi pi-user"
+          style={{
+            fontSize: "3rem",
+            position: "relative",
+            bottom: 90,
+            left: 60,
+          }}
+        ></i>
+        <p style={{position : 'relative', bottom : 80, left : 150, fontWeight : 800}}>View your account informations</p>
+      </Card>
+
+      <Card onClick={() => setContent(renderChangePassword)} style={cardStyle}>
+        <h2 style={{ position: "relative", bottom: 40, left: 150 }}>
+          Change Password
+        </h2>
+
+        <i
+          className="pi pi-lock"
+          style={{
+            fontSize: "3rem",
+            position: "relative",
+            bottom: 90,
+            left: 60,
+          }}
+        ></i>
+        <p style={{position : 'relative', bottom : 80, left : 150, fontWeight : 800}}>Change your password and security key</p>
+      </Card>
+
+      <Card
+        onClick={() => setContent(<Notification/>)}
+        style={cardStyle}
+      >
+         <h2 style={{ position: "relative", bottom: 40, left: 150 }}>
+          Notifications
+        </h2>
+
+        <i
+          className="pi pi-bell"
+          style={{
+            fontSize: "3rem",
+            position: "relative",
+            bottom: 90,
+            left: 60,
+          }}
+        ></i>
+        <p style={{position : 'relative', bottom : 80, left : 150, fontWeight : 800}}>Alerts and Notifications</p>
+      </Card>
+
+      <Card
+        style={{
+          position: "relative",
+          backgroundColor: "beige",
+          width: 1200,
+          height: 1200,
+          left: 700,
+          bottom: 650,
+        }}
+      >
+        {content}
+      </Card>
+    </div>
+  );
+}

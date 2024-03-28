@@ -1,0 +1,15 @@
+body{
+  caret-color: transparent;
+  /* transform: scaleX(0.45);
+  transform: scaleY(0.95); */
+  }
+  
+  .CurrentUserStatus{
+    position: relative;
+    background-color: rgb(72, 60, 46);
+  }
+  
+  .pageHeader{
+    position: relative;
+  }
+  

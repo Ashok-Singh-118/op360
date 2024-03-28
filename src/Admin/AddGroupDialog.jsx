@@ -1,0 +1,214 @@
+import { Form, Formik, useFormik } from "formik";
+import { Button } from "primereact/button";
+import { Checkbox } from "primereact/checkbox";
+import { Column } from "primereact/column";
+import { DataTable } from "primereact/datatable";
+import { Dialog } from "primereact/dialog";
+import { InputText } from "primereact/inputtext";
+import { Toast } from "primereact/toast";
+import { ToggleButton } from "primereact/togglebutton";
+import { useRef, useState } from "react";
+
+
+export default function AddGroupDialog(props) {
+
+    const toast = useRef(null);
+
+    let [checked, setChecked] = useState(false);
+
+    const formik = useFormik({
+
+        initialValues: {
+            values: {
+                // groupName : ''
+            },
+            groupId: '',
+            groupName: '',
+            phoneNumber: '',
+            active : false
+            // groupActive: false   
+            // passwordDuration : user.
+        },
+
+        validate: (data) => {
+            let errors = {};
+
+            props.groups.forEach((group) => {
+
+                if(group.groupId === data.groupId){
+                    errors.value = 'group id already exists'
+                    
+                    toast.current.show({severity:'error', summary: 'Error', detail: errors.value, life: 3000});
+
+
+                    // alert(errors.value);
+    }
+                    
+            })
+
+            if (!data.groupId) {
+                errors.value = 'group id is required.';
+            }
+            else if (!data.groupName) {
+                errors.value = 'group name is required';
+            }    
+            return errors;
+        },
+
+        onSubmit: (data) => {
+            // data && show(data);
+            formik.resetForm();
+
+            console.log(data);
+            
+            // const group = {
+            //     groupId : data.groupId,
+            //     groupName : data.groupName,
+            //     phoneNumber : data.phoneNumber,
+            //     active : 
+            // }
+
+            props.groupAddedController(data);   
+        }
+    });
+
+    const checkHandler = (event) => {
+
+        setChecked(true ? false : true);
+
+        console.log(event);
+
+        formik.setFieldValue('active', event.target.value);
+    }
+
+    const renderActiveCheckBox = (groupData) => {
+
+            return <Checkbox onChange={e => setChecked(e.checked)} checked={groupData.active} disabled></Checkbox>
+    }
+
+    const renderEditButton = () => {
+
+
+        return <Button><i className="pi pi-pencil" onClick={() => {
+            alert('');
+        }} style={{fontSize : '1.5rem',zIndex : 3}}></i></Button>  
+    }
+
+    // const phoneNumberValidation = (event) => {
+
+    //     const phoneNumberRegex = /^\d{10}$/;
+
+    //     const inputValue = event.target.value;
+
+    //     if(inputValue === '' || phoneNumberRegex.test(inputValue)){
+
+    //         formik.setFieldValue('phoneNumber',inputValue);
+            
+    //     }
+    //     else formik.setFieldValue('phoneNumber','');
+        
+    //     console.log(formik.values);
+
+    // }
+
+    return <Dialog onHide={props.onAddGroupHideHandler} visible={props.visible} style={{ position: 'relative', backgroundColor: 'red', height: 800, width: 1000, right: 10}}>
+
+            <h1 style={{textAlign : "center",position : 'relative',bottom : 25}}>Add New Group</h1>
+
+        <Formik>
+
+            <form  onSubmit={formik.handleSubmit}>
+
+            <Toast ref={toast}/>
+
+                <label htmlFor="groupId" style={{ position: 'relative', left: 0 }}>Group Id</label>
+
+                <InputText
+                    id="groupId"
+                    name="groupId"
+                    value={formik.values.groupId}
+                    style={{ position: 'relative', left: 60, height: 35 }}
+                    placeholder="enter group ID"
+                    onChange={(event) => {
+
+                        formik.setFieldValue('groupId', event.target.value);
+
+                        // console.log(formik.initialValues.value); 
+
+                        console.log(formik.values);
+
+                    }}
+                    required='true'
+                // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                />
+
+
+                <label htmlFor="groupName" style={{ position: 'relative', right: 310, top: 65 }}>Group Name</label>
+
+                <InputText
+                    id="groupName"
+                    name="groupname"
+                    value={formik.values.groupName}
+                    style={{ position: 'relative', right: 280, top: 65, height: 35}}
+                    placeholder="enter group name"
+                    onChange={(event) => {
+
+                        formik.setFieldValue('groupName', event.target.value);
+
+                        // console.log(formik.initialValues.value); 
+
+                        console.log(formik.values);
+
+                    }}
+                    required='true'
+                // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                />
+               
+               
+                <label htmlFor="groupName" style={{ position: 'relative', right: 650, top: 130 }}>Phone Number</label>
+
+                <InputText
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    value={formik.values.phoneNumber}
+                    style={{position: 'relative', left: 125, top: 95, height: 35}}
+                    // keyfilter={/^\d{10}$/}
+                    onChange={(event) =>{
+                        
+                        formik.setFieldValue('phoneNumber', event.target.value)
+                        
+                         console.log(formik.values);
+
+                    }}
+                    placeholder="enter phone number"
+                // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                />
+
+
+                <label htmlFor="groupName" style={{ position: 'relative', top: 160, right: 245 }}>Group Active</label>
+
+                <div className="card flex justify-content-center">
+                   
+                    <ToggleButton onLabel="Active" offLabel="Inactive" onIcon="pi pi-check" offIcon="pi pi-times"   
+                        checked={checked} onChange={checkHandler} className="w-9rem" style={{ position: 'relative', top: 120, right : 200 }}
+                    />
+
+                </div>
+
+                <Button type="submit" label="Add Group" style={{ position: 'relative', top: 130 }} />
+
+            </form>
+
+        </Formik>
+
+
+        <DataTable value={props.groups} tableStyle={{ minWidth: '50rem', position: 'absolute', top: 150 }}>
+            <Column field="groupId" header="Group Id"></Column>
+            <Column field="groupName" header="Group Name"></Column>
+            <Column field="phoneNumber" header="Phone Number"></Column>
+            <Column header="Active" body={renderActiveCheckBox}></Column>
+            <Column body={renderEditButton}></Column>     
+        </DataTable>
+
+    </Dialog>
+}

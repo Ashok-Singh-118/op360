@@ -1,0 +1,464 @@
+import { Card } from "primereact/card";
+import { useContext, useEffect, useState } from "react";
+
+import { Column } from "primereact/column";
+import { Tag } from "primereact/tag";
+import { Knob } from "primereact/knob";
+
+
+import TaskFormDialog from "./TaskFormDialog";
+
+import AddTaskFormDialog from "./AddTaskFormDialog";
+import { Button } from "primereact/button";
+import MyContext from "./MyContext";
+import { DataTable } from "primereact/datatable";
+
+
+
+export default function TaskHome() {
+  const [allTasks, setAllTasks] = useState([]);
+  const [publishedTasks, setAllPublishedTasks] = useState([]);
+  const [pendingTasks, setPendingTasks] = useState([]);
+  const [draftTasks, setDraftTasks] = useState([]);
+  const [rejectedTasks, setRejectedTasks] = useState([]);
+  const [values, setValues] = useState([]);
+  const [selectedTask,setSelectedTask] = useState([]);
+  const [rejectedCardStyle, setRejectedCardStyle] = useState({});
+  const [allCardStyle,setAllCardStyle] = useState({});
+  const [publishCardStyle, setPublishCardStyle] = useState({});
+  const [pendingCardStyle,setPendingCardStyle] = useState({});
+  const [draftStyle,setDraftStyle] = useState({});
+  const [taskDialogVisible,setTaskDialogVisible] = useState(false);
+  const [addTaskFormDialogVisible,setAddTaskFormDialogVisible] = useState(false);
+  const [allUsers, setAllUsers] = useState([]);
+  const [allGroups,setAllGroups] = useState([]);
+  const [allDepts,setAllDepts] = useState([]);
+  const [allAssetGroups,setAllAssetGroups] = useState([]);
+  const [activityConnections,setActivityConnections] = useState([]);
+  const [users,setUsers] = useState([]);
+
+  useEffect(() => {
+    const fetchAllTasks = async () => {
+      const options = {
+        method: "GET",
+        headers: { accept: "application/json" },
+      };
+
+      await fetch("http://localhost:8084/tasks/utility/alltask", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          setAllTasks(data);
+
+          console.log(data);
+
+          setValues(data);
+        });
+    };
+
+    fetchAllTasks();
+
+  }, []);
+
+  useEffect(() => {
+   
+      if (allTasks.length !== 0) {
+     
+        const published = allTasks.filter((task) => task.status === "Published");
+
+        console.log(published);
+
+        setAllPublishedTasks(published);
+
+      }
+
+      console.log("published ", publishedTasks);
+
+      if (allTasks.length !== 0)
+        setPendingTasks(allTasks.filter((task) => task.status === "Pending"));
+
+      console.log("pendingTasks ", pendingTasks);
+
+      if (allTasks.length !== 0)
+        setDraftTasks(allTasks.filter((task) => task.status === "Not Ready"));
+
+      console.log("draft tasks", draftTasks);
+
+
+      if (allTasks.length !== 0)
+        setRejectedTasks(allTasks.filter((task) => task.status === "Rejected"));
+
+      console.log("rejected tasks", rejectedTasks);
+
+
+  }, [allTasks]);
+
+
+  useEffect(() => {
+
+    const fetchData = async () => {
+
+
+      await fetch('http://localhost:8082/usermodule/allusers')
+        .then((resp) => resp.json())
+        .then(data => {
+
+          console.log(data.payload);
+
+          // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+
+          setUsers(data.payload);
+
+          // console.log(rows);
+
+        });
+    }
+
+    fetchData();
+
+  }, []);
+
+  
+  useEffect(() => {
+
+    const options =  {
+      method : 'GET',
+      headers: {'Content-Type': 'application/json'},
+    }
+
+    const fetchAllGroups = async () => {
+
+      await fetch('http://localhost:8082/usermodule/getallgroupdetails',options)
+      .then(resp => resp.json())
+      .then(data => {
+
+          setAllGroups(data.payload);
+
+          console.log('userGroups',allGroups);
+
+      }); 
+
+    }
+
+    fetchAllGroups();
+
+  },[]);
+
+
+  useEffect(() => {
+
+    const options =  {
+      method : 'GET',
+      headers: {'Content-Type': 'application/json'},
+    }
+
+    const fetchAllDepts = async () => {
+
+      await fetch('http://localhost:8082/usermodule/getalldeptartments',options)
+      .then(resp => resp.json())
+      .then(data => {
+
+          setAllDepts(data.payload);
+
+          console.log('user dept',allDepts);
+
+      }); 
+
+    }
+
+    fetchAllDepts();
+
+  },[]);
+
+
+
+  useEffect(() => {
+
+    const options =  {
+      method : 'GET',
+      headers: {'Content-Type': 'application/json'},
+    }
+
+    const fetchAllAssetGroups = async () => {
+
+      await fetch('http://localhost:8084/tasks/getAllAssetGroupDetails',options)
+      .then(resp => resp.json())
+      .then(data => {
+
+          setAllAssetGroups(data);
+
+          console.log(data)
+
+      }); 
+
+    }
+
+    fetchAllAssetGroups();
+
+  },[]);
+
+
+
+  useEffect(() => {
+
+    const options =  {
+      method : 'GET',
+      headers: {'Content-Type': 'application/json'},
+    }
+
+    const fetchAllActivityConnections = async () => {
+
+      if(selectedTask)
+      await fetch('http://localhost:8084/tasks/getAllActivityConnections?taskid='+selectedTask.taskId,options)
+      .then(resp => resp.json())
+      .then(data => {
+
+          setActivityConnections(data);
+
+          console.log(data)
+
+      }); 
+
+    }
+
+    fetchAllActivityConnections();
+
+  },[selectedTask]);
+
+  //initialize card style
+
+  useEffect(() => {
+
+        setAllCardStyle({
+          height: 180,
+          width: '33%',
+          margin: 20,
+          backgroundColor: "white"
+        });
+
+        setPublishCardStyle({
+          height: 180,
+          width: '33%',
+          margin: 20,
+          backgroundColor: "white"
+        })
+
+        setPendingCardStyle({
+          height: 180,
+          width: '33%',
+          margin: 20,
+          backgroundColor: "white"
+        });
+
+        setDraftStyle({
+          height: 180,
+          width: '33%',
+          margin: 20,
+          backgroundColor: "#white"
+        });
+
+        setRejectedCardStyle({
+          height: 180,
+          width: '33%',
+          margin: 20,
+          backgroundColor: "white"});
+
+  },[allTasks]);
+
+  
+
+  const allTaskClickHandler = () => {
+
+    setValues(allTasks);
+
+    setAllCardStyle({...allCardStyle, backgroundColor : '#f9f9f9'})
+
+    setPublishCardStyle({...publishCardStyle,backgroundColor : 'white'})
+
+    setPendingCardStyle({...pendingCardStyle,backgroundColor : 'white'})
+
+    setDraftStyle({...draftStyle,backgroundColor : 'white'})
+
+    setRejectedCardStyle({...rejectedCardStyle, backgroundColor : 'white'});
+
+  };
+
+  const allPublishedClickHandler = () => {
+  
+    setValues(publishedTasks);
+
+    setAllCardStyle({...allCardStyle, backgroundColor : 'white'})
+
+    setPublishCardStyle({...publishCardStyle,backgroundColor : '#e6ffe6'})
+
+    setPendingCardStyle({...pendingCardStyle,backgroundColor : 'white'})
+
+    setDraftStyle({...draftStyle,backgroundColor : 'white'})
+
+    setRejectedCardStyle({...rejectedCardStyle, backgroundColor : 'white'});
+
+  };
+
+  const allPendingClickHandler = () => {
+  
+    setValues(pendingTasks);
+
+    setAllCardStyle({...allCardStyle, backgroundColor : 'white'})
+
+    setPublishCardStyle({...publishCardStyle,backgroundColor : 'white'})
+
+    setPendingCardStyle({...pendingCardStyle,backgroundColor : '#f6f8ff'})
+
+    setDraftStyle({...draftStyle,backgroundColor : 'white'})
+
+    setRejectedCardStyle({...rejectedCardStyle, backgroundColor : 'white'});
+  };
+
+  const allDraftClickHandler = () => {
+  
+    setValues(draftTasks);
+
+    setAllCardStyle({...allCardStyle, backgroundColor : 'white'})
+
+    setPublishCardStyle({...publishCardStyle,backgroundColor : 'white'})
+
+    setPendingCardStyle({...pendingCardStyle,backgroundColor : 'white'})
+
+    setDraftStyle({...draftStyle,backgroundColor : '#ffffcf'})
+
+    setRejectedCardStyle({...rejectedCardStyle, backgroundColor : 'white'});
+
+  };
+
+  const allrejectedClickHandler = () => {
+  
+    setValues(rejectedTasks);
+
+    setAllCardStyle({...allCardStyle, backgroundColor : 'white'})
+
+    setPublishCardStyle({...publishCardStyle,backgroundColor : 'white'})
+
+    setPendingCardStyle({...pendingCardStyle,backgroundColor : 'white'})
+
+    setDraftStyle({...draftStyle,backgroundColor : 'white'})
+
+    setRejectedCardStyle({...rejectedCardStyle, backgroundColor : '#ffdbdb'});
+  };
+
+
+
+  const renderDepartment = (rowData) => {
+    const departments = rowData.userDeptsList;
+
+    return departments.map((department) => (
+
+      <Tag key={department} value={department}></Tag>
+
+    ));
+  };
+
+  const renderGroup = (rowData) => {
+
+    const groups = rowData.userGroupsList;
+
+    return groups.map((group) => <Tag key={group} value={group}></Tag>);
+
+  };
+
+  const onRowClickHandler = (event) => {
+
+      setSelectedTask(event.data);
+
+      setTaskDialogVisible(true);
+  }
+
+  return (
+    <div style={{position : 'sticky'}}>
+      <span style={{ display: "flex", justifyContent: "center", textAlign : "center",position : 'static' }}>
+
+        <Card className="card1" style={allCardStyle} onClick={allTaskClickHandler}>
+          <h3 style={{position : 'relative', bottom : 40}}>All Tasks </h3>
+          <Knob value={allTasks.length} max={allTasks.length} valueColor="#063948" disabled style={{position : 'relative', bottom : 40}}/>
+        </Card>
+
+        <Card
+          className="card2"
+          style={publishCardStyle}
+          onClick={allPublishedClickHandler}
+        >
+          <h3 style={{position : 'relative', bottom : 40}}>Published Tasks </h3>
+          <Knob value={publishedTasks.length} max={allTasks.length} valueColor="green" disabled style={{position : 'relative', bottom : 40}}/>
+
+        </Card>
+
+        <Card
+          className="card3"
+          style={pendingCardStyle}
+          onClick={allPendingClickHandler}
+        >
+          <h3 style={{position : 'relative', bottom : 40}}>Pending Tasks </h3>
+          <Knob value={pendingTasks.length} max={allTasks.length} valueColor="#13b3ec" disabled style={{position : 'relative', bottom : 40}}/>
+
+        </Card>
+
+        <Card
+          className="card4"
+          style={draftStyle}
+          onClick={allDraftClickHandler}
+        >
+          <h3 style={{position : 'relative', bottom : 40}}>Draft Tasks </h3>
+          <Knob value={draftTasks.length} max={allTasks.length} valueColor="#eaea16" disabled style={{position : 'relative', bottom : 40, color : 'red'}}/>
+
+        </Card>
+
+        <Card
+          className="card5"
+          style={rejectedCardStyle}
+          onClick={allrejectedClickHandler}
+        >
+          <h3 style={{position : 'relative', bottom : 40}}>Rejected Tasks</h3>
+          <Knob value={rejectedTasks.length} max={allTasks.length} valueColor="red" disabled style={{position : 'relative', bottom : 40}}/>
+
+        </Card>
+
+        
+
+      </span>
+
+      <DataTable
+        value={values}
+        dataKey="taskId"
+        stripedRows="true"
+        tableStyle={{
+          minWidth: "40rem",
+          textAlign: "center",
+          position: "absolute",
+          left : 5,
+        }}
+        selectionMode="single" selection={selectedTask} onSelectionChange={(e) => setSelectedTask(e.value)}
+        onRowClick={onRowClickHandler}
+      >
+
+        <Column field="taskName" header="Task Name"></Column>
+        <Column field="creator" header="Creator"></Column>
+        <Column field="hourMinutes" header="Total Duration(H:M)"></Column>
+        <Column field="noOfActivites" header="Activities"></Column>
+        <Column field="assetGroup" header="Asset Group"></Column>
+        <Column field="reviewer" header="Reviewer"></Column>
+        <Column header="Department" body={renderDepartment}></Column>
+        <Column header="Group" body={renderGroup}></Column>
+
+      </DataTable>
+
+       <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
+       activityConnections={activityConnections} visible={taskDialogVisible} onHide={() => setTaskDialogVisible(false)}/> 
+
+       
+       {/*==================THIS IS FOR ADDING A NEW TASK}=====================*/}
+
+       <Button id='' onClick={() => setAddTaskFormDialogVisible(true)} style={{position : 'relative',left : '90rem', top : '40rem',backgroundColor : '#002db3'}}><i className="pi pi-plus-circle"></i></Button>
+
+       <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}/>
+
+    </div>
+  );
+}
