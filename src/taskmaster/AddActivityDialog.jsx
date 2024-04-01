@@ -57,7 +57,24 @@ export default function AddActivityDialog(props) {
               }}
             /> */}
 
+              
+            <h3>Logbook</h3>
+            <Dropdown
+              value={assetGroup}
+              placeholder="Select Logbook"
+              options={props.logbooks ? props.logbooks : ''}
+              optionLabel="GroupName"
+              required
+              onChange={(e) => {
+                
+                setAssetGroup(e.value);
 
+                console.log(e.value);
+
+              }}
+            />
+
+              
             
           </form>
         </Form>

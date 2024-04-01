@@ -5,7 +5,10 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
-const AssetTree = (data, setSelectedNode) => {
+const AssetTree = (props) => {
+  
+  console.log("test",props.data);
+
   const renderTree = (nodes) => (
     <TreeItem
       key={nodes.id}
@@ -20,7 +23,7 @@ const AssetTree = (data, setSelectedNode) => {
   );
 
   const handleNodeClick = (node) => {
-    setSelectedNode(node);
+    // setSelectedNodeFn(node);
   };
 
   return (
@@ -36,7 +39,7 @@ const AssetTree = (data, setSelectedNode) => {
         defaultExpanded={["root"]}
         defaultExpandIcon={<ChevronRightIcon/>}
       >
-        {renderTree(data, setSelectedNode)}
+        {renderTree(props.data, props.setSelectedNodeFn)}
       </SimpleTreeView>
     </div>
   );

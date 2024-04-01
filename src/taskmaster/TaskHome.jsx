@@ -36,6 +36,8 @@ export default function TaskHome() {
   const [allAssetGroups,setAllAssetGroups] = useState([]);
   const [activityConnections,setActivityConnections] = useState([]);
   const [users,setUsers] = useState([]);
+  const [taskUpdated,setTaskUpdated] = useState(false);
+  
 
   useEffect(() => {
     const fetchAllTasks = async () => {
@@ -52,12 +54,13 @@ export default function TaskHome() {
           console.log(data);
 
           setValues(data);
+          
         });
     };
 
     fetchAllTasks();
 
-  }, []);
+  }, [taskUpdated]);
 
   useEffect(() => {
    
@@ -224,6 +227,66 @@ export default function TaskHome() {
 
   },[selectedTask]);
 
+  const updateTaskHandler = (data) => {
+
+      const options = {  
+      method : 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body : JSON.stringify(data)
+      }
+
+      const updateTask = async () => {
+
+        await fetch('http://localhost:8084/tasks/updateTask',options)
+        .then(resp => resp.json())
+        .then(data => {
+
+          console.log(data);
+
+        });
+      }
+
+      updateTask();
+
+      setTaskUpdated(true);
+
+  }  
+
+
+  const addTaskHandler = (task) => {
+
+    const options = {  
+      method : 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body : JSON.stringify(task)
+      }
+
+
+    const addTask = async () => {
+
+      await fetch('http://localhost:8084/tasks/{task}',options)
+      .then(resp => {
+
+        resp.json();
+
+      })
+      .then(data => {
+
+          console.log(data)
+      })
+      
+    }
+
+    addTask();
+
+    setTaskUpdated(true);
+
+  }
+
   //initialize card style
 
   useEffect(() => {
@@ -265,6 +328,7 @@ export default function TaskHome() {
   },[allTasks]);
 
   
+ 
 
   const allTaskClickHandler = () => {
 
@@ -450,14 +514,16 @@ export default function TaskHome() {
       </DataTable>
 
        <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
-       activityConnections={activityConnections} visible={taskDialogVisible} onHide={() => setTaskDialogVisible(false)}/> 
+       activityConnections={activityConnections} visible={taskDialogVisible} onHide={() => setTaskDialogVisible(false)}
+       updateTaskHandler={updateTaskHandler} logbooks={[]}/> 
 
        
        {/*==================THIS IS FOR ADDING A NEW TASK}=====================*/}
 
        <Button id='' onClick={() => setAddTaskFormDialogVisible(true)} style={{position : 'relative',left : '90rem', top : '40rem',backgroundColor : '#002db3'}}><i className="pi pi-plus-circle"></i></Button>
 
-       <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}/>
+       <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
+       logbooks={[]}/>
 
     </div>
   );

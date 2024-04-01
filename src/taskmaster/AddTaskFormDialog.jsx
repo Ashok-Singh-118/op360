@@ -1,6 +1,6 @@
 import { Dialog } from "primereact/dialog";
 import { Steps } from "primereact/steps";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 // import AddTaskForm from "./AddTaskForm";
 import {AddActivity} from "./AddActivity";
 import { Formik, useFormik } from "formik";
@@ -27,6 +27,8 @@ export default function AddTaskFormDialog(props){
     const [taskName,setTaskName] = useState('');
     const [reviewer,setReviewer] = useState('');
     const [activityDialogVisible,setActivityDialogVisible] = useState(false);
+    const [treeData,setTreeData] = useState({});
+    const [selectedNode,setSelectedNode] = useState({});
 
     const items = [
     {
@@ -73,18 +75,50 @@ export default function AddTaskFormDialog(props){
 
             
             task.taskName = taskName;
-            task.reviewer = reviewer;
+            task.reviewer = reviewer.userName;
 
             task.userDeptsList = selectedDepartmentList;
-            task.userGroupsList = selectedGroupList;
-            task.assetGroup = assetGroup;
+            task.userGroupsList = selectedGroupList.map(group => group.groupName);
+            task.assetGroup = assetGroup.GroupName;
+
+            task.creator = 'subhajit.khasnobish@greenwave.co.in'
+            
             
             console.log(task);
+
+            props.addTaskHandler(task);
+
+            setTaskName('');
+            setReviewer('');
+            setSelectedGroupList([]);
+            setSelectedGroupList([]);
+            setAssetGroup({});
 
             // formik.resetForm();
         },
       });
 
+
+      useEffect(() => {
+
+        const fetchAssetTree = async () => {
+    
+          await fetch('http://localhost:8084/tasks/getAssetTreebyAssetGroupId?assetGroupId='+assetGroup.GroupId)
+          .then(resp => resp.json())
+          .then(data => {
+              
+            setTreeData(data);
+    
+            console.log('tree',data);
+            
+          });
+    
+        }
+    
+        fetchAssetTree();
+    
+      },[assetGroup]);
+    
 
 
     return <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} >
@@ -154,12 +188,16 @@ export default function AddTaskFormDialog(props){
 
   }}/>
 
-  {/* <AssetTree/> */}
+    <AssetTree data={treeData} setSelectedNodeFn={(node) => {
+              console.log("first",node)
+              setSelectedNode(node)}}/>
+
 
   
   <Button key='tr' type='button' onClick={() => setActivityDialogVisible(true)} label="add activity"
   style={{position : 'relative',top : 70, right : 110}}><i className="pi pi-plus"></i></Button>
-  <AddActivityDialog visible={activityDialogVisible} onHide={() => setActivityDialogVisible(false)} assetGroup={assetGroup}/>
+  <AddActivityDialog visible={activityDialogVisible} onHide={() => setActivityDialogVisible(false)} assetGroup={assetGroup}
+  logbooks={props.logbooks}/>
 
  
   <span style={{position : 'relative',top : 100}}>

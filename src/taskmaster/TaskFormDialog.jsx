@@ -8,6 +8,8 @@ import { MultiSelect } from "primereact/multiselect";
 import { Dropdown } from "primereact/dropdown";
 import { ConfirmPopup, confirmPopup } from "primereact/confirmpopup";
 import { Button } from "primereact/button";
+import AssetTree from "../components/shared/tree/AssetTree.component";
+import AddActivityDialog from "./AddActivityDialog";
 
 export default function TaskFormDialog(props) {
   const [task, setTask] = useState({});
@@ -18,6 +20,10 @@ export default function TaskFormDialog(props) {
   const [assetGroup, setAssetGroup] = useState({});
   const [activityConnections, setActivityConnections] = useState([]);
   const [treeData,setTreeData] = useState({});
+  const [selectedNode,setSelectedNode] = useState({});
+  const [logbooks,setLogbooks] = useState([]);
+  const [asset,setAsset] = useState({});
+  const [activityDialogVisible,setActivityDialogVisible] = useState(false);
 
   const confirm1 = (event) => {
     confirmPopup({
@@ -28,42 +34,86 @@ export default function TaskFormDialog(props) {
     });
   };
 
+
   useEffect(() => {
+
     setTask(props.task);
 
     setFormDialogVisible(props.visible);
+
   }, [props]);
 
   const formik = useFormik({
     initialValues: {
-      taskName: "",
-      groupName: "",
-      deptName: "",
+      
     },
 
     onSubmit: (values) => {
       // alert(JSON.stringify(values, null, 2));
 
-      formik.resetForm();
+      console.log(selectedDepartmentList)
 
       task.userDeptsList = selectedDepartmentList;
-      task.userGroupsList = selectedGroupList;
-      task.assetGroup = assetGroup;
+      task.userGroupsList = selectedGroupList.map(group => group.groupName);
+      task.assetGroup = assetGroup.GroupName;
+      task.status = "Pending"
 
       console.log(task);
+
+      props.updateTaskHandler(task);
+
+      formik.resetForm();
+
+      setSelectedGroupList([]);
+      setSelectedDepartmentList([]);
+      setAssetGroup({})
+
     },
   });
 
-  const findAndAddChildNode = (node, targetNodeId, childNode) => {
-    if (node.id === targetNodeId) {
-      node.children.push(childNode);
-    } else if (Array.isArray(node.children)) {
-      node.children.forEach((child) =>
-        findAndAddChildNode(child, targetNodeId, childNode)
-      );
-    }
-  };
   
+  useEffect(() => {
+
+    const fetchAssetTree = async () => {
+
+      await fetch('http://localhost:8084/tasks/getAssetTreebyAssetGroupId?assetGroupId='+assetGroup.GroupId)
+      .then(resp => resp.json())
+      .then(data => {
+          
+        setTreeData(data);
+
+        console.log(data);  
+        
+      });
+
+    }
+
+    fetchAssetTree();
+
+  },[assetGroup]);
+
+
+
+  useEffect(() => {
+
+    const fetchLogbooks = async () => {
+
+      // await fetch('http://localhost:8084/tasks/getLogbooksByAssetId?assetId='+asset.GroupId)
+      await fetch('http://localhost:8084/tasks/getLogbooksByAssetId?assetId=A12062023162246173')
+      .then(resp => resp.json())
+      .then(data => {
+          
+        setLogbooks(data);
+
+        console.log(data);
+        
+      });
+
+    }
+
+    fetchLogbooks();
+
+  },[asset]);
 
 
 
@@ -75,11 +125,12 @@ export default function TaskFormDialog(props) {
           onHide={props.onHide}
           style={{ height: "40rem", width: "60rem", textAlign: "center" }}
         >
-          <h1>Task Dialog</h1>
+          <h1>Task Dialog <br /> {task && task.taskName}</h1>
 
           {/*<TaskForm task={task}></TaskForm>*/}
 
-          <ActivityDetails task={task} />
+          <ActivityDetails task={task}/>
+
         </Dialog>
       </div>
     );
@@ -90,26 +141,30 @@ export default function TaskFormDialog(props) {
         onHide={props.onHide}
         style={{ height: "40rem", width: "60rem", textAlign: "center" }}
       >
-        <h1 style={{ position: "relative", bottom: 20 }}>Edit Task</h1>
+        <h1 style={{ position: "relative", bottom: 20 }}>Edit Task <br /> {task && task.taskName}</h1>
 
         {/*<TaskForm task={task}></TaskForm>*/}
 
         <Formik>
           <form onSubmit={formik.handleSubmit}>
-            <Toast ref={toast} />
+            
+            <Toast ref={toast}/>
 
             <span>
               <h3>Select groups</h3>
             </span>
-
+                {console.log(props.groups)}
             <MultiSelect
               value={selectedGroupList}
               options={props.groups}
               optionLabel="groupName"
+              required
               onChange={(e) => {
+
                 setSelectedGroupList(e.value);
 
                 console.log(e.value);
+
               }}
             />
 
@@ -120,14 +175,18 @@ export default function TaskFormDialog(props) {
             <MultiSelect
               value={selectedDepartmentList}
               options={props.depts}
+              required
               onChange={(e) => {
                 setSelectedDepartmentList(e.value);
+
+                console.log(e.value)
               }}
             />
 
             <span>
               <h3>Select Asset group</h3>
             </span>
+            {console.log(props.assetGroups)}
             <Dropdown
               value={assetGroup}
               options={props.assetGroups}
@@ -138,20 +197,36 @@ export default function TaskFormDialog(props) {
 
                 console.log(e.target.value);
 
-                if (e.target.value === "Default Asset Group") {
-                  <ConfirmPopup />;
+              //   if (e.target.value.GroupName === "Default Asset Group") {
+              //    return <ConfirmPopup />;
 
-                  // DELETE ALL THE ACTIVITIES RELATED TO DEFAULT ASSET GROUP
-                }
+              //     // DELETE ALL THE ACTIVITIES RELATED TO DEFAULT ASSET GROUP
+              //   }
+              
               }}
             />
 
-            <span style={{ position: "relative", top: 100 }}>
+{/* 
+            <AssetTree data={treeData} setSelectedNodeFn={(node) => {
+              console.log("first",node)
+              setSelectedNode(node)}}/> */}
+
+
+            {/* <LogbookDropDown logbooks={logbooks}/>   */}
+
+
+            <Button key='tr' type='button' onClick={() => setActivityDialogVisible(true)} label="add activity"
+  style={{position : 'relative',top : 70, right : 110}}><i className="pi pi-plus"></i></Button> 
+  <AddActivityDialog visible={activityDialogVisible} onHide={() => setActivityDialogVisible(false)} assetGroup={assetGroup}
+  logbooks={props.logbooks}/>
+
+
+            <span style={{ position: "relative", top: 100,height : '10rem' }}>
               <ActivityDetails task={task} activityConnections={props.activityConnections}/>
             </span>
 
 
-            <Button onClick={confirm1} type="Submit"/>
+            <Button onClick={confirm1} type="Submit" label="update"/>
 
           </form>
         </Formik>

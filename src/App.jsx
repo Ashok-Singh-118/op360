@@ -14,6 +14,7 @@ import Login from '../src/test/Login';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import 'primeicons/primeicons.css';
 import 'reactflow/dist/style.css';
+import TaskReviewer from './taskreviewer/taskReviewer';
         
 
 
@@ -49,6 +50,11 @@ function App() {
       path: "/login",
       element: <Login/>,
     },
+    {
+      path : 'taskApprove',
+      element : <TaskReviewer/>
+
+    }
 
   ]);
 
