@@ -70,6 +70,7 @@ function App() {
   return (
     <div className="App">
       <Routes>
+        <Route path="/admin" element={<Admin />} />
         {/* <Route exact path="/" element={<LogBookSelection />} />
         <Route path="/LogbookView" element={<LogbookForm />} /> */}
         <Route path="/LogbookAsset" element={<LogbookAsset />} />
