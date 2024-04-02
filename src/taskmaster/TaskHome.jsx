@@ -30,7 +30,6 @@ export default function TaskHome() {
   const [draftStyle,setDraftStyle] = useState({});
   const [taskDialogVisible,setTaskDialogVisible] = useState(false);
   const [addTaskFormDialogVisible,setAddTaskFormDialogVisible] = useState(false);
-  const [allUsers, setAllUsers] = useState([]);
   const [allGroups,setAllGroups] = useState([]);
   const [allDepts,setAllDepts] = useState([]);
   const [allAssetGroups,setAllAssetGroups] = useState([]);
@@ -61,6 +60,8 @@ export default function TaskHome() {
     fetchAllTasks();
 
   }, [taskUpdated]);
+
+
 
   useEffect(() => {
    
@@ -250,7 +251,7 @@ export default function TaskHome() {
 
       updateTask();
 
-      setTaskUpdated(true);
+      setTaskUpdated(taskUpdated === true ? false : true);
 
   }  
 
@@ -276,14 +277,14 @@ export default function TaskHome() {
       })
       .then(data => {
 
-          console.log(data)
+          console.log(data);
       })
       
     }
 
     addTask();
-
-    setTaskUpdated(true);
+   
+    setTaskUpdated(taskUpdated === true ? false : true);
 
   }
 
@@ -434,6 +435,7 @@ export default function TaskHome() {
 
       setTaskDialogVisible(true);
   }
+
 
   return (
     <div style={{position : 'sticky'}}>

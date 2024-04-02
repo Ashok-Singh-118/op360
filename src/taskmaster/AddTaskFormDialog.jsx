@@ -75,7 +75,7 @@ export default function AddTaskFormDialog(props){
 
             
             task.taskName = taskName;
-            task.reviewer = reviewer.userName;
+            task.reviewer = reviewer.userId;
 
             task.userDeptsList = selectedDepartmentList;
             task.userGroupsList = selectedGroupList.map(group => group.groupName);
@@ -83,7 +83,7 @@ export default function AddTaskFormDialog(props){
 
             task.creator = 'subhajit.khasnobish@greenwave.co.in'
             
-            
+
             console.log(task);
 
             props.addTaskHandler(task);

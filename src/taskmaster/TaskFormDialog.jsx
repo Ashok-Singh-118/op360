@@ -10,6 +10,7 @@ import { ConfirmPopup, confirmPopup } from "primereact/confirmpopup";
 import { Button } from "primereact/button";
 import AssetTree from "../components/shared/tree/AssetTree.component";
 import AddActivityDialog from "./AddActivityDialog";
+import { Router , useNavigate} from "react-router-dom";
 
 export default function TaskFormDialog(props) {
   const [task, setTask] = useState({});
@@ -24,6 +25,7 @@ export default function TaskFormDialog(props) {
   const [logbooks,setLogbooks] = useState([]);
   const [asset,setAsset] = useState({});
   const [activityDialogVisible,setActivityDialogVisible] = useState(false);
+  
 
   const confirm1 = (event) => {
     confirmPopup({
@@ -34,6 +36,7 @@ export default function TaskFormDialog(props) {
     });
   };
 
+  const navigate = useNavigate();
 
   useEffect(() => {
 
@@ -52,17 +55,24 @@ export default function TaskFormDialog(props) {
       // alert(JSON.stringify(values, null, 2));
 
       console.log(selectedDepartmentList)
-
+      
+      if(task && task.userDeptsList)
       task.userDeptsList = selectedDepartmentList;
+
+      if(task && task.userGroupsList)
       task.userGroupsList = selectedGroupList.map(group => group.groupName);
+
+      if(task && task.assetGroup)
       task.assetGroup = assetGroup.GroupName;
+
+      if(task && task.status)
       task.status = "Pending"
 
       console.log(task);
 
       props.updateTaskHandler(task);
 
-      formik.resetForm();
+      // formik.resetForm();
 
       setSelectedGroupList([]);
       setSelectedDepartmentList([]);
@@ -134,7 +144,8 @@ export default function TaskFormDialog(props) {
         </Dialog>
       </div>
     );
-  } else {
+  }
+   else {
     return (
       <Dialog
         visible={formDialogVisible}
@@ -177,6 +188,7 @@ export default function TaskFormDialog(props) {
               options={props.depts}
               required
               onChange={(e) => {
+               
                 setSelectedDepartmentList(e.value);
 
                 console.log(e.value)
