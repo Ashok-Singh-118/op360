@@ -13,6 +13,11 @@ import AddActivityDialog from "./AddActivityDialog";
 import AssetTree from '../components/shared/tree/AssetTree.component';
 import { Toast } from "primereact/toast";
 import { MultiSelect } from "primereact/multiselect";
+import TaskCreation from "./TaskCreation";
+import GroupAndDepartment from "./GroupAndDepartment";
+import AddAsset from "./AddAsset";
+import ActivityCreation from "./ActivityCreation";
+
 
 
 
@@ -29,28 +34,11 @@ export default function AddTaskFormDialog(props){
     const [activityDialogVisible,setActivityDialogVisible] = useState(false);
     const [treeData,setTreeData] = useState({});
     const [selectedNode,setSelectedNode] = useState({});
-
-    const items = [
-    {
-        label: 'Task Creation',
-        component : <p></p>
-    },
-    {
-        label: 'Group and Department',
-        component : <h1>Group and Dept</h1>
-    },
-    {
-        label: 'Asset',
-        component : <h1>Asset</h1>
-    },
-    {
-        label: 'Activity',
-        component : <AddActivity/>
-    },
-    {
-        label: 'Confirmation',
-        component : <h1>Confirmation</h1>
-    }];
+    const [taskAdded,setTaskAdded] = useState(false);
+    const [description,setDescription] = useState('');
+    const [logbooks,setLogbooks] = useState([]);
+    const [asset,setAsset] = useState({});
+   
 
       
     const confirm1 = (event) => {
@@ -73,15 +61,18 @@ export default function AddTaskFormDialog(props){
          
             // alert(JSON.stringify(values, null, 2));
 
-            
+            task.taskId = 'T'+ new Date().toISOString().replace(/-/g, '').replace(/:/g, '').replace(/\..+/, '');
             task.taskName = taskName;
             task.reviewer = reviewer.userId;
+            task.description = description;
 
             task.userDeptsList = selectedDepartmentList;
             task.userGroupsList = selectedGroupList.map(group => group.groupName);
             task.assetGroup = assetGroup.GroupName;
+            task.status = 'Pending';
 
             task.creator = 'subhajit.khasnobish@greenwave.co.in'
+            task.creationTime = new Date().toISOString();
             
 
             console.log(task);
@@ -101,24 +92,96 @@ export default function AddTaskFormDialog(props){
 
       useEffect(() => {
 
-        const fetchAssetTree = async () => {
+        const fetchAssetGroupByAssetId = async () => {
     
-          await fetch('http://localhost:8084/tasks/getAssetTreebyAssetGroupId?assetGroupId='+assetGroup.GroupId)
+          if(asset)
+          await fetch('http://localhost:8088/api/logbooks/nodeId?nodeId='+asset.nodeName)
           .then(resp => resp.json())
           .then(data => {
               
-            setTreeData(data);
+            // setLogbooks(data.logbooksList);
     
-            console.log('tree',data);
+            // console.log('logbooks',data.logbooksList);
             
           });
     
         }
     
-        fetchAssetTree();
+        fetchAssetGroupByAssetId();
     
+      },[asset]);
+    
+
+
+      useEffect(() => {
+
+        const fetchAssetTreeByAssetGroup = async () => {
+        
+        if(assetGroup)
+        await fetch('http://localhost:8088/api/assetGroups/'+assetGroup.groupId)
+          .then(resp => resp.json())
+          .then(data => {
+              
+            setTreeData(data);
+    
+            console.log('tree',data[0]);
+            
+            setTreeData(data[0])
+
+          }); 
+
+        }
+
+        fetchAssetTreeByAssetGroup();
+
       },[assetGroup]);
-    
+
+
+
+      const taskDraftHandler = () => {
+
+          setTaskAdded(true);
+
+          task.taskId = 'T'+ new Date().toISOString().replace(/-/g, '').replace(/:/g, '').replace(/\..+/, '');
+          task.taskName = taskName;
+          task.reviewer = reviewer.userId;
+          
+          task.status = 'Not Ready';
+
+          // ==================FROM CONTEXT====================
+          task.creator = 'subhajit.khasnobish@greenwave.co.in'
+
+          task.creationTime = new Date().toISOString();
+
+          console.log(task);
+
+          props.addTaskHandler(task);
+      }
+
+
+      const items = [
+        {
+            label: 'Task Creation',
+            component :  <TaskCreation taskName={taskName} setTaskName={setTaskName} reviewer={reviewer} setReviewer={setReviewer}
+            users={props.users} setTaskAdded={setTaskAdded} taskDraftHandler={taskDraftHandler} description={description}
+            setDescription={setDescription}/>
+        },
+        {
+            label: 'Group and Department',
+            component : <GroupAndDepartment groups={props.groups} selectedGroupList={props.selectedGroupList} selectedDepartmentList={props.selectedDepartmentList} depts={props.depts} />  
+        },
+        {
+            label: 'Asset',
+            component : <AddAsset assetGroup={assetGroup} assetGroups={props.assetGroups} setAssetGroup={setAssetGroup} /> 
+        },
+        {
+            label: 'Activity',
+            component : <AddActivity />
+        },
+        {
+            label: 'Confirmation',
+            component : <h1>Confirmation</h1>
+        }];
 
 
     return <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} >
@@ -132,83 +195,23 @@ export default function AddTaskFormDialog(props){
 
    <Toast ref={toast}/>
 
-   <span><h3>Task Name</h3></span>   
-   <InputText value={taskName} placeholder="Enter task name" onChange={e => {
+      
+     {/* <TaskCreation taskName={taskName} setTaskName={setTaskName} reviewer={reviewer} setReviewer={setReviewer}
+     users={props.users} setTaskAdded={setTaskAdded} taskDraftHandler={taskDraftHandler} description={description}
+     setDescription={setDescription}/> 
+   
     
-    setTaskName(e.target.value);
-
-    console.log(e.target.value);
-
-   }} required/>
-
-
-   <span><h3>Select Reviewer</h3></span>   
-   <Dropdown value={reviewer} placeholder="Select reviewer" options={props.users} optionLabel="userName" required
-    onChange={e => {
-    
-    setReviewer(e.value);
-
-    console.log(e.value);
-
-   }}/>
-
-
-
-  <span><h3>Select groups</h3></span>
-
-  <MultiSelect  value={selectedGroupList} options={props.groups} optionLabel="groupName" placeholder="Select groups" onChange={(e) => {
-      setSelectedGroupList(e.value);  
-
-      console.log(e.value);
-  }}/>
-
-
-
-<span><h3>Select depts</h3></span>
-
-   <MultiSelect value={selectedDepartmentList} options={props.depts} placeholder="Select departments" onChange={(e) => {
-      setSelectedDepartmentList(e.value);  
-  }}/>
-
-<span><h3>Select Asset group</h3></span>
+     <GroupAndDepartment groups={props.groups} selectedGroupList={props.selectedGroupList} selectedDepartmentList={props.selectedDepartmentList} depts={props.depts} />  */}
  
-  <Dropdown value={assetGroup} options={props.assetGroups} optionLabel="GroupName" style={{position : 'relative', left : 55}} placeholder="Select Asset group" onChange={(e) => {
-    
-    setAssetGroup(e.target.value);
 
-    console.log(e.target.value.GroupId);
+     <AddAsset assetGroup={assetGroup} assetGroups={props.assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+     setSelectedNode={setSelectedNode}/> 
+
+     
+     {/* <ActivityCreation setActivityDialogVisible={setActivityDialogVisible} activityDialogVisible={activityDialogVisible}
+     assetGroup={assetGroup} logbooks={props.logbooks}/> */}
   
-    if(e.target.value === 'Default Asset Group'){
-
-      <ConfirmPopup/>
-
-      // DELETE ALL THE ACTIVITIES RELATED TO DEFAULT ASSET GROUP
-
-    }
-
-  }}/>
-
-    <AssetTree data={treeData} setSelectedNodeFn={(node) => {
-              console.log("first",node)
-              setSelectedNode(node)}}/>
-
-
   
-  <Button key='tr' type='button' onClick={() => setActivityDialogVisible(true)} label="add activity"
-  style={{position : 'relative',top : 70, right : 110}}><i className="pi pi-plus"></i></Button>
-  <AddActivityDialog visible={activityDialogVisible} onHide={() => setActivityDialogVisible(false)} assetGroup={assetGroup}
-  logbooks={props.logbooks}/>
-
- 
-  <span style={{position : 'relative',top : 100}}>
-
-  
-  <ActivityDetails task={task} activityConnections={props.activityConnections}/>
-
-
-  </span>
-
-
   <Button key='fd' label="add task" type="Submit"
    style={{position : 'relative',top : 70,right : 80}}/> 
 

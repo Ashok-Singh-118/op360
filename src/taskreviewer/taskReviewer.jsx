@@ -2,12 +2,9 @@ import { Button } from "primereact/button";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
 import { Tag } from "primereact/tag";
-import { ToggleButton } from "primereact/togglebutton";
 import { useEffect, useRef, useState } from "react";
 import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Accordion, AccordionTab } from "primereact/accordion";
-import { AccordionDetails } from "@mui/material";
-import ReviewDialog from "./ReviewDialog";
 import { Toast } from "primereact/toast";
 import { InputText } from "primereact/inputtext";
 
@@ -152,6 +149,8 @@ export default function TaskReviewer() {
       <div>
         <Accordion>
           <AccordionTab>
+          
+          
             <ActivityDetails
               task={task}
               activityConnections={activityConnections}
@@ -171,6 +170,9 @@ export default function TaskReviewer() {
                 console.log(task);
 
                 approveRejectHandler(task);
+
+                toast.current.show({ severity: 'info', summary: 'Info', detail: 'Task Approved' });
+
               }}
               style={{ position: "relative",
                right: "50rem",
@@ -190,8 +192,11 @@ export default function TaskReviewer() {
                 console.log(task);
 
                 approveRejectHandler(task);
+
+                toast.current.show({ severity: 'info', summary: 'Info', detail: 'Task Rejected'});
+
               }}
-              style={{ position: "relative", left: "50rem",bottom : 50,
+              style={{ position: "relative", right: "18rem",bottom : 0,
               backgroundColor : 'red'
             }}
             />
@@ -229,6 +234,7 @@ export default function TaskReviewer() {
 
         {/* <Column field="taskId" header='Approve' body={renderApproveTag}></Column>
         <Column field="taskId" header='Reject' body={renderRejectTag}></Column> */}
+
       </DataTable>
     </div>
   );

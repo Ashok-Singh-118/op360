@@ -24,6 +24,7 @@ import TaskReviewer from "./taskreviewer/taskReviewer";
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
+import OnDemandjobAssignHome from "./OnDemandJobAssign/OnDemandJobAssignHome";
 
 
 function App() {
@@ -78,11 +79,18 @@ function App() {
       path: "/jobAssign",
       element: <JobAssign/>,
     },
+    {
+      path: "/onDemandjobAssign",
+      element: <OnDemandjobAssignHome/>,
+    },
 
   ]);
 
   return (
+    <div>
+      <h1 style={{textAlign : 'center'}}>Operations 360</h1>
     <RouterProvider router={router}></RouterProvider>
+    </div>
   )
 }
 

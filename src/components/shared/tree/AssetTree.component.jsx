@@ -1,9 +1,10 @@
 
-import { SimpleTreeView }  from '@mui/x-tree-view/SimpleTreeView';
-import { TreeItem } from '@mui/x-tree-view/TreeItem';
+// import { SimpleTreeView }  from '@mui/x-tree-view/SimpleTreeView';
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { TreeItem } from "@mui/x-tree-view/TreeItem";
+import { TreeView } from "@mui/x-tree-view/TreeView";
 
 const AssetTree = (props) => {
   
@@ -13,7 +14,7 @@ const AssetTree = (props) => {
     <TreeItem
       key={nodes.id}
       nodeId={nodes.id}
-      label={nodes.name}
+      label={nodes.label} 
       onClick={() => handleNodeClick(nodes)}
     >
       {Array.isArray(nodes.children)
@@ -23,12 +24,12 @@ const AssetTree = (props) => {
   );
 
   const handleNodeClick = (node) => {
-    // setSelectedNodeFn(node);
+    props.setSelectedNodeFn(node);
   };
 
   return (
     <div>
-      <SimpleTreeView
+      <TreeView
         sx={{
           borderRadius: "12px",
           overflow: "hidden",
@@ -40,7 +41,7 @@ const AssetTree = (props) => {
         defaultExpandIcon={<ChevronRightIcon/>}
       >
         {renderTree(props.data, props.setSelectedNodeFn)}
-      </SimpleTreeView>
+      </TreeView>
     </div>
   );
 };

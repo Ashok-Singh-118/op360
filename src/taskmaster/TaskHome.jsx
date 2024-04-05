@@ -36,6 +36,8 @@ export default function TaskHome() {
   const [activityConnections,setActivityConnections] = useState([]);
   const [users,setUsers] = useState([]);
   const [taskUpdated,setTaskUpdated] = useState(false);
+  const [activityNodePositions,setActivityNodePositions] = useState([]);
+  
   
 
   useEffect(() => {
@@ -45,14 +47,15 @@ export default function TaskHome() {
         headers: { accept: "application/json" },
       };
 
-      await fetch("http://localhost:8084/tasks/utility/alltask", options)
+      await fetch("http://localhost:8084/tasks/alltasks", options)
         .then((resp) => resp.json())
         .then((data) => {
-          setAllTasks(data);
 
-          console.log(data);
+          setAllTasks(data.payload);
 
-          setValues(data);
+          console.log(data.payload);
+
+          setValues(data.payload);
           
         });
     };
@@ -184,13 +187,13 @@ export default function TaskHome() {
 
     const fetchAllAssetGroups = async () => {
 
-      await fetch('http://localhost:8084/tasks/getAllAssetGroupDetails',options)
+      await fetch('http://localhost:8088/api/assetgroups',options)
       .then(resp => resp.json())
       .then(data => {
 
           setAllAssetGroups(data);
 
-          console.log(data)
+          console.log(data);
 
       }); 
 
@@ -212,13 +215,13 @@ export default function TaskHome() {
     const fetchAllActivityConnections = async () => {
 
       if(selectedTask)
-      await fetch('http://localhost:8084/tasks/getAllActivityConnections?taskid='+selectedTask.taskId,options)
+      await fetch('http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId='+selectedTask.taskId,options)
       .then(resp => resp.json())
       .then(data => {
 
-          setActivityConnections(data);
+          setActivityConnections(data.payload);
 
-          console.log(data)
+          console.log(data.payload);
 
       }); 
 
@@ -227,6 +230,36 @@ export default function TaskHome() {
     fetchAllActivityConnections();
 
   },[selectedTask]);
+
+
+
+  useEffect(() => {
+
+    const options =  {
+      method : 'GET',
+      headers: {'Content-Type': 'application/json'},
+    }
+
+    const fetchAllNodePositions = async () => {
+
+      if(selectedTask)
+      await fetch('http://localhost:8084/tasks/getAllActivityNodePositionsByTaskId?taskId='+selectedTask.taskId,options)
+      .then(resp => resp.json())
+      .then(data => {
+
+          setActivityNodePositions(data.payload);
+
+          console.log(data.payload);
+
+      }); 
+
+    }
+
+    fetchAllNodePositions();
+
+  },[selectedTask]);
+
+
 
   const updateTaskHandler = (data) => {
 
@@ -240,7 +273,7 @@ export default function TaskHome() {
 
       const updateTask = async () => {
 
-        await fetch('http://localhost:8084/tasks/updateTask',options)
+        await fetch('http://localhost:8084/tasks/saveTask',options)
         .then(resp => resp.json())
         .then(data => {
 
@@ -266,19 +299,17 @@ export default function TaskHome() {
       body : JSON.stringify(task)
       }
 
+      console.log('options',options)
 
     const addTask = async () => {
 
-      await fetch('http://localhost:8084/tasks/{task}',options)
-      .then(resp => {
-
-        resp.json();
-
-      })
+      await fetch('http://localhost:8084/tasks/saveTask',options)
+      .then(resp => resp.json())
       .then(data => {
 
           console.log(data);
-      })
+
+      });
       
     }
 
@@ -287,6 +318,8 @@ export default function TaskHome() {
     setTaskUpdated(taskUpdated === true ? false : true);
 
   }
+
+
 
   //initialize card style
 
@@ -508,6 +541,8 @@ export default function TaskHome() {
         <Column field="creator" header="Creator"></Column>
         <Column field="hourMinutes" header="Total Duration(H:M)"></Column>
         <Column field="noOfActivites" header="Activities"></Column>
+        <Column field="description" header="Description"></Column>
+        <Column field="status" header="Status"></Column>
         <Column field="assetGroup" header="Asset Group"></Column>
         <Column field="reviewer" header="Reviewer"></Column>
         <Column header="Department" body={renderDepartment}></Column>
@@ -516,7 +551,7 @@ export default function TaskHome() {
       </DataTable>
 
        <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
-       activityConnections={activityConnections} visible={taskDialogVisible} onHide={() => setTaskDialogVisible(false)}
+       activityConnections={activityConnections} activityNodePositions={activityNodePositions} visible={taskDialogVisible} onHide={() => setTaskDialogVisible(false)}
        updateTaskHandler={updateTaskHandler} logbooks={[]}/> 
 
        
@@ -525,7 +560,7 @@ export default function TaskHome() {
        <Button id='' onClick={() => setAddTaskFormDialogVisible(true)} style={{position : 'relative',left : '90rem', top : '40rem',backgroundColor : '#002db3'}}><i className="pi pi-plus-circle"></i></Button>
 
        <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
-       logbooks={[]}/>
+       logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/>
 
     </div>
   );

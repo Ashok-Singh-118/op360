@@ -10,6 +10,7 @@ export default function ActivityDetails(props) {
       const [task, setTask] = useState({});
       const [activities,setActivities] = useState([]);
       const [activityConnections,setActivityConnections] = useState([]);
+      const [activityNodePositions,setActivityNodePositions] = useState([]);
     
 
   useEffect(() => {
@@ -17,6 +18,8 @@ export default function ActivityDetails(props) {
     setTask(props.task);
 
     setActivities(props.task ? props.task.activityList : '');   
+
+    setActivityNodePositions(props.activityNodePositions);
    
   }, [props]);
 
@@ -27,12 +30,12 @@ export default function ActivityDetails(props) {
   useEffect(() => {
 
     if(task && task.activityList)
-    setNodes(task.activityList.map((activity) => {
+    setNodes(task.activityList.map((nodePosition) => {
 
         return {
-            id : activity.activityId , 
-            position: { x: activity.xPos , y: activity.yPos}, 
-            data: { label: activity.actAbrv},
+            id : nodePosition.activityId , 
+            position: { x: nodePosition.xPos , y: nodePosition.yPos}, 
+            data: { label: nodePosition.actAbrv},
             // dragging : true,
         }
 

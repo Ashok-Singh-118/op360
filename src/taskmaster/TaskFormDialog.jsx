@@ -26,6 +26,7 @@ export default function TaskFormDialog(props) {
   const [asset,setAsset] = useState({});
   const [activityDialogVisible,setActivityDialogVisible] = useState(false);
   
+  
 
   const confirm1 = (event) => {
     confirmPopup({
@@ -86,15 +87,15 @@ export default function TaskFormDialog(props) {
 
     const fetchAssetTree = async () => {
 
-      await fetch('http://localhost:8084/tasks/getAssetTreebyAssetGroupId?assetGroupId='+assetGroup.GroupId)
-      .then(resp => resp.json())
-      .then(data => {
+      // await fetch('http://localhost:8084/tasks/getAssetTreebyAssetGroupId?assetGroupId='+assetGroup.GroupId)
+      // .then(resp => resp.json())
+      // .then(data => {
           
-        setTreeData(data);
+      //   setTreeData(data);
 
-        console.log(data);  
+      //   console.log(data);  
         
-      });
+      // });
 
     }
 
@@ -109,15 +110,15 @@ export default function TaskFormDialog(props) {
     const fetchLogbooks = async () => {
 
       // await fetch('http://localhost:8084/tasks/getLogbooksByAssetId?assetId='+asset.GroupId)
-      await fetch('http://localhost:8084/tasks/getLogbooksByAssetId?assetId=A12062023162246173')
-      .then(resp => resp.json())
-      .then(data => {
+      // await fetch('http://localhost:8084/tasks/getLogbooksByAssetId?assetId=A12062023162246173')
+      // .then(resp => resp.json())
+      // .then(data => {
           
-        setLogbooks(data);
+      //   setLogbooks(data);
 
-        console.log(data);
+      //   console.log(data);
         
-      });
+      // });
 
     }
 
@@ -145,7 +146,7 @@ export default function TaskFormDialog(props) {
       </div>
     );
   }
-   else {
+   else if(task && (task.status === "Not Ready" || task.status === "Rejected")) {
     return (
       <Dialog
         visible={formDialogVisible}
@@ -202,7 +203,7 @@ export default function TaskFormDialog(props) {
             <Dropdown
               value={assetGroup}
               options={props.assetGroups}
-              optionLabel="GroupName"
+              optionLabel="groupName"
               onChange={(e) => {
 
                 setAssetGroup(e.target.value);
@@ -234,7 +235,7 @@ export default function TaskFormDialog(props) {
 
 
             <span style={{ position: "relative", top: 100,height : '10rem' }}>
-              <ActivityDetails task={task} activityConnections={props.activityConnections}/>
+              <ActivityDetails task={task} activityConnections={props.activityConnections} activityNodePositions={props.activityNodePositions}/>
             </span>
 
 
