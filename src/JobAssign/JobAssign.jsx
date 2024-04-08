@@ -21,6 +21,7 @@ import {
   List,
   ListItem,
   ListItemText,
+  Modal,
   Snackbar,
   Step,
   StepLabel,
@@ -35,6 +36,9 @@ import { Form, Formik, useField } from "formik";
 import { FORM_VALIDATION, INITIAL_FORM_STATE } from "./FormikMetaData";
 import ActivityDetails from "./ActivityDetails";
 import { CheckBox } from "@mui/icons-material";
+import JobDetailForModal from "./JobDetailsForModal";
+import RepeatJob from "./RepeatJob";
+import dayjs from "dayjs";
 
 const steps = ["Job Details", "Activity Details", "Repeatable Jobs?"];
 
@@ -51,6 +55,18 @@ function _handleSubmit(values, actions, activeStep, setActiveStep) {
   }
 }
 
+const style = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  // width: 400,
+  bgcolor: "background.paper",
+  boxShadow: 24,
+  p: 4,
+  borderRadius: "10px",
+};
+
 const JobAssign = () => {
   // const theme = useTheme();
   // const colors = tokens(theme.palette.mode);
@@ -58,9 +74,26 @@ const JobAssign = () => {
   const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
-  const [skipped, setSkipped] = useState(new Set());
-  const [performer, setPerformer] = useState("");
+  const [calendarEv, setCalendarEv] = useState(null);
+
+  const [assetGroup, setAssetGroup] = useState("");
+  const [assetGroupList, setAssetGroupList] = useState([]);
+  const [selectedOption, setSelectedOption] = useState("");
+  const [task, setTask] = useState("");
+  const [taskList, setTaskList] = useState(["a", "b", "c"]);
+  const [name, setName] = useState("");
   const [approver, setApprover] = useState("");
+  const [approverList, setApproverList] = useState(["a", "b", "c"]);
+  const [weekdays, setWeekdays] = useState("6");
+  const [fromdate, setFromdate] = useState(dayjs("2024-04-17T15:30"));
+  const [todate, setTodate] = useState(dayjs("2024-04-19T15:30"));
+  const [priority, setPriority] = useState("");
+  const [priorityList, setPriorityList] = useState([
+    "Critical",
+    "Normal",
+    "Low",
+  ]);
+  const [tag, setTag] = useState("");
 
   const handleDateClick = (selected) => {
     // const title = prompt("Please enter a new title for your event");
@@ -73,6 +106,7 @@ const JobAssign = () => {
     const isSelectedDateInPast =
       selected.start.toLocaleDateString() < currentDate;
     const calendarApi = selected.view.calendar;
+    setCalendarEv(selected);
     calendarApi.unselect();
 
     // if (title) {
@@ -133,42 +167,50 @@ const JobAssign = () => {
     return step === 1;
   };
 
-  const isStepSkipped = (step) => {
-    return skipped.has(step);
-  };
+  // const isStepSkipped = (step) => {
+  //   return skipped.has(step);
+  // };
 
   const handleNext = () => {
-    let newSkipped = skipped;
-    if (isStepSkipped(activeStep)) {
-      newSkipped = new Set(newSkipped.values());
-      newSkipped.delete(activeStep);
-    }
+    // let newSkipped = skipped;
+    // if (isStepSkipped(activeStep)) {
+    //   newSkipped = new Set(newSkipped.values());
+    //   newSkipped.delete(activeStep);
+    // }
 
     setActiveStep((prevActiveStep) => prevActiveStep + 1);
-    setSkipped(newSkipped);
+    // setSkipped(newSkipped);
   };
 
   const handleBack = () => {
     setActiveStep((prevActiveStep) => prevActiveStep - 1);
   };
 
-  const handleSkip = () => {
-    if (!isStepOptional(activeStep)) {
-      // You probably want to guard against something like this,
-      // it should never occur unless someone's actively trying to break something.
-      throw new Error("You can't skip a step that isn't optional.");
-    }
+  // const handleSkip = () => {
+  //   if (!isStepOptional(activeStep)) {
+  //     // You probably want to guard against something like this,
+  //     // it should never occur unless someone's actively trying to break something.
+  //     throw new Error("You can't skip a step that isn't optional.");
+  //   }
 
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-    setSkipped((prevSkipped) => {
-      const newSkipped = new Set(prevSkipped.values());
-      newSkipped.add(activeStep);
-      return newSkipped;
+  //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
+  //   setSkipped((prevSkipped) => {
+  //     const newSkipped = new Set(prevSkipped.values());
+  //     newSkipped.add(activeStep);
+  //     return newSkipped;
+  //   });
+  // };
+
+  const handleSave = () => {
+    const calendarApi = calendarEv.view.calendar;
+    calendarApi.addEvent({
+      id: `${calendarEv.dateStr}-${task}`,
+      title: task,
+      start: calendarEv.startStr,
+      end: calendarEv.endStr,
+      allDay: calendarEv.allDay,
     });
-  };
-
-  const handleReset = () => {
-    setActiveStep(0);
+    setOpenDialog(false);
   };
 
   return (
@@ -268,10 +310,10 @@ const JobAssign = () => {
           </Typography>
         </Alert>
       </Snackbar>
-      <BootstrapDialog
-        onClose={(event, reason) => handleDialogClose(event, reason)}
+      {/* <BootstrapDialog
+        // onClose={(event, reason) => handleDialogClose(event, reason)}
         aria-labelledby="customized-dialog-title"
-        open={openDialog}
+        // open={openDialog}
         disableEscapeKeyDown
         fullWidth
         maxWidth="xl"
@@ -295,20 +337,10 @@ const JobAssign = () => {
           <Box sx={{ width: "100%" }}>
             <Stepper activeStep={activeStep} alternativeLabel>
               {steps.map((label, index) => {
-                // const stepProps = {};
                 const labelProps = {};
-                // if (isStepOptional(index)) {
-                //   labelProps.optional = (
-                //     <Typography variant="caption">Optional</Typography>
-                //   );
-                // }
-                // if (isStepSkipped(index)) {
-                //   stepProps.completed = false;
-                // }
+
                 return (
-                  <Step
-                    key={label} //{...stepProps}
-                  >
+                  <Step key={label}>
                     <StepLabel {...labelProps}>{label}</StepLabel>
                   </Step>
                 );
@@ -397,7 +429,7 @@ const JobAssign = () => {
                     </Container>
                   </Grid>
                 </Grid>
-                {/* <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
+                <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
                   <Button
                     color="inherit"
                     disabled={activeStep === 0}
@@ -421,7 +453,7 @@ const JobAssign = () => {
                   >
                     {activeStep === steps.length - 1 ? "Finish" : "Next"}
                   </Button>
-                </Box> */}
+                </Box>
               </React.Fragment>
             )}
             {activeStep === 1 && (
@@ -429,7 +461,7 @@ const JobAssign = () => {
                 <Typography sx={{ mt: 2, mb: 1 }}>
                   Copy to All Performer <CheckBox />
                 </Typography>
-                {/* <JobDetailForm /> */}
+                <JobDetailForm />
                 <ActivityDetails />
                 <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
                   <Button
@@ -455,15 +487,171 @@ const JobAssign = () => {
             )}
           </Box>
         </DialogContent>
-        {/* <DialogActions>
-              <Button
-                autoFocus
-                onClick={(event, reason) => handleDialogClose(event, reason)}
-              >
-                Save changes
-              </Button>
-            </DialogActions> */}
-      </BootstrapDialog>
+      </BootstrapDialog> */}
+      <Modal
+        open={openDialog}
+        onClose={(event, reason) => handleDialogClose(event, reason)}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+        disableEscapeKeyDown
+        disableScrollLock
+      >
+        <Box sx={style}>
+          <Box
+            maxWidth="xl"
+            sx={{
+              //   display: "flex",
+              //   justifyContent: "space-between",
+              maxHeight: "500px",
+              width: "1000px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={(event, reason) => handleDialogClose(event, reason)}
+              sx={{
+                position: "absolute",
+                right: 8,
+                top: 8,
+                color: (theme) => theme.palette.grey[500],
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+              Job Details
+            </DialogTitle>
+            <DialogContent dividers>
+              <Box sx={{ width: "100%" }}>
+                <Stepper activeStep={activeStep} alternativeLabel>
+                  {steps.map((label, index) => {
+                    const labelProps = {};
+                    return (
+                      <Step key={label}>
+                        <StepLabel {...labelProps}>{label}</StepLabel>
+                      </Step>
+                    );
+                  })}
+                </Stepper>
+                {activeStep === 0 && (
+                  <React.Fragment>
+                    <Grid container>
+                      <Grid item xs={12}>
+                        <Container maxWidth="md">
+                          <JobDetailForModal
+                            assetGroup={assetGroup}
+                            assetGroupList={assetGroupList}
+                            selectedOption={selectedOption}
+                            task={task}
+                            taskList={taskList}
+                            name={name}
+                            approver={approver}
+                            approverList={approverList}
+                            weekdays={weekdays}
+                            fromdate={fromdate}
+                            todate={todate}
+                            priority={priority}
+                            priorityList={priorityList}
+                            tag={tag}
+                            setAssetGroup={setAssetGroup}
+                            setAssetGroupList={setAssetGroupList}
+                            setSelectedOption={setSelectedOption}
+                            setTask={setTask}
+                            setTaskList={setTaskList}
+                            setName={setName}
+                            setApprover={setApprover}
+                            setApproverList={setApproverList}
+                            setWeekdays={setWeekdays}
+                            setFromdate={setFromdate}
+                            setTodate={setTodate}
+                            setPriority={setPriority}
+                            setPriorityList={setPriorityList}
+                            setTag={setTag}
+                          />
+                        </Container>
+                      </Grid>
+                    </Grid>
+                    <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
+                      {/* <Button
+                        color="inherit"
+                        disabled={activeStep === 0}
+                        onClick={handleBack}
+                        sx={{ mr: 1 }}
+                      >
+                        Back
+                      </Button> */}
+                      <Box sx={{ flex: "1 1 auto" }} />
+
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        color="primary"
+                        onClick={handleNext}
+                      >
+                        {activeStep === steps.length - 1 ? "Finish" : "Next"}
+                      </Button>
+                    </Box>
+                  </React.Fragment>
+                )}
+                {activeStep === 1 && (
+                  <React.Fragment>
+                    <ActivityDetails />
+                    <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
+                      <Button
+                        color="inherit"
+                        disabled={activeStep === 0}
+                        onClick={handleBack}
+                        sx={{ mr: 1 }}
+                      >
+                        Back
+                      </Button>
+                      <Box sx={{ flex: "1 1 auto" }} />
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleNext}
+                      >
+                        {activeStep === steps.length - 1 ? "Finish" : "Next"}
+                      </Button>
+                    </Box>
+                  </React.Fragment>
+                )}
+                {activeStep === 2 && (
+                  <React.Fragment>
+                    <Grid container>
+                      <Grid item xs={12}>
+                        <Container maxWidth="md">
+                          <RepeatJob />
+                        </Container>
+                      </Grid>
+                    </Grid>
+                    <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
+                      <Button
+                        color="inherit"
+                        disabled={activeStep === 0}
+                        onClick={handleBack}
+                        sx={{ mr: 1 }}
+                      >
+                        Back
+                      </Button>
+                      <Box sx={{ flex: "1 1 auto" }} />
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleSave}
+                      >
+                        Save
+                      </Button>
+                    </Box>
+                  </React.Fragment>
+                )}
+              </Box>
+            </DialogContent>
+          </Box>
+        </Box>
+      </Modal>
     </>
   );
 };
