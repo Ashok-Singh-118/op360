@@ -45,7 +45,6 @@ export default function TaskCreation(props){
 <br />
 <br />
 
-    <Button label="Add" type="button" onClick={props.taskDraftHandler} style={{position : 'relative',top : 15}}/>
 
     </div>
 }

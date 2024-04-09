@@ -37,6 +37,7 @@ export default function TaskHome() {
   const [users,setUsers] = useState([]);
   const [taskUpdated,setTaskUpdated] = useState(false);
   const [activityNodePositions,setActivityNodePositions] = useState([]);
+  const [taskAdded,setTaskAdded] = useState(false);
   
   
 
@@ -551,7 +552,12 @@ export default function TaskHome() {
       </DataTable>
 
        <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
-       activityConnections={activityConnections} activityNodePositions={activityNodePositions} visible={taskDialogVisible} onHide={() => setTaskDialogVisible(false)}
+       activityConnections={activityConnections} activityNodePositions={activityNodePositions} visible={taskDialogVisible} onHide={() => {
+        
+        setTaskDialogVisible(false);
+
+        setSelectedTask(null);
+        } }
        updateTaskHandler={updateTaskHandler} logbooks={[]}/> 
 
        

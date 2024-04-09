@@ -17,6 +17,10 @@ import TaskCreation from "./TaskCreation";
 import GroupAndDepartment from "./GroupAndDepartment";
 import AddAsset from "./AddAsset";
 import ActivityCreation from "./ActivityCreation";
+import LogbookSelectionDialog from "./LogbookSelectionDialog";
+import { Stepper } from 'primereact/stepper';
+import { StepperPanel } from 'primereact/stepperpanel';
+
 
 
 
@@ -38,8 +42,11 @@ export default function AddTaskFormDialog(props){
     const [description,setDescription] = useState('');
     const [logbooks,setLogbooks] = useState([]);
     const [asset,setAsset] = useState({});
-   
-
+    const [selectedLogbook,setSelectedLogbook] = useState([]);
+    const [logbookDropdownVisible,setLogbookDropdownVisible] = useState(false);
+    const [clicked,setClicked] = useState(false);
+    
+    const stepperRef = useRef(null);
       
     const confirm1 = (event) => {
         confirmPopup({
@@ -50,14 +57,13 @@ export default function AddTaskFormDialog(props){
         });
     };
   
+    useEffect(() => {
+
+        setSelectedNode(null);
+
+    },[]);
     
-    const formik = useFormik({
-        initialValues: {
-          taskName: '',
-          groupName: '',
-          deptName: '',
-        },
-        onSubmit: values => {
+    const updateTaskHandler = () => {
          
             // alert(JSON.stringify(values, null, 2));
 
@@ -86,30 +92,46 @@ export default function AddTaskFormDialog(props){
             setAssetGroup({});
 
             // formik.resetForm();
-        },
-      });
+        }
 
 
       useEffect(() => {
 
-        const fetchAssetGroupByAssetId = async () => {
-    
-          if(asset)
-          await fetch('http://localhost:8088/api/logbooks/nodeId?nodeId='+asset.nodeName)
+        let fetchTreeDataByAssetId = async () => {
+            
+            let assetName = '';
+
+            if(selectedNode)
+           assetName = selectedNode.assetName + ''; 
+
+          console.log(assetName)
+
+if(toast && toast.current)
+          toast.current.show({severity:'contrast', summary: assetName+' is selected', detail: '', life: 3000});
+
+
+          //===============Query is wrong=================//
+
+          if(selectedNode)
+          await fetch('http://localhost:8088/api/logbooks/nodeId?nodeName='+selectedNode.id)
           .then(resp => resp.json())
           .then(data => {
               
-            // setLogbooks(data.logbooksList);
+            setLogbooks(data);
     
-            // console.log('logbooks',data.logbooksList);
-            
+            console.log('logbooks',data);
+
+            // if(data &&  data.logbooksList && data.logbooksList.length === 0)
+            // toast.current.show({severity:'error', summary: 'Error', detail:'No logbooks found for this asset', life: 3000});
+
+
           });
     
         }
     
-        fetchAssetGroupByAssetId();
+        fetchTreeDataByAssetId();
     
-      },[asset]);
+      },[selectedNode]);
     
 
 
@@ -159,69 +181,118 @@ export default function AddTaskFormDialog(props){
       }
 
 
-      const items = [
-        {
-            label: 'Task Creation',
-            component :  <TaskCreation taskName={taskName} setTaskName={setTaskName} reviewer={reviewer} setReviewer={setReviewer}
+
+        useEffect(() => {
+
+          setLogbookDropdownVisible(true);
+
+        },[selectedNode])
+
+
+
+
+return <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} >
+
+<div className="card flex justify-content-center">
+        <Stepper ref={stepperRef} style={{ flexBasis: '50rem' }}>
+            
+            <StepperPanel header="Task Creation">
+              
+                <div className="flex flex-column h-12rem">
+                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+                      
+                    <TaskCreation taskName={taskName} setTaskName={setTaskName} reviewer={reviewer} setReviewer={setReviewer}
             users={props.users} setTaskAdded={setTaskAdded} taskDraftHandler={taskDraftHandler} description={description}
             setDescription={setDescription}/>
-        },
-        {
-            label: 'Group and Department',
-            component : <GroupAndDepartment groups={props.groups} selectedGroupList={props.selectedGroupList} selectedDepartmentList={props.selectedDepartmentList} depts={props.depts} />  
-        },
-        {
-            label: 'Asset',
-            component : <AddAsset assetGroup={assetGroup} assetGroups={props.assetGroups} setAssetGroup={setAssetGroup} /> 
-        },
-        {
-            label: 'Activity',
-            component : <AddActivity />
-        },
-        {
-            label: 'Confirmation',
-            component : <h1>Confirmation</h1>
-        }];
+
+{/* <Button label="Add" type="button" onClick={taskDraftHandler} style={{position : 'relative',top : 15}}/> */}
 
 
-    return <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} >
+                    </div>
+                </div>
+                <div className="flex pt-4 justify-content-end">
+                    <Button label="Add" icon="pi pi-arrow-right" iconPos="right" onClick={() => {
+                      
+                      stepperRef.current.nextCallback();
 
-    {/* <Steps model={items} activeIndex={activeIndex} onSelect={(e) => setActiveIndex(e.index)} readOnly={false}/> */}
+                      taskDraftHandler();
+
+                      setClicked(true);
+                    
+                    }}/>
+                </div>
+            </StepperPanel>
 
 
-    <Formik>
+            
+            <StepperPanel header="Groups And Depts">
+                <div className="flex flex-column h-12rem">
+                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
 
-<form onSubmit={formik.handleSubmit}>
 
-   <Toast ref={toast}/>
+                    <GroupAndDepartment groups={props.groups} selectedGroupList={selectedGroupList} selectedDepartmentList={selectedDepartmentList} depts={props.depts} /> 
 
-      
-     {/* <TaskCreation taskName={taskName} setTaskName={setTaskName} reviewer={reviewer} setReviewer={setReviewer}
-     users={props.users} setTaskAdded={setTaskAdded} taskDraftHandler={taskDraftHandler} description={description}
-     setDescription={setDescription}/> 
-   
+
+                    </div>
+                </div>
+                <div className="flex pt-4 justify-content-between">
+                    {/* <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} /> */}
+                    <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
+                </div>
+            </StepperPanel>
+
+
+
+            <StepperPanel header="Asset">
+                <div className="flex flex-column h-12rem">
+                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+
+
+                    <AddAsset assetGroup={assetGroup} assetGroups={props.assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+                setSelectedNode={setSelectedNode}/> 
+
+
+                    </div>
+                </div>
+                <div className="flex pt-4 justify-content-start">
+                    <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} />
+                    <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
+                </div>
+            </StepperPanel>
+
+
+            <StepperPanel header="Activity">
+                <div className="flex flex-column h-12rem">
+                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+
+
+                    <ActivityCreation setActivityDialogVisible={setActivityDialogVisible} activityDialogVisible={activityDialogVisible}
+                assetGroup={assetGroup} logbooks={props.logbooks}/> 
+                   
+
+                    </div>
+                </div>
+                <div className="flex pt-4 justify-content-start">
+                    <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} />
+                    <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
+                </div>
+            </StepperPanel>
+
+            <StepperPanel header="Confirm">
+                <div className="flex flex-column h-12rem">
+                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+
+                        <Button label='send for apprioval' type='button' onClick={updateTaskHandler}/>
+          
+                    </div>
+                </div>
+                <div className="flex pt-4 justify-content-start">
+                    <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} />
+                </div>
+            </StepperPanel>
+        </Stepper>
+    </div>
     
-     <GroupAndDepartment groups={props.groups} selectedGroupList={props.selectedGroupList} selectedDepartmentList={props.selectedDepartmentList} depts={props.depts} />  */}
- 
-
-     <AddAsset assetGroup={assetGroup} assetGroups={props.assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
-     setSelectedNode={setSelectedNode}/> 
-
-     
-     {/* <ActivityCreation setActivityDialogVisible={setActivityDialogVisible} activityDialogVisible={activityDialogVisible}
-     assetGroup={assetGroup} logbooks={props.logbooks}/> */}
-  
-  
-  <Button key='fd' label="add task" type="Submit"
-   style={{position : 'relative',top : 70,right : 80}}/> 
-
-
-</form>
-
-</Formik>
-
-
-    </Dialog>
-
+</Dialog>
     
 }

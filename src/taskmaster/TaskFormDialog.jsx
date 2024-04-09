@@ -10,7 +10,13 @@ import { ConfirmPopup, confirmPopup } from "primereact/confirmpopup";
 import { Button } from "primereact/button";
 import AssetTree from "../components/shared/tree/AssetTree.component";
 import AddActivityDialog from "./AddActivityDialog";
-import { Router , useNavigate} from "react-router-dom";
+import { Router, useNavigate } from "react-router-dom";
+import { Stepper } from 'primereact/stepper';
+import { StepperPanel } from 'primereact/stepperpanel';
+import AddAsset from "./AddAsset";
+import LogbookSelectionDialog from "./LogbookSelectionDialog";
+
+
 
 export default function TaskFormDialog(props) {
   const [task, setTask] = useState({});
@@ -20,13 +26,16 @@ export default function TaskFormDialog(props) {
   const [selectedDepartmentList, setSelectedDepartmentList] = useState([]);
   const [assetGroup, setAssetGroup] = useState({});
   const [activityConnections, setActivityConnections] = useState([]);
-  const [treeData,setTreeData] = useState({});
-  const [selectedNode,setSelectedNode] = useState({});
-  const [logbooks,setLogbooks] = useState([]);
-  const [asset,setAsset] = useState({});
-  const [activityDialogVisible,setActivityDialogVisible] = useState(false);
-  
-  
+  const [treeData, setTreeData] = useState({});
+  const [selectedNode, setSelectedNode] = useState({});
+  const [logbooks, setLogbooks] = useState([]);
+  const [asset, setAsset] = useState({});
+  const [activityDialogVisible, setActivityDialogVisible] = useState(false);
+  const [selectedLogbook,setSelectedLogbook] = useState([]);
+  const [logbookDropdownVisible,setLogbookDropdownVisible] = useState(false);
+  const [nodeChanged,setNodeChanged] = useState(false);
+
+  const stepperRef = useRef(null);
 
   const confirm1 = (event) => {
     confirmPopup({
@@ -37,95 +46,91 @@ export default function TaskFormDialog(props) {
     });
   };
 
-  const navigate = useNavigate();
+
 
   useEffect(() => {
-
     setTask(props.task);
 
     setFormDialogVisible(props.visible);
-
   }, [props]);
 
-  const formik = useFormik({
-    initialValues: {
-      
-    },
 
-    onSubmit: (values) => {
-      // alert(JSON.stringify(values, null, 2));
 
-      console.log(selectedDepartmentList)
-      
-      if(task && task.userDeptsList)
-      task.userDeptsList = selectedDepartmentList;
+  const updateTask = () => {
+    // alert(JSON.stringify(values, null, 2));
 
-      if(task && task.userGroupsList)
-      task.userGroupsList = selectedGroupList.map(group => group.groupName);
+    console.log(selectedDepartmentList);
 
-      if(task && task.assetGroup)
-      task.assetGroup = assetGroup.GroupName;
+    if (task && task.userDeptsList) task.userDeptsList = selectedDepartmentList;
 
-      if(task && task.status)
-      task.status = "Pending"
+    if (task && task.userGroupsList)
+      task.userGroupsList = selectedGroupList.map((group) => group.groupName);
 
-      console.log(task);
+    if (task && task.assetGroup) task.assetGroup = assetGroup.GroupName;
 
-      props.updateTaskHandler(task);
+    if (task && task.status) task.status = "Pending";
 
-      // formik.resetForm();
+    console.log(task);
 
-      setSelectedGroupList([]);
-      setSelectedDepartmentList([]);
-      setAssetGroup({})
+    props.updateTaskHandler(task);
 
-    },
-  });
+    // formik.resetForm();
 
-  
+    setSelectedGroupList([]);
+    setSelectedDepartmentList([]);
+    setAssetGroup({});
+  };
+
+
   useEffect(() => {
-
     const fetchAssetTree = async () => {
+      await fetch('http://localhost:8088/api/assetGroups/'+assetGroup.groupId)
+      .then(resp => resp.json())
+      .then(data => {
 
-      // await fetch('http://localhost:8084/tasks/getAssetTreebyAssetGroupId?assetGroupId='+assetGroup.GroupId)
-      // .then(resp => resp.json())
-      // .then(data => {
-          
-      //   setTreeData(data);
+        if(data && data.length !== 0)
+        setTreeData(data[0]);
 
-      //   console.log(data);  
-        
-      // });
+        console.log(data[0]);
 
-    }
+      });
+    };
 
     fetchAssetTree();
-
-  },[assetGroup]);
+  }, [assetGroup]);
 
 
 
   useEffect(() => {
-
     const fetchLogbooks = async () => {
 
-      // await fetch('http://localhost:8084/tasks/getLogbooksByAssetId?assetId='+asset.GroupId)
-      // await fetch('http://localhost:8084/tasks/getLogbooksByAssetId?assetId=A12062023162246173')
-      // .then(resp => resp.json())
-      // .then(data => {
-          
-      //   setLogbooks(data);
-
-      //   console.log(data);
-        
-      // });
-
+      if(selectedNode){
+      await fetch('http://localhost:8088/api/logbooks/nodeId?nodeName='+selectedNode.id)
+      .then(resp => resp.json())
+      .then(data => {
+        setLogbooks('logbooks',data);
+        console.log(data);
+      });
     }
+    };
+  
 
     fetchLogbooks();
+  }, [selectedNode]);
 
-  },[asset]);
 
+  useEffect(() => {
+
+      setLogbookDropdownVisible(false);
+
+  },[]);
+
+
+  // useEffect(() => {
+
+  //     setLogbookDropdownVisible(true);
+
+  // },[nodeChanged]);
 
 
   if (task && (task.status === "Published" || task.status === "Pending")) {
@@ -136,113 +141,185 @@ export default function TaskFormDialog(props) {
           onHide={props.onHide}
           style={{ height: "40rem", width: "60rem", textAlign: "center" }}
         >
-          <h1>Task Dialog <br /> {task && task.taskName}</h1>
+          <h1>
+            Task Dialog <br /> {task && task.taskName}
+          </h1>
 
           {/*<TaskForm task={task}></TaskForm>*/}
 
-          <ActivityDetails task={task}/>
-
+          <ActivityDetails task={task} />
         </Dialog>
       </div>
     );
-  }
-   else if(task && (task.status === "Not Ready" || task.status === "Rejected")) {
+  } else if (
+    task &&
+    (task.status === "Not Ready" || task.status === "Rejected")
+  ) {
     return (
       <Dialog
         visible={formDialogVisible}
         onHide={props.onHide}
         style={{ height: "40rem", width: "60rem", textAlign: "center" }}
       >
-        <h1 style={{ position: "relative", bottom: 20 }}>Edit Task <br /> {task && task.taskName}</h1>
+        <h1 style={{ position: "relative", bottom: 20 }}>
+          Edit Task <br /> {task && task.taskName}
+        </h1>
 
         {/*<TaskForm task={task}></TaskForm>*/}
 
-        <Formik>
-          <form onSubmit={formik.handleSubmit}>
-            
-            <Toast ref={toast}/>
+        <div className="card flex justify-content-center">
+          <Stepper ref={stepperRef} style={{ flexBasis: "50rem" }}>
+            <StepperPanel header="Groups and Depts">
+              <div className="flex flex-column h-12rem">
+                <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+                
+                
+                  <Toast ref={toast} />
 
-            <span>
-              <h3>Select groups</h3>
-            </span>
-                {console.log(props.groups)}
-            <MultiSelect
-              value={selectedGroupList}
-              options={props.groups}
-              optionLabel="groupName"
-              required
-              onChange={(e) => {
+                  <span>
+                    <h3>Select groups</h3>
+                  </span>
+                  {console.log(props.groups)}
+                  <MultiSelect
+                    value={selectedGroupList}
+                    options={props.groups}
+                    optionLabel="groupName"
+                    required
+                    onChange={(e) => {
+                      setSelectedGroupList(e.value);
 
-                setSelectedGroupList(e.value);
+                      console.log(e.value);
+                    }}
+                  />
 
-                console.log(e.value);
 
-              }}
-            />
+                  <span>
+                    <h3>Select depts</h3>
+                  </span>
 
-            <span>
-              <h3>Select depts</h3>
-            </span>
+                  <MultiSelect
+                    value={selectedDepartmentList}
+                    options={props.depts}
+                    required
+                    onChange={(e) => {
+                      setSelectedDepartmentList(e.value);
 
-            <MultiSelect
-              value={selectedDepartmentList}
-              options={props.depts}
-              required
-              onChange={(e) => {
-               
-                setSelectedDepartmentList(e.value);
+                      console.log(e.value);
+                    }}
+                  />
 
-                console.log(e.value)
-              }}
-            />
+                </div>
+              </div>
+              <div className="flex pt-4 justify-content-end">
+                <Button
+                  label="Next"
+                  icon="pi pi-arrow-right"
+                  iconPos="right"
+                  onClick={() => stepperRef.current.nextCallback()}
+                />
+              </div>
+            </StepperPanel>
 
-            <span>
-              <h3>Select Asset group</h3>
-            </span>
-            {console.log(props.assetGroups)}
-            <Dropdown
-              value={assetGroup}
-              options={props.assetGroups}
-              optionLabel="groupName"
-              onChange={(e) => {
 
-                setAssetGroup(e.target.value);
 
-                console.log(e.target.value);
 
-              //   if (e.target.value.GroupName === "Default Asset Group") {
-              //    return <ConfirmPopup />;
 
-              //     // DELETE ALL THE ACTIVITIES RELATED TO DEFAULT ASSET GROUP
-              //   }
-              
-              }}
-            />
 
-{/* 
+            <StepperPanel header="Asset">
+              <div className="flex flex-column h-12rem">
+                <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+
+        
+                <AddAsset assetGroup={assetGroup} assetGroups={props.assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+                setSelectedNode={setSelectedNode}/>
+
+
+                    {console.log('dialog visible ',logbookDropdownVisible)}
+                 
+                 <LogbookSelectionDialog logbooks={logbooks} selectedLogbook={selectedLogbook} setSelectedLogbook={setSelectedLogbook} visible={logbookDropdownVisible} onHide={() => setLogbookDropdownVisible(false)}/>   
+
+                 <Button label='Logbooks' onClick={() => setLogbookDropdownVisible(true)}/>
+
+                </div>
+              </div>
+              <div className="flex pt-4 justify-content-between">
+                <Button
+                  label="Back"
+                  severity="secondary"
+                  icon="pi pi-arrow-left"
+                  onClick={() => stepperRef.current.prevCallback()}
+                />
+                <Button
+                  label="Next"
+                  icon="pi pi-arrow-right"
+                  iconPos="right"
+                  onClick={() => stepperRef.current.nextCallback()}
+                />
+              </div>
+            </StepperPanel>
+
+
+
+
+            <StepperPanel header="Activity Details">
+              <div className="flex flex-column h-12rem">
+                <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+
+
+
+                <Button
+          key="tr"
+          type="button"
+          onClick={() => setActivityDialogVisible(true)}
+          label="add activity"
+          style={{ position: "relative", top: 70, right: 110 }}
+        >
+          <i className="pi pi-plus"></i>
+        </Button>
+
+        <AddActivityDialog
+          visible={activityDialogVisible}
+          onHide={() => setActivityDialogVisible(false)}
+          assetGroup={assetGroup}
+          logbooks={props.logbooks}
+        />
+
+        <span style={{ position: "relative", top: 100, height: "10rem" }}>
+          <ActivityDetails
+            task={task}
+            activityConnections={props.activityConnections}
+            activityNodePositions={props.activityNodePositions}
+          />
+        </span>
+
+
+                </div>
+              </div>
+              <div className="flex pt-4 justify-content-start">
+                <Button
+                  label="Back"
+                  severity="secondary"
+                  icon="pi pi-arrow-left"
+                  onClick={() => stepperRef.current.prevCallback()}
+                />
+              </div>
+            </StepperPanel>
+
+          </Stepper>
+        </div>
+
+      
+
+        {/* 
             <AssetTree data={treeData} setSelectedNodeFn={(node) => {
               console.log("first",node)
               setSelectedNode(node)}}/> */}
 
+        {/* <LogbookDropDown logbooks={logbooks}/>   */}
 
-            {/* <LogbookDropDown logbooks={logbooks}/>   */}
+        
 
-
-            <Button key='tr' type='button' onClick={() => setActivityDialogVisible(true)} label="add activity"
-  style={{position : 'relative',top : 70, right : 110}}><i className="pi pi-plus"></i></Button> 
-  <AddActivityDialog visible={activityDialogVisible} onHide={() => setActivityDialogVisible(false)} assetGroup={assetGroup}
-  logbooks={props.logbooks}/>
-
-
-            <span style={{ position: "relative", top: 100,height : '10rem' }}>
-              <ActivityDetails task={task} activityConnections={props.activityConnections} activityNodePositions={props.activityNodePositions}/>
-            </span>
-
-
-            <Button onClick={confirm1} type="Submit" label="update"/>
-
-          </form>
-        </Formik>
+        {/* <Button onClick={confirm1} type="Submit" label="update" /> */}
       </Dialog>
     );
   }

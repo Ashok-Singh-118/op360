@@ -28,9 +28,12 @@ export default function AddAsset(props) {
         }}
       />
 
+        
       <AssetTree data={props.treeData} setSelectedNodeFn={(node) => {
               console.log("selected node",node) 
-              props.setSelectedNode(node)}}/>
+              props.setSelectedNode(node);
+
+              }}/>
 
       {console.log("props tree ", props.treeData)}
 
