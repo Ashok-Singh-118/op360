@@ -6,7 +6,7 @@ import { Tree } from "primereact/tree";
 
 export default function AddAsset(props) {
   return (
-    <div>
+    <div style={{width : '15rem',backGroundColor : 'red'}}>
       <span>
         <h3>Select Asset Group</h3>
       </span>
@@ -17,6 +17,7 @@ export default function AddAsset(props) {
         optionLabel="groupName"
         placeholder="Select Asset group"
         onChange={(e) => {
+
           props.setAssetGroup(e.target.value);
 
           console.log(e.target.value.GroupId);

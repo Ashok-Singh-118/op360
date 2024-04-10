@@ -25,6 +25,8 @@ import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
 import OnDemandjobAssignHome from "./OnDemandJobAssign/OnDemandJobAssignHome";
+import TaskFormDialog from "./taskmaster/TaskFormDialog";
+import AddTaskFormDialog from "./taskmaster/AddTaskFormDialog";
 
 
 function App() {
@@ -83,6 +85,14 @@ function App() {
       path: "/onDemandjobAssign",
       element: <OnDemandjobAssignHome/>,
     },
+    {
+      path: "/editTask",
+      element: <TaskFormDialog/>,
+    },
+    {
+      path: "/addTask",
+      element: <AddTaskFormDialog/>,
+    }
 
   ]);
 

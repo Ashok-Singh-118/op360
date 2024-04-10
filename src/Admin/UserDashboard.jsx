@@ -20,7 +20,7 @@ export default function UserDashboard(props) {
   const [user, setUser] = useState(props.user);
   const [allGroups, setAllUserGroups] = useState(props.allGroups);
   const [selectedGroups, setSelectedGroups] = useState(props.userGroups);
-  // let [userGroups,setUserGroups] = useState();
+  const [userGroups,setUserGroups] = useState();
   const [allDepartments, setAllDepartments] = useState(props.allDepartments);
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [allOp360Pages, setAllOp360Pages] = useState(props.allOp360Pages);
@@ -52,7 +52,9 @@ export default function UserDashboard(props) {
 
   const [workflowAllotedPageList , setWorkflowAllotedPageList] = useState([]);
 
-  const [g360AllotedPageList, setG360AllotedPages] = useState([])
+  const [g360AllotedPageList, setG360AllotedPages] = useState([]);
+
+  const [allGroupIds,setAllGroupIds] = useState([]);
 
   useEffect(() => {
   
@@ -68,9 +70,12 @@ export default function UserDashboard(props) {
 
       console.log(allGroups);
 
+      setAllGroupIds(allGroups ? allGroups.map(group => group.groupId) : []);
+
       // console.log(selectedGroups);
 
-      setSelectedGroups(props.userGroups);
+      if(user)
+      setSelectedGroups(user.group);
 
       // selectedGroups =  props.userGroups;
 
@@ -80,9 +85,11 @@ export default function UserDashboard(props) {
 
       // allDepartments =  props.allDepartments;
 
-      console.log(allDepartments);
+      console.log('all departments',allDepartments);  
 
       setSelectedDepartment(user.department);
+
+      console.log('selected department',selectedDepartment,typeof selectedDepartment);
 
       // selectedDepartment =  user.department;
 
@@ -116,7 +123,7 @@ export default function UserDashboard(props) {
 
        if(props.user.workflowAllottedPageList && props.user.workflowAllottedPageList.length !== 0) {
 
-            setWorkflowAllotedPageList(props.user.allo);
+            // setWorkflowAllotedPageList(props.user.allo);
        }
     };
 
@@ -223,6 +230,8 @@ export default function UserDashboard(props) {
       submitUser.modifiedOn = modifiedOn.toISOString();
 
       console.log("test", submitUser);
+
+      submitUser.group = selectedGroups;
 
       props.handleUpdateUser(submitUser);
 
@@ -524,10 +533,10 @@ export default function UserDashboard(props) {
                 <strong style={{ textAlign: "left" }}>Group</strong>
 
                 <div className="card flex justify-content-center">
-                  {console.log("grp", selectedGroups)}
+                  {console.log("grp", selectedGroups,allGroups)}
 
                    <MultiSelect  style={{ position: 'relative', left: 150, height: 35, bottom: 27 }}
-                                        value={formik.values.group}
+                                        value={selectedGroups}
                                         onChange={(e) => {
 
                                             // formik.setFieldValue('group', e.value);
@@ -546,8 +555,10 @@ export default function UserDashboard(props) {
 
                                             console.log(user.group);
 
+                                            setSelectedGroups(e.value);
+
                                         }}
-                                         options={allGroups} optionLabel='groupName' placeholder="User Groups" maxSelectedLabels={99}
+                                         options={allGroupIds} placeholder="User Groups" maxSelectedLabels={99}
                                         className="w-full md:w-20rem"/> 
 
                   {/* <Select
@@ -597,9 +608,9 @@ export default function UserDashboard(props) {
             <Card style={divStyle}>
               <span style={{ position: "relative", bottom: 37 }}>
                 <strong style={{ textAlign: "left" }}>Department</strong>
-
+                    {console.log(selectedDepartment,allDepartments)}
                 <Dropdown
-                  value={formik.values.department}
+                  value={selectedDepartment}
                   onChange={(e) => {
                     console.log("selected department", e.value);
 
@@ -610,6 +621,9 @@ export default function UserDashboard(props) {
                     user.department = e.value;
 
                     // console.log(user.department);
+
+                    setSelectedDepartment(e.value);
+
                   }}
                   options={allDepartments}
                   style={{ position: "relative", left: 302, height: 35 }}

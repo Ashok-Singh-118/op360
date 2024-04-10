@@ -10,7 +10,7 @@ import { ConfirmPopup, confirmPopup } from "primereact/confirmpopup";
 import { Button } from "primereact/button";
 import AssetTree from "../components/shared/tree/AssetTree.component";
 import AddActivityDialog from "./AddActivityDialog";
-import { Router, useNavigate } from "react-router-dom";
+import { Router, useNavigate,useLocation } from "react-router-dom";
 import { Stepper } from 'primereact/stepper';
 import { StepperPanel } from 'primereact/stepperpanel';
 import AddAsset from "./AddAsset";
@@ -18,13 +18,14 @@ import LogbookSelectionDialog from "./LogbookSelectionDialog";
 
 
 
-export default function TaskFormDialog(props) {
+export default function TaskFormDialog(props,options) {
   const [task, setTask] = useState({});
   const [formDialogVisible, setFormDialogVisible] = useState(false);
   const toast = useRef(null);
   const [selectedGroupList, setSelectedGroupList] = useState([]);
   const [selectedDepartmentList, setSelectedDepartmentList] = useState([]);
   const [assetGroup, setAssetGroup] = useState({});
+  const [assetGroups, setAssetGroups] = useState([]);
   const [activityConnections, setActivityConnections] = useState([]);
   const [treeData, setTreeData] = useState({});
   const [selectedNode, setSelectedNode] = useState({});
@@ -34,6 +35,8 @@ export default function TaskFormDialog(props) {
   const [selectedLogbook,setSelectedLogbook] = useState([]);
   const [logbookDropdownVisible,setLogbookDropdownVisible] = useState(false);
   const [nodeChanged,setNodeChanged] = useState(false);
+  const [groups,setGroups] = useState();
+  const [depts, setDepts] = useState();
 
   const stepperRef = useRef(null);
 
@@ -119,28 +122,100 @@ export default function TaskFormDialog(props) {
   }, [selectedNode]);
 
 
-  useEffect(() => {
-
-      setLogbookDropdownVisible(false);
-
-  },[]);
-
-
   // useEffect(() => {
 
-  //     setLogbookDropdownVisible(true);
+  //     setLogbookDropdownVisible(false);
 
-  // },[nodeChanged]);
+  // },[]);
+
+
+  useEffect(() => {
+
+      console.log(logbookDropdownVisible);
+
+      
+
+  },[logbookDropdownVisible]);
+
+
+
+
+    const location = useLocation();
+
+    console.log(location);
+
+    useEffect(() => {
+
+      setTask(location.state.task);
+
+      setGroups(location.state.groups);
+
+      console.log('Grps',location.state.groups);
+
+      setDepts(location.state.depts);
+
+      setAssetGroups(location.state.assetGroups);
+
+    },location);
+
+    
+    useEffect(() => {
+
+      if(task){
+
+        console.log('TASKS GROUP',task.userGroupsList);
+
+        // if(task.userGroupsList && task.userGroupsList.includes(',')){
+
+        //    grps = task.userGroupsList.split(',');
+           
+        // }
+
+        let groupIdList = [];
+
+        if(task.userGroupsList){
+        task.userGroupsList.forEach(userGroup => {
+
+              groups.forEach(group => {
+
+                  if(group.groupId === userGroup){
+
+                        console.log(group.groupId,group.groupId === userGroup);
+
+                      groupIdList.push(group);
+
+                  }
+              });
+        });
+      }
+
+          
+          console.log(groupIdList,groups);
+
+          // console.log('GROUPS',grps);
+        
+        setSelectedGroupList(groupIdList);
+
+      }
+
+      console.log(depts,task.userDeptsList)
+
+      if(task)
+      setSelectedDepartmentList(task.userDeptsList);
+
+    },[location]);
+
 
 
   if (task && (task.status === "Published" || task.status === "Pending")) {
     return (
-      <div>
-        <Dialog
+      <div style={{ textAlign: "center"}}>
+        {/* <Dialog
           visible={formDialogVisible}
           onHide={props.onHide}
           style={{ height: "40rem", width: "60rem", textAlign: "center" }}
-        >
+        > */}
+        <>
           <h1>
             Task Dialog <br /> {task && task.taskName}
           </h1>
@@ -148,7 +223,7 @@ export default function TaskFormDialog(props) {
           {/*<TaskForm task={task}></TaskForm>*/}
 
           <ActivityDetails task={task} />
-        </Dialog>
+        </>
       </div>
     );
   } else if (
@@ -156,11 +231,13 @@ export default function TaskFormDialog(props) {
     (task.status === "Not Ready" || task.status === "Rejected")
   ) {
     return (
-      <Dialog
-        visible={formDialogVisible}
-        onHide={props.onHide}
-        style={{ height: "40rem", width: "60rem", textAlign: "center" }}
-      >
+      // <Dialog
+      //   visible={formDialogVisible}
+      //   onHide={props.onHide}
+      //   style={{ height: "90rem", width: "90rem", textAlign: "center" }}
+      // >
+
+      <>
         <h1 style={{ position: "relative", bottom: 20 }}>
           Edit Task <br /> {task && task.taskName}
         </h1>
@@ -182,13 +259,15 @@ export default function TaskFormDialog(props) {
                   {console.log(props.groups)}
                   <MultiSelect
                     value={selectedGroupList}
-                    options={props.groups}
+                    options={groups}
                     optionLabel="groupName"
+                    // optionValue="groupId"
                     required
                     onChange={(e) => {
                       setSelectedGroupList(e.value);
 
                       console.log(e.value);
+
                     }}
                   />
 
@@ -196,12 +275,13 @@ export default function TaskFormDialog(props) {
                   <span>
                     <h3>Select depts</h3>
                   </span>
-
+                    {console.log(selectedDepartmentList,depts)}  
                   <MultiSelect
                     value={selectedDepartmentList}
-                    options={props.depts}
+                    options={depts}
                     required
                     onChange={(e) => {
+
                       setSelectedDepartmentList(e.value);
 
                       console.log(e.value);
@@ -230,7 +310,7 @@ export default function TaskFormDialog(props) {
                 <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
 
         
-                <AddAsset assetGroup={assetGroup} assetGroups={props.assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+                <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
                 setSelectedNode={setSelectedNode}/>
 
 
@@ -238,7 +318,8 @@ export default function TaskFormDialog(props) {
                  
                  <LogbookSelectionDialog logbooks={logbooks} selectedLogbook={selectedLogbook} setSelectedLogbook={setSelectedLogbook} visible={logbookDropdownVisible} onHide={() => setLogbookDropdownVisible(false)}/>   
 
-                 <Button label='Logbooks' onClick={() => setLogbookDropdownVisible(true)}/>
+                 {/* <Button label='Logbooks' type="button" onClick={() => setLogbookDropdownVisible(true)}/> */}
+                 <Button label="click" onClick={() => setLogbookDropdownVisible(true)}/>
 
                 </div>
               </div>
@@ -320,7 +401,8 @@ export default function TaskFormDialog(props) {
         
 
         {/* <Button onClick={confirm1} type="Submit" label="update" /> */}
-      </Dialog>
+       {/* </Dialog> */}
+       </>
     );
   }
 }

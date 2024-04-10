@@ -47,8 +47,8 @@ const handleDelete = (row, setAssetGroupList, assetGroupList) => {
 const handleOnCellClick = async (params, setShow, setData) => {
   if (params.field === "groupId") {
     let assetGroupTreeData = await getAssetGroupTree(params.value);
-    // setData(assetGroupTreeData);
-    // console.log(assetGroupTreeData);
+    setData(assetGroupTreeData[0]);
+    console.log(assetGroupTreeData[0]);
     setShow(false);
   }
 };
@@ -743,7 +743,7 @@ const LogbookAsset = () => {
     <TreeItem
       key={nodes.id}
       nodeId={nodes.id}
-      label={nodes.name}
+      label={nodes.label}
       onClick={() => handleNodeClick(nodes, setEditAsset)}
     >
       {Array.isArray(nodes.children)
@@ -753,7 +753,7 @@ const LogbookAsset = () => {
   );
 
   const handleNodeClick = (node, setEditAsset) => {
-    console.log(node.logbook);
+    // console.log(node.logbook);
     setEditAsset(false);
     setData((prevData) => {
       findAndAddChildNode(prevData, node.id);

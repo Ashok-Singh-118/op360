@@ -12,6 +12,8 @@ import AddTaskFormDialog from "./AddTaskFormDialog";
 import { Button } from "primereact/button";
 import MyContext from "./MyContext";
 import { DataTable } from "primereact/datatable";
+import { useNavigate } from 'react-router-dom';
+
 
 
 
@@ -22,7 +24,7 @@ export default function TaskHome() {
   const [draftTasks, setDraftTasks] = useState([]);
   const [rejectedTasks, setRejectedTasks] = useState([]);
   const [values, setValues] = useState([]);
-  const [selectedTask,setSelectedTask] = useState([]);
+  const [selectedTask,setSelectedTask] = useState({});
   const [rejectedCardStyle, setRejectedCardStyle] = useState({});
   const [allCardStyle,setAllCardStyle] = useState({});
   const [publishCardStyle, setPublishCardStyle] = useState({});
@@ -463,11 +465,41 @@ export default function TaskHome() {
 
   };
 
+
+    const navigate = useNavigate();
+
   const onRowClickHandler = (event) => {
 
       setSelectedTask(event.data);
 
       setTaskDialogVisible(true);
+
+      const options = {
+
+        state : {
+        task : event.data,
+        groups : allGroups,
+         depts : allDepts,
+        assetGroups : allAssetGroups
+        }
+      }
+
+      navigate('/editTask',options);
+  }
+
+
+  const addTaskNavigationHandler = () => {
+
+      const options = {
+        state : {
+          users : users,
+          groups : allGroups,
+          depts : allDepts,
+         assetGroups : allAssetGroups
+        }
+      }
+
+      navigate('/addTask',options);
   }
 
 
@@ -551,22 +583,23 @@ export default function TaskHome() {
 
       </DataTable>
 
-       <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
+       {/* <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
        activityConnections={activityConnections} activityNodePositions={activityNodePositions} visible={taskDialogVisible} onHide={() => {
         
         setTaskDialogVisible(false);
 
         setSelectedTask(null);
-        } }
-       updateTaskHandler={updateTaskHandler} logbooks={[]}/> 
+
+        }}
+       updateTaskHandler={updateTaskHandler} logbooks={[]}/>  */}
 
        
-       {/*==================THIS IS FOR ADDING A NEW TASK}=====================*/}
+       {/*========/==========THIS IS FOR ADDING A NEW TASK}==========/===========*/}
 
-       <Button id='' onClick={() => setAddTaskFormDialogVisible(true)} style={{position : 'relative',left : '90rem', top : '40rem',backgroundColor : '#002db3'}}><i className="pi pi-plus-circle"></i></Button>
+       <Button id='' onClick={addTaskNavigationHandler} style={{position : 'relative',left : '90rem', top : '40rem',backgroundColor : '#002db3'}}><i className="pi pi-plus-circle"></i></Button>
 
-       <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
-       logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/>
+       {/* <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
+       logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
 
     </div>
   );

@@ -2,13 +2,15 @@ import { MultiSelect } from "primereact/multiselect";
 
 export default function GroupAndDepartment(props){
 
-    console.log(props.groups);
+   const {groups,depts,task,selectedGroupList,selectedDepartmentList} = props;
+    console.log(groups);
+    console.log('task ',task);
 
     return <div>
         
         <span><h3>Select groups</h3></span>
 
-<MultiSelect  value={props.selectedGroupList} options={props.groups} optionLabel="groupName" placeholder="Select groups" onChange={(e) => {
+<MultiSelect  value={selectedGroupList} options={groups} optionLabel="groupName" placeholder="Select groups" onChange={(e) => {
    
    props.setSelectedGroupList(e.value);  
 
@@ -18,7 +20,7 @@ export default function GroupAndDepartment(props){
 
 <span><h3>Select depts</h3></span>
 
- <MultiSelect value={props.selectedDepartmentList} options={props.depts} placeholder="Select departments" onChange={(e) => {
+ <MultiSelect value={selectedDepartmentList} options={depts} placeholder="Select departments" onChange={(e) => {
     props.setSelectedDepartmentList(e.value);  
 }}/>
 

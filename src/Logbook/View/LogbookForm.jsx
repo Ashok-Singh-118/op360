@@ -44,7 +44,7 @@ import Image from "../../components/shared/Image/Image.component";
 import InputTextBox from "../../components/shared/TextBox/InputTextBox.component";
 import TextBox from "../../components/shared/Label/Label.component";
 import Dropdown from "../../components/shared/Dropdown/Dropdown.component";
-import DateField from "../../components/shared/DateField/DateField.component";
+import DateField from "../../components/shared/DataTable/DataTable";
 import DateTimeField from "../../components/shared/DateField/DateTimeField.component";
 import TimeField from "../../components/shared/DateField/TimeField.component";
 import Label from "../../components/shared/Label/Label.component";

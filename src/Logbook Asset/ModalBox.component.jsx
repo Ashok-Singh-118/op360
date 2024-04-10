@@ -95,10 +95,10 @@ const MenuProps = {
   },
 };
 
-function getStyles(name, personName, theme) {
+function getStyles(itm, personName, theme) {
   return {
     fontWeight:
-      personName.indexOf(name) === -1
+      personName.indexOf(itm) === -1
         ? theme.typography.fontWeightRegular
         : theme.typography.fontWeightMedium,
   };
@@ -156,7 +156,7 @@ const handleChildNodeAdd = (
     // console.log("ChildNode", childNodeName, selectedNode);
     const newChildNode = {
       id: assetId,
-      name: assetId + " (" + assetName + ")",
+      label: assetId + " (" + assetName + ")",
       node_level: selectedNode.node_level + 1, // Calculate child nodeLevel
       assetName: assetName,
       category: category,
@@ -171,6 +171,12 @@ const handleChildNodeAdd = (
       unit: unit,
       capacity: capacity,
       children: [],
+
+      // checked: false,
+      // image: null,
+      // assetGroup: null,
+      // posX: null,
+      // posY: null,
     };
 
     // let dataLocal;
