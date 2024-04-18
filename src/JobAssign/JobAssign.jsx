@@ -80,13 +80,13 @@ const JobAssign = () => {
   const [assetGroupList, setAssetGroupList] = useState([]);
   const [selectedOption, setSelectedOption] = useState("");
   const [task, setTask] = useState("");
-  const [taskList, setTaskList] = useState(["a", "b", "c"]);
+  const [taskList, setTaskList] = useState([]);//Changed from ['a','b','c']
   const [name, setName] = useState("");
   const [approver, setApprover] = useState("");
-  const [approverList, setApproverList] = useState(["a", "b", "c"]);
+  const [approverList, setApproverList] = useState([]);
   const [weekdays, setWeekdays] = useState("6");
-  const [fromdate, setFromdate] = useState(dayjs("2024-04-17T15:30"));
-  const [todate, setTodate] = useState(dayjs("2024-04-19T15:30"));
+  const [fromdate, setFromdate] = useState(dayjs());
+  const [todate, setTodate] = useState(dayjs());
   const [priority, setPriority] = useState("");
   const [priorityList, setPriorityList] = useState([
     "Critical",
@@ -95,18 +95,39 @@ const JobAssign = () => {
   ]);
   const [tag, setTag] = useState("");
 
-  const handleDateClick = (selected) => {
+  //Modified
+
+  const [taskDropdownList,setTaskDropdownList]=useState([])
+  const [toggleChecked, settoggleChecked] = React.useState(false);
+  const [currentAssetData,setCurrentAssetData]=useState([])
+  const [severityText,setSeverityText]=useState("")
+  const [severityType,setSeverityType]=useState("info")
+  const [snackbarOpen,setSnackbarOpen]=useState(false)
+  const [userGroupMap,setUserGroupMap]=useState({})
+  const [currentJobName,setCurrentJobName]=useState('')
+  const [currentTotalActivityDuration,setCurrentTotalActivityDuration]=useState(0);
+  const [tagList,setTagList]=useState([])
+  const [currentAssetForSelectedTask,setCurrentAssetForSelectedTask]=useState({})
+
+
+  //For Activity Details  UseStates in the Activity Details Dialog
+  const [currentActivityDetailsObject,setCurrentActivityDetailsObject]=useState([])
+  const [userEditedActivityDetails,setUserEditedActivityDetails]=useState(false);
+  const [activityApproverList, setActivityApproverList] = useState([]);
+  const [performerList, setPerformerList] = useState([]);
+  const handleDateClick = (dateselected) => {
     // const title = prompt("Please enter a new title for your event");
     // const dateString = formatDate(selected.start, {
     //   year: "numeric",
     //   month: "long",
     //   day: "numeric",
     // });
+    console.log('Date Selected in Calendar : ',dateselected)
     const currentDate = new Date().toLocaleDateString();
     const isSelectedDateInPast =
-      selected.start.toLocaleDateString() < currentDate;
-    const calendarApi = selected.view.calendar;
-    setCalendarEv(selected);
+    dateselected.start.toLocaleDateString() < currentDate;
+    const calendarApi = dateselected.view.calendar;
+    setCalendarEv(dateselected);
     calendarApi.unselect();
 
     // if (title) {
@@ -114,6 +135,7 @@ const JobAssign = () => {
       setOpenSnack(true);
     } else {
       setOpenDialog(true);
+      setFromdate(dayjs(dateselected.start))
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
       //   title,
@@ -218,14 +240,16 @@ const JobAssign = () => {
       <Box m="20px">
         <Box display="flex" justifyContent="space-between">
           {/* CALENDAR SIDEBAR */}
-          <Box
+          <Box 
             flex="1 1 20%"
             backgroundColor="#1F2A40" //{colors.primary[400]}
             p="15px"
             borderRadius="4px"
+            maxHeight={"95vh"}
+            overflow={"auto"}
           >
             <Typography variant="h5">Events</Typography>
-            <List>
+            <List >
               {currentEvents.map((event) => (
                 <ListItem
                   key={event.id}
@@ -281,6 +305,7 @@ const JobAssign = () => {
                   id: "12315",
                   title: "All-day event",
                   date: "2023-11-10",
+                  event:"hello"
                 },
                 {
                   id: "5123",
@@ -310,184 +335,6 @@ const JobAssign = () => {
           </Typography>
         </Alert>
       </Snackbar>
-      {/* <BootstrapDialog
-        // onClose={(event, reason) => handleDialogClose(event, reason)}
-        aria-labelledby="customized-dialog-title"
-        // open={openDialog}
-        disableEscapeKeyDown
-        fullWidth
-        maxWidth="xl"
-      >
-        <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-          Job Details
-        </DialogTitle>
-        <IconButton
-          aria-label="close"
-          onClick={(event, reason) => handleDialogClose(event, reason)}
-          sx={{
-            position: "absolute",
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-        <DialogContent dividers>
-          <Box sx={{ width: "100%" }}>
-            <Stepper activeStep={activeStep} alternativeLabel>
-              {steps.map((label, index) => {
-                const labelProps = {};
-
-                return (
-                  <Step key={label}>
-                    <StepLabel {...labelProps}>{label}</StepLabel>
-                  </Step>
-                );
-              })}
-            </Stepper>
-            {activeStep === 2 && (
-              <React.Fragment>
-                <Typography sx={{ mt: 2, mb: 1 }}>Repeat?</Typography>
-                <Checkbox
-                  title="Repeat?"
-                  // checked={elem.tickVal || false}
-                  // onChange={(e) =>
-                  //   onBooleanChange(e, elem, gridDataTest, setGridDataTest)
-                  // }
-                  // required={elem.requiredfield}
-                  // disabled={!elem.editable || elem.disabled}
-                />
-                <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                  <Box sx={{ flex: "1 1 auto" }} />
-                  <Button onClick={handleReset}>Reset</Button>
-                </Box>
-              </React.Fragment>
-            )}
-            {activeStep === 0 && (
-              <React.Fragment>
-                <Grid container>
-                  <Grid item xs={12}>
-                    <Container maxWidth="md">
-                      <Formik
-                        initialValues={INITIAL_FORM_STATE}
-                        validationSchema={FORM_VALIDATION}
-                        onSubmit={(values, actions) =>
-                          _handleSubmit(
-                            values,
-                            actions,
-                            activeStep,
-                            setActiveStep
-                          )
-                        }
-                      >
-                        {({ isSubmitting }) => (
-                          <Form>
-                            <JobDetailForm
-                            // setActiveStep={() => {
-                            //   console.log("first");
-                            //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
-                            // }}
-                            />
-                            <Box
-                              sx={{
-                                display: "flex",
-                                flexDirection: "row",
-                                pt: 2,
-                              }}
-                            >
-                              <Button
-                                color="inherit"
-                                disabled={activeStep === 0}
-                                onClick={handleBack}
-                                sx={{ mr: 1 }}
-                              >
-                                Back
-                              </Button>
-                              <Box sx={{ flex: "1 1 auto" }} />
-                              {isStepOptional(activeStep) && (
-                                <Button
-                                  color="inherit"
-                                  onClick={handleSkip}
-                                  sx={{ mr: 1 }}
-                                >
-                                  Skip
-                                </Button>
-                              )}
-                              <Button
-                                disabled={isSubmitting}
-                                type="submit"
-                                variant="contained"
-                                color="primary"
-                              >
-                                Next
-                              </Button>
-                            </Box>
-                          </Form>
-                        )}
-                      </Formik>
-                    </Container>
-                  </Grid>
-                </Grid>
-                <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                  <Button
-                    color="inherit"
-                    disabled={activeStep === 0}
-                    onClick={handleBack}
-                    sx={{ mr: 1 }}
-                  >
-                    Back
-                  </Button>
-                  <Box sx={{ flex: "1 1 auto" }} />
-                  {isStepOptional(activeStep) && (
-                    <Button color="inherit" onClick={handleSkip} sx={{ mr: 1 }}>
-                      Skip
-                    </Button>
-                  )}
-
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    color="primary"
-                    onClick={handleNext}
-                  >
-                    {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                  </Button>
-                </Box>
-              </React.Fragment>
-            )}
-            {activeStep === 1 && (
-              <React.Fragment>
-                <Typography sx={{ mt: 2, mb: 1 }}>
-                  Copy to All Performer <CheckBox />
-                </Typography>
-                <JobDetailForm />
-                <ActivityDetails />
-                <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                  <Button
-                    color="inherit"
-                    disabled={activeStep === 0}
-                    onClick={handleBack}
-                    sx={{ mr: 1 }}
-                  >
-                    Back
-                  </Button>
-                  <Box sx={{ flex: "1 1 auto" }} />
-                  {isStepOptional(activeStep) && (
-                    <Button color="inherit" onClick={handleSkip} sx={{ mr: 1 }}>
-                      Skip
-                    </Button>
-                  )}
-
-                  <Button onClick={handleNext}>
-                    {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                  </Button>
-                </Box>
-              </React.Fragment>
-            )}
-          </Box>
-        </DialogContent>
-      </BootstrapDialog> */}
       <Modal
         open={openDialog}
         onClose={(event, reason) => handleDialogClose(event, reason)}
@@ -553,6 +400,7 @@ const JobAssign = () => {
                             fromdate={fromdate}
                             todate={todate}
                             priority={priority}
+                            setPriority={setPriority}
                             priorityList={priorityList}
                             tag={tag}
                             setAssetGroup={setAssetGroup}
@@ -566,9 +414,31 @@ const JobAssign = () => {
                             setWeekdays={setWeekdays}
                             setFromdate={setFromdate}
                             setTodate={setTodate}
-                            setPriority={setPriority}
+                            
                             setPriorityList={setPriorityList}
                             setTag={setTag}
+                            taskDropdownList={taskDropdownList}
+                            setTaskDropdownList={setTaskDropdownList}
+                            toggleChecked={toggleChecked}
+                            settoggleChecked={settoggleChecked}
+                            currentAssetData={currentAssetData}
+                            setCurrentAssetData={setCurrentAssetData}
+                            severityText={severityText}
+                            setSeverityText={setSeverityText}
+                            severityType={severityType}
+                            setSeverityType={setSeverityType}
+                            snackbarOpen={snackbarOpen}
+                            setSnackbarOpen={setSnackbarOpen}
+                            userGroupMap={userGroupMap}
+                            setUserGroupMap={setUserGroupMap}
+                            currentJobName={currentJobName}
+                            setCurrentJobName={setCurrentJobName}
+                            currentTotalActivityDuration={currentTotalActivityDuration}
+                            setCurrentTotalActivityDuration={setCurrentTotalActivityDuration}
+                            tagList={tagList}
+                            setTagList={setTagList}
+                            currentAssetForSelectedTask={currentAssetForSelectedTask}
+                            setCurrentAssetForSelectedTask={setCurrentAssetForSelectedTask}
                           />
                         </Container>
                       </Grid>
@@ -597,7 +467,19 @@ const JobAssign = () => {
                 )}
                 {activeStep === 1 && (
                   <React.Fragment>
-                    <ActivityDetails />
+                    <ActivityDetails 
+                    currentActivityDetailsObject={currentActivityDetailsObject}//This is the list of actitvity details object that will be finally used to save that job with the activities to the database
+                    task={task}
+                    setCurrentActivityDetailsObject={setCurrentActivityDetailsObject}
+                    selectedOption={selectedOption}
+                    currentAssetForSelectedTask={currentAssetForSelectedTask}
+                    userEditedActivityDetails={userEditedActivityDetails}
+                    setUserEditedActivityDetails={setUserEditedActivityDetails}
+                    approverList={activityApproverList}
+                    setApproverList={setActivityApproverList}
+                    performerList={performerList}
+                    setPerformerList={setPerformerList}
+                    />
                     <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
                       <Button
                         color="inherit"
