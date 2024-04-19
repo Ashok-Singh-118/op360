@@ -20,89 +20,94 @@ import AssetMaster from "./Logbook Asset/AssetMaster";
 import JobAssign from "./JobAssign/JobAssign";
 import TaskReviewer from "./taskreviewer/taskReviewer";
 
-
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
 import OnDemandjobAssignHome from "./OnDemandJobAssign/OnDemandJobAssignHome";
 import TaskFormDialog from "./taskmaster/TaskFormDialog";
 import AddTaskFormDialog from "./taskmaster/AddTaskFormDialog";
-
+import ReportConfigurator from "./LogbookReports/ReportConfigurator";
+import ReportView from "./LogbookReports/ReportView";
 
 function App() {
-
   const router = createBrowserRouter([
     {
       path: "/",
-      element: <NotFound/>,
+      element: <NotFound />,
     },
 
     {
       path: "/admin",
-      element: <Admin/>,
+      element: <Admin />,
     },
 
     {
       path: "/userprofile",
-      element: <UserHomeDashboard/>,
+      element: <UserHomeDashboard />,
     },
 
     {
       path: "/taskhome",
-      element: <TaskHome/>,
+      element: <TaskHome />,
     },
     {
       path: "/taskapprove",
-      element: <TaskReviewer/>,
+      element: <TaskReviewer />,
     },
 
     {
       path: "/test",
-      element: <Test/>,
+      element: <Test />,
     },
 
     {
       path: "/login",
-      element: <Login/>,
+      element: <Login />,
     },
     {
       path: "/logbook",
-      element: <LogBookSelection/>,
+      element: <LogBookSelection />,
     },
     {
       path: "/logbookView",
-      element: <LogbookView/>,
+      element: <LogbookView />,
     },
     {
       path: "/assetMaster",
-      element: <AssetMaster/>,
+      element: <AssetMaster />,
     },
     {
       path: "/jobAssign",
-      element: <JobAssign/>,
+      element: <JobAssign />,
     },
     {
       path: "/onDemandjobAssign",
-      element: <OnDemandjobAssignHome/>,
+      element: <OnDemandjobAssignHome />,
     },
     {
       path: "/editTask",
-      element: <TaskFormDialog/>,
+      element: <TaskFormDialog />,
     },
     {
       path: "/addTask",
-      element: <AddTaskFormDialog/>,
-    }
-
+      element: <AddTaskFormDialog />,
+    },
+    {
+      path: "/reportConfig",
+      element: <ReportConfigurator />,
+    },
+    {
+      path: "/reportView",
+      element: <ReportView />,
+    },
   ]);
 
   return (
     <div>
-      <h1 style={{textAlign : 'center'}}>Operations 360</h1>
-    <RouterProvider router={router}></RouterProvider>
+      <h1 style={{ textAlign: "center" }}>Operations 360</h1>
+      <RouterProvider router={router}></RouterProvider>
     </div>
-  )
+  );
 }
 
 export default App;
-
