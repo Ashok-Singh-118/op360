@@ -110,6 +110,7 @@ function App() {
       path: "/activityReviewer",
       element: <ActivityReviewer />,
     },
+    
   ]);
 
   return (
