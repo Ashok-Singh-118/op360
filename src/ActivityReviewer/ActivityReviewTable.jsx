@@ -1,50 +1,58 @@
-import * as React from 'react';
-import { useState } from 'react';
-import PropTypes from 'prop-types';
+import React, { useState } from 'react';
+import Paper from '@mui/material/Paper';
+import TableContainer from '@mui/material/TableContainer';
+import Table from '@mui/material/Table';
+import TableHead from '@mui/material/TableHead';
+import TableBody from '@mui/material/TableBody';
+import TableRow from '@mui/material/TableRow';
+import TableCell from '@mui/material/TableCell';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Collapse from '@mui/material/Collapse';
-import IconButton from '@mui/material/IconButton';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Typography from '@mui/material/Typography';
-import Paper from '@mui/material/Paper';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import {
-  Grid,
-  Container
-} from "@mui/material";
 
+const styles = {
+  typography: {
+    fontSize: '0.9rem',
+    color: 'white',
+    fontWeight: 400,
+  },
+  jobHead: {
+    backgroundColor: '#263238',
+  },
+  activityHead: {
+    backgroundColor: '#546e7a',
+  },
+};
 
 export default function ActivityReviewTable({ rows }) {
   const [open, setOpen] = useState(false);
+
   return (
     <TableContainer component={Paper} sx={{ maxHeight: 340 }}>
       <Table aria-label="collapsible table" stickyHeader>
-        <TableHead className='c1' sx={{ backgroundColor: '#212121' }}> 
+        <TableHead>
           <TableRow>
-            <TableCell align="left"></TableCell>
-            <TableCell align="left">
-              <Typography variant="body1" fontWeight="bold">Job ID</Typography>
+            <TableCell align="left" sx={styles.jobHead}></TableCell>
+            <TableCell align="left" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography }>Job ID</Typography>
             </TableCell>
-            <TableCell align="right">
-              <Typography variant="body1" fontWeight="bold">JobName</Typography>
+            <TableCell align="right" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography }>Job Name</Typography>
             </TableCell>
-            <TableCell align="right">
-              <Typography variant="body1" fontWeight="bold">Schedule Start Time</Typography>
+            <TableCell align="right" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography }>Schedule Start Time</Typography>
             </TableCell>
-            <TableCell align="right">
-              <Typography variant="body1" fontWeight="bold">Schedule Stop Time</Typography>
+            <TableCell align="right" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography }>Schedule Stop Time</Typography>
             </TableCell>
-            <TableCell align="right">
-              <Typography variant="body1" fontWeight="bold">Priority</Typography>
+            <TableCell align="right" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography }>Priority</Typography>
             </TableCell>
-            <TableCell align="right">
-              <Typography variant="body1" fontWeight="bold">Status</Typography>
+            <TableCell align="right" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography }>Status</Typography>
             </TableCell>
           </TableRow>
         </TableHead>
@@ -69,62 +77,39 @@ export default function ActivityReviewTable({ rows }) {
                 <TableCell align="right">{row["Status"]}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
+                <TableCell sx={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12}>
                   <Collapse in={open} timeout="auto" unmountOnExit>
                     <Box sx={{ margin: 1 }}>
                       <Table size="small" aria-label="purchases">
-                        <TableHead sx={{ backgroundColor: '#424242' }}>
+                        <TableHead>
                           <TableRow>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Order</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Activity Name</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Log book</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Schedule Start Time</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Schedule Stop Time</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Actual Start Time</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Actual Stop Time</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Status</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Attachment</Typography>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body1" fontWeight="bold">Action</Typography>
-                            </TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Order</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Activity Name</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Log book</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Start Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Stop Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Start Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Stop Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Status</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Attachment</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Action</TableCell>
                           </TableRow>
                         </TableHead>
                         <TableBody>
-                          {row.Order.map((activity, activityIndex) => {
-                            console.log("Table" + "");
-                            return (
-                              <TableRow key={activityIndex}>
-                                <TableCell>{activityIndex + 1}</TableCell>
-                                <TableCell>{activity["Activity Name"]}</TableCell>
-                                <TableCell>{activity["Log book"]}</TableCell>
-                                <TableCell>{activity["Schedule Start Time"]}</TableCell>
-                                <TableCell>{activity["Schedule Stop Time"]}</TableCell>
-                                <TableCell>{activity["Actual Start Time"]}</TableCell>
-                                <TableCell>{activity["Actual Stop Time"]}</TableCell>
-                                <TableCell>{activity["Status"]}</TableCell>
-                                <TableCell>{activity["Attachment"]}</TableCell>
-                                <TableCell>{activity["Action"]}</TableCell>
-                              </TableRow>
-                            );
-                          })}
+                          {row.Order.map((activity, activityIndex) => (
+                            <TableRow key={activityIndex}>
+                              <TableCell>{activityIndex + 1}</TableCell>
+                              <TableCell>{activity["Activity Name"]}</TableCell>
+                              <TableCell>{activity["Log book"]}</TableCell>
+                              <TableCell>{activity["Schedule Start Time"]}</TableCell>
+                              <TableCell>{activity["Schedule Stop Time"]}</TableCell>
+                              <TableCell>{activity["Actual Start Time"]}</TableCell>
+                              <TableCell>{activity["Actual Stop Time"]}</TableCell>
+                              <TableCell>{activity["Status"]}</TableCell>
+                              <TableCell>{activity["Attachment"]}</TableCell>
+                              <TableCell>{activity["Action"]}</TableCell>
+                            </TableRow>
+                          ))}
                         </TableBody>
                       </Table>
                     </Box>

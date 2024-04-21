@@ -358,7 +358,7 @@ const JobPerformer = () => {
                 </Grid>
                 <Grid item container spacing={0.5}>
                   <Grid item xs={6}>
-                    <PaddedPaper elevation={24} sx={{ height: "20vh" }}>
+                    <PaddedPaper elevation={3} sx={{ height: "20vh" }}>
                       <div style={styles.container}>
                         <HorizontalGraph />
                       </div>

@@ -153,11 +153,12 @@ export default function ActivityReviewer(){
       <Grid container spacing={5}>
   <Grid item xs={12} mt={3}>
   <Container maxWidth="lg">
-  <Paper elevation={4}sx={{ display: 'flex', justifyContent: 'center',height: "10vh",bgcolor:'black', alignItems: 'center'}}>
+  <Paper elevation={4}sx={{ display: 'flex', justifyContent: 'center',height: "10vh", alignItems: 'center'}}>
 
-    <Typography variant="body1" fontWeight="bold" color="white">
-        Activities To Review
-    </Typography>
+  <Typography variant="body1" fontWeight='bold' sx={{ fontFamily: 'Arial, sans-serif' }}>
+   Activities To Review
+</Typography>
+
   </Paper>
   <Paper elevation={4}>
   
@@ -168,9 +169,9 @@ export default function ActivityReviewer(){
     </Grid>
     <Grid item xs={12} mt={3}>
     <Container maxWidth="lg">
-    <Paper elevation={4}sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center',bgcolor:'black',height: "10vh"}}> 
-    <Typography variant="body1" fontWeight="bold" color='white'>
-                Self Jobs To Review
+    <Paper elevation={4}sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center',height: "10vh"}}> 
+    <Typography variant="body1" fontWeight='bold' sx={{ fontFamily: 'Arial, sans-serif' }}>
+  Self Jobs To Review
             </Typography>
           </Paper>
     <Paper elevation={4}>

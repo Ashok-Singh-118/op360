@@ -13,21 +13,23 @@ const data = [
 
 const SparkLineData = ({ data, maxHeight }) => {
   // Calculate the maximum value in the data
+  console.log("MAx height: "+maxHeight)
   const max = Math.max(...data.map(entry => entry.value));
   
   // Scale the height based on the maximum value
-  const scaleHeight = value => (max === 0 ? 0 : (value / max) * maxHeight);
+  const scaleHeight = value => {
+    console.log("Scale: "+max === 0 ? 0 : (value / max) * maxHeight)
+    return(max === 0 ? 0 : (value / max) * maxHeight);}
 
   // Map each data point to a height scaled according to its value
-  const scaledData = data.map(entry => ({
-    date: entry.date,
-    value: scaleHeight(entry.value),
-  }));
+  const scaledData = data.map(entry => (scaleHeight(entry.value)))
 
   return <SparkLineChart data={scaledData} height={maxHeight} plotType="bar" />;
 };
 
+
 const HorizontalGraph = () => {
+  console.log("Horizontal Graph")
   const chartSetting = {
     width: 200,
     height: 200,
