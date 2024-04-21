@@ -28,6 +28,8 @@ import TaskFormDialog from "./taskmaster/TaskFormDialog";
 import AddTaskFormDialog from "./taskmaster/AddTaskFormDialog";
 import ReportConfigurator from "./LogbookReports/ReportConfigurator";
 import ReportView from "./LogbookReports/ReportView";
+import JobPerformer from "./JobPerformer/JobPerformer";
+import ActivityReviewer from "./ActivityReviewer/ActivityReviewer";
 
 function App() {
   const router = createBrowserRouter([
@@ -99,6 +101,14 @@ function App() {
     {
       path: "/reportView",
       element: <ReportView />,
+    },
+    {
+      path: "/jobPerformer",
+      element: <JobPerformer />,
+    },
+    {
+      path: "/activityReviewer",
+      element: <ActivityReviewer />,
     },
   ]);
 
