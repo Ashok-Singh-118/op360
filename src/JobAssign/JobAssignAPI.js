@@ -113,3 +113,123 @@ export const getAllGroupId= async () => {
   }
 };
 
+export const getPerformerAvailability = async (start, stop, userId) => {
+  try {
+    console.log('getPerformerAvailability()')
+    const response = await fetch(
+      `http://localhost:8099/jobassign/performer/availability?start=${start}&stop=${stop}&userId=${userId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: "Basic " + encoded,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+   console.log('Response : ',response)
+   if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  const data = await response.json();
+    if (response.ok) {
+      console.log("Current response for Performer Availability : ", data);
+      return data;
+    }
+  } catch (error) {
+    console.error("Error fetching Performer Availability List", error);
+    // return null;
+  }
+};
+
+export const getAssetAvailability = async (start, stop, assetId) => {
+  try {
+    console.log('getPerformerAvailability()')
+    const response = await fetch(
+      `http://localhost:8099/jobassign/performer/availability?start=${start}&stop=${stop}&userId=${assetId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: "Basic " + encoded,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+   console.log('Response : ',response)
+   if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  const data = await response.json();
+    if (response.ok) {
+      console.log("Current response for Performer Availability : ", data);
+      return data;
+    }
+  } catch (error) {
+    console.error("Error fetching Performer Availability List", error);
+    // return null;
+  }
+};
+
+
+
+
+export const saveJobDetails = async (job) => {
+  console.log("Job Details : ",job)
+  try {
+    const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, 
+      job,
+      {
+        headers: {
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+    if (response.status === 200) {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error("Error occurred while saving job details:", error);
+    return false;
+  }
+};
+
+
+export const getAllDepartmentMap = async () => {
+  try {
+    const response = await axios.get("http://localhost:8099/jobassign/deptcredentials", {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+    });
+    if(response.data)
+    {
+      console.log("Current response for Department Map : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Department Map:", error);
+    // return null;
+  }
+};
+
+
+export const getAllCalendarAssignedEvents = async (userId) => {
+  try {
+    const response = await axios.get(`http://localhost:8099/jobassign/events?userId=${userId}`, {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+    });
+    if(response.data)
+    {
+      console.log("Current response for Calendar Events  : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Calendar Events:", error);
+    // return null;
+  }
+};
+

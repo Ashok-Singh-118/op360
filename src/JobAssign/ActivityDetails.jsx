@@ -20,9 +20,17 @@ import {
   tableCellClasses,
 } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { fetchAllUsers, getAllUserGroupsData } from "./JobAssignAPI";
+import { fetchAllUsers, getAllUserGroupsData, getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
+import dayjs from "dayjs";
+import LinearProgress from '@mui/material/LinearProgress';
+
+import MuiAlert from '@mui/material/Alert';
+
+
+
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -43,29 +51,46 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   },
 }));
 
-const handleSnackBarClose = (event, reason, setOpenSnack) => {
+const handleSnackBarClose = (event, reason,setSnackbarOpen) => {
   if (reason === "clickaway") {
     return;
   }
 
-  setOpenSnack(false);
+  setSnackbarOpen(false);
 };
 
 const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityDetailsObject,selectedOption,currentAssetForSelectedTask,userEditedActivityDetails,setUserEditedActivityDetails
-  ,performerList, setPerformerList,approverList, setApproverList
+  ,performerList, setPerformerList,approverList, setApproverList,fromdate,todate,toggleChecked,userGroupMap, allUsersData,setCopytoallperformer,copytoallperformer,validationForActivityDetails
+  // ,severityText,
+  // setSeverityText,
+  // severityType,
+  // setSeverityType,
+  // snackbarOpen,
+  // setSnackbarOpen,
 }) => {
-  const [openSnack, setOpenSnack] = useState(false);
-  const [copytoallperformer, setCopytoallperformer] = useState(false);
-  const [performer, setPerformer] = useState("");
-  //const [performerList, setPerformerList] = useState([]);
-  const [asset, setAsset] = useState("");
-  const [assetList, setAssetList] = useState([]);
-  //const [approver, setApprover] = useState("");
-  //const [approverList, setApproverList] = useState([]);
-  const [checked, setChecked] = useState(true);
+  //const [openSnack, setOpenSnack] = useState(false);
+  
+const [severityText,setSeverityText]=useState("")
+const [severityType,setSeverityType]=useState("info")
+const [snackbarOpen,setSnackbarOpen]=useState(false) 
+
+const handleSnackBarClose = (event, reason) => {
+  if (reason === "clickaway") {
+    return;
+  }
+
+  setSnackbarOpen(false);
+};
+  // const [performer, setPerformer] = useState("");
+  // //const [performerList, setPerformerList] = useState([]);
+  // const [asset, setAsset] = useState("");
+  // const [assetList, setAssetList] = useState([]);
+  // //const [approver, setApprover] = useState("");
+  // //const [approverList, setApproverList] = useState([]);
+  // const [checked, setChecked] = useState(true);
   //This is for creating activity JSON
 
-  function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList) {
+  function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,selectedOption) {
     return {
         taskId: taskId,
         taskName: taskName,
@@ -120,34 +145,89 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
     };
 }
 
+// function JobDetails(task,jobID, instrument, assigner, approver, scheduledJobStartTime, scheduledJobEndTime, actualJobStartTime, actualJobEndTime, priority) {
+//   this.task=task||null
+//   this.jobID = jobID || null;
+//   this.instrument = instrument || null;
+//   this.assigner = assigner || null;
+//   this.approver = approver || null;
+//   this.scheduledJobStartTime = scheduledJobStartTime || null;
+//   this.scheduledJobEndTime = scheduledJobEndTime || null;
+//   this.actualJobStartTime = actualJobStartTime || null;
+//   this.actualJobEndTime = actualJobEndTime || null;
+//   this.priority = priority || null;
+// }
+
+// function createTask(
+//   creationTime,
+//   taskName,
+//   taskId,
+//   status,
+//   reviewer,
+//   remarks,
+//   description,
+//   creator,
+//   hourMinutes,
+//   activityList
+// ) {
+//   return {
+//       creationTime: creationTime || null,
+//       taskName: taskName || null,
+//       taskId: taskId || null,
+//       status: status || null,
+//       reviewer: reviewer || null,
+//       remarks: remarks || null,
+//       description: description || null,
+//       creator: creator || null,
+//       hourMinutes: hourMinutes || null,
+//       activityList: activityList || [],
+//   };
+// }
+
   
 
-  async function getAllPerformerAndApprover() {
-    console.log("getAllPerformerAndApprover()");
-    let allUsers = await fetchAllUsers();
-    let fetched_performerList = [];
-    let fetched_approverList=[]
-    allUsers.forEach((user) => {
-      if (user.allotedPages.includes("Performer"))
-      {
-        fetched_performerList.push(user.userId);
-      }
-      if(user.allotedPages.includes("ActivityReviewer"))
-      {
-        fetched_approverList.push(user.userId);
-      }
-    });
-    console.log('Fetched Performer List : ',fetched_performerList)
-    console.log('Fetched Approver List : ',fetched_approverList)
-    setPerformerList(fetched_performerList)
-    setApproverList(fetched_approverList)
-  }
+  // async function getAllPerformerAndApprover() {
+  //   console.log("getAllPerformerAndApprover()");
+  //   console.log("Current All Users Data : ",allUsersData)
+  //   let allUsers = await fetchAllUsers();
+  //   let fetched_performerList = [];
+  //   let fetched_approverList=[]
+  //   allUsers.forEach((user) => {
+  //     if (user.allotedPages.includes("Performer"))
+  //     {
+  //       fetched_performerList.push(user.userId);
+  //     }
+  //     if(user.allotedPages.includes("ActivityReviewer"))
+  //     {
+  //       fetched_approverList.push(user.userId);
+  //     }
+  //   });
+  //   console.log('Fetched Performer List : ',fetched_performerList)
+  //   console.log('Fetched Approver List : ',fetched_approverList)
+  //   setPerformerList(fetched_performerList)
+  //   setApproverList(fetched_approverList)
+  // }
 
 
   const fetchCurrentActivityList=(activityList)=>
   {
+    //let current_duration =0;
+    let current_starttime=dayjs(fromdate);
+
+    let current_performerType=null;
+    let current_groupOrDept=null;
+    let boolean_current_groupOrDept=false;
+    current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
+    current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
+
+    boolean_current_groupOrDept=current_performerType==='Performer'?false:true
+    
     const newList = activityList.map(obj => {
       // Apply the function constructor to create a new Activity object
+      const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      current_starttime=current_starttime.add(obj.duration,'minute');
+      //const duration = endTime.diff(startTime, 'millisecond');
       return createActivity(
         obj.taskId || null,
         obj.taskName || null,
@@ -161,8 +241,10 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
         obj.yPos || null,
         obj.performer || "",
         obj.approver || "",
-        obj.scheduledActivityStartTime || null,
-        obj.scheduledActivityEndTime || null,
+        // obj.scheduledActivityStartTime || null,
+        // obj.scheduledActivityEndTime || null,        
+        startTime,
+        endTIme,
         obj.actualActivityStartTime || null,
         obj.actualActivityEndTime || null,
         obj.notBelongToPerformer || false,
@@ -184,9 +266,12 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
         obj.assetName || "",
         obj.assetIDList || [],
         obj.assetNameList || [],
-        obj.groupOrDept || false,
-        obj.groupOrDeptName || null,
-        obj.performerType || null,
+        //obj.groupOrDept || false,
+        //obj.groupOrDeptName || null,
+        //obj.performerType || null,
+        boolean_current_groupOrDept,
+        current_groupOrDept,
+        current_performerType,
         obj.getGroupOrDeptWisePerformer || null,
         obj.completedActivity || 0,
         obj.pendingActivity || 0,
@@ -203,33 +288,156 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
   });
   return newList;
   }
-  useEffect(()=>
-{
-  
-  if(currentAssetForSelectedTask&&currentAssetForSelectedTask.activityList)
-  {
-    // currentAssetForSelectedTask.activityList.fo
-    
-    if(!userEditedActivityDetails)
-    {
-      getAllPerformerAndApprover()
-  console.log('Fetched Activity List : ',currentAssetForSelectedTask)
-      let updatedActivityList=fetchCurrentActivityList(currentAssetForSelectedTask.activityList);
-    console.log("Updated Activity List : ",updatedActivityList)
-    setCurrentActivityDetailsObject(updatedActivityList);
-    }
-  }
-},[])
 
-const handlePerformerChange = async(event, row, index) => {
+  function createUserDropdown(userName, userValue) {
+    return {
+      userName: userName,
+      userValue: userValue
+    };
+  }
   
-  const updatedList = [...currentActivityDetailsObject];
-  const updatedObject = { ...updatedList[index] };
-  updatedObject.performer = event.target.value;
-  updatedList[index] = updatedObject;
-  setCurrentActivityDetailsObject(updatedList)
-  setUserEditedActivityDetails(true)
-};
+
+  const getAllPerformerAndApprover = () => {
+    console.log("getAllPerformerAndApprover() called");
+    console.log("All Users Data : ", allUsersData);
+    console.log("userGroup Map : ", userGroupMap);
+    if (selectedOption.toLowerCase() === "usergroup") {
+      console.log("The current check for performer will be of UserGroup");
+      let fetched_performerList = [];
+      let fetched_approverList = [];
+      allUsersData.forEach((user) => {
+        if (
+          user.allotedPages.some((page) => page.toLowerCase() === "performer")
+        )
+        {
+          // let userAvailable=false;
+          for (const userId of user.group) {
+            console.log("Current UserId Check of user.group List => ", userId);
+            console.log(
+              "Current Group Check => ",
+              task.split("=>")[0].toLowerCase().trim()
+            );
+            console.log(
+              "Key present in Map => ",
+              userGroupMap.has(userId) &&
+                userGroupMap.get(userId).toLowerCase().trim()
+            );
+            console.log(
+              "Current Group : ",
+              task.split("=>")[0].toLowerCase().trim()
+            );
+            if (
+              userGroupMap.has(userId) &&
+              userGroupMap.get(userId).toLowerCase().trim() ===
+                task.split("=>")[0].toLowerCase().trim()
+            ) {
+              console.log("Performer => ", user, userId);
+              fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
+              // break;
+            }
+          }
+          
+        }
+        if (user.allotedPages.includes("ActivityReviewer")) {
+          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
+        }
+      });
+      console.log("Final Group Performer => ",fetched_performerList)
+      setPerformerList(fetched_performerList)
+      setApproverList(fetched_approverList)
+    } else if (selectedOption.toLowerCase() === "department") {
+      console.log("The current check for performer will be of Department");
+      let fetched_performerList = [];
+      let fetched_approverList = [];
+      allUsersData.forEach((user) => {
+        if (
+          user.allotedPages.some((page) => page.toLowerCase() === "performer")
+        ) {
+          console.log("User Department => ",user.department.toLowerCase().trim())
+          if (user.department.toLowerCase().trim() === task.split("=>")[0].toLowerCase().trim()) {
+            fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
+          }
+        }
+        if (user.allotedPages.includes("ActivityReviewer")) {
+          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
+        }
+      });
+      console.log("Department Performer List => ", fetched_performerList);
+      setPerformerList(fetched_performerList)
+      setApproverList(fetched_approverList)
+    }
+    
+  };
+  useEffect(() => {
+    console.log(
+      "Selected Activity List : ",
+      currentAssetForSelectedTask.activityList
+    );
+    console.log("Current User Group Map : ", userGroupMap);
+    if (
+      currentAssetForSelectedTask &&
+      currentAssetForSelectedTask.activityList
+    ) {
+      if (!userEditedActivityDetails) {
+        getAllPerformerAndApprover();
+        console.log("Fetched Activity List : ", currentAssetForSelectedTask);
+        let updatedActivityList = fetchCurrentActivityList(
+          currentAssetForSelectedTask.activityList
+        );
+        console.log("Updated Activity List : ", updatedActivityList);
+        setCurrentActivityDetailsObject(updatedActivityList);
+      }
+    }
+    // if (toggleChecked || !toggleChecked) {
+    //   let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+    //   console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+
+    //   let resetPerformerList = copyCurrentActivityDetails.map((data) => {
+    //       // Update the performer value to an empty string
+    //       data.performer = '';
+    //       return data;  // Return the modified data object
+    //   });
+
+    //   console.log("Reset Performer List: ", resetPerformerList);
+    //   setCurrentActivityDetailsObject(resetPerformerList);
+    // }
+  }, []);
+
+  const handlePerformerChange = async (event, row, index) => {
+    console.log("handlePerformerChange() called ");
+    console.log("Current Selected StartDate : ", fromdate);
+    //console.log('Formatted DateAndTime : ',dayjs(fromdate).format('YYYY-MM-DD HH:mm:ss.SSS'))
+    const updatedList = [...currentActivityDetailsObject];
+    const updatedObject = { ...updatedList[index] };
+    updatedObject.performer = event.target.value;
+    let start = dayjs(updatedObject.scheduledActivityStartTime).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    let stop = dayjs(updatedObject.scheduledActivityEndTime).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
+    let userId = "info@greenwave.co.in"; //later on it will be changed dynamically
+    let performerAvailabilityList = await getPerformerAvailability(
+      start,
+      stop,
+      userId
+    ); //The performer availability for the given time is getting checked
+    console.log("Fetched Performer List : ", performerAvailabilityList);
+    if (performerAvailabilityList) {
+      row.performerAvlReasons=performerAvailabilityList
+      if (performerAvailabilityList.length > 0) {
+        updatedObject.available = false;
+      }
+      else
+      {
+        updatedObject.available = true;
+      }
+    }
+    updatedList[index] = updatedObject;
+    setCurrentActivityDetailsObject(updatedList);
+    setUserEditedActivityDetails(true);
+  };
 
 const handleApproverChange= (event, row, index) => {
   
@@ -241,52 +449,145 @@ const handleApproverChange= (event, row, index) => {
   setUserEditedActivityDetails(true)
 };
 
-const handleAssetChange = (event, row, index) => {
+const handleAssetChange = async(event, row, index) => {
   const updatedList = [...currentActivityDetailsObject];
   const updatedObject = { ...updatedList[index] };
   const selectedAsset = event.target.value;
   updatedObject.assetName = selectedAsset;
-
+  let assetId=null;
   if (updatedObject.assetNameList) {
       const findIndex = updatedObject.assetNameList.findIndex(asset => asset === selectedAsset);
       if (findIndex !== -1) {
           if (updatedObject.assetIDList) {
               updatedObject.assetId = updatedObject.assetIDList[findIndex];
+              assetId=updatedObject.assetIDList[findIndex];
           }
       }
   }
+  let start = dayjs(updatedObject.scheduledActivityStartTime).format(
+    "YYYY-MM-DD HH:mm:ss.SSS"
+  );
+  let stop = dayjs(updatedObject.scheduledActivityEndTime).format(
+    "YYYY-MM-DD HH:mm:ss.SSS"
+  );
+  console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
+  const assetAvailableReasons=await getAssetAvailability(start,stop,assetId)
 
+  console.log("Fetched Asset Availability reasons List : ", assetAvailableReasons);
+  if (assetAvailableReasons) {
+    row.assetAvlReasons
+    =assetAvailableReasons
+    if (assetAvailableReasons.length > 0) {
+      updatedObject.assetAvailable= false;
+    }
+    else
+      {
+        updatedObject.available = true;
+      }
+  }
   updatedList[index] = updatedObject;
   setCurrentActivityDetailsObject(updatedList);
   setUserEditedActivityDetails(true);
 };
 
 
+const handleCopyToAllPerformers=async(event)=>
+{
+  console.log("handleCopyToAllPerformers() called")
+ 
+  console.log("Current Activity Details ",currentActivityDetailsObject)
+  setCopytoallperformer(false)
+  if(toggleChecked)
+  {
+    console.log("Toggle is checked i.e Individuals")
+    if(currentActivityDetailsObject[0].performer.length>0&&currentActivityDetailsObject[0].approver.length>0)
+    {
+      let currentperformer=currentActivityDetailsObject[0].performer;
+      let currentapprover=currentActivityDetailsObject[0].approver;
+      let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+      console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+      
+      
+      let resetList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
+        let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+        let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+        console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
+        let userId = "info@greenwave.co.in"; //later on it will be changed dynamically
+        let performerAvailabilityList = await getPerformerAvailability(start, stop, userId); //The performer availability for the given time is getting checked
+        console.log("Fetched Performer List : ", performerAvailabilityList);
+        if (performerAvailabilityList) {
+          data.performerAvlReasons = performerAvailabilityList;
+          if (performerAvailabilityList.length > 0) {
+            data.available = false;
+          } else {
+            data.available = true;
+          }
+        }
+        data.performer = currentperformer;
+        data.approver = currentapprover;
+        return data;
+    }));
+    
+    console.log("resetList:", resetList);
+    
+      
+      console.log("Reset Performer List: ", resetList);
+      setCurrentActivityDetailsObject(resetList);
+      setCopytoallperformer(true);
+    }
+    else{
+      setSeverityText('Please fill the first row ! ')
+      setSeverityType('error')
+      setSnackbarOpen(true)
+    }
+  }
+  else{
+    console.log("Toggle is unchecked")
+    if(currentActivityDetailsObject[0].approver.length>0)
+    {
+      //let currentperformer=currentActivityDetailsObject[0].performer;
+      let currentapprover=currentActivityDetailsObject[0].approver;
+      let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+      console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+      
+      let resetList = copyCurrentActivityDetails.map((data) => {
+         
+          //data.performer = currentperformer;
+          data.approver=currentapprover;
+          return data; 
+      })
+      
+      console.log("Reset Performer List: ", resetList);
+      setCurrentActivityDetailsObject(resetList);
+      setCopytoallperformer(true);
+    }
+    else{
+      setSeverityText('Please fill the first row ! ')
+      setSeverityType('error')
+      setSnackbarOpen(true)
+    }
+  }
+}
+
 
   return (
     <>
-      {/* <Snackbar
-        open={openSnack}
-        // autoHideDuration={6000}
-        onClose={(event, reason) =>
-          handleSnackBarClose(event, reason, setOpenSnack)
-        }
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={6000}
+        onClose={(event, reason) => handleSnackBarClose(event, reason)}
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
       >
-        <Alert
-          onClose={(event, reason) =>
-            handleSnackBarClose(event, reason, setOpenSnack)
-          }
-          severity="warning"
+        <MuiAlert
+          elevation={6}
           variant="filled"
-          sx={{ width: "100%", alignItems: "center" }}
+          onClose={handleSnackBarClose}
+          severity={severityType} // You can adjust severity based on your requirement
+          sx={{ width: "100%" }}
         >
-          <Typography variant="h6">Invalid Date Selection</Typography>
-          <Typography variant="body1">
-            Job can't be assigned in past.
-          </Typography>
-        </Alert>
-      </Snackbar> */}
+          {severityText}
+        </MuiAlert>
+      </Snackbar>
 
       <div
         style={{
@@ -297,7 +598,7 @@ const handleAssetChange = (event, row, index) => {
         }}
       >
         <div>
-          Current Group :
+          Current {selectedOption} :
           <span style={{ fontWeight: "bold", color: "#0E2954" }}>
             &nbsp;{task.split("=>")[0]}
           </span>
@@ -306,9 +607,11 @@ const handleAssetChange = (event, row, index) => {
           Copy to All Performer
           <Checkbox
             checked={copytoallperformer}
-            onChange={(event) => {
-              setCopytoallperformer(event.target.checked);
-            }}
+            // onChange={(event) => {
+            //   setCopytoallperformer(event.target.checked);
+            // }}
+            //value={copytoallperformer}
+            onChange={(event) => handleCopyToAllPerformers(event)}
             inputProps={{ "aria-label": "controlled" }}
           />
         </div>
@@ -334,72 +637,97 @@ const handleAssetChange = (event, row, index) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {
-              currentActivityDetailsObject.map((row, index) => (
-                <StyledTableRow
-                  key={index + 1}
-                  //   {row.cellId}
-                >
-                  <StyledTableCell align="center" component="th" scope="row">
-                    {index + 1}
-                  </StyledTableCell>
-                  <StyledTableCell align="center">
-                    {row.activityName}
-                  </StyledTableCell>
-                  <StyledTableCell align="center">
-                    {(row.available && (
-                      <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                    )) || <CancelIcon sx={{ color: "red" }} />}
-                  </StyledTableCell>
-                  <StyledTableCell align="center">
-                    <FormControl required fullWidth>
-                      <InputLabel id="demo-simple-select-required-label">
-                        Select Performer
-                      </InputLabel>
-                      <Select
-                        labelId="demo-simple-select-required-label"
-                        id="demo-simple-select-required"
-                        label="Select performer"
-                        value={row.performer}
-                        onChange={(event)=>{handlePerformerChange(event,row,index)}}
-                        title="Select performer"
-                        //   disabled={elem.disabled}
-                        required={true}
-                        fullWidth
-                      >
-                        {performerList.map((itm, index) => (
-                          <MenuItem key={index} value={itm}>
-                            {itm}
+            {currentActivityDetailsObject.map((row, index) => (
+              <StyledTableRow
+                key={index + 1}
+                //   {row.cellId}
+              >
+                <StyledTableCell align="center" component="th" scope="row">
+                  {index + 1}
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  {row.activityName}
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  {row.available && row.performer.length > 0 ? (
+                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                  ) : row.performer.length === 0 ? (
+                    <div>-</div>
+                  ) : (
+                    <CancelIcon sx={{ color: "red" }} />
+                  )}
+                </StyledTableCell>
+
+                <StyledTableCell align="center">
+                  <FormControl required fullWidth disabled={!toggleChecked}>
+                    <InputLabel id="demo-simple-select-required-label">
+                      Select Performer
+                    </InputLabel>
+                    <Select
+                      labelId="demo-simple-select-required-label"
+                      id="demo-simple-select-required"
+                      label="Select performer"
+                      value={row.performer}
+                      onChange={(event) => {
+                        handlePerformerChange(event, row, index);
+                      }}
+                      title="Select performer"
+                      //   disabled={elem.disabled}
+                      required={true}
+                      fullWidth
+                      error={
+                        toggleChecked &&
+                        validationForActivityDetails &&
+                        row.performer === ""
+                      }
+                    >
+                      {performerList.map((itm, index) => (
+                        <MenuItem key={index} value={itm.userValue}>
+                          <span style={{ fontWeight: "bold" }}>
+                            {itm.userName}
+                          </span>
+                          {" " + itm.userValue}
+                        </MenuItem>
+                      ))}
+                      {performerList.length === 0 && <LinearProgress />}
+                    </Select>
+                  </FormControl>
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  <FormControl required fullWidth>
+                    <InputLabel id="demo-simple-select-required-label">
+                      Select Approver
+                    </InputLabel>
+                    <Select
+                      labelId="demo-simple-select-required-label"
+                      id="demo-simple-select-required"
+                      label="Select Approver"
+                      value={row.approver}
+                      onChange={(event) => {
+                        handleApproverChange(event, row, index);
+                      }}
+                      title="Select Approver"
+                      //   disabled={elem.disabled}
+                      required={true}
+                      fullWidth
+                      error={
+                        validationForActivityDetails && row.approver === ""
+                      }
+                    >
+                      {approverList.length > 0 &&
+                        approverList.map((itm, index) => (
+                          <MenuItem key={index} value={itm.userValue}>
+                            <span style={{ fontWeight: "bold" }}>
+                              {itm.userName}
+                            </span>
+                            {" " + itm.userValue}
                           </MenuItem>
                         ))}
-                      </Select>
-                    </FormControl>
-                  </StyledTableCell>
-                  <StyledTableCell align="center">
-                    <FormControl required fullWidth>
-                      <InputLabel id="demo-simple-select-required-label">
-                        Select Approver
-                      </InputLabel>
-                      <Select
-                        labelId="demo-simple-select-required-label"
-                        id="demo-simple-select-required"
-                        label="Select Approver"
-                        value={row.approver}
-                        onChange={(event)=>{handleApproverChange(event,row,index)}}
-                        title="Select Approver"
-                        //   disabled={elem.disabled}
-                        required={true}
-                        fullWidth
-                      >
-                        {approverList.map((itm, index) => (
-                          <MenuItem key={index} value={itm}>
-                            {itm}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  </StyledTableCell>
-                  {/* {selectedOption === "UserGroup" ? (
+                      {approverList.length === 0 && <LinearProgress />}
+                    </Select>
+                  </FormControl>
+                </StyledTableCell>
+                {/* {selectedOption === "UserGroup" ? (
                 <StyledTableCell align="center">
                   <Switch
                     checked={checked}
@@ -408,7 +736,7 @@ const handleAssetChange = (event, row, index) => {
                   />
                 </StyledTableCell>
               ) : null} */}
-                  {/* {selectedOption === "Department" ? (
+                {/* {selectedOption === "Department" ? (
                 <StyledTableCell align="center">
                   <Switch
                     checked={checked}
@@ -417,37 +745,52 @@ const handleAssetChange = (event, row, index) => {
                   />
                 </StyledTableCell>
               ) : null} */}
-                  <StyledTableCell align="center">
-                    {(row.assetAvailable && (
-                      <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                    )) || <CancelIcon sx={{ color: "red" }} />}
-                  </StyledTableCell>
-                  <StyledTableCell align="center">
-                    <FormControl fullWidth >
-                      <InputLabel id="demo-simple-select-required-label">
-                        Select Asset
-                      </InputLabel>
-                      <Select
-                        id="asset-table"
-                        label="Select Asset"
-                        value={row.assetName}
-                        onChange={(event) => handleAssetChange(event,row,index)}
-                        title="Select Asset"
-                        //   disabled={elem.disabled}
-                        disabled={row.performer===''||row.approver===''}
-                        fullWidth
-                      >
-                        {row.assetNameList &&
-                          row.assetNameList.map((itm, index) => (
-                            <MenuItem key={index} value={itm}>
-                              {itm}
-                            </MenuItem>
-                          ))}
-                      </Select>
-                    </FormControl>
-                  </StyledTableCell>
-                </StyledTableRow>
-              ))}
+                <StyledTableCell align="center">
+                  {/* {(row.assetAvailable && (
+                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                  )) || <CancelIcon sx={{ color: "red" }} />} */}
+                   {row.assetAvailable &&  row.assetName.length > 0 ? (
+                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                  ) : row.assetName.length === 0 ? (
+                    <div>-</div>
+                  ) : (
+                    <CancelIcon sx={{ color: "red" }} />
+                  )}
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  <FormControl
+                    fullWidth
+                    error={validationForActivityDetails && row.assetName === ""}
+                  >
+                    <InputLabel id="demo-simple-select-required-label">
+                      Select Asset
+                    </InputLabel>
+                    <Select
+                      id="asset-table"
+                      label="Select Asset"
+                      value={row.assetName}
+                      onChange={(event) => handleAssetChange(event, row, index)}
+                      title="Select Asset"
+                      //   disabled={elem.disabled}
+                      disabled={
+                        (row.performer === "" && toggleChecked) ||
+                        row.approver === ""
+                      }
+                      fullWidth
+                    >
+                      {row.assetNameList &&
+                        row.assetNameList.length > 0 &&
+                        row.assetNameList.map((itm, index) => (
+                          <MenuItem key={index} value={itm}>
+                            {itm}
+                          </MenuItem>
+                        ))}
+                      {row.assetNameList.length === 0 && <LinearProgress />}
+                    </Select>
+                  </FormControl>
+                </StyledTableCell>
+              </StyledTableRow>
+            ))}
           </TableBody>
         </Table>
       </TableContainer>
