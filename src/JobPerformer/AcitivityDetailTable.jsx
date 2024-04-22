@@ -214,7 +214,7 @@ if (isData1Included) {
           body={(rowData) => (
             startedActivity.some(activity => compareObjects(activity, rowData))? (
               <Link
-                to={`/abc`}
+                to={`/logbook`}
                 
               >
                 {rowData.activityName}

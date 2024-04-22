@@ -70,7 +70,7 @@ const JobPerformer = () => {
   const [minorCount,setMinorCount]=useState(0)
   const [jobData,setJobData]=useState(null)
   const[calenderData,setCalenderData]=useState([])
-  const performer='sreepriya.roy@greenwave.co.in'
+  const performer='ashok.singh@greenwave.co.in'
   const setInitialStates = () => {
       //setshowCalendar(true);
       //setTabvalue("1");
@@ -125,10 +125,15 @@ const JobPerformer = () => {
             timeZone: 'Asia/Kolkata',
             day: '2-digit',
             month: '2-digit',  
+            year: 'numeric',
           };
-          //console.log("Current date=================>"+currentDate.toLocaleString('en-IN', options).split('T')[0]/*.replace(/\//g, '-')*/)
-          return currentDate.toLocaleString('en-IN', options).split('T')[0].replace(/\//g, '-');
+          let date=currentDate.toLocaleString('en-IN', options).replace(/\//g, '-');
+          console.log("Current date========>")
+          console.log(date)
+          return date 
+          //currentDate.toLocaleString('en-IN', options).split('T')[0].replace(/\//g, '-');
         }
+
 
         data.forEach(item => {
           const jobname = item.task.taskName;
@@ -155,7 +160,7 @@ const JobPerformer = () => {
             }
               if(new Date(scheduledStartTime).getDate()===new Date().getDate())
                 setCurrentActivityDetails(prev=>([...prev,jobDetail]))
-              if(new Date(scheduledStartTime).getDate()<new Date().getDate())
+              if(new Date(scheduledStartTime).getDate()<new Date().getDate()&& activityActualstart!=='-'&& activityActualend!=='-')
                 setPendingActivityDetails(prev=>([...prev,jobDetail]))
               if(new Date(scheduledStartTime).getDate()>new Date().getDate()){
                 setUpcomingActivityDetails(prev=>([...prev,jobDetail]))
@@ -197,7 +202,13 @@ const JobPerformer = () => {
     useEffect(()=>{
      fetchData()
       },[])
-  useEffect(()=>{
+  
+      // useEffect(()=>{
+      //   console.log(calenderData)
+      //    },[calenderData])
+     
+  
+      useEffect(()=>{
      const interval = setInterval(() => {
          fetchData()
       setInitialStates();
@@ -216,11 +227,11 @@ const JobPerformer = () => {
       <Grid container>
         <Grid item xs={12}>
           <Container maxWidth="lg">
-            <Grid container spacing={2} mt={3}>
+            {/* <Grid container spacing={2} mt={3}>
               <Grid item container xs={4} spacing={0.5}>
                 <Grid item xs={12}>
                   <PaddedPaper
-                    elevation={3}
+                    elevation={24}
                     sx={{ display: "flex", justifyContent: "space-between" }}
                   >
                     <Typography>Upcoming</Typography>
@@ -435,7 +446,7 @@ const JobPerformer = () => {
                   </Grid>
                 </Grid>
               </Grid>
-            </Grid>
+            </Grid> */}
             <Grid container spacing={2} mt={3}>
               <Grid item xs={12}>
                 <PaddedPaper
@@ -478,8 +489,8 @@ const JobPerformer = () => {
                                 "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
                             }}
                             initialView="dayGridMonth"
-                            editable={true}
-                            selectable={true}
+                            //editable={true}
+                            //selectable={true}
                             selectMirror={true}
                             dayMaxEvents={true}
                             // select={handleDateClick}

@@ -28,7 +28,14 @@ const styles = {
 };
 
 export default function ActivityReviewTable({ rows }) {
-  const [open, setOpen] = useState(false);
+  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
+  console.log("Json======")
+  console.log(rows)
+  const handleRowClick = (index) => {
+    const newOpenRows = [...openRows];
+    newOpenRows[index] = !newOpenRows[index];
+    setOpenRows(newOpenRows);
+  };
 
   return (
     <TableContainer component={Paper} sx={{ maxHeight: 340 }}>
@@ -37,22 +44,22 @@ export default function ActivityReviewTable({ rows }) {
           <TableRow>
             <TableCell align="left" sx={styles.jobHead}></TableCell>
             <TableCell align="left" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography }>Job ID</Typography>
+              <Typography variant="body1" sx={styles.typography}>Job ID</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography }>Job Name</Typography>
+              <Typography variant="body1" sx={styles.typography}>Job Name</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography }>Schedule Start Time</Typography>
+              <Typography variant="body1" sx={styles.typography}>Schedule Start Time</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography }>Schedule Stop Time</Typography>
+              <Typography variant="body1" sx={styles.typography}>Schedule Stop Time</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography }>Priority</Typography>
+              <Typography variant="body1" sx={styles.typography}>Priority</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography }>Status</Typography>
+              <Typography variant="body1" sx={styles.typography}>Status</Typography>
             </TableCell>
           </TableRow>
         </TableHead>
@@ -64,21 +71,21 @@ export default function ActivityReviewTable({ rows }) {
                   <IconButton
                     aria-label="expand row"
                     size="small"
-                    onClick={() => setOpen(!open)}
+                    onClick={() => handleRowClick(index)}
                   >
-                    {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+                    {openRows[index] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                   </IconButton>
                 </TableCell>
-                <TableCell align="left">{row["Job ID"]}</TableCell>
-                <TableCell align="right">{row["Job Name"]}</TableCell>
-                <TableCell align="right">{row["Schedule Start Time"]}</TableCell>
-                <TableCell align="right">{row["Schedule Stop Time"]}</TableCell>
-                <TableCell align="right">{row["Priority"]}</TableCell>
-                <TableCell align="right">{row["Status"]}</TableCell>
+                <TableCell align="left">{row.jobID}</TableCell>
+                <TableCell align="right">{row.task.taskName}</TableCell>
+                <TableCell align="right">{row.scheduledJobStartTime}</TableCell>
+                <TableCell align="right">{row.scheduledJobEndTime}</TableCell>
+                <TableCell align="right">{row.priority}</TableCell>
+                <TableCell align="right">{row.jobStatus}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell sx={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12}>
-                  <Collapse in={open} timeout="auto" unmountOnExit>
+                  <Collapse in={openRows[index]} timeout="auto" unmountOnExit>
                     <Box sx={{ margin: 1 }}>
                       <Table size="small" aria-label="purchases">
                         <TableHead>
@@ -91,23 +98,19 @@ export default function ActivityReviewTable({ rows }) {
                             <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Start Time</TableCell>
                             <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Stop Time</TableCell>
                             <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Status</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Attachment</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Action</TableCell>
                           </TableRow>
                         </TableHead>
                         <TableBody>
-                          {row.Order.map((activity, activityIndex) => (
+                          {row.task.activityList.map((activity, activityIndex) => (
                             <TableRow key={activityIndex}>
-                              <TableCell>{activityIndex + 1}</TableCell>
-                              <TableCell>{activity["Activity Name"]}</TableCell>
-                              <TableCell>{activity["Log book"]}</TableCell>
-                              <TableCell>{activity["Schedule Start Time"]}</TableCell>
-                              <TableCell>{activity["Schedule Stop Time"]}</TableCell>
-                              <TableCell>{activity["Actual Start Time"]}</TableCell>
-                              <TableCell>{activity["Actual Stop Time"]}</TableCell>
-                              <TableCell>{activity["Status"]}</TableCell>
-                              <TableCell>{activity["Attachment"]}</TableCell>
-                              <TableCell>{activity["Action"]}</TableCell>
+                              <TableCell>{activity.sequence}</TableCell>
+                              <TableCell>{activity.activityName}</TableCell>
+                              <TableCell>{activity.logbook}</TableCell>
+                              <TableCell>{activity.scheduledActivityStartTime}</TableCell>
+                              <TableCell>{activity.scheduledActivityEndTime}</TableCell>
+                              <TableCell>{activity.actualActivityStartTime}</TableCell>
+                              <TableCell>{activity.actualActivityEndTime}</TableCell>
+                              <TableCell>{activity.actvityStatus}</TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
