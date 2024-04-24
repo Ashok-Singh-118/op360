@@ -233,3 +233,50 @@ export const getAllCalendarAssignedEvents = async (userId) => {
   }
 };
 
+export const getOnEventClickJob = async (start,stop,taskname) => {//taskname will later be converted to jobname
+  try {
+    console.log('getOnEventClickJob() called ')
+    const response = await axios.get(`http://localhost:8099/jobassign/jobdetails`, {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+      params: { start: start, stop: stop,taskname:taskname }
+    });
+    if(response.data)
+    {
+      console.log("Current response for Calendar Click Job  : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Calendar JobDetails:", error);
+    // return null;
+  }
+};
+
+
+export const deleteJobDetails = async (job) => {
+  console.log("Job Details to Detete: ",job)
+  try {
+    const response = await axios.delete(`http://localhost:8099/jobassign/deletejobs`, 
+    { data: job},
+      {
+        headers: {
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+    if (response.status === 200) {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error("Error occurred while saving job details:", error);
+    return false;
+  }
+};
+
+
+
+

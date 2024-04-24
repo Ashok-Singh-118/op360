@@ -420,7 +420,10 @@ const renderSelectGroup = useMemo(() => {
     
     let assetGroup_data=await  getSelectedOptionTask(event.target.value);
     console.log("Asset Data from DB :  ",assetGroup_data)
+    if(assetGroup_data)
+    {
     setAssetDataFromDb(assetGroup_data)
+    }
     setAssetGroup(event.target.value)
     setSelectedOption('')//user  is changing the main asset Group so we need to reset the resources
     setTask('')
@@ -800,7 +803,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
             value={priority}
             //defaultValue={priority || "Critical"}
             onChange={(event) => setPriority(event.target.value)}
-            title="Asset Group"
+            title="Priority"
             //   disabled={elem.disabled}
            
           >
@@ -826,7 +829,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
             setTag(newValue);
           }
         }}
-        renderInput={(params) => <TextField {...params} label='TAG'  error={validationForJobDetailsForModal&&tag===''} value={tag}
+        renderInput={(params) => <TextField {...params} label='TAG( Group Id )'  error={validationForJobDetailsForModal&&tag===''} value={tag}
         onChange={(event) => {
           console.log(event.target.value)
           setTag(event.target.value)}} />}

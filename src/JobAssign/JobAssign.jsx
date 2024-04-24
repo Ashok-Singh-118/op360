@@ -39,9 +39,10 @@ import { CheckBox } from "@mui/icons-material";
 import JobDetailForModal from "./JobDetailsForModal";
 import RepeatJob from "./RepeatJob";
 import dayjs from "dayjs";
-import { getAllCalendarAssignedEvents, getAllDepartmentMap, saveJobDetails } from "./JobAssignAPI";
+import { getAllCalendarAssignedEvents, getAllDepartmentMap, getOnEventClickJob, saveJobDetails } from "./JobAssignAPI";
 import LinearProgress from "@mui/material/LinearProgress";
 import MuiAlert from '@mui/material/Alert';
+import EventModal from "./EventModal";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -143,6 +144,13 @@ const [isRepeatChecked,setIsRepeatChecked]=useState(false)
 const[validationForJobDetailsForModal,setValidationForJobDetailsForModal]=useState(false)
 const [validationForActivityDetails,setValidationForActivityDetails]=useState(false)
 
+//For event Modal Click
+const [eventModalClick,setEventModalClick]=useState(false)
+const [eventJobDetails,setEventJobDetails]=useState({});
+
+//for refreshed data
+const[refreshData,setRefreshData]=useState(false);
+
 const handleReset=()=>
 {
   setActiveStep(0);
@@ -167,6 +175,8 @@ const handleReset=()=>
   setAssetDataFromDb() 
    setAllGroupedUsersData([])
   setAllUsersData([])
+  setPriority('')
+
 
   setCurrentActivityDetailsObject([]);
   setUserEditedActivityDetails(false);
@@ -194,17 +204,26 @@ const fetchAllCalendarEvents=async()=>
   let userId='info@greenwave.co.in' //later on it will be changed dynamically
   let eventsList=await getAllCalendarAssignedEvents(userId)
   console.log('eventsList',eventsList)
+  if (eventsList) {
   const calendarEvents = eventsList.map(event => {
-    console.log('event.jobId : ',event.jobId)
+    console.log('event.jobId : ', event.jobId);
+
+    // Format the start and end dates
+    const start = dayjs(event.scheduleStart).format('YYYY-MM-DDTHH:mm:ss');
+    const end = dayjs(event.scheduleStop).format('YYYY-MM-DDTHH:mm:ss');
+
     return {
-        id: event.jobId, 
-        title: event.taskname,
-        start: event.scheduleStart,
-        end: event.scheduleStop,
-        description: `Priority: ${event.priority} Job ID: ${event.jobId}`
+      id: event.jobId, 
+      title: event.taskname,
+      start: start,
+      end: end,
+      description: `Priority: ${event.priority} Job ID: ${event.jobId}`
     };
-});
+  });
+  console.log('Current Set Events : ',calendarEvents)
 setCurrentEvents(calendarEvents)
+}
+
 }
 
 
@@ -213,6 +232,13 @@ setCurrentEvents(calendarEvents)
     fetchDepartmentMapDetails();
     fetchAllCalendarEvents();
   }, []);
+
+  useEffect(() => {
+    console.log("UseEffect for refreshData called");
+    //fetchDepartmentMapDetails();
+    fetchAllCalendarEvents();
+  }, [refreshData]);
+
 
 
 
@@ -274,6 +300,22 @@ setCurrentEvents(calendarEvents)
     console.log(' Event Title : ',info.event.title) //remember this is the taskname which will be used to get data from the database 
     console.log(' Event Start : ',info.event.start)
     console.log(' Event Stop : ',info.event.end)
+    let eventStart=dayjs(info.event.start).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    let eventStop=dayjs(info.event.end).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
+    let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,info.event.title)
+    if(fetchedEventJob)
+    {
+      console.log("Fetched Event Jobs : ",fetchedEventJob)
+      setEventJobDetails(fetchedEventJob)
+
+    }
+
+    setEventModalClick(true)
 
 
 
@@ -307,12 +349,23 @@ setCurrentEvents(calendarEvents)
     }
   };
 
+  const handleEventDialogClose = (event, reason) => {
+    if (reason !== "backdropClick") {
+      setEventModalClick(false);
+      // handleReset()
+    }
+  };
+
+
+
+
   // const isStepOptional = (step) => {
   //   return step === 1;
   // };
 
   function createJobDetails(
     task,
+    //jobName,
     jobID,
     instrument,
     assigner,
@@ -322,10 +375,12 @@ setCurrentEvents(calendarEvents)
     actualJobStartTime,
     actualJobEndTime,
     priority,
-    groupId
+    groupId,
+    weekdays
   ) {
     return {
       task: task || null,
+     // jobName:jobName||null, //This will be populated with the JobName 
       jobID: jobID || null,
       instrument: instrument || null,
       assigner: assigner || null,
@@ -336,6 +391,7 @@ setCurrentEvents(calendarEvents)
       actualJobEndTime: actualJobEndTime || null,
       priority: priority || null,
       groupId: groupId || null,
+      weekdays: weekdays || null,//remember in the pojo itself the weekdays is set to 5 
     };
   }
 
@@ -353,7 +409,7 @@ setCurrentEvents(calendarEvents)
   ) {
     return {
       creationTime: creationTime || null,
-      taskName: taskName || null,
+      taskName: taskName || null,//This will be the taskname that will be selected by the user in Select Task
       taskId: taskId || null,
       status: status || null,
       reviewer: reviewer || null,
@@ -463,7 +519,8 @@ setCurrentEvents(calendarEvents)
       null,
       null,
       priority,
-      tag
+      tag,
+      weekdays
     );
     console.log("Final JSON for post : ", finalJob);
     return finalJob;
@@ -671,22 +728,23 @@ const checkForValidationsJobDetailsModal=()=>
     console.log('Final Jobs for Push : ',finalRepeatableJobsArray)
     let count = 0;
 
-    for (const data of finalRepeatableJobsArray) {
-        try {
-            //const success = await saveJobDetails(data);
-            const success=true;
-            if (success) {
-                console.log("Job Saved Successfully");
-                count++;
-            }
-        } catch (error) {
-            console.error("Error saving job:", error);
-        }
-    }
+    const pushedData = await Promise.all(finalRepeatableJobsArray.map(async (data) => {
+      try {
+          const success = await saveJobDetails(data);
+          if (success) {
+              console.log("Job Saved Successfully");
+              return data;
+          }
+      } catch (error) {
+          console.error("Error saving job:", error);
+          throw error; 
+      }
+  }));
+  
     
     console.log(count, finalRepeatableJobsArray.length);
     
-    if (count === finalRepeatableJobsArray.length) {
+    if (pushedData.length === finalRepeatableJobsArray.length) {
         setSeverityText('Data saved successfully!');
         setSeverityType('success');
     } else {
@@ -695,7 +753,9 @@ const checkForValidationsJobDetailsModal=()=>
     }
     setOpenDialog(false);
     setSnackbarOpen(true);
+    setRefreshData(!refreshData)
     handleReset()
+    return true;
     
   }
 
@@ -742,7 +802,7 @@ const checkForValidationsJobDetailsModal=()=>
       return;
     }
 
-    if(dayjs().isAfter(repeatJobDate))
+    if(dayjs().isAfter(repeatJobDate)&& isRepeatChecked)
     {
       console.log("Repeat Till is current datetime ! ")
       console.log("Repeat till can't be assigned in past ! ")
@@ -754,7 +814,7 @@ const checkForValidationsJobDetailsModal=()=>
     
     if(isRepeatChecked===true)
     {
-      postMultipleJobs(finalJob.scheduledJobStartTime,finalJob.scheduledJobEndTime)
+      const success= await postMultipleJobs(finalJob.scheduledJobStartTime,finalJob.scheduledJobEndTime)
       return;
     }
     // const calendarApi = calendarEv.view.calendar;
@@ -767,8 +827,9 @@ const checkForValidationsJobDetailsModal=()=>
     // });
 
 
-    //const success=await saveJobDetails(finalJob)
-    const success=true
+    const success=await saveJobDetails(finalJob)
+    console.log("Single Post Final Job => ",finalJob)
+    //const success=true
     if(success)
     {
 
@@ -786,30 +847,29 @@ const checkForValidationsJobDetailsModal=()=>
     }
     setOpenDialog(false);
     handleReset();
+    setRefreshData(!refreshData)
     
   };
 
   return (
     <>
+      <Snackbar
+        open={snackbarOpen}
+        //autoHideDuration={6000}
 
-<Snackbar
-      open={snackbarOpen}
-     //autoHideDuration={6000}
-     
-     onClose={(event,reason)=>handleSnackBarClose(event,reason)}
-     anchorOrigin={{ vertical: "top", horizontal: "right" }}
-   >
-      <MuiAlert
-        elevation={6}
-        variant="filled"
-        onClose={handleSnackBarClose}
-        severity={severityType} // You can adjust severity based on your requirement
-        sx={{ width: '100%' }}
+        onClose={(event, reason) => handleSnackBarClose(event, reason)}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
       >
-        {severityText}
-        
-      </MuiAlert>
-   </Snackbar>
+        <MuiAlert
+          elevation={6}
+          variant="filled"
+          onClose={handleSnackBarClose}
+          severity={severityType} // You can adjust severity based on your requirement
+          sx={{ width: "100%" }}
+        >
+          {severityText}
+        </MuiAlert>
+      </Snackbar>
       <Box m="20px">
         <Box display="flex" justifyContent="space-between">
           {/* CALENDAR SIDEBAR */}
@@ -821,7 +881,9 @@ const checkForValidationsJobDetailsModal=()=>
             maxHeight={"95vh"}
             overflow={"auto"}
           >
-            <Typography variant="h5">Events</Typography>
+            <Typography variant="h5" sx={{ color: "white" }}>
+              Events
+            </Typography>
             <List>
               {currentEvents.map((event) => (
                 <ListItem
@@ -870,8 +932,15 @@ const checkForValidationsJobDetailsModal=()=>
               selectable={true}
               selectMirror={true}
               dayMaxEvents={true}
-              select={(dateselected)=>{handleDateClick(dateselected,setSnackbarOpen,setSeverityText,setSeverityType)}}
-              eventClick={(e)=>handleEventClick(e)}
+              select={(dateselected) => {
+                handleDateClick(
+                  dateselected,
+                  setSnackbarOpen,
+                  setSeverityText,
+                  setSeverityType
+                );
+              }}
+              eventClick={(e) => handleEventClick(e)}
               //eventsSet={(events) => setCurrentEvents(events)}
               events={currentEvents}
               // initialEvents={[
@@ -1037,9 +1106,12 @@ const checkForValidationsJobDetailsModal=()=>
                             setAllUsersData={setAllUsersData}
                             copytoallperformer={copytoallperformer}
                             setCopytoallperformer={setCopytoallperformer}
-
-                            validationForJobDetailsForModal={validationForJobDetailsForModal}
-                            setValidationForJobDetailsForModal={setValidationForJobDetailsForModal}
+                            validationForJobDetailsForModal={
+                              validationForJobDetailsForModal
+                            }
+                            setValidationForJobDetailsForModal={
+                              setValidationForJobDetailsForModal
+                            }
                           />
                         </Container>
                       </Grid>
@@ -1093,7 +1165,9 @@ const checkForValidationsJobDetailsModal=()=>
                       allUsersData={allUsersData}
                       copytoallperformer={copytoallperformer}
                       setCopytoallperformer={setCopytoallperformer}
-                      validationForActivityDetails={validationForActivityDetails}
+                      validationForActivityDetails={
+                        validationForActivityDetails
+                      }
                       setSeverityText={setSeverityText}
                       setSeverityType={setSeverityType}
                       setSnackbarOpen={setSnackbarOpen}
@@ -1122,56 +1196,124 @@ const checkForValidationsJobDetailsModal=()=>
                   </React.Fragment>
                 )}
                 {activeStep === 2 && (
-                 <React.Fragment>
-                 <Grid container>
-                   <Grid item xs={12}>
-                     <Container maxWidth="md">
-                       <Grid item xs={12}>
-                         <Typography sx={{ mt: 2, mb: 1 }}>
-                           Repeat?
-                         </Typography>
-                         <Checkbox
-                           title="Repeat ?"
-                           value={isRepeatChecked}
-                           onChange={(e) =>
-                             setIsRepeatChecked(!isRepeatChecked)
-                           }
-                         />
-                       </Grid>
-                       {isRepeatChecked&&
-                       <RepeatJob
-                         repeatJobDate={repeatJobDate}
-                         setRepeatJobDate={setRepeatJobDate}
-                         repeatInterval={repeatInterval}
-                         setRepeatInterval={setRepeatInterval}
-                         repeatHour={repeatHour}
-                         setRepeatHour={setRepeatHour}
-                         repeatMinute={repeatMinute}
-                         setRepeatMinute={setRepeatMinute}
-                       />}
-                     </Container>
-                   </Grid>
-                 </Grid>
-                 <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                   <Button
-                     color="inherit"
-                     disabled={activeStep === 0}
-                     onClick={handleBack}
-                     sx={{ mr: 1 }}
-                   >
-                     Back
-                   </Button>
-                   <Box sx={{ flex: "1 1 auto" }} />
-                   <Button
-                     variant="contained"
-                     color="primary"
-                     onClick={handleSave}
-                   >
-                     Save
-                   </Button>
-                 </Box>
-               </React.Fragment>
+                  <React.Fragment>
+                    <Grid container>
+                      <Grid item xs={12}>
+                        <Container maxWidth="md">
+                          <Grid item xs={12}>
+                            <Typography sx={{ mt: 2, mb: 1 }}>
+                              Repeat?
+                            </Typography>
+                            <Checkbox
+                              title="Repeat ?"
+                              value={isRepeatChecked}
+                              onChange={(e) =>
+                                setIsRepeatChecked(!isRepeatChecked)
+                              }
+                            />
+                          </Grid>
+                          {isRepeatChecked && (
+                            <RepeatJob
+                              repeatJobDate={repeatJobDate}
+                              setRepeatJobDate={setRepeatJobDate}
+                              repeatInterval={repeatInterval}
+                              setRepeatInterval={setRepeatInterval}
+                              repeatHour={repeatHour}
+                              setRepeatHour={setRepeatHour}
+                              repeatMinute={repeatMinute}
+                              setRepeatMinute={setRepeatMinute}
+                            />
+                          )}
+                        </Container>
+                      </Grid>
+                    </Grid>
+                    <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
+                      <Button
+                        color="inherit"
+                        disabled={activeStep === 0}
+                        onClick={handleBack}
+                        sx={{ mr: 1 }}
+                      >
+                        Back
+                      </Button>
+                      <Box sx={{ flex: "1 1 auto" }} />
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleSave}
+                      >
+                        Save
+                      </Button>
+                    </Box>
+                  </React.Fragment>
                 )}
+              </Box>
+            </DialogContent>
+          </Box>
+        </Box>
+      </Modal>
+      <Modal
+        open={eventModalClick}
+        onClose={(event, reason) => handleEventDialogClose(event, reason)}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+        disableEscapeKeyDown
+        disableScrollLock
+      >
+        <Box sx={style}>
+          <Box
+            maxWidth="xl"
+            sx={{
+              //   display: "flex",
+              //   justifyContent: "space-between",
+              maxHeight: "500px",
+              width: "1000px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={(event, reason) => handleEventDialogClose(event, reason)}
+              sx={{
+                position: "absolute",
+                right: 8,
+                top: 8,
+                color: (theme) => theme.palette.grey[500],
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+              Job Details
+            </DialogTitle>
+            <DialogContent dividers>
+              <Box sx={{ width: "100%" }}>
+                <React.Fragment>
+                  <Grid container>
+                    <Grid item xs={12}>
+                      <Container maxWidth="md">
+                      <EventModal
+                      eventJobDetails={eventJobDetails}
+                      setEventJobDetails={setEventJobDetails}
+                      approverList={activityApproverList}
+                      setApproverList={setActivityApproverList}
+                      tagList={tagList}
+                      setTagList={setTagList}
+                      priorityList={priorityList} 
+                      allUsersData={allUsersData}
+                      setAllUsersData={setAllUsersData}  
+                      setEventModalClick={setEventModalClick} 
+                      setSnackbarOpen={setSnackbarOpen}
+                      setSeverityText={setSeverityText}
+                      setSeverityType={setSeverityType} 
+                      refreshData={refreshData}
+                      setRefreshData={setRefreshData}                
+                      />
+                      </Container>
+                    </Grid>
+                  </Grid>
+                </React.Fragment>
               </Box>
             </DialogContent>
           </Box>
