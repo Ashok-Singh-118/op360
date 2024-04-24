@@ -33,6 +33,7 @@ import UpgradeIcon from '@mui/icons-material/Upgrade';
 import Button from '@mui/material/Button';
 import { IconButton } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -118,9 +119,10 @@ export default function EventModal({
       console.log('handleEventUpdateClick() called')
       console.log("Final Json to PUT : ",eventJobDetails)
       let copyEventJob={...eventJobDetails}
-      copyEventJob.scheduledJobStartTime=eventJobDetails.scheduledJobStartTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      copyEventJob.scheduledJobEndTime=eventJobDetails.scheduledJobEndTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      console.log('Job Details sent for update => ',copyEventJob)
+      console.log("Start Time Event : ",eventJobDetails.scheduledJobStartTime)
+      copyEventJob.scheduledJobStartTime=dayjs(eventJobDetails.scheduledJobStartTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      copyEventJob.scheduledJobEndTime=dayjs(eventJobDetails.scheduledJobEndTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      console.log('Job Details sent for Update => ',copyEventJob)
       const success=await saveJobDetails(copyEventJob)
       if(success)
       {
@@ -145,8 +147,9 @@ export default function EventModal({
       console.log('handleEventDeleteClick() called')
       console.log("Final Json to Delete : ",eventJobDetails)
       let copyEventJob={...eventJobDetails}
-      copyEventJob.scheduledJobStartTime=eventJobDetails.scheduledJobStartTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      copyEventJob.scheduledJobEndTime=eventJobDetails.scheduledJobEndTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      console.log("Start Time Event : ",eventJobDetails.scheduledJobStartTime)
+      copyEventJob.scheduledJobStartTime=dayjs(eventJobDetails.scheduledJobStartTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      copyEventJob.scheduledJobEndTime=dayjs(eventJobDetails.scheduledJobEndTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
       console.log('Job Details sent for delete => ',copyEventJob)
 
       const success=await deleteJobDetails(eventJobDetails)
@@ -189,7 +192,7 @@ export default function EventModal({
           actualActivityEndTime: actualActivityEndTime,
           notBelongToPerformer: notBelongToPerformer,
           notBelongToApprover: notBelongToApprover,
-          actvityStatus: actvityStatus,
+          actvityStatus: "Not Started",//Initially while creating the activity it will be not started 
           isActvityBtnDisableOnCompletion: isActvityBtnDisableOnCompletion,
           isActvityBtnDisbleForActvtOrder: isActvityBtnDisbleForActvtOrder,
           actAbrv: actAbrv,
@@ -267,7 +270,7 @@ export default function EventModal({
           obj.actualActivityEndTime || null,
           obj.notBelongToPerformer || false,
           obj.notBelongToApprover || false,
-          obj.actvityStatus || null,
+          obj.actvityStatus || "Not Started",
           obj.isActvityBtnDisableOnCompletion || false,
           obj.isActvityBtnDisbleForActvtOrder || false,
           obj.actAbrv || null,
@@ -408,6 +411,10 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
       value={approverList.length > 0 ? eventJobDetails && eventJobDetails.approver : ''}
       label={'Approver'} 
       //onChange={(event) => setApprover(event.target.value)}
+      disabled={eventJobDetails.jobStatus &&(
+        (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
+         eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
+    }
       onChange={(event)=>
         {
           setEventJobDetails({
@@ -456,7 +463,10 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
 
       <Grid item xs={6}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DateTimePicker
+          <MobileDateTimePicker  disabled={eventJobDetails.jobStatus &&(
+              (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
+               eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
+          }
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
             value={dayjs(eventJobDetails.scheduledJobStartTime)}
@@ -474,7 +484,7 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
       <Grid item xs={6}>
         <>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <DateTimePicker disabled
+            <MobileDateTimePicker disabled
               //   defaultValue={dayjs(elem.date) || null}
               label="To Date"
               value={dayjs(eventJobDetails.scheduledJobEndTime)}
@@ -502,6 +512,11 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
             id="demo-simple-select-required"
             label="Priority"
             value={eventJobDetails.priority}
+            disabled={eventJobDetails.jobStatus &&(
+              (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
+               eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
+          }
+          
             //defaultValue={priority || "Critical"}
             // onChange={(event) => setPriority(event.target.value)}
             onChange={(event)=>
@@ -530,6 +545,10 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
     freeSolo
     options={tagList.map((option) => option)}
     clearIcon={false}
+     disabled={eventJobDetails.jobStatus &&(
+      (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
+       eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
+  }
     value={eventJobDetails.groupId ? eventJobDetails.groupId : ''}
     onChange={(event, newValue) => {
       setEventJobDetails({
@@ -554,7 +573,10 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
 </Grid>
 
       <Grid item xs={12}>
-        <TextField fullWidth
+        <TextField fullWidth  disabled={eventJobDetails.jobStatus &&(
+              (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
+               eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
+          }
         value={eventJobDetails.instrument?eventJobDetails.instrument:''}
         label="Instrument" variant="outlined"
         onChange={(event)=>

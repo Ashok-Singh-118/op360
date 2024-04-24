@@ -32,6 +32,7 @@ import Autocomplete from '@mui/material/Autocomplete';
 import { memo } from "react";
 import { useMemo } from "react";
 import LinearProgress from '@mui/material/LinearProgress';
+import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 
 // assetGroup,
 // assetGroupList,
@@ -755,7 +756,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
 
       <Grid item xs={6}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DateTimePicker
+          <MobileDateTimePicker
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
             value={fromdate}
@@ -774,7 +775,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
       <Grid item xs={6}>
         <>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <DateTimePicker disabled
+            <MobileDateTimePicker disabled
               //   defaultValue={dayjs(elem.date) || null}
               label="To Date"
               value={todate}

@@ -43,6 +43,10 @@ import { getAllCalendarAssignedEvents, getAllDepartmentMap, getOnEventClickJob, 
 import LinearProgress from "@mui/material/LinearProgress";
 import MuiAlert from '@mui/material/Alert';
 import EventModal from "./EventModal";
+import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
+import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import ListSubheader from '@mui/material/ListSubheader';
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -75,7 +79,7 @@ const style = {
 const JobAssign = () => {
   // const theme = useTheme();
   // const colors = tokens(theme.palette.mode);
-  const [currentEvents, setCurrentEvents] = useState([]);
+  
   //const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
@@ -151,6 +155,10 @@ const [eventJobDetails,setEventJobDetails]=useState({});
 //for refreshed data
 const[refreshData,setRefreshData]=useState(false);
 
+//For Events List 
+const [currentEvents, setCurrentEvents] = useState([]);
+const [filteredEventsList,setfilteredEventsList]=useState([])
+
 const handleReset=()=>
 {
   setActiveStep(0);
@@ -176,6 +184,7 @@ const handleReset=()=>
    setAllGroupedUsersData([])
   setAllUsersData([])
   setPriority('')
+  setWeekdays("7")
 
 
   setCurrentActivityDetailsObject([]);
@@ -221,7 +230,31 @@ const fetchAllCalendarEvents=async()=>
     };
   });
   console.log('Current Set Events : ',calendarEvents)
-setCurrentEvents(calendarEvents)
+  setCurrentEvents(calendarEvents);
+  // const filteredEvents =handleFilterEvents(dayjs())
+// setCurrentEvents(filteredEvents)
+// console.log("Filtered Events : ",filteredEvents)
+// setfilteredEventsList(filteredEvents)
+let filteredEvents = [];
+    let selectedTime = dayjs();
+    console.log("Month: ", selectedTime.month());
+    console.log("Year: ", selectedTime.year());
+    console.log("Date: ", selectedTime.date());
+
+    calendarEvents.forEach((data) => {
+        console.log('Data: ', data);
+        let currentDate = dayjs(data.start);
+        if (
+            currentDate.date() === selectedTime.date() &&
+            currentDate.month() === selectedTime.month() &&
+            currentDate.year() === selectedTime.year()
+        ) {
+            console.log("Data found: ", data);
+            filteredEvents.push(data);
+        }
+    });
+    console.log("Filtered Events : ", filteredEvents);
+    setfilteredEventsList(filteredEvents);
 }
 
 }
@@ -376,7 +409,7 @@ setCurrentEvents(calendarEvents)
     actualJobEndTime,
     priority,
     groupId,
-    weekdays
+    weekdays,jobStatus
   ) {
     return {
       task: task || null,
@@ -392,6 +425,7 @@ setCurrentEvents(calendarEvents)
       priority: priority || null,
       groupId: groupId || null,
       weekdays: weekdays || null,//remember in the pojo itself the weekdays is set to 5 
+      jobStatus:'Not Started'//By default every new job create will have a default status of Not Started
     };
   }
 
@@ -851,6 +885,62 @@ const checkForValidationsJobDetailsModal=()=>
     
   };
 
+  const handleFilterEvents = (newValue) => {
+    console.log('handleFilterEvents() called');
+    console.log("Current New Value: ", newValue);
+    let filteredEvents = [];
+    let selectedTime = dayjs(newValue);
+    console.log("Month: ", selectedTime.month());
+    console.log("Year: ", selectedTime.year());
+    console.log("Date: ", selectedTime.date());
+
+    currentEvents.forEach((data) => {
+        console.log('Data: ', data);
+        let currentDate = dayjs(data.start);
+        if (
+            currentDate.date() === selectedTime.date() &&
+            currentDate.month() === selectedTime.month() &&
+            currentDate.year() === selectedTime.year()
+        ) {
+            console.log("Data found: ", data);
+            filteredEvents.push(data);
+        }
+    });
+
+    console.log("Current Filtered Events: ", filteredEvents);
+   
+    setfilteredEventsList(filteredEvents)
+    return filteredEvents;
+};
+
+const handleListItemClick=async(data)=>
+{
+  console.log('handleListItemClick() called')
+    console.log("Event Selected => ",data)
+    console.log(' Event Title : ',data.title) //remember this is the taskname which will be used to get data from the database 
+    console.log(' Event Start : ',data.start)
+    console.log(' Event Stop : ',data.end)
+    let eventStart=dayjs(data.start).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    let eventStop=dayjs(data.end).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
+    let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,data.title)
+    if(fetchedEventJob)
+    {
+      console.log("Fetched Event Jobs : ",fetchedEventJob)
+      setEventJobDetails(fetchedEventJob)
+
+    }
+
+    setEventModalClick(true)
+
+
+}
+
+
   return (
     <>
       <Snackbar
@@ -881,24 +971,38 @@ const checkForValidationsJobDetailsModal=()=>
             maxHeight={"95vh"}
             overflow={"auto"}
           >
-            <Typography variant="h5" sx={{ color: "white" }}>
+            <Typography variant="h5" sx={{ color: "white",paddingBottom:'10px' }}>
               Events
             </Typography>
+            <Typography variant="caption" display="block" gutterBottom sx={{ color: "white" }}>
+              Selected Date : 
+            </Typography>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <MobileDatePicker sx={{background:'white',color:'black'}} defaultValue={dayjs()} format="DD-MM-YYYY" onChange={(newValue)=>handleFilterEvents(newValue)}/>
+            </LocalizationProvider>
             <List>
-              {currentEvents.map((event) => (
+            <ListSubheader sx={{borderRadius:2,color:'black',fontWeight:'bold',fontSize:'17px'}} component="div" id="nested-list-subheader">
+                 List of Events : 
+              </ListSubheader>
+              {filteredEventsList.map((data) => (
                 <ListItem
-                  key={event.id}
+                  key={data.id}
                   sx={{
                     backgroundColor: "#4cceac", //colors.greenAccent[500],
                     margin: "10px 0",
                     borderRadius: "2px",
+                    cursor: "pointer",
+                  }}
+                  onClick={()=>
+                  {
+                    handleListItemClick(data)
                   }}
                 >
                   <ListItemText
-                    primary={event.title}
+                    primary={data.title}
                     secondary={
                       <Typography>
-                        {formatDate(event.start, {
+                        {formatDate(data.start, {
                           year: "numeric",
                           month: "short",
                           day: "numeric",

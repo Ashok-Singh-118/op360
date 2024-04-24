@@ -3,6 +3,7 @@ import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import React, { useState } from "react";
+import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 
 const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
 ,repeatMinute,setRepeatMinute}
@@ -81,7 +82,7 @@ const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInter
 
       <Grid item xs={12}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DateTimePicker
+          <MobileDateTimePicker
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
             value={repeatJobDate}
