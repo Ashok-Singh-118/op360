@@ -70,6 +70,7 @@ const JobPerformer = () => {
   const [minorCount,setMinorCount]=useState(0)
   const [jobData,setJobData]=useState(null)
   const[calenderData,setCalenderData]=useState([])
+  const [dateBasedRows,setDateBasedRows]=useState([])
   const performer='ashok.singh@greenwave.co.in'
   const setInitialStates = () => {
       //setshowCalendar(true);
@@ -86,9 +87,48 @@ const JobPerformer = () => {
       setJobData(null);
       setCalenderData([]);
     };
+    const convertToDate=(date)=>{
+      const scheduledDateParts = date.split(/[T\-:]/);
+            const scheduledDate = new Date(
+              scheduledDateParts[0], // Year
+              scheduledDateParts[1]-1 , // Month (months are zero-based in JavaScript)
+              scheduledDateParts[2], // Day
+              scheduledDateParts[3], // Hour
+              scheduledDateParts[4], // Minute
+              scheduledDateParts[5].split('.')[0], // Second (remove milliseconds)
+            );
+            return scheduledDate;
+    }
+    const handleDateClick = (obj) => {
+      const match = calenderData.find((dateObj) => {
+        // Compare the date strings to find a match
+        return dateObj.date === obj.dateStr;
+      });
+    
+      if (match) {
+        let matchingObjects = upcomingActivityDetails.filter((activity) => {
+          const scheduledStartDateTime = activity.scheduledStartTime.split(',')[0];
+          const scheduledStartDate = scheduledStartDateTime.split('-');
+        
+          // Extract the date components for comparison
+          const matchDate = new Date(match.date);
+        
+          // Check if the date components match
+          const yearMatches = Number(scheduledStartDate[2]) === matchDate.getFullYear();
+          const monthMatches = Number(scheduledStartDate[1]) === matchDate.getMonth() + 1;
+          const dayMatches = Number(scheduledStartDate[0]) === matchDate.getDate();
+        
+          return yearMatches && monthMatches && dayMatches;
+        });
+        
+        setDateBasedRows(matchingObjects)
+        setshowCalendar(false)
+        
+      }
+    };
+    
   const fetchData=async()=>{
     try {
-      
       const username = 'user123';
       const password = 'pass123';
 
@@ -103,100 +143,127 @@ const JobPerformer = () => {
         });
         
         const data = response.data;
-        console.log("Data===="+JSON.stringify(data))
         setJobData(data)
         function getFormattedDateTime(currentDate) {
           var options = {
-            timeZone: 'Asia/Kolkata',
+            //timeZone: 'Asia/Kolkata',
             hour12: false, // Use 24-hour format
             day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          };
-          return currentDate.toLocaleString('en-IN', options).replace(/\//g, '-');
+             month: '2-digit',
+             year: 'numeric',
+             hour: '2-digit',
+             minute: '2-digit',
+             second: '2-digit',
+           };
+           let date=convertToDate(currentDate)
+           return date.toLocaleString('en-IN', options).replace(/\//g, '-');
+          
         }
         
 
         function getFormattedDate(currentDate) {
           var options = {
-            timeZone: 'Asia/Kolkata',
-            day: '2-digit',
-            month: '2-digit',  
-            year: 'numeric',
+              timeZone: 'Asia/Kolkata',
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
           };
-          let date=currentDate.toLocaleString('en-IN', options).replace(/\//g, '-');
-          console.log("Current date========>")
-          console.log(date)
-          return date 
-          //currentDate.toLocaleString('en-IN', options).split('T')[0].replace(/\//g, '-');
-        }
-
-
+          let date = convertToDate(currentDate);
+          return date.toLocaleString('en-IN', options).split('/').reverse().join('-');
+      }
+      
+        let upcomingActivity=[]
+        let pendingActivity=[]
+        let currentActivity=[]
+        let calenderDetails=[]
+        let approvedCount=0
+        let rejectedCount=0
+        let upcomingCount=0
+        let majorActivityCount=0
+        let minorActivityCount=0
+        let criticalActivityCount=0
+          
         data.forEach(item => {
           const jobname = item.task.taskName;
-          //console.log("Data===>"+JSON.stringify(item))
           const jobid=item.jobID
-          //console.log("Job:"+jobid)
-          // Loop through each activity in the activityList
           item.task.activityList.forEach(activity => {
             const activityName = activity.activityName;
             const logbook=activity.logbook;
             const scheduledStartTime =(activity.scheduledActivityStartTime);
             const scheduledEndTime = (activity.scheduledActivityEndTime);
         
-            const activityActualstart=activity.actualActvtyStrt;
-            const activityActualend=activity.actualActvtEnd;
+            const activityActualstart=activity.actualActivityStartTime;
+            const activityActualend=activity.actualActivityEndTime;
             const activityId=activity.activityId
-            //console.log("Activity: "+activityActualstart+"    ----   "+activityActualend)
             const activityStatus=activity.actvityStatus;
             const priority=item.priority
-            const jobDetail={jobname:jobname,jobid:jobid,scheduledStartTime:getFormattedDateTime(new Date(scheduledStartTime)),scheduledEndTime:getFormattedDateTime(new Date(scheduledEndTime))
+            getFormattedDateTime(scheduledStartTime)
+            const jobDetail={jobname:jobname,jobid:jobid,scheduledStartTime:getFormattedDateTime(scheduledStartTime),scheduledEndTime:getFormattedDateTime(scheduledEndTime)
               ,activityName:activityName,activityId:activityId,
               logbook:logbook,activityStatus:activityStatus
-              ,activityActualstart:activityActualstart!=='-'?getFormattedDateTime(new Date(activityActualstart)):'-',activityActualend:activityActualend!=='-'?getFormattedDateTime(new Date(activityActualend)):'-'
+              ,activityActualstart:activityActualstart!==null?getFormattedDateTime(activityActualstart):'-',activityActualend:activityActualend!==null?getFormattedDateTime(activityActualend):'-'
+              ,actFile:activity.actFile
             }
-              if(new Date(scheduledStartTime).getDate()===new Date().getDate())
-                setCurrentActivityDetails(prev=>([...prev,jobDetail]))
-              if(new Date(scheduledStartTime).getDate()<new Date().getDate()&& activityActualstart!=='-'&& activityActualend!=='-')
-                setPendingActivityDetails(prev=>([...prev,jobDetail]))
-              if(new Date(scheduledStartTime).getDate()>new Date().getDate()){
-                setUpcomingActivityDetails(prev=>([...prev,jobDetail]))
-                //console.log("Scheduled date: "+new Date(scheduledStartTime)+" Current Date: "+new Date())
-                const sevenDaysDate = new Date().getTime() + (7 * 24 * 60 * 60 * 1000); 
-                //console.log("Seven day date:"+sevenDaysDate)
-                 if(new Date(scheduledStartTime).getTime()<=sevenDaysDate){
-                   setUpcomingActivityCount((prev)=>(prev+1))
-                   }
+             
+            const currentDate = new Date();
+
+            const scheduledStart=convertToDate(scheduledStartTime)
+            if (
+              scheduledStart.getDate() === currentDate.getDate() &&
+              scheduledStart.getMonth() === currentDate.getMonth() &&
+              scheduledStart.getFullYear() === currentDate.getFullYear()
+            ) {
+              currentActivity = [...currentActivity, jobDetail];
+            }
+            const twelveHoursAgo = new Date(currentDate.getTime() - 12 * 60 * 60 * 1000); // Subtract 12 hours from the current date
+
+            if (
+              scheduledStart.getTime() < twelveHoursAgo.getTime() &&
+              (activityActualstart === '-' || activityActualend === '-')
+            ){
+              
+              pendingActivity = [...pendingActivity, jobDetail];
+            }
+            const twelveHoursLater = new Date(currentDate.getTime() + 12 * 60 * 60 * 1000); // Add 12 hours to the current date
+
+            if (
+              scheduledStart > twelveHoursLater
+            ) {
+              upcomingActivity = [...upcomingActivity, jobDetail];
+              const sevenDaysDate = currentDate.getTime() + (7 * 24 * 60 * 60 * 1000);
+              if (scheduledStart.getTime() <= sevenDaysDate) {
+                upcomingCount = upcomingCount + 1;
               }
-              setCalenderData(prev=>[...prev,{title:activityName,date:getFormattedDate(activity.scheduledActivityStartTime).toString()}])
-                 
+            
+            
+              }
+              calenderDetails = [...calenderDetails,{title:activityName,date:getFormattedDate(activity.scheduledActivityStartTime).toString()}]
               if(activityStatus==='Completed')
-                setApprovedActivityCount(prev=>(prev+1))
-                if(activityStatus==='Rejected')
-                setApprovedActivityCount(prev=>(prev+1))
-              console.log("Activity priority===>"+priority)
+              approvedCount=approvedCount+1
+              if(activityStatus==='Rejected')
+              rejectedCount=rejectedCount+1
             
                 if(priority==='Critical')
-                setCriticalCount(prev=>(prev+1))
+                criticalActivityCount=criticalActivityCount+1
+                   
                 if(priority==='Major')
-                setNormalCount(prev=>(prev+1))
+                majorActivityCount=majorActivityCount+1
                 if(priority==='Minor')
-                setMinorCount(prev=>(prev+1))
-
-
-
-            // Print the extracted information for each activity
-             //console.log(`Job Name: ${jobname}, Job ID: ${jobid}, Scheduled Start Time: ${scheduledStartTime}, Scheduled End Time: ${scheduledEndTime}, Activity Name: ${activityName}
-             //Logbook:${logbook}, activitystart: ${activityActualstart}, activityend: ${activityActualend}, activityStatus:${activityStatus}`);
+                minorActivityCount=minorActivityCount+1
           });
         });
-        //console.log("Module data=========>", JSON.stringify(data));
-       
+       setUpcomingActivityDetails(upcomingActivity)
+       setCurrentActivityDetails(currentActivity)
+       setPendingActivityDetails(pendingActivity)
+       setCalenderData(calenderDetails)
+       setCriticalCount(criticalActivityCount)
+       setMinorCount(minorActivityCount)
+       setNormalCount(majorActivityCount)
+       setApprovedActivityCount(approvedCount)
+       setRejectedActivityCount(rejectedCount)
+       setUpcomingActivityCount(upcomingCount)
       } catch (error) {
-      console.error('Error fetching data:', error);
+      ////////console.error('Error fetching data:', error);
     }
     }
     useEffect(()=>{
@@ -204,15 +271,15 @@ const JobPerformer = () => {
       },[])
   
       // useEffect(()=>{
-      //   console.log(calenderData)
+      //   ////////console.log(calenderData)
       //    },[calenderData])
      
   
       useEffect(()=>{
      const interval = setInterval(() => {
          fetchData()
-      setInitialStates();
-    }, 10000);
+      
+    }, 10000000);
 
     return () => clearInterval(interval);
   
@@ -460,8 +527,11 @@ const JobPerformer = () => {
                           >
                       <Switch
                               checked={showCalendar}
-                              onChange={(event) =>
+                              onChange={(event) =>{
                                 setshowCalendar(event.target.checked)
+                                if(event.target.checked===true)
+                                  setDateBasedRows([])
+                              }
                               }
                               inputProps={{ "aria-label": "controlled" }}
                             />
@@ -498,10 +568,13 @@ const JobPerformer = () => {
                             // eventsSet={(events) => setCurrentEvents(events)}
                             //initialEvents={calenderData}
                             events={calenderData}
+                            dateClick={handleDateClick}
                           />
                           </Box>
                         ):(
-                          <Box>
+                          
+                          <Box>{dateBasedRows.length===0 ? (
+                            <Box>
                             <Typography>
                             Tabular View
                           </Typography>
@@ -534,6 +607,15 @@ const JobPerformer = () => {
                         
                       </TabPanel>
                     </TabContext>
+                    </Box>):
+                    (
+                      <Box>
+                        <AcitivityDetailTable activityDetails={dateBasedRows} setActivityDetails={setDateBasedRows}  jobDetails={jobData}/>
+                        
+                      </Box>
+                    )
+                    
+                  }
                     </Box>
                         )}
                   </Box>

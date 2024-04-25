@@ -250,7 +250,7 @@ function generateRow(jobId) {
 }
 export default function ActivityReviewer(){
   const [jobs,setJobs]=useState([])
-  const reviewer='avrajit.roy@greenwave.co.in'
+  const reviewer='info@greenwave.co.in'
   const fetchData=async()=>{
     try {
       
@@ -278,6 +278,14 @@ export default function ActivityReviewer(){
     React.useEffect(()=>{
       fetchData()
     },[])
+    React.useEffect(()=>{
+      const interval = setInterval(() => {
+          fetchData()
+       console.log("Interval called")
+     }, 10000);
+     return () => clearInterval(interval);
+   
+   },[])
   return (
       <Grid container>
       <Grid container spacing={5}>
