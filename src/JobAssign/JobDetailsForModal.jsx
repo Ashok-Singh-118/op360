@@ -33,6 +33,7 @@ import { memo } from "react";
 import { useMemo } from "react";
 import LinearProgress from '@mui/material/LinearProgress';
 import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 
 // assetGroup,
 // assetGroupList,
@@ -755,21 +756,25 @@ error={validationForJobDetailsForModal&&currentJobName===''}
       </Grid>
 
       <Grid item xs={6}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <MobileDateTimePicker
-            //   defaultValue={dayjs(elem.date) || null}
-            label="From Date"
-            value={fromdate}
-            onChange={(newValue) => handleFromDateChange(newValue,setFromdate)}
-            // renderInput={(params) => <TextField {...params} />}
-            //   disabled={!elem.editable || elem.disabled}
-            disabled={task===''}
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <MobileDateTimePicker
+              //   defaultValue={dayjs(elem.date) || null}
+             
+              label="From Date"
+              value={fromdate}
+              onChange={(newValue) => handleFromDateChange(newValue,setFromdate)}
+              // renderInput={(params) => <TextField {...params} />}
+              //   disabled={!elem.editable || elem.disabled}
+              disabled={task===''}
+              
+              format="DD-MM-YYYY HH:mm"
+              sx={{ width: "100%" }}
+              minDate={dayjs()}
             
-            format="DD-MM-YYYY HH:mm"
-            sx={{ width: "100%" }}
-            minDate={dayjs()}
-          />
-        </LocalizationProvider>
+            >
+
+            </MobileDateTimePicker>
+          </LocalizationProvider>
       </Grid>
 
       <Grid item xs={6}>
@@ -777,6 +782,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <MobileDateTimePicker disabled
               //   defaultValue={dayjs(elem.date) || null}
+
               label="To Date"
               value={todate}
              // onChange={(newValue) => setTodate(newValue)}
@@ -830,7 +836,9 @@ error={validationForJobDetailsForModal&&currentJobName===''}
             setTag(newValue);
           }
         }}
-        renderInput={(params) => <TextField {...params} label='TAG( Group Id )'  error={validationForJobDetailsForModal&&tag===''} value={tag}
+        renderInput={(params) => <TextField {...params} label='TAG( Group Id )'  
+        // error={validationForJobDetailsForModal&&tag===''} 
+        value={tag}
         onChange={(event) => {
           console.log(event.target.value)
           setTag(event.target.value)}} />}
@@ -838,7 +846,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
       </Grid>
       {/* {tag} */}
     </Grid>
-     <Snackbar
+     {/* <Snackbar
       open={snackbarOpen}
      autoHideDuration={6000}
      
@@ -855,7 +863,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
         {severityText}
         
       </MuiAlert>
-   </Snackbar>
+   </Snackbar> */}
    </>
   );
 };

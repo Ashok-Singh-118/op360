@@ -510,7 +510,7 @@ const handleCopyToAllPerformers=async(event)=>
       console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
       
       
-      let resetList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
+      let modifiedList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
         let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
         let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
         console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
@@ -530,11 +530,11 @@ const handleCopyToAllPerformers=async(event)=>
         return data;
     }));
     
-    console.log("resetList:", resetList);
+    console.log("resetList:", modifiedList);
     
       
-      console.log("Reset Performer List: ", resetList);
-      setCurrentActivityDetailsObject(resetList);
+      console.log("Reset Performer List: ", modifiedList);
+      setCurrentActivityDetailsObject(modifiedList);
       setCopytoallperformer(true);
     }
     else{
@@ -574,7 +574,7 @@ const handleCopyToAllPerformers=async(event)=>
 
   return (
     <>
-      <Snackbar
+      {/* <Snackbar
         open={snackbarOpen}
         autoHideDuration={6000}
         onClose={(event, reason) => handleSnackBarClose(event, reason)}
@@ -589,7 +589,7 @@ const handleCopyToAllPerformers=async(event)=>
         >
           {severityText}
         </MuiAlert>
-      </Snackbar>
+      </Snackbar> */}
 
       <div
         style={{

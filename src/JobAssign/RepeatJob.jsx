@@ -89,7 +89,7 @@ const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInter
             onChange={(newValue) => setRepeatJobDate(newValue)}
             // renderInput={(params) => <TextField {...params} />}
             //   disabled={!elem.editable || elem.disabled}
-            openTo="year"
+            // openTo="year"
             format="DD-MM-YYYY HH:mm"
             sx={{ width: "100%" }}
           />

@@ -34,6 +34,10 @@ import Button from '@mui/material/Button';
 import { IconButton } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
+import{
+Typography,
+} from "@mui/material";
+import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -80,6 +84,8 @@ export default function EventModal({
   
   //     setSnackbarOpen(false);
   //   };
+
+  const[confirmationDialog,setConfirmationDialog]=useState(false)
 
     async function getAllApprover() {
       console.log('getAllApprover()')
@@ -325,23 +331,54 @@ export default function EventModal({
   return (
 
    <div>
+    <CustomDialog
+    open={confirmationDialog}
+    setOpen={setConfirmationDialog}
+    proceedButtonText={"Proceed"}
+    cancelButtonText={"Cancel"}
+    proceedButtonClick={handleEventDeleteClick}
+
+    />
     <div style={{ position: 'fixed', top: 20, right: 100 }}>
+      
      <Button variant='contained' sx={{marginLeft:'20px'}}
      onClick={handleEventUpdateClick}
+     disabled={
+      eventJobDetails.jobStatus === null ||
+      (eventJobDetails.jobStatus &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+    }
+    
+    //need to review for the completed case !
      >  
         Update
         <UpgradeIcon />
         </Button>
         &nbsp;&nbsp;&nbsp;
         <Button
-         onClick={handleEventDeleteClick}
+         onClick={()=>
+        {
+          setConfirmationDialog(true)
+        }}
       variant="contained"
       sx={{
         background: 'red',
         '&:hover': {
           background: 'red', // Change to the desired hover color
         },
+
       }}
+    //   disabled={eventJobDetails.jobStatus&&(eventJobDetails.jobStatus.toLowerCase() !== 'not started'||
+    //   // eventJobDetails.jobStatus.toLowerCase() === 'completed' 
+    //   true
+    // )}
+    disabled={
+      eventJobDetails.jobStatus === null ||
+      (eventJobDetails.jobStatus &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+    }
+    
+    
     >
       Delete
       <DeleteIcon />
@@ -349,6 +386,17 @@ export default function EventModal({
 
 
     </div>
+    {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'started' && (
+  <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
+    Job has started !
+  </Typography>
+)}
+{eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
+  <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
+    Job has completed !
+  </Typography>
+)}
+
         <Grid container spacing={2}>
       {/* <Grid item xs={12}>
         <Typography>Your details</Typography>
@@ -411,10 +459,12 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
       value={approverList.length > 0 ? eventJobDetails && eventJobDetails.approver : ''}
       label={'Approver'} 
       //onChange={(event) => setApprover(event.target.value)}
-      disabled={eventJobDetails.jobStatus &&(
-        (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
-         eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
-    }
+      disabled={
+        eventJobDetails.jobStatus === null ||
+        (eventJobDetails.jobStatus &&
+        eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+      }
+      
       onChange={(event)=>
         {
           setEventJobDetails({
@@ -463,10 +513,18 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
 
       <Grid item xs={6}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <MobileDateTimePicker  disabled={eventJobDetails.jobStatus &&(
-              (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
-               eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
+          <MobileDateTimePicker  
+          // disabled={eventJobDetails.jobStatus &&(
+          //     (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
+          //      eventJobDetails.jobStatus.toLowerCase() === 'completed'))
+          // }
+          disabled={
+            eventJobDetails.jobStatus === null ||
+            (eventJobDetails.jobStatus &&
+            eventJobDetails.jobStatus.toLowerCase() !== 'not started')
           }
+          
+          
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
             value={dayjs(eventJobDetails.scheduledJobStartTime)}
@@ -512,10 +570,13 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
             id="demo-simple-select-required"
             label="Priority"
             value={eventJobDetails.priority}
-            disabled={eventJobDetails.jobStatus &&(
-              (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
-               eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
-          }
+            disabled={
+              eventJobDetails.jobStatus === null ||
+              (eventJobDetails.jobStatus &&
+              eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+            }
+            
+            
           
             //defaultValue={priority || "Critical"}
             // onChange={(event) => setPriority(event.target.value)}
@@ -545,10 +606,12 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
     freeSolo
     options={tagList.map((option) => option)}
     clearIcon={false}
-     disabled={eventJobDetails.jobStatus &&(
-      (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
-       eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
-  }
+    disabled={
+      eventJobDetails.jobStatus === null ||
+      (eventJobDetails.jobStatus &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+    }
+    
     value={eventJobDetails.groupId ? eventJobDetails.groupId : ''}
     onChange={(event, newValue) => {
       setEventJobDetails({
@@ -573,10 +636,12 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
 </Grid>
 
       <Grid item xs={12}>
-        <TextField fullWidth  disabled={eventJobDetails.jobStatus &&(
-              (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
-               eventJobDetails.jobStatus.toLowerCase() === 'completed')||true)
-          }
+        <TextField fullWidth disabled={
+  eventJobDetails.jobStatus === null ||
+  (eventJobDetails.jobStatus &&
+  eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+}
+
         value={eventJobDetails.instrument?eventJobDetails.instrument:''}
         label="Instrument" variant="outlined"
         onChange={(event)=>

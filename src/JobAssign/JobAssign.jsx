@@ -47,6 +47,7 @@ import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import ListSubheader from '@mui/material/ListSubheader';
+import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -563,7 +564,7 @@ let filteredEvents = [];
 const checkForValidationsJobDetailsModal=()=>
 {
   
-  if(assetGroup===''||task===''||currentJobName===''||approver===''||priority===''||tag==='')
+  if(assetGroup===''||task===''||currentJobName===''||approver===''||priority==='')
   {
     setValidationForJobDetailsForModal(true)
     return false;
@@ -580,8 +581,30 @@ const checkForValidationsJobDetailsModal=()=>
    // console.log("Current UserGroup Map : ", userGroupMap);
    setValidationForJobDetailsForModal(false)
    setValidationForActivityDetails(false)
+   console.log("Current Weekday Selected : ",weekdays)
+   console.log("Current Fromdate Day ",dayjs(fromdate).day())
     if (activeStep === 0) {
       console.log("Previous Page was Job Details");
+      //Saturday-Sunday Check
+        //Sat-Sunday  check 
+        if (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0))  //i.e saturday or sunday selection need to be checked
+        {
+            console.log("User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday ")
+            setSeverityText("Weekdays and From Date selection is not valid !")
+            setSeverityType('error')
+            setSnackbarOpen(true)
+            return;
+        }
+       else if(weekdays === "6"&&(dayjs(fromdate).day() === 0 ))
+        {
+          console.log("User is selecting Sunday and Fromdate is also Sunday !  ")
+          setSeverityText("Weekdays and From Date selection is not valid !")
+          setSeverityType('error')
+          setSnackbarOpen(true)
+          return;
+        }
+
+
       //Check for validations
      
       const validFields=checkForValidationsJobDetailsModal();
@@ -604,11 +627,11 @@ const checkForValidationsJobDetailsModal=()=>
          console.log("Toggle is checked, the validations for performer will now be active ")
          let blankperformer=currentActivityDetailsObject.find((data)=>data.performer==='')
          let blankapprover=currentActivityDetailsObject.find((data)=>data.approver==='')
-         let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
+        //  let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
          let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetAvailable===false)
         let performerAvailable=currentActivityDetailsObject.find((data)=>data.available===false)
 
-         if(blankperformer||blankapprover||blankasset)
+         if(blankperformer||blankapprover)
          {
           setValidationForActivityDetails(true)
           return;
@@ -628,11 +651,12 @@ const checkForValidationsJobDetailsModal=()=>
       else{
         console.log("Toggle is unchecked, the validations for performer will now not be active ")
         let blankapprover=currentActivityDetailsObject.find((data)=>data.approver==='')
-        let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
+        // let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
         let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetAvailable===false)
        // let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetName==='')
 
-        if(blankapprover||blankasset)
+        //if(blankapprover||blankasset)
+        if(blankapprover)
         {
          setValidationForActivityDetails(true)
          return;
@@ -943,6 +967,8 @@ const handleListItemClick=async(data)=>
 
   return (
     <>
+
+    
       <Snackbar
         open={snackbarOpen}
         //autoHideDuration={6000}
@@ -978,7 +1004,7 @@ const handleListItemClick=async(data)=>
               Selected Date : 
             </Typography>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <MobileDatePicker sx={{background:'white',color:'black'}} defaultValue={dayjs()} format="DD-MM-YYYY" onChange={(newValue)=>handleFilterEvents(newValue)}/>
+            <DesktopDatePicker  sx={{background:'white',color:'black'}} defaultValue={dayjs()} format="DD-MM-YYYY" onChange={(newValue)=>handleFilterEvents(newValue)}/>
             </LocalizationProvider>
             <List>
             <ListSubheader sx={{borderRadius:2,color:'black',fontWeight:'bold',fontSize:'17px'}} component="div" id="nested-list-subheader">
@@ -1002,11 +1028,13 @@ const handleListItemClick=async(data)=>
                     primary={data.title}
                     secondary={
                       <Typography>
-                        {formatDate(data.start, {
+                        {/* {formatDate(data.start, {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
-                        })}
+                        })} */}
+                        Start Time : 
+                        {dayjs(data.start).format('DD-MM-YYYY HH:MM')}
                       </Typography>
                     }
                   />
