@@ -1007,7 +1007,7 @@ const handleListItemClick=async(data)=>
             <DesktopDatePicker  sx={{background:'white',color:'black'}} defaultValue={dayjs()} format="DD-MM-YYYY" onChange={(newValue)=>handleFilterEvents(newValue)}/>
             </LocalizationProvider>
             <List>
-            <ListSubheader sx={{borderRadius:2,color:'black',fontWeight:'bold',fontSize:'17px'}} component="div" id="nested-list-subheader">
+            <ListSubheader sx={{borderRadius:2,color:'black',fontWeight:'bold',fontSize:'14px'}} component="div" id="nested-list-subheader">
                  List of Events : 
               </ListSubheader>
               {filteredEventsList.map((data) => (
