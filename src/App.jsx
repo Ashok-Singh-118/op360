@@ -30,6 +30,7 @@ import ReportConfigurator from "./LogbookReports/ReportConfigurator";
 import ReportView from "./LogbookReports/ReportView";
 import JobPerformer from "./JobPerformer/JobPerformer";
 import ActivityReviewer from "./ActivityReviewer/ActivityReviewer";
+import SelfJobCreation from "./SelfJobCreation/SelfJobCreation";
 
 function App() {
   const router = createBrowserRouter([
@@ -109,6 +110,10 @@ function App() {
     {
       path: "/activityReviewer",
       element: <ActivityReviewer />,
+    },
+    {
+      path: "/selfJobCreation",
+      element: <SelfJobCreation />,
     },
     
   ]);

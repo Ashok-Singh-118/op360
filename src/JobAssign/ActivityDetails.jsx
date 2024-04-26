@@ -574,7 +574,7 @@ const handleCopyToAllPerformers=async(event)=>
 
   return (
     <>
-      {/* <Snackbar
+      <Snackbar
         open={snackbarOpen}
         autoHideDuration={6000}
         onClose={(event, reason) => handleSnackBarClose(event, reason)}
@@ -589,7 +589,7 @@ const handleCopyToAllPerformers=async(event)=>
         >
           {severityText}
         </MuiAlert>
-      </Snackbar> */}
+      </Snackbar>
 
       <div
         style={{
