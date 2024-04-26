@@ -44,7 +44,6 @@ export default function SelfJobTable({ rows }) {
   const handleRemarksChange=(event)=>{
     event.preventDefault()
     setRemarks(event.target.value)
-    console.log("Remarks:"+event.target.value)
 
   }
   const handleReview=(job,activity)=>{
@@ -81,8 +80,7 @@ export default function SelfJobTable({ rows }) {
         ...job.task,
         activityList: [{...updatedActivity}]
       }
-    };//console.log("Job====>"+JSON.stringify(updatedJob))
-    //console.log("Date==="+new Date())
+    };
     submitToDb(updatedJob)
     setRemarks(null)
   }
@@ -133,8 +131,8 @@ export default function SelfJobTable({ rows }) {
 
   const submitToDb=async(job)=>{
     try{
-      console.log("Submit to db===>"+JSON.stringify(job))
-    const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
+      
+      const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
         headers: {
           "Content-Type": "application/json"
         },
@@ -245,8 +243,8 @@ export default function SelfJobTable({ rows }) {
                               <TableCell>{activity.logbook}</TableCell>
                               <TableCell>{activity.scheduledActivityStartTime}</TableCell>
                               <TableCell>{activity.scheduledActivityEndTime}</TableCell>
-                              <TableCell>{activity.actualActivityStartTime.getFullYear<1900?'-':activity.actualActivityStartTime}</TableCell>
-                              <TableCell>{activity.actualActivityEndTime.getFullYear<1900?'-':activity.actualActivityEndTime}</TableCell>
+                              <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
+                              <TableCell>{activity.actualActivityEndTime===null?'-':activity.actualActivityEndTime}</TableCell>
                               <TableCell>{activity.actvityStatus}</TableCell>
                               <TableCell>{activity.attachment}</TableCell>
                               {/* Assuming "Attachment" and "Action" are properties of activity */}

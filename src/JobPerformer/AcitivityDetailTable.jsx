@@ -14,14 +14,16 @@ import  axios  from 'axios'
 export default function ActivityDetailTable({ activityDetails, setActivityDetails, jobDetails}) {
   const [startedActivity, setStartedActivity] = useState(activityDetails.filter(activity=>(activity.activityActualstart!=='-'&&activity.activityActualend==='-')));
   const [fileContent,setFileContent]=useState(null)
-  //console.log("activityDetails=>"+JSON.stringify(activityDetails))  
-  //useEffect(()=>{////console.log("Tag=="+JSON.stringify(startedActivity))},[startedActivity])
+  ////console.log("activityDetails=>"+JSON.stringify(activityDetails))  
+  //useEffect(()=>{//////console.log("Tag=="+JSON.stringify(startedActivity))},[startedActivity])
   function parseDateTime(dateTimeString) {
+    
+    console.log("PArse date time::"+dateTimeString)
       let [datePart, timePart] = dateTimeString.split(", ");
       if(timePart===undefined)
       [datePart, timePart] = dateTimeString.split(" ");
-    console.log("timePart")
-    console.log(timePart)
+    console.log(timePart+"***************"+datePart)
+    //console.log(timePart)
     // Split the date part into day, month, and year
     const [day, month, year] = datePart.split("-").map(Number);
 
@@ -36,14 +38,14 @@ export default function ActivityDetailTable({ activityDetails, setActivityDetail
   const keys1 = Object.keys(obj1);
   const keys2 = Object.keys(obj2);
   if (keys1.length !== keys2.length) {
-      console.log("Length mismatched:") 
+      //console.log("Length mismatched:") 
     return false;
   }
 
   // Check if all property values match
   for (const key of keys1) {
     if (obj1[key] !== obj2[key]) {
-        console.log("Key mismatched:"+key+"-------"+obj1[key] +"!=="+ obj2[key]) 
+        //console.log("Key mismatched:"+key+"-------"+obj1[key] +"!=="+ obj2[key]) 
     
     return false;
     }
@@ -53,11 +55,11 @@ export default function ActivityDetailTable({ activityDetails, setActivityDetail
 }
 
 const handleFileUpload = (event,rowData) => {
-    console.log("Handle file upload")
+    //console.log("Handle file upload")
   // Clear previous image URL when selecting a new file
   const file = event.target.files[event.target.files.length - 1];
   //rowData.actFile=(URL.createObjectURL(file)); 
-  //console.log("File name:"+rowData.actFile)
+  ////console.log("File name:"+rowData.actFile)
   if (file) {
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -70,23 +72,37 @@ const handleFileUpload = (event,rowData) => {
         byteNumbers[i] = byteCharacters.charCodeAt(i);
       }
       const byteArray = new Uint8Array(byteNumbers);
-      console.log("Byte Array:"+byteArray)
+      //console.log("Byte Array:"+byteArray)
       setFileContent(byteArray);
     };
     reader.readAsDataURL(file);
   }
   
   }
+
+  const convertToDate=(date)=>{
+    const scheduledDateParts = date.split(/[T\-:]/);
+          const scheduledDate = new Date(
+            scheduledDateParts[0], // Year
+            scheduledDateParts[1]-1 , // Month (months are zero-based in JavaScript)
+            scheduledDateParts[2], // Day
+            scheduledDateParts[3], // Hour
+            scheduledDateParts[4], // Minute
+            scheduledDateParts[5].split('.')[0], // Second (remove milliseconds)
+          );
+          return scheduledDate;
+  }
   const handleStartButtonClick = (data) => {
-      let startTime=data.activityActualstart!=='-'?parseDateTime(data.activityActualstart):null
-      let stopTime=data.activityActualend!=='-'?parseDateTime(data.activityActualend):null
+      let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
+      let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
       //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
       if(data.activityStatus==='Started')
-      stopTime=new Date();
+      stopTime=(new Date());
      
     else
         
       startTime=new Date();
+      //console.log("Starttime::"+startTime+"____"+stopTime)
     let foundJob=null
       jobDetails.forEach(job => {
          
@@ -112,11 +128,11 @@ const handleFileUpload = (event,rowData) => {
             }
         }
     });
-    console.log("File content=="+JSON.stringify(foundJob))
+    //console.log("File content=="+JSON.stringify(foundJob))
     setFileContent(null)
     if(submitToDb(foundJob)===false)
         return
-      //console.log(JSON.stringify(foundJob))
+      ////console.log(JSON.stringify(foundJob))
     var options = {
             timeZone: 'Asia/Kolkata',
             hour12: false, // Use 24-hour format
@@ -157,6 +173,16 @@ const handleFileUpload = (event,rowData) => {
      
     setActivityDetails(updatedActivity);
   };
+  const updateJobStatus=async(jobid)=>{
+    try{
+      const response = await axios.put(`http://localhost:8084/tasks/updateJobStatus/${jobid}`);
+        if(response.ok)
+            return true
+      }catch{
+          return false
+      }
+      return false
+  }
   const submitToDb=async(job)=>{
       try{
       const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
@@ -166,8 +192,10 @@ const handleFileUpload = (event,rowData) => {
               
           
         });
-        if(response.ok)
-            return true
+        if(response.ok){
+         updateJobStatus(job.jobID)
+          return true
+        }
       }catch{
           return false
       }
@@ -179,6 +207,7 @@ const handleFileUpload = (event,rowData) => {
       <h5>Job Details</h5>
       <DataTable value={activityDetails} groupRowsBy="jobid" className="p-datatable-sm">
         <Column field="jobname" header="Job Name"></Column>
+        <Column field="logbook" header="Logbook"></Column>
         <Column field="scheduledStartTime" header="Scheduled Start Time"></Column>
         <Column field="scheduledEndTime" header="Scheduled End Time"></Column>
         <Column
@@ -220,11 +249,11 @@ const handleFileUpload = (event,rowData) => {
           return(<Button
           variant="contained"
           onClick={() => handleStartButtonClick(rowData)}
-          disabled={rowData.activityActualstart!=='-'&& rowData.activityActualend!=='-'}
+          disabled={rowData.activityStatus==='Sent For Approval' || rowData.activityStatus==='Review Started' || rowData.activityStatus==='Approved' }
         >
           {rowData.activityStatus==='Started'?'Stop':'Start'}      
 
-          {/* {startedActivity.some(activity =>{console.log("Started"); compareObjects(activity, rowData)}) ? "Stop" : "Start"} */}
+          {/* {startedActivity.some(activity =>{//console.log("Started"); compareObjects(activity, rowData)}) ? "Stop" : "Start"} */}
         </Button>
         )}} />
         
