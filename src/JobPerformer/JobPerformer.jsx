@@ -228,7 +228,7 @@ const JobPerformer = () => {
               ,activityName:activityName,activityId:activityId,
               logbook:logbook,activityStatus:activityStatus
               ,activityActualstart:activityActualstart!==null?getFormattedDateTime(activityActualstart):'-',activityActualend:activityActualend!==null?getFormattedDateTime(activityActualend):'-'
-              ,actFile:activity.actFile
+              ,actFile:activity.actFile,performer:activity.performer
             }
             //console.log("Data2")
             const currentDate = new Date();

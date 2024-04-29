@@ -29,6 +29,7 @@ import AddTaskFormDialog from "./taskmaster/AddTaskFormDialog";
 import ReportConfigurator from "./LogbookReports/ReportConfigurator";
 import ReportView from "./LogbookReports/ReportView";
 import JobPerformer from "./JobPerformer/JobPerformer";
+import JobReviewer from "./JobReviewer/JobReviewer";
 import ActivityReviewer from "./ActivityReviewer/ActivityReviewer";
 import SelfJobCreation from "./SelfJobCreation/SelfJobCreation";
 
@@ -115,7 +116,10 @@ function App() {
       path: "/selfJobCreation",
       element: <SelfJobCreation />,
     },
-    
+    {
+      path: "/jobReviewer",
+      element: <JobReviewer />,
+    },
   ]);
 
   return (

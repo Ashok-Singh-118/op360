@@ -208,6 +208,7 @@ const handleFileUpload = (event,rowData) => {
       <DataTable value={activityDetails} groupRowsBy="jobid" className="p-datatable-sm">
         <Column field="jobname" header="Job Name"></Column>
         <Column field="logbook" header="Logbook"></Column>
+        <Column field="performer" header="Performer"></Column>
         <Column field="scheduledStartTime" header="Scheduled Start Time"></Column>
         <Column field="scheduledEndTime" header="Scheduled End Time"></Column>
         <Column
