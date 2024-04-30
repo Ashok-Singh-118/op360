@@ -9,33 +9,47 @@ import TableCell from '@mui/material/TableCell';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
+import {Button, TextField } from "@mui/material";
 import Collapse from '@mui/material/Collapse';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import {Button, TextField } from "@mui/material";
-
 import  axios  from 'axios'
+import ConfirmationDialog from './ConfirmationDialog';
 
+const styles = {
+  typography: {
+    fontSize: '0.9rem',
+    color: 'white',
+    fontWeight: 400,
+  },
+  jobHead: {
+    backgroundColor: '#263238',
+  },
+  activityHead: {
+    backgroundColor: '#546e7a',
+  },
+};
 
 export default function SelfJobTable({ rows }) {
-  const [remarks,setRemarks]=useState(null)
-  
-  const styles = {
-    typography: {
-      fontSize: '0.9rem',
-      color: 'white',
-      fontWeight: 'bold', // Changed from 400 to 'bold'
-    },
-    jobHead: {
-      backgroundColor: '#263238',
-    },
-    activityHead: {
-      backgroundColor: '#546e7a',
-    },
-  };
-
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
-
+  const [remarks,setRemarks]=useState(null)
+  const [openDialog,setOpenDialog]=useState(false)
+  const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
+  const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
+  const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
+  const handleConfirm=()=>{
+    handleApproveReject(jobHandleConfirm,activityHandleConfirm,valueHandleConfirm)
+    setOpenDialog(false)
+    setJobHandleConfirm(null)
+    setActivityHandleConfirm(null)
+    setValueHandleConfirm(null)
+  }
+  const handleDialogOpen=(job,activity,value)=>{
+    setOpenDialog(true)
+    setJobHandleConfirm(job)
+    setActivityHandleConfirm(activity)
+    setValueHandleConfirm(value)
+  }
   const handleRowClick = (index) => {
     const newOpenRows = [...openRows];
     newOpenRows[index] = !newOpenRows[index];
@@ -80,7 +94,8 @@ export default function SelfJobTable({ rows }) {
         ...job.task,
         activityList: [{...updatedActivity}]
       }
-    };
+    };//console.log("Job====>"+JSON.stringify(updatedJob))
+    //console.log("Date==="+new Date())
     submitToDb(updatedJob)
     setRemarks(null)
   }
@@ -128,10 +143,89 @@ export default function SelfJobTable({ rows }) {
       return
     
   }
+  const handleDownloadBlob = (file) => {
+    console.log("File Download method invoked"+file);
+    if(file===undefined)
+     return
+    // Decode the Base64 string
+    const byteCharacters = atob(file);
+
+    // Convert to byte array
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+
+    // Check for PNG signature bytes
+    if (checkSignature(byteArray, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
+        console.log("PNG");
+        downloadFile(byteArray, 'image.png', 'image/png');
+    }
+    // Check for JPEG signature bytes
+    else if (checkSignature(byteArray, [0xFF, 0xD8, 0xFF])) {
+        console.log("JPEG");
+        downloadFile(byteArray, 'image.jpg', 'image/jpeg');
+    }
+    // Check for PDF signature bytes
+    else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
+        console.log("PDF");
+        downloadFile(byteArray, 'document.pdf', 'application/pdf');
+    }
+    // Check for Word (DOC, DOCX) signature bytes
+    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+        console.log("Word");
+        downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+    // Check for Excel (XLS, XLSX) signature bytes
+    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+        console.log("Excel");
+        downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+    else {
+        console.log("Unknown");
+        downloadFile(byteArray, 'file', 'application/octet-stream');
+    }
+};
+
+const checkSignature = (byteArray, signature) => {
+    for (let i = 0; i < signature.length; i++) {
+        if (byteArray[i] !== signature[i]) {
+            return false;
+        }
+    }
+    return true;
+};
+
+const downloadFile = (byteArray, fileName, mimeType) => {
+    // Create Blob from byte array
+    const blob = new Blob([byteArray], { type: mimeType });
+
+    // Create URL for the Blob
+    const url = URL.createObjectURL(blob);
+
+    // Create a link element
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', fileName); // Set the download attribute with the desired file name
+
+    // Append the link to the body
+    document.body.appendChild(link);
+
+    // Programmatically click the link to trigger the download
+    link.click();
+
+    // Clean up
+    URL.revokeObjectURL(url);
+    document.body.removeChild(link);
+};
+
+// Example usage:
+// handleDownloadBlob(base64Data, 'filename.pdf');
+
 
   const submitToDb=async(job)=>{
     try{
-      
       const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
         headers: {
           "Content-Type": "application/json"
@@ -159,18 +253,17 @@ export default function SelfJobTable({ rows }) {
               <Typography variant="body1" sx={styles.typography}>Job Name</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Logbook</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Performer</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
               <Typography variant="body1" sx={styles.typography}>Schedule Start Time</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
               <Typography variant="body1" sx={styles.typography}>Schedule Stop Time</Typography>
             </TableCell>
-                         
+            <TableCell align="right" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography}>Priority</Typography>
+            </TableCell>
+            <TableCell align="right" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography}>Status</Typography>
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -188,10 +281,10 @@ export default function SelfJobTable({ rows }) {
                 </TableCell>
                 <TableCell align="left">{row.jobID}</TableCell>
                 <TableCell align="right">{row.task.taskName}</TableCell>
-                <TableCell align="right">{row.task.activityList[0].logbook}</TableCell>
-                <TableCell align="right">{row.approver}</TableCell>
                 <TableCell align="right">{row.scheduledJobStartTime}</TableCell>
                 <TableCell align="right">{row.scheduledJobEndTime}</TableCell>
+                <TableCell align="right">{row.priority}</TableCell>
+                <TableCell align="right">{row.jobStatus}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell sx={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12}>
@@ -200,39 +293,17 @@ export default function SelfJobTable({ rows }) {
                       <Table size="small" aria-label="purchases">
                         <TableHead>
                           <TableRow>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Order</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Activity Name</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Logbook</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Schedule Start Time</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Schedule Stop Time</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Actual Start Time</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Actual Stop Time</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Status</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Attachment</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Remarks</Typography>
-                            </TableCell>
-                            <TableCell sx={styles.activityHead}>
-                              <Typography variant="body1" sx={styles.typography}>Action</Typography>
-                            </TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Order</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Activity Name</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Log book</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Start Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Stop Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Start Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Stop Time</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Status</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Attachment</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Remarks</TableCell>
+                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Action</TableCell>
                           </TableRow>
                         </TableHead>
                         <TableBody>
@@ -246,11 +317,17 @@ export default function SelfJobTable({ rows }) {
                               <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
                               <TableCell>{activity.actualActivityEndTime===null?'-':activity.actualActivityEndTime}</TableCell>
                               <TableCell>{activity.actvityStatus}</TableCell>
-                              <TableCell>{activity.attachment}</TableCell>
-                              {/* Assuming "Attachment" and "Action" are properties of activity */}
+                              <TableCell>{(activity.actvityStatus==='Review Started')&& (activity.activityFileData!==null)&& (activity.activityFileData!==undefined)&&
+                              (<Button
+                                  variant="contained"
+                                  onClick={() => handleDownloadBlob(activity.activityFileData)}
+                                  //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                                >Download File
+                                </Button>
+                                )}</TableCell>
                               <TableCell>
                               {(activity.actvityStatus==='Review Started')?
-                              (<TextField id="remarks" label="Remarks" sx={{width:'100px'}} variant="outlined" onChange={handleRemarksChange}></TextField>):
+                              (<TextField id="remarks" label="Remarks" variant="outlined" onChange={handleRemarksChange}></TextField>):
                               (<Typography>{activity.remarks}</Typography>)}</TableCell>
                               <TableCell>
                               {(activity.actvityStatus==='Sent For Approval')&&
@@ -265,13 +342,13 @@ export default function SelfJobTable({ rows }) {
                                 <Box sx={{display:'flex',flexDirection:'row'}}>
                                 <Button
                                   variant="contained"
-                                  onClick={() => handleApproveReject(row,activity,'Approved')}
+                                  onClick={() => handleDialogOpen(row,activity,'Approved')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                                 >Approve
                                 </Button>&nbsp;&nbsp;
                                 <Button
                                 variant="contained"
-                                onClick={() => handleApproveReject(row,activity,'Rejected')}
+                                onClick={() => handleDialogOpen(row,activity,'Rejected')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                               >Reject
                               </Button></Box>
@@ -289,6 +366,8 @@ export default function SelfJobTable({ rows }) {
           ))}
         </TableBody>
       </Table>
+      <ConfirmationDialog setOpen={setOpenDialog} open={openDialog} handleConfirm={handleConfirm}/>
+    
     </TableContainer>
   );
 }

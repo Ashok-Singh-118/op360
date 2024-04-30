@@ -14,6 +14,7 @@ import Collapse from '@mui/material/Collapse';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import  axios  from 'axios'
+import ConfirmationDialog from './ConfirmationDialog';
 
 const styles = {
   typography: {
@@ -32,7 +33,23 @@ const styles = {
 export default function ActivityReviewTable({ rows }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
-  
+  const [openDialog,setOpenDialog]=useState(false)
+  const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
+  const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
+  const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
+  const handleConfirm=()=>{
+    handleApproveReject(jobHandleConfirm,activityHandleConfirm,valueHandleConfirm)
+    setOpenDialog(false)
+    setJobHandleConfirm(null)
+    setActivityHandleConfirm(null)
+    setValueHandleConfirm(null)
+  }
+  const handleDialogOpen=(job,activity,value)=>{
+    setOpenDialog(true)
+    setJobHandleConfirm(job)
+    setActivityHandleConfirm(activity)
+    setValueHandleConfirm(value)
+  }
   const handleRowClick = (index) => {
     const newOpenRows = [...openRows];
     newOpenRows[index] = !newOpenRows[index];
@@ -325,13 +342,13 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 <Box sx={{display:'flex',flexDirection:'row'}}>
                                 <Button
                                   variant="contained"
-                                  onClick={() => handleApproveReject(row,activity,'Approved')}
+                                  onClick={() => handleDialogOpen(row,activity,'Approved')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                                 >Approve
                                 </Button>&nbsp;&nbsp;
                                 <Button
                                 variant="contained"
-                                onClick={() => handleApproveReject(row,activity,'Rejected')}
+                                onClick={() => handleDialogOpen(row,activity,'Rejected')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                               >Reject
                               </Button></Box>
@@ -349,6 +366,8 @@ const downloadFile = (byteArray, fileName, mimeType) => {
           ))}
         </TableBody>
       </Table>
+      <ConfirmationDialog setOpen={setOpenDialog} open={openDialog} handleConfirm={handleConfirm}/>
+    
     </TableContainer>
   );
 }

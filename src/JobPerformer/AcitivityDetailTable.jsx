@@ -3,7 +3,7 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Rating } from "primereact/rating";
 import { Tag } from "primereact/tag";
-import { Box, Button } from "@mui/material";
+import { Box, Button, IconButton, Tooltip } from "@mui/material";
 import { PrimeReactProvider } from "primereact/api";
 // import "primeflex/primeflex.css";
 import "primereact/resources/primereact.css";
@@ -205,12 +205,17 @@ const handleFileUpload = (event,rowData) => {
   return (
     <Box sx={{ padding: "1rem" }}>
       <h5>Job Details</h5>
-      <DataTable value={activityDetails} groupRowsBy="jobid" className="p-datatable-sm">
-        <Column field="jobname" header="Job Name"></Column>
+      <DataTable value={activityDetails}  paginator rows={10} groupRowsBy="jobid" className="p-datatable-sm">
+        <Column field="jobname" header="Job Name"  body={(rowData)=>(
+          <Tooltip title={"Performer: " + rowData.performer}>
+            <IconButton>
+              <span>
+                {rowData.jobname}
+                </span>
+              </IconButton>
+          </Tooltip>
+        )}></Column>
         <Column field="logbook" header="Logbook"></Column>
-        <Column field="performer" header="Performer"></Column>
-        <Column field="scheduledStartTime" header="Scheduled Start Time"></Column>
-        <Column field="scheduledEndTime" header="Scheduled End Time"></Column>
         <Column
           field="activityName"
           header="Activity Name"
@@ -231,6 +236,9 @@ const handleFileUpload = (event,rowData) => {
           )}
         />
 
+        
+        <Column field="scheduledStartTime" header="Scheduled Start Time"></Column>
+        <Column field="scheduledEndTime" header="Scheduled End Time"></Column>
                 
         <Column field="activityStatus" header="Activity Status"></Column>
         <Column field="activityActualstart" header="Activity Start"></Column>

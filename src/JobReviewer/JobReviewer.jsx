@@ -12,8 +12,11 @@ import PendingOutlinedIcon from "@mui/icons-material/PendingOutlined";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 import ThumbDownOutlinedIcon from "@mui/icons-material/ThumbDownOutlined";
-import React from "react";
+import React, { useState } from "react";
 import ApprovedTable from "./ApproveTable";
+import axios from 'axios';
+import Chart from "./Chart";
+
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -22,13 +25,86 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
 }));
 
 const JobReviewer = () => {
+
+  const [jobs,setJobs]=useState([])
+  const [pendingCount,setPendingCount]=useState(0)
+  const [approvedCount,setApprovedCount]=useState(0)
+  const [rejectedCount,setRejectedCount]=useState(0)
+  const reviewer='info@greenwave.co.in'
+  const fetchData=async()=>{
+    try {
+      
+      const username = 'user123';
+      const password = 'pass123';
+
+      // Encode the username and password in base64
+      const credentials = btoa(`${username}:${password}`);
+      
+        const response = await axios.get(`http://localhost:8099/jobs/jobreview/${reviewer}`, {
+          headers: {
+            Authorization: `Basic ${credentials}`,
+            "Content-Type": "application/json"
+          }
+        });
+        const data = response.data;
+        let jobDetails = data.map((job) => ({
+          ...job,
+          reviewStarted: isReviewStarted(job)
+          
+      }
+    
+    ));
+    let pendingCountUpdate=0
+    let approvedCountUpdate=0
+    let rejectedCountUpdate=0
+    
+      jobDetails.forEach(element => {
+        console.log("ELEMENT::"+element.jobID)
+        console.log("ELEMENT::"+element.reviewStarted)
+        if(element.jobStatus!=='NotStarted'){
+            pendingCountUpdate=pendingCountUpdate+1
+        }
+          if(element.jobStatus==='Approved')
+            approvedCountUpdate=approvedCountUpdate+1
+            if(element.jobStatus==='Rejected')
+            rejectedCountUpdate=rejectedCountUpdate+1
+      });
+      setPendingCount(pendingCountUpdate)
+      setApprovedCount(approvedCountUpdate)
+      setRejectedCount(rejectedCountUpdate)
+         setJobs(jobDetails)
+        
+      }catch{
+
+      }
+    }
+    const isReviewStarted = (row) => {
+      const check = row.task.activityList.every((activity) => {
+          return activity.actvityStatus === 'Approved';
+      });
+      console.log("Check::" + check);
+      
+      return check; // Return the result
+  }
+
+    React.useEffect(()=>{
+      fetchData()
+    },[])
+    React.useEffect(()=>{
+      const interval = setInterval(() => {
+          fetchData()
+       
+     }, 1000);
+     return () => clearInterval(interval);
+   
+   },[])
   return (
     <>
       <Grid container>
         <Grid item xs={12}>
           <Container maxWidth="lg">
             <Grid container spacing={2} mt={3}>
-              <Grid item container xs={4} spacing={0.5}>
+              <Grid item container xs={2} spacing={0.5}>
                 <Grid item xs={12}>
                   <PaddedPaper
                     elevation={3}
@@ -42,7 +118,7 @@ const JobReviewer = () => {
                         startIcon={<AutorenewOutlinedIcon fontSize="small" />}
                         size="small"
                       >
-                        0
+                        {pendingCount}
                       </Button>
                     </Stack>
                   </PaddedPaper>
@@ -50,14 +126,15 @@ const JobReviewer = () => {
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
                     <PaddedPaper
-                      elevation={3}
-                      sx={{ height: "20vh" }}
-                    ></PaddedPaper>
+                      elevation={12} 
+                    >
+                      <Chart data={pendingCount} />
+                    </PaddedPaper>
                   </Grid>
                 </Grid>
               </Grid>
 
-              <Grid item container xs={4} spacing={0.5}>
+              <Grid item container xs={2} spacing={0.5}>
                 <Grid item xs={12}>
                   <PaddedPaper
                     elevation={24}
@@ -71,7 +148,7 @@ const JobReviewer = () => {
                         startIcon={<ThumbUpOutlinedIcon fontSize="small" />}
                         size="small"
                       >
-                        0
+                        {approvedCount}
                       </Button>
                     </Stack>
                   </PaddedPaper>
@@ -79,14 +156,15 @@ const JobReviewer = () => {
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
                     <PaddedPaper
-                      elevation={24}
-                      sx={{ height: "20vh" }}
-                    ></PaddedPaper>
+                      elevation={12}
+                    >
+                      <Chart data={approvedCount}  />
+                    </PaddedPaper>
                   </Grid>
                 </Grid>
               </Grid>
 
-              <Grid item container xs={4} spacing={0.5}>
+              <Grid item container xs={2} spacing={0.5}>
                 <Grid item xs={12}>
                   <PaddedPaper
                     elevation={12}
@@ -100,7 +178,7 @@ const JobReviewer = () => {
                         startIcon={<ThumbDownOutlinedIcon fontSize="small" />}
                         size="small"
                       >
-                        0
+                        {rejectedCount}
                       </Button>
                     </Stack>
                   </PaddedPaper>
@@ -109,8 +187,9 @@ const JobReviewer = () => {
                   <Grid item xs={12}>
                     <PaddedPaper
                       elevation={12}
-                      sx={{ height: "20vh" }}
-                    ></PaddedPaper>
+                    >
+                      <Chart data={rejectedCount}/> 
+                    </PaddedPaper>
                   </Grid>
                 </Grid>
               </Grid>
@@ -122,7 +201,7 @@ const JobReviewer = () => {
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
-                    <ApprovedTable />
+                    <ApprovedTable rows={jobs}/>
                   </Box>
                 </PaddedPaper>
               </Grid>
