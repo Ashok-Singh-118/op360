@@ -12,6 +12,15 @@ import {
 import { Button, IconButton } from "@mui/material";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
+// import ReactPDF, {
+//   Document,
+//   Page,
+//   StyleSheet,
+//   View,
+//   Text,
+//   Image,
+//   usePDF,
+// } from "@react-pdf/renderer";
 
 const LogbookReportView = () => {
   const [selectedDepartment, setSelectedDepartment] = useState("");
@@ -30,6 +39,7 @@ const LogbookReportView = () => {
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);
+  // const [reportPdf, setReportPdf] = usePDF();
 
   useEffect(() => {
     fetchAllFormInfo();
@@ -129,18 +139,18 @@ const LogbookReportView = () => {
     }
   };
 
-  const styles = StyleSheet.create({
-    page: {
-      flexDirection: "row",
-      backgroundColor: "#E4E4E4",
-      padding: 10,
-    },
-    section: {
-      margin: 10,
-      padding: 10,
-      flexGrow: 1,
-    },
-  });
+  // const styles = StyleSheet.create({
+  //   page: {
+  //     flexDirection: "row",
+  //     backgroundColor: "#E4E4E4",
+  //     padding: 10,
+  //   },
+  //   section: {
+  //     margin: 10,
+  //     padding: 10,
+  //     flexGrow: 1,
+  //   },
+  // });
 
   // const handleExportPDF = async () => {
   //   const pdfData = (

@@ -128,7 +128,7 @@ export const pdfDownloadApi = async (
 ) => {
   try {
     const response = await axios.get(
-      `http://localhost:8081/logbook/logbookPdf`,
+      "http://localhost:8081/logbook/logbookPdf",
       {
         params: {
           formName,
@@ -143,6 +143,31 @@ export const pdfDownloadApi = async (
     return response;
   } catch (error) {
     console.error(error);
-    throw error; // Re-throw the error to handle it in the calling function
+    throw error;
+  }
+};
+
+export const getTransactionByJobidAndActivityidApi = async (
+  jobId,
+  activityId
+) => {
+  console.log(
+    "http://localhost:8081/logbook/getTransactionByJobidAndActivityid?jobId=" +
+      jobId +
+      "&activityId=" +
+      activityId
+  );
+  try {
+    const response = await axios.get(
+      "http://localhost:8081/logbook/getTransactionByJobidAndActivityid?jobId=" +
+        jobId +
+        "&activityId=" +
+        activityId
+    );
+    console.log(response.data.payload);
+    return response.data.payload;
+  } catch (error) {
+    console.error(error);
+    throw error;
   }
 };
