@@ -12,17 +12,6 @@ import {
 import { Button, IconButton } from "@mui/material";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
-import ReactPDF, {
-  Document,
-  Page,
-  StyleSheet,
-  View,
-  Text,
-  Image,
-  usePDF,
-} from "@react-pdf/renderer";
-import { saveAs } from "file-saver";
-import { pdf } from "@react-pdf/renderer";
 
 const LogbookReportView = () => {
   const [selectedDepartment, setSelectedDepartment] = useState("");
@@ -41,7 +30,6 @@ const LogbookReportView = () => {
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);
-  const [reportPdf, setReportPdf] = usePDF();
 
   useEffect(() => {
     fetchAllFormInfo();
@@ -341,10 +329,10 @@ const LogbookReportView = () => {
                   }}
                 >
                   <div className="card flex justify-content-center">
-                    <Image
+                    {/* <Image
                       src="../components/shared/Image/Greenwave.jpg"
                       alt="Greenwave logo"
-                    />
+                    /> */}
                   </div>
                   <div className="LogbookName">
                     <span>{gridData[currentIndex].formName}</span>
