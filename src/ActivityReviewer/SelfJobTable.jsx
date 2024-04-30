@@ -241,7 +241,7 @@ const downloadFile = (byteArray, fileName, mimeType) => {
     return false
 }
   return (
-    <TableContainer component={Paper} sx={{ maxHeight: 340 }}>
+    <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
       <Table aria-label="collapsible table" stickyHeader>
         <TableHead>
           <TableRow>
