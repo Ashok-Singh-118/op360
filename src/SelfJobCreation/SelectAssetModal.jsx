@@ -1,0 +1,278 @@
+import React, { useState } from 'react'
+
+import CloseIcon from "@mui/icons-material/Close";
+import {
+    Box,
+    DialogTitle,
+    IconButton,
+    Modal,DialogContent
+} from "@mui/material";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
+import { getAssetGroupTree } from '../Logbook Asset/LogbookAssetApi';
+import AssetTree from '../components/shared/tree/AssetTree.component';
+import Divider from '@mui/material/Divider';
+import { getAssetLogbooks, getpendingJobDetails } from './SelfJobCreationAPI';
+
+
+const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    // width: 400,
+    bgcolor: "background.paper",
+    boxShadow: 24,
+    // p: 4,
+    borderRadius: "10px",
+    maxWidth:900,
+    maxHeight:900
+  };
+export default function SelectAssetModal({openSelectAssetModal,setOpenSelectAssetModal,
+    assetGroupList,
+    selectedNode,
+    setSelectedNode,
+    setCurrentAssetInfo,
+    currentAssetInfo,
+    currentLogbookInfo,
+    setCurrentLogbookInfo,
+    setOpenPendingJobDlg,
+    pendingJobDetailsForSelectedAsset,
+    setPendingJobDetailsForSelectedAsset,
+    allActiveFormsMap
+})
+{
+
+    const [selectedAsset,setSelectedAsset]=useState('')
+    const [assetTreeData,setAssetTreeData]=useState(null)
+    const [selectedLogbook,setSelectedLogbook]=useState('')
+    const [logbookDropdownList,setLogbookDropdownList]=useState([])
+    const [firstRender,setFirstRender]=useState(false)
+
+    const handleSelectAssetchange=async(e)=>
+    {
+       console.log('handleSelectAssetchange() called ',e.target.value)
+       setSelectedAsset(e.target.value)
+       let currentAssetValue=e.target.value;
+       const treeData=await getAssetGroupTree(currentAssetValue)
+       console.log('Tree data from API : ',treeData[0])
+       if (treeData) {
+         setAssetTreeData(treeData[0]);
+       }
+
+
+    }
+    const handleDialogClose = (event, reason) => {
+        if (reason !== "backdropClick") {
+            setOpenSelectAssetModal(false);
+           
+        }
+      }; 
+
+      function formConstructor(formName, formId) {
+        return {
+          formName: formName,
+          formId: formId
+        };
+      }
+    
+
+    const handleNodeSelection=async(node)=>
+    {
+        console.log('handleNodeSelection() called ',node.id)
+       // const logbookAssetPropsValues=["aliasName","nodeName"]
+       //aliasName is the node.assetName and nodeName is the node.id
+       setFirstRender(true)
+        const assetId=node.id;
+        const scanStrAssetDetails=await getAssetLogbooks(assetId)
+        console.log("Selected Asset Details : ",scanStrAssetDetails)
+        if(scanStrAssetDetails)
+        {
+        setCurrentAssetInfo(scanStrAssetDetails)
+        }
+        const pendingJobDetails= await getpendingJobDetails(assetId)
+        console.log("Pending Job Details : ",pendingJobDetails);
+    
+        //setAssetIdScanError(false)
+    
+        if(pendingJobDetails)//This is the moment the pending job Modal will be shown 
+        {
+          setPendingJobDetailsForSelectedAsset(pendingJobDetails)
+          setOpenPendingJobDlg(true)
+        }
+        else if(scanStrAssetDetails.logbooksList&&scanStrAssetDetails.logbooksList.length>0)
+        {
+            //setOpenMultipleLogbookModal(true)
+            if(scanStrAssetDetails.logbooksList.length===1)
+            {
+              console.log("LogbookList Size is 1")
+              const currentLogbook=scanStrAssetDetails.logbooksList[0];
+              console.log('Current Logbook : ',currentLogbook)
+              if(allActiveFormsMap.get(currentLogbook))
+              {
+                console.log("Form Id found in map : ",allActiveFormsMap.get(currentLogbook))
+                setCurrentLogbookInfo(currentLogbook)
+                setOpenSelectAssetModal(false);
+              // setSelectedForm(allActiveFormsMap.get(currentLogbook))
+              }
+            }
+            else
+            {
+              console.log("Logbook List size is greater than 1")
+              console.log("allActiveFormsMap : ",allActiveFormsMap)
+              let newDropdownList=[];
+              scanStrAssetDetails.logbooksList.forEach((formId) => {
+                console.log('Current formId : ', formId);
+                if (allActiveFormsMap.has(formId)) {
+                    let formName = allActiveFormsMap.get(formId).FormName;
+                    newDropdownList.push( new formConstructor(formName, formId));
+                }
+            });
+            
+            
+            console.log("New Dropdown list for Multiple Logbooks => ",newDropdownList)
+            console.log(allActiveFormsMap)
+            if(newDropdownList)
+            {
+                setLogbookDropdownList(newDropdownList)
+            }
+            // console.log("****",allActiveFormsMap.get("86"))
+            }
+    
+        }
+       
+    
+
+    }
+
+
+    const handleLogbookDropdwonChange=(e)=>
+    {
+        console.log("handleLogbookDropdwonChange() called ",e.target.value)
+        setSelectedLogbook(e.target.value)
+        const key=e.target.value
+        const formDetails=allActiveFormsMap.get(key)
+        console.log('formDetails',formDetails)
+        if(formDetails)
+        {
+          setCurrentLogbookInfo(formDetails);
+        }
+    }
+
+
+
+
+  return (
+    <div>
+      <Modal
+        open={openSelectAssetModal}
+        onClose={(event, reason) => handleDialogClose(event, reason)}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+        disableEscapeKeyDown
+        disableScrollLock
+      >
+        <Box sx={style}>
+          <Box
+            maxWidth="xl"
+            sx={{
+              //   display: "flex",
+              //   justifyContent: "space-between",
+              maxHeight: "500px",
+              width: "1000px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={(event, reason) => handleDialogClose(event, reason)}
+              sx={{
+                position: "absolute",
+                right: 8,
+                top: 8,
+                color: (theme) => theme.palette.grey[500],
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogTitle
+              sx={{
+                m: 0,
+                p: 2,
+                fontWeight: "bold",
+                color: "blue",
+                textAlign: "left",
+              }}
+              id="customized-dialog-title"
+            >
+             Select Asset and Logbook : 
+            </DialogTitle>
+            <br/>
+            <DialogContent>
+            <FormControl sx={{paddingBottom:'30px'}} >
+                <InputLabel id="Select-Asset">Select Asset</InputLabel>
+                <Select
+                  // labelId="demo-simple-select-label"
+                  // id="demo-simple-select"
+                  sx={{minWidth:'300px'}}
+                  value={selectedAsset}
+                  label="Select Asset"
+                 onChange={(e)=>handleSelectAssetchange(e)}//will continue from this 
+                >
+                  {assetGroupList&&assetGroupList.map((data, index) => (
+                    <MenuItem key={index} value={data.groupId}>
+                      {data.groupName}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl> 
+             <br/>
+              
+              {assetTreeData &&
+              <AssetTree
+              data={assetTreeData}
+              setSelectedNodeFn={(node) => {//setSelectedNode is a function right ...
+                console.log("selected node", node);
+                setSelectedNode(node);
+                handleNodeSelection(node)
+              }}
+              />}
+              <br/>
+              <br/>
+
+
+{logbookDropdownList&&logbookDropdownList.length>0&&<FormControl sx={{paddingBottom:'30px'}} >
+                <InputLabel id="Select-Logbook">Select Logbook</InputLabel>
+                <Select
+                  // labelId="demo-simple-select-label"
+                  // id="demo-simple-select"
+                  sx={{minWidth:'300px'}}
+                  value={selectedLogbook}
+                  label="Select Logbook"
+                 onChange={(e)=>handleLogbookDropdwonChange(e)}//will continue from this 
+                >
+                  {logbookDropdownList&&logbookDropdownList.map((data, index) => (
+                    <MenuItem key={index} value={data.formId}>
+                      {data.formName}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl> }
+              <br/>
+
+{logbookDropdownList&&logbookDropdownList.length===0&&firstRender&&<div>No Logbook Found for Current Selection</div>}
+              
+            </DialogContent>
+          </Box>
+        </Box>
+      </Modal>
+    </div>
+  );
+}
+
+ 
+
+

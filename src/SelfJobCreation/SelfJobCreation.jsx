@@ -5,7 +5,7 @@ import scanImg from "./resources/scan.jpg";
 import TextField from "@mui/material/TextField";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
-import * as React from "react";
+
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
@@ -17,6 +17,25 @@ import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
+import debounce from 'lodash.debounce'; 
+import { getAllActiveForms, getAssetLogbooks, getpendingJobDetails } from "./SelfJobCreationAPI";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import { Fragment, useRef, useState } from "react";
+import { useEffect } from "react";
+import PendingJobsModal from "./PendingJobsModal";
+import MultipleLogbookModal from "./MultipleLogbookModal";
+import DisabledByDefaultRoundedIcon from '@mui/icons-material/DisabledByDefaultRounded';
+import EditIcon from "@mui/icons-material/Edit";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
+import {
+   
+    IconButton,
+    InputAdornment,
+    Tooltip,
+    Typography
+} from "@mui/material";
+import { fetchAllUsers, getAllAssetGroups } from "../JobAssign/JobAssignAPI";
+import SelectAssetModal from "./SelectAssetModal";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
@@ -27,17 +46,334 @@ const Item = styled(Paper)(({ theme }) => ({
 }));
 
 export default function SelfJobCreation() {
+
+
+  /**
+   * ***************************All useStates here **********************************
+   */
+  const [assetIdScan,setAssetIdScan]=useState('');
+  const [assetIdScanError,setAssetIdScanError]=useState(false)
+  const [clearVisible,setClearVisible]=useState(false)
+
+
+  //for Asset Properties 
+  const logbookAssetPropsName=["Asset Name","Asset Id"]
+  const logbookAssetPropsValues=["aliasName","nodeName"]
+
+
+//for Logbook Properties
+  const logBookProps=["Logbook Name","Logbook Id","Logbook Version"]
+  const logBookPropsValue=["FormName","FormId","VersionNumber"]
+
+  const [allActiveFormsMap,setAllActiveFormsMap]=useState([]);
+
+  const [snackbarOpen,setSnackbarOpen]=useState(false)
+  const [snackbarMessage,setSnackbarMessage]=useState("")
+  const [snackbarSeverity,setSnackbarSeverity]=useState('info')
+
+
+  const [openPendingJobDlg,setOpenPendingJobDlg]=useState(false)
+  const [openMultipleLogbookModal,setOpenMultipleLogbookModal]=useState(false)
+  const [openSelectAssetModal,setOpenSelectAssetModal]=useState(false)
+
+
+  // const[selectedForm,setSelectedForm]=useState({})
+
+
+   //these are the logbook details of Selected Logbook Info
+  const [currentAssetInfo,setCurrentAssetInfo]=useState({})
+  const [currentLogbookInfo,setCurrentLogbookInfo]=useState({})
+
+  const [multipleLogbooksDropdown,setMultipleLogbookDropdown]=useState(null)
+  const [selectedLogbook,setSelectedLogbook]=useState(''); //this is the dropdown value selected in MultipleLogbookModal
+
+  const [pendingJobDetailsForSelectedAsset,setPendingJobDetailsForSelectedAsset]=useState({})
+
+
+  const [mainLogbookSelection,setMainLogbookSelection]=useState('')//for main dropdown of logbook
+  const logbookSelectRef = useRef(null);
+
+
+  const [allUsersData,setAllUsersData]=useState([])
+  const [approverList,setApproverList]=useState([])
+
+  const [currentLogbookApprover,setCurrentLogbookApprover]=useState('')//later on it will change dynamically
+  const [booleanSelfApproved,setBooleanSelfApproved]=useState(true)
+
+
+  //for Select Asset Modal
+  const [assetGroupList,setAssetGroupList]=useState([])
+  const [selectedNode,setSelectedNode]=useState({})
+
+
+  function formConstructor(formName, formId) {
+    return {
+      formName: formName,
+      formId: formId
+    };
+  }
+
+  function createUserDropdown(userName, userValue) {
+    return {
+      userName: userName,
+      userValue: userValue
+    };
+  }
+
+  function createAssetGroupDropDown(groupName, groupId) {
+    return {
+      groupName: groupName,
+      groupId: groupId
+    };
+  }
+  
+  async function fetchDataForAssetGroup() {
+    let assetGroupData = await getAllAssetGroups();
+    console.log("Asset Group from API : ", assetGroupData);
+    if (assetGroupData) {
+      assetGroupData = assetGroupData.map((item, index) => {
+        return createAssetGroupDropDown(item.groupName,item.groupId);
+      });
+    }
+
+    if (assetGroupData) {
+      setAssetGroupList(assetGroupData);
+    }
+  }
+
+  
+  const fetchAllActiveForms=async()=>
+  {
+    console.log('fetchAllActiveForms() called')
+    const userId='info@greenwave.co.in'
+    const formList=await getAllActiveForms(userId)
+    let map=new Map()
+    if (formList) {
+      formList.forEach((form) => {
+        map.set(form.FormId, form);
+      });
+      setAllActiveFormsMap(map);
+      console.log("Form Map : ", map);
+    }
+  }
+  useEffect(()=>
+{
+console.log("UseEffect called")
+fetchAllActiveForms();
+getAllUsers();
+fetchDataForAssetGroup();
+
+},[])
+
+useEffect(() => {
+  if(assetIdScan==='')
+  {
+    setClearVisible(false)
+    setCurrentAssetInfo({})
+    setCurrentLogbookInfo({})
+       return;
+  }
+  const delayDebounceFn = setTimeout(() => {
+    console.log("Current AssetId Scan : ",assetIdScan)
+    updateAsset(assetIdScan)
+  }, 800)
+
+  return () => clearTimeout(delayDebounceFn)
+}, [assetIdScan])
+
+
+
+
+  const updateAsset = async(assetStr) => {
+    //setAssetIdScan(e.target.value);
+    console.log('updateAsset() called ')
+    setClearVisible(true)
+    const scanStr=assetStr;
+    console.log("Updated Scan Asset Id : ", scanStr);
+    if (scanStr === "") return;
+
+    //call for API
+    const scanStrAssetDetails=await getAssetLogbooks(scanStr)
+    console.log("Selected Asset Details : ",scanStrAssetDetails)
+    if(scanStrAssetDetails)
+    {
+    setCurrentAssetInfo(scanStrAssetDetails)
+    }
+    const pendingJobDetails= await getpendingJobDetails(scanStr)
+    console.log("Pending Job Details : ",pendingJobDetails);
+
+    setAssetIdScanError(false)
+
+    if(pendingJobDetails)//This is the moment the pending job Modal will be shown 
+    {
+      setPendingJobDetailsForSelectedAsset(pendingJobDetails)
+      setOpenPendingJobDlg(true)
+    }
+    else if(scanStrAssetDetails.logbooksList&&scanStrAssetDetails.logbooksList.length>0)
+    {
+        //setOpenMultipleLogbookModal(true)
+        if(scanStrAssetDetails.logbooksList.length===1)
+        {
+          console.log("LogbookList Size is 1")
+          const currentLogbook=scanStrAssetDetails.logbooksList[0];
+          console.log('Current Logbook : ',currentLogbook)
+          if(allActiveFormsMap.get(currentLogbook))
+          {
+            console.log("Form Id found in map : ",allActiveFormsMap.get(currentLogbook))
+          // setSelectedForm(allActiveFormsMap.get(currentLogbook))
+          }
+        }
+        else
+        {
+          console.log("Logbook List size is greater than 1")
+          let dropdownList=scanStrAssetDetails.logbooksList.map((formId)=>
+        {
+          return new formConstructor(allActiveFormsMap.get(formId).FormName,formId)
+        })
+        console.log("New Dropdown list for Multiple Logbooks => ",dropdownList)
+        console.log(allActiveFormsMap)
+        // console.log("****",allActiveFormsMap.get("86"))
+        setMultipleLogbookDropdown(dropdownList)
+           setOpenMultipleLogbookModal(true)
+        }
+
+    }
+    else
+    {
+        setAssetIdScanError(true)
+        setSnackbarMessage("No Active Logbook found for Selected Asset")
+        setSnackbarSeverity("error")
+        setSnackbarOpen(true)
+    }
+
+
+  };
+
+ // const handleAssetIdChange = debounce(updateAsset, 800); // creating a debouncing effect of 800ms
+
+ const handleMainLogbookChange=(e)=>
+ {
+  console.log('handleMainLogbookChange() called')
+  setAssetIdScan('')
+
+
+  const currentLogbookKey=e.target.value;
+  setMainLogbookSelection(currentLogbookKey)
+  const formDetails=allActiveFormsMap.get(currentLogbookKey)
+  console.log('formDetails',formDetails)
+  setCurrentAssetInfo({})
+  if(formDetails)
+  {
+    setCurrentLogbookInfo(formDetails);
+  }
+ 
+ }
+
+
+
+ async function getAllUsers() {
+  console.log('getAllApprover()')
+  let userList = await fetchAllUsers();
+  console.log("User List from API : ", userList);
+  if(userList)
+  {
+  setAllUsersData(userList)
+  }
+
+ 
+  if (userList) {
+    let approverList=[];
+    userList.forEach(user=>{if(
+      user.allotedPages.includes("JobReviewer"))
+      approverList.push(createUserDropdown('('+user.userName+')',user.userId))})
+   console.log('Current Approver List : ',approverList)
+    setApproverList(approverList);
+  }
+
+  setCurrentLogbookApprover('info@greenwave.co.in')//Later on it wil change dynamically
+}
+
+
+const handleSelfApproverChange=(event)=>
+{
+  console.log('handleSelfApproverChange() called ',event.target.checked)
+  const checked=event.target.checked
+  setBooleanSelfApproved(event.target.checked)
+  if(checked)
+  {
+    setCurrentLogbookApprover('info@greenwave.co.in') //Later on it will change dynamically 
+  }
+  else
+  {
+    setCurrentLogbookApprover('')
+  }
+
+}
+
+const handleSelectAssetModal=()=>
+{
+  console.log('handleSelectAssetModal() called ')
+  setAssetIdScan('')
+  setMainLogbookSelection('')
+  setOpenSelectAssetModal(true)
+}
+
+
   return (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
+      <PendingJobsModal
+        openPendingJobDlg={openPendingJobDlg}
+        setOpenPendingJobDlg={setOpenPendingJobDlg}
+        pendingJobDetailsForSelectedAsset={pendingJobDetailsForSelectedAsset}
+        snackbarSeverity={snackbarSeverity}
+        setSnackbarSeverity={setSnackbarSeverity}
+        snackbarOpen={snackbarOpen}
+        setSnackbarOpen={setSnackbarOpen}
+        snackbarMessage={snackbarMessage}
+        setSnackbarMessage={setSnackbarMessage}
+        currentLogbookApprover={currentLogbookApprover}
+      />
+      <MultipleLogbookModal
+        openMultipleLogbookModal={openMultipleLogbookModal}
+        setOpenMultipleLogbookModal={setOpenMultipleLogbookModal}
+        currentLogbookInfo={currentLogbookInfo}
+        setCurrentLogbookInfo={setCurrentLogbookInfo}
+        multipleLogbooksDropdown={multipleLogbooksDropdown}
+        selectedLogbook={selectedLogbook}
+        setSelectedLogbook={setSelectedLogbook}
+        allActiveFormsMap={allActiveFormsMap}
+      />
+      <SelectAssetModal
+      openSelectAssetModal={openSelectAssetModal}
+      setOpenSelectAssetModal={setOpenSelectAssetModal} 
+      assetGroupList={assetGroupList} 
+      selectedNode={selectedNode} 
+      setSelectedNode={setSelectedNode}
+      setCurrentAssetInfo={setCurrentAssetInfo}
+      currentAssetInfo={currentAssetInfo}
+      currentLogbookInfo={currentLogbookInfo}
+      setCurrentLogbookInfo={setCurrentLogbookInfo}
+      setOpenPendingJobDlg={setOpenPendingJobDlg}
+      pendingJobDetailsForSelectedAsset={pendingJobDetailsForSelectedAsset}
+      setPendingJobDetailsForSelectedAsset={setPendingJobDetailsForSelectedAsset}
+      allActiveFormsMap={allActiveFormsMap}
+      />
+
       <Card
-        sx={{ width: "650px", minHeight: "500px", marginLeft: "70px" }}
+        sx={{
+          width: "650px",
+          minHeight: "500px",
+          marginLeft: "70px",
+          position: "relative",
+          borderRadius: "30px",
+        }}
         elevation={24}
       >
+        <CardHeader title="Scan Barcode" sx={{ textAlign: "center" }} />
         <CardMedia
           sx={{
             height: 200,
             width: 200,
-            marginTop: "50px",
             objectFit: "contain",
             marginLeft: "170px",
           }}
@@ -48,24 +384,69 @@ export default function SelfJobCreation() {
           sx={{ textAlign: "center", width: "300px", marginLeft: "120px" }}
         >
           <Stack direction="column" spacing={2}>
-            <TextField variant="outlined" label="Asset-Name"></TextField>
-            <Chip label="Or Select Logbook" variant="outlined" />
+            <TextField
+              variant="outlined"
+              label="Asset-ID"
+              value={assetIdScan}
+              // onChange={
+              //   (e) => {
+              //   const newValue = e.target.value;
+              //   setAssetIdScan(newValue);
+              //   handleAssetIdChange(newValue); // Call the debounced handler
+              // }}
+              InputProps={{
+                endAdornment: clearVisible && (
+                  <InputAdornment position="end">
+                    <Tooltip title="Clear">
+                      <IconButton
+                        aria-label="clear search"
+                        onClick={() => {
+                          setAssetIdScan("");
+                          setAssetIdScanError(false);
+                        }}
+                      >
+                        <DisabledByDefaultRoundedIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </InputAdornment>
+                ),
+              }}
+              error={assetIdScanError}
+              onChange={(e) =>
+                { 
+                  setAssetIdScan(e.target.value)
+                  setMainLogbookSelection('')
+                }}
+            ></TextField>
+            {/* {assetIdScan} */}
+            <Chip
+              label="Or Select Logbook"
+              variant="outlined"
+              onClick={() => {
+                console.log("Chip clicked");
+                logbookSelectRef.current.click();
+              }}
+            />
 
             <FormControl fullWidth>
               <InputLabel id="Select Logbook">Select Logbook</InputLabel>
               <Select
                 // labelId="demo-simple-select-label"
                 // id="demo-simple-select"
-                // value={age}
+                value={mainLogbookSelection}
                 label="Select Logbook"
-                // onChange={handleChange}
+                 onChange={handleMainLogbookChange}
+                 ref={logbookSelectRef}
               >
-                <MenuItem value={10}>Ten</MenuItem>
-                <MenuItem value={20}>Twenty</MenuItem>
-                <MenuItem value={30}>Thirty</MenuItem>
+                {allActiveFormsMap &&
+                  Array.from(allActiveFormsMap).map(([keys, values]) => (
+                    <MenuItem value={keys} key={keys}>
+                      {values.FormName}
+                    </MenuItem>
+                  ))}
               </Select>
             </FormControl>
-            <Chip label="Or Select Asset" variant="outlined" />
+            <Chip label="Or Select An Asset" variant="outlined" onClick={handleSelectAssetModal} />
           </Stack>
         </CardContent>
       </Card>
@@ -76,111 +457,112 @@ export default function SelfJobCreation() {
           height: "600px",
           marginLeft: "70px",
           marginRight: "70px",
+          borderRadius: "30px",
           // overflow:'auto'
         }}
         elevation={24}
       >
         <CardHeader
-          title="Select Logbook Info  "
+          title="Selected Logbook Info  "
           sx={{ textAlign: "center" }}
         />
         <CardContent>
-          <Stack direction="row" spacing={4}>
-            <Stack direction="column" spacing={4} width={"150px"}>
-              <Item>Asset Name</Item>
-            </Stack>
-            <Stack direction="column" spacing={4} >
-              <div style={{marginTop:'10px'}}>Line 1</div>
-            </Stack>
-          </Stack>
-           <br/>
-      
-          <Stack direction="row" spacing={4}>
-            <Stack direction="column" spacing={4} width={"150px"}>
-              <Item>Asset Id</Item>
-            </Stack>
-            <Stack direction="column" spacing={4} >
-              <div style={{marginTop:'10px'}}>Line 1</div>
-            </Stack>
-          </Stack>
-          <br/>
+          {logbookAssetPropsName.map((element, index) => (
+            <Fragment key={index}>
+              <Stack direction="row" spacing={4}>
+                <Stack direction="column" spacing={4} width={"150px"}>
+                  <Item>{element}</Item>
+                </Stack>
+                <Stack direction="column" spacing={4}>
+                  <div style={{ marginTop: "10px" }}>
+                    {currentAssetInfo[logbookAssetPropsValues[index]]}
+                  </div>
+                </Stack>
+              </Stack>
+              <br />
+            </Fragment>
+          ))}
 
-          <Stack direction="row" spacing={4}>
-            <Stack direction="column" spacing={4} width={"150px"}>
-              <Item>Logbook Name</Item>
-            </Stack>
-            <Stack direction="column" spacing={4} >
-              <div style={{marginTop:'10px'}}>F1-Cleaning</div>
-            </Stack>
-          </Stack>
-          <br/>
-
-          <Stack direction="row" spacing={4}>
-            <Stack direction="column" spacing={4} width={"150px"}>
-              <Item>Logbook Id</Item>
-            </Stack>
-            <Stack direction="column" spacing={4} >
-              <div style={{marginTop:'10px'}}>320</div>
-            </Stack>
-          </Stack>
-          <br/>
-
-          <Stack direction="row" spacing={4}>
-            <Stack direction="column" spacing={4} width={"150px"}>
-              <Item>Logbook Version</Item>
-            </Stack>
-            <Stack direction="column" spacing={4}  >
-              <div style={{marginTop:'10px'}}>1</div>
-            </Stack>
-          </Stack>
-          <br/>
+          {logBookProps.map((element, index) => (
+            <Fragment key={index}>
+              <Stack direction="row" spacing={4}>
+                <Stack direction="column" spacing={4} width={"150px"}>
+                  <Item>{element}</Item>
+                </Stack>
+                <Stack direction="column" spacing={4}>
+                  <div style={{ marginTop: "10px" }}>
+                    {currentLogbookInfo[logBookPropsValue[index]]}
+                  </div>
+                </Stack>
+              </Stack>
+              <br />
+            </Fragment>
+          ))}
 
           <Stack direction="row" spacing={4}>
             <Stack direction="column" spacing={4} width={"150px"}>
               <Item>Select Approver</Item>
             </Stack>
-            <Stack direction="column" spacing={4} >
-              <div style={{marginTop:'10px'}}>
-
-              <FormControl variant="standard" >
-              <Select
-                // labelId="demo-simple-select-label"
-                // id="demo-simple-select"
-                // value={age}
-                sx={{height:'30px',width:'150px'}}
-                label="Select Approver"
-                // onChange={handleChange}
-              >
-                <MenuItem value={10}>Ten</MenuItem>
-                <MenuItem value={20}>Twenty</MenuItem>
-                <MenuItem value={30}>Thirty</MenuItem>
-              </Select>
-            </FormControl>
-
+            <Stack direction="column" spacing={4}>
+              <div style={{ marginTop: "10px" }}>
+                <FormControl variant="standard">
+                  <Select
+                    // labelId="demo-simple-select-label"
+                    // id="demo-simple-select"
+                    disabled={booleanSelfApproved}
+                     value={currentLogbookApprover}
+                    sx={{ height: "30px", width: "150px" }}
+                    label="Select Approver"
+                     onChange={(e)=>setCurrentLogbookApprover(e.target.value)}
+                  >
+                   {approverList.map((itm, index) => (
+                        <MenuItem key={index} value={itm.userValue}>
+                          <span style={{ fontWeight: "bold" }}>
+                            {itm.userName}
+                          </span>
+                          {" " + itm.userValue}
+                        </MenuItem>
+                      ))}
+                  </Select>
+                </FormControl>
               </div>
             </Stack>
           </Stack>
-          <br/>
+          <br />
 
-          
           <Stack direction="row" spacing={4}>
             <Stack direction="column" spacing={4} width={"150px"}>
               <Item>Self Approved</Item>
             </Stack>
-            <Stack direction="column" spacing={4} >
-              <div style={{marginTop:'10px'}}>
-
-              <FormControlLabel control={<Checkbox sx={{height:'30px'}} defaultChecked />} />
-
+            <Stack direction="column" spacing={4}>
+              <div style={{ marginTop: "10px" }}>
+              <div>
+          <Checkbox
+            checked={booleanSelfApproved}
+            
+            onChange={(event) => handleSelfApproverChange(event)}
+            inputProps={{ "aria-label": "controlled" }}
+          />
+        </div>
               </div>
             </Stack>
           </Stack>
-          <br/> 
-          <Button variant="contained" color="success">Proceed</Button>
-          <br/>
-          
+          <br />
+          {currentLogbookApprover.length>0&&currentLogbookInfo.FormId&&
+          <Button variant="contained" color="success">
+            Proceed
+          </Button>}
+          {/* {currentLogbookInfo.FormId} */}
+          <br />
         </CardContent>
       </Card>
+
+      <SnackbarComponent
+        openPopup={snackbarOpen}
+        setOpenPopup={setSnackbarOpen}
+        dialogMessage={snackbarMessage}
+        snackbarSeverity={snackbarSeverity}
+      />
     </div>
   );
 }

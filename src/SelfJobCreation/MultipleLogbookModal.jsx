@@ -1,0 +1,137 @@
+import React from 'react'
+
+import CloseIcon from "@mui/icons-material/Close";
+import {
+    Box,
+    DialogTitle,
+    IconButton,
+    Modal,DialogContent
+} from "@mui/material";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
+
+
+const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    // width: 400,
+    bgcolor: "background.paper",
+    boxShadow: 24,
+    // p: 4,
+    borderRadius: "10px",
+    maxWidth:600,
+    maxHeight:900
+  };
+export default function MultipleLogbookModal({
+  openMultipleLogbookModal,
+  setOpenMultipleLogbookModal,
+  currentLogbookInfo,
+  setCurrentLogbookInfo,
+  multipleLogbooksDropdown,
+  selectedLogbook,
+  setSelectedLogbook,
+  allActiveFormsMap
+}) {
+    
+    const handleDialogClose = (event, reason) => {
+        if (reason !== "backdropClick") {
+            setOpenMultipleLogbookModal(false);
+            setSelectedLogbook('')
+        //   handleReset()
+        }
+      };
+
+      const handleLogbookChange=(e)=>
+      {
+        console.log('handleLogbookChange() called')
+        setSelectedLogbook(e.target.value)
+        const key=e.target.value
+        const formDetails=allActiveFormsMap.get(key)
+        console.log('formDetails',formDetails)
+        if(formDetails)
+        {
+          setCurrentLogbookInfo(formDetails);
+        }
+      }
+
+  return (
+    <div>
+      <Modal
+        open={openMultipleLogbookModal}
+        onClose={(event, reason) => handleDialogClose(event, reason)}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+        disableEscapeKeyDown
+        disableScrollLock
+      >
+        <Box sx={style}>
+          <Box
+            maxWidth="xl"
+            sx={{
+              //   display: "flex",
+              //   justifyContent: "space-between",
+              maxHeight: "500px",
+              width: "1000px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={(event, reason) => handleDialogClose(event, reason)}
+              sx={{
+                position: "absolute",
+                right: 8,
+                top: 8,
+                color: (theme) => theme.palette.grey[500],
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogTitle
+              sx={{
+                m: 0,
+                p: 2,
+                fontWeight: "bold",
+                color: "blue",
+                textAlign: "left",
+              }}
+              id="customized-dialog-title"
+            >
+              Multiple Logbook found for Scanned Asset :
+            </DialogTitle>
+            <br/>
+            <DialogContent>
+              <FormControl >
+                <InputLabel id="Select Logbook">Select Logbook</InputLabel>
+                <Select
+                  // labelId="demo-simple-select-label"
+                  // id="demo-simple-select"
+                  sx={{minWidth:'300px'}}
+                  value={selectedLogbook}
+                  label="Select Logbook"
+                 onChange={(e)=>handleLogbookChange(e)}//will continue from this 
+                >
+                  {multipleLogbooksDropdown&&multipleLogbooksDropdown.map((data, index) => (
+                    <MenuItem key={data.formId} value={data.formId}>
+                      {data.formName}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              {/* {selectedLogbook} */}
+            </DialogContent>
+          </Box>
+        </Box>
+      </Modal>
+    </div>
+  );
+}
+
+ 
+
+
