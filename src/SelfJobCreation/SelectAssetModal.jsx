@@ -49,6 +49,7 @@ export default function SelectAssetModal({openSelectAssetModal,setOpenSelectAsse
     const [assetTreeData,setAssetTreeData]=useState(null)
     const [selectedLogbook,setSelectedLogbook]=useState('')
     const [logbookDropdownList,setLogbookDropdownList]=useState([])
+    const [firstRender,setFirstRender]=useState(false)
 
     const handleSelectAssetchange=async(e)=>
     {
@@ -83,6 +84,7 @@ export default function SelectAssetModal({openSelectAssetModal,setOpenSelectAsse
         console.log('handleNodeSelection() called ',node.id)
        // const logbookAssetPropsValues=["aliasName","nodeName"]
        //aliasName is the node.assetName and nodeName is the node.id
+       setFirstRender(true)
         const assetId=node.id;
         const scanStrAssetDetails=await getAssetLogbooks(assetId)
         console.log("Selected Asset Details : ",scanStrAssetDetails)
@@ -261,7 +263,7 @@ export default function SelectAssetModal({openSelectAssetModal,setOpenSelectAsse
               </FormControl> }
               <br/>
 
-{logbookDropdownList&&logbookDropdownList.length===0&&<div>No Logbook Found for Current Selection</div>}
+{logbookDropdownList&&logbookDropdownList.length===0&&firstRender&&<div>No Logbook Found for Current Selection</div>}
               
             </DialogContent>
           </Box>

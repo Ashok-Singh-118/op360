@@ -46,7 +46,8 @@ export default function PendingJobsModal({
   setSnackbarOpen,
   snackbarOpen,
   setSnackbarSeverity,
-  snackbarSeverity
+  snackbarSeverity,
+  currentLogbookApprover
 }
 
 ) {
@@ -161,13 +162,21 @@ export default function PendingJobsModal({
                 </Stack>
               </Stack>
               <br />
-
-              <Stack direction="row" spacing={4} display="flex-start">
-                <Button variant="contained" onClick={updateJobDetails}>Finish Last?</Button>
-                <Button variant="contained">Continue Previous</Button>  
-                {/* Ask this */}
-                <Button variant="contained"  onClick={updateJobDetails}>Start New</Button>
-              </Stack>
+              {pendingJobDetailsForSelectedAsset.performer ===
+                currentLogbookApprover &&pendingJobDetailsForSelectedAsset.status&&
+                pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
+                  "started" && (
+                  <Stack direction="row" spacing={4} display="flex-start">
+                    <Button variant="contained" onClick={updateJobDetails}>
+                      Finish Last
+                    </Button>
+                    <Button variant="contained">Continue Previous</Button>
+                    {/* Ask this Continue Previous */}
+                    <Button variant="contained" onClick={updateJobDetails}>
+                      Start New
+                    </Button>
+                  </Stack>
+                )}
             </DialogContent>
           </Box>
         </Box>

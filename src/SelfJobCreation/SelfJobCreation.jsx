@@ -169,6 +169,8 @@ useEffect(() => {
   if(assetIdScan==='')
   {
     setClearVisible(false)
+    setCurrentAssetInfo({})
+    setCurrentLogbookInfo({})
        return;
   }
   const delayDebounceFn = setTimeout(() => {
@@ -252,6 +254,9 @@ useEffect(() => {
  const handleMainLogbookChange=(e)=>
  {
   console.log('handleMainLogbookChange() called')
+  setAssetIdScan('')
+
+
   const currentLogbookKey=e.target.value;
   setMainLogbookSelection(currentLogbookKey)
   const formDetails=allActiveFormsMap.get(currentLogbookKey)
@@ -308,6 +313,8 @@ const handleSelfApproverChange=(event)=>
 const handleSelectAssetModal=()=>
 {
   console.log('handleSelectAssetModal() called ')
+  setAssetIdScan('')
+  setMainLogbookSelection('')
   setOpenSelectAssetModal(true)
 }
 
@@ -324,6 +331,7 @@ const handleSelectAssetModal=()=>
         setSnackbarOpen={setSnackbarOpen}
         snackbarMessage={snackbarMessage}
         setSnackbarMessage={setSnackbarMessage}
+        currentLogbookApprover={currentLogbookApprover}
       />
       <MultipleLogbookModal
         openMultipleLogbookModal={openMultipleLogbookModal}
@@ -404,7 +412,11 @@ const handleSelectAssetModal=()=>
                 ),
               }}
               error={assetIdScanError}
-              onChange={(e) => setAssetIdScan(e.target.value)}
+              onChange={(e) =>
+                { 
+                  setAssetIdScan(e.target.value)
+                  setMainLogbookSelection('')
+                }}
             ></TextField>
             {/* {assetIdScan} */}
             <Chip
@@ -536,9 +548,11 @@ const handleSelectAssetModal=()=>
             </Stack>
           </Stack>
           <br />
+          {currentLogbookApprover.length>0&&currentLogbookInfo.FormId&&
           <Button variant="contained" color="success">
             Proceed
-          </Button>
+          </Button>}
+          {/* {currentLogbookInfo.FormId} */}
           <br />
         </CardContent>
       </Card>
