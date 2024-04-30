@@ -33,6 +33,7 @@ import JobReviewer from "./JobReviewer/JobReviewer";
 import ActivityReviewer from "./ActivityReviewer/ActivityReviewer";
 import SelfJobCreation from "./SelfJobCreation/SelfJobCreation";
 import LogbookReportView from "./Logbook/View/LogbookReportView";
+import LView from "./Logbook/View/LView";
 
 function App() {
   const router = createBrowserRouter([
@@ -128,6 +129,10 @@ function App() {
     {
       path: "/logbookForm",
       element: <LogbookForm />,
+    },
+    {
+      path: "/lView",
+      element: <LView />,
     },
   ]);
 
