@@ -18,7 +18,7 @@ import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import debounce from 'lodash.debounce'; 
-import { getAllActiveForms, getAssetLogbooks, getpendingJobDetails } from "./SelfJobCreationAPI";
+import { createNewAutoJob, getAllActiveForms, getAssetLogbooks, getpendingJobDetails } from "./SelfJobCreationAPI";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import { Fragment, useRef, useState } from "react";
 import { useEffect } from "react";
@@ -35,7 +35,9 @@ import {
     Typography
 } from "@mui/material";
 import { fetchAllUsers, getAllAssetGroups } from "../JobAssign/JobAssignAPI";
+import { useNavigate } from "react-router-dom";
 import SelectAssetModal from "./SelectAssetModal";
+import dayjs from "dayjs";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
@@ -51,9 +53,12 @@ export default function SelfJobCreation() {
   /**
    * ***************************All useStates here **********************************
    */
+  const navigate = useNavigate();
+
   const [assetIdScan,setAssetIdScan]=useState('');
   const [assetIdScanError,setAssetIdScanError]=useState(false)
   const [clearVisible,setClearVisible]=useState(false)
+
 
 
   //for Asset Properties 
@@ -318,6 +323,80 @@ const handleSelectAssetModal=()=>
   setOpenSelectAssetModal(true)
 }
 
+function createAutoJob(jobid, activityid, jobname, assetid, assetname, logbookid,
+  formname, logbookversion, performer, reviewer,
+  status) {
+  return {
+    jobid: jobid,
+    activityid: activityid !== undefined ? activityid : null,
+    jobname: "Auto job created by " + jobname,
+    assetid: assetid !== undefined ? assetid : null,
+    assetname: assetname !== undefined ? assetname : null,
+    logbookid: logbookid,
+    formname: formname,
+    logbookversion: logbookversion,
+    performer: performer,
+    reviewer: reviewer,
+    //activitystarttime: activitystarttime,
+    status: status
+  };
+}
+
+
+
+const handleFinalProceedClick=async()=>
+{
+  
+  // const jobId = state.jobId;
+  // const activityId = state.activityId;
+  // const userId = state.userId;
+  // const formName = state.formName;
+  // const versionNumber = state.versionNumber;
+  // const transactionData = state.transactionData;
+  
+  console.log('handleFinalProceedClick() called')
+  const generateJobId="AJ"+dayjs().format("YYYYMMDDTHHmmssSSS")
+  const generateActivityId="AA"+dayjs().format("YYYYMMDDTHHmmssSSS")
+  console.log('Generated JobId : ',generateJobId)
+  console.log('Generated ActivityId : ',generateActivityId)
+  const newAutoJob=createAutoJob
+  (
+    generateJobId,
+    generateActivityId,
+    "info@greenwave.co.in",//Later on it will be changed dynamically ....
+    currentAssetInfo.nodeName,
+    currentAssetInfo.aliasName,
+    currentLogbookInfo.FormId,
+    currentLogbookInfo.FormName,
+    currentLogbookInfo.VersionNumber,
+    "info@greenwave.co.in",
+    currentLogbookApprover,
+    "Started"
+  )
+
+  console.log("New Auto Job Object : ",newAutoJob)
+  const success=await createNewAutoJob(newAutoJob)
+  if(success)
+  {
+   navigate("/LogbookForm", {
+        state: {
+          jobId: generateJobId,
+          activityId: generateActivityId,
+          userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+          formName: currentLogbookInfo.FormName,
+          versionNumber: currentLogbookInfo.VersionNumber,
+          transactionData:null,//for the first time the transaction data is null
+        },
+      });
+    }
+    else
+    {
+      setSnackbarMessage("Error initializing Autojob ! ")
+      setSnackbarSeverity('error')
+      setSnackbarOpen(true)
+    }
+}
+
 
   return (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -416,6 +495,7 @@ const handleSelectAssetModal=()=>
                 { 
                   setAssetIdScan(e.target.value)
                   setMainLogbookSelection('')
+                  setCurrentLogbookInfo({})//modified
                 }}
             ></TextField>
             {/* {assetIdScan} */}
@@ -549,7 +629,9 @@ const handleSelectAssetModal=()=>
           </Stack>
           <br />
           {currentLogbookApprover.length>0&&currentLogbookInfo.FormId&&
-          <Button variant="contained" color="success">
+          <Button variant="contained" color="success"
+          onClick={handleFinalProceedClick}
+          >
             Proceed
           </Button>}
           {/* {currentLogbookInfo.FormId} */}

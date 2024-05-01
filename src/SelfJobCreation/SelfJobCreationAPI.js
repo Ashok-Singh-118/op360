@@ -83,3 +83,26 @@ export const getAssetLogbooks = async (assetId) => {
       // return null;
     }
   };
+
+
+  export const createNewAutoJob = async (autojob) => {
+    try {
+      const response = await axios.post(`http://localhost:8099/selfJob`, 
+      autojob,
+      {
+        headers: {
+          "Content-Type": "application/json"
+        },
+      });
+      if(response.data)
+      {
+        console.log("Job Posted Successfully : ",response.data)
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error posting job :", error);
+      // return null;
+    }
+  };
+
+  
