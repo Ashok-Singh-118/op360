@@ -105,8 +105,15 @@ const LogbookReportView = () => {
       selectedLogbook,
       selectedVersion
     );
-    setFormatId(data.formatId);
-    setDocumentId(data.documentID);
+    console.log("forminfoByformNameAndVersion : ", data);
+    if (data === null) {
+      setError("No Form exist with this FormName and Version !");
+      setFormatId("NA");
+      setDocumentId("NA");
+    } else {
+      setFormatId(data.formatId);
+      setDocumentId(data.documentID);
+    }
   };
 
   const formatDateForMSSQL = (date) => {
