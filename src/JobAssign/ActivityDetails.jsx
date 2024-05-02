@@ -27,6 +27,7 @@ import dayjs from "dayjs";
 import LinearProgress from '@mui/material/LinearProgress';
 
 import MuiAlert from '@mui/material/Alert';
+import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 
 
 
@@ -408,6 +409,8 @@ const handleSnackBarClose = (event, reason) => {
   const handlePerformerChange = async (event, row, index) => {
     console.log("handlePerformerChange() called ");
     console.log("Current Selected StartDate : ", fromdate);
+    console.log('Current row Details : ',row)
+    console.log('Current Performer Selected : ',event.target.value)
     //console.log('Formatted DateAndTime : ',dayjs(fromdate).format('YYYY-MM-DD HH:mm:ss.SSS'))
     const updatedList = [...currentActivityDetailsObject];
     const updatedObject = { ...updatedList[index] };
@@ -419,15 +422,16 @@ const handleSnackBarClose = (event, reason) => {
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
     console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
-    let userId = "info@greenwave.co.in"; //later on it will be changed dynamically
+    //The performer availability is based on its user id
+    let currentPerformerUserId = event.target.value; //later on it will be changed dynamically
     let performerAvailabilityList = await getPerformerAvailability(
       start,
       stop,
-      userId
+      currentPerformerUserId
     ); //The performer availability for the given time is getting checked
     console.log("Fetched Performer List : ", performerAvailabilityList);
     if (performerAvailabilityList) {
-      row.performerAvlReasons=performerAvailabilityList
+      updatedObject.performerAvlReasons=performerAvailabilityList
       if (performerAvailabilityList.length > 0) {
         updatedObject.available = false;
       }
@@ -473,22 +477,31 @@ const handleAssetChange = async(event, row, index) => {
     "YYYY-MM-DD HH:mm:ss.SSS"
   );
   console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
-  const assetAvailableReasons=await getAssetAvailability(start,stop,assetId)
+  console.log('Current Asset Id : ',assetId)
+  if (assetId) {
+    const assetAvailableReasons = await getAssetAvailability(
+      start,
+      stop,
+      assetId
+    );
 
-  console.log("Fetched Asset Availability reasons List : ", assetAvailableReasons);
-  if (assetAvailableReasons) {
-    row.assetAvlReasons
-    =assetAvailableReasons
-    if (assetAvailableReasons.length > 0) {
-      updatedObject.assetAvailable= false;
-    }
-    else
-      {
+    console.log(
+      "Fetched Asset Availability reasons List : ",
+      assetAvailableReasons
+    );
+    if (assetAvailableReasons) {
+      updatedObject.assetAvlReasons = assetAvailableReasons;
+      if (assetAvailableReasons.length > 0) {
+        updatedObject.assetAvailable = false;
+      } else {
         updatedObject.available = true;
       }
+    }
   }
   updatedList[index] = updatedObject;
   setCurrentActivityDetailsObject(updatedList);
+  console.log("Current updated List : ",updatedList)
+  console.log("Current Asset name list : ",row.assetNameList)
   setUserEditedActivityDetails(true);
 };
 
@@ -498,6 +511,7 @@ const handleCopyToAllPerformers=async(event)=>
   console.log("handleCopyToAllPerformers() called")
  
   console.log("Current Activity Details ",currentActivityDetailsObject)
+  console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
   setCopytoallperformer(false)
   if(toggleChecked)
   {
@@ -514,8 +528,8 @@ const handleCopyToAllPerformers=async(event)=>
         let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
         let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
         console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
-        let userId = "info@greenwave.co.in"; //later on it will be changed dynamically
-        let performerAvailabilityList = await getPerformerAvailability(start, stop, userId); //The performer availability for the given time is getting checked
+        let currentPerformeruserId = currentActivityDetailsObject[0].performer; 
+        let performerAvailabilityList = await getPerformerAvailability(start, stop, currentPerformeruserId); //The performer availability for the given time is getting checked
         console.log("Fetched Performer List : ", performerAvailabilityList);
         if (performerAvailabilityList) {
           data.performerAvlReasons = performerAvailabilityList;
@@ -696,13 +710,11 @@ const handleCopyToAllPerformers=async(event)=>
                   </FormControl>
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                  <FormControl required fullWidth>
+                  {/* <FormControl required fullWidth>
                     <InputLabel id="demo-simple-select-required-label">
                       Select Approver
                     </InputLabel>
                     <Select
-                      labelId="demo-simple-select-required-label"
-                      id="demo-simple-select-required"
                       label="Select Approver"
                       value={row.approver}
                       onChange={(event) => {
@@ -727,8 +739,24 @@ const handleCopyToAllPerformers=async(event)=>
                         ))}
                       {approverList.length === 0 && <LinearProgress />}
                     </Select>
-                  </FormControl>
+                  </FormControl> */}
+                  <UsersDropdown
+                  usersDropdownList={approverList}
+                  selectedOption={row.approver}
+                  dropdownLabel={"Select Approver"}
+                  handleDropdownChange={(event) => {
+                    handleApproverChange(event, row, index);
+                  }}
+                  error={
+                    validationForActivityDetails && row.approver === ""
+                  }
+                  currentRow={row}
+                  
+                  />
                 </StyledTableCell>
+
+
+
                 {/* {selectedOption === "UserGroup" ? (
                 <StyledTableCell align="center">
                   <Switch
@@ -751,9 +779,9 @@ const handleCopyToAllPerformers=async(event)=>
                   {/* {(row.assetAvailable && (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
                   )) || <CancelIcon sx={{ color: "red" }} />} */}
-                   {row.assetAvailable &&  row.assetName.length > 0 ? (
+                   {row.assetAvailable && row.assetName && row.assetName.length>0 ? (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  ) : row.assetName.length === 0 ? (
+                  ) :  row.assetName.length === 0 ? (
                     <div>-</div>
                   ) : (
                     <CancelIcon sx={{ color: "red" }} />
@@ -780,6 +808,9 @@ const handleCopyToAllPerformers=async(event)=>
                       }
                       fullWidth
                     >
+                       <MenuItem key={"Select One"} value={""}>
+                            {"Select One"}
+                          </MenuItem>
                       {row.assetNameList &&
                         row.assetNameList.length > 0 &&
                         row.assetNameList.map((itm, index) => (

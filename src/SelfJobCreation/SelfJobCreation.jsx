@@ -209,7 +209,7 @@ useEffect(() => {
 
     setAssetIdScanError(false)
 
-    if(pendingJobDetails)//This is the moment the pending job Modal will be shown 
+    if(pendingJobDetails.jobid)//This is the moment the pending job Modal will be shown 
     {
       setPendingJobDetailsForSelectedAsset(pendingJobDetails)
       setOpenPendingJobDlg(true)
@@ -495,7 +495,7 @@ const handleFinalProceedClick=async()=>
                 { 
                   setAssetIdScan(e.target.value)
                   setMainLogbookSelection('')
-                  setCurrentLogbookInfo({})//modified
+                   setCurrentLogbookInfo({})//modified
                 }}
             ></TextField>
             {/* {assetIdScan} */}
