@@ -7,6 +7,8 @@ import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Accordion, AccordionTab } from "primereact/accordion";
 import { Toast } from "primereact/toast";
 import { InputText } from "primereact/inputtext";
+import { Grid, Paper } from "@mui/material";
+import TaskDetailsDialog from "./TaskDetailsDialog";
 
 export default function TaskReviewer() {
   const [allTasks, setAllTasks] = useState([]);
@@ -19,13 +21,15 @@ export default function TaskReviewer() {
   const [activityConnections, setActivityConnections] = useState([]);
   const [expandedRows, setExpandedRows] = useState([]);
   const [reviewDialogVisible, setReviewDialogVisible] = useState(false);
-  const [remarks,setRemarks] = useState('');
+  const [remarks, setRemarks] = useState("");
+  const [rowToggler, setRowToggler] = useState(false);
+  const [taskDialogVisible, setTaskDialogVisible] = useState(false);
 
   const toast = useRef(null);
 
   useEffect(() => {
     //===============GET THIS VALUE FROM CONTEXT =================//
-    setApprover("somnath.deshmukh@greenwave.co.in");
+    // setApprover("somnath.deshmukh@greenwave.co.in");
 
     const fetchAllTasks = async () => {
       const options = {
@@ -33,18 +37,21 @@ export default function TaskReviewer() {
         headers: { accept: "application/json" },
       };
 
-      await fetch("http://localhost:8084/tasks/utility/alltask", options)
+      await fetch("http://localhost:8084/tasks/alltasks", options)
         .then((resp) => resp.json())
         .then((data) => {
           // setAllTasks(data);
 
           console.log(data);
 
-          const filteredTask = data.filter(
-            (task) =>
-              task.reviewer === "somnath.deshmukh@greenwave.co.in" &&
-              task.status === "Pending"
-          );
+          const filteredTask =
+            data && data.payload
+              ? data.payload.filter(
+                  (task) =>
+                    task.reviewer === "somnath.deshmukh@greenwave.co.in" &&
+                    task.status === "Pending"
+                )
+              : [];
 
           console.log(filteredTask);
 
@@ -62,9 +69,9 @@ export default function TaskReviewer() {
     };
 
     const fetchAllActivityConnections = async () => {
-      if (selectedTask)
+      if (selectedTask) {
         await fetch(
-          "http://localhost:8084/tasks/getAllActivityConnections?taskid=" +
+          "http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskid=" +
             selectedTask.taskId,
           options
         )
@@ -74,6 +81,7 @@ export default function TaskReviewer() {
 
             console.log(data);
           });
+      }
     };
 
     fetchAllActivityConnections();
@@ -87,6 +95,12 @@ export default function TaskReviewer() {
         onClick={() => {
           rowData.status = "Published";
 
+          let publishTime = new Date();
+
+          publishTime.setHours(publishTime.getHours() + 5);
+          publishTime.setMinutes(publishTime.getMinutes() + 30);
+
+          rowData.publishTime = publishTime;
           // alert(rowData.taskId);
         }}
         style={{ height: 40, width: 80 }}
@@ -115,13 +129,143 @@ export default function TaskReviewer() {
   };
 
   const rowClickHandler = (event) => {
+   
     setSelectedTask(event.data);
 
     console.log(event.data);
 
-    setReviewDialogVisible(true);
+    toast.current.show({
+      severity: "info",
+      summary: "Info",
+      detail: `Selected task is ${event.data.taskName}`,
+      life: 2000,
+    });
+
+    setTaskDialogVisible(true);
+
   };
 
+  // const renderTaskDetails = () => {
+
+  //     return (rowToggler && <div style={{position : 'relative'}}>
+  //            <Grid container spacing={2}>
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>Task Name</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>{selectedTask ? selectedTask.taskName : ''}</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>Approver</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>{selectedTask ? selectedTask.reviewer : ''}</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>Description</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>{selectedTask ? selectedTask.description : ''}</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>Groups</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       {(selectedTask && selectedTask.userGroupsList)  ? selectedTask.userGroupsList.map((userGroup) => {
+  //                         return <Tag key={userGroup} value={userGroup} />;
+  //                       }) : ''}
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       <h3>Departments</h3>
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={6}>
+  //                     <Item>
+  //                       {(selectedTask && selectedTask.userDeptsList) ? selectedTask.userDeptsList.map((userDept) => {
+  //                         return <Tag key={userDept} value={userDept} />;
+  //                       }) : ''}
+  //                     </Item>
+  //                   </Grid>
+
+  //                   <Grid xs={12}>
+  //                     <h3>Activities</h3>
+
+  //                     <>
+  //                       <DataTable value={selectedTask && selectedTask.activityList} key="activityId">
+  //                         <Column
+  //                           field="sequence"
+  //                           header="Order"
+  //                           headerStyle={{
+  //                             backgroundColor: "black",
+  //                             color: "white",
+  //                           }}
+  //                         ></Column>
+  //                         <Column
+  //                           field="activityName"
+  //                           header="Activity Name"
+  //                           headerStyle={{
+  //                             backgroundColor: "black",
+  //                             color: "white",
+  //                           }}
+  //                         ></Column>
+  //                         <Column
+  //                           field="logbook"
+  //                           header="Logbook"
+  //                           headerStyle={{
+  //                             backgroundColor: "black",
+  //                             color: "white",
+  //                           }}
+  //                         ></Column>
+  //                         <Column
+  //                           field="duration"
+  //                           header="Duration"
+  //                           headerStyle={{
+  //                             backgroundColor: "black",
+  //                             color: "white",
+  //                           }}
+  //                         ></Column>
+  //                         <Column
+  //                           header="Assets"
+  //                           body={renderAssets}
+  //                           headerStyle={{
+  //                             backgroundColor: "black",
+  //                             color: "white",
+  //                           }}
+  //                         />
+  //                       </DataTable>
+  //                     </>
+  //                   </Grid>
+  //                 </Grid>
+  //     </div>)
+  // }
+
+  
   const approveRejectHandler = (task) => {
     const options = {
       method: "POST",
@@ -132,6 +276,7 @@ export default function TaskReviewer() {
     };
 
     const updateTask = async () => {
+
       await fetch("http://localhost:8084/tasks/updateTask", options)
         .then((resp) => resp.json())
         .then((data) => {
@@ -144,74 +289,124 @@ export default function TaskReviewer() {
     updateTask();
   };
 
-  const renderAccordionForApproveOrReject = (task) => {
-    return (
-      <div>
-        <Accordion>
-          <AccordionTab>
-          
-          
-            <ActivityDetails
-              task={task}
-              activityConnections={activityConnections}
-            />
+  //   const renderAccordionForApproveOrReject = (task) => {
+  //     return ( rowToggler &&
 
-<InputText placeholder="Enter remarks" style={{position : 'relative',margin : '5rem',left : 42,height : 50,width : '50rem'}} onChange={(event) => setRemarks(event.target.value)}/>
+  //           <div>
 
-            <Button
-              label="Approve"
-              type="button"
-              onClick={() => {
-                setApproved(true);
+  //             <ActivityDetails
+  //               task={task}
+  //               activityConnections={activityConnections}
+  //             />
 
-                task.status = "Published";
-                task.remarks = remarks;
+  // <>
+  //                     <DataTable
+  //                       value={task ? task.activityList : []}
+  //                       key="activityName"
+  //                       style={{ position: "relative", bottom: "40rem" }}
+  //                       stripedRows
+  //                     >
+  //                       <Column
+  //                         field="sequence"
+  //                         header="Order"
+  //                         headerStyle={{
+  //                           backgroundColor: "black",
+  //                           color: "white",
+  //                         }}
+  //                       ></Column>
+  //                       <Column
+  //                         field="activityName"
+  //                         header="Activity Name"
+  //                         headerStyle={{
+  //                           backgroundColor: "black",
+  //                           color: "white",
+  //                         }}
+  //                       ></Column>
+  //                       <Column
+  //                         field="logbook"
+  //                         header="Logbook"
+  //                         headerStyle={{
+  //                           backgroundColor: "black",
+  //                           color: "white",
+  //                         }}
+  //                       ></Column>
+  //                       <Column
+  //                         field="duration"
+  //                         header="Duration"
+  //                         headerStyle={{
+  //                           backgroundColor: "black",
+  //                           color: "white",
+  //                         }}
+  //                       ></Column>
+  //                       <Column
+  //                         header="Assets"
+  //                         body={(row) => {
+  //                           return row && row.assetNameList
+  //                             ? row.assetNameList.map((assetName) => (
+  //                                 <Tag value={assetName} />
+  //                               ))
+  //                             : "";
+  //                         }}
+  //                         headerStyle={{
+  //                           backgroundColor: "black",
+  //                           color: "white",
+  //                         }}
+  //                       />
+  //                     </DataTable>
+  //                   </>
 
-                console.log(task);
+  // <InputText placeholder="Enter remarks" style={{position : 'relative',margin : '5rem',left : 42,height : 50,width : '50rem'}} onChange={(event) => setRemarks(event.target.value)}/>
 
-                approveRejectHandler(task);
+  //             <Button
+  //               label="Approve"
+  //               type="button"
+  //               onClick={() => {
+  //                 setApproved(true);
 
-                toast.current.show({ severity: 'info', summary: 'Info', detail: 'Task Approved' });
+  //                 task.status = "Published";
+  //                 task.remarks = remarks;
 
-              }}
-              style={{ position: "relative",
-               right: "50rem",
-               backgroundColor : 'green'
-               }}
-            />
+  //                 console.log(task);
 
-            <Button
-              label="Reject"
-              type="button"
-              onClick={() => {
-                setApproved(false);
+  //                 approveRejectHandler(task);
 
-                task.status = "Rejected";
-                task.remarks = remarks;
+  //                 toast.current.show({ severity: 'info', summary: 'Info', detail: 'Task Approved' });
 
-                console.log(task);
+  //               }}
+  //               style={{ position: "relative",
+  //                right: "50rem",
+  //                backgroundColor : 'green'
+  //                }}
+  //             />
 
-                approveRejectHandler(task);
+  //             <Button
+  //               label="Reject"
+  //               type="button"
+  //               onClick={() => {
+  //                 setApproved(false);
 
-                toast.current.show({ severity: 'info', summary: 'Info', detail: 'Task Rejected'});
+  //                 task.status = "Rejected";
+  //                 task.remarks = remarks;
 
-              }}
-              style={{ position: "relative", right: "18rem",bottom : 0,
-              backgroundColor : 'red'
-            }}
-            />
+  //                 console.log(task);
 
-          
+  //                 approveRejectHandler(task);
 
-          </AccordionTab>
-        </Accordion>
-      </div>
-    );
-  };
+  //                 toast.current.show({ severity: 'info', summary: 'Info', detail: 'Task Rejected'});
 
-  return (
+  //               }}
+  //               style={{ position: "relative", right: "18rem",bottom : 0,
+  //               backgroundColor : 'red'
+  //             }}
+  //             />
+
+  //       </div>
+  //     );
+  //   };
+
+  const tasksTable = (
     <div>
-      <h1>Task Approve</h1>
+      <h1 style={{ textAlign: "center" }}>Review tasks</h1>
 
       <Toast ref={toast} />
 
@@ -220,10 +415,11 @@ export default function TaskReviewer() {
         dataKey="taskId"
         stripedRows
         onRowClick={rowClickHandler}
+        selectionMode="single"
         selection={selectedTask}
         onSelectionChange={(e) => setSelectedTask(e.value)}
       >
-        <Column body={renderAccordionForApproveOrReject}></Column>
+        {/* <Column body={renderAccordionForApproveOrReject}></Column> */}
 
         <Column field="taskId" header="Task ID"></Column>
         <Column field="taskName" header="Task Name"></Column>
@@ -233,9 +429,39 @@ export default function TaskReviewer() {
         <Column field="reviewer" header="Task Reviewer"></Column>
 
         {/* <Column field="taskId" header='Approve' body={renderApproveTag}></Column>
-        <Column field="taskId" header='Reject' body={renderRejectTag}></Column> */}
-
+      <Column field="taskId" header='Reject' body={renderRejectTag}></Column> */}
       </DataTable>
     </div>
   );
+
+  // return ( !taskDialogVisible &&
+  //       <div>
+  //       <Button icon='' onClick={() => setTaskDialogVisible(false)}/>
+
+  //     <TaskDetailsDialog
+  //       task={selectedTask}
+  //       activityConnections={activityConnections}
+  //       visible={taskDialogVisible}
+  //       onHide={() => setTaskDialogVisible(false)}
+  //     />
+  //   </div>
+  // );
+
+  if (taskDialogVisible === false) return tasksTable;
+  else
+    return (
+      <div>
+        <Button icon="pi pi-times" onClick={() => setTaskDialogVisible(false)}  style={{
+                    position: "relative",
+                    bottom: "0rem",
+                    left: "85rem",
+                  }}/>
+
+        <TaskDetailsDialog
+          task={selectedTask}
+          activityConnections={activityConnections}
+          visible={taskDialogVisible}
+        />
+      </div>
+    );
 }

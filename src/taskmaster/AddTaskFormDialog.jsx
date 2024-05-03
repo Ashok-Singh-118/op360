@@ -2,7 +2,7 @@ import { Dialog } from "primereact/dialog";
 import { Steps } from "primereact/steps";
 import { useEffect, useRef, useState } from "react";
 // import AddTaskForm from "./AddTaskForm";
-import {AddActivity} from "./AddActivity";
+import { AddActivity } from "./AddActivity";
 import { Formik, useFormik } from "formik";
 import ActivityDetails from "./ActivityDetails";
 import { Dropdown } from "primereact/dropdown";
@@ -10,7 +10,7 @@ import { ConfirmPopup, confirmPopup } from "primereact/confirmpopup";
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 import AddActivityDialog from "./AddActivityDialog";
-import AssetTree from '../components/shared/tree/AssetTree.component';
+import AssetTree from "../components/shared/tree/AssetTree.component";
 import { Toast } from "primereact/toast";
 import { MultiSelect } from "primereact/multiselect";
 import TaskCreation from "./TaskCreation";
@@ -18,304 +18,1873 @@ import GroupAndDepartment from "./GroupAndDepartment";
 import AddAsset from "./AddAsset";
 import ActivityCreation from "./ActivityCreation";
 import LogbookSelectionDialog from "./LogbookSelectionDialog";
-import { Stepper } from 'primereact/stepper';
-import { StepperPanel } from 'primereact/stepperpanel';
-import { Router, useNavigate,useLocation } from "react-router-dom";
+import { Stepper } from "primereact/stepper";
+import { StepperPanel } from "primereact/stepperpanel";
+import { Router, useNavigate, useLocation } from "react-router-dom";
+import { InputNumber } from "primereact/inputnumber";
+import AssetDialog from "./AssetDialog";
+import { ToggleButton } from "primereact/togglebutton";
+import { Grid, Paper, styled } from "@mui/material";
+import { Tag } from "primereact/tag";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import { InputTextarea } from "primereact/inputtextarea";
+import { Panel } from "primereact/panel";
+import { Splitter, SplitterPanel } from "primereact/splitter";
+import { Container, Row, Col } from "react-bootstrap";
+
+export default function AddTaskFormDialog(props) {
+  const [activeIndex, setActiveIndex] = useState(1);
+  const [task, setTask] = useState({
+    taskId: "",
+  });
+  const [selectedDepartmentList, setSelectedDepartmentList] = useState([]);
+  const [selectedGroupList, setSelectedGroupList] = useState([]);
+  const [assetGroup, setAssetGroup] = useState("");
+  const toast = useRef(null);
+  const [taskName, setTaskName] = useState("");
+  const [reviewer, setReviewer] = useState("");
+  const [activityDialogVisible, setActivityDialogVisible] = useState(false);
+  const [treeData, setTreeData] = useState({});
+  const [selectedNode, setSelectedNode] = useState({});
+  const [taskAdded, setTaskAdded] = useState(false);
+  const [description, setDescription] = useState("");
+  const [logbooks, setLogbooks] = useState([]);
+  const [asset, setAsset] = useState({});
+  const [selectedLogbook, setSelectedLogbook] = useState({});
+  const [logbookDropdownVisible, setLogbookDropdownVisible] = useState(false);
+  const [clicked, setClicked] = useState(false);
+  const [groups, setGroups] = useState([]);
+  const [depts, setDepts] = useState([]);
+  const [assetGroups, setAssetGroups] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [activity, setActivity] = useState({});
+  const [hour, setHour] = useState("");
+  const [minutes, setMinutes] = useState("");
+  const [activityName, setActivityName] = useState("");
+  const [activityId, setActivityId] = useState("");
+  const [buffer, setBuffer] = useState("");
+  const [enforce, setEnforce] = useState(false);
+  const [assetDialogVisible, setAssetDialogVisible] = useState(false);
+  const [taskUpdated, setTaskUpdated] = useState(false);
+  const [selectedLogbooks, setSelectedLogbooks] = useState([]);
+  const [selectedAssets, setSelectedAssets] = useState([]);
+  const [activities, setActivities] = useState([]);
+  const [count, setCount] = useState(0);
+  const [activityNodePositions,setActivityNodePositions] = useState([]);
+  const [activityConnections,setActivityConnections] = useState([]);
+  const [nextButtonClicked, setNextButtonClicked] = useState(false);
+  const [connectionSaved, setConnectionSaved] = useState(false);
+  const [nodePositionChanged, setNodePositionChanged] = useState(false);
+  const [nodePositionsSaved, setNodePositionSaved] = useState(false);
+  const [nodeDataCreated,setNodeDataCreated] = useState(false);
+  const [editButtonClicked, setEditButtonClicked] = useState(false);
+  const [duration,setDuration] = useState(0);
+  const [clickedRow,setClickedRow] = useState({});
+  const [hourChanged,setHourChanged] = useState(false);
+  const [minChanged,setMinChanged] = useState(false);
+  const [ selectedActivity,setSelectedActivity] = useState({});
+   const [ activitySelected ,setActivitySelected] = useState(false);
+   const [assetData, setAssetData] = useState([]);
+   const [activityUpdated,setActivityUpdated] = useState(false);
 
 
+  const stepperRef = useRef(null);
 
+  const confirm1 = (event) => {
+    confirmPopup({
+      target: event.currentTarget,
+      message: "Are you sure you want to proceed?",
+      icon: "pi pi-exclamation-triangle",
+      defaultFocus: "accept",
+    });
+  };
 
+  useEffect(() => {
+    setSelectedNode(null);
+  }, []);
 
-export default function AddTaskFormDialog(props){
+ 
+  useEffect(() => {
+    let fetchTreeDataByAssetId = async () => {
+      let assetName = "";
 
-    const [activeIndex,setActiveIndex] = useState(1);
-    const [task,setTask] = useState({});
-    const [selectedDepartmentList,setSelectedDepartmentList] = useState([]);
-    const [selectedGroupList,setSelectedGroupList] = useState([]);
-    const [assetGroup,setAssetGroup] = useState('');
-    const toast = useRef(null);
-    const [taskName,setTaskName] = useState('');
-    const [reviewer,setReviewer] = useState('');
-    const [activityDialogVisible,setActivityDialogVisible] = useState(false);
-    const [treeData,setTreeData] = useState({});
-    const [selectedNode,setSelectedNode] = useState({});
-    const [taskAdded,setTaskAdded] = useState(false);
-    const [description,setDescription] = useState('');
-    const [logbooks,setLogbooks] = useState([]);
-    const [asset,setAsset] = useState({});
-    const [selectedLogbook,setSelectedLogbook] = useState([]);
-    const [logbookDropdownVisible,setLogbookDropdownVisible] = useState(false);
-    const [clicked,setClicked] = useState(false);
-    const [groups,setGroups] = useState([]);
-    const [depts, setDepts] = useState([]);
-    const [assetGroups,setAssetGroups] = useState([]);
-    const [users,setUsers] = useState([]);
+      if (selectedNode) assetName = selectedNode.assetName + "";
 
-    
-    const stepperRef = useRef(null);
-      
-    const confirm1 = (event) => {
-        confirmPopup({
-            target: event.currentTarget,
-            message: 'Are you sure you want to proceed?',
-            icon: 'pi pi-exclamation-triangle',
-            defaultFocus: 'accept',
-        });
-    };
-  
-    useEffect(() => {
+      console.log(assetName);
 
-        setSelectedNode(null);
-
-    },[]);
-    
-    const updateTaskHandler = () => {
-         
-            // alert(JSON.stringify(values, null, 2));
-
-            task.taskId = 'T'+ new Date().toISOString().replace(/-/g, '').replace(/:/g, '').replace(/\..+/, '');
-            task.taskName = taskName;
-            task.reviewer = reviewer.userId;
-            task.description = description;
-
-            task.userDeptsList = selectedDepartmentList;
-            task.userGroupsList = selectedGroupList.map(group => group.groupName);
-            task.assetGroup = assetGroup.GroupName;
-            task.status = 'Pending';
-
-            task.creator = 'subhajit.khasnobish@greenwave.co.in'
-            task.creationTime = new Date().toISOString();
-            
-
-            console.log(task);
-
-            props.addTaskHandler(task);
-
-            setTaskName('');
-            setReviewer('');
-            setSelectedGroupList([]);
-            setSelectedGroupList([]);
-            setAssetGroup({});
-
-            // formik.resetForm();
-        }
-
-
-      useEffect(() => {
-
-        let fetchTreeDataByAssetId = async () => {
-            
-            let assetName = '';
-
-            if(selectedNode)
-           assetName = selectedNode.assetName + ''; 
-
-          console.log(assetName)
-
-if(toast && toast.current)
-          toast.current.show({severity:'contrast', summary: assetName+' is selected', detail: '', life: 3000});
-
-
-          //===============Query is wrong=================//
-
-          if(selectedNode)
-          await fetch('http://localhost:8088/api/logbooks/nodeId?nodeName='+selectedNode.id)
-          .then(resp => resp.json())
-          .then(data => {
-              
+      if (selectedNode)
+        await fetch(
+          "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
+            selectedNode.id
+        )
+          .then((resp) => resp.json())
+          .then((data) => {
             setLogbooks(data);
-    
-            console.log('logbooks',data);
+
+            console.log("logbooks", data);
 
             // if(data &&  data.logbooksList && data.logbooksList.length === 0)
             // toast.current.show({severity:'error', summary: 'Error', detail:'No logbooks found for this asset', life: 3000});
-
-
           });
-    
-        }
-    
-        fetchTreeDataByAssetId();
-    
-      },[selectedNode]);
-    
+    };
 
+    fetchTreeDataByAssetId();
+  }, [selectedNode]);
 
-      useEffect(() => {
-
-        const fetchAssetTreeByAssetGroup = async () => {
-        
-        if(assetGroup)
-        await fetch('http://localhost:8088/api/assetGroups/'+assetGroup.groupId)
-          .then(resp => resp.json())
-          .then(data => {
-              
+  useEffect(() => {
+    const fetchAssetTreeByAssetGroup = async () => {
+      if (assetGroup)
+        await fetch(
+          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId
+        )
+          .then((resp) => resp.json())
+          .then((data) => {
             setTreeData(data);
-    
-            console.log('tree',data[0]);
-            
-            setTreeData(data[0])
 
-          }); 
+            console.log("tree", data[0]);
 
-        }
+            setTreeData(data[0]);
+          });
+    };
 
-        fetchAssetTreeByAssetGroup();
+    fetchAssetTreeByAssetGroup();
+  }, [assetGroup]);
 
-      },[assetGroup]);
+  const taskDraftHandler = () => {
+    setTaskAdded(true);
+
+    task.taskId =
+      "T" +
+      new Date()
+        .toISOString()
+        .replace(/-/g, "")
+        .replace(/:/g, "")
+        .replace(/\..+/, "");
+
+    task.taskName = taskName;
+
+    task.reviewer = reviewer.userId;
+
+    task.description = description;
+
+    task.userGroupsList = selectedGroupList.map((group) => group.groupId);
+
+    task.userDeptsList = selectedDepartmentList;
+
+    task.assetGroup = assetGroup.groupName;
+
+    task.status = "Not Ready";
+
+    // ==================FROM CONTEXT====================
+    task.creator = "subhajit.khasnobish@greenwave.co.in";
+
+    let creationTime = new Date();
+
+    creationTime.setHours(creationTime.getHours() + 5);
+    creationTime.setMinutes(creationTime.getMinutes() + 30);
+
+    task.creationTime = creationTime.toISOString();
+
+
+    let taskId = "T" + new Date()
+    .toISOString()
+    .replace(/-/g, "")
+    .replace(/:/g, "")
+    .replace(/\..+/, "");
+
+    let groupIdList = selectedGroupList.map((group) => group.groupId);
+
+    setTask({
+      taskId: taskId,
+      taskName : taskName, // Shorthand property assignment, assuming taskName is defined
+      reviewer : reviewer.userId,
+      description : description,
+      userGroupsList: groupIdList,
+      userDeptsList: selectedDepartmentList,
+      assetGroup: assetGroup.groupName,
+      status: "Not Ready",
+      creator : "subhajit.khasnobish@greenwave.co.in",// Assign the creator property from context
+      creationTime : creationTime
+  });
 
 
 
-      const taskDraftHandler = () => {
+    const taskValidation = validateTask(task);
 
-          setTaskAdded(true);
+    if (taskValidation && taskValidation.error === "ERROR") {
+      alert(taskValidation.message);
 
-          task.taskId = 'T'+ new Date().toISOString().replace(/-/g, '').replace(/:/g, '').replace(/\..+/, '');
-          task.taskName = taskName;
-          task.reviewer = reviewer.userId;
+      return "ERROR";
+    }
+
+    if(task)
+    setTask(task);
+
+    console.log(task);
+
+    addTaskHandler(task);
+  };
+
+
+  useEffect(() => {
+
+    console.log(task);
+
+  },[task]);
+
+
+  const validateTask = (task) => {
+    if (task) {
+      if (task.taskName === "") {
+        // toast.success('Required');
+
+        return { error: "ERROR", message: "task name is required" };
+      }
+
+      if (!task.reviewer) {
+        return { error: "ERROR", message: "task reviewer is required" };
+      }
+
+      if (task.userDeptsList && !task.userDeptsList.length) {
+        return {
+          error: "ERROR",
+          message: "task should have at least 1 department",
+        };
+      }
+
+      // if (!task.assetGroup) {
+      //   return { error: "ERROR", message: "task should have an asset group" };
+      // }
+
+      if (task && task.activityList && !task.activityList.length) {
+        return {
+          error: "ERROR",
+          message: "task should have at least 1 activity",
+        };
+      }
+    }
+  };
+
+  //   useEffect(() => {
+  //     setLogbookDropdownVisible(true);
+  //   }, [selectedNode]);
+
+  const addTaskHandler = (task) => {
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(task),
+    };
+
+    console.log("options", options);
+
+    const addTask = async () => {
+      await fetch("http://localhost:8084/tasks/saveTask", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data);
           
-          task.status = 'Not Ready';
+          if(data && data.status_code === 200){
 
-          // ==================FROM CONTEXT====================
-          task.creator = 'subhajit.khasnobish@greenwave.co.in'
+            setTask(data.payload);
+          } 
+          
+          setTaskUpdated(!taskUpdated);
 
-          task.creationTime = new Date().toISOString();
+        });
+    };
 
-          console.log(task);
+    addTask();
 
-          props.addTaskHandler(task);
+    
+  };
+
+  const location = useLocation();
+
+  useEffect(() => {
+    
+    setUsers(location.state.users);
+
+    setGroups(location.state.groups);
+
+    setDepts(location.state.depts);
+
+    setAssetGroups(location.state.assetGroups);
+    
+  }, []);
+
+
+  useEffect(() => {
+
+    console.log(task);
+
+  },[task]);
+
+
+  const addActivityHandler = () => {
+    activity.creationTime = new Date();
+
+    activity.creationTime.setHours(activity.creationTime.getHours() + 5);
+    activity.creationTime.setMinutes(activity.creationTime.getMinutes() + 30);
+
+    activity.creationTime = activity.creationTime.toISOString();
+
+    console.log("TASK ID", task);
+
+    activity.taskId = task ? task.taskId : "";
+
+    activity.activityId =
+      "A" +
+      new Date()
+        .toISOString()
+        .replace(/-/g, "")
+        .replace(/:/g, "")
+        .replace(/\..+/, "");
+    activity.activityName = activityName;
+    activity.sequence = task && task.noOfActivites ? task.noOfActivites + 1 : 1;
+
+    let logbooks = "";
+
+    // for (let i = 0; i < selectedLogbooks.length; i++) {
+    //   if (i === selectedLogbooks.length - 1)
+    //     logbooks += selectedLogbooks[i].lookbookname;
+    //   else logbooks += selectedLogbooks[i].lookbookname + ",";
+    // }
+
+    activity.logbook = selectedLogbook.lookbookname;
+
+    let assets = "";
+
+    if(selectedAssets){
+    for (let i = 0; i < selectedAssets.length; i++) {
+      if (i === selectedAssets.length - 1) {
+        assets += selectedAssets[i].assetName;
+      } else {
+        assets += selectedAssets[i].assetName + ",";
+      }
+    }
+  }
+
+    activity.asset = assets;
+
+    let assetIds = "";
+
+    if(selectedAssets){
+    for (let i = 0; i < selectedAssets.length; i++) {
+      if (i === selectedAssets.length - 1) {
+        assetIds += selectedAssets[i].id;
+      } else {
+        assetIds += selectedAssets[i].id + ",";
+      }
+    }
+  }
+
+    activity.assetId = assetIds;
+
+    activity.durationMin = hour * 60 + minutes;
+    activity.activityAbrv = activityId;
+    activity.buffer = buffer;
+    activity.enforce = enforce;
+
+    const validation = validateActivity(activity);
+
+    if (validation && validation.error === "ERROR") {
+      alert(validation.message);
+
+      return;
+    }
+
+    console.log(activity);
+
+    setActivities(activities.concat(activity));
+
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(activity),
+    };
+
+    const addActivity = async () => {
+      await fetch("http://localhost:8084/tasks/saveActivity", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          if (data.status_code === 200) {
+            setTaskUpdated(!taskUpdated);
+
+            console.log(data);
+          } else {
+            console.log(data);
+          }
+        });
+    };
+
+    addActivity();
+
+    setCount(0);
+    setSelectedAssets([]);
+    setSelectedLogbook({});
+  };
+
+  const validateActivity = (activity) => {
+    if (activity) {
+
+      if(!activity.taskId) {
+
+        return { error: "ERROR", message: "Task is not added" };
+      }
+
+      if (activity.activityName === "") {
+        return { error: "ERROR", message: "activity name is required" };
       }
 
 
+      if(task && task.activityList){
 
-        useEffect(() => {
+        for(let i = 0;i<task.activityList.length;i++){
+ 
+             const actvty = task.activityList[i];
+ 
+             if(actvty.activityName === activity.activityName){
+ 
+                 console.log(activity.activityName,activityName);
+   
+               return {error: "ERROR", message: "activity name must not be same" };
+   
+           }
+         };
+       };
 
-          setLogbookDropdownVisible(true);
 
-        },[selectedNode])
+      if (activity.activityAbrv === "") {
+        return { error: "ERROR", message: "activity abriviation is required" };
+      }
+
+      if(activity.activityAbrv){
+
+        if(task && task.activityList){
+
+            for(let i = 0;i<task.activityList.length;i++){
+
+                if(task.activityList[i].activityAbrv === activity.activityAbrv)
+                return {error: "ERROR", message: "activity abbreviation must not be same" };
+
+            }
+        }
+    }
+
+      // if (!activity.asset) {
+      //   return {
+      //     error: "ERROR",
+      //     message: "activity must have at least 1 asset",
+      //   };
+      // }
+
+      if (activity.durationMin === 0) {
+        return { error: "ERROR", message: "activity must have duration" };
+      }
+
+      if(task && task.activityList){
+
+          task.activityList.forEach(activity => {
+
+              if(activityName === activity.activityName)
+              return { error: "ERROR", message: "activity must not be same" };
+          })
+      }
+      // if(activity.)
+    }
+  };
+
+  useEffect(() => {
+    const fetchTask = async () => {
+      if (task && task.taskId)
+        await fetch(
+          "http://localhost:8084/tasks/getTaskByTaskId?taskId=" + task.taskId
+        )
+          .then((resp) => resp.json())
+          .then((data) => {
+            console.log("TASK", data);
+
+            setTask(data.payload);
+          });
+    };
+
+    fetchTask();
+  }, [taskAdded,taskUpdated]);
+
+  const navigate = useNavigate();
+
+  const updateTaskHandler = () => {
+    setActivities(
+      activities.map((activity) => {
+        activity.assetName = activity.asset;
+        activity.duration = activity.durationMin;
+
+        return activity;
+      })
+    );
+
+    task.activityList = activities;
+
+    task.status = "Pending";
+
+    const validation = validateTask(task);
+
+    if (validation && validation.error === "ERROR") {
+      alert(validation.message);
+
+      return;
+    }
+
+    try {
+      addTaskHandler(task);
+
+      navigate("/taskHome");
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
 
-            const location = useLocation();
+  const addConnections = (connections) => {
+    console.log(connections);
 
-     
-            useEffect(() => {
+    const saveConnections = async () => {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(connections),
+      };
 
-                setUsers(location.state.users);
-          
-                setGroups(location.state.groups);
-          
-                setDepts(location.state.depts);
-          
-                setAssetGroups(location.state.assetGroups);
-          
-              },[]);
-          
-        
-              console.log(location)
+      await fetch(
+        "http://localhost:8084/tasks/saveAllActivityConnections",
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
 
-return <>
-{/* <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} > */}
+          setActivityConnections(data.payload);
 
-<div className="card flex justify-content-center">
-        <Stepper ref={stepperRef} style={{ flexBasis: '50rem' }}>
+          if (data.status_code === 200){
             
-            <StepperPanel header="Task Creation">
-              
-                <div className="flex flex-column h-12rem">
-                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
-                      
-                    <TaskCreation taskName={taskName} setTaskName={setTaskName} reviewer={reviewer} setReviewer={setReviewer}
-            users={users} setTaskAdded={setTaskAdded} taskDraftHandler={taskDraftHandler} description={description}
-            setDescription={setDescription}/>
+            setConnectionSaved(true);
 
-{/* <Button label="Add" type="button" onClick={taskDraftHandler} style={{position : 'relative',top : 15}}/> */}
+            setTaskUpdated(!taskUpdated);
+          }
 
+        });
+    };
 
-                    </div>
-                </div>
-                <div className="flex pt-4 justify-content-end">
-                    <Button label="Add Task" icon="pi pi-arrow-right" iconPos="right" onClick={() => {
-                      
-                      stepperRef.current.nextCallback();
-
-                      taskDraftHandler();
-
-                      setClicked(true);
-                    
-                    }}/>
-                </div>
-            </StepperPanel>
+    saveConnections();
+  };
 
 
-            
-            <StepperPanel header="Groups And Depts">
-                <div className="flex flex-column h-12rem">
-                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+  useEffect(() => {
+  
+    const saveNodePositions = (nodes) => {
+      
+      console.log(nodes);
+      console.log(!nodes.length);
+
+      if (nodes && !nodes.length) return;
+  
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(nodes),
+      };
+  
+      console.log(options.body);
+  
+      const saveNodes = async () => {
 
 
-                    <GroupAndDepartment groups={groups} selectedGroupList={selectedGroupList} selectedDepartmentList={selectedDepartmentList} depts={depts} task={task}/> 
+        await fetch("http://localhost:8084/tasks/saveActivityNodes", options)
+          .then((resp) => resp.json())
+          .then((data) => {
+         
+            console.log('==========DATA ',data);
+  
+            setActivityNodePositions(data.payload);
+  
+            setNodePositionSaved(data.payload === 200);
+  
+            })
+            .catch(err => console.log(err));
+      };
+  
+        saveNodes();
+    };
+
+    console.log(activityNodePositions);
+
+    saveNodePositions(activityNodePositions);
+
+  },[nodeDataCreated]);
+
+  
 
 
-                    </div>
-                </div>
-                <div className="flex pt-4 justify-content-between">
-                    {/* <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} /> */}
-                    <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
-                </div>
-            </StepperPanel>
+  console.log(location);
+
+  const Item = styled(Paper)(({ theme }) => ({
+    backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
+    ...theme.typography.body2,
+    padding: theme.spacing(1),
+    textAlign: "center",
+    color: theme.palette.text.secondary,
+  }));
+
+  const renderAssets = (row) => {
+    console.log(row);
+
+    return row.assetNameList.map((assetName) => <Tag value={assetName} />);
+  };
 
 
+  const renderDeleteButton = (rowData) => {
 
-            <StepperPanel header="Asset">
-                <div className="flex flex-column h-12rem">
-                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+    return <Button type='button' icon='pi pi-trash' onClick={() => {deleteActivityHandler(rowData)}}/>
+}
+
+const deleteActivityHandler = (activity) => {
+
+    console.log(activity);
+
+    const deleteActivity = async () => {
+
+      const options = {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+      };
+
+      await fetch('http://localhost:8084/tasks/deleteActivity?activityId='+activity.activityId+'&taskId='+task.taskId,options)
+      .then(resp => resp.json())
+      .then(data => {
+
+          console.log(data);
+
+          setTaskUpdated(!taskUpdated);
+      });
+    }
+
+    deleteActivity();
+}
 
 
-                    <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
-                setSelectedNode={setSelectedNode}/> 
+const renderSaveButton = () => {
 
-
-                    </div>
-                </div>
-                <div className="flex pt-4 justify-content-start">
-                    <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} />
-                    <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
-                </div>
-            </StepperPanel>
-
-
-            <StepperPanel header="Activity">
-                <div className="flex flex-column h-12rem">
-                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
-
-
-                    <ActivityCreation setActivityDialogVisible={setActivityDialogVisible} activityDialogVisible={activityDialogVisible}
-                assetGroup={assetGroup} logbooks={props.logbooks}/> 
-                   
-
-                    </div>
-                </div>
-                <div className="flex pt-4 justify-content-start">
-                    <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} />
-                    <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
-                </div>
-            </StepperPanel>
-
-            <StepperPanel header="Confirm">
-                <div className="flex flex-column h-12rem">
-                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
-
-                        <Button label='send for apprioval' type='button' onClick={updateTaskHandler}/>
-          
-                    </div>
-                </div>
-                <div className="flex pt-4 justify-content-start">
-                    <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} />
-                </div>
-            </StepperPanel>
-        </Stepper>
-    </div>
+  return <Button type='button' icon='pi pi-check' onClick={() => {
     
-{/* </Dialog> */}
+
+    let assetId = '';
+    
+    if(activity && activity.assetIDList){
+
+        for(let i = 0;i<activity.assetIDList.length;i++){
+
+            if(i === activity.assetIDList.length - 1)
+            assetId += activity.assetIDList[i];
+            else {
+              assetId += activity.assetIDList[i] + ',';
+            }
+
+        }
+    }
+
+
+    let asset = '';
+
+    if(activity && activity.assetNameList){
+
+      for(let i = 0;i<activity.assetNameList.length;i++){
+
+          if(i === activity.assetNameList.length - 1)
+          asset += activity.assetNameList[i];
+          else {
+            asset += activity.assetNameList[i] + ',';
+          }
+      }
+  }
+
+
+  if(hourChanged && minChanged){
+
+    if(activity)
+    activity.duration = hour * 60 + minutes;
+  }
+  else if(hourChanged){
+
+    if(activity)
+    activity.duration = hour * 60;
+
+  }
+  else if(minChanged){
+
+    if(activity)
+    activity.duration = minutes;
+
+  }
+
+  setHourChanged(false);
+  setMinChanged(false);
+  setHour(0);
+  setMinutes(0);
+  
+   
+   
+    const activityDetails = {transactionId : '',
+    creationTime : activity.creationTime,
+     taskId : activity.taskId ,
+      activityId : activity.activityId,
+    activityName : activity.activityName,
+     sequence : activity.sequence,
+      logbook : activity.logbook, 
+      asset : asset, 
+      durationMin : activity.duration,
+        activityAbrv : activity.activityAbrv,
+        buffer : activity.buffer,
+				enforce : activity.enforce, 
+        assetId :  assetId
+  }
+
+    console.log(activityDetails);
+
+    addActivityDetails(activityDetails);
+
+    let nodesData = [];
+
+    nodesData.push({
+      taskId: task.taskId,
+          activityId: activity.activityId,
+          posX: activity.xPos,
+          posY: activity.yPos,
+    });
+
+    setActivityNodePositions(nodesData);
+
+    setNodeDataCreated(!nodeDataCreated);
+
+    setEditButtonClicked(false);
+  
+  }}/>
+}
+
+const addActivityDetails = (activity) => {
+
+  const options = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(activity),
+  };
+
+  const addActivity = async () => {
+
+    await fetch("http://localhost:8084/tasks/saveActivity", options)
+      .then((resp) => resp.json())
+      .then((data) => {
+
+        console.log(data);
+
+        if (data.status_code === 200) {
+        
+          setTaskUpdated(!taskUpdated);
+
+        } else {
+        }
+      });
+  };
+
+  addActivity();
+
+}
+
+
+  
+useEffect(() => {
+
+  console.log(activityConnections);
+
+  const saveConnections = async () => {
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(activityConnections),
+    };
+
+    await fetch(
+      "http://localhost:8084/tasks/saveAllActivityConnections",
+      options
+    )
+      .then((resp) => resp.json())
+      .then((data) => {
+        console.log(data.payload);
+
+        // setActivityConnections(data.payload);
+
+        if (data.status_code === 200){
+          
+          // setConnectionSaved(true);
+
+          // setTaskUpdated(!taskUpdated);
+
+
+        }
+      });
+  };
+
+  saveConnections();
+
+},[activityConnections]);
+
+
+
+useEffect(() => {
+  if (selectedActivity) {
+    setActivityName(
+      selectedActivity.activityName ? selectedActivity.activityName : ""
+    );
+
+    setActivityId(
+      selectedActivity.activityAbrv ? selectedActivity.activityAbrv : ""
+    );
+
+    // if (selectedActivity.assetNameList) {
+    //   if (
+    //     selectedActivity.assetNameList.length === 1 &&
+    //     selectedActivity.assetNameList[0] === ""
+    //   ) {
+
+    //         setAssetData(null);
+
+    //   }
+    //    else {
+    //     setAssetData(
+    //       selectedActivity.assetNameList.map((assetName) => {
+    //         return {
+    //           assetName: assetName,
+    //           logbook: selectedActivity.logbook,
+    //         };
+    //       })
+    //     );
+    //   }
+    //   console.log(assetData);
+    // }
+
+    let hour = Math.floor(
+      selectedActivity.duration ? selectedActivity.duration / 60 : 0
+    );
+
+    setHour(hour ? hour : "");
+
+    let mins = selectedActivity.duration ? selectedActivity.duration % 60 : 0;
+
+    setMinutes(mins ? mins : "");
+
+    setBuffer(selectedActivity.buffer);
+
+    setEnforce(selectedActivity.enforce);
+  }
+}, [selectedActivity]);
+
+
+const updateActivity = () => {
+  let assetId = "";
+
+  if (selectedActivity && selectedActivity.assetIDList) {
+    for (let i = 0; i < selectedActivity.assetIDList.length; i++) {
+      if (i === selectedActivity.assetIDList.length - 1)
+        assetId += selectedActivity.assetIDList[i];
+      else {
+        assetId += selectedActivity.assetIDList[i] + ",";
+      }
+    }
+  }
+
+  let asset = "";
+
+  if (selectedActivity && selectedActivity.assetNameList) {
+    for (let i = 0; i < selectedActivity.assetNameList.length; i++) {
+      if (i === selectedActivity.assetNameList.length - 1)
+        asset += selectedActivity.assetNameList[i];
+      else {
+        asset += selectedActivity.assetNameList[i] + ",";
+      }
+    }
+  }
+
+  let durationMin = hour * 60 + minutes;
+
+  const activityDetails = {
+    transactionId: "",
+    creationTime: selectedActivity.creationTime,
+    taskId: selectedActivity.taskId,
+    activityId: selectedActivity.activityId,
+    activityName: activityName,
+    sequence: selectedActivity.sequence,
+    logbook: selectedActivity.logbook,
+    asset: asset,
+    durationMin: durationMin,
+    activityAbrv: activityId,
+    buffer: buffer,
+    enforce: enforce,
+    assetId: assetId,
+  };
+
+  if(!activityName){
+    alert('activity name is required');
+
+    return;
+  }
+  if(!activityId){
+    alert('activity abbreviation is required');
+
+    return;
+  }
+  if(activityDetails && activityDetails.durationMin === 0){
+    alert('activity duration is required');
+
+    return; 
+  }
+
+  console.log(activityDetails);
+
+  let nodesData = [];
+
+  nodesData.push({
+    taskId: task.taskId,
+    activityId: selectedActivity.activityId,
+    posX: selectedActivity.xPos,
+    posY: selectedActivity.yPos,
+  });
+
+  setSelectedActivity(activityDetails);
+
+  const options = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(activityDetails),
+  };
+
+  const addActivity = async () => {
+    await fetch("http://localhost:8084/tasks/saveActivity", options)
+      .then((resp) => resp.json())
+      .then((data) => {
+        console.log(data);
+
+        if (data.status_code === 200) {
+          // setTaskUpdated(!taskUpdated);
+
+          setSelectedActivity(data.payload);
+
+          if (data.payload && data.payload.length) {
+            setActivityName(
+              selectedActivity.activityName
+                ? selectedActivity.activityName
+                : ""
+            );
+
+            setActivityId(
+              selectedActivity.activityAbrv
+                ? selectedActivity.activityAbrv
+                : ""
+            );
+
+            if (selectedActivity.assetNameList) {
+              setAssetData(
+                selectedActivity.assetNameList.map((assetName) => {
+                  return {
+                    assetName: assetName,
+                    logbook: selectedActivity.logbook,
+                  };
+                })
+              );
+
+              console.log(assetData);
+            }
+
+            let hour = Math.floor(
+              selectedActivity.duration ? selectedActivity.duration / 60 : 0
+            );
+
+            setHour(hour ? hour : 0);
+
+            let mins = selectedActivity.duration
+              ? selectedActivity.duration % 60
+              : 0;
+
+            setMinutes(mins ? mins : 0);
+
+            setBuffer(selectedActivity.buffer);
+
+            setEnforce(selectedActivity.enforce);
+          }
+        } else {
+        }
+      });
+  };
+
+  addActivity();
+};
+
+
+  return (
+    <>
+      {/* <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} > */}
+
+      <div className="card flex justify-content-center">
+        <Stepper
+          ref={stepperRef}
+          style={{ flexBasis: "50rem", textAlign: "center" }}
+        >
+          <StepperPanel header="Task Creation">
+            <div className="flex flex-column h-12rem">
+              <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium"
+              >
+                
+                    
+                      {/* <TaskCreation
+                        taskName={taskName}
+                        setTaskName={setTaskName}
+                        reviewer={reviewer}
+                        setReviewer={setReviewer}
+                        users={users}
+                        setTaskAdded={setTaskAdded}
+                        taskDraftHandler={taskDraftHandler}
+                        description={description}
+                        setDescription={setDescription}
+                      /> */}
+
+                      {/* <h1 >Task Creation</h1> */}
+
+                      <span>
+                        <h3
+                          style={{
+                            position: "relative",
+                            right: "26rem",
+                            top: "3rem",
+                          }}
+                        >
+                          Task Name
+                        </h3>
+                      </span>
+
+                      <InputText
+                        value={taskName}
+                        placeholder="Enter task name"
+                        onChange={(e) => {
+                          setTaskName(e.target.value);
+
+                          // console.log(e.target.value);
+                        }}
+                       style={{position : 'relative',right : '14rem'}}/>
+
+                      <span>
+                        <h3
+                          style={{
+                            position: "relative",
+                            right: "26rem",
+                            top: "3rem",
+                          }}
+                        >
+                          Description
+                        </h3>
+                      </span>
+                      <InputTextarea
+                        value={description}
+                        placeholder="Enter description"
+                        onChange={(e) => {
+                          setDescription(e.target.value);
+
+                          console.log(e.target.value);
+                        }}
+                        required
+                        style={{position : 'relative',right : '14rem'}}/>
+
+                      <br />
+
+                      <span>
+                        <h3
+                          style={{
+                            position: "relative",
+                            right: "26rem",
+                            top: "3rem",
+                          }}
+                        >
+                          Select Reviewer
+                        </h3>
+                      </span>
+                      <Dropdown
+                        value={reviewer}
+                        placeholder="Select reviewer"
+                        options={users}
+                        optionLabel="userName"
+                        required
+                        onChange={(e) => {
+                          setReviewer(e.value);
+
+                          console.log(e.value);
+                        }}
+                        style={{position : 'relative',left : '19rem'}}/>
+                    
+
+                
+                      <GroupAndDepartment
+                        groups={groups}
+                        selectedGroupList={selectedGroupList}
+                        selectedDepartmentList={selectedDepartmentList}
+                        setSelectedGroupList={setSelectedGroupList}
+                        setSelectedDepartmentList={setSelectedDepartmentList}
+                        depts={depts}
+                        task={task}
+                        />
+
+                      {console.log(selectedDepartmentList)}
+
+                      {/* 
+<AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+                setSelectedNode={setSelectedNode}/>  */}
+
+                      <label
+                        style={{
+                          position: "relative",
+                          right: "16rem",
+                          top : "0rem",
+                          fontSize : '1.2rem'
+                        }}
+                      >
+                        Select Asset Group
+                      </label>
+                      <Dropdown
+                        options={assetGroups}
+                        optionLabel="groupName"
+                        value={assetGroup}
+                        onChange={(e) => setAssetGroup(e.value)}
+                        placeholder="Select Asset Group"
+                        style={{position : 'relative',right: "14rem",
+                        bottom : "0rem",fontSize : '1.2rem'}}/>
+                      {/* </Panel> */}
+                
+
+                  
+
+                  {/* <Button label="Add" type="button" onClick={taskDraftHandler} style={{position : 'relative',top : 15}}/> */}
+                
+              </div>
+              <div className="flex pt-4 justify-content-end">
+                <br />
+                <Button
+                  label="Save Task as Draft & Proceed"
+                  icon="pi pi-arrow-right"
+                  iconPos="right"
+                  onClick={() => {
+                    if (taskDraftHandler() === "ERROR") return;
+
+                    stepperRef.current.nextCallback();
+                  }}
+                  style={{position : 'relative',top : '2rem'}}
+                />
+              </div>
+            </div>
+          </StepperPanel>
+
+          {/* <StepperPanel header="Groups And Depts">
+                <div className="flex flex-column h-12rem">
+                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+
+
+               
+
+                    </div>
+                </div>
+                <div className="flex pt-4 justify-content-between"> */}
+
+          {/* <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} /> */}
+          {/* <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
+                </div>
+            </StepperPanel> */}
+
+          {/* <StepperPanel header="Asset">
+                <div className="flex flex-column h-12rem">
+                    <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+
+
+               
+
+                    </div>
+                </div>
+                <div className="flex pt-4 justify-content-start">
+                    <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} />
+                    <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
+                </div>
+            </StepperPanel> */}
+
+            <h3>Task : {task ? task.taskName : ''}</h3>
+
+          <StepperPanel header="Activity">
+            <div className="flex flex-column h-12rem">
+              <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+                {/* <ActivityCreation
+                  setActivityDialogVisible={setActivityDialogVisible}
+                  activityDialogVisible={activityDialogVisible}
+                  assetGroup={assetGroup}
+                  logbooks={props.logbooks}
+                /> */}
+
+                <div style={{ position: "relative", right: "30rem" }}>
+                  <h3
+                    style={{
+                      position: "relative",
+                      right: "12.5rem",
+                      top: "3.3rem",
+                    }}
+                  >
+                    Activity Name
+                  </h3>
+                  <InputText
+                    value={activityName}
+                    placeholder="Enter Activity name"
+                    onChange={(e) => {
+                      // if(task){
+
+                      //     task.activityList.forEach(activity => {
+
+                      //         if(e.target.value === activity.activityName){
+
+                      //           toast.current.show({severity:'warn', summary: 'Warning', detail:'Toast already exists', life: 3000});
+
+                      //         }
+
+                      //     });
+
+                      // }
+                      // else
+                      setActivityName(e.target.value);
+                    }}
+                  />
+
+                  <h3
+                    style={{
+                      position: "relative",
+                      right: "12.5rem",
+                      top: "3.3rem",
+                    }}
+                  >
+                    Activity Identity
+                  </h3>
+                  <InputText
+                    value={activityId}
+                    placeholder="Enter Activity Identity(max 6)"
+                    onChange={(e) => setActivityId(e.target.value)}
+                    maxLength={6}
+                  />
+
+                  <h3
+                    style={{
+                      position: "relative",
+                      right: "12.5rem",
+                      top: "3.3rem",
+                    }}
+                  >
+                    Add Asset
+                  </h3>
+                  <Button
+                    type="button"
+                    label="Add Asset & Logbook"
+                    onClick={() => setAssetDialogVisible(true)}
+                    disabled={treeData && !treeData.id}
+                  />
+
+                  <AssetDialog
+                    onHide={() => setAssetDialogVisible(false)}
+                    treeData={treeData}
+                    logbooks={logbooks}
+                    selectedLogbook={selectedLogbook}
+                    setSelectedLogbook={setSelectedLogbook}
+                    setSelectedNode={setSelectedNode}
+                    assetDialogVisible={assetDialogVisible}
+                    setAssetDialogVisible={setAssetDialogVisible}
+                    selectedAssets={selectedAssets}
+                    setSelectedAssets={setSelectedAssets}
+                    activityName={activityName}
+                    count={count}
+                    setCount={setCount}
+                  />
+
+                  <h3
+                    style={{
+                      position: "relative",
+                      right: "12.5rem",
+                      top: "3.3rem",
+                    }}
+                  >
+                    Set Hours
+                  </h3>
+                  <InputNumber
+                    inputId="minmax-buttons"
+                    value={hour}
+                    onValueChange={(e) => setHour(e.value)}
+                    mode="decimal"
+                    showButtons
+                    min={0}
+                    max={12}
+                  />
+
+                  <h3
+                    style={{
+                      position: "relative",
+                      right: "12.5rem",
+                      top: "3.3rem",
+                    }}
+                  >
+                    Set Minutes
+                  </h3>
+                  <InputNumber
+                    inputId="minmax-buttons"
+                    value={minutes}
+                    onValueChange={(e) => setMinutes(e.value)}
+                    mode="decimal"
+                    showButtons
+                    min={0}
+                    max={59}
+                  />
+
+                  <h3
+                    style={{
+                      position: "relative",
+                      right: "12.5rem",
+                      top: "3.3rem",
+                    }}
+                  >
+                    Buffer
+                  </h3>
+                  <InputNumber
+                    inputId="minmax-buttons"
+                    value={buffer}
+                    onValueChange={(e) => setBuffer(e.value)}
+                    mode="decimal"
+                    showButtons
+                    min={0}
+                    max={59}
+                  />
+
+                  <h3
+                    style={{
+                      position: "relative",
+                      right: "12.5rem",
+                      top: "3.3rem",
+                    }}
+                  >
+                    Enforce
+                  </h3>
+
+                  <div style={{ position: "relative", left: "300" }}>
+                    <ToggleButton
+                      checked={enforce}
+                      onChange={(e) => setEnforce(e.value)}
+                    />
+
+{activitySelected ? (
+                      <>
+                        <Button
+                          type="button"
+                          label="Update activity"
+                          onClick={() => {
+                            setActivityUpdated(!activityUpdated);
+
+                            updateActivity();
+                          }}
+                          style={{
+                            position: "relative",
+                            top: 65,
+                            right: "0rem",
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          label="Delete Activity"
+                          onClick={() => {
+                            deleteActivityHandler(selectedActivity);
+
+                            setSelectedActivity({});
+                          }}
+                          style={{
+                            position: "relative",
+                            top: 65,
+                            left: "1.5rem",
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <Button
+                        key="tr"
+                        type="button"
+                        label="add activity"
+                        onClick={() => {
+                          addActivityHandler();
+
+                          // setActivityExists(!activityExists);
+                        }}
+                        style={{ position: "relative", top: 70, right: "0rem" }}
+                      >
+                        <i className="pi pi-plus"></i>
+                      </Button>
+                    )}
+                    
+                    <Button
+                      type="button"
+                      label="reset"
+                      onClick={() => {
+                        setActivitySelected(false);
+
+                        setAssetData(null);
+
+                        setSelectedActivity(false);
+
+                        setActivityName("");
+
+                        setActivityId("");
+
+                        setSelectedAssets();
+
+                        // let hour = Math.floor(selectedActivity.duration / 60);
+
+                        setHour(0);
+
+                        // let mins = selectedActivity.duration % 60;
+
+                        setMinutes(0);
+
+                        setBuffer(0);
+
+                        setEnforce(false);
+                      }}
+                      style={{ position: "relative", top: 65, left: "2.5rem" }}
+                    />
+                  </div>
+
+                  {/* <Button
+                    key="tr"
+                    type="button"
+                    onClick={addActivityHandler}
+                    label="add activity"
+                    style={{ position: "relative", top: 70, right: "0rem" }}
+                  >
+                    <i className="pi pi-plus"></i>
+                  </Button> */}
+                </div>
+
+                {/* <AddActivityDialog
+                    visible={activityDialogVisible}
+                    onHide={() => setActivityDialogVisible(false)}
+                    assetGroup={assetGroup}
+                    logbooks={logbooks}
+                  /> */}
+
+                <span
+                  style={{
+                    position: "relative",
+                    bottom: "50rem",
+                    left: "28rem",
+                    height: "15rem",
+                  }}
+                >
+                  {/* <ActivityDetails
+                    task={task}
+                    activityConnections={props.activityConnections}
+                    activityNodePositions={props.activityNodePositions}
+                  /> */}
+        {console.log(task)}
+                  <ActivityDetails
+                      task={task}
+                      activityConnections={activityConnections}
+                      setActivityConnections={setActivityConnections}
+                      activityNodePositions={activityNodePositions}
+                      setActivityNodePositions={setActivityNodePositions}
+                      addConnections={addConnections}
+                      nextButtonClicked={nextButtonClicked}
+                      setNextButtonClicked={setNextButtonClicked}
+                      setNodePositionChanged={setNodePositionChanged}
+                      setNodePositionSaved={setNodePositionSaved}
+                      nodeDataCreated={nodeDataCreated}
+                      setNodeDataCreated={setNodeDataCreated}
+                      nodesDraggable={true}
+                      selectedActivity={selectedActivity}
+                      setSelectedActivity={setSelectedActivity}
+                      activitySelected={activitySelected}
+                      setActivitySelected={setActivitySelected}
+                      activityUpdated={activityUpdated}
+                      setActivityUpdated={setActivityUpdated}
+                      edgesUpdatable={true}
+                    />
+
+    
+                </span>
+
+               {/* {!editButtonClicked ? (
+                  <>
+                  <DataTable
+                    value={task ? task.activityList : []}
+                    key="activityName"
+                    style={{ position: "relative", bottom: "40rem",textAlign:'center' }}
+                    stripedRows
+                    onRowClick={(event) => {
+                      
+                      setEditButtonClicked(true);
+
+                      setClickedRow(event.data);
+
+                      console.log(clickedRow);
+
+                      setActivity({...event.data});
+
+                    }}
+                  >
+                    <Column
+                      field="sequence"
+                      header="Order"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="activityName"
+                      header="Activity Name"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="activityAbrv"
+                      header="Activity Abrv"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="logbook"
+                      header="Logbook"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="duration"
+                      header="Duration"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      header="Assets"
+                      body={(row) => {
+                        return row && row.assetNameList
+                          ? row.assetNameList.map((assetName) => (
+                              <Tag value={assetName} />
+                            ))
+                          : "";
+                      }}
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    />
+                      <Column
+                      field=""
+                      header=""
+                      body={renderDeleteButton}
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                  </DataTable>
+                </>)
+                 : 
+                (<>
+                  <DataTable
+                    value={task ? task.activityList : []}
+                    key="activityName"
+                    style={{ position: "relative", bottom: "40rem" ,textAlign:'center'}}
+                    stripedRows
+                    onRowClick={() => {
+                      
+                      // setEditButtonClicked(true);
+
+                    }}
+                  >
+                    <Column
+                      field="sequence"
+                      header="Order"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="activityName"
+                      header="Activity Name"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="activityAbrv"
+                      header="Activity Abrv"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="logbook"
+                      header="Logbook"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                    <Column
+                      field="duration"
+                      header="Duration(mins)"
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                      body={(rowData) => {return <>
+                      <InputNumber placeholder="Hour" onChange={(e) => {
+                        
+                        setHour(e.value);
+
+                        setHourChanged(true);
+
+                        // setActivity({...clickedRow,duration : e.target.value});
+
+                        // console.log(activity);
+
+                      }}/>
+                      <InputNumber placeholder="Minutes" onChange={(e) => {
+                        
+                        setMinutes(e.value);
+
+                        setMinChanged(true);
+
+                        // setActivity({...clickedRow,duration : e.target.value});
+
+                        // console.log(activity);
+
+                      }}/>
+                      
+                      </>}}
+                    ></Column>
+                    <Column
+                      header="Assets"
+                      body={(row) => {
+                        return row && row.assetNameList
+                          ? row.assetNameList.map((assetName) => (
+                              <Tag value={assetName} />
+                            ))
+                          : "";
+                      }}
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    />
+                      <Column
+                      field=""
+                      header=""
+                      body={renderDeleteButton}
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                      <Column
+                      field=""
+                      header=""
+                      body={renderSaveButton}
+                      headerStyle={{ backgroundColor: "black", color: "white" }}
+                    ></Column>
+                  </DataTable>
+                </>)} */}
+              </div>
+            </div>
+            <div className="flex pt-4 justify-content-start">
+              <Button
+                label="Back"
+                severity="secondary"
+                icon="pi pi-arrow-left"
+                onClick={() => stepperRef.current.prevCallback()}
+                style={{
+                  position: "relative",
+                  bottom: "20rem",
+                  right: "38rem",
+                }}
+              />
+              <Button
+                label="Next"
+                icon="pi pi-arrow-right"
+                iconPos="right"
+                onClick={() => {
+
+                  setNextButtonClicked(!nextButtonClicked);
+
+                  // if(nodePositionChanged && nodePositionsSaved){
+                  setTimeout(() => {
+
+                    stepperRef.current.nextCallback();
+
+                  },2000);
+                  // }
+
+                }}
+                style={{
+                  position: "relative",
+                  bottom: "20rem",
+                  left: "10rem",
+                  backgroundColor : 'red'
+                }}
+              />
+            </div>
+          </StepperPanel>
+
+          <StepperPanel header="Confirm">
+            <div className="flex flex-column h-12rem">
+              <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+                <Grid container spacing={2}>
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>Task Name</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>{task ? task.taskName : ""}</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>Description</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>{task ? task.description : ""}</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>Approver</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>{task ? task.reviewer : ""}</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>Groups</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      {task && task.userGroupsList
+                        ? task.userGroupsList.map((userGroup) => {
+                            return <Tag key={userGroup} value={userGroup} />;
+                          })
+                        : ""}
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      <h3>Departments</h3>
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Item>
+                      {task && task.userDeptsList
+                        ? task.userDeptsList.map((userDept) => {
+                            return <Tag value={userDept} />;
+                          })
+                        : ""}
+                    </Item>
+                  </Grid>
+
+                  <Grid xs={12}>
+                    <h3>Activities</h3>
+
+                    <>
+                      <DataTable
+                        value={task ? task.activityList : ""}
+                        key="activityId"
+                      >
+                        <Column
+                          field="sequence"
+                          header="Order"
+                          headerStyle={{
+                            backgroundColor: "black",
+                            color: "white",
+                          }}
+                        ></Column>
+                        <Column
+                          field="activityName"
+                          header="Activity Name"
+                          headerStyle={{
+                            backgroundColor: "black",
+                            color: "white",
+                          }}
+                        ></Column>
+                        <Column
+                          field="activityAbrv"
+                          header="Activity Abrv"
+                          headerStyle={{
+                            backgroundColor: "black",
+                            color: "white",
+                          }}
+                        ></Column>
+                        <Column
+                          field="logbook"
+                          header="Logbook"
+                          headerStyle={{
+                            backgroundColor: "black",
+                            color: "white",
+                          }}
+                        ></Column>
+                        <Column
+                          field="duration"
+                          header="Duration"
+                          headerStyle={{
+                            backgroundColor: "black",
+                            color: "white",
+                          }}
+                        ></Column>
+                        <Column
+                          header="Assets"
+                          body={renderAssets}
+                          headerStyle={{
+                            backgroundColor: "black",
+                            color: "white",
+                          }}
+                        />
+                      </DataTable>
+                    </>
+                  </Grid>
+                </Grid>
+
+                <Button
+                  label="Send for approval"
+                  type="button"
+                  onClick={updateTaskHandler}
+                  icon="pi pi-arrow-right"
+                  style={{ position: "relative", left: "20rem", top: "2rem" }}
+                />
+              </div>
+            </div>
+            <div className="flex pt-4 justify-content-start">
+              <Button
+                label="Back"
+                severity="secondary"
+                icon="pi pi-arrow-left"
+                onClick={() => stepperRef.current.prevCallback()}
+                style={{ position: "relative", right: "20rem", bottom: "1rem" }}
+              />
+            </div>
+          </StepperPanel>
+        </Stepper>
+      </div>
+
+      {/* </Dialog> */}
     </>
+  );
 }

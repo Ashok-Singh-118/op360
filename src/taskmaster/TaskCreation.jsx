@@ -1,6 +1,7 @@
 import { Button } from "primereact/button";
 import { Dropdown } from "primereact/dropdown";
 import { InputText } from "primereact/inputtext";
+import { InputTextarea } from "primereact/inputtextarea";
 
 import { useEffect, useState } from "react";
 
@@ -10,9 +11,10 @@ export default function TaskCreation(props){
 
     return <div>
 
-        <h1>Task Creation</h1>
+        {/* <h1 >Task Creation</h1> */}
 
-<span><h3>Task Name</h3></span>   
+<span><h3 style={{position : 'relative',right : '12rem',top : '3rem'}}>Task Name</h3></span>   
+  
    <InputText value={props.taskName} placeholder="Enter task name" onChange={e => {
     
     props.setTaskName(e.target.value);
@@ -21,8 +23,20 @@ export default function TaskCreation(props){
 
    }} required/>
 
-   
-   <span><h3>Select Reviewer</h3></span>   
+
+<span><h3 style={{position : 'relative',right : '12rem',top : '3rem'}}>Description</h3></span>   
+   <InputTextarea  value={props.description} placeholder="Enter description" onChange={e => {
+    
+    props.setDescription(e.target.value);
+
+    console.log(e.target.value);
+
+   }} required/>
+
+<br/>
+
+
+   <span><h3 style={{position : 'relative',right : '12rem',top : '3rem'}}>Select Reviewer</h3></span>   
    <Dropdown value={props.reviewer} placeholder="Select reviewer" options={props.users} optionLabel="userName" required
     onChange={e => { 
 
@@ -33,17 +47,7 @@ export default function TaskCreation(props){
    }}/>
 
 
-<span><h3>Description</h3></span>   
-   <InputText value={props.description} placeholder="Enter description" onChange={e => {
-    
-    props.setDescription(e.target.value);
 
-    console.log(e.target.value);
-
-   }} required/>
-
-<br />
-<br />
 
 
     </div>

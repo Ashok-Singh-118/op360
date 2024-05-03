@@ -41,15 +41,15 @@ import MyContext from '../taskmaster/MyContext';
 
 export default function Admin() {
 
-  let [rows, setRows] = useState([]);
-  let [visible, setVisible] = useState(false);
-  let [dashBoardVisible, setDashBoardVisible] = useState(false);
-  let [selectedUser, setSelectedUser] = useState({});
-  let [transactions, setTransactions] = useState([]);
-  let [logDialogVisibile,setLogDialogVisible] = useState(false);
-  let [allGroups,setAllGroups] = useState([]);
-  let [groupsByUserId,setGroupsByUserId] = useState();
-  let [allDepartments,setAllDepartments] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [visible, setVisible] = useState(false);
+  const [dashBoardVisible, setDashBoardVisible] = useState(false);
+  const [selectedUser, setSelectedUser] = useState({});
+  const [transactions, setTransactions] = useState([]);
+  const [logDialogVisibile,setLogDialogVisible] = useState(false);
+  const [allGroups,setAllGroups] = useState([]);
+  const [groupsByUserId,setGroupsByUserId] = useState();
+  const[allDepartments,setAllDepartments] = useState([]);
 
   const toast = useRef(null);
   const [groupAdded,setGroupAdded] = useState(false);
@@ -512,9 +512,9 @@ export default function Admin() {
             .then((data) => {
               console.log(data.payload)
     
-              transactions = [...data.payload];
+              // transactions = [...data.payload];
     
-              // setTransactions(data.payload);
+              setTransactions(data.payload);
     
               // console.log(data.payload);
     
@@ -531,8 +531,6 @@ export default function Admin() {
 
     const fetchTransactionsByUserId = async () => {
 
-    
-          
     }
 
     fetchTransactionsByUserId();
