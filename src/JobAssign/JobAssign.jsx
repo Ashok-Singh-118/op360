@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useState } from "react";
 import { formatDate } from "@fullcalendar/core";
 import FullCalendar from "@fullcalendar/react";
@@ -39,21 +39,30 @@ import { CheckBox } from "@mui/icons-material";
 import JobDetailForModal from "./JobDetailsForModal";
 import RepeatJob from "./RepeatJob";
 import dayjs from "dayjs";
+import { getAllCalendarAssignedEvents, getAllDepartmentMap, getOnEventClickJob, saveJobDetails } from "./JobAssignAPI";
+import LinearProgress from "@mui/material/LinearProgress";
+import MuiAlert from '@mui/material/Alert';
+import EventModal from "./EventModal";
+import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
+import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import ListSubheader from '@mui/material/ListSubheader';
+import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 
-const steps = ["Job Details", "Activity Details", "Repeatable Jobs?"];
+const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
-function _handleSubmit(values, actions, activeStep, setActiveStep) {
-  if (activeStep === 2) {
-    actions.setSubmitting(false);
-    console.log("values1", values);
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-  } else {
-    console.log("values2", values);
-    actions.setTouched({});
-    actions.setSubmitting(false);
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-  }
-}
+// function _handleSubmit(values, actions, activeStep, setActiveStep) {
+//   if (activeStep === 2) {
+//     actions.setSubmitting(false);
+//     console.log("values1", values);
+//     setActiveStep((prevActiveStep) => prevActiveStep + 1);
+//   } else {
+//     console.log("values2", values);
+//     actions.setTouched({});
+//     actions.setSubmitting(false);
+//     setActiveStep((prevActiveStep) => prevActiveStep + 1);
+//   }
+// }
 
 const style = {
   position: "absolute",
@@ -67,11 +76,12 @@ const style = {
   borderRadius: "10px",
 };
 
+
 const JobAssign = () => {
   // const theme = useTheme();
   // const colors = tokens(theme.palette.mode);
-  const [currentEvents, setCurrentEvents] = useState([]);
-  const [openSnack, setOpenSnack] = useState(false);
+  
+  //const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [calendarEv, setCalendarEv] = useState(null);
@@ -80,13 +90,13 @@ const JobAssign = () => {
   const [assetGroupList, setAssetGroupList] = useState([]);
   const [selectedOption, setSelectedOption] = useState("");
   const [task, setTask] = useState("");
-  const [taskList, setTaskList] = useState(["a", "b", "c"]);
+  const [taskList, setTaskList] = useState([]); 
   const [name, setName] = useState("");
   const [approver, setApprover] = useState("");
-  const [approverList, setApproverList] = useState(["a", "b", "c"]);
-  const [weekdays, setWeekdays] = useState("6");
-  const [fromdate, setFromdate] = useState(dayjs("2024-04-17T15:30"));
-  const [todate, setTodate] = useState(dayjs("2024-04-19T15:30"));
+  const [approverList, setApproverList] = useState([]);
+  const [weekdays, setWeekdays] = useState("7");
+  const [fromdate, setFromdate] = useState(dayjs());
+  const [todate, setTodate] = useState(dayjs());
   const [priority, setPriority] = useState("");
   const [priorityList, setPriorityList] = useState([
     "Critical",
@@ -94,26 +104,224 @@ const JobAssign = () => {
     "Low",
   ]);
   const [tag, setTag] = useState("");
+  const [finalJob, setFinalJob] = useState({});
 
-  const handleDateClick = (selected) => {
+  //Modified
+
+  const [taskDropdownList, setTaskDropdownList] = useState([]);
+  const [toggleChecked, settoggleChecked] = React.useState(false);
+  const [currentAssetData, setCurrentAssetData] = useState([]);
+  const [severityText, setSeverityText] = useState("");
+  const [severityType, setSeverityType] = useState("info");
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [userGroupMap, setUserGroupMap] = useState({});
+  const [currentJobName, setCurrentJobName] = useState("");
+  const [currentTotalActivityDuration, setCurrentTotalActivityDuration] =
+    useState(0);
+  const [tagList, setTagList] = useState([]);
+  const [currentAssetForSelectedTask, setCurrentAssetForSelectedTask] =
+    useState({});
+  const [copytoallperformer, setCopytoallperformer] = useState(false);
+  const [assetDataFromDb, setAssetDataFromDb] = useState();
+  const [allGroupedUsersData, setAllGroupedUsersData] = useState([]);
+  const [allUsersData, setAllUsersData] = useState([]);
+
+  //For Activity Details  UseStates in the Activity Details Dialog
+  const [currentActivityDetailsObject, setCurrentActivityDetailsObject] =
+    useState([]);
+  const [userEditedActivityDetails, setUserEditedActivityDetails] =
+    useState(false);
+  const [activityApproverList, setActivityApproverList] = useState([]);
+  const [performerList, setPerformerList] = useState([]);
+  const [departmentMap, setDepartementMap] = useState();
+
+//For Repeat Jobs 
+const [repeatJobDate, setRepeatJobDate] = useState(dayjs());
+const [repeatInterval,setRepeatInterval]=useState(0)
+const [repeatHour,setRepeatHour]=useState(0)
+const [repeatMinute,setRepeatMinute]=useState(0)
+const [isRepeatChecked,setIsRepeatChecked]=useState(false)
+
+
+
+//For Validation Checks
+
+const[validationForJobDetailsForModal,setValidationForJobDetailsForModal]=useState(false)
+const [validationForActivityDetails,setValidationForActivityDetails]=useState(false)
+
+//For event Modal Click
+const [eventModalClick,setEventModalClick]=useState(false)
+const [eventJobDetails,setEventJobDetails]=useState({});
+
+//for refreshed data
+const[refreshData,setRefreshData]=useState(false);
+
+//For Events List 
+const [currentEvents, setCurrentEvents] = useState([]);
+const [filteredEventsList,setfilteredEventsList]=useState([])
+
+const handleReset=()=>
+{
+  setActiveStep(0);
+  setAssetGroup('')
+  setAssetGroupList([])
+  setSelectedOption('')
+  setTask('')
+  setTaskList([])
+  setApprover('')
+  setName('')
+  setTag('')
+  setFinalJob({})
+  setTaskDropdownList([])
+  settoggleChecked(false)
+  setCurrentAssetData([])
+  setUserGroupMap({})
+  setCurrentJobName('')
+  setCurrentTotalActivityDuration(0)
+  setTagList([])
+  setCurrentAssetForSelectedTask({})
+  setCopytoallperformer(false)
+  setAssetDataFromDb() 
+   setAllGroupedUsersData([])
+  setAllUsersData([])
+  setPriority('')
+  setWeekdays("7")
+
+
+  setCurrentActivityDetailsObject([]);
+  setUserEditedActivityDetails(false);
+  setActivityApproverList([]);
+  setPerformerList([]);
+  setDepartementMap();
+
+//For Repeat Jobs 
+setRepeatJobDate(dayjs());
+setRepeatInterval(0)
+setRepeatHour(0)
+setRepeatMinute(0)
+setIsRepeatChecked(false)
+
+
+setValidationForJobDetailsForModal(false)
+setValidationForActivityDetails(false)
+
+}
+
+
+const fetchAllCalendarEvents=async()=>
+{
+  console.log('fetchAllCalendarEvents() called')
+  let userId='info@greenwave.co.in' //later on it will be changed dynamically
+  let eventsList=await getAllCalendarAssignedEvents(userId)
+  console.log('eventsList',eventsList)
+  if (eventsList) {
+  const calendarEvents = eventsList.map(event => {
+    console.log('event.jobId : ', event.jobId);
+
+    // Format the start and end dates
+    const start = dayjs(event.scheduleStart).format('YYYY-MM-DDTHH:mm:ss');
+    const end = dayjs(event.scheduleStop).format('YYYY-MM-DDTHH:mm:ss');
+
+    return {
+      id: event.jobId, 
+      title: event.taskname,
+      start: start,
+      end: end,
+      description: `Priority: ${event.priority} Job ID: ${event.jobId}`
+    };
+  });
+  console.log('Current Set Events : ',calendarEvents)
+  setCurrentEvents(calendarEvents);
+  // const filteredEvents =handleFilterEvents(dayjs())
+// setCurrentEvents(filteredEvents)
+// console.log("Filtered Events : ",filteredEvents)
+// setfilteredEventsList(filteredEvents)
+let filteredEvents = [];
+    let selectedTime = dayjs();
+    console.log("Month: ", selectedTime.month());
+    console.log("Year: ", selectedTime.year());
+    console.log("Date: ", selectedTime.date());
+
+    calendarEvents.forEach((data) => {
+        console.log('Data: ', data);
+        let currentDate = dayjs(data.start);
+        if (
+            currentDate.date() === selectedTime.date() &&
+            currentDate.month() === selectedTime.month() &&
+            currentDate.year() === selectedTime.year()
+        ) {
+            console.log("Data found: ", data);
+            filteredEvents.push(data);
+        }
+    });
+    console.log("Filtered Events : ", filteredEvents);
+    setfilteredEventsList(filteredEvents);
+}
+
+}
+
+
+  useEffect(() => {
+    console.log("UseEffect Main JobAssign Page");
+    fetchDepartmentMapDetails();
+    fetchAllCalendarEvents();
+  }, []);
+
+  useEffect(() => {
+    console.log("UseEffect for refreshData called");
+    //fetchDepartmentMapDetails();
+    fetchAllCalendarEvents();
+  }, [refreshData]);
+
+
+
+
+  
+
+  const fetchDepartmentMapDetails = async () => {
+    console.log("fetchDepartmentMapDetails() called");
+    let deptMap = await getAllDepartmentMap();
+    setDepartementMap(deptMap);
+  };
+
+  const handleDateClick = (dateselected,setSnackbarOpen,setSeverityText,setSeverityType) => {
     // const title = prompt("Please enter a new title for your event");
     // const dateString = formatDate(selected.start, {
     //   year: "numeric",
     //   month: "long",
     //   day: "numeric",
     // });
-    const currentDate = new Date().toLocaleDateString();
-    const isSelectedDateInPast =
-      selected.start.toLocaleDateString() < currentDate;
-    const calendarApi = selected.view.calendar;
-    setCalendarEv(selected);
+    // console.log("Date Selected in Calendar : ", dateselected);
+    // const currentDate = new Date().toLocaleDateString();
+    // const isSelectedDateInPast =
+    //   dateselected.start.toLocaleDateString() < currentDate;
+    // const calendarApi = dateselected.view.calendar;
+    // setCalendarEv(dateselected);
+    console.log("Date Selected in Calendar : ", dateselected);
+    const currentDate = new Date();
+    const isSelectedDateInPast = dateselected.start < currentDate;
+    const calendarApi = dateselected.view.calendar;
+    setCalendarEv(dateselected);
+
     calendarApi.unselect();
 
     // if (title) {
     if (isSelectedDateInPast) {
-      setOpenSnack(true);
+      //setOpenSnack(true);//This is for Job can't be assigned in past
+      setSeverityText("Job can't be assigned in past !");
+      setSeverityType('error');
+      setSnackbarOpen(true);
+      
     } else {
       setOpenDialog(true);
+      if (dateselected.start.toLocaleDateString() === currentDate) {
+        setFromdate(dayjs(new Date()));
+        setSnackbarOpen(false)
+      } else {
+        setFromdate(dayjs(dateselected.start));
+        setSnackbarOpen(false)
+      }
+
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
       //   title,
@@ -126,14 +334,31 @@ const JobAssign = () => {
     // handleClick();
   };
 
-  const handleEventClick = (selected) => {
-    if (
-      window.confirm(
-        `Are you sure you want to delete the event '${selected.event.title}'`
-      )
-    ) {
-      selected.event.remove();
+  const handleEventClick = async(info) => {
+   console.log('handleEventClick() called')
+    console.log("Event Selected => ",info)
+    console.log(' Event Title : ',info.event.title) //remember this is the taskname which will be used to get data from the database 
+    console.log(' Event Start : ',info.event.start)
+    console.log(' Event Stop : ',info.event.end)
+    let eventStart=dayjs(info.event.start).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    let eventStop=dayjs(info.event.end).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
+    let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,info.event.title)
+    if(fetchedEventJob)
+    {
+      console.log("Fetched Event Jobs : ",fetchedEventJob)
+      setEventJobDetails(fetchedEventJob)
+
     }
+
+    setEventModalClick(true)
+
+
+
   };
 
   const handleSnackBarClose = (event, reason) => {
@@ -141,35 +366,217 @@ const JobAssign = () => {
       return;
     }
 
-    setOpenSnack(false);
+    setSnackbarOpen(false);
   };
 
-  const handleClick = () => {
-    setOpenSnack(true);
-  };
+  // const handleClick = () => {
+  //   setOpenSnack(true);
+  // };
 
-  const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-    "& .MuiDialogContent-root": {
-      padding: theme.spacing(2),
-    },
-    "& .MuiDialogActions-root": {
-      padding: theme.spacing(1),
-    },
-  }));
+  // const BootstrapDialog = styled(Dialog)(({ theme }) => ({
+  //   "& .MuiDialogContent-root": {
+  //     padding: theme.spacing(2),
+  //   },
+  //   "& .MuiDialogActions-root": {
+  //     padding: theme.spacing(1),
+  //   },
+  // }));
 
   const handleDialogClose = (event, reason) => {
     if (reason !== "backdropClick") {
       setOpenDialog(false);
+      handleReset()
     }
   };
 
-  const isStepOptional = (step) => {
-    return step === 1;
+  const handleEventDialogClose = (event, reason) => {
+    if (reason !== "backdropClick") {
+      setEventModalClick(false);
+      // handleReset()
+    }
   };
+
+
+
+
+  // const isStepOptional = (step) => {
+  //   return step === 1;
+  // };
+
+  function createJobDetails(
+    task,
+    //jobName,
+    jobID,
+    instrument,
+    assigner,
+    approver,
+    scheduledJobStartTime,
+    scheduledJobEndTime,
+    actualJobStartTime,
+    actualJobEndTime,
+    priority,
+    groupId,
+    weekdays,jobStatus
+  ) {
+    return {
+      task: task || null,
+     // jobName:jobName||null, //This will be populated with the JobName 
+      jobID: jobID || null,
+      instrument: instrument || null,
+      assigner: assigner || null,
+      approver: approver || null,
+      scheduledJobStartTime: scheduledJobStartTime || null,
+      scheduledJobEndTime: scheduledJobEndTime || null,
+      actualJobStartTime: actualJobStartTime || null,
+      actualJobEndTime: actualJobEndTime || null,
+      priority: priority || null,
+      groupId: groupId || null,
+      weekdays: weekdays || null,//remember in the pojo itself the weekdays is set to 5 
+      jobStatus:'Not Started'//By default every new job create will have a default status of Not Started
+    };
+  }
+
+  function createTask(
+    creationTime,
+    taskName,
+    taskId,
+    status,
+    reviewer,
+    remarks,
+    description,
+    creator,
+    hourMinutes,
+    activityList
+  ) {
+    return {
+      creationTime: creationTime || null,
+      taskName: taskName || null,//This will be the taskname that will be selected by the user in Select Task
+      taskId: taskId || null,
+      status: status || null,
+      reviewer: reviewer || null,
+      remarks: remarks || null,
+      description: description || null,
+      creator: creator || null,
+      hourMinutes: hourMinutes || null,
+      activityList: activityList || [],
+    };
+  }
 
   // const isStepSkipped = (step) => {
   //   return skipped.has(step);
   // };
+
+  const getKeyByValue = (map, valueToFind) => {
+    for (const [key, value] of map.entries()) {
+      if (value === valueToFind) {
+        return key;
+      }
+    }
+    return null;
+  };
+
+  const createFinalJsonForPost = () => {
+    console.log("createFinalJsonForPost() called");
+    console.log("Current Activity List ", currentActivityDetailsObject);
+    console.log("Current Asset Group Details ", currentAssetForSelectedTask);
+    let groupOrDeptTaskObj = null;
+    if (!toggleChecked) {
+      //i.e Individuals selected
+      let tempObj = [...currentActivityDetailsObject];
+      if (selectedOption.toLowerCase().trim() === "usergroup") {
+        console.log("Selected Option : ", "UserGroup");
+        let currentgroup = task.split("=>")[0];
+        if (currentgroup) {
+          let performerId = getKeyByValue(userGroupMap, currentgroup);
+          if (performerId) {
+            groupOrDeptTaskObj = tempObj.map((item) => {
+              return {
+                ...item,
+                performer: performerId,
+              };
+            });
+          }
+        }
+      } else if (selectedOption.toLowerCase().trim() === "department") {
+        console.log("Department Map : ", departmentMap);
+        let foundDeptObj=departmentMap.find(dept=>dept.groupOrDepartmentName.toLowerCase().trim()===task.split("=>")[0].toLowerCase().trim())
+        if (foundDeptObj) {
+          const current_dept = task.split("=>")[0].trim().toLowerCase();
+          const performerDeptId = foundDeptObj.groupOrDepartmentId;
+          
+          console.log("Dept to Find: ", current_dept, "Found Dept ID: ", performerDeptId);
+          
+          if (performerDeptId) {
+              groupOrDeptTaskObj = tempObj.map(item => ({
+                  ...item,
+                  performer: performerDeptId
+              }));
+          }
+      }
+      
+      //   let current_dept = task.split("=>")[0].toLowerCase();
+      //   console.log("Current Department : ", current_dept);
+      //   if (current_dept) {
+      //     let foundDeptId = departmentMap[current_dept];
+      //     console.log("Found Department ID : ", foundDeptId);
+      //     if (foundDeptId) {
+      //       groupOrDeptTaskObj = tempObj.map((item) => {
+      //         return {
+      //           ...item,
+      //           performer: foundDeptId,
+      //         };
+      //       });
+      //     }
+      //   }
+      // }
+      }
+    }
+
+    console.log("Final Modified JSON for Group or Department: ",groupOrDeptTaskObj)
+    //let selectedActivityList=toggleChecked?currentActivityDetailsObject:groupOrDeptTaskObj;
+
+    let currentTaskObj = createTask(
+      null,
+      //currentAssetForSelectedTask.taskName,
+      currentJobName,
+      currentAssetForSelectedTask.taskId,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      toggleChecked?currentActivityDetailsObject:groupOrDeptTaskObj
+    );
+
+    let finalJob = createJobDetails(
+      currentTaskObj,
+      "J" + dayjs().format("YYYYMMDDTHHmmssSSS"),
+      null,
+      "info@greenwave.co.in", //This wiil further be changed dynamically
+      approver,
+      fromdate.format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
+      todate.format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
+      null,
+      null,
+      priority,
+      tag,
+      weekdays
+    );
+    console.log("Final JSON for post : ", finalJob);
+    return finalJob;
+  };
+
+const checkForValidationsJobDetailsModal=()=>
+{
+  
+  if(assetGroup===''||task===''||currentJobName===''||approver===''||priority==='')
+  {
+    setValidationForJobDetailsForModal(true)
+    return false;
+  }
+  return true
+}
 
   const handleNext = () => {
     // let newSkipped = skipped;
@@ -177,8 +584,107 @@ const JobAssign = () => {
     //   newSkipped = new Set(newSkipped.values());
     //   newSkipped.delete(activeStep);
     // }
+   // console.log("Current UserGroup Map : ", userGroupMap);
+   setValidationForJobDetailsForModal(false)
+   setValidationForActivityDetails(false)
+   console.log("Current Weekday Selected : ",weekdays)
+   console.log("Current Fromdate Day ",dayjs(fromdate).day())
+    if (activeStep === 0) {
+      console.log("Previous Page was Job Details");
+      //Saturday-Sunday Check
+        //Sat-Sunday  check 
+        if (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0))  //i.e saturday or sunday selection need to be checked
+        {
+            console.log("User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday ")
+            setSeverityText("Weekdays and From Date selection is not valid !")
+            setSeverityType('error')
+            setSnackbarOpen(true)
+            return;
+        }
+       else if(weekdays === "6"&&(dayjs(fromdate).day() === 0 ))
+        {
+          console.log("User is selecting Sunday and Fromdate is also Sunday !  ")
+          setSeverityText("Weekdays and From Date selection is not valid !")
+          setSeverityType('error')
+          setSnackbarOpen(true)
+          return;
+        }
 
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
+
+      //Check for validations
+     
+      const validFields=checkForValidationsJobDetailsModal();
+      if(!validFields)
+      {
+        return;
+      }
+      else{
+        setActiveStep((prevActiveStep) => prevActiveStep + 1);
+      }
+
+    }
+    if (activeStep === 1) {
+      console.log("Previous Page was Activity Details");
+      //the current page is not navigated if it fails in validations 
+      //This is the moment i want to create the final Json ready for Post
+      //Note if the repeatable  jobs is checked then create the next JSON once again
+      if(toggleChecked)
+      {
+         console.log("Toggle is checked, the validations for performer will now be active ")
+         let blankperformer=currentActivityDetailsObject.find((data)=>data.performer==='')
+         let blankapprover=currentActivityDetailsObject.find((data)=>data.approver==='')
+        //  let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
+         let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetAvailable===false)
+        let performerAvailable=currentActivityDetailsObject.find((data)=>data.available===false)
+
+         if(blankperformer||blankapprover)
+         {
+          setValidationForActivityDetails(true)
+          return;
+         }
+         else if(assetAvailable||performerAvailable)
+         {
+           setSeverityText('Asset or Performer Not Available !')
+           setSeverityType('Error')
+           setSnackbarOpen(true)
+           return;
+         }
+         else
+         {
+          setActiveStep((prevActiveStep) => prevActiveStep + 1);
+         }
+      }
+      else{
+        console.log("Toggle is unchecked, the validations for performer will now not be active ")
+        let blankapprover=currentActivityDetailsObject.find((data)=>data.approver==='')
+        // let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
+        let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetAvailable===false)
+       // let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetName==='')
+
+        //if(blankapprover||blankasset)
+        if(blankapprover)
+        {
+         setValidationForActivityDetails(true)
+         return;
+        }
+        else if(assetAvailable)
+        {
+          setSeverityText('Asset Not Available !')
+          setSeverityType('Error')
+          setSnackbarOpen(true)
+          return;
+        }
+        else
+        {
+         setActiveStep((prevActiveStep) => prevActiveStep + 1);
+        }
+      }
+
+      let finalJobObj = createFinalJsonForPost();
+      setFinalJob(finalJobObj);
+      // return finalJobObj
+    }
+   // setActiveStep((prevActiveStep) => prevActiveStep + 1);
     // setSkipped(newSkipped);
   };
 
@@ -201,20 +707,298 @@ const JobAssign = () => {
   //   });
   // };
 
-  const handleSave = () => {
-    const calendarApi = calendarEv.view.calendar;
-    calendarApi.addEvent({
-      id: `${calendarEv.dateStr}-${task}`,
-      title: task,
-      start: calendarEv.startStr,
-      end: calendarEv.endStr,
-      allDay: calendarEv.allDay,
-    });
+
+  const postMultipleJobs=async(lastStartTime,lastStopTime)=>
+  {
+    console.log("postMultipleJobs() => Repeat was checked !")
+    const repeatInterval_value=repeatInterval;
+    const repeatHour_value=repeatHour;
+    const repeatMinute_value=repeatMinute;
+    const repeatTill_value=repeatJobDate;
+    console.log("WeekDay Selected : ",weekdays) //By default set to 6 i.e excluding sunday
+    console.log('Last Scheduled formatted Start Time : ',lastStartTime)
+    console.log('Last Scheduled formatted Stop Time : ',lastStopTime)
+    console.log('Repeat Interval Day : ',repeatInterval_value,' Repeat Hour : ',repeatHour_value,
+    'Repeat Minute : ',repeatMinute_value,' Repeat Till : ',repeatTill_value)
+    const JobScheduledDateTimeList = [];
+    //  if(repeatInterval_value===0)//special case the job should start after current scheduledEndTime gets completed
+    //  {
+
+    //  }
+    //  else
+    //  {
+      //console.log("Repeat Interval was greater than 0")
+      let futureJobStartTime=dayjs(lastStartTime) //because i am adding the repeat Interval here 
+      //change this if considering the start from last immediate stop
+      console.log("JobStarttime to enter while loop => ",futureJobStartTime.format('YYYY-MM-DDTHH:mm'))
+
+
+      let finalRepeatableJobsArray=[]
+      while (futureJobStartTime.isBefore(repeatTill_value)) 
+      {
+        console.log("Previous futureJobStartTime : ",futureJobStartTime.format('YYYY-MM-DDTHH:mm'))
+        futureJobStartTime = futureJobStartTime.add(repeatInterval_value, 'day');
+        futureJobStartTime = futureJobStartTime.add( repeatHour_value,'hour',);
+        futureJobStartTime = futureJobStartTime.add( repeatMinute_value,'minute');
+        console.log("Current Activity Total Duration : ",currentTotalActivityDuration)
+        console.log("futureJobStartTime.day() : ",futureJobStartTime.day() )
+        console.log("Current futureJobStartTime : ",futureJobStartTime.format('YYYY-MM-DDTHH:mm'))
+         // This is the event where i want to skip saturday or sunday
+         if (weekdays === "5") { // Skip Saturday and Sunday
+          console.log("Weekdays 5 Check entered")
+          if (futureJobStartTime.day() === 6) { // Saturday
+            console.log("Current Day to skip =>  ",'Saturday',"WeekDay check =>",weekdays)
+            futureJobStartTime = futureJobStartTime.add(2, 'day'); // Skip Saturday and Sunday
+          } else if (futureJobStartTime.day() === 0) { // Sunday
+            console.log("Current Day to skip =>  ",'Sunday',"WeekDay check =>",weekdays)
+            futureJobStartTime = futureJobStartTime.add(1, 'day'); // Skip Sunday
+          }
+          } else if (weekdays === "6") { // Skip Sunday
+        console.log("Weekdays 6 Check entered")
+          if (futureJobStartTime.day() === 0) { // Sunday
+            console.log("Current Day to skip =>  ",'Sunday',"WeekDay check =>",weekdays)
+            futureJobStartTime = futureJobStartTime.add(1, 'day'); // Skip Sunday
+          }
+      }
+
+      let futureJobStopTime = futureJobStartTime.clone().add(currentTotalActivityDuration, 'minute'); 
+      console.log('Future Job Stop Time : ',futureJobStopTime.format('YYYY-MM-DDTHH:mm'))
+      JobScheduledDateTimeList.push(futureJobStartTime.format('YYYY-MM-DDTHH:mm'))
+      JobScheduledDateTimeList.push(futureJobStopTime.format('YYYY-MM-DDTHH:mm'))
+     
+      console.log("Next iteration futureJobStartTime : ",futureJobStartTime)
+      // if(futureJobStartTime.isBefore(repeatTill_value)&&futureJobStopTime.isBefore(repeatTill_value))
+      if(futureJobStartTime.isBefore(repeatTill_value))
+      {
+        await new Promise(resolve => setTimeout(resolve, 10));
+          let currentnewJob=createNewJob(futureJobStartTime,futureJobStopTime)
+          console.log("Current new Job : ",currentnewJob)
+          finalRepeatableJobsArray.push(currentnewJob)
+      }
+      //futureJobStartTime=futureJobStopTime.clone()
+
+     
+
+     
+
+      //}
+     }
+     finalRepeatableJobsArray.unshift(finalJob)
+     //ask what happens if the user selects a repeat till that doesn't meet the target date to feed all the activities
+     //whether i would create until that last activity of the job
+     //whether i would discard that job
+     // whether i ask the user to provide more repeat till
+    // console.log('Repeatable Jobs Time array => ',JobScheduledDateTimeList)
+    console.log('Final Jobs for Push : ',finalRepeatableJobsArray)
+    let count = 0;
+
+    const pushedData = await Promise.all(finalRepeatableJobsArray.map(async (data) => {
+      try {
+          const success = await saveJobDetails(data);
+          if (success) {
+              console.log("Job Saved Successfully");
+              return data;
+          }
+      } catch (error) {
+          console.error("Error saving job:", error);
+          throw error; 
+      }
+  }));
+  
+    
+    console.log(count, finalRepeatableJobsArray.length);
+    
+    if (pushedData.length === finalRepeatableJobsArray.length) {
+        setSeverityText('Data saved successfully!');
+        setSeverityType('success');
+    } else {
+        setSeverityText('Error!');
+        setSeverityType('error');
+    }
     setOpenDialog(false);
+    setSnackbarOpen(true);
+    setRefreshData(!refreshData)
+    handleReset()
+    return true;
+    
+  }
+
+
+  const createNewJob = (futureJobStartTime, futureJobStopTime) => {
+    console.log("CreateNewJob() : ", futureJobStartTime.format('YYYY-MM-DDTHH:mm'), " ", futureJobStopTime.format('YYYY-MM-DDTHH:mm'));
+    let copyJob = JSON.parse(JSON.stringify(finalJob));
+    let current_starttime = dayjs(futureJobStartTime);
+    copyJob.scheduledJobEndTime = futureJobStopTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+    copyJob.scheduledJobStartTime = futureJobStartTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+    copyJob.jobID="J" + dayjs().format("YYYYMMDDTHHmmssSSS")
+    console.log("copyJob after just changing the main start and stop : ", copyJob);
+
+    let newActivityList = copyJob.task.activityList.map((data) => {
+        const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        const endTime = current_starttime.add(data.duration, 'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        current_starttime = current_starttime.add(data.duration, 'minute');
+        return {
+            ...data,
+            scheduledActivityStartTime: startTime,
+            scheduledActivityEndTime: endTime
+        };
+    });
+
+    console.log("newActivityList: ", newActivityList);
+    copyJob.task.activityList = newActivityList;
+
+    return copyJob;
+}
+
+
+  const handleSave = async () => 
+  {
+    console.log('handleSave() called')
+    console.log("Current Repeat Till Date ",repeatJobDate)
+
+    if(dayjs().isAfter(fromdate))
+    {
+      console.log("From Date is current datetime ! ")
+      console.log("From Date  should not be in past ! ")
+      setSeverityText("Job can't be assigned in past ! Selected Time : "+fromdate.format("YYYY-MM-DD HH:mm"))
+      setSeverityType('error')
+      setSnackbarOpen(true)
+      return;
+    }
+
+    if(dayjs().isAfter(repeatJobDate)&& isRepeatChecked)
+    {
+      console.log("Repeat Till is current datetime ! ")
+      console.log("Repeat till can't be assigned in past ! ")
+      setSeverityText("Repeat till can't be assigned in past ! Repeat Till Time : "+repeatJobDate.format("YYYY-MM-DD HH:mm"))
+      setSeverityType('error')
+      setSnackbarOpen(true)
+      return;
+    }
+    
+    if(isRepeatChecked===true)
+    {
+      const success= await postMultipleJobs(finalJob.scheduledJobStartTime,finalJob.scheduledJobEndTime)
+      if(success)
+      {
+        console.log("Data has been posted successfully !")
+        setSeverityText('Events added successfully ! ')
+        setSeverityType('success')
+        setSnackbarOpen(true);
+      }
+      return;
+    }
+    // const calendarApi = calendarEv.view.calendar;
+    // calendarApi.addEvent({
+    //   id: `${calendarEv.dateStr}-${task}`,
+    //   title: task,
+    //   start: calendarEv.startStr,
+    //   end: calendarEv.endStr,
+    //   allDay: calendarEv.allDay,
+    // });
+
+
+    const success=await saveJobDetails(finalJob)
+    console.log("Single Post Final Job => ",finalJob)
+    //const success=true
+    if(success)
+    {
+
+      console.log("Data has been posted successfully !")
+      setSeverityText('Data saved successfully ! ')
+      setSeverityType('success')
+      setSnackbarOpen(true)
+    }
+    else
+    {
+      console.log("Error !!! Data has not been posted successfully !")
+      setSeverityText('Error !')
+      setSeverityType('error')
+      setSnackbarOpen(true)
+    }
+    setOpenDialog(false);
+    handleReset();
+    setRefreshData(!refreshData)
+    
   };
+
+  const handleFilterEvents = (newValue) => {
+    console.log('handleFilterEvents() called');
+    console.log("Current New Value: ", newValue);
+    let filteredEvents = [];
+    let selectedTime = dayjs(newValue);
+    console.log("Month: ", selectedTime.month());
+    console.log("Year: ", selectedTime.year());
+    console.log("Date: ", selectedTime.date());
+
+    currentEvents.forEach((data) => {
+        console.log('Data: ', data);
+        let currentDate = dayjs(data.start);
+        if (
+            currentDate.date() === selectedTime.date() &&
+            currentDate.month() === selectedTime.month() &&
+            currentDate.year() === selectedTime.year()
+        ) {
+            console.log("Data found: ", data);
+            filteredEvents.push(data);
+        }
+    });
+
+    console.log("Current Filtered Events: ", filteredEvents);
+   
+    setfilteredEventsList(filteredEvents)
+    return filteredEvents;
+};
+
+const handleListItemClick=async(data)=>
+{
+  console.log('handleListItemClick() called')
+    console.log("Event Selected => ",data)
+    console.log(' Event Title : ',data.title) //remember this is the taskname which will be used to get data from the database 
+    console.log(' Event Start : ',data.start)
+    console.log(' Event Stop : ',data.end)
+    let eventStart=dayjs(data.start).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    let eventStop=dayjs(data.end).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
+    let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,data.title)
+    if(fetchedEventJob)
+    {
+      console.log("Fetched Event Jobs : ",fetchedEventJob)
+      setEventJobDetails(fetchedEventJob)
+
+    }
+
+    setEventModalClick(true)
+
+
+}
+
 
   return (
     <>
+
+    
+      <Snackbar
+        open={snackbarOpen}
+        //autoHideDuration={6000}
+
+        onClose={(event, reason) => handleSnackBarClose(event, reason)}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <MuiAlert
+          elevation={6}
+          variant="filled"
+          onClose={handleSnackBarClose}
+          severity={severityType} // You can adjust severity based on your requirement
+          sx={{ width: "100%" }}
+        >
+          {severityText}
+        </MuiAlert>
+      </Snackbar>
       <Box m="20px">
         <Box display="flex" justifyContent="space-between">
           {/* CALENDAR SIDEBAR */}
@@ -223,27 +1007,47 @@ const JobAssign = () => {
             backgroundColor="#1F2A40" //{colors.primary[400]}
             p="15px"
             borderRadius="4px"
+            maxHeight={"95vh"}
+            overflow={"auto"}
           >
-            <Typography variant="h5">Events</Typography>
+            <Typography variant="h5" sx={{ color: "white",paddingBottom:'10px' }}>
+              Events
+            </Typography>
+            <Typography variant="caption" display="block" gutterBottom sx={{ color: "white" }}>
+              Selected Date : 
+            </Typography>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <DesktopDatePicker  sx={{background:'white',color:'black'}} defaultValue={dayjs()} format="DD-MM-YYYY" onChange={(newValue)=>handleFilterEvents(newValue)}/>
+            </LocalizationProvider>
             <List>
-              {currentEvents.map((event) => (
+            <ListSubheader sx={{borderRadius:2,color:'black',fontWeight:'bold',fontSize:'14px'}} component="div" id="nested-list-subheader">
+                 List of Events : 
+              </ListSubheader>
+              {filteredEventsList.map((data) => (
                 <ListItem
-                  key={event.id}
+                  key={data.id}
                   sx={{
                     backgroundColor: "#4cceac", //colors.greenAccent[500],
                     margin: "10px 0",
                     borderRadius: "2px",
+                    cursor: "pointer",
+                  }}
+                  onClick={()=>
+                  {
+                    handleListItemClick(data)
                   }}
                 >
                   <ListItemText
-                    primary={event.title}
+                    primary={data.title}
                     secondary={
                       <Typography>
-                        {formatDate(event.start, {
+                        {/* {formatDate(data.start, {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
-                        })}
+                        })} */}
+                        Start Time : 
+                        {dayjs(data.start).format('DD-MM-YYYY HH:MM')}
                       </Typography>
                     }
                   />
@@ -273,26 +1077,35 @@ const JobAssign = () => {
               selectable={true}
               selectMirror={true}
               dayMaxEvents={true}
-              select={handleDateClick}
-              eventClick={handleEventClick}
-              eventsSet={(events) => setCurrentEvents(events)}
-              initialEvents={[
-                {
-                  id: "12315",
-                  title: "All-day event",
-                  date: "2023-11-10",
-                },
-                {
-                  id: "5123",
-                  title: "Timed event",
-                  date: "2023-11-12",
-                },
-              ]}
+              select={(dateselected) => {
+                handleDateClick(
+                  dateselected,
+                  setSnackbarOpen,
+                  setSeverityText,
+                  setSeverityType
+                );
+              }}
+              eventClick={(e) => handleEventClick(e)}
+              //eventsSet={(events) => setCurrentEvents(events)}
+              events={currentEvents}
+              // initialEvents={[
+              //   {
+              //     id: "12315",
+              //     title: "All-day event",
+              //     date: "2023-11-10",
+              //     event: "hello",
+              //   },
+              //   {
+              //     id: "5123",
+              //     title: "Timed event",
+              //     date: "2023-11-12",
+              //   },
+              // ]}
             />
           </Box>
         </Box>
       </Box>
-      <Snackbar
+      {/* <Snackbar
         open={openSnack}
         autoHideDuration={6000}
         onClose={handleSnackBarClose}
@@ -309,185 +1122,7 @@ const JobAssign = () => {
             Job can't be assigned in past.
           </Typography>
         </Alert>
-      </Snackbar>
-      {/* <BootstrapDialog
-        // onClose={(event, reason) => handleDialogClose(event, reason)}
-        aria-labelledby="customized-dialog-title"
-        // open={openDialog}
-        disableEscapeKeyDown
-        fullWidth
-        maxWidth="xl"
-      >
-        <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-          Job Details
-        </DialogTitle>
-        <IconButton
-          aria-label="close"
-          onClick={(event, reason) => handleDialogClose(event, reason)}
-          sx={{
-            position: "absolute",
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-        <DialogContent dividers>
-          <Box sx={{ width: "100%" }}>
-            <Stepper activeStep={activeStep} alternativeLabel>
-              {steps.map((label, index) => {
-                const labelProps = {};
-
-                return (
-                  <Step key={label}>
-                    <StepLabel {...labelProps}>{label}</StepLabel>
-                  </Step>
-                );
-              })}
-            </Stepper>
-            {activeStep === 2 && (
-              <React.Fragment>
-                <Typography sx={{ mt: 2, mb: 1 }}>Repeat?</Typography>
-                <Checkbox
-                  title="Repeat?"
-                  // checked={elem.tickVal || false}
-                  // onChange={(e) =>
-                  //   onBooleanChange(e, elem, gridDataTest, setGridDataTest)
-                  // }
-                  // required={elem.requiredfield}
-                  // disabled={!elem.editable || elem.disabled}
-                />
-                <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                  <Box sx={{ flex: "1 1 auto" }} />
-                  <Button onClick={handleReset}>Reset</Button>
-                </Box>
-              </React.Fragment>
-            )}
-            {activeStep === 0 && (
-              <React.Fragment>
-                <Grid container>
-                  <Grid item xs={12}>
-                    <Container maxWidth="md">
-                      <Formik
-                        initialValues={INITIAL_FORM_STATE}
-                        validationSchema={FORM_VALIDATION}
-                        onSubmit={(values, actions) =>
-                          _handleSubmit(
-                            values,
-                            actions,
-                            activeStep,
-                            setActiveStep
-                          )
-                        }
-                      >
-                        {({ isSubmitting }) => (
-                          <Form>
-                            <JobDetailForm
-                            // setActiveStep={() => {
-                            //   console.log("first");
-                            //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
-                            // }}
-                            />
-                            <Box
-                              sx={{
-                                display: "flex",
-                                flexDirection: "row",
-                                pt: 2,
-                              }}
-                            >
-                              <Button
-                                color="inherit"
-                                disabled={activeStep === 0}
-                                onClick={handleBack}
-                                sx={{ mr: 1 }}
-                              >
-                                Back
-                              </Button>
-                              <Box sx={{ flex: "1 1 auto" }} />
-                              {isStepOptional(activeStep) && (
-                                <Button
-                                  color="inherit"
-                                  onClick={handleSkip}
-                                  sx={{ mr: 1 }}
-                                >
-                                  Skip
-                                </Button>
-                              )}
-                              <Button
-                                disabled={isSubmitting}
-                                type="submit"
-                                variant="contained"
-                                color="primary"
-                              >
-                                Next
-                              </Button>
-                            </Box>
-                          </Form>
-                        )}
-                      </Formik>
-                    </Container>
-                  </Grid>
-                </Grid>
-                <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                  <Button
-                    color="inherit"
-                    disabled={activeStep === 0}
-                    onClick={handleBack}
-                    sx={{ mr: 1 }}
-                  >
-                    Back
-                  </Button>
-                  <Box sx={{ flex: "1 1 auto" }} />
-                  {isStepOptional(activeStep) && (
-                    <Button color="inherit" onClick={handleSkip} sx={{ mr: 1 }}>
-                      Skip
-                    </Button>
-                  )}
-
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    color="primary"
-                    onClick={handleNext}
-                  >
-                    {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                  </Button>
-                </Box>
-              </React.Fragment>
-            )}
-            {activeStep === 1 && (
-              <React.Fragment>
-                <Typography sx={{ mt: 2, mb: 1 }}>
-                  Copy to All Performer <CheckBox />
-                </Typography>
-                <JobDetailForm />
-                <ActivityDetails />
-                <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                  <Button
-                    color="inherit"
-                    disabled={activeStep === 0}
-                    onClick={handleBack}
-                    sx={{ mr: 1 }}
-                  >
-                    Back
-                  </Button>
-                  <Box sx={{ flex: "1 1 auto" }} />
-                  {isStepOptional(activeStep) && (
-                    <Button color="inherit" onClick={handleSkip} sx={{ mr: 1 }}>
-                      Skip
-                    </Button>
-                  )}
-
-                  <Button onClick={handleNext}>
-                    {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                  </Button>
-                </Box>
-              </React.Fragment>
-            )}
-          </Box>
-        </DialogContent>
-      </BootstrapDialog> */}
+      </Snackbar> */}
       <Modal
         open={openDialog}
         onClose={(event, reason) => handleDialogClose(event, reason)}
@@ -553,6 +1188,7 @@ const JobAssign = () => {
                             fromdate={fromdate}
                             todate={todate}
                             priority={priority}
+                            setPriority={setPriority}
                             priorityList={priorityList}
                             tag={tag}
                             setAssetGroup={setAssetGroup}
@@ -566,9 +1202,61 @@ const JobAssign = () => {
                             setWeekdays={setWeekdays}
                             setFromdate={setFromdate}
                             setTodate={setTodate}
-                            setPriority={setPriority}
                             setPriorityList={setPriorityList}
                             setTag={setTag}
+                            taskDropdownList={taskDropdownList}
+                            setTaskDropdownList={setTaskDropdownList}
+                            toggleChecked={toggleChecked}
+                            settoggleChecked={settoggleChecked}
+                            currentAssetData={currentAssetData}
+                            setCurrentAssetData={setCurrentAssetData}
+                            severityText={severityText}
+                            setSeverityText={setSeverityText}
+                            severityType={severityType}
+                            setSeverityType={setSeverityType}
+                            snackbarOpen={snackbarOpen}
+                            setSnackbarOpen={setSnackbarOpen}
+                            userGroupMap={userGroupMap}
+                            setUserGroupMap={setUserGroupMap}
+                            currentJobName={currentJobName}
+                            setCurrentJobName={setCurrentJobName}
+                            currentTotalActivityDuration={
+                              currentTotalActivityDuration
+                            }
+                            setCurrentTotalActivityDuration={
+                              setCurrentTotalActivityDuration
+                            }
+                            tagList={tagList}
+                            setTagList={setTagList}
+                            currentAssetForSelectedTask={
+                              currentAssetForSelectedTask
+                            }
+                            setCurrentAssetForSelectedTask={
+                              setCurrentAssetForSelectedTask
+                            }
+                            currentActivityDetailsObject={
+                              currentActivityDetailsObject
+                            }
+                            setCurrentActivityDetailsObject={
+                              setCurrentActivityDetailsObject
+                            }
+                            assetDataFromDb={assetDataFromDb}
+                            setAssetDataFromDb={setAssetDataFromDb}
+                            allGroupedUsersData={allGroupedUsersData}
+                            setAllGroupedUsersData={setAllGroupedUsersData}
+                            setUserEditedActivityDetails={
+                              setUserEditedActivityDetails
+                            }
+                            allUsersData={allUsersData}
+                            setAllUsersData={setAllUsersData}
+                            copytoallperformer={copytoallperformer}
+                            setCopytoallperformer={setCopytoallperformer}
+                            validationForJobDetailsForModal={
+                              validationForJobDetailsForModal
+                            }
+                            setValidationForJobDetailsForModal={
+                              setValidationForJobDetailsForModal
+                            }
                           />
                         </Container>
                       </Grid>
@@ -597,7 +1285,41 @@ const JobAssign = () => {
                 )}
                 {activeStep === 1 && (
                   <React.Fragment>
-                    <ActivityDetails />
+                    <ActivityDetails
+                      currentActivityDetailsObject={
+                        currentActivityDetailsObject
+                      } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
+                      task={task}
+                      setCurrentActivityDetailsObject={
+                        setCurrentActivityDetailsObject
+                      }
+                      selectedOption={selectedOption}
+                      currentAssetForSelectedTask={currentAssetForSelectedTask}
+                      userEditedActivityDetails={userEditedActivityDetails}
+                      setUserEditedActivityDetails={
+                        setUserEditedActivityDetails
+                      }
+                      approverList={activityApproverList}
+                      setApproverList={setActivityApproverList}
+                      performerList={performerList}
+                      setPerformerList={setPerformerList}
+                      fromdate={fromdate}
+                      todate={todate}
+                      toggleChecked={toggleChecked}
+                      userGroupMap={userGroupMap}
+                      allUsersData={allUsersData}
+                      copytoallperformer={copytoallperformer}
+                      setCopytoallperformer={setCopytoallperformer}
+                      validationForActivityDetails={
+                        validationForActivityDetails
+                      }
+                      setSeverityText={setSeverityText}
+                      setSeverityType={setSeverityType}
+                      setSnackbarOpen={setSnackbarOpen}
+                      severityText={severityText}
+                      severityType={severityType}
+                      snackbarOpen={snackbarOpen}
+                    />
                     <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
                       <Button
                         color="inherit"
@@ -623,7 +1345,30 @@ const JobAssign = () => {
                     <Grid container>
                       <Grid item xs={12}>
                         <Container maxWidth="md">
-                          <RepeatJob />
+                          <Grid item xs={12}>
+                            <Typography sx={{ mt: 2, mb: 1 }}>
+                              Repeat?
+                            </Typography>
+                            <Checkbox
+                              title="Repeat ?"
+                              value={isRepeatChecked}
+                              onChange={(e) =>
+                                setIsRepeatChecked(!isRepeatChecked)
+                              }
+                            />
+                          </Grid>
+                          {isRepeatChecked && (
+                            <RepeatJob
+                              repeatJobDate={repeatJobDate}
+                              setRepeatJobDate={setRepeatJobDate}
+                              repeatInterval={repeatInterval}
+                              setRepeatInterval={setRepeatInterval}
+                              repeatHour={repeatHour}
+                              setRepeatHour={setRepeatHour}
+                              repeatMinute={repeatMinute}
+                              setRepeatMinute={setRepeatMinute}
+                            />
+                          )}
                         </Container>
                       </Grid>
                     </Grid>
@@ -647,6 +1392,73 @@ const JobAssign = () => {
                     </Box>
                   </React.Fragment>
                 )}
+              </Box>
+            </DialogContent>
+          </Box>
+        </Box>
+      </Modal>
+      <Modal
+        open={eventModalClick}
+        onClose={(event, reason) => handleEventDialogClose(event, reason)}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+        disableEscapeKeyDown
+        disableScrollLock
+      >
+        <Box sx={style}>
+          <Box
+            maxWidth="xl"
+            sx={{
+              //   display: "flex",
+              //   justifyContent: "space-between",
+              maxHeight: "500px",
+              width: "1000px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={(event, reason) => handleEventDialogClose(event, reason)}
+              sx={{
+                position: "absolute",
+                right: 8,
+                top: 8,
+                color: (theme) => theme.palette.grey[500],
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+              Job Details
+            </DialogTitle>
+            <DialogContent dividers>
+              <Box sx={{ width: "100%" }}>
+                <React.Fragment>
+                  <Grid container>
+                    <Grid item xs={12}>
+                      <Container maxWidth="md">
+                      <EventModal
+                      eventJobDetails={eventJobDetails}
+                      setEventJobDetails={setEventJobDetails}
+                      approverList={activityApproverList}
+                      setApproverList={setActivityApproverList}
+                      tagList={tagList}
+                      setTagList={setTagList}
+                      priorityList={priorityList} 
+                      allUsersData={allUsersData}
+                      setAllUsersData={setAllUsersData}  
+                      setEventModalClick={setEventModalClick} 
+                      setSnackbarOpen={setSnackbarOpen}
+                      setSeverityText={setSeverityText}
+                      setSeverityType={setSeverityType} 
+                      refreshData={refreshData}
+                      setRefreshData={setRefreshData}                
+                      />
+                      </Container>
+                    </Grid>
+                  </Grid>
+                </React.Fragment>
               </Box>
             </DialogContent>
           </Box>

@@ -1,0 +1,1166 @@
+import React, { useEffect, useState } from "react";
+import { Dropdown } from "primereact/dropdown";
+import { Checkbox } from "primereact/checkbox";
+import { Column } from "primereact/column";
+import { DataTable } from "primereact/datatable";
+import { Button } from "primereact/button";
+import { Dialog } from "primereact/dialog";
+import { Avatar } from "primereact/avatar";
+import { Tooltip } from "primereact/tooltip";
+import { InputText } from "primereact/inputtext";
+
+export default function ReportConfigurator() {
+  const creator = "info@greenwave.co.in";
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [selectedCells, setSelectedCells] = useState([]);
+  const [form, setForm] = useState();
+  const [cellData, setCellData] = useState([]);
+  const [dialogVisible, setDialogVisible] = useState(false);
+  const [selectedUsers, setSelectedUsers] = useState(null);
+  const [User, setuser] = useState([]);
+  const [availableReport, setAvailableReport] = useState([]);
+  const [showReportConfig, setShowReportConfig] = useState(false);
+  const [showReportConfigWithData, setShowReportConfigWithData] =
+    useState(false);
+  const [editedReportAliasIds, setEditedReportAliasIds] = useState({});
+  const [reportName, setReportName] = useState("");
+  const [selectedAvailableReportInfo, setSelectedAvailableReportInfo] =
+    useState([]);
+  const [reportConfig, setReportConfig] = useState({
+    formId: 0,
+    reportName: "",
+    formName: "",
+    versionNumber: 0,
+    creator: "",
+    sharedUser: "",
+    cellId: "",
+    reportAliasId: "",
+    formAliasId: "",
+  });
+  const [reportData, setReportData] = useState({
+    cellId: "",
+    reportAliasId: "",
+    formAliasId: "",
+    fieldType: "",
+  });
+
+  const activeFormUrl = "http://localhost:8081/logbook/activeforminfo";
+
+  const usersDataUrl = "http://localhost:8081/logbook/users";
+
+  const userwisereport = "http://localhost:8081/logbook/userwisereport?userId=";
+
+  const userwisereportInfo =
+    "http://localhost:8081/logbook/userwisereportinfo?reportName=";
+
+  const saveLogbookConfigUrl =
+    "http://localhost:8081/logbook/insertreport?reportName=";
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        await fetch(activeFormUrl)
+          .then((response) => response.json())
+          .then((data) => {
+            console.log("setForm : ", data.payload);
+            setForm(data.payload);
+          });
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchData();
+    fetchUser();
+    fetchUserWiseReport();
+  }, []);
+
+  useEffect(() => {
+    if (selectedCity) {
+      const fetchCellData = async () => {
+        console.log(
+          "http://localhost:8081/logbook/editableforminfo/versions?version=" +
+            selectedCity.versionNumber +
+            "&formName=" +
+            selectedCity.formName
+        );
+        try {
+          const response = await fetch(
+            "http://localhost:8081/logbook/editableforminfo/versions?version=" +
+              selectedCity.versionNumber +
+              "&formName=" +
+              selectedCity.formName
+          );
+          const data = await response.json();
+          console.log("data.payload cell : ", data.payload);
+          setCellData(data.payload);
+        } catch (error) {
+          console.log(error);
+        }
+      };
+      fetchCellData();
+    }
+  }, [selectedCity]);
+
+  const saveLogbookConfig = async () => {
+    try {
+      const sharedUserListString = selectedUsers
+        .map((name, index) => name.userID)
+        .join(",");
+      setReportConfig({ ...reportConfig, sharedUser: sharedUserListString });
+      console.log("reportConfig : ", reportConfig);
+      console.log("reportData : : ==> ", reportData);
+      await fetch(saveLogbookConfigUrl + `${reportName}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          reportConfig: reportConfig,
+          reportData: reportData,
+          creatorId: "info@greenwave.co.in",
+          sharedUserLists: sharedUserListString,
+        }),
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const fetchUser = async () => {
+    try {
+      await fetch(usersDataUrl)
+        .then((response) => response.json())
+        .then((data) => {
+          console.log("fetchUser : ", data.payload);
+          setuser(data.payload);
+        });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const fetchUserWiseReport = async () => {
+    try {
+      await fetch(userwisereport + creator)
+        .then((response) => response.json())
+        .then((data) => {
+          console.log("UserWiseReport : ", data.payload);
+          setAvailableReport(data.payload);
+        });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const fetchUserWiseReportInfo = async (reportName) => {
+    try {
+      await fetch(userwisereportInfo + reportName)
+        .then((response) => response.json())
+        .then((data) => {
+          console.log("selectedAvailableReportInfo : ", data.payload);
+          setSelectedAvailableReportInfo(data.payload);
+          // Initialize the checked status of cells based on cellData
+          const initialSelectedCells = data.payload.map((cell) => ({
+            cellId: cell.cellId,
+            reportAliasId: cell.reportAliasId,
+            aliasId: cell.formAliasId,
+          }));
+          setReportName(reportName);
+          console.log("initialSelectedCells : : ", initialSelectedCells);
+          setSelectedCells(initialSelectedCells);
+        });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  return (
+    <>
+      {!showReportConfig && (
+        <div>
+          <h3>Available Reports</h3>
+          <DataTable
+            value={availableReport}
+            dataKey="id"
+            tableStyle={{ minWidth: "50rem" }}
+          >
+            <Column
+              field="reportName"
+              header="Report Name"
+              body={(rowData) => (
+                <span
+                  style={{ cursor: "pointer", color: "blue" }}
+                  onClick={() => {
+                    fetchUserWiseReportInfo(rowData.reportName);
+                    setShowReportConfig(true);
+                    setShowReportConfigWithData(true);
+                    setSelectedCity({
+                      formName: rowData.formName,
+                      versionNumber: rowData.versionNumber,
+                      formID: rowData.formID,
+                    });
+                    setReportConfig({
+                      ...reportConfig,
+                      formId: rowData.formID,
+                      formName: rowData.formName,
+                      versionNumber: rowData.versionNumber,
+                      creator: creator,
+                    });
+                  }}
+                >
+                  {rowData.reportName}
+                </span>
+              )}
+            />
+            <Column field="formName" header="Form Name" />
+            <Column field="versionNumber" header="Form Version" />
+            {/* <Column
+              field="sharedUser"
+              header="Shared User"
+              body={(rowData) => {
+                const names = rowData.sharedUser.split(",").map((email) => {
+                  const nameParts = email.split("@")[0].trim().split(".");
+                  // console.log("nameParts : ", nameParts);
+                  const initials = nameParts
+                    .map((part) => part.charAt(0).toUpperCase())
+                    .join("");
+                  return {
+                    initials,
+                    fullName: nameParts
+                      .map(
+                        (part) => part.charAt(0).toUpperCase() + part.slice(1)
+                      )
+                      .join(" "),
+                  };
+                });
+                return (
+                  <div style={{ display: "flex" }}>
+                    {names.map((name, index) => (
+                      <div
+                        style={{ display: "flex" }}
+                        key={`${index}_div${name.fullName}`}
+                      >
+                        <Tooltip
+                          key={`${index}_tooltip${name.fullName}`}
+                          target={`.${name.initials}`}
+                          content={name.fullName}
+                        />
+                        <Avatar
+                          key={`${index}_avatar${name.fullName}`}
+                          label={name.initials}
+                          className={name.initials}
+                          shape="circle"
+                          style={{ marginLeft: "0.5rem" }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                );
+              }}
+            /> */}
+          </DataTable>
+          <div style={{ position: "relative" }}>
+            <Button
+              style={{
+                position: "absolute",
+                right: "16px",
+                bottom: "16px",
+              }}
+              icon="pi pi-plus"
+              rounded
+              severity="secondary"
+              aria-label="Add"
+              onClick={() => {
+                setShowReportConfig(true);
+              }}
+            />
+          </div>
+        </div>
+      )}
+      {/* {showReportConfigWithData && showReportConfig && ( */}
+      {showReportConfig && (
+        <div>
+          <h3>Select Active Logbook</h3>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-evenly",
+              alignItems: "center",
+            }}
+          >
+            {!showReportConfigWithData && (
+              <Dropdown
+                value={selectedCity}
+                onChange={(e) => {
+                  setSelectedCells([]);
+                  setSelectedCity(e.value);
+                  console.log("creator : ", creator);
+                  setReportConfig({
+                    ...reportConfig,
+                    formId: e.value.formID,
+                    formName: e.value.formName,
+                    versionNumber: e.value.versionNumber,
+                    creator: creator,
+                  });
+                  // setReportData({
+                  //   ...reportData,
+                  // })
+                  console.log("e.value : ", e.value);
+                }}
+                options={form}
+                optionLabel="formName"
+                placeholder="Select Active Logbook"
+              />
+            )}
+            {selectedCity && (
+              <>
+                <h4>Logbook Name: {selectedCity.formName}</h4>
+                <h4>Logbook Version: {selectedCity.versionNumber}</h4>
+              </>
+            )}
+          </div>
+          <div>
+            <div style={{ display: "inline-block" }}>
+              <h3>Select Columns</h3>
+            </div>
+            <div
+              class="grid-container"
+              // style={{
+              //   display: "grid",
+              //   gridTemplateColumns: "auto auto auto",
+              //   padding: "10px",
+              // }}
+            >
+              {cellData.map((cell) => (
+                <div style={{ paddingBottom: "10px" }}>
+                  {showReportConfigWithData ? (
+                    <Checkbox
+                      inputId={cell.cellId}
+                      // checked={selectedCells.includes(cell.cellId)}
+                      checked={selectedCells.some(
+                        (cel) => cel.cellId === cell.cellId
+                      )}
+                      onChange={(e) => {
+                        const checkedCells = [...selectedCells];
+                        if (e.checked) {
+                          checkedCells.push(cell.cellId);
+                        } else {
+                          const index = checkedCells.indexOf(cell.cellId);
+                          if (index !== -1) {
+                            checkedCells.splice(index, 1);
+                          }
+                        }
+                        setSelectedCells(checkedCells);
+                        console.log("selectedCells : ", selectedCells);
+                      }}
+                    />
+                  ) : (
+                    <Checkbox
+                      inputId={cell.cellId}
+                      checked={selectedCells.includes(cell)}
+                      onChange={(e) => {
+                        const checkedCells = [...selectedCells];
+                        if (e.checked) {
+                          checkedCells.push(cell);
+                        } else {
+                          const index = checkedCells.indexOf(cell);
+                          if (index !== -1) {
+                            checkedCells.splice(index, 1);
+                          }
+                        }
+                        setSelectedCells(checkedCells);
+                        console.log("selectedCells : ", selectedCells);
+                      }}
+                    />
+                  )}
+                  <label htmlFor={cell.cellId}>
+                    {cell.aliasId}, {cell.cellId}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h3>Selected Cells:</h3>
+            <DataTable value={selectedCells}>
+              <Column field="cellId" header="CellId" />
+              <Column field="aliasId" header="Form AliasId" />
+              {showReportConfigWithData ? (
+                <Column field="reportAliasId" header="Report AliasId" />
+              ) : (
+                <Column
+                  field="reportAliasId"
+                  header="Report AliasId"
+                  body={(rowData) => (
+                    <InputText
+                      type="text"
+                      value={
+                        editedReportAliasIds[rowData.cellId] || rowData.aliasId
+                      }
+                      onChange={(e) => {
+                        setEditedReportAliasIds({
+                          ...editedReportAliasIds,
+                          [rowData.cellId]: e.target.value,
+                        });
+                        // setReportData({
+                        //   ...reportData,
+                        //   cellId: selectedCells.cellId,
+                        //   fieldType: selectedCells.fieldType,
+                        //   formAliasId: selectedCells.aliasId,
+                        //   reportAliasId: e.target.value,
+                        // });
+                        const reportDataList = selectedCells.map((cell) => ({
+                          cellId: cell.cellId,
+                          reportAliasId:
+                            editedReportAliasIds[cell.cellId] || cell.aliasId,
+                          formAliasId: cell.aliasId,
+                          fieldType: cell.fieldType,
+                        }));
+                        setReportData(reportDataList);
+                      }}
+                    />
+                  )}
+                />
+              )}
+              {/* <Column field="ReportAliasId" header="Report AliasId" /> */}
+            </DataTable>
+          </div>
+          <div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <h3>Report Preview</h3>
+              <Button
+                label="Share"
+                text
+                icon="pi pi-share-alt"
+                onClick={() => {
+                  setDialogVisible(true);
+                }}
+              />
+              <div>
+                <label htmlFor="reportName">Report Name : </label>
+                {/* <InputText
+                  id="reportName"
+                  value={reportName}
+                  onChange={(e) => {
+                    setReportName(e.target.value);
+                    setReportConfig({
+                      ...reportConfig,
+                      reportName: reportName,
+                    });
+                  }}
+                /> */}
+                <InputText
+                  id="reportName"
+                  value={reportName}
+                  onChange={(e) => {
+                    const newValue = e.target.value;
+                    setReportName(newValue);
+                    setReportConfig({
+                      ...reportConfig,
+                      reportName: newValue,
+                    });
+                  }}
+                />
+                {!showReportConfigWithData && (
+                  <Button
+                    label="Save"
+                    text
+                    icon="pi pi-send"
+                    onClick={() => {
+                      saveLogbookConfig();
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+            <>
+              <h3>Shared Users : </h3>
+              {selectedUsers &&
+                selectedUsers.map((name, index) => <>{name.userID}</>)}
+            </>
+            {showReportConfigWithData ? (
+              <DataTable value={[selectedCells]}>
+                {selectedCells.length > 0 &&
+                  selectedCells.map((key, index) => (
+                    <Column
+                      key={key.aliasId}
+                      field={key.aliasId}
+                      // header={key.aliasId}
+                      header={key.reportAliasId}
+                      body={(rowData) => {
+                        console.log(
+                          "rowData.fieldType : ",
+                          rowData[rowData.length - 1].fieldType
+                        );
+                        console.log("rowData : ", rowData);
+                        return rowData[rowData.length - 1].fieldType ===
+                          "DateTime"
+                          ? "2023-01-01 00:00:00"
+                          : rowData[rowData.length - 1].fieldType === "Date"
+                          ? "2023-01-01"
+                          : rowData[rowData.length - 1].fieldType === "Text"
+                          ? "abc xyz"
+                          : rowData[rowData.length - 1].fieldType === "Boolean"
+                          ? "true"
+                          : rowData[rowData.length - 1].fieldType === "API"
+                          ? "api"
+                          : rowData[rowData.length - 1].fieldType === "Number"
+                          ? Math.random()
+                          : "abc xyz";
+                      }}
+                    />
+                  ))}
+              </DataTable>
+            ) : (
+              <DataTable value={[selectedCells]}>
+                {selectedCells.length > 0 &&
+                  selectedCells.map((key, index) => (
+                    <Column
+                      key={key.aliasId}
+                      field={key.aliasId}
+                      // header={key.aliasId}
+                      header={editedReportAliasIds[key.cellId] || key.aliasId}
+                      body={(rowData) => {
+                        console.log(
+                          "rowData.fieldType : ",
+                          rowData[rowData.length - 1].fieldType
+                        );
+                        console.log("rowData : ", rowData);
+                        return rowData[rowData.length - 1].fieldType ===
+                          "DateTime"
+                          ? "2023-01-01 00:00:00"
+                          : rowData[rowData.length - 1].fieldType === "Date"
+                          ? "2023-01-01"
+                          : rowData[rowData.length - 1].fieldType === "Text"
+                          ? "abc xyz"
+                          : rowData[rowData.length - 1].fieldType === "Boolean"
+                          ? "true"
+                          : rowData[rowData.length - 1].fieldType === "API"
+                          ? "api"
+                          : rowData[rowData.length - 1].fieldType === "Number"
+                          ? Math.random()
+                          : "abc xyz";
+                      }}
+                    />
+                  ))}
+              </DataTable>
+            )}
+            <Dialog
+              header="Flex Scroll"
+              visible={dialogVisible}
+              style={{ width: "75vw" }}
+              maximizable
+              modal
+              contentStyle={{ height: "300px" }}
+              onHide={() => setDialogVisible(false)}
+              footer={() => {
+                return (
+                  <Button
+                    label="Ok"
+                    icon="pi pi-check"
+                    onClick={() => {
+                      setDialogVisible(false);
+                      console.log("selectedUsers : ", selectedUsers);
+                    }}
+                  />
+                );
+              }}
+            >
+              <DataTable
+                value={User}
+                selectionMode={"checkbox"}
+                selection={selectedUsers}
+                onSelectionChange={(e) => {
+                  setSelectedUsers(e.value);
+                  console.log("e.value[0].userID : ", e.value);
+                }}
+                // onSelectionChange={(e) => {
+                //   const userId = e.value.userID;
+                //   setSelectedUsers(userId);
+                //   console.log("e.userID : ", userId);
+                // }}
+                dataKey="userId"
+                tableStyle={{ minWidth: "50rem" }}
+              >
+                <Column
+                  selectionMode="multiple"
+                  headerStyle={{ width: "3rem" }}
+                ></Column>
+                <Column field="userId" header="userID" />
+              </DataTable>
+            </Dialog>
+          </div>
+          <div style={{ position: "relative" }}>
+            <Button
+              style={{
+                position: "absolute",
+                right: "16px",
+                bottom: "16px",
+              }}
+              icon="pi pi-arrow-left"
+              rounded
+              severity="secondary"
+              aria-label="Cancel"
+              onClick={() => {
+                setShowReportConfig(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+// import React, { useEffect, useState } from "react";
+// import { Dropdown } from "primereact/dropdown";
+// import { Checkbox } from "primereact/checkbox";
+// import { Column } from "primereact/column";
+// import { DataTable } from "primereact/datatable";
+// import { Button } from "primereact/button";
+// import { Dialog } from "primereact/dialog";
+// import { Avatar } from "primereact/avatar";
+// import { Tooltip } from "primereact/tooltip";
+// import { InputText } from "primereact/inputtext";
+
+// export default function ReportConfigurator() {
+//   const creator = "info@greenwave.co.in";
+//   const [selectedCity, setSelectedCity] = useState(null);
+//   const [selectedCells, setSelectedCells] = useState([]);
+//   const [form, setForm] = useState();
+//   const [cellData, setCellData] = useState([]);
+//   const [dialogVisible, setDialogVisible] = useState(false);
+//   const [selectedUsers, setSelectedUsers] = useState(null);
+//   const [User, setuser] = useState([]);
+//   const [availableReport, setAvailableReport] = useState([]);
+//   const [showReportConfig, setShowReportConfig] = useState(false);
+//   const [showReportConfigWithData, setShowReportConfigWithData] =
+//     useState(false);
+//   const [editedReportAliasIds, setEditedReportAliasIds] = useState({});
+//   const [reportName, setReportName] = useState("");
+//   const [selectedAvailableReportInfo, setSelectedAvailableReportInfo] =
+//     useState([]);
+//   const [reportConfig, setReportConfig] = useState({
+//     formId: 0,
+//     reportName: "",
+//     formName: "",
+//     versionNumber: 0,
+//     creator: "",
+//     sharedUser: "",
+//     cellId: "",
+//     reportAliasId: "",
+//     formAliasId: "",
+//   });
+//   const [reportData, setReportData] = useState({
+//     cellId: "",
+//     reportAliasId: "",
+//     formAliasId: "",
+//     fieldType: "",
+//   });
+
+//   const activeFormUrl = "http://localhost:8081/logbook/activeforminfo";
+
+//   const usersDataUrl = "http://localhost:8081/logbook/users";
+
+//   const userwisereport = "http://localhost:8081/logbook/userwisereport?userId=";
+
+//   const userwisereportInfo =
+//     "http://localhost:8081/logbook/userwisereportinfo?reportName=";
+
+//   const saveLogbookConfigUrl =
+//     "http://localhost:8081/logbook/insertreport?reportName=";
+
+//   useEffect(() => {
+//     const fetchData = async () => {
+//       try {
+//         await fetch(activeFormUrl)
+//           .then((response) => response.json())
+//           .then((data) => {
+//             console.log("setForm : ", data.payload);
+//             setForm(data.payload);
+//           });
+//       } catch (error) {
+//         console.log(error);
+//       }
+//     };
+//     fetchData();
+//     fetchUser();
+//     fetchUserWiseReport();
+//   }, []);
+
+//   useEffect(() => {
+//     if (selectedCity) {
+//       const fetchCellData = async () => {
+//         try {
+//           const response = await fetch(
+//             "http://localhost:8081/logbook/editableforminfo/versions/1?formName=" +
+//               // "http://localhost:8081/logbook/reports/formName?formName=" +
+//               selectedCity.formName
+//           );
+//           const data = await response.json();
+//           console.log("data.payload cell : ", data.payload);
+//           setCellData(data.payload);
+//         } catch (error) {
+//           console.log(error);
+//         }
+//       };
+//       fetchCellData();
+//     }
+//   }, [selectedCity]);
+
+//   const saveLogbookConfig = async () => {
+//     try {
+//       const sharedUserListString = selectedUsers
+//         .map((name, index) => name.userID)
+//         .join(",");
+//       setReportConfig({ ...reportConfig, sharedUser: sharedUserListString });
+//       console.log("reportConfig : ", reportConfig);
+//       console.log("reportData : : ==> ", reportData);
+//       await fetch(saveLogbookConfigUrl + `${reportName}`, {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify({
+//           reportConfig: reportConfig,
+//           reportData: reportData,
+//           creatorId: "info@greenwave.co.in",
+//           sharedUserLists: sharedUserListString,
+//         }),
+//       });
+//     } catch (error) {
+//       console.log(error);
+//     }
+//   };
+
+//   const fetchUser = async () => {
+//     try {
+//       await fetch(usersDataUrl)
+//         .then((response) => response.json())
+//         .then((data) => {
+//           console.log("fetchUser : ", data.payload);
+//           setuser(data.payload);
+//         });
+//     } catch (error) {
+//       console.log(error);
+//     }
+//   };
+
+//   const fetchUserWiseReport = async () => {
+//     try {
+//       await fetch(userwisereport + creator)
+//         .then((response) => response.json())
+//         .then((data) => {
+//           console.log("UserWiseReport : ", data.payload);
+//           setAvailableReport(data.payload);
+//         });
+//     } catch (error) {
+//       console.log(error);
+//     }
+//   };
+
+//   const fetchUserWiseReportInfo = async (reportName) => {
+//     try {
+//       await fetch(userwisereportInfo + reportName)
+//         .then((response) => response.json())
+//         .then((data) => {
+//           console.log("selectedAvailableReportInfo : ", data.payload);
+//           setSelectedAvailableReportInfo(data.payload);
+//         });
+//     } catch (error) {
+//       console.log(error);
+//     }
+//   };
+
+//   return (
+//     <>
+//       {!showReportConfig && (
+//         <div>
+//           <h3>Available Reports</h3>
+//           <DataTable
+//             value={availableReport}
+//             // selectionMode={"radiobutton"}
+//             // selection={selectedUsers}
+//             // onSelectionChange={(e) => setSelectedUsers(e.value)}
+//             dataKey="id"
+//             tableStyle={{ minWidth: "50rem" }}
+//           >
+//             {/* <Column field="reportName" header="Report Name" /> */}
+//             <Column
+//               field="reportName"
+//               header="Report Name"
+//               body={(rowData) => (
+//                 <span
+//                   style={{ cursor: "pointer", color: "blue" }}
+//                   onClick={() => {
+//                     fetchUserWiseReportInfo(rowData.reportName);
+//                     setShowReportConfig(true);
+//                     setSelectedCity({
+//                       formName: rowData.formName,
+//                       versionNumber: rowData.versionNumber,
+//                       formID: rowData.formID,
+//                     });
+//                     setReportConfig({
+//                       ...reportConfig,
+//                       formId: rowData.formID,
+//                       formName: rowData.formName,
+//                       versionNumber: rowData.versionNumber,
+//                       creator: creator,
+//                     });
+//                   }}
+//                 >
+//                   {rowData.reportName}
+//                 </span>
+//               )}
+//             />
+//             <Column field="formName" header="Form Name" />
+//             <Column field="versionNumber" header="Form Version" />
+//             <Column
+//               field="sharedUser"
+//               header="Shared User"
+//               body={(rowData) => {
+//                 const names = rowData.sharedUser.split(",").map((email) => {
+//                   const nameParts = email.split("@")[0].trim().split(".");
+//                   console.log("nameParts : ", nameParts);
+//                   const initials = nameParts
+//                     .map((part) => part.charAt(0).toUpperCase())
+//                     .join("");
+//                   return {
+//                     initials,
+//                     fullName: nameParts
+//                       .map(
+//                         (part) => part.charAt(0).toUpperCase() + part.slice(1)
+//                       )
+//                       .join(" "),
+//                   };
+//                 });
+//                 return (
+//                   <div style={{ display: "flex" }}>
+//                     {names.map((name, index) => (
+//                       <div
+//                         style={{ display: "flex" }}
+//                         key={`${index}_div${name.fullName}`}
+//                       >
+//                         <Tooltip
+//                           key={`${index}_tooltip${name.fullName}`}
+//                           target={`.${name.initials}`}
+//                           content={name.fullName}
+//                         />
+//                         <Avatar
+//                           key={`${index}_avatar${name.fullName}`}
+//                           label={name.initials}
+//                           className={name.initials}
+//                           shape="circle"
+//                           style={{ marginLeft: "0.5rem" }}
+//                         />
+//                       </div>
+//                     ))}
+//                   </div>
+//                 );
+//               }}
+//             />
+//           </DataTable>
+//           <div style={{ position: "relative" }}>
+//             <Button
+//               style={{
+//                 position: "absolute",
+//                 right: "16px",
+//                 bottom: "16px",
+//               }}
+//               icon="pi pi-plus"
+//               rounded
+//               severity="secondary"
+//               aria-label="Add"
+//               onClick={() => {
+//                 setShowReportConfig(true);
+//               }}
+//             />
+//           </div>
+//         </div>
+//       )}
+//       {showReportConfig && (
+//         <div>
+//           <h3>Select Active Logbook</h3>
+//           <div
+//             style={{
+//               display: "flex",
+//               justifyContent: "space-evenly",
+//               alignItems: "center",
+//             }}
+//           >
+//             <Dropdown
+//               value={selectedCity}
+//               onChange={(e) => {
+//                 setSelectedCells([]);
+//                 setSelectedCity(e.value);
+//                 console.log("creator : ", creator);
+//                 setReportConfig({
+//                   ...reportConfig,
+//                   formId: e.value.formID,
+//                   formName: e.value.formName,
+//                   versionNumber: e.value.versionNumber,
+//                   creator: creator,
+//                 });
+//                 // setReportData({
+//                 //   ...reportData,
+//                 // })
+//                 console.log("e.value : ", e.value);
+//               }}
+//               options={form}
+//               optionLabel="formName"
+//               placeholder="Select Active Logbook"
+//             />
+//             {selectedCity && (
+//               <>
+//                 <h4>Logbook Name: {selectedCity.formName}</h4>
+//                 <h4>Logbook Version: {selectedCity.versionNumber}</h4>
+//               </>
+//             )}
+//           </div>
+//           <div>
+//             <div style={{ display: "inline-block" }}>
+//               <h3>Select Columns</h3>
+//             </div>
+//             <div
+//               // style={{
+//               //   display: "flex",
+//               //   justifyContent: "space-between ",
+//               //   alignItems: "center",
+//               //   flexWrap: "wrap",
+//               //   width: "98vw",
+//               // }}
+//               class="grid-container"
+//               style={{
+//                 display: "grid",
+//                 gridTemplateColumns: "auto auto auto",
+//                 padding: "10px",
+//               }}
+//             >
+//               {cellData.map((cell) => (
+//                 <div style={{ paddingBottom: "10px" }}>
+//                   <Checkbox
+//                     inputId={cell.cellId}
+//                     checked={selectedCells.includes(cell)}
+//                     onChange={(e) => {
+//                       const checkedCells = [...selectedCells];
+//                       if (e.checked) {
+//                         checkedCells.push(cell);
+//                       } else {
+//                         const index = checkedCells.indexOf(cell);
+//                         if (index !== -1) {
+//                           checkedCells.splice(index, 1);
+//                         }
+//                       }
+//                       setSelectedCells(checkedCells);
+//                       console.log("selectedCells : ", selectedCells);
+//                     }}
+//                   />
+//                   <label htmlFor={cell.cellId}>
+//                     {cell.aliasId}, {cell.cellId}
+//                   </label>
+//                 </div>
+//               ))}
+//             </div>
+//           </div>
+//           <div>
+//             <h3>Selected Cells:</h3>
+//             <DataTable value={selectedCells}>
+//               <Column field="cellId" header="CellId" />
+//               <Column field="aliasId" header="Form AliasId" />
+//               <Column
+//                 field="reportAliasId"
+//                 header="Report AliasId"
+//                 body={(rowData) => (
+//                   <InputText
+//                     type="text"
+//                     value={
+//                       editedReportAliasIds[rowData.cellId] || rowData.aliasId
+//                     }
+//                     onChange={(e) => {
+//                       setEditedReportAliasIds({
+//                         ...editedReportAliasIds,
+//                         [rowData.cellId]: e.target.value,
+//                       });
+//                       // setReportData({
+//                       //   ...reportData,
+//                       //   cellId: selectedCells.cellId,
+//                       //   fieldType: selectedCells.fieldType,
+//                       //   formAliasId: selectedCells.aliasId,
+//                       //   reportAliasId: e.target.value,
+//                       // });
+//                       const reportDataList = selectedCells.map((cell) => ({
+//                         cellId: cell.cellId,
+//                         reportAliasId:
+//                           editedReportAliasIds[cell.cellId] || cell.aliasId,
+//                         formAliasId: cell.aliasId,
+//                         fieldType: cell.fieldType,
+//                       }));
+//                       setReportData(reportDataList);
+//                     }}
+//                   />
+//                 )}
+//               />
+//               {/* <Column field="ReportAliasId" header="Report AliasId" /> */}
+//             </DataTable>
+//           </div>
+//           <div>
+//             <div
+//               style={{
+//                 display: "flex",
+//                 alignItems: "center",
+//                 justifyContent: "space-between",
+//               }}
+//             >
+//               <h3>Report Preview</h3>
+//               <Button
+//                 label="Share"
+//                 text
+//                 icon="pi pi-share-alt"
+//                 onClick={() => {
+//                   setDialogVisible(true);
+//                 }}
+//               />
+//               <div>
+//                 <label htmlFor="reportName">Report Name : </label>
+//                 {/* <InputText
+//                   id="reportName"
+//                   value={reportName}
+//                   onChange={(e) => {
+//                     setReportName(e.target.value);
+//                     setReportConfig({
+//                       ...reportConfig,
+//                       reportName: reportName,
+//                     });
+//                   }}
+//                 /> */}
+//                 <InputText
+//                   id="reportName"
+//                   value={reportName}
+//                   onChange={(e) => {
+//                     const newValue = e.target.value;
+//                     setReportName(newValue);
+//                     setReportConfig({
+//                       ...reportConfig,
+//                       reportName: newValue,
+//                     });
+//                   }}
+//                 />
+//                 <Button
+//                   label="Save"
+//                   text
+//                   icon="pi pi-send"
+//                   onClick={() => {
+//                     saveLogbookConfig();
+//                   }}
+//                 />
+//               </div>
+//             </div>
+//             <>
+//               <h3>Shared Users : </h3>
+//               {selectedUsers &&
+//                 selectedUsers.map((name, index) => <>{name.userID}</>)}
+//             </>
+//             <DataTable value={[selectedCells]}>
+//               {selectedCells.length > 0 &&
+//                 selectedCells.map((key, index) => (
+//                   <Column
+//                     key={key.aliasId}
+//                     field={key.aliasId}
+//                     // header={key.aliasId}
+//                     header={editedReportAliasIds[key.cellId] || key.aliasId}
+//                     body={(rowData) => {
+//                       console.log(
+//                         "rowData.fieldType : ",
+//                         rowData[rowData.length - 1].fieldType
+//                       );
+//                       console.log("rowData : ", rowData);
+//                       return rowData[rowData.length - 1].fieldType ===
+//                         "DateTime"
+//                         ? "2023-01-01 00:00:00"
+//                         : rowData[rowData.length - 1].fieldType === "Date"
+//                         ? "2023-01-01"
+//                         : rowData[rowData.length - 1].fieldType === "Text"
+//                         ? "abc xyz"
+//                         : rowData[rowData.length - 1].fieldType === "Boolean"
+//                         ? "true"
+//                         : rowData[rowData.length - 1].fieldType === "API"
+//                         ? "api"
+//                         : rowData[rowData.length - 1].fieldType === "Number"
+//                         ? Math.random()
+//                         : "abc xyz";
+//                     }}
+//                   />
+//                 ))}
+//             </DataTable>
+//             <Dialog
+//               header="Flex Scroll"
+//               visible={dialogVisible}
+//               style={{ width: "75vw" }}
+//               maximizable
+//               modal
+//               contentStyle={{ height: "300px" }}
+//               onHide={() => setDialogVisible(false)}
+//               footer={() => {
+//                 return (
+//                   <Button
+//                     label="Ok"
+//                     icon="pi pi-check"
+//                     onClick={() => {
+//                       setDialogVisible(false);
+//                       console.log("selectedUsers : ", selectedUsers);
+//                     }}
+//                   />
+//                 );
+//               }}
+//             >
+//               <DataTable
+//                 value={User}
+//                 selectionMode={"checkbox"}
+//                 selection={selectedUsers}
+//                 onSelectionChange={(e) => {
+//                   setSelectedUsers(e.value);
+//                   console.log("e.value[0].userID : ", e.value);
+//                 }}
+//                 // onSelectionChange={(e) => {
+//                 //   const userId = e.value.userID;
+//                 //   setSelectedUsers(userId);
+//                 //   console.log("e.userID : ", userId);
+//                 // }}
+//                 dataKey="userID"
+//                 tableStyle={{ minWidth: "50rem" }}
+//               >
+//                 <Column
+//                   selectionMode="multiple"
+//                   headerStyle={{ width: "3rem" }}
+//                 ></Column>
+//                 <Column field="userID" header="userID" />
+//               </DataTable>
+//             </Dialog>
+//           </div>
+//           <div style={{ position: "relative" }}>
+//             <Button
+//               style={{
+//                 position: "absolute",
+//                 right: "16px",
+//                 bottom: "16px",
+//               }}
+//               icon="pi pi-arrow-left"
+//               rounded
+//               severity="secondary"
+//               aria-label="Cancel"
+//               onClick={() => {
+//                 setShowReportConfig(false);
+//               }}
+//             />
+//           </div>
+//         </div>
+//       )}
+//     </>
+//   );
+// }

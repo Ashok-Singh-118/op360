@@ -1,0 +1,99 @@
+import { Grid, Paper, TextField } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
+import Image from "../../components/shared/Image/Image.component";
+
+export default function LogbookReportViewComponent({ gridData }) {
+  const [colTot, setColTot] = useState();
+  const [cellData, setCellData] = useState([]);
+  const [rowTot, setRowTot] = useState();
+  const containerStyleHeight = 100;
+
+  useEffect(() => {
+    console.log(
+      "LogbookReportViewComponent gridData.formName :=>  ",
+      gridData.formName
+    );
+    async function fetchData() {
+      let data = await getAllCellInfoByFormNameAndVersion(
+        gridData.formName,
+        gridData.formversion
+      );
+      console.log("getAllCellInfoByFormNameAndVersion is : ", data);
+      setCellData(data);
+      setColTot(() =>
+        data[0].cellData.reduce((sum, elem) => sum + elem.colsSpan, 0)
+      );
+      setRowTot(() => data.length);
+      console.log("data : ", data);
+    }
+    fetchData();
+  }, []);
+
+  const containerStyle = {
+    display: "grid",
+    gridTemplateColumns: `repeat(${colTot}, 1fr)`,
+    gap: "2px",
+    position: "relative",
+    height: `${containerStyleHeight}px`,
+  };
+
+  const convertCssStringToMuiStyles = (cssString) => {
+    if (!cssString) {
+      return {};
+    }
+    const cssArray = cssString.split(";").map((style) => style.trim());
+    const muiStyles = {};
+
+    cssArray.forEach((style) => {
+      const [property, value] = style.split(":").map((part) => part.trim());
+      if (property && value) {
+        const camelCaseProperty = property.replace(
+          /-([a-z])/g,
+          (match, letter) => letter.toUpperCase()
+        );
+        muiStyles[camelCaseProperty] = value;
+      }
+    });
+
+    return muiStyles;
+  };
+
+  return (
+    <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
+      <Grid style={containerStyle}>
+        {cellData.map((item, index) =>
+          item.cellData.map((elem, ind) => (
+            <Paper
+              key={elem.cellId}
+              style={{
+                padding: "20px",
+                gridColumn: `span ${elem.colsSpan}`,
+                gridRow: `span ${elem.rowSpan}`,
+                ...convertCssStringToMuiStyles(elem.cellCss),
+              }}
+            >
+              {elem.editable &&
+                (gridData.logbookData.hasOwnProperty(elem.cellId) ? (
+                  <TextField value={gridData.logbookData[elem.cellId].value} />
+                ) : (
+                  <TextField value={elem.aliasId} />
+                ))}
+              {!elem.editable && elem.fieldType === "Text" && (
+                <TextField
+                  value={elem.aliasId}
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                />
+              )}
+              {elem.fieldType === "Image" && (
+                <Image height={elem.imgHeight} width={elem.imgWidth} />
+              )}
+            </Paper>
+          ))
+        )}
+      </Grid>
+    </div>
+  );
+}

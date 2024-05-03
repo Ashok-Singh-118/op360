@@ -1,0 +1,249 @@
+
+import CloseIcon from "@mui/icons-material/Close";
+import {
+  Box,
+  DialogTitle,
+  IconButton,
+  Modal,DialogContent
+} from "@mui/material";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Stack from "@mui/material/Stack";
+import { styled } from '@mui/material/styles';
+import Paper from '@mui/material/Paper';
+import dayjs from "dayjs";
+import Button from '@mui/material/Button';
+import { updateJobTime } from "./SelfJobCreationAPI";
+import { useNavigate } from "react-router-dom";
+import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi";
+
+
+const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    // width: 400,
+    bgcolor: "background.paper",
+    boxShadow: 24,
+    // p: 4,
+    borderRadius: "10px",
+    maxWidth:600,
+    maxHeight:900
+  };
+
+  const Item = styled(Paper)(({ theme }) => ({
+    backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
+    ...theme.typography.body2,
+    padding: theme.spacing(1),
+    textAlign: 'center',
+    color: theme.palette.text.secondary,
+  }));
+  
+export default function PendingJobsModal({
+  openPendingJobDlg,
+  setOpenPendingJobDlg,
+  pendingJobDetailsForSelectedAsset,
+  setSnackbarMessage,
+  snackbarMessage,
+  setSnackbarOpen,
+  snackbarOpen,
+  setSnackbarSeverity,
+  snackbarSeverity,
+  currentLogbookApprover
+}
+
+) {
+    const navigate=useNavigate();
+    const [transactionData, setTransactionData] = useState(null);
+
+
+    const fetchAllTransactionsData = async () => {
+      console.log('fetchAllTransactionsData() called')
+      let data = await getAllTransactions(
+        pendingJobDetailsForSelectedAsset.jobid,
+        pendingJobDetailsForSelectedAsset.activityid,
+        pendingJobDetailsForSelectedAsset.formname,
+        pendingJobDetailsForSelectedAsset.logbookversion
+      );
+      console.log("Current Response : ", data);
+      if (data) {
+        console.log("data", data);
+        setTransactionData(data[data.length - 1]);
+      }
+    };
+    useLayoutEffect(()=>
+  {
+    console.log('useEffect() for PendingJobsModal')
+    fetchAllTransactionsData(); 
+  },[])
+
+    const handleDialogClose = (event, reason) => {
+        if (reason !== "backdropClick") {
+            setOpenPendingJobDlg(false);
+        //   handleReset()
+        }
+      };
+
+
+      const updateJobDetails=async()=>
+      {
+          console.log('updateJobDetails() called')
+          const success=await updateJobTime(pendingJobDetailsForSelectedAsset)
+          if(success)
+          {
+              setSnackbarMessage("Data updated successfully !")
+              setSnackbarSeverity("success")
+              setSnackbarOpen(true)
+              setOpenPendingJobDlg(false)
+          }
+          else{
+          setSnackbarMessage("Error Updating data !")
+              setSnackbarSeverity("error")
+              setSnackbarOpen(true)
+          }
+      }
+
+
+      const pendingJobHeaders=["Job Id","Asset Id","Asset Name","Logbook","Performer","Reviewer","Current Status"]
+      const pendingJobProps=["jobid","assetid","assetname","formname","performer","reviewer","status"]
+
+
+     const handleContinuePreviousLogbook = async () => {
+       console.log("handleContinuePreviousLogbook() called ");
+       const currentData = {
+         jobId: pendingJobDetailsForSelectedAsset.jobid,
+         activityId: pendingJobDetailsForSelectedAsset.activityid,
+         userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
+         formName: pendingJobDetailsForSelectedAsset.formname,
+         versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+         transactionData: transactionData,
+       };
+       console.log("Current Data : ", currentData);
+
+       let data = await getAllCellInfoByFormNameAndVersion(
+         pendingJobDetailsForSelectedAsset.formname,
+         pendingJobDetailsForSelectedAsset.logbookversion
+       );
+       console.log("Cell Details of Form : ", data);
+       if (data) {
+         navigate("/LogbookForm", {
+           state: {
+             jobId: pendingJobDetailsForSelectedAsset.jobid,
+             activityId: pendingJobDetailsForSelectedAsset.activityid,
+             userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
+             formName: pendingJobDetailsForSelectedAsset.formname,
+             versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+             transactionData: transactionData,
+           },
+         });
+       } else {
+         console.log("Logbook not found ! ");
+         setSnackbarMessage("Logbook Not found !");
+         setSnackbarSeverity("error");
+         setSnackbarOpen(true);
+       }
+     };
+
+  return (
+    <div>
+      <Modal
+        open={openPendingJobDlg}
+        onClose={(event, reason) => handleDialogClose(event, reason)}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+        disableEscapeKeyDown
+        disableScrollLock
+      >
+        <Box sx={style}>
+          <Box
+            maxWidth="xl"
+            sx={{
+              //   display: "flex",
+              //   justifyContent: "space-between",
+              maxHeight: "500px",
+              width: "1000px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={(event, reason) => handleDialogClose(event, reason)}
+              sx={{
+                position: "absolute",
+                right: 8,
+                top: 8,
+                color: (theme) => theme.palette.grey[500],
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogTitle
+              sx={{
+                m: 0,
+                p: 2,
+                fontWeight: "bold",
+                color: "blue",
+                textAlign: "left",
+              }}
+              id="customized-dialog-title"
+            >
+              Asset/Logbook is busy
+            </DialogTitle>
+            <DialogContent>
+              {pendingJobHeaders.map((element, index) => (
+                <Fragment key={index}>
+                  <Stack direction="row" spacing={4}>
+                    <Stack direction="column" spacing={4} width={"150px"}>
+                      <Item>{element}</Item>
+                    </Stack>
+                    <Stack direction="column" spacing={4}>
+                      <div style={{ marginTop: "10px" }}>
+                        {
+                          pendingJobDetailsForSelectedAsset[
+                            pendingJobProps[index]
+                          ]
+                        }
+                      </div>
+                    </Stack>
+                  </Stack>
+                  <br />
+                </Fragment>
+              ))}
+
+              <Stack direction="row" spacing={4}>
+                <Stack direction="column" spacing={4} width={"150px"}>
+                  <Item>Start Time</Item>
+                </Stack>
+                <Stack direction="column" spacing={4}>
+                  <div style={{ marginTop: "10px" }}>
+                    {dayjs(
+                      pendingJobDetailsForSelectedAsset.activitystarttime
+                    ).format("DD-MM-YYYY HH:mm:ss.SSS")}
+                  </div>
+                </Stack>
+              </Stack>
+              <br />
+              {pendingJobDetailsForSelectedAsset.performer ===
+                currentLogbookApprover &&pendingJobDetailsForSelectedAsset.status&&
+                pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
+                  "started" && (
+                  <Stack direction="row" spacing={4} display="flex-start">
+                    <Button variant="contained" onClick={updateJobDetails}>
+                      Finish Last
+                    </Button>
+                    <Button variant="contained" onClick={handleContinuePreviousLogbook}>Continue Previous</Button>
+                    <Button variant="contained" onClick={updateJobDetails}>
+                      Start New
+                    </Button>
+                  </Stack>
+                )}
+            </DialogContent>
+          </Box>
+        </Box>
+      </Modal>
+    </div>
+  );
+}
+
+ 

@@ -4,16 +4,279 @@ const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
 
-export const getAllTask = async () => {
+export const getAllAssetGroups = async () => {
   try {
     const response = await axios.get("http://localhost:8088/api/assetgroups", {
       headers: {
         Authorization: "Basic " + encoded,
       },
     });
+    if(response.data)
+    {
+      console.log("Current response for AssetGroup : ",response.data)
     return response.data;
+    }
   } catch (error) {
     console.error("Error fetching Asset Groups List with versions:", error);
-    return null;
+    // return null;
   }
 };
+
+export const getSelectedOptionTask = async (selected_asset) => {
+  try {
+    console.log("getSelectedOptionTask() called ", selected_asset);
+
+    const response = await axios.get(
+      `http://localhost:8086/usergroup/jobAssetGroup/${selected_asset} `,
+      {
+        headers: {
+          Authorization: "Basic " + encoded,
+        },
+      }
+    );
+    //console.log("Current Response for Task Dropdown : ",response)
+    //The current response is giving all the groups information not to the selected option so i am filtering the data and returning that response
+    console.log("Response Data : ",response.data," Selected Option : ",selected_asset)
+    let selectedOptionData=response.data.filter((element)=>element.assetGroup===selected_asset)
+    console.log("Final Selected Option Data : ",selectedOptionData)
+    return selectedOptionData;
+  } catch (error) {
+    console.error("Error for fetching the task dropdown value : ", error);
+    // return null;
+  }
+};
+
+
+export const getAllUserGroupsData = async () => {
+  try {
+    console.log("getAllUserGroupsData() called ");
+
+    const response = await axios.get(
+      `http://localhost:8082/usermodule/getallgroupdetails`,
+      {
+        headers: {
+          Authorization: "Basic " + encoded,
+        },
+      }
+    );
+    console.log("Current Response for All UserGroups : ",response)
+    //The current response is giving all the groups information not to the selected option
+    return response.data.payload;
+  } catch (error) {
+    console.error("Error for fetching the task dropdown value : ", error);
+    // return null;
+  }
+};
+
+
+export const fetchAllUsers = async () => {
+  try {
+    const response = await axios.get("http://localhost:8082/usermodule/allusers", {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+    });
+    if(response.data)
+    {
+      console.log("Current response for All Users  : ",response.data.payload)
+      // let approverList=[];
+      // response.data.payload.forEach(user=>{if(
+      //   user.allotedPages.includes("JobReviewer"))
+      //   approverList.push(user.userId
+      //     )})
+      // console.log("Current response for All Approvers  : ",approverList)
+  
+    return response.data.payload;
+    }
+  } catch (error) {
+    console.error("Error fetching Approver List:", error);
+    // return null;
+  }
+};
+
+
+export const getAllGroupId= async () => {
+  try {
+    const response = await axios.get("http://localhost:8099/jobassign/tags", {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+    });
+    if(response.data)
+    {
+      console.log("Current response for Group ID : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching  GroupID List :", error);
+    // return null;
+  }
+};
+
+export const getPerformerAvailability = async (start, stop, userId) => {
+  try {
+    console.log('getPerformerAvailability()')
+    const response = await fetch(
+      `http://localhost:8099/jobassign/performer/availability?start=${start}&stop=${stop}&userId=${userId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: "Basic " + encoded,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+   console.log('Response : ',response)
+   if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  const data = await response.json();
+    if (response.ok) {
+      console.log("Current response for Performer Availability : ", data);
+      return data;
+    }
+  } catch (error) {
+    console.error("Error fetching Performer Availability List", error);
+    // return null;
+  }
+};
+
+export const getAssetAvailability = async (start, stop, assetId) => {
+  try {
+    console.log('getPerformerAvailability()')
+    const response = await fetch(
+      `http://localhost:8099/jobassign/performer/availability?start=${start}&stop=${stop}&userId=${assetId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: "Basic " + encoded,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+   console.log('Response : ',response)
+   if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  const data = await response.json();
+    if (response.ok) {
+      console.log("Current response for Performer Availability : ", data);
+      return data;
+    }
+  } catch (error) {
+    console.error("Error fetching Performer Availability List", error);
+    // return null;
+  }
+};
+
+
+
+
+export const saveJobDetails = async (job) => {
+  console.log("Job Details : ",job)
+  try {
+    const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, 
+      job,
+      {
+        headers: {
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+    if (response.status === 200) {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error("Error occurred while saving job details:", error);
+    return false;
+  }
+};
+
+
+export const getAllDepartmentMap = async () => {
+  try {
+    const response = await axios.get("http://localhost:8099/jobassign/deptcredentials", {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+    });
+    if(response.data)
+    {
+      console.log("Current response for Department Map : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Department Map:", error);
+    // return null;
+  }
+};
+
+
+export const getAllCalendarAssignedEvents = async (userId) => {
+  try {
+    const response = await axios.get(`http://localhost:8099/jobassign/events?userId=${userId}`, {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+    });
+    if(response.data)
+    {
+      console.log("Current response for Calendar Events  : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Calendar Events:", error);
+    // return null;
+  }
+};
+
+export const getOnEventClickJob = async (start,stop,taskname) => {//taskname will later be converted to jobname
+  try {
+    console.log('getOnEventClickJob() called ')
+    const response = await axios.get(`http://localhost:8099/jobassign/jobdetails`, {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+      params: { start: start, stop: stop,taskname:taskname }
+    });
+    if(response.data)
+    {
+      console.log("Current response for Calendar Click Job  : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Calendar JobDetails:", error);
+    // return null;
+  }
+};
+
+
+export const deleteJobDetails = async (job) => {
+  console.log("Job Details to Detete: ",job)
+  try {
+    const response = await axios.delete(`http://localhost:8099/jobassign/deletejobs`, 
+    { data: job},
+      {
+        headers: {
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+    if (response.status === 200) {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error("Error occurred while saving job details:", error);
+    return false;
+  }
+};
+
+
+
+

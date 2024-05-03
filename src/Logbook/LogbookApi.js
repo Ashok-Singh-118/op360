@@ -34,7 +34,8 @@ export const getAllTransactions = async (
   selectedFormName,
   selectedVersion
 ) => {
-  console.log(selectedFormName, selectedVersion);
+  console.log("Selected Form Details : ",selectedFormName, selectedVersion);
+  console.log('Details : ',jobId,activityId)
   try {
     const response = await axios.get(
       "http://localhost:8081/logbook/forminfo/getalltransactions",

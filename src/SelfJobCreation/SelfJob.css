@@ -1,0 +1,11 @@
+.cell {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center; /* Adjusted alignment to center vertically */
+    margin-bottom: 20px; /* Added margin-bottom for spacing between cells */
+  }
+  
+  .cell-items {
+    padding-right: 40px; /* Reduced padding for better spacing */
+  }
+  

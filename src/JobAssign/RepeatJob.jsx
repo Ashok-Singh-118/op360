@@ -3,23 +3,15 @@ import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import React, { useState } from "react";
+import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 
-const RepeatJob = () => {
-  const [date, setDate] = useState(dayjs("2024-04-17T15:30"));
+const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
+,repeatMinute,setRepeatMinute}
+) => {
+   //const [date, setDate] = useState(dayjs());
   return (
     <Grid container spacing={2}>
-      <Grid item xs={12}>
-        <Typography sx={{ mt: 2, mb: 1 }}>Repeat?</Typography>
-        <Checkbox
-          title="Repeat?"
-          // checked={elem.tickVal || false}
-          // onChange={(e) =>
-          //   onBooleanChange(e, elem, gridDataTest, setGridDataTest)
-          // }
-          // required={elem.requiredfield}
-          // disabled={!elem.editable || elem.disabled}
-        />
-      </Grid>
+     
 
       <Grid item xs={12}>
         <Typography>Repeat Interval</Typography>
@@ -30,7 +22,9 @@ const RepeatJob = () => {
           fullWidth
           label="Day"
           type="number" // Use type "text" to allow input of numbers and decimals
-          defaultValue="0"
+          // defaultValue="0"
+          value={repeatInterval}
+          onChange={(e)=>{setRepeatInterval(e.target.value)}}
           // value={elem.numVal ? elem.numVal : ""}
           // onChange={handleInputChange}
           // onBlur={() => onCellValueChange(col)}
@@ -49,14 +43,14 @@ const RepeatJob = () => {
           fullWidth
           label="Hour"
           type="number" // Use type "text" to allow input of numbers and decimals
-          defaultValue="0"
+          value={repeatHour}
           // value={elem.numVal ? elem.numVal : ""}
-          // onChange={handleInputChange}
+          onChange={e=>setRepeatHour(e.target.value)}
           // onBlur={() => onCellValueChange(col)}
           required={true}
           InputProps={{
             inputProps: {
-              max: "9999999999",
+              max: "9999999999999",
               min: "0",
             },
           }}
@@ -68,14 +62,14 @@ const RepeatJob = () => {
           fullWidth
           label="Minutes"
           type="number" // Use type "text" to allow input of numbers and decimals
-          defaultValue="0"
+          value={repeatMinute}
           // value={elem.numVal ? elem.numVal : ""}
-          // onChange={handleInputChange}
+           onChange={e=>setRepeatMinute(e.target.value)}
           // onBlur={() => onCellValueChange(col)}
           required={true}
           InputProps={{
             inputProps: {
-              max: "9999999999",
+              max: "9999999999999",
               min: "0",
             },
           }}
@@ -88,15 +82,15 @@ const RepeatJob = () => {
 
       <Grid item xs={12}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DateTimePicker
+          <MobileDateTimePicker
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
-            value={date}
-            onChange={(newValue) => setDate(newValue)}
+            value={repeatJobDate}
+            onChange={(newValue) => setRepeatJobDate(newValue)}
             // renderInput={(params) => <TextField {...params} />}
             //   disabled={!elem.editable || elem.disabled}
-            openTo="year"
-            format="DD-MM-YYYY HH:mm:ss"
+            // openTo="year"
+            format="DD-MM-YYYY HH:mm"
             sx={{ width: "100%" }}
           />
         </LocalizationProvider>

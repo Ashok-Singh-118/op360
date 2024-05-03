@@ -1,0 +1,831 @@
+import React, { useEffect, useState } from 'react';
+
+import CancelIcon from '@mui/icons-material/Cancel';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import {
+  FormControl,
+  Grid,
+  InputLabel,
+  MenuItem,
+  Paper,
+  Select,
+  Snackbar,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  styled,
+  tableCellClasses
+} from "@mui/material";
+import MuiAlert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
+import LinearProgress from '@mui/material/LinearProgress';
+import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import { deleteJobDetails, fetchAllUsers, getAllGroupId, saveJobDetails } from "./JobAssignAPI";
+import Fab from '@mui/material/Fab';
+import AddIcon from '@mui/icons-material/Add';
+import UpgradeIcon from '@mui/icons-material/Upgrade';
+import Button from '@mui/material/Button';
+import { IconButton } from '@mui/material';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
+import{
+Typography,
+} from "@mui/material";
+import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
+
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+  [`&.${tableCellClasses.head}`]: {
+    backgroundColor: theme.palette.common.black,
+    color: theme.palette.common.white,
+  },
+  [`&.${tableCellClasses.body}`]: {
+    fontSize: 14,
+  },
+}));
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  "&:nth-of-type(odd)": {
+    backgroundColor: theme.palette.action.hover,
+  },
+  // hide last border
+  "&:last-child td, &:last-child th": {
+    border: 0,
+  },
+}));
+
+export default function EventModal({
+  eventJobDetails,
+  setEventJobDetails,
+  approverList,
+  priorityList,
+  tagList,
+  setAllUsersData,
+  setApproverList,setTagList,setEventModalClick,
+  setSnackbarOpen,
+  setSeverityText,
+  setSeverityType,
+  refreshData,setRefreshData
+}) {
+  //   const [totalActivityDuration,setTotalActivityDuration]=useState(0)
+
+  //   const [severityText, setSeverityText] = useState("");
+  // const [severityType, setSeverityType] = useState("info");
+  // const [snackbarOpen, setSnackbarOpen] = useState(false);
+  //   const handleSnackBarClose = (event, reason) => {
+  //     if (reason === "clickaway") {
+  //       return;
+  //     }
+  
+  //     setSnackbarOpen(false);
+  //   };
+
+  const[confirmationDialog,setConfirmationDialog]=useState(false)
+
+    async function getAllApprover() {
+      console.log('getAllApprover()')
+      let userList = await fetchAllUsers();
+      console.log("User List from API : ", userList);
+      // if(userList)
+      // {
+      // setAllUsersData(userList)
+      // }
+    
+     
+      if (userList) {
+        let approverList=[];
+        userList.forEach(user=>{if(
+          user.allotedPages.includes("JobReviewer"))
+          approverList.push(user.userId
+            )})
+       
+        setApproverList(approverList);
+      }
+      
+    }
+    async function fetchTagList()
+    {
+      console.log('fetchTagList() called')
+      let groupList = await getAllGroupId();
+      console.log(" GroupId from API : ", groupList);
+      if(groupList)
+      {
+         setTagList(groupList)
+      }
+  
+    }
+
+    const handleEventUpdateClick=async()=>
+    {
+      console.log('handleEventUpdateClick() called')
+      console.log("Final Json to PUT : ",eventJobDetails)
+      let copyEventJob={...eventJobDetails}
+      console.log("Start Time Event : ",eventJobDetails.scheduledJobStartTime)
+      copyEventJob.scheduledJobStartTime=dayjs(eventJobDetails.scheduledJobStartTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      copyEventJob.scheduledJobEndTime=dayjs(eventJobDetails.scheduledJobEndTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      console.log('Job Details sent for Update => ',copyEventJob)
+      const success=await saveJobDetails(copyEventJob)
+      if(success)
+      {
+        setEventModalClick(false)
+        setSeverityText("Data Updated successfully ! ")
+        setSeverityType("success")
+        setSnackbarOpen(true)
+        setRefreshData(!refreshData)
+      }
+      else{
+        setEventModalClick(false)
+        setSeverityText("Data Updation Failed ! ")
+        setSeverityType("error")
+        setSnackbarOpen(true)
+        setRefreshData(!refreshData)
+      }
+
+    }
+
+    const handleEventDeleteClick=async()=>
+    {
+      console.log('handleEventDeleteClick() called')
+      console.log("Final Json to Delete : ",eventJobDetails)
+      let copyEventJob={...eventJobDetails}
+      console.log("Start Time Event : ",eventJobDetails.scheduledJobStartTime)
+      copyEventJob.scheduledJobStartTime=dayjs(eventJobDetails.scheduledJobStartTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      copyEventJob.scheduledJobEndTime=dayjs(eventJobDetails.scheduledJobEndTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      console.log('Job Details sent for delete => ',copyEventJob)
+
+      const success=await deleteJobDetails(eventJobDetails)
+      if(success)
+      {
+        setEventModalClick(false)
+        setSeverityText("Data deleted successfully ! ")
+        setSeverityType("success")
+        setSnackbarOpen(true)
+        setRefreshData(!refreshData)
+      }
+      else{
+        setEventModalClick(false)
+        setSeverityText("Data Delete Failed ! ")
+        setSeverityType("error")
+        setSnackbarOpen(true)
+        setRefreshData(!refreshData)
+      }
+
+
+    }
+
+    function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,selectedOption) {
+      return {
+          taskId: taskId,
+          taskName: taskName,
+          jobId: jobId,
+          activityId: activityId,
+          activityName: activityName,
+          sequence: sequence,
+          logbook: logbook,
+          duration: duration,
+          xPos: xPos,
+          yPos: yPos,
+          performer: performer,
+          approver: approver,
+          scheduledActivityStartTime: scheduledActivityStartTime,
+          scheduledActivityEndTime: scheduledActivityEndTime,
+          actualActivityStartTime: actualActivityStartTime,
+          actualActivityEndTime: actualActivityEndTime,
+          notBelongToPerformer: notBelongToPerformer,
+          notBelongToApprover: notBelongToApprover,
+          actvityStatus: "Not Started",//Initially while creating the activity it will be not started 
+          isActvityBtnDisableOnCompletion: isActvityBtnDisableOnCompletion,
+          isActvityBtnDisbleForActvtOrder: isActvityBtnDisbleForActvtOrder,
+          actAbrv: actAbrv,
+          available: available,
+          performerAvlReasons: performerAvlReasons,
+          assetAvailable: assetAvailable,
+          assetAvlReasons: assetAvlReasons,
+          actualActvtyStrt: actualActvtyStrt,
+          actualActvtEnd: actualActvtEnd,
+          reviewerActivityStartTime: reviewerActivityStartTime,
+          reviewerActivityStopTime: reviewerActivityStopTime,
+          remarks: remarks,
+          assetId: assetId,
+          assetName: assetName,
+          assetIDList: assetIDList,
+          assetNameList: assetNameList,
+          groupOrDept: groupOrDept,
+          groupOrDeptName: groupOrDeptName,
+          performerType: performerType,
+          getGroupOrDeptWisePerformer: getGroupOrDeptWisePerformer,
+          completedActivity: completedActivity,
+          pendingActivity: pendingActivity,
+          rejectedActivity: rejectedActivity,
+          date: date,
+          actvtCount: actvtCount,
+          actFile: actFile,
+          buffer: buffer,
+          delayDueToBuffer: delayDueToBuffer,
+          enforce: enforce,
+          selectedAssetList: selectedAssetList,
+          selectedAssetIdsList: selectedAssetIdsList
+      };
+  }
+  
+
+
+    const handleFromDateChange = (newvalue) => {
+      console.log('handleFromDateChange() called ');
+      let copyEventJob = { ...eventJobDetails };
+      let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
+      console.log("Minute Difference : ", differenceInMinutes);
+      console.log("Current Job Object Time : ", dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss"));
+      console.log("Event Job Details : ", eventJobDetails);
+  
+      
+      let newStartDate = dayjs(newvalue);
+      copyEventJob.scheduledJobStartTime = newStartDate;
+      copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
+  
+      console.log("New Event Job : ", copyEventJob);
+      const newList = copyEventJob.task.activityList.map(obj => {
+        // Apply the function constructor to create a new Activity object
+        const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        newStartDate=newStartDate.add(obj.duration,'minute');
+        //const duration = endTime.diff(startTime, 'millisecond');
+        return createActivity(
+          obj.taskId || null,
+          obj.taskName || null,
+          obj.jobId || null,
+          obj.activityId || null,
+          obj.activityName || null,
+          obj.sequence || null,
+          obj.logbook || null,
+          obj.duration || null,
+          obj.xPos || null,
+          obj.yPos || null,
+          obj.performer || "",
+          obj.approver || "",
+          // obj.scheduledActivityStartTime || null,
+          // obj.scheduledActivityEndTime || null,        
+          startTime,
+          endTime,
+          obj.actualActivityStartTime || null,
+          obj.actualActivityEndTime || null,
+          obj.notBelongToPerformer || false,
+          obj.notBelongToApprover || false,
+          obj.actvityStatus || "Not Started",
+          obj.isActvityBtnDisableOnCompletion || false,
+          obj.isActvityBtnDisbleForActvtOrder || false,
+          obj.actAbrv || null,
+          obj.available || true,
+          obj.performerAvlReasons || [],
+          obj.assetAvailable || true,
+          obj.assetAvlReasons || [],
+          obj.actualActvtyStrt || null,
+          obj.actualActvtEnd || null,
+          obj.reviewerActivityStartTime || null,
+          obj.reviewerActivityStopTime || null,
+          obj.remarks || null,
+          obj.assetId || "",
+          obj.assetName || "",
+          obj.assetIDList || [],
+          obj.assetNameList || [],
+          obj.groupOrDept || false,
+          obj.groupOrDeptName || null,
+          obj.performerType || null,
+          obj.getGroupOrDeptWisePerformer || null,
+          obj.completedActivity || 0,
+          obj.pendingActivity || 0,
+          obj.rejectedActivity || 0,
+          obj.date || null,
+          obj.actvtCount || 0,
+          obj.actFile || null,
+          obj.buffer || 0,
+          obj.delayDueToBuffer || null,
+          obj.enforce || false,
+          obj.selectedAssetList || null,
+          obj.selectedAssetIdsList || null
+        );
+    });
+
+    copyEventJob.task.activityList=newList
+    console.log("Json after datetime change : ",copyEventJob)
+      setEventJobDetails(copyEventJob);
+  }
+  
+
+
+
+    useEffect(() => {
+      console.log("UseEffect() called for EventModal");
+      // fetchDataForAssetGroup();
+      getAllApprover();
+      fetchTagList();
+      // fetchAllUserData();
+      
+    }, []);
+
+  return (
+
+   <div>
+    <CustomDialog
+    open={confirmationDialog}
+    setOpen={setConfirmationDialog}
+    proceedButtonText={"Proceed"}
+    cancelButtonText={"Cancel"}
+    proceedButtonClick={handleEventDeleteClick}
+
+    />
+    <div style={{ position: 'fixed', top: 20, right: 100 }}>
+      
+     <Button variant='contained' sx={{marginLeft:'20px'}}
+     onClick={handleEventUpdateClick}
+     disabled={
+      eventJobDetails.jobStatus === null ||
+      (eventJobDetails.jobStatus &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+    }
+    
+    //need to review for the completed case !
+     >  
+        Update
+        <UpgradeIcon />
+        </Button>
+        &nbsp;&nbsp;&nbsp;
+        <Button
+         onClick={()=>
+        {
+          setConfirmationDialog(true)
+        }}
+      variant="contained"
+      sx={{
+        background: 'red',
+        '&:hover': {
+          background: 'red', // Change to the desired hover color
+        },
+
+      }}
+    //   disabled={eventJobDetails.jobStatus&&(eventJobDetails.jobStatus.toLowerCase() !== 'not started'||
+    //   // eventJobDetails.jobStatus.toLowerCase() === 'completed' 
+    //   true
+    // )}
+    disabled={
+      eventJobDetails.jobStatus === null ||
+      (eventJobDetails.jobStatus &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+    }
+    
+    
+    >
+      Delete
+      <DeleteIcon />
+    </Button>
+
+
+    </div>
+    {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'started' && (
+  <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
+    Job has started !
+  </Typography>
+)}
+{eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
+  <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
+    Job has completed !
+  </Typography>
+)}
+
+        <Grid container spacing={2}>
+      {/* <Grid item xs={12}>
+        <Typography>Your details</Typography>
+      </Grid> */}
+
+      <Grid item xs={12}>
+        <FormControl required disabled fullWidth>
+          <InputLabel id="demo-simple-select-required-label">
+            Asset Group
+          </InputLabel>
+          <Select
+            id="asset-event-modal"
+            label="Asset Group"
+            value={eventJobDetails&&eventJobDetails.task.assetGroup}
+          >
+              <MenuItem key={eventJobDetails&&eventJobDetails.task.assetGroup} value={eventJobDetails&&eventJobDetails.task.assetGroup}>
+                {eventJobDetails&&eventJobDetails.task.assetGroup}
+              </MenuItem>
+              {/* Since this will be in disabled state the MenuItem list need not have to be iterated */}
+          </Select>
+        </FormControl>
+      </Grid>
+
+      <Grid item xs={12}>
+
+
+<FormControl fullWidth disabled
+>
+        <InputLabel htmlFor="taskSelect">Task</InputLabel>
+        <Select
+          fullWidth
+          value={eventJobDetails.task.taskName}
+        // this is the taskname inside the task object
+        >
+            <MenuItem key={eventJobDetails&&eventJobDetails.task.taskName} value={eventJobDetails&&eventJobDetails.task.taskName}>
+                {eventJobDetails&&eventJobDetails.task.activityList[0].taskName}
+                {/* This will be jobname later i.e eventJobDetails.jobName */}
+              </MenuItem>
+
+          
+        </Select>
+      </FormControl>
+      </Grid>
+
+<Grid item xs={12} >
+<TextField id="outlined-basic" label="JobName" variant="outlined" fullWidth disabled
+defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be later converted to Jobname 
+//onChange={(e)=>{setCurrentJobName(e.target.value)}}
+//error={validationForJobDetailsForModal&&currentJobName===''}
+/>
+  </Grid>
+
+
+<Grid item xs={12}>
+  <FormControl fullWidth 
+   
+  >
+    <InputLabel>Approver</InputLabel>
+    <Select 
+      value={approverList.length > 0 ? eventJobDetails && eventJobDetails.approver : ''}
+      label={'Approver'} 
+      //onChange={(event) => setApprover(event.target.value)}
+      disabled={
+        eventJobDetails.jobStatus === null ||
+        (eventJobDetails.jobStatus &&
+        eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+      }
+      
+      onChange={(event)=>
+        {
+          setEventJobDetails({
+            ...eventJobDetails,
+            approver: event.target.value,
+          });
+        }}
+    >
+      {approverList && approverList.length>0 && approverList.map((item, index) => (
+        <MenuItem key={index} value={item}>
+          {item}
+        </MenuItem>
+      ))}
+       {approverList && approverList.length===0 &&<LinearProgress/>} 
+    </Select>
+  </FormControl>
+</Grid>
+
+
+      {/* <Grid item xs={12}>
+        <FormControl>
+          <FormLabel id="demo-controlled-radio-buttons-group">
+            Weekdays
+          </FormLabel>
+          <RadioGroup
+            row
+            aria-labelledby="demo-controlled-radio-buttons-group"
+            name="controlled-radio-buttons-group"
+            value={weekdays}
+            onChange={(event) => setWeekdays(event.target.value)}
+          >
+            <FormControlLabel
+              value="5"
+              control={<Radio />}
+              label="Exclude Sat-Sun"
+            />
+            <FormControlLabel
+              value="6"
+              control={<Radio />}
+              label="Exclude Sunday"
+            />
+            <FormControlLabel value="7" control={<Radio />} label="All" />
+          </RadioGroup>
+        </FormControl>
+      </Grid> */}
+
+      <Grid item xs={6}>
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <MobileDateTimePicker  
+          // disabled={eventJobDetails.jobStatus &&(
+          //     (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
+          //      eventJobDetails.jobStatus.toLowerCase() === 'completed'))
+          // }
+          disabled={
+            eventJobDetails.jobStatus === null ||
+            (eventJobDetails.jobStatus &&
+            eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+          }
+          
+          
+            //   defaultValue={dayjs(elem.date) || null}
+            label="From Date"
+            value={dayjs(eventJobDetails.scheduledJobStartTime)}
+             onChange={(newValue) => handleFromDateChange(newValue)}
+            // renderInput={(params) => <TextField {...params} />}
+            //   disabled={!elem.editable || elem.disabled}
+            
+            format="DD-MM-YYYY HH:mm"
+            sx={{ width: "100%" }}
+           // minDate={dayjs()}
+          />
+        </LocalizationProvider>
+      </Grid>
+
+      <Grid item xs={6}>
+        <>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <MobileDateTimePicker disabled
+              //   defaultValue={dayjs(elem.date) || null}
+              label="To Date"
+              value={dayjs(eventJobDetails.scheduledJobEndTime)}
+              //Everytime update the object to reflect in toDate 
+             // onChange={(newValue) => setTodate(newValue)}
+              // renderInput={(params) => <TextField {...params} />}
+              //   disabled={!elem.editable || elem.disabled}
+              //openTo="mon"
+              format="DD-MM-YYYY HH:mm"
+              sx={{ width: "100%" }}
+              // minDate={dayjs()}
+             // minTime={dayjs()}
+            />
+          </LocalizationProvider>
+        </>
+      </Grid>
+
+      <Grid item xs={12}>
+        <FormControl fullWidth>
+          <InputLabel id="demo-simple-select-required-label">
+            Priority
+          </InputLabel>
+          <Select
+            labelId="demo-simple-select-required-label"
+            id="demo-simple-select-required"
+            label="Priority"
+            value={eventJobDetails.priority}
+            disabled={
+              eventJobDetails.jobStatus === null ||
+              (eventJobDetails.jobStatus &&
+              eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+            }
+            
+            
+          
+            //defaultValue={priority || "Critical"}
+            // onChange={(event) => setPriority(event.target.value)}
+            onChange={(event)=>
+              {
+                setEventJobDetails({
+                  ...eventJobDetails,
+                  priority: event.target.value,
+                });
+              }}
+            title="Asset Group"
+            //   disabled={elem.disabled}
+           
+          >
+            {priorityList.map((itm, index) => (
+              <MenuItem key={index} value={itm}>
+                {itm}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+
+      <Grid item xs={12}>
+  <Autocomplete
+    id="job-Tag"
+    freeSolo
+    options={tagList.map((option) => option)}
+    clearIcon={false}
+    disabled={
+      eventJobDetails.jobStatus === null ||
+      (eventJobDetails.jobStatus &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+    }
+    
+    value={eventJobDetails.groupId ? eventJobDetails.groupId : ''}
+    onChange={(event, newValue) => {
+      setEventJobDetails({
+        ...eventJobDetails,
+        groupId: newValue,//check
+      });
+    }}
+    renderInput={(params) => (
+      <TextField
+        {...params}
+        label="TAG ( Group Id )"
+        value={eventJobDetails.groupId ? eventJobDetails.groupId : ''}
+        onChange={(event) => {
+          setEventJobDetails({
+            ...eventJobDetails,
+            groupId: event.target.value,//check
+          });
+        }}
+      />
+    )}
+  />
+</Grid>
+
+      <Grid item xs={12}>
+        <TextField fullWidth disabled={
+  eventJobDetails.jobStatus === null ||
+  (eventJobDetails.jobStatus &&
+  eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+}
+
+        value={eventJobDetails.instrument?eventJobDetails.instrument:''}
+        label="Instrument" variant="outlined"
+        onChange={(event)=>
+        {
+          setEventJobDetails({
+            ...eventJobDetails,
+            instrument: event.target.value,
+          });
+        }}
+        >
+
+        </TextField>
+      </Grid>
+      <Grid item xs={12}>
+      <TableContainer component={Paper} sx={{ mt: 2 }}>
+        <Table sx={{ minWidth: 700 }} aria-label="customized table">
+          <TableHead>
+            <TableRow>
+              <StyledTableCell align="center">Sequence</StyledTableCell>
+              <StyledTableCell align="center">Activity Name</StyledTableCell>
+              <StyledTableCell align="center">User Available</StyledTableCell>
+              <StyledTableCell align="center">Performer</StyledTableCell>
+              <StyledTableCell align="center">Apporover</StyledTableCell>
+              <StyledTableCell align="center">Asset Available</StyledTableCell>
+              <StyledTableCell align="center">Select Asset</StyledTableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {eventJobDetails.task.activityList.map((row, index) => (
+              <StyledTableRow
+                key={index + 1}
+                //   {row.cellId}
+              >
+                <StyledTableCell align="center" component="th" scope="row">
+                  {index + 1}
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  {row.activityName}
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  <CheckCircleIcon/>
+                </StyledTableCell>
+
+                <StyledTableCell align="center">
+                  <FormControl required fullWidth disabled>
+                    <InputLabel id="demo-simple-select-required-label">
+                      Select Performer
+                    </InputLabel>
+                    <Select
+                      labelId="demo-simple-select-required-label"
+                      id="demo-simple-select-required"
+                      label="Select performer"
+                      value={row.performer}
+                      // onChange={(event) => {
+                      //   handlePerformerChange(event, row, index);
+                      // }}
+                      title="Select performer"
+                      //   disabled={elem.disabled}
+                      required={true}
+                      fullWidth
+                      // error={
+                      //   toggleChecked &&
+                      //   validationForActivityDetails &&
+                      //   row.performer === ""
+                      // }
+                    >
+                      {/* {performerList.map((itm, index) => (
+                        <MenuItem key={index} value={itm.userValue}>
+                          <span style={{ fontWeight: "bold" }}>
+                            {itm.userName}
+                          </span>
+                          {" " + itm.userValue}
+                        </MenuItem>
+                      ))}
+                      {performerList.length === 0 && <LinearProgress />} */}
+                       <MenuItem key={row.performer} value={row.performer}>
+                          {row.performer}
+                        </MenuItem>
+                    </Select>
+                  </FormControl>
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  <FormControl required fullWidth>
+                    <InputLabel id="demo-simple-select-required-label">
+                      Select Approver
+                    </InputLabel>
+                    <Select
+                      labelId="demo-simple-select-required-label"
+                      id="demo-simple-select-required"
+                      label="Select Approver"
+                      value={row.approver}
+                      // onChange={(event) => {
+                      //   handleApproverChange(event, row, index);
+                      // }}
+                      title="Select Approver"
+                      //   disabled={elem.disabled}
+                      required={true}
+                      fullWidth
+                      disabled
+                      //inputProps={{ readOnly: true }}
+                      // error={
+                      //   validationForActivityDetails && row.approver === ""
+                      // }
+                    >
+                      {/* {approverList.length > 0 &&
+                        approverList.map((itm, index) => (
+                          <MenuItem key={index} value={itm.userValue}>
+                            <span style={{ fontWeight: "bold" }}>
+                              {itm.userName}
+                            </span>
+                            {" " + itm.userValue}
+                          </MenuItem>
+                        ))}
+                      {approverList.length === 0 && <LinearProgress />} */}
+                       <MenuItem key={row.approver} value={row.approver}>
+                          {row.approver}
+                        </MenuItem>
+                    </Select>
+                  </FormControl>
+                </StyledTableCell>
+               
+                <StyledTableCell align="center">
+                  {/* {(row.assetAvailable && (
+                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                  )) || <CancelIcon sx={{ color: "red" }} />} */}
+                  <CheckCircleIcon/>
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  <FormControl
+                    fullWidth
+                    disabled
+                    // error={validationForActivityDetails && row.assetName === ""}
+                  >
+                    <InputLabel id="demo-simple-select-required-label">
+                      Select Asset
+                    </InputLabel>
+                    <Select
+                      id="asset-table"
+                      label="Select Asset"
+                      value={row.assetName}
+                      // onChange={(event) => handleAssetChange(event, row, index)}
+                      title="Select Asset"
+                      //   disabled={elem.disabled}
+                      // disabled={
+                      //   (row.performer === "" && toggleChecked) ||
+                      //   row.approver === ""
+                      // }
+                      disabled
+                      fullWidth
+                    >
+                       <MenuItem key={row.assetName} value={row.assetName}>
+                          {row.assetName}
+                        </MenuItem>
+                    </Select>
+                  </FormControl>
+                </StyledTableCell>
+              </StyledTableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      </Grid>
+      {/* {tag} */}
+    </Grid>
+     {/* <Snackbar
+      open={snackbarOpen}
+    //  autoHideDuration={6000}
+     
+     onClose={handleSnackBarClose}
+     anchorOrigin={{ vertical: "top", horizontal: "right" }}
+   >
+      <MuiAlert
+        elevation={6}
+        variant="filled"
+        onClose={handleSnackBarClose}
+        severity={severityType} // You can adjust severity based on your requirement
+        sx={{ width: '100%' }}
+      >
+        {severityText}
+        
+      </MuiAlert>
+   </Snackbar> */}
+        
+    </div>
+  )
+}
+
