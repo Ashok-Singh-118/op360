@@ -3,27 +3,44 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Rating } from "primereact/rating";
 import { Tag } from "primereact/tag";
-import { Box, Button, IconButton, Tooltip } from "@mui/material";
+import { Box, Button, IconButton, InputAdornment, TextField, Tooltip } from "@mui/material";
 import { PrimeReactProvider } from "primereact/api";
+import SearchIcon from '@mui/icons-material/Search';
+
 // import "primeflex/primeflex.css";
 import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 import { Link } from "react-router-dom";
+import { Paper } from "@mui/material";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Typography } from "@mui/material";
+import { styled } from '@mui/material/styles';
+
 import  axios  from 'axios'
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ activityDetails, setActivityDetails, jobDetails}) {
-  const [startedActivity, setStartedActivity] = useState(activityDetails.filter(activity=>(activity.activityActualstart!=='-'&&activity.activityActualend==='-')));
+export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails}) {
+  const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
-  ////console.log("activityDetails=>"+JSON.stringify(activityDetails))  
-  //useEffect(()=>{//////console.log("Tag=="+JSON.stringify(startedActivity))},[startedActivity])
-  function parseDateTime(dateTimeString) {
+  const [filteredRows, setFilteredRows] = useState(activityDetails);
+  console.log("activityDetails=>"+JSON.stringify(activityDetails)) 
+ 
+  useEffect(()=>{
+    if(activityDetails && activityDetails.length>0)
+    setFilteredRows(activityDetails.filter((row) =>{
+  return (Object.values(row).some((value) =>
+   value&& value.toLowerCase().includes(filter.toLowerCase())))
+    }
+  )
+)},[filter]);
+  
+    function parseDateTime(dateTimeString) {
     
-    console.log("PArse date time::"+dateTimeString)
+    //console.log("PArse date time::"+dateTimeString)
       let [datePart, timePart] = dateTimeString.split(", ");
       if(timePart===undefined)
       [datePart, timePart] = dateTimeString.split(" ");
-    console.log(timePart+"***************"+datePart)
-    //console.log(timePart)
+    //console.log(timePart+"***************"+datePart)
+    ////console.log(timePart)
     // Split the date part into day, month, and year
     const [day, month, year] = datePart.split("-").map(Number);
 
@@ -38,14 +55,14 @@ export default function ActivityDetailTable({ activityDetails, setActivityDetail
   const keys1 = Object.keys(obj1);
   const keys2 = Object.keys(obj2);
   if (keys1.length !== keys2.length) {
-      //console.log("Length mismatched:") 
+      ////console.log("Length mismatched:") 
     return false;
   }
 
   // Check if all property values match
   for (const key of keys1) {
     if (obj1[key] !== obj2[key]) {
-        //console.log("Key mismatched:"+key+"-------"+obj1[key] +"!=="+ obj2[key]) 
+        ////console.log("Key mismatched:"+key+"-------"+obj1[key] +"!=="+ obj2[key]) 
     
     return false;
     }
@@ -54,12 +71,18 @@ export default function ActivityDetailTable({ activityDetails, setActivityDetail
   return true;
 }
 
+const handleFilterChange=(event)=>{
+  console.log("Filter::"+event.target.value)
+  setFilter(event.target.value)
+  
+}
+
 const handleFileUpload = (event,rowData) => {
-    //console.log("Handle file upload")
+    ////console.log("Handle file upload")
   // Clear previous image URL when selecting a new file
   const file = event.target.files[event.target.files.length - 1];
   //rowData.actFile=(URL.createObjectURL(file)); 
-  ////console.log("File name:"+rowData.actFile)
+  //////console.log("File name:"+rowData.actFile)
   if (file) {
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -72,7 +95,7 @@ const handleFileUpload = (event,rowData) => {
         byteNumbers[i] = byteCharacters.charCodeAt(i);
       }
       const byteArray = new Uint8Array(byteNumbers);
-      //console.log("Byte Array:"+byteArray)
+      ////console.log("Byte Array:"+byteArray)
       setFileContent(byteArray);
     };
     reader.readAsDataURL(file);
@@ -102,7 +125,7 @@ const handleFileUpload = (event,rowData) => {
     else
         
       startTime=new Date();
-      //console.log("Starttime::"+startTime+"____"+stopTime)
+      ////console.log("Starttime::"+startTime+"____"+stopTime)
     let foundJob=null
       jobDetails.forEach(job => {
          
@@ -128,11 +151,11 @@ const handleFileUpload = (event,rowData) => {
             }
         }
     });
-    //console.log("File content=="+JSON.stringify(foundJob))
+    ////console.log("File content=="+JSON.stringify(foundJob))
     setFileContent(null)
     if(submitToDb(foundJob)===false)
         return
-      ////console.log(JSON.stringify(foundJob))
+      //////console.log(JSON.stringify(foundJob))
     var options = {
             timeZone: 'Asia/Kolkata',
             hour12: false, // Use 24-hour format
@@ -145,7 +168,7 @@ const handleFileUpload = (event,rowData) => {
           };
     let data1 = { 
         ...data,
-        activityStatus: data.activityStatus==='Not Started'?'Started':'Sent For Approval',
+        activityStatus: data.activityStatus==='Not Started'||data.activityStatus==='Rejected'?'Started':'Sent For Approval',
         activityActualstart: startTime!==null?startTime.toLocaleString('en-IN', options).replace(/\//g, '-'):'-',
         activityActualend: stopTime!==null?stopTime.toLocaleString('en-IN', options).replace(/\//g, '-'):'-'
 };
@@ -193,6 +216,7 @@ const handleFileUpload = (event,rowData) => {
           
         });
         if(response.ok){
+          //console.log("Response.ok")
          updateJobStatus(job.jobID)
           return true
         }
@@ -201,72 +225,260 @@ const handleFileUpload = (event,rowData) => {
       }
       return false
   }
-
+  const PaddedPaper = styled(Paper)(({ theme }) => ({
+    
+    padding: theme.spacing(2),
+    ...theme.typography.body2,
+    textAlign: 'center',
+  }));
+  const BoldTableCell = styled(TableCell)(({ theme }) => ({
+    fontWeight: 'bold',
+  }));
+  
   return (
     <Box sx={{ padding: "1rem" }}>
-      <h5>Job Details</h5>
-      <DataTable value={activityDetails}  paginator rows={10} groupRowsBy="jobid" className="p-datatable-sm">
-        <Column field="jobname" header="Job Name"  body={(rowData)=>(
-          <Tooltip title={"Performer: " + rowData.performer}>
-            <IconButton>
-              <span>
-                {rowData.jobname}
-                </span>
-              </IconButton>
-          </Tooltip>
-        )}></Column>
-        <Column field="logbook" header="Logbook"></Column>
-        <Column
-          field="activityName"
-          header="Activity Name"
-          body={(rowData) => (
-            
-          rowData.activityStatus==='Started'?(
-              <Link
-                to={`/logbook`}
-                
-              >
-                {rowData.activityName}
-              </Link>
-            ): (
-              <span>
-                {rowData.activityName}
-              </span>
-            )
-          )}
+      
+      <Box sx={{display:'flex',flexDirection:'row',alignItems:'center'}}>
+      <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Individual')}}>
+        Individual
+      </Button>&nbsp;&nbsp;
+      <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Group')}}>
+        Group
+      </Button>&nbsp;&nbsp;
+      <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Department')}}>
+        Department
+      </Button>
+      </Box>
+      &nbsp;&nbsp;&nbsp;
+
+        
+      {tableType==='Individual' &&
+      <Box >
+      <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
+        <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper>
+        &nbsp;&nbsp;&nbsp;
+        <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+        <TextField
+          id="search1"
+          label="Search"
+           value={filter}
+          onChange={handleFilterChange}
+           InputProps={{
+             endAdornment: (
+               <InputAdornment position="end">
+                 <IconButton>
+                   <SearchIcon />
+                 </IconButton>
+               </InputAdornment>
+             ),
+           }}
         />
-
-        
-        <Column field="scheduledStartTime" header="Scheduled Start Time"></Column>
-        <Column field="scheduledEndTime" header="Scheduled End Time"></Column>
-                
-        <Column field="activityStatus" header="Activity Status"></Column>
-        <Column field="activityActualstart" header="Activity Start"></Column>
-        <Column field="activityActualend" header="Activity End"></Column>
-        <Column field="attachment" header="Attachment" body={(rowData) => (rowData.activityStatus==='Started'?(
-              <Button component="label" variant="contained" color="primary">
-              Upload File
-              <input type="file" style={{ display: "none" }} 
-               onChange={(e) => handleFileUpload(e, rowData)} /> 
-            </Button>
-            ): (
-              <span>
-                {rowData.actFile}
-              </span>))}/>
-        <Column field="Start" header="Start" body={(rowData) => {
-            
-          return(<Button
-          variant="contained"
-          onClick={() => handleStartButtonClick(rowData)}
-          disabled={rowData.activityStatus==='Sent For Approval' || rowData.activityStatus==='Review Started' || rowData.activityStatus==='Approved' }
-        >
-          {rowData.activityStatus==='Started'?'Stop':'Start'}      
-
-          {/* {startedActivity.some(activity =>{//console.log("Started"); compareObjects(activity, rowData)}) ? "Stop" : "Start"} */}
-        </Button>
-        )}} />
-        
-      </DataTable>
+        </Box>
+      <TableContainer sx={{ maxHeight: 300 }}  component={Paper}>
+      
+        <Table stickyHeader  >
+          <TableHead>
+            <TableRow>
+            <BoldTableCell>Job Name</BoldTableCell>
+              <BoldTableCell>Logbook</BoldTableCell>
+              <BoldTableCell>Activity Name</BoldTableCell>
+              <BoldTableCell>Scheduled Start Time</BoldTableCell>
+              <BoldTableCell>Scheduled End Time</BoldTableCell>
+              <BoldTableCell>Activity Status</BoldTableCell>
+              <BoldTableCell>Activity Start</BoldTableCell>
+              <BoldTableCell>Activity End</BoldTableCell>
+              <BoldTableCell>Attachment</BoldTableCell>
+              <BoldTableCell>Start</BoldTableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {filteredRows.map((row,index) => (row.performerType==='Performer' &&
+              <TableRow key={index}>
+                <TableCell>{row.jobname}</TableCell>
+                <TableCell>{row.logbook}</TableCell>
+                <TableCell>{row.activityStatus === 'Started' ?
+                  <Link to={`/logbook`}>{row.activityName}</Link> :
+                  <Typography>{row.activityName}</Typography>
+                }</TableCell>
+                <TableCell>{row.scheduledStartTime}</TableCell>
+                <TableCell>{row.scheduledEndTime}</TableCell>
+                <TableCell>{row.activityStatus}</TableCell>
+                <TableCell>{row.activityActualstart}</TableCell>
+                <TableCell>{row.activityActualend}</TableCell>
+                <TableCell>{row.activityStatus === 'Started' ?
+                  <Button component="label" variant="contained" color="primary">
+                    Upload File
+                    <input type="file" style={{ display: "none" }}
+                      onChange={(e) => handleFileUpload(e, row)} />
+                  </Button> :
+                  <Typography>{row.actFile}</Typography>
+                }</TableCell>
+                <TableCell>
+                  <Button
+                    variant="contained"
+                    onClick={() => handleStartButtonClick(row)}
+                    disabled={row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      </Box>
+    }
+     {tableType==='Group' &&
+      <Box>
+        <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Group</Typography></PaddedPaper>
+        &nbsp;&nbsp;&nbsp;
+        <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+        <TextField
+          id="search1"
+          label="Search"
+           value={filter}
+          onChange={handleFilterChange}
+           InputProps={{
+             endAdornment: (
+               <InputAdornment position="end">
+                 <IconButton>
+                   <SearchIcon  />
+                 </IconButton>
+               </InputAdornment>
+             ),
+           }}
+        />
+        </Box>
+      
+      <TableContainer sx={{ maxHeight: 300 }}  component={Paper}>
+      
+        <Table stickyHeader  >
+          <TableHead>
+            <TableRow>
+            <BoldTableCell>Job Name</BoldTableCell>
+              <BoldTableCell>Logbook</BoldTableCell>
+              <BoldTableCell>Activity Name</BoldTableCell>
+              <BoldTableCell>Scheduled Start Time</BoldTableCell>
+              <BoldTableCell>Scheduled End Time</BoldTableCell>
+              <BoldTableCell>Activity Status</BoldTableCell>
+              <BoldTableCell>Activity Start</BoldTableCell>
+              <BoldTableCell>Activity End</BoldTableCell>
+              <BoldTableCell>Attachment</BoldTableCell>
+              <BoldTableCell>Start</BoldTableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {filteredRows.map((row,index) => (row.performerType==='Group' &&
+              <TableRow key={index}>
+                <TableCell>{row.jobname}</TableCell>
+                <TableCell>{row.logbook}</TableCell>
+                <TableCell>{row.activityStatus === 'Started' ?
+                  <Link to={`/logbook`}>{row.activityName}</Link> :
+                  <Typography>{row.activityName}</Typography>
+                }</TableCell>
+                <TableCell>{row.scheduledStartTime}</TableCell>
+                <TableCell>{row.scheduledEndTime}</TableCell>
+                <TableCell>{row.activityStatus}</TableCell>
+                <TableCell>{row.activityActualstart}</TableCell>
+                <TableCell>{row.activityActualend}</TableCell>
+                <TableCell>{row.activityStatus === 'Started' ?
+                  <Button component="label" variant="contained" color="primary">
+                    Upload File
+                    <input type="file" style={{ display: "none" }}
+                      onChange={(e) => handleFileUpload(e, row)} />
+                  </Button> :
+                  <Typography>{row.actFile}</Typography>
+                }</TableCell>
+                <TableCell>
+                  <Button
+                    variant="contained"
+                    onClick={() => handleStartButtonClick(row)}
+                    disabled={row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      </Box>
+      }
+      {tableType==='Department' &&
+      <Box>
+        <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Department</Typography></PaddedPaper>
+        &nbsp;&nbsp;&nbsp;
+        <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+        <TextField
+          id="search1"
+          label="Search"
+           value={filter}
+          onChange={handleFilterChange}
+           InputProps={{
+             endAdornment: (
+               <InputAdornment position="end">
+                 <IconButton>
+                   <SearchIcon  />
+                 </IconButton>
+               </InputAdornment>
+             ),
+           }}
+        />
+        </Box>
+      <TableContainer  sx={{ maxHeight: 300 }} component={Paper}>
+      
+        <Table stickyHeader  >
+          <TableHead>
+            <TableRow>
+            <BoldTableCell>Job Name</BoldTableCell>
+              <BoldTableCell>Logbook</BoldTableCell>
+              <BoldTableCell>Activity Name</BoldTableCell>
+              <BoldTableCell>Scheduled Start Time</BoldTableCell>
+              <BoldTableCell>Scheduled End Time</BoldTableCell>
+              <BoldTableCell>Activity Status</BoldTableCell>
+              <BoldTableCell>Activity Start</BoldTableCell>
+              <BoldTableCell>Activity End</BoldTableCell>
+              <BoldTableCell>Attachment</BoldTableCell>
+              <BoldTableCell>Start</BoldTableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {filteredRows.map((row,index) => (row.performerType==='Department' &&
+              <TableRow key={index}>
+                <TableCell>{row.jobname}</TableCell>
+                <TableCell>{row.logbook}</TableCell>
+                <TableCell>{row.activityStatus === 'Started' ?
+                  <Link to={`/logbook`}>{row.activityName}</Link> :
+                  <Typography>{row.activityName}</Typography>
+                }</TableCell>
+                <TableCell>{row.scheduledStartTime}</TableCell>
+                <TableCell>{row.scheduledEndTime}</TableCell>
+                <TableCell>{row.activityStatus}</TableCell>
+                <TableCell>{row.activityActualstart}</TableCell>
+                <TableCell>{row.activityActualend}</TableCell>
+                <TableCell>{row.activityStatus === 'Started' ?
+                  <Button component="label" variant="contained" color="primary">
+                    Upload File
+                    <input type="file" style={{ display: "none" }}
+                      onChange={(e) => handleFileUpload(e, row)} />
+                  </Button> :
+                  <Typography>{row.actFile}</Typography>
+                }</TableCell>
+                <TableCell>
+                  <Button
+                    variant="contained"
+                    onClick={() => handleStartButtonClick(row)}
+                    disabled={row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      </Box>
+    }
     </Box>
   );
 }

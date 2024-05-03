@@ -45,6 +45,8 @@ Row.propTypes = {
 export default function ActivityReviewer(){
   const [jobs,setJobs]=useState([])
   const reviewer='info@greenwave.co.in'
+  const [filter,setFilter]=useState("")
+  
   const fetchData=async()=>{
     try {
       
@@ -75,10 +77,13 @@ export default function ActivityReviewer(){
       const interval = setInterval(() => {
           fetchData()
        
-     }, 1000);
+     }, 100000000);
      return () => clearInterval(interval);
    
    },[])
+   React.useEffect(()=>{
+console.log("JOBS:::::"+JSON.stringify(jobs))
+   },[jobs])
   return (
       <Grid container>
       <Grid container spacing={5}>
@@ -93,7 +98,7 @@ export default function ActivityReviewer(){
   </Paper>
   <Paper elevation={4}>
   
-    <ActivityReviewTable rows={jobs} />
+    <ActivityReviewTable  filter={filter} setFilter={setFilter} rows={jobs} />
        
     </Paper>
     </Container>
@@ -107,7 +112,7 @@ export default function ActivityReviewer(){
           </Paper>
     <Paper elevation={4}>
         
-        <SelfJobTable rows={jobs}/>
+        <SelfJobTable  filter={filter} setFilter={setFilter} rows={jobs}/>
     </Paper>
     </Container>
     </Grid>

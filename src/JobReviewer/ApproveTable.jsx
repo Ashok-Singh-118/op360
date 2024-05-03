@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Paper from '@mui/material/Paper';
 import TableContainer from '@mui/material/TableContainer';
 import Table from '@mui/material/Table';
@@ -9,14 +9,17 @@ import TableCell from '@mui/material/TableCell';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import {Button, TextField } from "@mui/material";
+import {Button, InputAdornment, TextField, Tooltip } from "@mui/material";
 import Collapse from '@mui/material/Collapse';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import  axios  from 'axios'
+import SearchIcon from '@mui/icons-material/Search';
 
-import { json } from 'react-router-dom';
+import { Link, json } from 'react-router-dom';
 import ConfirmationDialog from './ConfirmationDialog';
+import Timeline from './Timeline';
+import CustomTimeline from './Timeline';
 
 const styles = {
   typography: {
@@ -32,13 +35,31 @@ const styles = {
   },
 };
 
-export default function ApproveTable({ rows }) {
+export default function ApproveTable({ rows ,filter, setFilter}) {
+  ////console.log("ROWS:::"+JSON.stringify(rows))
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
   const [openDialog,setOpenDialog]=useState(false)
   const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
   const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
+  const [timelineEvent,setTimelineEvent]=useState([])
+
+  const filteredRows = rows.filter((row) => {
+    if (rows && rows.length > 0) {
+      return Object.values(row).some((value) =>
+        typeof value === 'string' && value.toLowerCase().includes(filter.toLowerCase())
+      );
+    }
+    
+  });
   
+  
+
+const handleFilterChange=(event)=>{
+  ////console.log("Filter::"+event.target.value)
+  setFilter(event.target.value)
+  
+}
   const handleConfirm=()=>{
     setOpenDialog(false)
     handleApproveReject(jobHandleConfirm,valueHandleConfirm)
@@ -49,11 +70,27 @@ export default function ApproveTable({ rows }) {
     setValueHandleConfirm(approveOrRejectValue)
   }
 
+  
+
+  // const handleRowClick = (index) => {
+  //   const newOpenRows = [...openRows];
+  //   newOpenRows[index] = !newOpenRows[index];
+  //   setOpenRows(newOpenRows);
+  //   setTimelineEvent(rows.index)
+    
+  // };
   const handleRowClick = (index) => {
-    const newOpenRows = [...openRows];
-    newOpenRows[index] = !newOpenRows[index];
+    ////console.log("Handle row click");
+    const newRows=Array(rows.length).fill(false)
+    let newOpenRows=null
+    newOpenRows=(openRows.length===0)?newRows:openRows
+    newOpenRows = newOpenRows.map((row, i) => (i === index ? !row : false));
+    //console.log("New open rows: " + JSON.stringify(newRows));
+    //console.log("::::"+JSON.stringify(rows[index].task.activityList))
+    setTimelineEvent(rows[index].task.activityList)
     setOpenRows(newOpenRows);
-  };
+};
+
   const handleReview=(job)=>{
     
     const updatedJob = {
@@ -61,13 +98,13 @@ export default function ApproveTable({ rows }) {
       reviewerIntimationTime:new Date(),
       jobStatus:'Review Started'
     };
-    console.log("Job====>"+JSON.stringify(updatedJob))
-    //console.log("Date==="+new Date())
+    ////console.log("Job====>"+JSON.stringify(updatedJob))
+    //////console.log("Date==="+new Date())
     submitToDb(updatedJob)
   }
 
   const handleApproveReject=(job,approveOrRejectValue)=>{
-    
+    ////console.log("approveOrRejectValue::"+approveOrRejectValue)
     const updatedJob = {
       ...job,
       
@@ -79,6 +116,8 @@ export default function ApproveTable({ rows }) {
 
   const submitToDb=async(job)=>{
     try{
+      ////console.log("approveOrRejectValue::"+job.jobStatus)
+   
       const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
         headers: {
           "Content-Type": "application/json"
@@ -94,16 +133,35 @@ export default function ApproveTable({ rows }) {
     return false
 }
   return (
+    <Box>
+      <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+        <TextField
+          id="search1"
+          label="Search"
+           value={filter}
+          onChange={handleFilterChange}
+           InputProps={{
+             endAdornment: (
+               <InputAdornment position="end">
+                 <IconButton>
+                   <SearchIcon />
+                 </IconButton>
+               </InputAdornment>
+             ),
+           }}
+        />
+        </Box>
     <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
       <Table aria-label="collapsible table" stickyHeader>
         <TableHead>
           <TableRow>
             <TableCell align="left" sx={styles.jobHead}></TableCell>
-            <TableCell align="left" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Job ID</Typography>
-            </TableCell>
+            
             <TableCell align="right" sx={styles.jobHead}>
               <Typography variant="body1" sx={styles.typography}>Job Name</Typography>
+            </TableCell>
+            <TableCell align="left" sx={styles.jobHead}>
+              <Typography variant="body1" sx={styles.typography}>Tag Name</Typography>
             </TableCell>
             <TableCell align="right" sx={styles.jobHead}>
               <Typography variant="body1" sx={styles.typography}>Schedule Start Time</Typography>
@@ -123,7 +181,7 @@ export default function ApproveTable({ rows }) {
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map((row, index) => (
+          {filteredRows.map((row, index) => (
             <React.Fragment key={index}>
               <TableRow sx={{ '& > *': { borderBottom: 'unset' } }}>
                 <TableCell>
@@ -135,15 +193,18 @@ export default function ApproveTable({ rows }) {
                     {openRows[index] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                   </IconButton>
                 </TableCell>
-                <TableCell align="left">{row.jobID}</TableCell>
-                <TableCell align="right">{row.task.taskName}</TableCell>
+                <TableCell align="right">
+                  <Tooltip title={row.jobID}><Typography>{row.task.taskName}</Typography></Tooltip>
+                </TableCell>
+                <TableCell align="left">{row.groupId}</TableCell>
+                
                 <TableCell align="right">{row.scheduledJobStartTime}</TableCell>
                 <TableCell align="right">{row.scheduledJobEndTime}</TableCell>
                 <TableCell align="right">{row.priority}</TableCell>
                 <TableCell align="right">{row.jobStatus}</TableCell>
                 <TableCell align="right">
                     {row.reviewStarted && row.jobStatus!=='Review Started' &&
-                    row.jobStatus!=='Approved' && row.jobStatus!=='Rejected' &&
+                    row.jobStatus!=='Completed' && row.jobStatus!=='Rejected' &&
                     (
                       <Button
                         variant="contained"
@@ -156,13 +217,13 @@ export default function ApproveTable({ rows }) {
                     (
                       <Box sx={{display:'flex',flexDirection:'row'}}>
                       <Button
-                        variant="contained"
-                        onClick={() => handleDialogOpen(row,"Approved")}
+                        variant="contained" color="success"
+                        onClick={() => handleDialogOpen(row,"Completed")}
                         //disabled={!(activity.actvityStatus==='Sent For Approval')}
                         >Approve
                       </Button>&nbsp;&nbsp;
                       <Button
-                      variant="contained"
+                      variant="contained" color="error"
                       onClick={() => handleDialogOpen(row,"Rejected")}
                         //disabled={!(activity.actvityStatus==='Sent For Approval')}
                       >Reject
@@ -178,6 +239,7 @@ export default function ApproveTable({ rows }) {
                 <TableCell sx={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12}>
                   <Collapse in={openRows[index]} timeout="auto" unmountOnExit>
                     <Box sx={{ margin: 1 }}>
+                      <CustomTimeline events={timelineEvent}/>
                       <Table size="small" aria-label="purchases">
                         <TableHead>
                           <TableRow>
@@ -196,7 +258,20 @@ export default function ApproveTable({ rows }) {
                             <TableRow key={activityIndex}>
                               <TableCell>{activity.sequence}</TableCell>
                               <TableCell>{activity.activityName}</TableCell>
-                              <TableCell>{activity.logbook}</TableCell>
+                              <TableCell>
+            
+          {activity.activityStatus!=='Not Started'||activity.activityStatus!=='Rejected'?(
+              <Link
+                to={`/logbook`}
+                
+              >
+                {activity.logbook}
+              </Link>
+            ): (
+              <span>
+                {activity.logbook}
+              </span>
+            )}</TableCell>
                               <TableCell>{activity.scheduledActivityStartTime}</TableCell>
                               <TableCell>{activity.scheduledActivityEndTime}</TableCell>
                               <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
@@ -217,5 +292,6 @@ export default function ApproveTable({ rows }) {
       </Table>
       <ConfirmationDialog setOpen={setOpenDialog} open={openDialog} handleConfirm={handleConfirm}/>
     </TableContainer>
+    </Box>
   );
 }

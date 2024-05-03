@@ -9,12 +9,13 @@ import TableCell from '@mui/material/TableCell';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import {Button, TextField } from "@mui/material";
+import {Button, TextField,InputAdornment } from "@mui/material";
 import Collapse from '@mui/material/Collapse';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import  axios  from 'axios'
 import ConfirmationDialog from './ConfirmationDialog';
+import SearchIcon from '@mui/icons-material/Search';
 
 const styles = {
   typography: {
@@ -30,13 +31,29 @@ const styles = {
   },
 };
 
-export default function ActivityReviewTable({ rows }) {
+export default function ActivityReviewTable({ rows,filter, setFilter }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
   const [openDialog,setOpenDialog]=useState(false)
   const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
   const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
   const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
+  
+  console.log("Rows:::"+JSON.stringify(rows))
+
+const handleFilterChange=(event)=>{
+  console.log("Filter::"+event.target.value)
+  setFilter(event.target.value)
+  
+}
+  const filteredRows = rows.filter((row) => {
+    if (rows && rows.length > 0) {
+      return Object.values(row).some((value) =>
+        typeof value === 'string' && value.toLowerCase().includes(filter.toLowerCase())
+      );
+    }
+    
+  });
   const handleConfirm=()=>{
     handleApproveReject(jobHandleConfirm,activityHandleConfirm,valueHandleConfirm)
     setOpenDialog(false)
@@ -241,6 +258,25 @@ const downloadFile = (byteArray, fileName, mimeType) => {
     return false
 }
   return (
+    <Box>
+      <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+        <TextField
+          id="search1"
+          label="Search"
+           value={filter}
+          onChange={handleFilterChange}
+           InputProps={{
+             endAdornment: (
+               <InputAdornment position="end">
+                 <IconButton>
+                   <SearchIcon />
+                 </IconButton>
+               </InputAdornment>
+             ),
+           }}
+        />
+        </Box>
+    
     <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
       <Table aria-label="collapsible table" stickyHeader>
         <TableHead>
@@ -267,7 +303,7 @@ const downloadFile = (byteArray, fileName, mimeType) => {
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map((row, index) => (
+          {filteredRows.map((row, index) => (
             <React.Fragment key={index}>
               <TableRow sx={{ '& > *': { borderBottom: 'unset' } }}>
                 <TableCell>
@@ -341,13 +377,13 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 {(activity.actvityStatus==='Review Started')&&
                                 <Box sx={{display:'flex',flexDirection:'row'}}>
                                 <Button
-                                  variant="contained"
-                                  onClick={() => handleDialogOpen(row,activity,'Approved')}
+                                  variant="contained" color="success"
+                                  onClick={() => handleDialogOpen(row,activity,'Completed')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                                 >Approve
                                 </Button>&nbsp;&nbsp;
                                 <Button
-                                variant="contained"
+                                variant="contained" color="error"
                                 onClick={() => handleDialogOpen(row,activity,'Rejected')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                               >Reject
@@ -369,5 +405,6 @@ const downloadFile = (byteArray, fileName, mimeType) => {
       <ConfirmationDialog setOpen={setOpenDialog} open={openDialog} handleConfirm={handleConfirm}/>
     
     </TableContainer>
+  </Box>
   );
 }

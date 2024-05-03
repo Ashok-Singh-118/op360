@@ -72,6 +72,7 @@ const JobPerformer = () => {
   const[calenderData,setCalenderData]=useState([])
   const [dateBasedRows,setDateBasedRows]=useState([])
   const [selectedDate,setSelectedDate]=useState(null)
+  const [filter,setFilter]=useState("")
   const performer='ashok.singh@greenwave.co.in'
   const setInitialStates = () => {
       //setshowCalendar(true);
@@ -89,7 +90,7 @@ const JobPerformer = () => {
       setCalenderData([]);
     };
     const convertToDate=(date)=>{
-      console.log("convertToDate:"+date)
+      ////console.log("convertToDate:"+date)
       const scheduledDateParts = date.split(/[T\-:]/);
             const scheduledDate = new Date(
               scheduledDateParts[0], // Year
@@ -106,7 +107,8 @@ const JobPerformer = () => {
         // Compare the date strings to find a match
         return dateObj.date === obj.dateStr;
       });
-    
+      //console.log("Date::--------"+obj.dateStr.toString())
+      //console.log("MAtch===",match)
       if (match) {
         let matchingObjects = upcomingActivityDetails.filter((activity) => {
           const scheduledStartDateTime = activity.scheduledStartTime.split(',')[0];
@@ -144,7 +146,7 @@ const JobPerformer = () => {
       let dept=responsedata.payload.department
       let groups=responsedata.payload.group
       let userlist=performer.concat(",",dept.trim(),",",groups.join(","))
-      console.log("User list::"+userlist)
+      ////console.log("User list::"+userlist)
       // Encode the username and password in base64
       const credentials = btoa(`${username}:${password}`);
       
@@ -170,12 +172,12 @@ const JobPerformer = () => {
              second: '2-digit',
            };
            
-           //console.log("Current::"+currentDate)
+           //////console.log("Current::"+currentDate)
            if(currentDate===undefined)
             return null
            let date=new Date(currentDate)
-           //console.log("Current::"+currentDate)
-           //console.log("Current date::"+date)
+           //////console.log("Current::"+currentDate)
+           //////console.log("Current date::"+date)
            return date.toLocaleString('en-IN', options).replace(/\//g, '-');
           
         }
@@ -188,7 +190,8 @@ const JobPerformer = () => {
               month: '2-digit',
               year: 'numeric',
           };
-          let date = convertToDate(currentDate);
+          let date = new Date(currentDate);
+          ////console.log("Date::"+date.toLocaleString('en-IN', options).split('/').reverse().join('-'))
           return date.toLocaleString('en-IN', options).split('/').reverse().join('-');
       }
       
@@ -202,7 +205,7 @@ const JobPerformer = () => {
         let majorActivityCount=0
         let minorActivityCount=0
         let criticalActivityCount=0
-          //console.log("Data::"+JSON.stringify(data))
+          //////console.log("Data::"+JSON.stringify(data))
         data.forEach(item => {
           const jobname = item.task.taskName;
           const jobid=item.jobID
@@ -211,36 +214,36 @@ const JobPerformer = () => {
             const logbook=activity.logbook;
             const scheduledStartTime =(activity.scheduledActivityStartTime);
             const scheduledEndTime = (activity.scheduledActivityEndTime);
-        
+            
             const activityActualstart=activity.actualActivityStartTime;
             const activityActualend=activity.actualActivityEndTime;
             const activityId=activity.activityId
             const activityStatus=activity.actvityStatus;
             const priority=item.priority
-            //console.log("Data1")
-            console.log("Activity::"+activityActualstart)
-            console.log("Activity2::"+activityActualend)
-            console.log("Activity::"+getFormattedDateTime(activityActualstart))
-            console.log("Activity2::"+getFormattedDateTime(activityActualend))
+            //////console.log("Data1")
+            ////console.log("Activity::"+activityActualstart)
+            ////console.log("Activity2::"+activityActualend)
+            ////console.log("Activity::"+getFormattedDateTime(activityActualstart))
+            ////console.log("Activity2::"+getFormattedDateTime(activityActualend))
             
             getFormattedDateTime(scheduledStartTime)
             const jobDetail={jobname:jobname,jobid:jobid,scheduledStartTime:getFormattedDateTime(scheduledStartTime),scheduledEndTime:getFormattedDateTime(scheduledEndTime)
-              ,activityName:activityName,activityId:activityId,
+              ,activityName:activityName,activityId:activityId,performerType:activity.performerType,
               logbook:logbook,activityStatus:activityStatus
               ,activityActualstart:activityActualstart!==null?getFormattedDateTime(activityActualstart):'-',activityActualend:activityActualend!==null?getFormattedDateTime(activityActualend):'-'
               ,actFile:activity.actFile,performer:activity.performer
             }
-            //console.log("Data2")
+            //////console.log("Data2")
             const currentDate = new Date();
 
-            const scheduledStart=convertToDate(scheduledStartTime)
-            if (
-              scheduledStart.getDate() === currentDate.getDate() &&
-              scheduledStart.getMonth() === currentDate.getMonth() &&
-              scheduledStart.getFullYear() === currentDate.getFullYear()
-            ) {
-              currentActivity = [...currentActivity, jobDetail];
-            }
+            const scheduledStart=new Date(scheduledStartTime)
+            console.log("Print*****",
+              scheduledStart.getDate()," *** ", currentDate.getDate()," *** ",
+              scheduledStart.getMonth() ," *** ", currentDate.getMonth() ," *** ",
+              scheduledStart.getFullYear() ," *** ", currentDate.getFullYear()
+            );
+            
+            
             const twelveHoursAgo = new Date(currentDate.getTime() - 12 * 60 * 60 * 1000); // Subtract 12 hours from the current date
 
             if (
@@ -251,7 +254,13 @@ const JobPerformer = () => {
               pendingActivity = [...pendingActivity, jobDetail];
             }
             const twelveHoursLater = new Date(currentDate.getTime() + 12 * 60 * 60 * 1000); // Add 12 hours to the current date
-
+            if (
+              scheduledStart.getTime() >= twelveHoursAgo.getTime() && scheduledStart.getTime() < twelveHoursLater.getTime()
+            ) {
+              currentActivity = [...currentActivity, jobDetail];
+              calenderDetails = [...calenderDetails,{title:activityName,date:getFormattedDate(activity.scheduledActivityStartTime).toString()}]
+              
+            }
             if (
               scheduledStart > twelveHoursLater
             ) {
@@ -263,7 +272,6 @@ const JobPerformer = () => {
             
             
               }
-              calenderDetails = [...calenderDetails,{title:activityName,date:getFormattedDate(activity.scheduledActivityStartTime).toString()}]
               if(activityStatus==='Completed')
               approvedCount=approvedCount+1
               if(activityStatus==='Rejected')
@@ -288,9 +296,9 @@ const JobPerformer = () => {
        setApprovedActivityCount(approvedCount)
        setRejectedActivityCount(rejectedCount)
        setUpcomingActivityCount(upcomingCount)
-       //console.log("UpcominActivity:"+JSON.stringify(upcomingActivity))
+       //////console.log("UpcominActivity:"+JSON.stringify(upcomingActivity))
       } catch (error) {
-      //////////console.error('Error fetching data:', error);
+      //////////////console.error('Error fetching data:', error);
     }
     }
     useEffect(()=>{
@@ -298,7 +306,7 @@ const JobPerformer = () => {
       },[])
   
       // useEffect(()=>{
-      //   //////////console.log(calenderData)
+      //   //////////////console.log(calenderData)
       //    },[calenderData])
      
   
@@ -621,19 +629,19 @@ const JobPerformer = () => {
                       </Box>
                       <TabPanel value="1">
                         
-                        <AcitivityDetailTable activityDetails={currentActivityDetails} setActivityDetails={setCurrentActivityDetails} jobDetails={jobData}/>
+                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={currentActivityDetails} setActivityDetails={setCurrentActivityDetails} jobDetails={jobData}/>
                       
                       </TabPanel>
                       <TabPanel value="2">
                         
                           
-                        <AcitivityDetailTable activityDetails={pendingActivityDetails} setActivityDetails={setPendingActivityDetails}  jobDetails={jobData}/>
+                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={pendingActivityDetails} setActivityDetails={setPendingActivityDetails}  jobDetails={jobData}/>
                         
                       </TabPanel>
                       <TabPanel value="3">
                          
                         
-                        <AcitivityDetailTable activityDetails={upcomingActivityDetails} setActivityDetails={setUpcomingActivityDetails}  jobDetails={jobData}/>
+                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={upcomingActivityDetails} setActivityDetails={setUpcomingActivityDetails}  jobDetails={jobData}/>
                         
                       </TabPanel>
                     </TabContext>
@@ -643,7 +651,7 @@ const JobPerformer = () => {
                         <Grid>
                         <Typography>{selectedDate}</Typography>
                         </Grid>
-                        <AcitivityDetailTable activityDetails={dateBasedRows} setActivityDetails={setDateBasedRows}  jobDetails={jobData}/>
+                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={dateBasedRows} setActivityDetails={setDateBasedRows}  jobDetails={jobData}/>
                         
                       </Box>
                     )

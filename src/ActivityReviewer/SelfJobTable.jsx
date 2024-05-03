@@ -30,7 +30,7 @@ const styles = {
   },
 };
 
-export default function SelfJobTable({ rows }) {
+export default function ActivityReviewTable({ rows }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
   const [openDialog,setOpenDialog]=useState(false)
@@ -341,13 +341,13 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 {(activity.actvityStatus==='Review Started')&&
                                 <Box sx={{display:'flex',flexDirection:'row'}}>
                                 <Button
-                                  variant="contained"
-                                  onClick={() => handleDialogOpen(row,activity,'Approved')}
+                                  variant="contained" color="success"
+                                  onClick={() => handleDialogOpen(row,activity,'Completed')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                                 >Approve
                                 </Button>&nbsp;&nbsp;
                                 <Button
-                                variant="contained"
+                                variant="contained" color="error"
                                 onClick={() => handleDialogOpen(row,activity,'Rejected')}
                                 //disabled={!(activity.actvityStatus==='Sent For Approval')}
                               >Reject
