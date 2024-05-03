@@ -1,35 +1,26 @@
 import LogbookReportViewComponent from "./LogbookReportViewComponent";
 import {
-  fetchAllFormInfoApi,
   forminfoByformNameAndVersionApi,
-  getTransactionsByFormnameAndVersionBetweenDates,
-  pdfDownloadApi,
   getTransactionByJobidAndActivityidApi,
+  pdfDetailsApi,
+  singlePdfDownloadApi,
 } from "../../LogbookReports/LogbookReportsApi";
 import { Button, IconButton } from "@mui/material";
-import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
-import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import { useEffect, useState } from "react";
 import { InputText } from "primereact/inputtext";
 
 const LView = () => {
   const [jobId, setJobId] = useState("");
-  const [selectedVersion, setSelectedVersion] = useState(0);
   const [activityId, setActivityId] = useState("");
-  const [allFormInfo, setAllFormInfo] = useState([]);
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
   const [transactionData, setTransactionData] = useState();
   const [error, setError] = useState("");
-  const [departments, setDepartments] = useState([]);
-  const [logbooks, setLogbooks] = useState([]);
-  const [versions, setVersions] = useState([]);
   const [showDataGrid, setShowDataGrid] = useState(false);
-  // const [currentIndex, setCurrentIndex] = useState(0);
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);
-  // const [reportPdf, setReportPdf] = usePDF();
+  const [activityName, setActivityName] = useState("");
+  const [taskName, setTaskName] = useState("");
+  const [assetName, setAssetName] = useState("");
 
   // useEffect(() => {
   //   if (selectedLogbook !== "") {
@@ -48,28 +39,32 @@ const LView = () => {
     const updateCurrentData = async () => {
       setGridData(transactionData);
       console.log("gridData : ", gridData);
+      if (transactionData) {
+        forminfoByformNameAndVersion(
+          transactionData.formName,
+          transactionData.formversion
+        );
+        const pdfDetails = async () => {
+          const data = await pdfDetailsApi(
+            transactionData.jobId,
+            transactionData.activityId
+          );
+          setActivityName(data.activityName || "NA");
+          setAssetName(data.assetName || "NA");
+          setTaskName(data.taskName || "NA");
+          console.log("pdfDetails : ", data);
+        };
+        pdfDetails();
+      }
     };
     updateCurrentData();
   }, [transactionData]);
 
-  // const handleNext = () => {
-  //   setCurrentIndex((prevIndex) => (prevIndex + 1) % gridData.length);
-  // };
-
-  // const handlePrev = () => {
-  //   setCurrentIndex(
-  //     (prevIndex) => (prevIndex - 1 + gridData.length) % gridData.length
-  //   );
-  // };
-
-  // const forminfoByformNameAndVersion = async () => {
-  //   const data = await forminfoByformNameAndVersionApi(
-  //     selectedLogbook,
-  //     selectedVersion
-  //   );
-  //   setFormatId(data.formatId);
-  //   setDocumentId(data.documentID);
-  // };
+  const forminfoByformNameAndVersion = async (formName, formversion) => {
+    const data = await forminfoByformNameAndVersionApi(formName, formversion);
+    setFormatId(data.formatId);
+    setDocumentId(data.documentID);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -87,6 +82,27 @@ const LView = () => {
     } catch (error) {
       setError("Error fetching logbook data");
       console.error(error);
+    }
+  };
+
+  const handleExportPDF = async () => {
+    try {
+      const response = await singlePdfDownloadApi(
+        gridData.formName,
+        gridData.formversion,
+        0
+      );
+      const blob = new Blob([response.data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `filename.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
     }
   };
 
@@ -125,7 +141,6 @@ const LView = () => {
           <div>
             {gridData && (
               <>
-                {gridData.formName}
                 <div
                   style={{
                     width: "100%",
@@ -169,10 +184,10 @@ const LView = () => {
                       <p>Email-info@greenwave.co.in</p>
                     </div>
                     <div className="FooterRightSide">
-                      <p>Task Name: NA </p>
+                      <p>Task Name: {taskName} </p>
                       <p>Job Id: {gridData.jobId} </p>
-                      <p>Activity Name: NA </p>
-                      <p>Asset: NA </p>
+                      <p>Activity Name: {activityName} </p>
+                      <p>Asset: {assetName} </p>
                       <p>Activity Id: {gridData.activityId} </p>
                     </div>
                   </div>
@@ -185,6 +200,11 @@ const LView = () => {
               Export PDF
             </Button>
           </div> */}
+          <div>
+            <Button variant="contained" onClick={handleExportPDF}>
+              Export PDF
+            </Button>
+          </div>
         </>
       )}
     </div>

@@ -74,10 +74,11 @@ export default function LogbookReportViewComponent({ gridData }) {
               }}
             >
               {elem.editable &&
+                elem.fieldType !== "Image" &&
                 (gridData.logbookData.hasOwnProperty(elem.cellId) ? (
                   <TextField value={gridData.logbookData[elem.cellId].value} />
                 ) : (
-                  <TextField value={elem.aliasId} />
+                  <TextField value={elem.aliasId} disabled="true" />
                 ))}
               {!elem.editable && elem.fieldType === "Text" && (
                 <TextField
