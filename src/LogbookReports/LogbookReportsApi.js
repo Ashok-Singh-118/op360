@@ -147,6 +147,26 @@ export const pdfDownloadApi = async (
   }
 };
 
+export const singlePdfDownloadApi = async (formName, version, index) => {
+  try {
+    const response = await axios.get(
+      "http://localhost:8081/logbook/singleLogbookPdf",
+      {
+        params: {
+          formName,
+          version,
+          index,
+        },
+        responseType: "blob",
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
 export const getTransactionByJobidAndActivityidApi = async (
   jobId,
   activityId
@@ -167,6 +187,22 @@ export const getTransactionByJobidAndActivityidApi = async (
     console.log("response.data : => ", response.data);
     console.log("response.data.payload : ==> ", response.data.payload);
     return response.data.payload;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+export const pdfDetailsApi = async (jobId, activityId) => {
+  try {
+    const response = await axios.get(
+      "http://localhost:8099/jobs/pdfDetails?jobId=" +
+        jobId +
+        "&activityId=" +
+        activityId
+    );
+    console.log("response.data : => ", response.data);
+    return response.data;
   } catch (error) {
     console.error(error);
     throw error;

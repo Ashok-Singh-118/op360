@@ -226,8 +226,9 @@ const fetchAllCalendarEvents=async()=>
       id: event.jobId, 
       title: event.taskname,
       start: start,
-      end: end,
-      description: `Priority: ${event.priority} Job ID: ${event.jobId}`
+      // end: end,
+      eventEndTime:end,
+      description: `Priority: ${event.priority} Job ID: ${event.jobId} TaskName: ${event.taskname}`
     };
   });
   console.log('Current Set Events : ',calendarEvents)
@@ -339,11 +340,11 @@ let filteredEvents = [];
     console.log("Event Selected => ",info)
     console.log(' Event Title : ',info.event.title) //remember this is the taskname which will be used to get data from the database 
     console.log(' Event Start : ',info.event.start)
-    console.log(' Event Stop : ',info.event.end)
+    console.log(' Event Stop : ',info.event.extendedProps.eventEndTime)
     let eventStart=dayjs(info.event.start).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
-    let eventStop=dayjs(info.event.end).format(
+    let eventStop=dayjs(info.event.extendedProps.eventEndTime).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
     console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)

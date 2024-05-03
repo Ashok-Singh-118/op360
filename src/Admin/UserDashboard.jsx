@@ -815,11 +815,13 @@ export default function UserDashboard(props) {
                 Operation 360 Pages
               </strong>
               {console.log(allOp360Pages)}
+              {console.log('Alloted pages',user.allotedPages)}
 
               <MyCheckBoxList
                 list={allOp360Pages}
                 page="user"
                 checkBoxHandler={checkBoxHandlerOp360}
+                checkedList={user && user.allotedPages ?  user.allotedPages : ''}
               ></MyCheckBoxList>
             </Card>
 
@@ -835,7 +837,9 @@ export default function UserDashboard(props) {
                 list={allG360Pages}
                 page="user"
                 checkBoxHandler={checkBoxHandlerG360}
+                checkedList={user && user.allotedPages ?  user.allotedPages : ''}
               ></MyCheckBoxList>
+
             </Card>
 
             <Card style={divStyle}>

@@ -1,4 +1,8 @@
 
+.body{
+transform: scale(0.7);
+}
+
 .Admin{
     /* position: relative;
     margin-top: 3rem; */

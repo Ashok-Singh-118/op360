@@ -23,6 +23,10 @@ import TaskReviewer from "./taskreviewer/taskReviewer";
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
+import 'react-toastify/dist/ReactToastify.css';
+
+// import 'bootstrap/dist/css/bootstrap.min.css';
+
 import OnDemandjobAssignHome from "./OnDemandJobAssign/OnDemandJobAssignHome";
 import TaskFormDialog from "./taskmaster/TaskFormDialog";
 import AddTaskFormDialog from "./taskmaster/AddTaskFormDialog";

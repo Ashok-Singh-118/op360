@@ -47,15 +47,16 @@ import AddIcon from "@mui/icons-material/Add";
 // }));
 
 export default function Admin() {
+
   let [rows, setRows] = useState([]);
   let [visible, setVisible] = useState(false);
   let [dashBoardVisible, setDashBoardVisible] = useState(false);
   let [selectedUser, setSelectedUser] = useState({});
   let [transactions, setTransactions] = useState([]);
-  let [logDialogVisibile, setLogDialogVisible] = useState(false);
-  let [allGroups, setAllGroups] = useState([]);
-  let [groupsByUserId, setGroupsByUserId] = useState();
-  let [allDepartments, setAllDepartments] = useState([]);
+  let [logDialogVisibile,setLogDialogVisible] = useState(false);
+  let [allGroups,setAllGroups] = useState([]);
+  let [groupsByUserId,setGroupsByUserId] = useState();
+  let [allDepartments,setAllDepartments] = useState([]);
 
   const toast = useRef(null);
   const [groupAdded, setGroupAdded] = useState(false);
@@ -482,31 +483,37 @@ export default function Admin() {
     setLogDialogVisible(false);
   };
 
-  useEffect(() => {
-    const fetchTransactions = async () => {
-      await fetch(
-        "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
-          selectedUser.userId
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data.payload);
+     useEffect(() => {
 
-          transactions = [...data.payload];
+          const fetchTransactions = async () => {
 
-          // setTransactions(data.payload);
-
-          // console.log(data.payload);
-
-          // console.log(transactions);
-        });
-    };
+            await fetch('http://localhost:8082/usermodule/gettransactionbyuserid?userId=' + selectedUser.userId)
+            .then((resp) => resp.json())
+            .then((data) => {
+              console.log(data.payload)
+    
+              transactions = [...data.payload];
+    
+              // setTransactions(data.payload);
+    
+              // console.log(data.payload);
+    
+              // console.log(transactions);
+              
+            });
+    
+          }
 
     fetchTransactions();
   }, [selectedUser]);
 
   const renderLogButton = (rowData) => {
-    const fetchTransactionsByUserId = async () => {};
+
+    const fetchTransactionsByUserId = async () => {
+
+    
+          
+    }
 
     fetchTransactionsByUserId();
 
