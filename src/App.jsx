@@ -138,7 +138,9 @@ function App() {
 
   return (
     <div>
-      <h1 style={{ textAlign: "center" }}>Operations 360</h1>
+      <p style={{ textAlign: "center", background: "blue", margin: 0 }}>
+        Operations 360
+      </p>
       <RouterProvider router={router}></RouterProvider>
     </div>
   );
