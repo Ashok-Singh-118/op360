@@ -85,7 +85,7 @@ export default function TaskFormDialog(props) {
   const [assetData, setAssetData] = useState([]);
   const [activityUpdated, setActivityUpdated] = useState(false);
   const [allActivitiesConnected,setAllActivitiesConnected] = useState(true);
-  const [disconnectedNode,setDisconnectedNode] = useState(null);
+  const [disconnectedNode,setDisconnectedNode] = useState({});
 
   const stepperRef = useRef(null);
 
@@ -1204,7 +1204,7 @@ export default function TaskFormDialog(props) {
 
       let targetList = connections.map(edgesData => edgesData.targetId);
 
-      console.log(sourceList);
+      console.log(sourceList,targetList);
 
       if(task && task.activityList) {
 
@@ -1219,7 +1219,9 @@ export default function TaskFormDialog(props) {
                 console.log(task.activityList[i]);
 
                 setDisconnectedNode(task.activityList[i]);
-                
+
+                return;
+
                 // alert('all activities should be connected');
 
               }
@@ -1228,19 +1230,28 @@ export default function TaskFormDialog(props) {
                 // setAllActivitiesConnected(true);
 
               }
-
+     
           };
 
-
+          setAllActivitiesConnected(true);
+          
+          console.log(disconnectedNode);
       }
+
  
     }
 
-          if(allActivitiesConnected)
-          return 'OK';
-          else 
-          return 'ERROR';
+         
   };
+
+
+  useEffect(() => {
+
+    console.log(activityConnections);
+
+    checkAllconnections(activityConnections);
+
+  },[activityConnections])
 
 
   if (task && (task.status === "Published" || task.status === "Pending")) {
@@ -2133,6 +2144,7 @@ export default function TaskFormDialog(props) {
                   label="Save & Next"
                   icon="pi pi-arrow-right"
                   iconPos="right"
+                  disabled={!allActivitiesConnected}
                   onClick={() => {
 
                     console.log(activityConnections);
@@ -2156,14 +2168,14 @@ export default function TaskFormDialog(props) {
 
                     const resp = checkAllconnections(activityConnections);
 
+                    console.log(disconnectedNode);  
+
                     setTimeout(() => {
 
-                      if(!disconnectedNode)
+                      // if(Object.keys(disconnectedNode) && !Object.keys(disconnectedNode).length)
                       stepperRef.current.nextCallback();
                     }, 1500);
                     // }
-
-                    
 
                   }}
                   style={{
