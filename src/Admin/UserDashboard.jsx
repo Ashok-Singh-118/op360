@@ -20,7 +20,7 @@ export default function UserDashboard(props) {
   const [user, setUser] = useState(props.user);
   const [allGroups, setAllUserGroups] = useState(props.allGroups);
   const [selectedGroups, setSelectedGroups] = useState(props.userGroups);
-  const [userGroups,setUserGroups] = useState();
+  const [userGroups, setUserGroups] = useState();
   const [allDepartments, setAllDepartments] = useState(props.allDepartments);
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [allOp360Pages, setAllOp360Pages] = useState(props.allOp360Pages);
@@ -50,14 +50,13 @@ export default function UserDashboard(props) {
 
   const [allGroupNames, setAllGroupNames] = useState([]);
 
-  const [workflowAllotedPageList , setWorkflowAllotedPageList] = useState([]);
+  const [workflowAllotedPageList, setWorkflowAllotedPageList] = useState([]);
 
   const [g360AllotedPageList, setG360AllotedPages] = useState([]);
 
-  const [allGroupIds,setAllGroupIds] = useState([]);
+  const [allGroupIds, setAllGroupIds] = useState([]);
 
   useEffect(() => {
-  
     const fetchUserFromProps = () => {
       setUser(props.user);
       // user =  props.user;
@@ -70,12 +69,11 @@ export default function UserDashboard(props) {
 
       console.log(allGroups);
 
-      setAllGroupIds(allGroups ? allGroups.map(group => group.groupId) : []);
+      setAllGroupIds(allGroups ? allGroups.map((group) => group.groupId) : []);
 
       // console.log(selectedGroups);
 
-      if(user)
-      setSelectedGroups(user.group);
+      if (user) setSelectedGroups(user.group);
 
       // selectedGroups =  props.userGroups;
 
@@ -85,11 +83,15 @@ export default function UserDashboard(props) {
 
       // allDepartments =  props.allDepartments;
 
-      console.log('all departments',allDepartments);  
+      console.log("all departments", allDepartments);
 
       setSelectedDepartment(user.department);
 
-      console.log('selected department',selectedDepartment,typeof selectedDepartment);
+      console.log(
+        "selected department",
+        selectedDepartment,
+        typeof selectedDepartment
+      );
 
       // selectedDepartment =  user.department;
 
@@ -121,15 +123,15 @@ export default function UserDashboard(props) {
       if (allGroups)
         setAllGroupNames(allGroups.map((group) => group.groupName));
 
-       if(props.user.workflowAllottedPageList && props.user.workflowAllottedPageList.length !== 0) {
-
-            // setWorkflowAllotedPageList(props.user.allo);
-       }
+      if (
+        props.user.workflowAllottedPageList &&
+        props.user.workflowAllottedPageList.length !== 0
+      ) {
+        // setWorkflowAllotedPageList(props.user.allo);
+      }
     };
 
     fetchUserFromProps();
-
-    
   }, [props]);
 
   // buttonColor = user.g360Admin ? 'green' : 'red';
@@ -140,7 +142,7 @@ export default function UserDashboard(props) {
     // toast.current.show({ severity: 'success', summary: 'Form Submitted', detail: formik.value.group });
   };
 
-  let formik = useFormik({  
+  let formik = useFormik({
     initialValues: {
       values: "",
       group: [],
@@ -154,12 +156,11 @@ export default function UserDashboard(props) {
       // }
 
       if (!data.workFlowHomePage && !data.g360HomePage) {
-
         formik.setFieldError(
           "homePageNull",
           "please select at least one homepage"
         );
-            
+
         toast.current.show({
           severity: "error",
           summary: "Error",
@@ -167,7 +168,6 @@ export default function UserDashboard(props) {
           life: 3000,
         });
       }
-
 
       return errors;
     },
@@ -180,7 +180,7 @@ export default function UserDashboard(props) {
 
       console.log(data);
 
-      console.log(submitUser);  
+      console.log(submitUser);
 
       if (formik.touched.userName === true) {
         submitUser.userName = formik.values.userName;
@@ -212,14 +212,17 @@ export default function UserDashboard(props) {
 
       //workflowAllottedPageList and g360AllotedPageList is set at their respective checkHandler
 
-      if(formik.values.workflowAllottedPageList && formik.values.g360AllottedPageList){
-      submitUser.allotedPages = [
-        ...new Set([
-          ...submitUser.g360AllottedPageList,
-          ...submitUser.workflowAllottedPageList,
-        ]),
-      ];
-    }
+      if (
+        formik.values.workflowAllottedPageList &&
+        formik.values.g360AllottedPageList
+      ) {
+        submitUser.allotedPages = [
+          ...new Set([
+            ...submitUser.g360AllottedPageList,
+            ...submitUser.workflowAllottedPageList,
+          ]),
+        ];
+      }
 
       let modifiedOn = new Date();
 
@@ -234,12 +237,10 @@ export default function UserDashboard(props) {
       submitUser.group = selectedGroups;
 
       props.handleUpdateUser(submitUser);
-
     },
   });
 
   useEffect(() => {
-
     // formik.setFieldValue(
     //   "g360AllottedPageList",
     //   props.user.g360AllottedPageList
@@ -403,7 +404,6 @@ export default function UserDashboard(props) {
   };
 
   const checkBoxHandlerOp360 = (data) => {
-
     console.log(data);
 
     formik.setFieldValue("workflowAllottedPageList", data);
@@ -411,7 +411,6 @@ export default function UserDashboard(props) {
     submitUser.workflowAllottedPageList = data;
 
     submitUser.allotedPages.push(data);
-
   };
 
   const checkBoxHandlerG360 = (data) => {
@@ -432,7 +431,6 @@ export default function UserDashboard(props) {
     // formik.values.g360AllottedPageList = formik.values.g360AllottedPageList.concat(new Set([...user.g360AllottedPageList]));
 
     submitUser.allotedPages = [...submitUser.g360AllottedPageList];
-
   };
 
   const [addGroupDialogVisible, setAddGroupDialogVisible] = useState(false);
@@ -443,11 +441,11 @@ export default function UserDashboard(props) {
   return (
     <Dialog
       visible={props.visible}
-      style={dialogStyle}
+      //style={dialogStyle}
       onHide={props.onDashboardHideHandler}
       className="card flex justify-content-center"
     >
-      <h1>USER DASHBOARD</h1>
+      <h1>USER DASHBOARDdd</h1>
       {console.log("all groups", allGroups)}
       {console.log("user", user)}
 
@@ -533,33 +531,40 @@ export default function UserDashboard(props) {
                 <strong style={{ textAlign: "left" }}>Group</strong>
 
                 <div className="card flex justify-content-center">
-                  {console.log("grp", selectedGroups,allGroups)}
+                  {console.log("grp", selectedGroups, allGroups)}
 
-                   <MultiSelect  style={{ position: 'relative', left: 150, height: 35, bottom: 27 }}
-                                        value={selectedGroups}
-                                        onChange={(e) => {
+                  <MultiSelect
+                    style={{
+                      position: "relative",
+                      left: 150,
+                      height: 35,
+                      bottom: 27,
+                    }}
+                    value={selectedGroups}
+                    onChange={(e) => {
+                      // formik.setFieldValue('group', e.value);
 
-                                            // formik.setFieldValue('group', e.value);
+                      setSelectedGroups(e.value);
 
-                                            setSelectedGroups(e.value);
+                      formik.setFieldValue("group", e.value);
 
-                                            formik.setFieldValue('group',e.value);
+                      submitUser.group = e.value;
 
-                                            submitUser.group = e.value;
+                      console.log(submitUser);
 
-                                            console.log(submitUser);
+                      // console.log(formik.values);
 
-                                            // console.log(formik.values);
+                      // user.group = e.value;
 
-                                            // user.group = e.value;
+                      console.log(user.group);
 
-                                            console.log(user.group);
-
-                                            setSelectedGroups(e.value);
-
-                                        }}
-                                         options={allGroupIds} placeholder="User Groups" maxSelectedLabels={99}
-                                        className="w-full md:w-20rem"/> 
+                      setSelectedGroups(e.value);
+                    }}
+                    options={allGroupIds}
+                    placeholder="User Groups"
+                    maxSelectedLabels={99}
+                    className="w-full md:w-20rem"
+                  />
 
                   {/* <Select
                     isMulti
@@ -608,7 +613,7 @@ export default function UserDashboard(props) {
             <Card style={divStyle}>
               <span style={{ position: "relative", bottom: 37 }}>
                 <strong style={{ textAlign: "left" }}>Department</strong>
-                    {console.log(selectedDepartment,allDepartments)}
+                {console.log(selectedDepartment, allDepartments)}
                 <Dropdown
                   value={selectedDepartment}
                   onChange={(e) => {
@@ -623,7 +628,6 @@ export default function UserDashboard(props) {
                     // console.log(user.department);
 
                     setSelectedDepartment(e.value);
-
                   }}
                   options={allDepartments}
                   style={{ position: "relative", left: 302, height: 35 }}
@@ -811,11 +815,13 @@ export default function UserDashboard(props) {
                 Operation 360 Pages
               </strong>
               {console.log(allOp360Pages)}
+              {console.log('Alloted pages',user.allotedPages)}
 
               <MyCheckBoxList
                 list={allOp360Pages}
                 page="user"
                 checkBoxHandler={checkBoxHandlerOp360}
+                checkedList={user && user.allotedPages ?  user.allotedPages : ''}
               ></MyCheckBoxList>
             </Card>
 
@@ -831,7 +837,9 @@ export default function UserDashboard(props) {
                 list={allG360Pages}
                 page="user"
                 checkBoxHandler={checkBoxHandlerG360}
+                checkedList={user && user.allotedPages ?  user.allotedPages : ''}
               ></MyCheckBoxList>
+
             </Card>
 
             <Card style={divStyle}>
@@ -864,15 +872,12 @@ export default function UserDashboard(props) {
                 Select G360 Home page
               </strong>
 
-    
-
               <Dropdown
                 value={formik.values.g360HomePage}
                 onChange={(e) => {
                   formik.setFieldValue("g360HomePage", e.value);
 
                   submitUser.g360HomePage = e.value;
-
                 }}
                 options={
                   formik.values.g360AllottedPageList

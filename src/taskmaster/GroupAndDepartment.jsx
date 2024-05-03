@@ -1,28 +1,47 @@
 import { MultiSelect } from "primereact/multiselect";
 
-export default function GroupAndDepartment(props){
+export default function GroupAndDepartment(props) {
+  const { groups, depts, task, selectedGroupList, selectedDepartmentList } =
+    props;
+  console.log(groups);
+  console.log("task ", task);
 
-   const {groups,depts,task,selectedGroupList,selectedDepartmentList} = props;
-    console.log(groups);
-    console.log('task ',task);
+  return (
+    <>
+      <span>
+        <label style={{ position: "relative", left: "28rem", bottom : "15rem",fontSize : '1.2rem'}}>
+          Select groups
+        </label>
+      </span>
 
-    return <div>
-        
-        <span><h3>Select groups</h3></span>
+      <MultiSelect
+        value={selectedGroupList}
+        options={groups}
+        optionLabel="groupName"
+        placeholder="Select groups"
+        onChange={(e) => {
+          props.setSelectedGroupList(e.value);
 
-<MultiSelect  value={selectedGroupList} options={groups} optionLabel="groupName" placeholder="Select groups" onChange={(e) => {
-   
-   props.setSelectedGroupList(e.value);  
+          console.log(e.value);
+        }}
+        style={{ position: "relative", left: "30rem", bottom : "15rem",fontSize : '1.2rem'}}/>
 
-    console.log(e.value);
-}}/>
+      <span>
+        <label style={{ position: "relative", left: "8rem", bottom: "8rem" ,fontSize : '1.2rem'}}>
+          Select depts
+        </label>
+      </span>
 
+      <MultiSelect
+        value={selectedDepartmentList}
+        options={depts}
+        placeholder="Select departments"
+        onChange={(e) => {
+          props.setSelectedDepartmentList(e.value);
 
-<span><h3>Select depts</h3></span>
-
- <MultiSelect value={selectedDepartmentList} options={depts} placeholder="Select departments" onChange={(e) => {
-    props.setSelectedDepartmentList(e.value);  
-}}/>
-
-        </div>
+          console.log(props.selectedDepartmentList);
+        }}
+        style={{ position: "relative", left: "10rem", bottom: "8rem" ,fontSize : '1.2rem'}}/>
+    </>
+  );
 }

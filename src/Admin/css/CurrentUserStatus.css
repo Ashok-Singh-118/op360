@@ -1,16 +1,9 @@
 
 .currentUserBox{
-    position: relative;
-    margin-top: 2rem;
-    margin-left: 80rem;
-    height: 2rem;
-    width: 12.5rem;
-    background-color: rgb(91, 91, 222);
-    border-radius: 6px;
-    color: rgb(255, 255, 255);
-    font-size: 13px;
-    font-family: "Poppins", sans-serif;
-    padding-left: 15px; 
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0.5rem 1rem;
 }
 
 .currentUserBox h3{

@@ -7,9 +7,10 @@ import {
   fetchAllFormInfoApi,
   forminfoByformNameAndVersionApi,
   getTransactionsByFormnameAndVersionBetweenDates,
+  pdfDetailsApi,
   pdfDownloadApi,
 } from "../../LogbookReports/LogbookReportsApi";
-import { Button, IconButton } from "@mui/material";
+import { Button, IconButton, Typography } from "@mui/material";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 // import ReactPDF, {
@@ -39,7 +40,10 @@ const LogbookReportView = () => {
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);
-  // const [reportPdf, setReportPdf] = usePDF();
+  const [activityName, setActivityName] = useState("");
+  const [taskName, setTaskName] = useState("");
+  const [assetName, setAssetName] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     fetchAllFormInfo();
@@ -62,7 +66,18 @@ const LogbookReportView = () => {
     const updateCurrentData = async () => {
       if (transactionData.length > 0) {
         setGridData(transactionData);
+        const pdfDetails = async () => {
+          const data = await pdfDetailsApi(
+            transactionData[currentIndex].jobId,
+            transactionData[currentIndex].activityId
+          );
+          setActivityName(data.activityName || "NA");
+          setAssetName(data.assetName || "NA");
+          setTaskName(data.taskName || "NA");
+          console.log("pdfDetails : ", data);
+        };
         console.log("gridData : ", gridData);
+        pdfDetails();
       }
     };
     updateCurrentData();
@@ -125,6 +140,7 @@ const LogbookReportView = () => {
   };
 
   const handleSubmit = async (e) => {
+    setIsLoading(true);
     const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
     const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
     e.preventDefault();
@@ -143,95 +159,10 @@ const LogbookReportView = () => {
     } catch (error) {
       setError("Error fetching logbook data");
       console.error(error);
+    } finally {
+      setIsLoading(false);
     }
   };
-
-  // const styles = StyleSheet.create({
-  //   page: {
-  //     flexDirection: "row",
-  //     backgroundColor: "#E4E4E4",
-  //     padding: 10,
-  //   },
-  //   section: {
-  //     margin: 10,
-  //     padding: 10,
-  //     flexGrow: 1,
-  //   },
-  // });
-
-  // const handleExportPDF = async () => {
-  //   const pdfData = (
-  //     <Document>
-  //       <Page size="A4">
-  //         <View style={styles.page}>
-  //           <View style={styles.section}>
-  //             <View
-  //               style={{
-  //                 width: "100%",
-  //                 display: "flex",
-  //                 alignItems: "center",
-  //                 justifyContent: "space-between",
-  //               }}
-  //             >
-  //               <View className="card flex justify-content-center">
-  //                 <Image
-  //                   src="../components/shared/Image/Greenwave.jpg"
-  //                   alt="Greenwave logo"
-  //                 />
-  //               </View>
-  //               <View className="LogbookName">
-  //                 <Text>{gridData[currentIndex].formName}</Text>
-  //               </View>
-  //               <View className="HeaderRightSideText">
-  //                 <Text>{`Version Number: ${gridData[currentIndex].formversion}`}</Text>
-  //                 <Text>{`Format id: ${formatId}`}</Text>
-  //                 <Text>{`Document id: ${documentId}`}</Text>
-  //                 <Text>{`Time Stamp: ${gridData[currentIndex].transactionTimestamp}`}</Text>
-  //               </View>
-  //             </View>
-  //             <View>
-  //               <LogbookReportViewComponent gridData={gridData[currentIndex]} />
-  //               <View
-  //                 className="footer"
-  //                 style={{
-  //                   display: "flex",
-  //                   justifyContent: "space-around",
-  //                   width: "100%",
-  //                 }}
-  //               >
-  //                 <View className="FooterLeftSide">
-  //                   <Text>Greenwave Solutions Pvt Ltd.</Text>
-  //                   <Text>
-  //                     Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
-  //                   </Text>
-  //                   <Text>
-  //                     Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
-  //                   </Text>
-  //                   <Text>Phone-033 24148203, CIN-U72200WB2010PTC150431</Text>
-  //                   <Text>Email-info@greenwave.co.in</Text>
-  //                 </View>
-  //                 <View className="FooterRightSide">
-  //                   <Text>Task Name: NA</Text>
-  //                   <Text>{`Job Id: ${gridData[currentIndex].jobId}`}</Text>
-  //                   <Text>Activity Name: NA</Text>
-  //                   <Text>Asset: NA</Text>
-  //                   <Text>{`Activity Id: ${gridData[currentIndex].activityId}`}</Text>
-  //                 </View>
-  //               </View>
-  //               {gridData.length > 1 && (
-  //                 <View>
-  //                   <Text>More elements here</Text>
-  //                 </View>
-  //               )}
-  //             </View>
-  //           </View>
-  //         </View>
-  //       </Page>
-  //     </Document>
-  //   );
-  //   const blob = await pdfData.toBlob();
-  //   saveAs(blob, "logbook_report.pdf");
-  // };
 
   const handleExportPDF = async () => {
     const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
@@ -335,7 +266,7 @@ const LogbookReportView = () => {
       {showDataGrid && (
         <>
           <div>
-            {gridData.length !== 0 && (
+            {gridData.length !== 0 ? (
               <>
                 <div
                   style={{
@@ -367,9 +298,18 @@ const LogbookReportView = () => {
                   </div>
                 </div>
                 <div>
-                  <LogbookReportViewComponent
-                    gridData={gridData[currentIndex]}
-                  />
+                  <Button variant="contained" onClick={handleExportPDF}>
+                    Export PDF
+                  </Button>
+                </div>
+                <div>
+                  {isLoading ? (
+                    <div>Loading...</div>
+                  ) : (
+                    <LogbookReportViewComponent
+                      gridData={gridData[currentIndex]}
+                    />
+                  )}
                   <div
                     className="footer"
                     style={{
@@ -390,10 +330,10 @@ const LogbookReportView = () => {
                       <p>Email-info@greenwave.co.in</p>
                     </div>
                     <div className="FooterRightSide">
-                      <p>Task Name: NA </p>
+                      <p>Task Name: {taskName} </p>
                       <p>Job Id: {gridData[currentIndex].jobId} </p>
-                      <p>Activity Name: NA </p>
-                      <p>Asset: NA </p>
+                      <p>Activity Name: {activityName} </p>
+                      <p>Asset: {assetName} </p>
                       <p>Activity Id: {gridData[currentIndex].activityId} </p>
                     </div>
                   </div>
@@ -421,12 +361,15 @@ const LogbookReportView = () => {
                   )}
                 </div>
               </>
+            ) : (
+              <div>
+                <Typography variant="h6" component="h6">
+                  No Logbook found between Date Range{" "}
+                  {formatDateForMSSQL(fromDate)} and{" "}
+                  {formatDateForMSSQL(toDate)}
+                </Typography>
+              </div>
             )}
-          </div>
-          <div>
-            <Button variant="contained" onClick={handleExportPDF}>
-              Export PDF
-            </Button>
           </div>
         </>
       )}
