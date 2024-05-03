@@ -48,6 +48,7 @@ import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import ListSubheader from '@mui/material/ListSubheader';
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -160,6 +161,9 @@ const[refreshData,setRefreshData]=useState(false);
 const [currentEvents, setCurrentEvents] = useState([]);
 const [filteredEventsList,setfilteredEventsList]=useState([])
 
+//for disabling save button
+const [isSaveDisabled,setIsSaveDisabled]=useState(false);
+
 const handleReset=()=>
 {
   setActiveStep(0);
@@ -204,6 +208,7 @@ setIsRepeatChecked(false)
 
 setValidationForJobDetailsForModal(false)
 setValidationForActivityDetails(false)
+setIsSaveDisabled(false)
 
 }
 
@@ -297,12 +302,32 @@ let filteredEvents = [];
     // const isSelectedDateInPast =
     //   dateselected.start.toLocaleDateString() < currentDate;
     // const calendarApi = dateselected.view.calendar;
+    // console.log('Current Date : ',currentDate)
+    // console.log('Current Date String : ',dateselected.start.toLocaleDateString())
     // setCalendarEv(dateselected);
+//     const selectedDate = dateselected.start;
+// const selectedDay = selectedDate.getDate();
+// const selectedMonth = selectedDate.getMonth() + 1; // Adding 1 to get 1-indexed months
+// const selectedYear = selectedDate.getFullYear();
+// console.log('Selected Day : ',selectedDay)
+    
     console.log("Date Selected in Calendar : ", dateselected);
     const currentDate = new Date();
-    const isSelectedDateInPast = dateselected.start < currentDate;
+    console.log('Current Date : ',currentDate)
+    const selectedDate = dateselected.start;
+    const selectedDay = selectedDate.getDate();
+    const selectedMonth = selectedDate.getMonth() + 1; // Adding 1 to get 1-indexed months
+    const selectedYear = selectedDate.getFullYear();
+    console.log('Selected Day : ',selectedDay,'Compared with : ', dayjs().date())
+    console.log('Selected Month : ',selectedMonth,'Compared with : ', dayjs().month()+1)
+    console.log('Selected Year : ',selectedYear,'Compared with : ', dayjs().year())
+    const isSelectedDateInPast = selectedDay < dayjs().date() ||
+                                 selectedMonth < dayjs().month()+1 ||
+                                 selectedYear < dayjs().year()
+    ;
     const calendarApi = dateselected.view.calendar;
     setCalendarEv(dateselected);
+    console.log('Current isSelectedDateInPast : ',isSelectedDateInPast)
 
     calendarApi.unselect();
 
@@ -348,6 +373,16 @@ let filteredEvents = [];
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
     console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
+    //If eventStart is less than the current date then the job should not be allowed to update/delete
+    if(dayjs(info.event.start).isBefore(dayjs()))
+      {
+        console.log('Previous date was selected !')
+        setSeverityText(`Past Job cannot be modified ! `)
+        setSeverityType('error')
+        setSnackbarOpen(true)
+        return;
+      }
+
     let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,info.event.title)
     if(fetchedEventJob)
     {
@@ -393,6 +428,7 @@ let filteredEvents = [];
   const handleEventDialogClose = (event, reason) => {
     if (reason !== "backdropClick") {
       setEventModalClick(false);
+      setIsSaveDisabled(false)
       // handleReset()
     }
   };
@@ -498,38 +534,54 @@ let filteredEvents = [];
             });
           }
         }
-      } else if (selectedOption.toLowerCase().trim() === "department") {
+      } 
+      else if (selectedOption.toLowerCase().trim() === "department")
+     {
         console.log("Department Map : ", departmentMap);
-        let foundDeptObj=departmentMap.find(dept=>dept.groupOrDepartmentName.toLowerCase().trim()===task.split("=>")[0].toLowerCase().trim())
-        if (foundDeptObj) {
-          const current_dept = task.split("=>")[0].trim().toLowerCase();
-          const performerDeptId = foundDeptObj.groupOrDepartmentId;
-          
-          console.log("Dept to Find: ", current_dept, "Found Dept ID: ", performerDeptId);
-          
-          if (performerDeptId) {
-              groupOrDeptTaskObj = tempObj.map(item => ({
-                  ...item,
-                  performer: performerDeptId
+        if (departmentMap) {
+          let foundDeptObj = departmentMap.find(
+            (dept) =>
+              dept.groupOrDepartmentName.toLowerCase().trim() ===
+              task.split("=>")[0].toLowerCase().trim()
+          );
+          if (foundDeptObj) {
+            const current_dept = task.split("=>")[0].trim().toLowerCase();
+            const performerDeptId = foundDeptObj.groupOrDepartmentId;
+
+            console.log(
+              "Dept to Find: ",
+              current_dept,
+              "Found Dept ID: ",
+              performerDeptId
+            );
+
+            if (performerDeptId) {
+              groupOrDeptTaskObj = tempObj.map((item) => ({
+                ...item,
+                performer: performerDeptId,
               }));
+            }
           }
-      }
-      
-      //   let current_dept = task.split("=>")[0].toLowerCase();
-      //   console.log("Current Department : ", current_dept);
-      //   if (current_dept) {
-      //     let foundDeptId = departmentMap[current_dept];
-      //     console.log("Found Department ID : ", foundDeptId);
-      //     if (foundDeptId) {
-      //       groupOrDeptTaskObj = tempObj.map((item) => {
-      //         return {
-      //           ...item,
-      //           performer: foundDeptId,
-      //         };
-      //       });
-      //     }
-      //   }
-      // }
+        } else {
+          console.log("Departement Map was undefined ! ");
+          return null;
+        }
+
+        //   let current_dept = task.split("=>")[0].toLowerCase();
+        //   console.log("Current Department : ", current_dept);
+        //   if (current_dept) {
+        //     let foundDeptId = departmentMap[current_dept];
+        //     console.log("Found Department ID : ", foundDeptId);
+        //     if (foundDeptId) {
+        //       groupOrDeptTaskObj = tempObj.map((item) => {
+        //         return {
+        //           ...item,
+        //           performer: foundDeptId,
+        //         };
+        //       });
+        //     }
+        //   }
+        // }
       }
     }
 
@@ -671,18 +723,42 @@ const checkForValidationsJobDetailsModal=()=>
         else if(assetAvailable)
         {
           setSeverityText('Asset Not Available !')
-          setSeverityType('Error')
+          setSeverityType('error')
           setSnackbarOpen(true)
           return;
         }
         else
         {
+          let finalJobObj = createFinalJsonForPost();
+      console.log('Current Final Job : ',finalJobObj)
+      if(finalJobObj)
+        {
+      setFinalJob(finalJobObj);
+        }
+        else
+        {
+          setSeverityText('Error !')
+          setSeverityType('error')
+          setSnackbarOpen(true)
+          return;
+        }
          setActiveStep((prevActiveStep) => prevActiveStep + 1);
         }
       }
 
-      let finalJobObj = createFinalJsonForPost();
-      setFinalJob(finalJobObj);
+      // let finalJobObj = createFinalJsonForPost();
+      // console.log('Current Final Job : ',finalJobObj)
+      // if(finalJobObj)
+      //   {
+      // setFinalJob(finalJobObj);
+      //   }
+      //   else
+      //   {
+      //     setSeverityText('Error !')
+      //     setSeverityType('error')
+      //     setSnackbarOpen(true)
+      //     return;
+      //   }
       // return finalJobObj
     }
    // setActiveStep((prevActiveStep) => prevActiveStep + 1);
@@ -855,6 +931,7 @@ const checkForValidationsJobDetailsModal=()=>
   const handleSave = async () => 
   {
     console.log('handleSave() called')
+    setIsSaveDisabled(true)
     console.log("Current Repeat Till Date ",repeatJobDate)
 
     if(dayjs().isAfter(fromdate))
@@ -864,6 +941,7 @@ const checkForValidationsJobDetailsModal=()=>
       setSeverityText("Job can't be assigned in past ! Selected Time : "+fromdate.format("YYYY-MM-DD HH:mm"))
       setSeverityType('error')
       setSnackbarOpen(true)
+      setIsSaveDisabled(false)
       return;
     }
 
@@ -874,19 +952,20 @@ const checkForValidationsJobDetailsModal=()=>
       setSeverityText("Repeat till can't be assigned in past ! Repeat Till Time : "+repeatJobDate.format("YYYY-MM-DD HH:mm"))
       setSeverityType('error')
       setSnackbarOpen(true)
+      setIsSaveDisabled(false)
       return;
     }
     
     if(isRepeatChecked===true)
     {
-      const success= await postMultipleJobs(finalJob.scheduledJobStartTime,finalJob.scheduledJobEndTime)
-      if(success)
-      {
-        console.log("Data has been posted successfully !")
-        setSeverityText('Events added successfully ! ')
-        setSeverityType('success')
-        setSnackbarOpen(true);
-      }
+      const success= await postMultipleJobs(finalJob.scheduledJobStartTime,finalJob.scheduledJobEndTime)//snackbar info is already grtting invoked in the above method
+      // if(success)
+      // {
+      //   console.log("Data has been posted successfully !")
+      //   setSeverityText('Events added successfully ! ')
+      //   setSeverityType('success')
+      //   setSnackbarOpen(true);
+      // }
       return;
     }
     // const calendarApi = calendarEv.view.calendar;
@@ -957,14 +1036,23 @@ const handleListItemClick=async(data)=>
     console.log("Event Selected => ",data)
     console.log(' Event Title : ',data.title) //remember this is the taskname which will be used to get data from the database 
     console.log(' Event Start : ',data.start)
-    console.log(' Event Stop : ',data.end)
+    console.log(' Event Stop : ',data.eventEndTime)
     let eventStart=dayjs(data.start).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
-    let eventStop=dayjs(data.end).format(
+    let eventStop=dayjs(data.eventEndTime).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
     console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
+
+    if(dayjs(data.start).isBefore(dayjs()))
+      {
+        console.log('Previous date was selected !')
+        setSeverityText(`Past Job cannot be modified ! `)
+        setSeverityType('error')
+        setSnackbarOpen(true)
+        return;
+      }
     let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,data.title)
     if(fetchedEventJob)
     {
@@ -1015,7 +1103,7 @@ const handleListItemClick=async(data)=>
               Events
             </Typography>
             <Typography variant="caption" display="block" gutterBottom sx={{ color: "white" }}>
-              Selected Date : 
+              Date : 
             </Typography>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DesktopDatePicker  sx={{background:'white',color:'black'}} defaultValue={dayjs()} format="DD-MM-YYYY" onChange={(newValue)=>handleFilterEvents(newValue)}/>
@@ -1387,9 +1475,12 @@ const handleListItemClick=async(data)=>
                         variant="contained"
                         color="primary"
                         onClick={handleSave}
+                        disabled={isSaveDisabled}
                       >
                         Save
                       </Button>
+                      {isSaveDisabled &&
+                      <CircularProgress thickness={"5"}/>}
                     </Box>
                   </React.Fragment>
                 )}
