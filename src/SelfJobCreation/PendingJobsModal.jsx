@@ -6,13 +6,15 @@ import {
   IconButton,
   Modal,DialogContent
 } from "@mui/material";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Stack from "@mui/material/Stack";
 import { styled } from '@mui/material/styles';
 import Paper from '@mui/material/Paper';
 import dayjs from "dayjs";
 import Button from '@mui/material/Button';
 import { updateJobTime } from "./SelfJobCreationAPI";
+import { useNavigate } from "react-router-dom";
+import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi";
 
 
 const style = {
@@ -51,6 +53,29 @@ export default function PendingJobsModal({
 }
 
 ) {
+    const navigate=useNavigate();
+    const [transactionData, setTransactionData] = useState(null);
+
+
+    const fetchAllTransactionsData = async () => {
+      console.log('fetchAllTransactionsData() called')
+      let data = await getAllTransactions(
+        pendingJobDetailsForSelectedAsset.jobid,
+        pendingJobDetailsForSelectedAsset.activityid,
+        pendingJobDetailsForSelectedAsset.formname,
+        pendingJobDetailsForSelectedAsset.logbookversion
+      );
+      console.log("Current Response : ", data);
+      if (data) {
+        console.log("data", data);
+        setTransactionData(data[data.length - 1]);
+      }
+    };
+    useLayoutEffect(()=>
+  {
+    console.log('useEffect() for PendingJobsModal')
+    fetchAllTransactionsData(); 
+  },[])
 
     const handleDialogClose = (event, reason) => {
         if (reason !== "backdropClick") {
@@ -81,6 +106,43 @@ export default function PendingJobsModal({
 
       const pendingJobHeaders=["Job Id","Asset Id","Asset Name","Logbook","Performer","Reviewer","Current Status"]
       const pendingJobProps=["jobid","assetid","assetname","formname","performer","reviewer","status"]
+
+
+     const handleContinuePreviousLogbook = async () => {
+       console.log("handleContinuePreviousLogbook() called ");
+       const currentData = {
+         jobId: pendingJobDetailsForSelectedAsset.jobid,
+         activityId: pendingJobDetailsForSelectedAsset.activityid,
+         userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
+         formName: pendingJobDetailsForSelectedAsset.formname,
+         versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+         transactionData: transactionData,
+       };
+       console.log("Current Data : ", currentData);
+
+       let data = await getAllCellInfoByFormNameAndVersion(
+         pendingJobDetailsForSelectedAsset.formname,
+         pendingJobDetailsForSelectedAsset.logbookversion
+       );
+       console.log("Cell Details of Form : ", data);
+       if (data) {
+         navigate("/LogbookForm", {
+           state: {
+             jobId: pendingJobDetailsForSelectedAsset.jobid,
+             activityId: pendingJobDetailsForSelectedAsset.activityid,
+             userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
+             formName: pendingJobDetailsForSelectedAsset.formname,
+             versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+             transactionData: transactionData,
+           },
+         });
+       } else {
+         console.log("Logbook not found ! ");
+         setSnackbarMessage("Logbook Not found !");
+         setSnackbarSeverity("error");
+         setSnackbarOpen(true);
+       }
+     };
 
   return (
     <div>
@@ -170,8 +232,7 @@ export default function PendingJobsModal({
                     <Button variant="contained" onClick={updateJobDetails}>
                       Finish Last
                     </Button>
-                    <Button variant="contained">Continue Previous</Button>
-                    {/* Ask this Continue Previous */}
+                    <Button variant="contained" onClick={handleContinuePreviousLogbook}>Continue Previous</Button>
                     <Button variant="contained" onClick={updateJobDetails}>
                       Start New
                     </Button>

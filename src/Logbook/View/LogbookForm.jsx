@@ -700,8 +700,10 @@ function LogbookForm() {
         formName,
         versionNumber
       );
-
+      console.log("Current Form Details : ",data,formName,versionNumber)
       // Create an array of promises
+      if(data)
+      {
       const promises = data.map(async (item) => {
         await Promise.all(
           item.cellData.map(async (element) => {
@@ -781,9 +783,11 @@ function LogbookForm() {
           })
         );
       });
+    
 
       // // Wait for all promises to complete before updating state
       await Promise.all(promises);
+   
 
       // for (const item of data) {
       //   for (const element of item.cellData) {
@@ -825,6 +829,12 @@ function LogbookForm() {
         data[0].cellData.reduce((sum, elem) => sum + elem.colsSpan, 0)
       );
     }
+    else
+    {
+      console.log('Logbook not found ! ')
+    }
+  }
+    
     fetchData();
   }, []);
 

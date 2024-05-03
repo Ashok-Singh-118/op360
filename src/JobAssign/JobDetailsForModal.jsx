@@ -230,6 +230,12 @@ const JobDetailForModal = ({
     }
 
   }
+  function createUserDropdown(userName, userValue) {
+    return {
+      userName: userName,
+      userValue: userValue
+    };
+  }
 
   async function getAllApprover() {
     console.log('getAllApprover()')
@@ -245,8 +251,7 @@ const JobDetailForModal = ({
       let approverList=[];
       userList.forEach(user=>{if(
         user.allotedPages.includes("JobReviewer"))
-        approverList.push(user.userId
-          )})
+        approverList.push(createUserDropdown('('+user.userName+')',user.userId))})
      
       setApproverList(approverList);
     }
@@ -718,9 +723,12 @@ error={validationForJobDetailsForModal&&currentJobName===''}
       error={validationForJobDetailsForModal&&approver===''}
     >
       {approverList && approverList.length>0 && approverList.map((item, index) => (
-        <MenuItem key={index} value={item}>
-          {item}
-        </MenuItem>
+         <MenuItem key={index} value={item.userValue}>
+         <span style={{ fontWeight: "bold" }}>
+           {item.userName}
+         </span>
+         {" " + item.userValue}
+       </MenuItem>
       ))}
        {approverList && approverList.length===0 &&<LinearProgress/>} 
     </Select>

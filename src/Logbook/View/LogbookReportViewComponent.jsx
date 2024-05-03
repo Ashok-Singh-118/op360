@@ -10,6 +10,10 @@ export default function LogbookReportViewComponent({ gridData }) {
   const containerStyleHeight = 100;
 
   useEffect(() => {
+    console.log(
+      "LogbookReportViewComponent gridData.formName :=>  ",
+      gridData.formName
+    );
     async function fetchData() {
       let data = await getAllCellInfoByFormNameAndVersion(
         gridData.formName,

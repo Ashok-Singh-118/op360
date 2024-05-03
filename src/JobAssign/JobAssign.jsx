@@ -291,12 +291,18 @@ let filteredEvents = [];
     //   month: "long",
     //   day: "numeric",
     // });
+    // console.log("Date Selected in Calendar : ", dateselected);
+    // const currentDate = new Date().toLocaleDateString();
+    // const isSelectedDateInPast =
+    //   dateselected.start.toLocaleDateString() < currentDate;
+    // const calendarApi = dateselected.view.calendar;
+    // setCalendarEv(dateselected);
     console.log("Date Selected in Calendar : ", dateselected);
-    const currentDate = new Date().toLocaleDateString();
-    const isSelectedDateInPast =
-      dateselected.start.toLocaleDateString() < currentDate;
+    const currentDate = new Date();
+    const isSelectedDateInPast = dateselected.start < currentDate;
     const calendarApi = dateselected.view.calendar;
     setCalendarEv(dateselected);
+
     calendarApi.unselect();
 
     // if (title) {
@@ -873,6 +879,13 @@ const checkForValidationsJobDetailsModal=()=>
     if(isRepeatChecked===true)
     {
       const success= await postMultipleJobs(finalJob.scheduledJobStartTime,finalJob.scheduledJobEndTime)
+      if(success)
+      {
+        console.log("Data has been posted successfully !")
+        setSeverityText('Events added successfully ! ')
+        setSeverityType('success')
+        setSnackbarOpen(true);
+      }
       return;
     }
     // const calendarApi = calendarEv.view.calendar;

@@ -19,13 +19,13 @@ const LView = () => {
   const [allFormInfo, setAllFormInfo] = useState([]);
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
-  const [transactionData, setTransactionData] = useState([]);
+  const [transactionData, setTransactionData] = useState();
   const [error, setError] = useState("");
   const [departments, setDepartments] = useState([]);
   const [logbooks, setLogbooks] = useState([]);
   const [versions, setVersions] = useState([]);
   const [showDataGrid, setShowDataGrid] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // const [currentIndex, setCurrentIndex] = useState(0);
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);
@@ -44,25 +44,23 @@ const LView = () => {
   // }, [selectedLogbook]);
 
   useEffect(() => {
-    console.log("transactionData.length : ", transactionData.length);
+    console.log("transactionData : ", transactionData);
     const updateCurrentData = async () => {
-      if (transactionData.length > 0) {
-        setGridData(transactionData);
-        console.log("gridData : ", gridData);
-      }
+      setGridData(transactionData);
+      console.log("gridData : ", gridData);
     };
     updateCurrentData();
   }, [transactionData]);
 
-  const handleNext = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % gridData.length);
-  };
+  // const handleNext = () => {
+  //   setCurrentIndex((prevIndex) => (prevIndex + 1) % gridData.length);
+  // };
 
-  const handlePrev = () => {
-    setCurrentIndex(
-      (prevIndex) => (prevIndex - 1 + gridData.length) % gridData.length
-    );
-  };
+  // const handlePrev = () => {
+  //   setCurrentIndex(
+  //     (prevIndex) => (prevIndex - 1 + gridData.length) % gridData.length
+  //   );
+  // };
 
   // const forminfoByformNameAndVersion = async () => {
   //   const data = await forminfoByformNameAndVersionApi(
@@ -125,8 +123,9 @@ const LView = () => {
       {showDataGrid && (
         <>
           <div>
-            {gridData.length !== 0 && (
+            {gridData && (
               <>
+                {gridData.formName}
                 <div
                   style={{
                     width: "100%",
@@ -135,31 +134,21 @@ const LView = () => {
                     justifyContent: "space-between",
                   }}
                 >
-                  <div className="card flex justify-content-center">
-                    {/* <Image
-                      src="../components/shared/Image/Greenwave.jpg"
-                      alt="Greenwave logo"
-                    /> */}
-                  </div>
+                  <div className="card flex justify-content-center"></div>
                   <div className="LogbookName">
-                    <span>{gridData[currentIndex].formName}</span>
+                    <span>{gridData.formName}</span>
                   </div>
                   <div className="HeaderRightSideText">
                     <p>
-                      Version Number:{" "}
-                      <span>{gridData[currentIndex].formversion}</span>
+                      Version Number: <span>{gridData.formversion}</span>
                     </p>
                     <p>Format id: {formatId}</p>
                     <p>Document id: {documentId}</p>
-                    <p>
-                      Time Stamp: {gridData[currentIndex].transactionTimestamp}
-                    </p>
+                    <p>Time Stamp: {gridData.transactionTimestamp}</p>
                   </div>
                 </div>
                 <div>
-                  <LogbookReportViewComponent
-                    gridData={gridData[currentIndex]}
-                  />
+                  <LogbookReportViewComponent gridData={gridData} />
                   <div
                     className="footer"
                     style={{
@@ -181,34 +170,12 @@ const LView = () => {
                     </div>
                     <div className="FooterRightSide">
                       <p>Task Name: NA </p>
-                      <p>Job Id: {gridData[currentIndex].jobId} </p>
+                      <p>Job Id: {gridData.jobId} </p>
                       <p>Activity Name: NA </p>
                       <p>Asset: NA </p>
-                      <p>Activity Id: {gridData[currentIndex].activityId} </p>
+                      <p>Activity Id: {gridData.activityId} </p>
                     </div>
                   </div>
-                  {gridData.length > 1 && (
-                    <div>
-                      <IconButton
-                        disabled={currentIndex === 0}
-                        onClick={handlePrev}
-                        variant="contained"
-                        color="primary"
-                        size="large"
-                      >
-                        <ArrowCircleLeftIcon fontSize="inherit" />
-                      </IconButton>
-                      <IconButton
-                        disabled={currentIndex === gridData.length - 1}
-                        onClick={handleNext}
-                        variant="contained"
-                        color="primary"
-                        size="large"
-                      >
-                        <ArrowCircleRightIcon fontSize="inherit" />
-                      </IconButton>
-                    </div>
-                  )}
                 </div>
               </>
             )}

@@ -164,7 +164,8 @@ export const getTransactionByJobidAndActivityidApi = async (
         "&activityId=" +
         activityId
     );
-    console.log(response.data.payload);
+    console.log("response.data : => ", response.data);
+    console.log("response.data.payload : ==> ", response.data.payload);
     return response.data.payload;
   } catch (error) {
     console.error(error);
