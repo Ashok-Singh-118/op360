@@ -16,6 +16,7 @@ import React, { useEffect, useState } from "react";
 import ApprovedTable from "./ApproveTable";
 import axios from 'axios';
 import Chart from "./Chart";
+import { useNavigate } from "react-router-dom";
 
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
@@ -31,8 +32,10 @@ const JobReviewer = () => {
   const [approvedCount,setApprovedCount]=useState(0)
   const [rejectedCount,setRejectedCount]=useState(0)
   const [filter,setFilter]=useState("")
+  const navigate=useNavigate()
   const reviewer='info@greenwave.co.in'
   //useEffect(()=>{////console.log("Jobs::::"+JSON.stringify(jobs))},[jobs])
+  
   const fetchData=async()=>{
     try {
       //////console.log("Step 0")
@@ -118,7 +121,7 @@ const JobReviewer = () => {
                         variant="contained"
                         color="warning"
                         startIcon={<AutorenewOutlinedIcon fontSize="small" />}
-                        size="small"
+                        size="small" 
                       >
                         {pendingCount}
                       </Button>
