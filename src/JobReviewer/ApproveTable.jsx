@@ -81,15 +81,35 @@ const handleFilterChange=(event)=>{
   // };
   const handleRowClick = (index) => {
     ////console.log("Handle row click");
-    const newRows=Array(rows.length).fill(false)
-    let newOpenRows=null
-    newOpenRows=(openRows.length===0)?newRows:openRows
+    const newRows = Array(rows.length).fill(false);
+    let newOpenRows = null;
+    newOpenRows = openRows.length === 0 ? newRows : openRows;
     newOpenRows = newOpenRows.map((row, i) => (i === index ? !row : false));
-    //console.log("New open rows: " + JSON.stringify(newRows));
-    //console.log("::::"+JSON.stringify(rows[index].task.activityList))
-    setTimelineEvent(rows[index].task.activityList)
+    let timeline = [];
+    console.log(rows[index].task.activityList)
+    rows[index].task.activityList.forEach(item => {
+        const sequence = item.sequence; // Extracting sequence from activityId
+        const activityStatus = item.activityStatus;
+        // Check if a sequence object already exists
+        const sequenceObject = timeline.find(obj => obj.sequence === sequence);
+        if (sequenceObject) {
+            // If sequence object exists, push activity to its activity array
+            sequenceObject.activity.push({ activityName: item.activityName,activityStatus: item.actvityStatus });
+        } else {
+            // If sequence object does not exist, create a new sequence object
+            console.log("Activitystatus:"+activityStatus)
+            timeline.push({
+                sequence,
+                activity: [{ activityName: item.activityName, activityStatus:item.actvityStatus }],
+                
+            });
+        }
+    });
+    console.log("Event:::"+JSON.stringify(timeline))
+    setTimelineEvent(timeline);
     setOpenRows(newOpenRows);
 };
+
 
   const handleReview=(job)=>{
     
