@@ -34,6 +34,7 @@ import { useMemo } from "react";
 import LinearProgress from '@mui/material/LinearProgress';
 import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 
 // assetGroup,
 // assetGroupList,
@@ -560,100 +561,98 @@ const renderSelectGroup = useMemo(() => {
 
   return (
     <>
-    <Grid container spacing={2}>
-      {/* <Grid item xs={12}>
+      <Grid container spacing={2}>
+        {/* <Grid item xs={12}>
         <Typography>Your details</Typography>
       </Grid> */}
 
-      <Grid item xs={12}>
-        <FormControl required fullWidth>
-          <InputLabel id="demo-simple-select-required-label">
-            Asset Group
-          </InputLabel>
-          <Select
-            labelId="demo-simple-select-required-label"
-            id="demo-simple-select-required"
-            label="Asset Group"
-            value={assetGroup}
-           // onChange={(event) => setAssetGroup(event.target.value)}
-           onChange={handleAssetChange}
-            title="Asset Group"
-            //   disabled={elem.disabled}
-            required={true}
-            // error={true}
-            error={validationForJobDetailsForModal&&assetGroup===''}
-          >
-            {assetGroupList.map((itm, index) => (
-              <MenuItem key={index} value={itm}>
-                {itm}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Grid>
+        <Grid item xs={12}>
+          <FormControl required fullWidth>
+            <InputLabel id="demo-simple-select-required-label">
+              Asset Group
+            </InputLabel>
+            <Select
+              labelId="demo-simple-select-required-label"
+              id="demo-simple-select-required"
+              label="Asset Group"
+              value={assetGroup}
+              // onChange={(event) => setAssetGroup(event.target.value)}
+              onChange={handleAssetChange}
+              title="Asset Group"
+              //   disabled={elem.disabled}
+              required={true}
+              // error={true}
+              error={validationForJobDetailsForModal && assetGroup === ""}
+            >
+              {assetGroupList.map((itm, index) => (
+                <MenuItem key={index} value={itm}>
+                  {itm}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Grid>
 
-      <Grid item xs={12}>
-        <FormControl required disabled={assetGroup === ""}>
-          <FormLabel id="demo-controlled-radio-buttons-group">
-            Filter By
-          </FormLabel>
-          <RadioGroup
-            row
-            aria-labelledby="demo-controlled-radio-buttons-group"
-            name="controlled-radio-buttons-group"
-            value={selectedOption}
-            onChange={(event) =>{
-               handleSelectedOption(event, setSelectedOption)
-               setTask('')
-              //  setFromdate(dayjs())
-               setCurrentTotalActivityDuration(0)//Resetting if the parent Filter By changes
-
-              }
-            }
-          >
-            <FormControlLabel
-              value="UserGroup"
-              control={<Radio />}
-              label="User Group"
-            />
-            <FormControlLabel
-              value="Department"
-              control={<Radio />}
-              label="Department"
-            />
-            {/* <FormControlLabel
+        <Grid item xs={12}>
+          <FormControl required disabled={assetGroup === ""}>
+            <FormLabel id="demo-controlled-radio-buttons-group">
+              Filter By
+            </FormLabel>
+            <RadioGroup
+              row
+              aria-labelledby="demo-controlled-radio-buttons-group"
+              name="controlled-radio-buttons-group"
+              value={selectedOption}
+              onChange={(event) => {
+                handleSelectedOption(event, setSelectedOption);
+                setTask("");
+                //  setFromdate(dayjs())
+                setCurrentTotalActivityDuration(0); //Resetting if the parent Filter By changes
+              }}
+            >
+              <FormControlLabel
+                value="UserGroup"
+                control={<Radio />}
+                label="User Group"
+              />
+              <FormControlLabel
+                value="Department"
+                control={<Radio />}
+                label="Department"
+              />
+              {/* <FormControlLabel
               value="Individuals"
               control={<Radio />}
               label="Individuals"
             /> */}
-          </RadioGroup>
-        </FormControl>
-      </Grid>
+            </RadioGroup>
+          </FormControl>
+        </Grid>
 
-      <Grid item xs={12}>
-
-
-<FormControl fullWidth disabled={selectedOption === ""}
-  error={validationForJobDetailsForModal&&task===''}
->
-        <InputLabel htmlFor="taskSelect">Task</InputLabel>
-        <Select
-          fullWidth
-          value={task}
+        <Grid item xs={12}>
+          <FormControl
+            fullWidth
+            disabled={selectedOption === ""}
+            error={validationForJobDetailsForModal && task === ""}
+          >
+            <InputLabel htmlFor="taskSelect">Task</InputLabel>
+            <Select
+              fullWidth
+              value={task}
               onChange={handleTaskChange}
-          //defaultValue=""
-          required={true}
-          label="Task"
-        
-        >
-          {taskDropdownList.length>0&&taskDropdownList?.map(list => renderSelectGroup(list))}
-          {taskDropdownList.length===0&&<LinearProgress />}
-        </Select>
-      </FormControl>
-      </Grid>
+              //defaultValue=""
+              required={true}
+              label="Task"
+            >
+              {taskDropdownList.length > 0 &&
+                taskDropdownList?.map((list) => renderSelectGroup(list))}
+              {taskDropdownList.length === 0 && <LinearProgress />}
+            </Select>
+          </FormControl>
+        </Grid>
 
-      <Grid item xs={12} >
-        {/* <TextField
+        <Grid item xs={12}>
+          {/* <TextField
           fullWidth
           label="Assigned To : "
           value={name}
@@ -661,33 +660,45 @@ const renderSelectGroup = useMemo(() => {
           // onBlur={() => onCellValueChange(col)}
           required={true}
         /> */}
-      
-         <Typography  variant="caption" gutterBottom sx={{fontSize:'15px',paddingBottom:'30px',paddingRight:'30px'}}>
-         Assigned To : 
-      </Typography>
-      <FormControl disabled={task === ""}>
-        <div style={{display:'flex'}}>
-        <div>{selectedOption}</div>
-         <Switch
-         
-      checked={toggleChecked}
-      onChange={handleChange}
-      inputProps={{ 'aria-label': 'controlled' }}
-    />
-    <div>Individuals</div>
-    </div>
-    
-    </FormControl>
 
-      </Grid>
-<Grid item xs={12} >
-<TextField id="outlined-basic" label="JobName" variant="outlined" fullWidth disabled={task===''}
-value={currentJobName}
-onChange={(e)=>{setCurrentJobName(e.target.value)}}
-error={validationForJobDetailsForModal&&currentJobName===''}
-/>
-  </Grid>
-      {/* <Grid item xs={12}>
+          <Typography
+            variant="caption"
+            gutterBottom
+            sx={{
+              fontSize: "15px",
+              paddingBottom: "30px",
+              paddingRight: "30px",
+            }}
+          >
+            Assigned To :
+          </Typography>
+          <FormControl disabled={task === ""}>
+            <div style={{ display: "flex" }}>
+              <div>{selectedOption}</div>
+              <Switch
+                checked={toggleChecked}
+                onChange={handleChange}
+                inputProps={{ "aria-label": "controlled" }}
+              />
+              <div>Individuals</div>
+            </div>
+          </FormControl>
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            id="outlined-basic"
+            label="JobName"
+            variant="outlined"
+            fullWidth
+            disabled={task === ""}
+            value={currentJobName}
+            onChange={(e) => {
+              setCurrentJobName(e.target.value);
+            }}
+            error={validationForJobDetailsForModal && currentJobName === ""}
+          />
+        </Grid>
+        {/* <Grid item xs={12}>
         <FormControl required fullWidth>
           <InputLabel id="demo-simple-select-required-label">
             Approver
@@ -711,8 +722,8 @@ error={validationForJobDetailsForModal&&currentJobName===''}
         </FormControl>
       </Grid> */}
 
-<Grid item xs={12}>
-  <FormControl fullWidth disabled={task===''}
+        <Grid item xs={12}>
+          {/* <FormControl fullWidth disabled={task===''}
    
   >
     <InputLabel>Approver</InputLabel>
@@ -732,129 +743,145 @@ error={validationForJobDetailsForModal&&currentJobName===''}
       ))}
        {approverList && approverList.length===0 &&<LinearProgress/>} 
     </Select>
-  </FormControl>
-</Grid>
+  </FormControl> */}
 
+          <UsersDropdown
+            usersDropdownList={approverList}
+            selectedOption={approver}
+            dropdownLabel={"Approver"}
+            handleDropdownChange={(event) => setApprover(event.target.value)}
+            error={validationForJobDetailsForModal && approver === ""}
+            fullWidth={true}
+            disabled={task===''}
+            // currentRow={row}
+          />
+        </Grid>
 
-      <Grid item xs={12}>
-        <FormControl disabled={task===''}>
-          <FormLabel id="demo-controlled-radio-buttons-group">
-            Weekdays
-          </FormLabel>
-          <RadioGroup
-            row
-            aria-labelledby="demo-controlled-radio-buttons-group"
-            name="controlled-radio-buttons-group"
-            value={weekdays}
-            onChange={(event) => setWeekdays(event.target.value)}
-          >
-            <FormControlLabel
-              value="5"
-              control={<Radio />}
-              label="Exclude Sat-Sun"
-            />
-            <FormControlLabel
-              value="6"
-              control={<Radio />}
-              label="Exclude Sunday"
-            />
-            <FormControlLabel value="7" control={<Radio />} label="All" />
-          </RadioGroup>
-        </FormControl>
-      </Grid>
+        <Grid item xs={12}>
+          <FormControl disabled={task === ""}>
+            <FormLabel id="demo-controlled-radio-buttons-group">
+              Weekdays
+            </FormLabel>
+            <RadioGroup
+              row
+              aria-labelledby="demo-controlled-radio-buttons-group"
+              name="controlled-radio-buttons-group"
+              value={weekdays}
+              onChange={(event) => setWeekdays(event.target.value)}
+            >
+              <FormControlLabel
+                value="5"
+                control={<Radio />}
+                label="Exclude Sat-Sun"
+              />
+              <FormControlLabel
+                value="6"
+                control={<Radio />}
+                label="Exclude Sunday"
+              />
+              <FormControlLabel value="7" control={<Radio />} label="All" />
+            </RadioGroup>
+          </FormControl>
+        </Grid>
 
-      <Grid item xs={6}>
+        <Grid item xs={6}>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <MobileDateTimePicker
               //   defaultValue={dayjs(elem.date) || null}
-             
+
               label="From Date"
               value={fromdate}
-              onChange={(newValue) => handleFromDateChange(newValue,setFromdate)}
+              onChange={(newValue) =>
+                handleFromDateChange(newValue, setFromdate)
+              }
               // renderInput={(params) => <TextField {...params} />}
               //   disabled={!elem.editable || elem.disabled}
-              disabled={task===''}
-              
+              disabled={task === ""}
               format="DD-MM-YYYY HH:mm"
               sx={{ width: "100%" }}
               minDate={dayjs()}
-            
-            >
-
-            </MobileDateTimePicker>
+            ></MobileDateTimePicker>
           </LocalizationProvider>
-      </Grid>
+        </Grid>
 
-      <Grid item xs={6}>
-        <>
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <MobileDateTimePicker disabled
-              //   defaultValue={dayjs(elem.date) || null}
+        <Grid item xs={6}>
+          <>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <MobileDateTimePicker
+                disabled
+                //   defaultValue={dayjs(elem.date) || null}
 
-              label="To Date"
-              value={todate}
-             // onChange={(newValue) => setTodate(newValue)}
-              // renderInput={(params) => <TextField {...params} />}
-              //   disabled={!elem.editable || elem.disabled}
-              //openTo="mon"
-              format="DD-MM-YYYY HH:mm"
-              sx={{ width: "100%" }}
-              minDate={dayjs()}
-             // minTime={dayjs()}
-            />
-          </LocalizationProvider>
-        </>
-      </Grid>
+                label="To Date"
+                value={todate}
+                // onChange={(newValue) => setTodate(newValue)}
+                // renderInput={(params) => <TextField {...params} />}
+                //   disabled={!elem.editable || elem.disabled}
+                //openTo="mon"
+                format="DD-MM-YYYY HH:mm"
+                sx={{ width: "100%" }}
+                minDate={dayjs()}
+                // minTime={dayjs()}
+              />
+            </LocalizationProvider>
+          </>
+        </Grid>
 
-      <Grid item xs={12}>
-        <FormControl fullWidth  error={validationForJobDetailsForModal&&priority===''}>
-          <InputLabel id="demo-simple-select-required-label">
-            Priority
-          </InputLabel>
-          <Select
-            labelId="demo-simple-select-required-label"
-            id="demo-simple-select-required"
-            label="Priority"
-            value={priority}
-            //defaultValue={priority || "Critical"}
-            onChange={(event) => setPriority(event.target.value)}
-            title="Priority"
-            //   disabled={elem.disabled}
-           
+        <Grid item xs={12}>
+          <FormControl
+            fullWidth
+            error={validationForJobDetailsForModal && priority === ""}
           >
-            {priorityList.map((itm, index) => (
-              <MenuItem key={index} value={itm}>
-                {itm}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Grid>
+            <InputLabel id="demo-simple-select-required-label">
+              Priority
+            </InputLabel>
+            <Select
+              labelId="demo-simple-select-required-label"
+              id="demo-simple-select-required"
+              label="Priority"
+              value={priority}
+              //defaultValue={priority || "Critical"}
+              onChange={(event) => setPriority(event.target.value)}
+              title="Priority"
+              //   disabled={elem.disabled}
+            >
+              {priorityList.map((itm, index) => (
+                <MenuItem key={index} value={itm}>
+                  {itm}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Grid>
 
-      <Grid item xs={12}>
-  
-      <Autocomplete
-        id="job-Tag"
-        freeSolo
-        options={tagList.map((option) => option)}
-        clearIcon={false}
-        value={tag}
-        onChange={(event, newValue) => {
-          if (newValue) {
-            setTag(newValue);
-          }
-        }}
-        renderInput={(params) => <TextField {...params} label='TAG( Group Id )'  
-        // error={validationForJobDetailsForModal&&tag===''} 
-        value={tag}
-        onChange={(event) => {
-          console.log(event.target.value)
-          setTag(event.target.value)}} />}
-      />
+        <Grid item xs={12}>
+          <Autocomplete
+            id="job-Tag"
+            freeSolo
+            options={tagList.map((option) => option)}
+            clearIcon={false}
+            value={tag}
+            onChange={(event, newValue) => {
+              if (newValue) {
+                setTag(newValue);
+              }
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="TAG( Group Id )"
+                // error={validationForJobDetailsForModal&&tag===''}
+                value={tag}
+                onChange={(event) => {
+                  console.log(event.target.value);
+                  setTag(event.target.value);
+                }}
+              />
+            )}
+          />
+        </Grid>
+        {/* {tag} */}
       </Grid>
-      {/* {tag} */}
-    </Grid>
-     {/* <Snackbar
+      {/* <Snackbar
       open={snackbarOpen}
      autoHideDuration={6000}
      
@@ -872,7 +899,7 @@ error={validationForJobDetailsForModal&&currentJobName===''}
         
       </MuiAlert>
    </Snackbar> */}
-   </>
+    </>
   );
 };
 

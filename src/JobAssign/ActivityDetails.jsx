@@ -675,7 +675,7 @@ const handleCopyToAllPerformers=async(event)=>
                 </StyledTableCell>
 
                 <StyledTableCell align="center">
-                  <FormControl required fullWidth disabled={!toggleChecked}>
+                  {/* <FormControl required fullWidth disabled={!toggleChecked}>
                     <InputLabel id="demo-simple-select-required-label">
                       Select Performer
                     </InputLabel>
@@ -707,7 +707,24 @@ const handleCopyToAllPerformers=async(event)=>
                       ))}
                       {performerList.length === 0 && <LinearProgress />}
                     </Select>
-                  </FormControl>
+                  </FormControl> */}
+
+                  <UsersDropdown
+                    usersDropdownList={performerList}
+                    selectedOption={row.performer}
+                    dropdownLabel={"Select performer"}
+                    handleDropdownChange={(event) => {
+                      handlePerformerChange(event, row, index);
+                    }}
+                    error={
+                      toggleChecked &&
+                      validationForActivityDetails &&
+                      row.performer === ""
+                    }
+                    currentRow={row}
+                    style={{minWidth:'400px'}}
+                    disabled={!toggleChecked}
+                  />
                 </StyledTableCell>
                 <StyledTableCell align="center">
                   {/* <FormControl required fullWidth>
@@ -741,21 +758,17 @@ const handleCopyToAllPerformers=async(event)=>
                     </Select>
                   </FormControl> */}
                   <UsersDropdown
-                  usersDropdownList={approverList}
-                  selectedOption={row.approver}
-                  dropdownLabel={"Select Approver"}
-                  handleDropdownChange={(event) => {
-                    handleApproverChange(event, row, index);
-                  }}
-                  error={
-                    validationForActivityDetails && row.approver === ""
-                  }
-                  currentRow={row}
-                  
+                    usersDropdownList={approverList}
+                    selectedOption={row.approver}
+                    dropdownLabel={"Select Approver"}
+                    handleDropdownChange={(event) => {
+                      handleApproverChange(event, row, index);
+                    }}
+                    error={validationForActivityDetails && row.approver === ""}
+                    currentRow={row}
+                    style={{minWidth:'400px'}}
                   />
                 </StyledTableCell>
-
-
 
                 {/* {selectedOption === "UserGroup" ? (
                 <StyledTableCell align="center">
@@ -779,9 +792,11 @@ const handleCopyToAllPerformers=async(event)=>
                   {/* {(row.assetAvailable && (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
                   )) || <CancelIcon sx={{ color: "red" }} />} */}
-                   {row.assetAvailable && row.assetName && row.assetName.length>0 ? (
+                  {row.assetAvailable &&
+                  row.assetName &&
+                  row.assetName.length > 0 ? (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  ) :  row.assetName.length === 0 ? (
+                  ) : row.assetName.length === 0 ? (
                     <div>-</div>
                   ) : (
                     <CancelIcon sx={{ color: "red" }} />
@@ -808,9 +823,9 @@ const handleCopyToAllPerformers=async(event)=>
                       }
                       fullWidth
                     >
-                       <MenuItem key={"Select One"} value={""}>
-                            {"Select One"}
-                          </MenuItem>
+                      <MenuItem key={"Select One"} value={""}>
+                        {"Select One"}
+                      </MenuItem>
                       {row.assetNameList &&
                         row.assetNameList.length > 0 &&
                         row.assetNameList.map((itm, index) => (
