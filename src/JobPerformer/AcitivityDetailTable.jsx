@@ -10,7 +10,7 @@ import SearchIcon from '@mui/icons-material/Search';
 // import "primeflex/primeflex.css";
 import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Paper } from "@mui/material";
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { Typography } from "@mui/material";
@@ -21,6 +21,7 @@ import  axios  from 'axios'
 export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails}) {
   const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
+  const navigate=useNavigate()
   const filteredRows = activityDetails.filter((row) => {
     if (activityDetails && activityDetails.length > 0) {
       return Object.values(row).some((value) =>
@@ -68,7 +69,31 @@ export default function ActivityDetailTable({ activityDetails,filter,setFilter, 
   
   return true;
 }
+function handleLinkClick(row)  {
+  console.log("handleClick Reviewer",{
+    jobId: "row.jobID",
+    activityId: "activity.activityId",
+    userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+    formName: "activity.logbook",
+    versionNumber: null,
+    transactionData:null,//for the first time the transaction data is null
+  })
+  navigate("/LogbookForm",  {
+    state:{
+      jobId: row.jobId,
+      activityId: row.activityId,
+      userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+      formName: row.logbook,
+      versionNumber: 1,
+      transactionData:1,//for the first time the transaction data is null
+    }
 
+  });
+
+  // navigate({pathname:"/LogbookForm", 
+  //   state: "Hello"
+  // });
+}
 const handleFilterChange=(event)=>{
   //console.log("Filter::"+event.target.value)
   setFilter(event.target.value)
@@ -297,7 +322,7 @@ const handleFileUpload = (event,rowData) => {
                 </TableCell>
                 <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Link to={`/logbook`}>{row.activityName}</Link> :
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
                   <Typography>{row.activityName}</Typography>
                 }</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
@@ -374,7 +399,8 @@ const handleFileUpload = (event,rowData) => {
                 
                 <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Link to={`/logbook`}>{row.activityName}</Link> :
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
+                  
                   <Typography>{row.activityName}</Typography>
                 }</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
@@ -450,7 +476,8 @@ const handleFileUpload = (event,rowData) => {
                 
                 <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Link to={`/logbook`}>{row.activityName}</Link> :
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
+                  
                   <Typography>{row.activityName}</Typography>
                 }</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>

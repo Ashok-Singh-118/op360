@@ -16,6 +16,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import  axios  from 'axios'
 import ConfirmationDialog from './ConfirmationDialog';
 import SearchIcon from '@mui/icons-material/Search';
+import { useNavigate } from 'react-router-dom';
 
 const styles = {
   typography: {
@@ -38,7 +39,7 @@ export default function ActivityReviewTable({ rows,filter, setFilter }) {
   const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
   const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
   const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
-  
+  const navigate=useNavigate()
   console.log("Rows:::"+JSON.stringify(rows))
 
 const handleFilterChange=(event)=>{
@@ -60,6 +61,32 @@ const handleFilterChange=(event)=>{
     setJobHandleConfirm(null)
     setActivityHandleConfirm(null)
     setValueHandleConfirm(null)
+  }
+
+  function handleLinkClick(row,activity) {
+    // console.log("handleClick Reviewer",{
+    //   jobId: "row.jobID",
+    //   activityId: "activity.activityId",
+    //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+    //   formName: "activity.logbook",
+    //   versionNumber: null,
+    //   transactionData:null,//for the first time the transaction data is null
+    // })
+    navigate("/LogbookForm",  {
+      state:{
+        jobId: row.jobID,
+        activityId: activity.activityId,
+        userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+        formName: activity.logbook,
+        versionNumber: 1,
+        transactionData:1,//for the first time the transaction data is null
+      }
+  
+    });
+  
+    // navigate({pathname:"/LogbookForm", 
+    //   state: "Hello"
+    // });
   }
   const handleDialogOpen=(job,activity,value)=>{
     setOpenDialog(true)
@@ -347,7 +374,11 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                             <TableRow key={activityIndex}>
                               <TableCell>{activity.sequence}</TableCell>
                               <TableCell>{activity.activityName}</TableCell>
-                              <TableCell>{activity.logbook}</TableCell>
+                              <TableCell>{activity.activityStatus !== 'Not Started' ?
+                                <Button onClick={()=>{handleLinkClick(row,activity)}}>{activity.logbook}</Button> :
+                                
+                                <Typography>{activity.logbook}</Typography>
+                              }</TableCell>
                               <TableCell>{activity.scheduledActivityStartTime}</TableCell>
                               <TableCell>{activity.scheduledActivityEndTime}</TableCell>
                               <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
