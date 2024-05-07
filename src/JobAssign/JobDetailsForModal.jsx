@@ -513,16 +513,22 @@ const renderSelectGroup = useMemo(() => {
     const selectedTime = dayjs(newValue);
   
     const currentYear = currentTime.year();
-    const currentMonth = currentTime.month();
+    const currentMonth = currentTime.month()+1; //index starts from 0 for month count
     const currentDay = currentTime.date();
     const currentHour = currentTime.hour();
     const currentMinute = currentTime.minute();
   
     const selectedYear = selectedTime.year();
-    const selectedMonth = selectedTime.month();
+    const selectedMonth = selectedTime.month()+1;
     const selectedDay = selectedTime.date();
     const selectedHour = selectedTime.hour();
     const selectedMinute = selectedTime.minute();
+
+    console.log('Current Date and Time:');
+console.log(`Year: ${currentYear}, Month: ${currentMonth}, Day: ${currentDay}, Hour: ${currentHour}, Minute: ${currentMinute}`);
+
+console.log('Selected Date and Time:');
+console.log(`Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}, Hour: ${selectedHour}, Minute: ${selectedMinute}`);
   
     if (
       selectedYear < currentYear ||

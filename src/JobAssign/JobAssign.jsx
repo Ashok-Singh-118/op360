@@ -373,25 +373,59 @@ let filteredEvents = [];
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
     console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
+
+    const currentYear = dayjs().year();
+    const currentMonth = dayjs().month()+1; //index starts from 0 for month count
+    const currentDay = dayjs().date();
+    const currentHour = dayjs().hour();
+    const currentMinute = dayjs().minute();
+  
+    const selectedYear = dayjs(info.event.start).year();
+    const selectedMonth = dayjs(info.event.start).month()+1;
+    const selectedDay = dayjs(info.event.start).date();
+    const selectedHour = dayjs(info.event.start).hour();
+    const selectedMinute = dayjs(info.event.start).minute();
+
+    console.log("Current Date and Time:");
+    console.log(
+      `Year: ${currentYear}, Month: ${currentMonth}, Day: ${currentDay}, Hour: ${currentHour}, Minute: ${currentMinute}`
+    );
+
+    console.log("Selected Date and Time:");
+    console.log(
+      `Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}, Hour: ${selectedHour}, Minute: ${selectedMinute}`
+    );
+
     //If eventStart is less than the current date then the job should not be allowed to update/delete
-    if(dayjs(info.event.start).isBefore(dayjs()))
-      {
-        console.log('Previous date was selected !')
-        setSeverityText(`Past Job cannot be modified ! `)
-        setSeverityType('error')
-        setSnackbarOpen(true)
-        return;
-      }
-
-    let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,info.event.title)
-    if(fetchedEventJob)
-    {
-      console.log("Fetched Event Jobs : ",fetchedEventJob)
-      setEventJobDetails(fetchedEventJob)
-
+    if (
+      selectedYear < currentYear ||
+      (selectedYear === currentYear &&
+        (selectedMonth < currentMonth ||
+          (selectedMonth === currentMonth &&
+            (selectedDay < currentDay ||
+              (selectedDay === currentDay &&
+                (selectedHour < currentHour ||
+                  (selectedHour === currentHour &&
+                    selectedMinute < currentMinute)))))))
+    ) {
+      console.log("Previous date was selected !");
+      setSeverityText(`Past Job cannot be modified ! `);
+      setSeverityType("error");
+      setSnackbarOpen(true);
+      return;
     }
 
-    setEventModalClick(true)
+    let fetchedEventJob = await getOnEventClickJob(
+      eventStart,
+      eventStop,
+      info.event.title
+    );
+    if (fetchedEventJob) {
+      console.log("Fetched Event Jobs : ", fetchedEventJob);
+      setEventJobDetails(fetchedEventJob);
+    }
+
+    setEventModalClick(true);
 
 
 
@@ -1045,7 +1079,41 @@ const handleListItemClick=async(data)=>
     );
     console.log('Formatted Start : ',eventStart,'  Formatted Stop : ',eventStop)
 
-    if(dayjs(data.start).isBefore(dayjs()))
+
+    const currentYear = dayjs().year();
+    const currentMonth = dayjs().month()+1; //index starts from 0 for month count
+    const currentDay = dayjs().date();
+    const currentHour = dayjs().hour();
+    const currentMinute = dayjs().minute();
+  
+    const selectedYear = dayjs(data.start).year();
+    const selectedMonth = dayjs(data.start).month()+1;
+    const selectedDay = dayjs(data.start).date();
+    const selectedHour = dayjs(data.start).hour();
+    const selectedMinute = dayjs(data.start).minute();
+
+    console.log("Current Date and Time:");
+    console.log(
+      `Year: ${currentYear}, Month: ${currentMonth}, Day: ${currentDay}, Hour: ${currentHour}, Minute: ${currentMinute}`
+    );
+
+    console.log("Selected Date and Time:");
+    console.log(
+      `Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}, Hour: ${selectedHour}, Minute: ${selectedMinute}`
+    );
+
+   //If eventStart is less than the current date then the job should not be allowed to update/delete
+   if (
+    selectedYear < currentYear ||
+    (selectedYear === currentYear &&
+      (selectedMonth < currentMonth ||
+        (selectedMonth === currentMonth &&
+          (selectedDay < currentDay ||
+            (selectedDay === currentDay &&
+              (selectedHour < currentHour ||
+                (selectedHour === currentHour &&
+                  selectedMinute < currentMinute)))))))
+  ) 
       {
         console.log('Previous date was selected !')
         setSeverityText(`Past Job cannot be modified ! `)
@@ -1054,11 +1122,17 @@ const handleListItemClick=async(data)=>
         return;
       }
     let fetchedEventJob= await getOnEventClickJob(eventStart,eventStop,data.title)
-    if(fetchedEventJob)
+    if(fetchedEventJob.jobID)
     {
       console.log("Fetched Event Jobs : ",fetchedEventJob)
       setEventJobDetails(fetchedEventJob)
-
+    }
+    else
+    {
+      console.log('The selected evebt job has no jobID !')
+      setSeverityText('Error ! ')
+      setSeverityType('error')
+      setSnackbarOpen(true)
     }
 
     setEventModalClick(true)
@@ -1480,7 +1554,7 @@ const handleListItemClick=async(data)=>
                         Save
                       </Button>
                       {isSaveDisabled &&
-                      <CircularProgress thickness={"5"}/>}
+                      <CircularProgress />}
                     </Box>
                   </React.Fragment>
                 )}
