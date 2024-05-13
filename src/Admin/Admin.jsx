@@ -13,7 +13,7 @@ import { Column } from "primereact/column";
 import CurrentUserStatus from "../Admin/CurrentUserStatus";
 import { Tag } from "primereact/tag";
 import MyContext from "../taskmaster/MyContext";
-import { Badge, Card, Chip, Container, Fab } from "@mui/material";
+import { Badge, Card, Chip, Container, Fab, Typography } from "@mui/material";
 
 import {
   Table,
@@ -47,16 +47,15 @@ import AddIcon from "@mui/icons-material/Add";
 // }));
 
 export default function Admin() {
-
   let [rows, setRows] = useState([]);
   let [visible, setVisible] = useState(false);
   let [dashBoardVisible, setDashBoardVisible] = useState(false);
   let [selectedUser, setSelectedUser] = useState({});
   let [transactions, setTransactions] = useState([]);
-  let [logDialogVisibile,setLogDialogVisible] = useState(false);
-  let [allGroups,setAllGroups] = useState([]);
-  let [groupsByUserId,setGroupsByUserId] = useState();
-  let [allDepartments,setAllDepartments] = useState([]);
+  let [logDialogVisibile, setLogDialogVisible] = useState(false);
+  let [allGroups, setAllGroups] = useState([]);
+  let [groupsByUserId, setGroupsByUserId] = useState();
+  let [allDepartments, setAllDepartments] = useState([]);
 
   const toast = useRef(null);
   const [groupAdded, setGroupAdded] = useState(false);
@@ -464,6 +463,14 @@ export default function Admin() {
     );
   };
 
+  // const userNameWithAvater = () => {
+  //   return (
+  //     <>
+  //       <p>{userName}</p>
+  //     </>
+  //   );
+  // };
+
   let isLoginButtonClicked = false;
   let isChangePasswordClicked = false;
 
@@ -483,37 +490,31 @@ export default function Admin() {
     setLogDialogVisible(false);
   };
 
-     useEffect(() => {
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
+          selectedUser.userId
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
 
-          const fetchTransactions = async () => {
+          transactions = [...data.payload];
 
-            await fetch('http://localhost:8082/usermodule/gettransactionbyuserid?userId=' + selectedUser.userId)
-            .then((resp) => resp.json())
-            .then((data) => {
-              console.log(data.payload)
-    
-              transactions = [...data.payload];
-    
-              // setTransactions(data.payload);
-    
-              // console.log(data.payload);
-    
-              // console.log(transactions);
-              
-            });
-    
-          }
+          // setTransactions(data.payload);
+
+          // console.log(data.payload);
+
+          // console.log(transactions);
+        });
+    };
 
     fetchTransactions();
   }, [selectedUser]);
 
   const renderLogButton = (rowData) => {
-
-    const fetchTransactionsByUserId = async () => {
-
-    
-          
-    }
+    const fetchTransactionsByUserId = async () => {};
 
     fetchTransactionsByUserId();
 
@@ -553,17 +554,33 @@ export default function Admin() {
     <Container maxWidth="lg" sx={{}}>
       <div className="Admin">
         <Toast ref={toast} />
-        <Card>
+        {/* <Card>
           <CurrentUserStatus
             className="currentUserStatus"
             usersCount={rows.length}
           ></CurrentUserStatus>
-        </Card>
+        </Card> */}
         <br />
         <Card>
           <DataTable
             value={rows}
-            header={"Edit Existing User"}
+            header={
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Typography sx={{ fontWeight: 600 }}>
+                  Edit Existing User
+                </Typography>
+                <CurrentUserStatus
+                  className="currentUserStatus"
+                  usersCount={rows.length}
+                ></CurrentUserStatus>
+              </div>
+            }
             selectionMode="single"
             stripedRows="true"
             selection={selectedUser}
@@ -586,6 +603,7 @@ export default function Admin() {
               headerStyle={{ fontSize: "0.8rem" }}
               field="userName"
               header="Name"
+              //body={userNameWithAvater}
               bodyStyle={{ textAlign: "center" }}
             ></Column>
             <Column

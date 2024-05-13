@@ -41,25 +41,48 @@ export default function CurrentUserStatus(props) {
   return (
     <div>
       <div className="currentUserBox">
-        <Chip variant="outlined" color="primary" label="Current Active Users" />
-        {/* <div>{usersCount}</div> */}
+        {/* <Chip variant="outlined" color="primary" label="Current Active Users">
+          {/* <div>{usersCount}</div> */}
         {/* <StyledBadge
           overlap="circular"
           anchorOrigin={{ vertical: "top", horizontal: "right" }}
           variant="dot"
         > */}
-        <Avatar
-          sizes=""
-          color="error"
-          sx={{
-            marginLeft: "auto",
-            width: 25,
-            height: 25,
-            bgcolor: "#007fff",
-          }}
-        >
-          <Typography>{usersCount}</Typography>
-        </Avatar>
+        {/* <Avatar
+            sizes=""
+            color="error"
+            sx={{
+              marginLeft: "auto",
+              width: 25,
+              height: 25,
+              bgcolor: "#007fff",
+            }}
+          >
+            <Typography>{usersCount}</Typography>
+          </Avatar> */}
+        {/* </Chip> */}
+
+        <Chip
+          po
+          variant="outlined"
+          color="success"
+          label="Current Active Users"
+          avatar={
+            <Avatar
+              sizes=""
+              color="success"
+              sx={{
+                marginLeft: "auto",
+                width: 25,
+                height: 25,
+                bgcolor: "#2e7d32",
+                color: "#ffffff !important",
+              }}
+            >
+              <Typography>{usersCount}</Typography>
+            </Avatar>
+          }
+        />
         {/* </StyledBadge> */}
       </div>
     </div>
