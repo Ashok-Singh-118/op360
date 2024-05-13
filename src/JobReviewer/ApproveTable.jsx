@@ -16,7 +16,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import  axios  from 'axios'
 import SearchIcon from '@mui/icons-material/Search';
 
-import { Link, json } from 'react-router-dom';
+import { Link, json, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from './ConfirmationDialog';
 import Timeline from './Timeline';
 import CustomTimeline from './Timeline';
@@ -43,6 +43,7 @@ export default function ApproveTable({ rows ,filter, setFilter}) {
   const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
   const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
   const [timelineEvent,setTimelineEvent]=useState([])
+  const navigate=useNavigate()
 
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
@@ -54,13 +55,62 @@ export default function ApproveTable({ rows ,filter, setFilter}) {
   });
   
   
-
+  function handleLinkClick(row,activity) {
+    // console.log("handleClick Reviewer",{
+    //   jobId: "row.jobID",
+    //   activityId: "activity.activityId",
+    //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+    //   formName: "activity.logbook",
+    //   versionNumber: null,
+    //   transactionData:null,//for the first time the transaction data is null
+    // })
+    navigate("/LogbookForm",  {
+      state:{
+        jobId: row.jobID,
+        activityId: activity.activityId,
+        userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+        formName: activity.logbook,
+        versionNumber: 1,
+        transactionData:1,//for the first time the transaction data is null
+      }
+  
+    });
+  
+    // navigate({pathname:"/LogbookForm", 
+    //   state: "Hello"
+    // });
+  }
 const handleFilterChange=(event)=>{
   ////console.log("Filter::"+event.target.value)
   setFilter(event.target.value)
   
 }
-  const handleConfirm=()=>{
+// const handleLinkClick = (row,activity) => {
+//   console.log("handleClick",{
+//     jobId: row.jobID,
+//     activityId: activity.activityId,
+//     userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+//     formName: activity.logbook,
+//     versionNumber: null,
+//     transactionData:null,//for the first time the transaction data is null
+//   })
+//   navigate("/LogbookForm",  {
+//     state:{
+//       jobId: 1,
+//       activityId: activity.activityId,
+//       userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+//       formName: activity.logbook,
+//       versionNumber: 1,
+//       transactionData:1,//for the first time the transaction data is null
+//     }
+
+//   });
+
+//   // navigate({pathname:"/LogbookForm", 
+//   //   state: "Hello"
+//   // });
+// }
+   const handleConfirm=()=>{
     setOpenDialog(false)
     handleApproveReject(jobHandleConfirm,valueHandleConfirm)
   }
@@ -81,13 +131,32 @@ const handleFilterChange=(event)=>{
   // };
   const handleRowClick = (index) => {
     ////console.log("Handle row click");
-    const newRows=Array(rows.length).fill(false)
-    let newOpenRows=null
-    newOpenRows=(openRows.length===0)?newRows:openRows
+    const newRows = Array(rows.length).fill(false);
+    let newOpenRows = null;
+    newOpenRows = openRows.length === 0 ? newRows : openRows;
     newOpenRows = newOpenRows.map((row, i) => (i === index ? !row : false));
-    //console.log("New open rows: " + JSON.stringify(newRows));
-    //console.log("::::"+JSON.stringify(rows[index].task.activityList))
-    setTimelineEvent(rows[index].task.activityList)
+    let timeline = [];
+    console.log(rows[index].task.activityList)
+    rows[index].task.activityList.forEach(item => {
+        const sequence = item.sequence; // Extracting sequence from activityId
+        const activityStatus = item.activityStatus;
+        // Check if a sequence object already exists
+        const sequenceObject = timeline.find(obj => obj.sequence === sequence);
+        if (sequenceObject) {
+            // If sequence object exists, push activity to its activity array
+            sequenceObject.activity.push({ activityName: item.activityName,activityStatus: item.actvityStatus });
+        } else {
+            // If sequence object does not exist, create a new sequence object
+            console.log("Activitystatus:"+activityStatus)
+            timeline.push({
+                sequence,
+                activity: [{ activityName: item.activityName, activityStatus:item.actvityStatus }],
+                
+            });
+        }
+    });
+    console.log("Event:::"+JSON.stringify(timeline))
+    setTimelineEvent(timeline);
     setOpenRows(newOpenRows);
 };
 
@@ -261,12 +330,22 @@ const handleFilterChange=(event)=>{
                               <TableCell>
             
           {activity.activityStatus!=='Not Started'||activity.activityStatus!=='Rejected'?(
-              <Link
-                to={`/logbook`}
-                
+              <Button
+                // to={`/logbook`}
+                // to={`/LogbookForm`, 
+                // state: {
+                //   jobId: row.jobID,
+                //   activityId: activity.activityId,
+                //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+                //   formName: activity.logbook,
+                //   versionNumber: null,
+                //   transactionData:null,//for the first time the transaction data is null
+                // },
+                //  }
+                onClick={()=>{handleLinkClick(row,activity)}}
               >
                 {activity.logbook}
-              </Link>
+              </Button>
             ): (
               <span>
                 {activity.logbook}

@@ -1,22 +1,30 @@
-import { useState, useEffect, useRef } from 'react';
-import '../Admin/css/Admin.css';
-import AdminButton from '../components/shared/tag/AdminButton';
-import ActiveStatus from '../components/shared/tag/ActiveStatus';
-import ChangePassword from '../Admin/ChangePassword';
-import { Button } from 'primereact/button';
-import AddUserDialog from '../Admin/AddUserDialog';
-import UserDashboard from '../Admin/UserDashboard';
-import LogButton from '../Admin/LogButton';
-import { Toast } from 'primereact/toast';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
-import CurrentUserStatus from '../Admin/CurrentUserStatus';
-import { Tag } from 'primereact/tag';
-import MyContext from '../taskmaster/MyContext';
+import { useState, useEffect, useRef } from "react";
+import "../Admin/css/Admin.css";
+import AdminButton from "../components/shared/tag/AdminButton";
+import ActiveStatus from "../components/shared/tag/ActiveStatus";
+import ChangePassword from "../Admin/ChangePassword";
+import { Button } from "primereact/button";
+import AddUserDialog from "../Admin/AddUserDialog";
+import UserDashboard from "../Admin/UserDashboard";
+import LogButton from "../Admin/LogButton";
+import { Toast } from "primereact/toast";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import CurrentUserStatus from "../Admin/CurrentUserStatus";
+import { Tag } from "primereact/tag";
+import MyContext from "../taskmaster/MyContext";
+import { Badge, Card, Chip, Container, Fab, Typography } from "@mui/material";
 
-
-
-
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@mui/material";
+import { Checkbox } from "@mui/material";
+//Icon
+import AddIcon from "@mui/icons-material/Add";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -38,45 +46,41 @@ import MyContext from '../taskmaster/MyContext';
 //   },
 // }));
 
-
 export default function Admin() {
-
-  const [rows, setRows] = useState([]);
-  const [visible, setVisible] = useState(false);
-  const [dashBoardVisible, setDashBoardVisible] = useState(false);
-  const [selectedUser, setSelectedUser] = useState({});
-  const [transactions, setTransactions] = useState([]);
-  const [logDialogVisibile,setLogDialogVisible] = useState(false);
-  const [allGroups,setAllGroups] = useState([]);
-  const [groupsByUserId,setGroupsByUserId] = useState();
-  const[allDepartments,setAllDepartments] = useState([]);
+  let [rows, setRows] = useState([]);
+  let [visible, setVisible] = useState(false);
+  let [dashBoardVisible, setDashBoardVisible] = useState(false);
+  let [selectedUser, setSelectedUser] = useState({});
+  let [transactions, setTransactions] = useState([]);
+  let [logDialogVisibile, setLogDialogVisible] = useState(false);
+  let [allGroups, setAllGroups] = useState([]);
+  let [groupsByUserId, setGroupsByUserId] = useState();
+  let [allDepartments, setAllDepartments] = useState([]);
 
   const toast = useRef(null);
-  const [groupAdded,setGroupAdded] = useState(false);
-  const [departmentAdded,setDepartmentAdded] = useState(false);
-  const [allOp360Pages,setAllOp360Pages] = useState([]);
-  const [allG360Pages,setAllG360Pages] = useState([]);
-  const [userUpdated,setUserUpdated] = useState(false);
+  const [groupAdded, setGroupAdded] = useState(false);
+  const [departmentAdded, setDepartmentAdded] = useState(false);
+  const [allOp360Pages, setAllOp360Pages] = useState([]);
+  const [allG360Pages, setAllG360Pages] = useState([]);
+  const [userUpdated, setUserUpdated] = useState(false);
 
   // let clickedCellUser = {};
 
-  const usersDataUrl = 'http://localhost:8082/usermodule/allusers';
+  const usersDataUrl = "http://localhost:8082/usermodule/allusers";
 
-  const getTransactionsByUserId = 'http://localhost:8082/usermodule/gettransactionbyuserid?userId=';
+  const getTransactionsByUserId =
+    "http://localhost:8082/usermodule/gettransactionbyuserid?userId=";
 
   useEffect(() => {
-
     const fetchData = async () => {
-
-      const options =  {
-        method : 'GET',
-        headers: {'Content-Type': 'application/json'},
-      }
+      const options = {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      };
 
       await fetch(usersDataUrl)
         .then((resp) => resp.json())
-        .then(data => {
-
+        .then((data) => {
           console.log(data.payload);
 
           // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
@@ -84,156 +88,129 @@ export default function Admin() {
           setRows(data.payload);
 
           // console.log(rows);
-
         });
-    }
+    };
 
     fetchData();
-
   }, [userUpdated]);
 
   useEffect(() => {
+    const fetchTransactions = async (user) => {
+      user = selectedUser;
 
-      const fetchTransactions = async (user) => {
+      const options = {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      };
 
-        user = selectedUser;
-
-        const options =  {
-          method : 'GET',
-          headers: {'Content-Type': 'application/json'},
-        }
-
-        await fetch(getTransactionsByUserId+user.userId,options)
-        .then(resp => resp.json())
+      await fetch(getTransactionsByUserId + user.userId, options)
+        .then((resp) => resp.json())
         .then((data) => {
-          
           setTransactions(data.payload);
-          
-          console.log('transactions',transactions);
 
+          console.log("transactions", transactions);
         });
-      }
+    };
 
-      fetchTransactions();
-
-  },[selectedUser]);
+    fetchTransactions();
+  }, [selectedUser]);
 
   // based on if it's a newly added group, it will fetch all group details
 
   useEffect(() => {
-
-
-    const options =  {
-      method : 'GET',
-      headers: {'Content-Type': 'application/json'},
-    }
-
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    };
 
     const fetchAllGroups = async () => {
-
-      await fetch('http://localhost:8082/usermodule/getallgroupdetails',options)
-      .then(resp => resp.json())
-      .then(data => {
-
+      await fetch(
+        "http://localhost:8082/usermodule/getallgroupdetails",
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
           setAllGroups(data.payload);
 
-          console.log('userGroups',allGroups);
-
-      }); 
-
-    }
+          console.log("userGroups", allGroups);
+        });
+    };
 
     fetchAllGroups();
-
-  },[groupAdded]);
+  }, [groupAdded]);
 
   // based on selected user it will get the user details
   useEffect(() => {
-
     const fetchGroupNamesByUserId = async () => {
-
-        await fetch('http://localhost:8082/usermodule/getgroupnamesbyuserid?userId='+selectedUser.userId)
-        .then(resp => resp.json())
-        .then((data) => {
-
+      await fetch(
+        "http://localhost:8082/usermodule/getgroupnamesbyuserid?userId=" +
+          selectedUser.userId
+      )
+        .then((resp) => resp.json())
+        .then(
+          (data) => {
             console.log(data.status_code);
 
             setGroupsByUserId(data.payload);
-
-        },() => console.log(groupsByUserId));
-    }
+          },
+          () => console.log(groupsByUserId)
+        );
+    };
 
     fetchGroupNamesByUserId();
-
-  },[selectedUser]);
-
-  
-  useEffect(() => {
-
-
-      const fetchAllDepartments = async () => {
-
-          await fetch('http://localhost:8082/usermodule/getalldeptartments')
-              .then((resp) => resp.json())
-              .then(data => { 
-                
-                setAllDepartments(data.payload);
-
-                console.log(data);
-
-              });
-        
-      }
-      
-      fetchAllDepartments();
-
-  },
-  [departmentAdded]);
-
+  }, [selectedUser]);
 
   useEffect(() => {
+    const fetchAllDepartments = async () => {
+      await fetch("http://localhost:8082/usermodule/getalldeptartments")
+        .then((resp) => resp.json())
+        .then((data) => {
+          setAllDepartments(data.payload);
 
+          console.log(data);
+        });
+    };
+
+    fetchAllDepartments();
+  }, [departmentAdded]);
+
+  useEffect(() => {
     const fetchAllWorkflowPageList = async () => {
-
-        await fetch('http://localhost:8082/usermodule/getallpagemap')
-        .then(resp => resp.json())
-        .then(data => {
-
+      await fetch("http://localhost:8082/usermodule/getallpagemap")
+        .then((resp) => resp.json())
+        .then((data) => {
           console.log(data.payload);
 
           setAllOp360Pages(data.payload.Op360);
 
           setAllG360Pages(data.payload.G360);
-
         });
-    }
+    };
 
     fetchAllWorkflowPageList();
-
-  },[]);
+  }, []);
 
   const groupAddedController = (data) => {
+    console.log(data.groupName);
 
-      console.log(data.groupName);
+    // data.phoneNumber = Number.parseInt(data.phoneNumber);
 
-      // data.phoneNumber = Number.parseInt(data.phoneNumber);
+    const addGroup = async () => {
+      const options = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      };
 
-      const addGroup = async () => {
+      await fetch("http://localhost:8082/usermodule/addgroup", options)
+        .then((resp) => resp.json())
+        .then((data) => console.log(data.payload));
+    };
 
-          const options =  {
-          method : 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body : JSON.stringify(data)};
+    addGroup();
 
-          await fetch('http://localhost:8082/usermodule/addgroup',options)
-          .then(resp => resp.json())
-          .then(data => console.log(data.payload));
-    }
-
-      addGroup();
-
-      setGroupAdded(groupAdded === true ? false : true);
-  }
+    setGroupAdded(groupAdded === true ? false : true);
+  };
 
   // let [style, setStyle] = useState();
 
@@ -247,370 +224,492 @@ export default function Admin() {
   // }
 
   const deptAddedController = (data) => {
+    const addDepartment = async () => {
+      const options = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      };
 
-      const addDepartment = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/adddept?departmentId=" +
+          data.deptName +
+          "&departmentName=" +
+          data.deptName,
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => console.log(data.payload));
+    };
 
-        const options =  {
-          method : 'POST',
-          headers: {'Content-Type': 'application/json'}
-        };
+    addDepartment();
 
-        await fetch('http://localhost:8082/usermodule/adddept?departmentId='+data.deptName+'&departmentName='+data.deptName,options)
-        .then(resp => resp.json())
-        .then(data => console.log(data.payload));
-      }
+    setDepartmentAdded(departmentAdded === true ? false : true);
+  };
 
-      addDepartment();
-
-      setDepartmentAdded(departmentAdded === true ? false : true);
-
-  }
-
-  
   const handleAddUser = (data) => {
+    delete data.values;
 
-      delete data.values;
+    data.phone = Number.parseInt(data.phone);
 
-      data.phone = Number.parseInt(data.phone);
+    let groups = [];
 
-      let groups = [];
-
-      if(data.group){
+    if (data.group) {
       data.group.forEach((group) => {
-
-          groups.push(group.groupId);
-
+        groups.push(group.groupId);
       });
     }
 
-      data.group = groups;
+    data.group = groups;
 
-      //=====================TAKE USER INFO FROM SESSION=====================//
-      // data.createdBy = sessionStorage.getItem('userId');
+    //=====================TAKE USER INFO FROM SESSION=====================//
+    // data.createdBy = sessionStorage.getItem('userId');
 
-      data.createdBy = 'info@greenwave.co.in';
+    data.createdBy = "info@greenwave.co.in";
 
-      let createdOn = new Date();
+    let createdOn = new Date();
 
-      createdOn.setHours(createdOn.getHours() + 5);
+    createdOn.setHours(createdOn.getHours() + 5);
 
-      createdOn.setMinutes(createdOn.getMinutes() + 30);
+    createdOn.setMinutes(createdOn.getMinutes() + 30);
 
-      data.createdOn = createdOn.toISOString();
+    data.createdOn = createdOn.toISOString();
 
-      let modifiedOn =  new Date();
+    let modifiedOn = new Date();
 
-      modifiedOn.setHours(modifiedOn.getHours() + 5);
+    modifiedOn.setHours(modifiedOn.getHours() + 5);
 
-      modifiedOn.setMinutes(modifiedOn.getMinutes() + 30);
+    modifiedOn.setMinutes(modifiedOn.getMinutes() + 30);
 
-      data.modifiedOn = modifiedOn.toISOString();
+    data.modifiedOn = modifiedOn.toISOString();
 
-      let passwordExpiryDate = new Date();
+    let passwordExpiryDate = new Date();
 
-      passwordExpiryDate.setHours(passwordExpiryDate.getHours() + 5);
+    passwordExpiryDate.setHours(passwordExpiryDate.getHours() + 5);
 
-      passwordExpiryDate.setMinutes(passwordExpiryDate.getMinutes() + 30);
+    passwordExpiryDate.setMinutes(passwordExpiryDate.getMinutes() + 30);
 
-      passwordExpiryDate.setDate(passwordExpiryDate.getDate() + data.passwordExpiryDuration);
+    passwordExpiryDate.setDate(
+      passwordExpiryDate.getDate() + data.passwordExpiryDuration
+    );
 
-      data.passwordExpiryDate = passwordExpiryDate.toISOString();
+    data.passwordExpiryDate = passwordExpiryDate.toISOString();
 
-      console.log(data.passwordExpiryDate);
+    console.log(data.passwordExpiryDate);
 
-      const addUser = async () => {
+    const addUser = async () => {
+      const options = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      };
 
-        const options =  {
-          method : 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body : JSON.stringify(data)
-        };
+      console.log(options.body);
 
-          console.log(options.body);
-
-        await fetch('http://localhost:8082/usermodule/adduser',options)
-        .then(resp => resp.json())
-        .then(data => {
-
+      await fetch("http://localhost:8082/usermodule/adduser", options)
+        .then((resp) => resp.json())
+        .then((data) => {
           console.log(data);
-        
         });
-        }
+    };
 
-      addUser();  	
+    addUser();
 
-      setUserUpdated(userUpdated === true ? false : true);
-      
-  }
-
+    setUserUpdated(userUpdated === true ? false : true);
+  };
 
   const handleUpdateUser = (data) => {
+    const updateUser = async () => {
+      const options = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      };
 
-      const updateUser = async () => {
+      console.log(options.body);
 
-        const options =  {
-          method : 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body : JSON.stringify(data)
-        };
+      await fetch("http://localhost:8082/usermodule/adduser", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          data.status_code === 200
+            ? console.log(data.payload)
+            : console.log(data.error);
 
-          console.log(options.body);
-
-        await fetch('http://localhost:8082/usermodule/adduser',options)
-        .then(resp => resp.json())
-        .then(data => {
-         
-          data.status_code === 200 ?  console.log(data.payload) : console.log(data.error)
-          
-          console.log(data); 
+          console.log(data);
         });
-      }
+    };
 
-      updateUser();
+    updateUser();
 
-      setUserUpdated(true ? false : true);
-
-      }
+    setUserUpdated(true ? false : true);
+  };
 
   let buttonStyle = {
-    position: 'sticky',
-    fontSize: '2rem',
+    position: "sticky",
+    fontSize: "2rem",
     padding: 20,
     bottom: 500,
     left: 1900,
     opacity: 90,
-    backgroundColor: 'red'
+    backgroundColor: "red",
   };
 
-
   const onRowUnselect = (event) => {
-    toast.current.show({ severity: 'warn', summary: 'Product Unselected', detail: `Name: ${event.data.name}`, life: 3000 });
-
+    toast.current.show({
+      severity: "warn",
+      summary: "Product Unselected",
+      detail: `Name: ${event.data.name}`,
+      life: 3000,
+    });
   };
 
   const onRowSelect = (event) => {
-    
-    toast.current.show({ severity: 'info', summary: 'User Selected', detail: `Name: ${event.data.userName}`, life: 3000 });
+    toast.current.show({
+      severity: "info",
+      summary: "User Selected",
+      detail: `Name: ${event.data.userName}`,
+      life: 3000,
+    });
 
-    if(isLoginButtonClicked === false && isChangePasswordClicked === false){
+    if (isLoginButtonClicked === false && isChangePasswordClicked === false) {
       setDashBoardVisible(true);
-    }
-    else {
-      
+    } else {
       isLoginButtonClicked = false;
       isChangePasswordClicked = false;
-
     }
 
-    // alert('ss');  
+    // alert('ss');
     // console.log(toast);
 
-    console.log(event); 
-    
+    console.log(event);
+
     // alert(event.data.userName);
 
     // alert(dashBoardVisible);
 
-    setSelectedUser(event.data); 
- 
+    setSelectedUser(event.data);
   };
 
   const renderAdminButton = (rowData) => {
-
     // console.log(rowData);
 
-    return <AdminButton text={rowData.g360Admin ? 'yes' : 'no'} adminStatus={rowData.g360Admin}></AdminButton>
+    return (
+      <AdminButton
+        text={rowData.g360Admin ? "Yes" : "No"}
+        adminStatus={rowData.g360Admin}
+      ></AdminButton>
+    );
   };
 
   const renderStatusButton = (rowData) => {
+    return (
+      <ActiveStatus
+        text={rowData.active ? "Active" : "Inactive"}
+        status={rowData.active}
+      ></ActiveStatus>
+    );
+  };
 
-    return <ActiveStatus text={rowData.active ? 'Active' : 'Inactive'} status={rowData.active}></ActiveStatus>
-  }
-
-  const[changePassowordDialogvisible,setChangePassowordDialogVisible] = useState(false);
+  const [changePassowordDialogvisible, setChangePassowordDialogVisible] =
+    useState(false);
 
   const changePasswordClickHandler = () => {
-
     isChangePasswordClicked = true;
 
     setChangePassowordDialogVisible(true);
-
-  }
+  };
 
   const onChangePasswordHideHandler = () => {
-
-      setChangePassowordDialogVisible(false);
-  }
+    setChangePassowordDialogVisible(false);
+  };
 
   const [passwordChanged, setPasswordChanged] = useState(false);
 
   const passwordChangeHandler = (data) => {
+    const changePassword = async () => {
+      // user.password = data.password;
 
-      const changePassword = async () => {
+      console.log(data);
 
-          // user.password = data.password;
+      const options = {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      };
 
-          console.log(data);
+      await fetch("http://localhost:8082/usermodule/changepassword", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
 
-          const options =  {
-            method : 'PUT',
-            headers: {'Content-Type': 'application/json'},
-            body : JSON.stringify(data)};
-  
-          await fetch('http://localhost:8082/usermodule/changepassword',options)
-          .then(resp => resp.json())
-          .then(data => {
+          if (data.payload.status_code === 200) toast.current.show({});
+        });
+    };
 
-              console.log(data.payload);
+    changePassword();
 
-              if(data.payload.status_code === 200)
-              toast.current.show({});
-
-          });
-      }
-
-      changePassword();
-
-      setPasswordChanged(true ? false : true);
-
-  }
+    setPasswordChanged(true ? false : true);
+  };
 
   const renderChangePassword = () => {
+    return (
+      <ChangePassword
+        passwordChanged={passwordChanged}
+        user={selectedUser}
+        visible={changePassowordDialogvisible}
+        changePasswordClickHandler={changePasswordClickHandler}
+        hideHandler={onChangePasswordHideHandler}
+        passwordChangeHandler={passwordChangeHandler}
+      ></ChangePassword>
+    );
+  };
 
-    return <ChangePassword passwordChanged={passwordChanged} user={selectedUser} visible={changePassowordDialogvisible} changePasswordClickHandler={changePasswordClickHandler} hideHandler={onChangePasswordHideHandler} passwordChangeHandler={passwordChangeHandler}></ChangePassword>
-  }
+  // const userNameWithAvater = () => {
+  //   return (
+  //     <>
+  //       <p>{userName}</p>
+  //     </>
+  //   );
+  // };
 
   let isLoginButtonClicked = false;
   let isChangePasswordClicked = false;
 
   const onLogButtonHandler = (event) => {
+    // setDashBoardVisible(false);
 
-      // setDashBoardVisible(false);
+    setLogDialogVisible(true);
 
-      setLogDialogVisible(true);  
+    // alert(selectedUser.userID);
 
-      // alert(selectedUser.userID);
+    console.log(event);
 
-      console.log(event);
-
-      isLoginButtonClicked = true;
-
+    isLoginButtonClicked = true;
   };
 
   const onLogbookHideHandler = () => {
+    setLogDialogVisible(false);
+  };
 
-      setLogDialogVisible(false);
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
+          selectedUser.userId
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
 
-     }
+          transactions = [...data.payload];
 
-     useEffect(() => {
+          // setTransactions(data.payload);
 
-          const fetchTransactions = async () => {
+          // console.log(data.payload);
 
-            await fetch('http://localhost:8082/usermodule/gettransactionbyuserid?userId=' + selectedUser.userId)
-            .then((resp) => resp.json())
-            .then((data) => {
-              console.log(data.payload)
-    
-              // transactions = [...data.payload];
-    
-              setTransactions(data.payload);
-    
-              // console.log(data.payload);
-    
-              // console.log(transactions);
-              
-            });
-    
-          }
+          // console.log(transactions);
+        });
+    };
 
-          fetchTransactions();
-     },[selectedUser])
+    fetchTransactions();
+  }, [selectedUser]);
 
   const renderLogButton = (rowData) => {
-
-    const fetchTransactionsByUserId = async () => {
-
-    }
+    const fetchTransactionsByUserId = async () => {};
 
     fetchTransactionsByUserId();
 
     console.log(transactions);
 
-    return <LogButton trData={transactions} onClickHandler={onLogButtonHandler} isClicked={isLoginButtonClicked} onHideHandler={onLogbookHideHandler} visible={logDialogVisibile} ></LogButton>
-
-  }
-
-  
-  const groupStyle = {
-      position : 'relative',
-      backgroundColor: 'grey',
-      width: 250,
-      height: 30,
-      borderRadius: 100,
-      border : '1px solid white',
-      color : 'white',
-      fontSize : 18,
-      padding : 25,
-      top : 15,
-      right : 5,
-      marginBottom : 25
-  }
+    return (
+      <LogButton
+        trData={transactions}
+        onClickHandler={onLogButtonHandler}
+        isClicked={isLoginButtonClicked}
+        onHideHandler={onLogbookHideHandler}
+        visible={logDialogVisibile}
+      ></LogButton>
+    );
+  };
 
   const renderGroups = (rowData) => {
+    const groups = rowData.group;
 
-      const groups = rowData.group;
+    return (
+      <div>
+        {groups.map((group) => {
+          return (
+            <Chip
+              sx={{ marginBottom: "0.2rem" }}
+              key={group.GroupId}
+              label={group}
+            />
+          );
+        })}
+        <br></br>
+      </div>
+    );
+  };
 
-      return (<div className="card flex justify-content-center">
-              {
-                groups.map(group => {
+  return (
+    <Container maxWidth="lg" sx={{}}>
+      <div className="Admin">
+        <Toast ref={toast} />
+        {/* <Card>
+          <CurrentUserStatus
+            className="currentUserStatus"
+            usersCount={rows.length}
+          ></CurrentUserStatus>
+        </Card> */}
+        <br />
+        <Card>
+          <DataTable
+            value={rows}
+            header={
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Typography sx={{ fontWeight: 600 }}>
+                  Edit Existing User
+                </Typography>
+                <CurrentUserStatus
+                  className="currentUserStatus"
+                  usersCount={rows.length}
+                ></CurrentUserStatus>
+              </div>
+            }
+            selectionMode="single"
+            stripedRows="true"
+            selection={selectedUser}
+            onSelectionChange={(e) => setSelectedUser(e.value)}
+            dataKey="userId"
+            onRowClick={onRowSelect}
+            onRowUnselect={onRowUnselect}
+            metaKeySelection={true}
+            size={"small"}
+            className="UserInfoTableStyle"
+            tableStyle={{ fontSize: "0.8rem" }}
+          >
+            <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="userId"
+              header="User ID"
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+            <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="userName"
+              header="Name"
+              //body={userNameWithAvater}
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+            <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="phone"
+              header="Phone Number"
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+            <Column
+              headerStyle={{
+                fontSize: "0.75rem",
+                width: "14rem",
+              }}
+              field="group"
+              header="User Group"
+              body={renderGroups}
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+            <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="g360Admin"
+              header="G360Admin"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderAdminButton}
+            ></Column>
+            <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="active"
+              header="Status"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderStatusButton}
+            ></Column>
+            <Column
+              headerStyle={{
+                fontSize: "0.75rem",
+                width: "5rem",
+              }}
+              header="Reset Password"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderChangePassword}
+            ></Column>
+            <Column
+              headerStyle={{
+                fontSize: "0.8rem",
+                width: "5rem",
+              }}
+              header="Logs"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderLogButton}
+            ></Column>
+          </DataTable>
+        </Card>
 
-                  return (<div>
-                  <Tag key={group.GroupId} style={groupStyle} value={group}></Tag>
-                  
-                  </div>);
-                })
-              }
-              <br></br>
-  </div>);
-  }
+        {/* <Button style={buttonStyle} label="" onClick={() => setVisible(true)}>
+          <i className="pi pi-user-plus"></i>
+        </Button> */}
 
+        <Fab
+          size="large"
+          variant="extended"
+          color="secondary"
+          aria-label="add"
+          sx={{ position: "fixed", left: "94%", bottom: "5%" }}
+          onClick={() => setVisible(true)}
+        >
+          {/* <AddIcon /> */}
+          <i className="pi pi-user-plus"></i>
 
-  return (<div className='Admin'>
-   
-    <Toast ref={toast} />
+          <Badge
+            //badgeContent={overviewTableData.length}
+            color="primary"
+          ></Badge>
+        </Fab>
 
-    <CurrentUserStatus className='currentUserStatus' usersCount={rows.length}></CurrentUserStatus>
-   
-    <DataTable value={rows} selectionMode="single" stripedRows='true' selection={selectedUser} onSelectionChange={(e) => setSelectedUser(e.value)} dataKey="userId"
-     onRowClick={onRowSelect} onRowUnselect={onRowUnselect} metaKeySelection={true} tableStyle={{ minWidth: '5rem',fontSize : 20, fontWeight:500 }}>
+        <AddUserDialog
+          visible={visible}
+          onHideHandler={() => setVisible(false)}
+          user={selectedUser}
+          allGroups={allGroups}
+          allDepartments={allDepartments}
+          allUsers={rows}
+          groupAddedController={groupAddedController}
+          deptAddedController={deptAddedController}
+          allOp360Pages={allOp360Pages}
+          allG360Pages={allG360Pages}
+          handleAddUser={handleAddUser}
+        ></AddUserDialog>
 
-      <Column field="userId" header="User ID"></Column>
-      <Column field="userName" header="Name"></Column>
-      <Column field="phone" header="Phone Number"></Column>
-      <Column field="group" header="User Group" body={renderGroups}></Column>
-      <Column field="g360Admin" header="G360Admin" body={renderAdminButton}></Column>
-      <Column field="active" header="Status" body={renderStatusButton}></Column>
-      <Column header="Change Password" body={renderChangePassword}></Column>
-      <Column header="Logs" body={renderLogButton}></Column>
+        <UserDashboard
+          user={selectedUser}
+          allGroups={allGroups}
+          allDepartments={allDepartments}
+          userGroups={groupsByUserId}
+          visible={dashBoardVisible}
+          onDashboardHideHandler={() => setDashBoardVisible(false)}
+          groupAddedController={groupAddedController}
+          deptAddedController={deptAddedController}
+          allOp360Pages={allOp360Pages}
+          allG360Pages={allG360Pages}
+          handleUpdateUser={handleUpdateUser}
+        ></UserDashboard>
 
-    </DataTable>
+        {/* <UserTable users={rows}></UserTable> */}
 
-    <Button style={buttonStyle} label='' onClick={() => setVisible(true)}><i className="pi pi-user-plus"></i></Button>
-
-    <AddUserDialog visible={visible} onHideHandler={() => setVisible(false)}
-    user={selectedUser} allGroups={allGroups} allDepartments={allDepartments} allUsers={rows}
-    groupAddedController={groupAddedController} deptAddedController={deptAddedController}
-    allOp360Pages={allOp360Pages} allG360Pages={allG360Pages} handleAddUser={handleAddUser}></AddUserDialog>
-
-    <UserDashboard
-     user={selectedUser} allGroups={allGroups} allDepartments={allDepartments} userGroups={groupsByUserId} visible={dashBoardVisible} onDashboardHideHandler={() => setDashBoardVisible(false)} groupAddedController={groupAddedController} deptAddedController={deptAddedController} allOp360Pages={allOp360Pages} allG360Pages={allG360Pages} handleUpdateUser={handleUpdateUser}> 
-    </UserDashboard>
-
-    {/* <UserTable users={rows}></UserTable> */}
-
-    <MyContext.Provider allUsers={rows}></MyContext.Provider>
-  
-  </div>
+        <MyContext.Provider allUsers={rows}></MyContext.Provider>
+      </div>
+    </Container>
   );
 }
