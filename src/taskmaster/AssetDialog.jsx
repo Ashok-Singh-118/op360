@@ -14,7 +14,8 @@ export default function AssetDialog(props) {
     // const [selectedAssets,setSelectedAssets] = useState([]);
     const [selectedAsset,setSelectedAsset] = useState({});
     // const [count,setCount] = useState(0);
-    const [assetData,setAssetData] = useState([]);
+    const [extraAssets,setExtraAssets] = useState([]);
+
 
     let {
     onHide,
@@ -29,12 +30,50 @@ export default function AssetDialog(props) {
     setAssetDialogVisible,
     activityName,
     count,
-    setCount
+    setCount,
+    assetData,
+    setAssetData ,
+    selectedActivity
   } = props;
 
   console.log('TREE DATA',treeData);
 
   console.log(selectedLogbook);
+
+  console.log(assetData);
+
+
+  useEffect(() => {
+   
+    console.log(selectedLogbook);
+
+    //=============UNUSED CODE==============//
+    if(selectedLogbook && selectedLogbook.lookbookname){
+      setCount(count + 1);  
+      // alert('logbook already selected');
+    }
+    //======================================//
+
+
+      console.log(count);
+
+      console.log(selectedAssets);
+
+      if(selectedAssets === null)
+        setSelectedAssets([]);
+
+  },[]);
+
+
+  useEffect(() => {
+
+    setSelectedLogbook(selectedActivity ? {lookbookname : selectedActivity.logbook} : '');
+
+    if(selectedActivity && selectedActivity.logbook)
+        setCount(1);
+
+  },[selectedActivity]);
+
 
   const logbookDropdoenHandler = (event) => {
 
@@ -65,8 +104,7 @@ useEffect(() => {
 
     if(selectedAssets){
 
-      console.log(selectedAssets);
-
+        if(typeof setAssetData === 'function')
         setAssetData(selectedAssets.map(asset => {
           
           return {assetName : asset.assetName,
@@ -77,7 +115,9 @@ useEffect(() => {
 
 },[selectedAssets]);
 
+
   console.log(assetData);
+
 
   return ( 
     <Dialog onHide={onHide} visible={assetDialogVisible} style={{ width: "50rem", height: "50rem" }}>
@@ -146,21 +186,18 @@ useEffect(() => {
 
            logbookDropdoenHandler(e); 
 
-          
         }}
         placeholder="Select Logbooks"
      />
     </div>
 
-        {console.log('selected logbook',selectedLogbook)}
-        {console.log(selectedAsset)}
-        {console.log(logbooks)}
+      
 
     <Button type='button' label='Add asset' disabled={Object.keys(selectedAsset).length === 0} onClick={() => {
 
             // setAssetDialogVisible(false);
 
-            console.log(selectedAsset);
+            console.log(selectedAsset); 
 
             console.log(selectedLogbook);
 
@@ -173,41 +210,117 @@ useEffect(() => {
                 toast.current.show({severity:'info', summary: 'Info', detail:'Please select a logbook', life: 3000});
 
                 return;
-               };
+              
+              };
 
               }
 
             if(selectedAssets)
-            setSelectedAssets(selectedAssets.concat(selectedAsset));
+            setSelectedAssets(selectedAssets.concat({assetName : selectedAsset.assetName, lookbookname : selectedLogbook}));
+
+            setExtraAssets(extraAssets.concat({assetName : selectedAsset.assetName,lookbookname : selectedLogbook.lookbookname}));
 
             setCount(count + 1);
 
-
     }} style={{position : 'relative',top : '3rem',left : '7rem'}}/>
 
-    <Button type='button' label='Reset Form' onClick={() => {
 
-          setCount(0);
+    {!selectedActivity && <Button type='button' label='Reset Form' onClick={() => {
 
-          setAssetData([]);
+
+          if(selectedActivity){
+
+            if (
+              selectedActivity.assetNameList.length === 1 &&
+              selectedActivity.assetNameList[0] === ""
+            ) {
+    
+                  setAssetData([]);
+    
+            }
+             else {
+              setAssetData(
+                selectedActivity.assetNameList.map((assetName) => {
+                  return {
+                    assetName: assetName,
+                    logbook: selectedActivity.logbook,
+                  };
+                })
+              );
+
+              console.log(selectedActivity);
+
+              setSelectedLogbook(selectedActivity ? {lookbookname : selectedActivity.logbook} : '');
+
+              // setSelectedAssets([]);
+
+              setCount(1);
+
+              setAssetData(selectedActivity && selectedActivity.assetNameList ? selectedActivity.assetNameList.map((assetName => {
+
+                return {assetName : assetName,lookbookname : selectedActivity.logbook};
+              })) : '');
+
+            }
+
+            setSelectedAssets()
+
+          }
+          else {
 
           setSelectedAssets([]);
 
           setSelectedLogbook({});
 
+          setCount(0);
+
+          setAssetData([]);
+
+          }
+
           toast.current.show({severity:'info', summary: 'Info', detail:'Form Reset', life: 3000});
       
-    }} style={{position : 'relative',top : '3rem',left : '25rem'}}/>
+    }} style={{position : 'relative',top : '3rem',left : '25rem'}}/>}
 
+    {console.log('AssetData',assetData)}
 
     <DataTable value={assetData} style={{position : 'relative',top : '5rem'}}>
       
       <Column field="assetName" header='Asset Name'/>
       <Column field="logbook" header='Logbook'/>
+      <Column body={(rowData) => <Button type='button' label='Delete asset' onClick={(index) => {
+        
+       const fildata = assetData.filter(asset => asset.assetName !== rowData.assetName);
+
+       setAssetData(fildata); 
+
+       if(fildata)
+       setSelectedAssets(fildata.map(asset => {
+        
+          return {assetName : asset.assetName, lookbookname : selectedLogbook};
+      }));
+
+      if(fildata && fildata.length === 0){
+
+        // alert('no assets for this activity, resetting logbook');
+
+        if(toast && toast.current)
+        toast.current.show({severity:'info', summary: 'Info', detail:'No assets for this activity, resetting logbook', life: 3000});
+
+        setCount(0);
+
+      }
+
+      }}/>}></Column>
 
     </DataTable>
 
-{console.log('ASSETS',selectedAssets)}
+        {console.log('ASSETS',selectedAssets)}
+        {console.log('selected logbook',selectedLogbook)}
+        {console.log('selected asset',selectedAsset)}
+        {console.log('logbooks',logbooks)}
+        {console.log('count',count)}
+        {console.log('Extra assets',extraAssets)}
 
     </Dialog>
   );

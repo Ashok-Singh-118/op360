@@ -29,6 +29,7 @@ export default function MyCheckBoxList(props) {
   }, [props]);
 
   const onCategoryChange = (e) => {
+    
     let _selectedCategories = [...selectedCategories];
 
     if (e.checked) _selectedCategories.push(e.value);
@@ -88,7 +89,7 @@ export default function MyCheckBoxList(props) {
                         list.push({key : list.length + 1,value : e.value});
                     
                       }} 
-                         checked={checked}
+                      checked={checked}
                     />
                     <div style={{ position: "relative", top: "50",left : '2rem',marginBottom : '1rem'}}>
                       {page.value}

@@ -128,7 +128,7 @@ function App() {
     },
     {
       path: "/logbookReportView",
-      element: <LogbookReportView />,
+      element: <LogbookReportView/>,
     },
     {
       path: "/logbookForm",
@@ -136,7 +136,7 @@ function App() {
     },
     {
       path: "/lView",
-      element: <LView />,
+      element: <LView/>,
     },
   ]);
 
