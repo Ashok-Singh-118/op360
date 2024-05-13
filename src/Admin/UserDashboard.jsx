@@ -11,9 +11,10 @@ import MyButton from "../components/shared/button/MyButton";
 import { Checkbox } from "primereact/checkbox";
 import AddGroupDialog from "./AddGroupDialog";
 import AddDepartmentDialog from "./AddDepartmentDialog";
-import MyCheckBoxList from "./MyCheckBoxList";
+// import MyCheckBoxList from "./MyCheckBoxList";
 import Select from "react-select";
 import { Box, Divider, Grid, Typography } from "@mui/material";
+import MyCheckBoxList from "./components/MyCheckBoxList";
 
 export default function UserDashboard(props) {
   const toast = useRef(null);
