@@ -1080,7 +1080,7 @@ const handleButtonClick = async (
 // }) {
 function LogbookForm() {
   const { state } = useLocation();
-
+  console.log(state)
   const jobId = state.jobId;
   const activityId = state.activityId;
   const userId = state.userId;

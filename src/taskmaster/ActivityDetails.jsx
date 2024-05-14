@@ -366,7 +366,9 @@ export default function ActivityDetails(props) {
   
       if (edges) {
         edgesData = edges.map((edge) => {
+
           let source = [];
+          
           let target = [];
   
           if (task && task.activityList) {
@@ -396,6 +398,7 @@ export default function ActivityDetails(props) {
 
           console.log(edgesData);
 
+          if(typeof setActivityConnections === 'function')
           setActivityConnections(edgesData);
 
       }
@@ -423,6 +426,7 @@ export default function ActivityDetails(props) {
           onConnect={onConnect}
           nodesDraggable={nodesDraggable} 
           edgesUpdatable={edgesUpdatable}
+          fitView
           onNodeClick={(e,node) => {
          
             console.log('=================',node);
@@ -438,6 +442,7 @@ export default function ActivityDetails(props) {
                       setActivitySelected(true);
 
                       // setResetForm(false);
+                      console.log(activity);  
                    
                     }
                 });

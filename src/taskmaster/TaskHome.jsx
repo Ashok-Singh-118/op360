@@ -40,6 +40,7 @@ export default function TaskHome() {
   const [taskAdded, setTaskAdded] = useState(false);
   const [taskName, setTaskName] = useState("");
   const [taskId, setTaskId] = useState("");
+  const [edges,setEdges] = useState([]);
 
   let options = {
     state: {
@@ -201,6 +202,8 @@ export default function TaskHome() {
           console.log(data);
 
           console.log(data.payload);
+
+          options.state.edges = data.payload;
           
         });
     };
@@ -412,18 +415,23 @@ export default function TaskHome() {
 
     setTaskId(event.data.taskId);
 
-    options.state = {
-      task: event.data,
-      groups: allGroups,
-      depts: allDepts,
-      assetGroups: allAssetGroups
-    };
-
     // setTaskDialogVisible(true);
 
     //  fetchAllActivityConnections(event.data.taskId);
 
-    navigate("/editTask", options);
+    setTimeout(() => {
+
+      options.state = {
+        task: event.data,
+        groups: allGroups,
+        depts: allDepts,
+        assetGroups: allAssetGroups,
+        edges : edges
+      };
+
+      navigate("/editTask", options);
+
+    },1500);
 
   };
 
@@ -441,20 +449,24 @@ export default function TaskHome() {
 },[selectedTask]);
 
 
+useEffect(() => {
+
+
   const fetchAllActivityConnections = (taskId) => {
-    const options = {
+    const option = {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     };
 
     const fetchActivityConnections = async () => {
+   
       console.log(selectedTask);
 
-      if (taskId) {
+      if (selectedTask && selectedTask.taskId) {
         await fetch(
           "http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-            taskId,
-          options
+          selectedTask.taskId,
+          option
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -465,12 +477,22 @@ export default function TaskHome() {
             console.log(data.payload);
 
             console.log(data.payload);
+            
+            console.log(activityConnections);
+
           });
       }
     };
 
     fetchActivityConnections();
+
   };
+
+    fetchAllActivityConnections();
+
+},[selectedTask])
+
+ 
 
   const addTaskNavigationHandler = () => {
     const options = {
@@ -479,10 +501,24 @@ export default function TaskHome() {
         groups: allGroups,
         depts: allDepts,
         assetGroups: allAssetGroups,
+        task : { 
+                  taskId: '',
+                  taskName: '', // Shorthand property assignment, assuming taskName is defined
+                  reviewer: '',
+                  description: '',
+                  userGroupsList: [],
+                  userDeptsList: [],
+                  assetGroup: '',
+                  status: '',
+                  creator: "", // Assign the creator property from context
+                  creationTime: '',
+          
       },
-    };
+    }
+  }
 
     navigate("/addTask", options);
+
   };
 
   return (

@@ -17,7 +17,7 @@
 
     // const allOptions = ["Option One", "Option Two", "Option Three", "Option Four"];
 
-    export default function UsersDropdown({usersDropdownList,selectedOption,setSelectedOption,dropdownLabel,handleDropdownChange,error}) {
+    export default function UsersDropdown({usersDropdownList,selectedOption,setSelectedOption,dropdownLabel,handleDropdownChange,error,disabled,fullWidth,style}) {
     //const [selectedOption, setSelectedOption] = useState(usersDropdownList[0]);
     //   const containsText = (text, searchText) =>
     //   text.toLowerCase().indexOf(searchText.toLowerCase()) > -1;
@@ -45,15 +45,19 @@
     
     return (
     
-        <FormControl >
+        <FormControl fullWidth={fullWidth} >
             <InputLabel id="search-select-label">{dropdownLabel}</InputLabel>
             <Select
-            sx={{minWidth:'350px'}}
+            // sx={{minWidth:'400px'}}
+            style={style}
             // Disables auto focus on MenuItems and allows TextField to be in focus
-            required fullWidth
+            required 
+            // fullWidth={fullWidth}
+            // fullWidth
             MenuProps={{ autoFocus: false }}
             labelId="search-select-label"
             id="search-select"
+            disabled={disabled}
             // value={selectedOption}
              value={isOptionInRange ? selectedOption : ""}// because within the range of values if that particular value is not present , warning will occur
             label={dropdownLabel}

@@ -6,11 +6,14 @@ import { DataTable } from "primereact/datatable";
 import { Dialog } from "primereact/dialog";
 import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Button } from "primereact/button";
+import { useRef } from "react";
+import { Toast } from "primereact/toast";
 
 
 export default function TaskDetailsDialog(props){
 
-   const {task , activityConnections , visible , onHide} = props;
+   const {task , visible , onHide} = props;
+   const toast = useRef(null);
 
 
    const Item = styled(Paper)(({ theme }) => ({
@@ -39,6 +42,18 @@ export default function TaskDetailsDialog(props){
        
           if(data.status_code === 200){
 
+            if(task.status === 'Published'){
+
+              if(toast && toast.current
+              )
+              toast.current.show({severity:'info', summary: 'Info', detail:'Task Published', life: 3000}); 
+            }
+            else if(task.status === 'Rejected'){
+
+              if(toast && toast.current
+              )
+              toast.current.show({severity:'info', summary: 'Info', detail:'Task Rejected', life: 3000});
+            }
               
           }
           else {
@@ -61,6 +76,8 @@ export default function TaskDetailsDialog(props){
 
 
    return  (visible ? <div>
+
+            <Toast ref={toast}/>
 
             <h2 style={{textAlign : 'center'}}>Task Details</h2>
             <br />
@@ -147,7 +164,7 @@ export default function TaskDetailsDialog(props){
               
               <Button type="button" label='reject' onClick={() => {
                 
-                task.status = 'Rejected';
+                task.status = 'Rejected'; 
 
                 updateTaskStatus(task);
                 
@@ -200,6 +217,8 @@ export default function TaskDetailsDialog(props){
             </>
 
                   {/* <ActivityDetails task={task} activityConnections={activityConnections}/> */}
+
+                  
 
           </Grid>
         </Grid>

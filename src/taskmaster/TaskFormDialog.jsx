@@ -31,6 +31,7 @@ import AddTaskFormDialog from "./AddTaskFormDialog";
 import { Message } from "primereact/message";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Checkbox } from "primereact/checkbox";
+import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
 // import { ToastContainer, toast } from 'react-toastify';
 
 export default function TaskFormDialog(props) {
@@ -48,7 +49,7 @@ export default function TaskFormDialog(props) {
   const [logbooks, setLogbooks] = useState([]);
   const [asset, setAsset] = useState({});
   const [activityDialogVisible, setActivityDialogVisible] = useState(false);
-  const [selectedLogbook, setSelectedLogbook] = useState({});
+  const [selectedLogbook, setSelectedLogbook] = useState('');
   const [logbookDropdownVisible, setLogbookDropdownVisible] = useState(false);
   const [nodeChanged, setNodeChanged] = useState(false);
   const [groups, setGroups] = useState();
@@ -79,13 +80,17 @@ export default function TaskFormDialog(props) {
   const [bufferChecked, setBufferChecked] = useState(false);
   const [hourChanged, setHourChanged] = useState(false);
   const [minChanged, setMinChanged] = useState(false);
-  const [selectedActivity, setSelectedActivity] = useState({});
+  const [selectedActivity, setSelectedActivity] = useState(null);
   const [activitySelected, setActivitySelected] = useState(false);
   const [resetForm, setResetForm] = useState(false);
   const [assetData, setAssetData] = useState([]);
   const [activityUpdated, setActivityUpdated] = useState(false);
   const [allActivitiesConnected,setAllActivitiesConnected] = useState(true);
   const [disconnectedNode,setDisconnectedNode] = useState({});
+  const [edges,setEdges] = useState([]);
+  const [nodes,setNodes] = useState([]);
+  const [,forceUpdate] = useState([]);
+
 
   const stepperRef = useRef(null);
 
@@ -152,6 +157,7 @@ export default function TaskFormDialog(props) {
     };
 
     fetchAssetTree();
+
   }, [assetGroup]);
 
   useEffect(() => {
@@ -187,6 +193,7 @@ export default function TaskFormDialog(props) {
   console.log(location);
 
   useEffect(() => {
+
     console.log("LOCATION", location);
 
     setTask(location.state.task);
@@ -200,6 +207,8 @@ export default function TaskFormDialog(props) {
     setAssetGroups(location.state.assetGroups);
 
     setActivityConnections(location.state.activityConnections);
+
+    setEdges(location.state.edges);
 
     let groupIdList = [];
 
@@ -245,6 +254,7 @@ export default function TaskFormDialog(props) {
 
           console.log("DEFAULT ASSET GROUP", assetGroup);
         }
+
       });
     }
   }, []);
@@ -317,7 +327,10 @@ export default function TaskFormDialog(props) {
     console.log(validation);
 
     if (validation && validation.error === "ERROR") {
-      alert(validation.message);
+
+      if(toast && toast.current)
+        toast.current.show({severity:'error', summary: 'Error', detail:validation.message, life: 3000});
+
 
       return;
     }
@@ -482,7 +495,10 @@ export default function TaskFormDialog(props) {
     const validation = validateTask(data);
 
     if (validation && validation.error === "ERROR") {
-      alert(validation.message);
+      // alert(validation.message);
+
+      toast.current.show({severity:'error', summary: 'Error', detail: validation.message, life: 1000});
+
 
       return "ERROR";
     }
@@ -697,6 +713,30 @@ export default function TaskFormDialog(props) {
           console.log(data);
 
           console.log(data.payload);
+
+          const edges =
+          data && data.payload
+            ? data.payload.map((activityConnection) => {
+                return {
+                  id:
+                    "e" +
+                    activityConnection.sourceId +
+                    "-" +
+                    activityConnection.targetId,
+                  source: activityConnection.sourceId,
+                  target: activityConnection.targetId,
+                };
+              })
+            : [];
+    
+    
+        if (edges && edges.length) {
+          setEdges(edges);
+        }
+    
+        console.log(edges);
+    
+
         });
     };
 
@@ -720,6 +760,9 @@ export default function TaskFormDialog(props) {
           setActivityNodePositions(data.payload);
 
           console.log(data.payload);
+
+
+
         });
     };
 
@@ -954,6 +997,7 @@ export default function TaskFormDialog(props) {
   useEffect(() => {
 
     if (selectedActivity) {
+
       setActivityName(
         selectedActivity.activityName ? selectedActivity.activityName : ""
       );
@@ -963,12 +1007,13 @@ export default function TaskFormDialog(props) {
       );
 
       if (selectedActivity.assetNameList) {
+        
         if (
           selectedActivity.assetNameList.length === 1 &&
           selectedActivity.assetNameList[0] === ""
         ) {
 
-              setAssetData(null);
+              setAssetData([]);
 
         }
          else {
@@ -976,7 +1021,7 @@ export default function TaskFormDialog(props) {
             selectedActivity.assetNameList.map((assetName) => {
               return {
                 assetName: assetName,
-                logbook: selectedActivity.logbook,
+                lookbookname: selectedActivity.logbook,
               };
             })
           );
@@ -999,10 +1044,13 @@ export default function TaskFormDialog(props) {
 
       setEnforce(selectedActivity.enforce);
 
+      forceUpdate();
+
     }
   }, [selectedActivity]);
 
   const updateActivity = () => {
+   
     let assetId = "";
 
     console.log(selectedAssets);
@@ -1015,6 +1063,8 @@ export default function TaskFormDialog(props) {
                   logbook : selectedLogbook.lookbookname}
         }));
     }
+
+    console.log(assetData);
 
     if (selectedActivity && selectedActivity.assetIDList) {
       for (let i = 0; i < selectedActivity.assetIDList.length; i++) {
@@ -1044,34 +1094,55 @@ export default function TaskFormDialog(props) {
 
     let asset = "";
 
-    if (selectedActivity && selectedActivity.assetNameList) {
-      for (let i = 0; i < selectedActivity.assetNameList.length; i++) {
-        if (i === selectedActivity.assetNameList.length - 1)
-          asset += selectedActivity.assetNameList[i];
-        else {
-          asset += selectedActivity.assetNameList[i] + ",";
-        }
-      }
-    }
+    // if (selectedActivity && selectedActivity.assetNameList) {
+    //   for (let i = 0; i < selectedActivity.assetNameList.length; i++) {
+    //     if (i === selectedActivity.assetNameList.length - 1)
+    //       asset += selectedActivity.assetNameList[i];
+    //     else {
+    //       asset += selectedActivity.assetNameList[i] + ",";
+    //     }
+    //   }
+    // }
 
 
     
-    if(!asset){
+    // if(!asset){
         
-      if(selectedAssets){
+    //   if(selectedAssets){
 
-         for(let i = 0;i<selectedAssets.length;i++){
+    //      for(let i = 0;i<selectedAssets.length;i++){
 
-          if (i === selectedAssets.length - 1)
-          asset += selectedAssets[i].assetName;
-        else {
-          asset += selectedAssets[i].assetName + ",";
-        }
-         }
+    //       if (i === selectedAssets.length - 1)
+    //       asset += selectedAssets[i].assetName;
+    //     else {
+    //       asset += selectedAssets[i].assetName + ",";
+    //     }
+         
+    //   }
 
-        }
-    }
+    //     }
+
+    //   }
+
+
+
+        if(assetData){
+
+          for(let i = 0;i<assetData.length;i++){
+ 
+           if (i === assetData.length - 1)
+           asset += assetData[i].assetName;
+         else {
+           asset += assetData[i].assetName + ",";
+         }    
+       }
+ 
+     }
+
+
     
+    
+    console.log(asset);
 
     let durationMin = hour * 60 + minutes;
 
@@ -1088,23 +1159,53 @@ export default function TaskFormDialog(props) {
       activityAbrv: activityId,
       buffer: buffer,
       enforce: enforce,
-      assetId: assetId,
+      assetId: assetId
     };
 
     if(!activityName){
-      alert('activity name is required');
+
+      if(toast && toast.current)
+        toast.current.show({severity:'error', summary: 'Error', detail:'activity name is required', life: 3000});
+
 
       return;
     }
     if(!activityId){
-      alert('activity abbreviation is required');
+     
+      if(toast && toast.current)
+        toast.current.show({severity:'error', summary: 'Error', detail:'activity abbreviation is required', life: 3000});
 
       return;
     }
     if(activityDetails && activityDetails.durationMin === 0){
-      alert('activity duration is required');
+      // alert('activity duration is required');
+
+      if(toast && toast.current)
+        toast.current.show({severity:'error', summary: 'Error', detail:'activity duration is required', life: 3000});
+
 
       return; 
+    }
+    if(task && task.activityList){
+
+      const filActs = task.activityList.filter(activity => activity.activityAbrv !== selectedActivity.activityAbrv);
+
+      console.log(filActs);
+
+      if(filActs){
+
+        for(let i = 0;i<filActs.length;i++){
+
+            if(filActs[i].activityAbrv === activityId){
+
+              if(toast && toast.current)
+                toast.current.show({severity:'error', summary: 'Error', detail:'activity abbreviation should not be same', life: 3000});
+
+              return;
+            }
+        }
+      }
+
     }
 
     console.log(activityDetails);
@@ -1135,11 +1236,14 @@ export default function TaskFormDialog(props) {
           console.log(data);
 
           if (data.status_code === 200) {
-            // setTaskUpdated(!taskUpdated);
+            // setTaskUpdated(!taskUpdated);  
 
-            setSelectedActivity(data.payload);
+            const respData = data.payload;
 
-            if (data.payload && data.payload.length) {
+            setSelectedActivity({...respData});
+
+            if (respData) {
+
               setActivityName(
                 selectedActivity.activityName
                   ? selectedActivity.activityName
@@ -1165,9 +1269,10 @@ export default function TaskFormDialog(props) {
                 console.log(assetData);
               }
 
-              let hour = Math.floor(
-                selectedActivity.duration ? selectedActivity.duration / 60 : 0
-              );
+              let hour = '';
+
+              if(selectedActivity.duration)
+              hour = Math.floor(selectedActivity.duration / 60);
 
               setHour(hour ? hour : 0);
 
@@ -1220,9 +1325,12 @@ export default function TaskFormDialog(props) {
 
                 setDisconnectedNode(task.activityList[i]);
 
-                return;
-
                 // alert('all activities should be connected');
+
+                if(toast && toast.current)
+                toast.current.show({severity:'error', summary: 'Error', detail:'all activities should be connected', life: 1500});
+
+                return;
 
               }
               else {
@@ -1236,6 +1344,8 @@ export default function TaskFormDialog(props) {
           setAllActivitiesConnected(true);
           
           console.log(disconnectedNode);
+
+          console.log(allActivitiesConnected);
       }
 
  
@@ -1251,7 +1361,85 @@ export default function TaskFormDialog(props) {
 
     checkAllconnections(activityConnections);
 
-  },[activityConnections])
+  },[activityConnections]);
+
+
+
+  useEffect(() => {
+
+    console.log(selectedActivity);
+
+    console.log(selectedLogbook);
+
+    setSelectedAssets(selectedActivity && selectedActivity.assetNameList ? selectedActivity.assetNameList.map(assetName => {
+      
+      
+      return {assetName : assetName,
+              logbook : selectedActivity.logbook
+      };
+
+    }) : null);
+
+  },[selectedActivity]);
+
+
+  useEffect(() => {
+
+
+    if (task && task.activityList) {
+
+      const initialNodes = task.activityList
+        ? task.activityList.map((activity) => {
+            if (activity) {
+              return {
+                id: activity.activityId,
+                position: {
+                  x: Number(activity.xPos),
+                  y: Number(activity.yPos),
+                },
+                data: {
+                  label: activity.actAbrv + " (" + activity.duration + " mins)",
+                },
+              };
+            } else return null;
+          })
+        : "";
+
+      console.log(initialNodes);
+
+      setNodes(initialNodes);
+
+    }
+
+
+    console.log(activityConnections);
+
+    const edges =
+      activityConnections && activityConnections.length
+        ? activityConnections.map((activityConnection) => {
+            return {
+              id:
+                "e" +
+                activityConnection.sourceId +
+                "-" +
+                activityConnection.targetId,
+              source: activityConnection.sourceId,
+              target: activityConnection.targetId,
+            };
+          })
+        : [];
+
+
+    if (edges && edges.length) {
+      setEdges(edges);
+    }
+
+    console.log(edges);
+
+    forceUpdate();
+
+
+  },[task,location]);
 
 
   if (task && (task.status === "Published" || task.status === "Pending")) {
@@ -1266,6 +1454,9 @@ export default function TaskFormDialog(props) {
           <h2>
             {task.status} Task <br /> {task && task.taskName}
           </h2>
+
+          <Button type='button' icon='pi pi-home' onClick={() => navigate('/taskHome')}
+          style={{position : 'relative',right : '35rem',bottom : '5rem'}}/>
 
           <Grid container spacing={2}>
             <Grid xs={6}>
@@ -1399,7 +1590,7 @@ export default function TaskFormDialog(props) {
 
           {/*<TaskForm task={task}></TaskForm>*/}
 
-          <ActivityDetails
+          {/* <ActivityDetails
             task={task}
             activityConnections={activityConnections}
             // setActivityConnections={setActivityConnections}
@@ -1413,7 +1604,35 @@ export default function TaskFormDialog(props) {
             setNodeDataCreated={setNodeDataCreated}
             nodesDraggable={false}
             edgesUpdatable={false}
-          />
+          /> */}
+
+          
+    <div
+        style={{
+          position: "relative",
+          width: "100vw",
+          height: "100vh",
+          bottom: 0,
+          left: 0,
+        }}
+      > 
+      {console.log(nodes,edges)}
+      <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          // onNodesChange={onNodesChange}
+          // onEdgesChange={onEdgesChange}
+          // onConnect={onConnect}
+          nodesDraggable={false} 
+          edgesUpdatable={false}
+          fitView
+        >
+          {/* {console.log(selectedActivity ? selectedActivity.activityName : '')} */}
+          <Background/>
+          <Controls />
+          <MiniMap />
+        </ReactFlow>
+        </div>
         </>
       </div>
     );
@@ -1429,9 +1648,14 @@ export default function TaskFormDialog(props) {
       // >
 
       <>
-        <h1 style={{ position: "relative", bottom: 20 }}>
+        <h1 style={{ position: "relative", bottom: 20,textAlign : 'center' }}>
           Edit Task <br /> {task && task.taskName}
         </h1>
+
+        <Button type='button' icon='pi pi-home' onClick={() => navigate('/taskHome')}
+          style={{position : 'relative',left : '1rem',bottom : '5rem'}}
+          />
+
 
         <div className="card flex justify-content-center">
           <Stepper
@@ -1549,9 +1773,9 @@ export default function TaskFormDialog(props) {
 
                       stepperRef.current.nextCallback();
                     } else {
-                      alert(
-                        "department and asset group selection is mandatory"
-                      );
+                     
+                      toast.current.show({severity:'error', summary: 'Error', detail:"department and asset group selection is mandatory", life: 3000});
+
                     }
                   }}
                 />
@@ -1645,6 +1869,9 @@ export default function TaskFormDialog(props) {
                       count={count}
                       setCount={setCount}
                       activityUpdated={activityUpdated}
+                      assetData={assetData}
+                      setAssetData={setAssetData}
+                      selectedActivity={selectedActivity}
                     />
 
                     {assetData && assetData.length ? (
@@ -1755,6 +1982,7 @@ export default function TaskFormDialog(props) {
                           type="button"
                           label="Update activity"
                           onClick={() => {
+
                             setActivityUpdated(!activityUpdated);
 
                             updateActivity();
@@ -1786,9 +2014,11 @@ export default function TaskFormDialog(props) {
                         type="button"
                         label="add activity"
                         onClick={() => {
+
                           addActivityHandler();
 
                           setActivityExists(!activityExists);
+
                         }}
                         style={{ position: "relative", top: 70, right: "0rem" }}
                       >
@@ -1800,17 +2030,20 @@ export default function TaskFormDialog(props) {
                       type="button"
                       label="reset"
                       onClick={() => {
+
                         setActivitySelected(false);
 
-                        setAssetData(null);
+                        // setAssetData([]);
 
-                        setSelectedActivity(false);
+                        // setSelectedActivity('');
 
                         setActivityName("");
 
                         setActivityId("");
 
-                        setSelectedAssets();
+                        setSelectedAssets([]);
+
+                        setCount(0);
 
                         // let hour = Math.floor(selectedActivity.duration / 60);
 
@@ -1823,6 +2056,7 @@ export default function TaskFormDialog(props) {
                         setBuffer(0);
 
                         setEnforce(false);
+
                       }}
                       style={{ position: "relative", top: 65, left: "2.5rem" }}
                     />
@@ -2140,6 +2374,7 @@ export default function TaskFormDialog(props) {
                     right: "30rem",
                   }}
                 />
+                
                 <Button
                   label="Save & Next"
                   icon="pi pi-arrow-right"
@@ -2339,7 +2574,7 @@ export default function TaskFormDialog(props) {
                     console.log(task);
 
                     if (updateTaskHandler(task) === "ERROR") {
-                      alert("invalid");
+                      toast.current.show({severity:'error', summary: 'Error', detail:"invalid task", life: 3000});
 
                       return;
                     }

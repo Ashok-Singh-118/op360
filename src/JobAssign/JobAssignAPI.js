@@ -249,7 +249,7 @@ export const getOnEventClickJob = async (start,stop,taskname) => {//taskname wil
     }
   } catch (error) {
     console.error("Error fetching Calendar JobDetails:", error);
-    // return null;
+     return null;
   }
 };
 

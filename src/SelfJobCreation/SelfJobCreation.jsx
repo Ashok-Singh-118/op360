@@ -38,6 +38,7 @@ import { fetchAllUsers, getAllAssetGroups } from "../JobAssign/JobAssignAPI";
 import { useNavigate } from "react-router-dom";
 import SelectAssetModal from "./SelectAssetModal";
 import dayjs from "dayjs";
+import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
@@ -423,19 +424,21 @@ const handleFinalProceedClick=async()=>
         allActiveFormsMap={allActiveFormsMap}
       />
       <SelectAssetModal
-      openSelectAssetModal={openSelectAssetModal}
-      setOpenSelectAssetModal={setOpenSelectAssetModal} 
-      assetGroupList={assetGroupList} 
-      selectedNode={selectedNode} 
-      setSelectedNode={setSelectedNode}
-      setCurrentAssetInfo={setCurrentAssetInfo}
-      currentAssetInfo={currentAssetInfo}
-      currentLogbookInfo={currentLogbookInfo}
-      setCurrentLogbookInfo={setCurrentLogbookInfo}
-      setOpenPendingJobDlg={setOpenPendingJobDlg}
-      pendingJobDetailsForSelectedAsset={pendingJobDetailsForSelectedAsset}
-      setPendingJobDetailsForSelectedAsset={setPendingJobDetailsForSelectedAsset}
-      allActiveFormsMap={allActiveFormsMap}
+        openSelectAssetModal={openSelectAssetModal}
+        setOpenSelectAssetModal={setOpenSelectAssetModal}
+        assetGroupList={assetGroupList}
+        selectedNode={selectedNode}
+        setSelectedNode={setSelectedNode}
+        setCurrentAssetInfo={setCurrentAssetInfo}
+        currentAssetInfo={currentAssetInfo}
+        currentLogbookInfo={currentLogbookInfo}
+        setCurrentLogbookInfo={setCurrentLogbookInfo}
+        setOpenPendingJobDlg={setOpenPendingJobDlg}
+        pendingJobDetailsForSelectedAsset={pendingJobDetailsForSelectedAsset}
+        setPendingJobDetailsForSelectedAsset={
+          setPendingJobDetailsForSelectedAsset
+        }
+        allActiveFormsMap={allActiveFormsMap}
       />
 
       <Card
@@ -491,12 +494,11 @@ const handleFinalProceedClick=async()=>
                 ),
               }}
               error={assetIdScanError}
-              onChange={(e) =>
-                { 
-                  setAssetIdScan(e.target.value)
-                  setMainLogbookSelection('')
-                   setCurrentLogbookInfo({})//modified
-                }}
+              onChange={(e) => {
+                setAssetIdScan(e.target.value);
+                setMainLogbookSelection("");
+                setCurrentLogbookInfo({}); //modified
+              }}
             ></TextField>
             {/* {assetIdScan} */}
             <Chip
@@ -515,8 +517,8 @@ const handleFinalProceedClick=async()=>
                 // id="demo-simple-select"
                 value={mainLogbookSelection}
                 label="Select Logbook"
-                 onChange={handleMainLogbookChange}
-                 ref={logbookSelectRef}
+                onChange={handleMainLogbookChange}
+                ref={logbookSelectRef}
               >
                 {allActiveFormsMap &&
                   Array.from(allActiveFormsMap).map(([keys, values]) => (
@@ -526,7 +528,11 @@ const handleFinalProceedClick=async()=>
                   ))}
               </Select>
             </FormControl>
-            <Chip label="Or Select An Asset" variant="outlined" onClick={handleSelectAssetModal} />
+            <Chip
+              label="Or Select An Asset"
+              variant="outlined"
+              onClick={handleSelectAssetModal}
+            />
           </Stack>
         </CardContent>
       </Card>
@@ -585,7 +591,7 @@ const handleFinalProceedClick=async()=>
             </Stack>
             <Stack direction="column" spacing={4}>
               <div style={{ marginTop: "10px" }}>
-                <FormControl variant="standard">
+                {/* <FormControl variant="standard">
                   <Select
                     // labelId="demo-simple-select-label"
                     // id="demo-simple-select"
@@ -604,7 +610,21 @@ const handleFinalProceedClick=async()=>
                         </MenuItem>
                       ))}
                   </Select>
-                </FormControl>
+                </FormControl> */}
+                <UsersDropdown
+                  usersDropdownList={approverList}
+                  selectedOption={currentLogbookApprover}
+                  disabled={booleanSelfApproved}
+                  // dropdownLabel={"Select Approver"}
+                  handleDropdownChange={(e)=>setCurrentLogbookApprover(e.target.value)}
+                   style={ {height: "30px", width: "150px"}}
+                  // error={
+                  //   toggleChecked &&
+                  //   validationForActivityDetails &&
+                  //   row.performer === ""
+                  // }
+                  // currentRow={row}
+                />
               </div>
             </Stack>
           </Stack>
@@ -616,24 +636,26 @@ const handleFinalProceedClick=async()=>
             </Stack>
             <Stack direction="column" spacing={4}>
               <div style={{ marginTop: "10px" }}>
-              <div>
-          <Checkbox
-            checked={booleanSelfApproved}
-            
-            onChange={(event) => handleSelfApproverChange(event)}
-            inputProps={{ "aria-label": "controlled" }}
-          />
-        </div>
+                <div>
+                  <Checkbox
+                    checked={booleanSelfApproved}
+                    onChange={(event) => handleSelfApproverChange(event)}
+                    inputProps={{ "aria-label": "controlled" }}
+                  />
+                </div>
               </div>
             </Stack>
           </Stack>
           <br />
-          {currentLogbookApprover.length>0&&currentLogbookInfo.FormId&&
-          <Button variant="contained" color="success"
-          onClick={handleFinalProceedClick}
-          >
-            Proceed
-          </Button>}
+          {currentLogbookApprover.length > 0 && currentLogbookInfo.FormId && (
+            <Button
+              variant="contained"
+              color="success"
+              onClick={handleFinalProceedClick}
+            >
+              Proceed
+            </Button>
+          )}
           {/* {currentLogbookInfo.FormId} */}
           <br />
         </CardContent>

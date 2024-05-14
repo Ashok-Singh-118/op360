@@ -77,7 +77,7 @@ export default function ActivityReviewer(){
       const interval = setInterval(() => {
           fetchData()
        
-     }, 100000000);
+     }, 1000);
      return () => clearInterval(interval);
    
    },[])

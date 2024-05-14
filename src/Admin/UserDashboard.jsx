@@ -4,15 +4,17 @@ import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
 import { Toast } from "primereact/toast";
 import { Dialog } from "primereact/dialog";
-import { Card } from "primereact/card";
+import { Card } from "@mui/material";
 import { MultiSelect } from "primereact/multiselect";
 import { Dropdown } from "primereact/dropdown";
 import MyButton from "../components/shared/button/MyButton";
 import { Checkbox } from "primereact/checkbox";
 import AddGroupDialog from "./AddGroupDialog";
 import AddDepartmentDialog from "./AddDepartmentDialog";
-import MyCheckBoxList from "./MyCheckBoxList";
+// import MyCheckBoxList from "./MyCheckBoxList";
 import Select from "react-select";
+import { Box, Divider, Grid, Typography } from "@mui/material";
+import MyCheckBoxList from "./components/MyCheckBoxList";
 
 export default function UserDashboard(props) {
   const toast = useRef(null);
@@ -20,11 +22,14 @@ export default function UserDashboard(props) {
   const [user, setUser] = useState(props.user);
   const [allGroups, setAllUserGroups] = useState(props.allGroups);
   const [selectedGroups, setSelectedGroups] = useState(props.userGroups);
-  const [userGroups,setUserGroups] = useState();
+  const [userGroups, setUserGroups] = useState();
   const [allDepartments, setAllDepartments] = useState(props.allDepartments);
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [allOp360Pages, setAllOp360Pages] = useState(props.allOp360Pages);
   const [allG360Pages, setAllG360Pages] = useState(props.allG360Pages);
+  const [checkedG360List,setCheckedG360List] = useState([]);
+
+  const [checkedOp360List,setCheckedOp360List] = useState([]);
 
   const [statusBackgroundColor, setStatusBackGroundColor] = useState(
     user.active === true ? "green" : "red"
@@ -50,14 +55,13 @@ export default function UserDashboard(props) {
 
   const [allGroupNames, setAllGroupNames] = useState([]);
 
-  const [workflowAllotedPageList , setWorkflowAllotedPageList] = useState([]);
+  const [workflowAllotedPageList, setWorkflowAllotedPageList] = useState([]);
 
   const [g360AllotedPageList, setG360AllotedPages] = useState([]);
 
-  const [allGroupIds,setAllGroupIds] = useState([]);
+  const [allGroupIds, setAllGroupIds] = useState([]);
 
   useEffect(() => {
-  
     const fetchUserFromProps = () => {
       setUser(props.user);
       // user =  props.user;
@@ -70,12 +74,11 @@ export default function UserDashboard(props) {
 
       console.log(allGroups);
 
-      setAllGroupIds(allGroups ? allGroups.map(group => group.groupId) : []);
+      setAllGroupIds(allGroups ? allGroups.map((group) => group.groupId) : []);
 
       // console.log(selectedGroups);
 
-      if(user)
-      setSelectedGroups(user.group);
+      if (user) setSelectedGroups(user.group);
 
       // selectedGroups =  props.userGroups;
 
@@ -85,11 +88,15 @@ export default function UserDashboard(props) {
 
       // allDepartments =  props.allDepartments;
 
-      console.log('all departments',allDepartments);  
+      console.log("all departments", allDepartments);
 
       setSelectedDepartment(user.department);
 
-      console.log('selected department',selectedDepartment,typeof selectedDepartment);
+      console.log(
+        "selected department",
+        selectedDepartment,
+        typeof selectedDepartment
+      );
 
       // selectedDepartment =  user.department;
 
@@ -121,15 +128,16 @@ export default function UserDashboard(props) {
       if (allGroups)
         setAllGroupNames(allGroups.map((group) => group.groupName));
 
-       if(props.user.workflowAllottedPageList && props.user.workflowAllottedPageList.length !== 0) {
+      if (
+        props.user.workflowAllottedPageList &&
+        props.user.workflowAllottedPageList.length !== 0
+      ) {
+        // setWorkflowAllotedPageList(props.user.allo);
+      }
 
-            // setWorkflowAllotedPageList(props.user.allo);
-       }
     };
 
     fetchUserFromProps();
-
-    
   }, [props]);
 
   // buttonColor = user.g360Admin ? 'green' : 'red';
@@ -140,7 +148,7 @@ export default function UserDashboard(props) {
     // toast.current.show({ severity: 'success', summary: 'Form Submitted', detail: formik.value.group });
   };
 
-  let formik = useFormik({  
+  let formik = useFormik({
     initialValues: {
       values: "",
       group: [],
@@ -154,12 +162,11 @@ export default function UserDashboard(props) {
       // }
 
       if (!data.workFlowHomePage && !data.g360HomePage) {
-
         formik.setFieldError(
           "homePageNull",
           "please select at least one homepage"
         );
-            
+
         toast.current.show({
           severity: "error",
           summary: "Error",
@@ -167,7 +174,6 @@ export default function UserDashboard(props) {
           life: 3000,
         });
       }
-
 
       return errors;
     },
@@ -180,7 +186,7 @@ export default function UserDashboard(props) {
 
       console.log(data);
 
-      console.log(submitUser);  
+      console.log(submitUser);
 
       if (formik.touched.userName === true) {
         submitUser.userName = formik.values.userName;
@@ -212,14 +218,17 @@ export default function UserDashboard(props) {
 
       //workflowAllottedPageList and g360AllotedPageList is set at their respective checkHandler
 
-      if(formik.values.workflowAllottedPageList && formik.values.g360AllottedPageList){
-      submitUser.allotedPages = [
-        ...new Set([
-          ...submitUser.g360AllottedPageList,
-          ...submitUser.workflowAllottedPageList,
-        ]),
-      ];
-    }
+      if (
+        formik.values.workflowAllottedPageList &&
+        formik.values.g360AllottedPageList
+      ) {
+        submitUser.allotedPages = [
+          ...new Set([
+            ...submitUser.g360AllottedPageList,
+            ...submitUser.workflowAllottedPageList,
+          ]),
+        ];
+      }
 
       let modifiedOn = new Date();
 
@@ -234,12 +243,10 @@ export default function UserDashboard(props) {
       submitUser.group = selectedGroups;
 
       props.handleUpdateUser(submitUser);
-
     },
   });
 
   useEffect(() => {
-
     // formik.setFieldValue(
     //   "g360AllottedPageList",
     //   props.user.g360AllottedPageList
@@ -403,7 +410,6 @@ export default function UserDashboard(props) {
   };
 
   const checkBoxHandlerOp360 = (data) => {
-
     console.log(data);
 
     formik.setFieldValue("workflowAllottedPageList", data);
@@ -411,7 +417,6 @@ export default function UserDashboard(props) {
     submitUser.workflowAllottedPageList = data;
 
     submitUser.allotedPages.push(data);
-
   };
 
   const checkBoxHandlerG360 = (data) => {
@@ -432,7 +437,6 @@ export default function UserDashboard(props) {
     // formik.values.g360AllottedPageList = formik.values.g360AllottedPageList.concat(new Set([...user.g360AllottedPageList]));
 
     submitUser.allotedPages = [...submitUser.g360AllottedPageList];
-
   };
 
   const [addGroupDialogVisible, setAddGroupDialogVisible] = useState(false);
@@ -443,457 +447,797 @@ export default function UserDashboard(props) {
   return (
     <Dialog
       visible={props.visible}
-      style={dialogStyle}
+      style={{ width: "60vw" }}
+      //breakpoints={{ "960px": "75vw", "641px": "100vw" }}
+      header={
+        <>
+          <Typography sx={{ fontSize: "0.9rem" }} fontWeight={600}>
+            User Dashboard
+          </Typography>
+        </>
+      }
       onHide={props.onDashboardHideHandler}
       className="card flex justify-content-center"
     >
-      <h1>USER DASHBOARD</h1>
       {console.log("all groups", allGroups)}
       {console.log("user", user)}
-
-      <Formik
-        enableReinitialize="true"
-        onSubmit={() => console.log(formik.values)}
-      >
-        <form
-          onSubmit={formik.handleSubmit}
-          className="flex flex-column gap-2"
-          style={formStyle}
+      <div>
+        <Formik
+          enableReinitialize="true"
+          onSubmit={() => console.log(formik.values)}
         >
-          <span className="p-float-label">
-            <Toast ref={toast} />
-
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>Email</strong>{" "}
-                <strong style={{ position: "relative", left: 350 }}>
-                  {user.userId}
-                </strong>
-              </span>
-            </Card>
-
-            {/* <label htmlFor="input_value">Email</label> */}
-
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 37 }}>
-                <strong style={{ textAlign: "left" }}>User Name</strong>
-
-                <InputText
-                  id="value"
-                  name="value"
-                  value={formik.values.userName}
-                  defaultValue={user.userName}
-                  style={{ position: "relative", left: 310, height: 35 }}
-                  onChange={(event) => {
-                    // console.log(formik.initialValues.value);
-
-                    formik.setFieldValue("userName", event.target.value);
-
-                    user.userName = event.target.value;
-
-                    // console.log(user.userName);
-
-                    console.log(formik.values);
-                  }}
-
-                  // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-                />
-              </span>
-            </Card>
-
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 37 }}>
-                <strong style={{ textAlign: "left" }}>Phone Number</strong>
-
-                <InputText
-                  id="value"
-                  name="value"
-                  value={formik.values.phone}
-                  style={{ position: "relative", left: 280, height: 35 }}
-                  defaultValue={Number.parseInt(user.phone)}
-                  onChange={(event) => {
-                    formik.setFieldValue("phone", event.target.value);
-
-                    // console.log(formik.initialValues.value);
-
-                    // formik.setFieldValue('value',user.userName)
-
-                    // user.phone = event.target.value;
-
-                    console.log(formik.values);
-                  }}
-
-                  // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-                />
-              </span>
-            </Card>
-
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>Group</strong>
-
-                <div className="card flex justify-content-center">
-                  {console.log("grp", selectedGroups,allGroups)}
-
-                   <MultiSelect  style={{ position: 'relative', left: 150, height: 35, bottom: 27 }}
-                                        value={selectedGroups}
-                                        onChange={(e) => {
-
-                                            // formik.setFieldValue('group', e.value);
-
-                                            setSelectedGroups(e.value);
-
-                                            formik.setFieldValue('group',e.value);
-
-                                            submitUser.group = e.value;
-
-                                            console.log(submitUser);
-
-                                            // console.log(formik.values);
-
-                                            // user.group = e.value;
-
-                                            console.log(user.group);
-
-                                            setSelectedGroups(e.value);
-
-                                        }}
-                                         options={allGroupIds} placeholder="User Groups" maxSelectedLabels={99}
-                                        className="w-full md:w-20rem"/> 
-
-                  {/* <Select
-                    isMulti
-                    defaultValue={userGroupNames}
-                    style={{
-                      position: "relative",
-                      left: 150,
-                      height: 165,
-                      bottom: 17,
-                      fontSize: 18,
-                      width: 270,
-                    }}
-                    options={allGroupNames}
-                    onChange={(options) => console.log(options)}
-                  /> */}
-
-                  <Button
-                    style={{
-                      position: "absolute",
-                      left: 700,
-                      bottom: 30,
-                      backgroundColor: "blue",
-                      height: 10,
-                      width: 20,
-                      color: "white",
-                    }}
-                    onClick={() => setAddGroupDialogVisible(true)}
-                  >
-                    <i className="pi pi-users"></i>
-                  </Button>
-
-                  <AddGroupDialog
-                    groups={allGroups}
-                    visible={addGroupDialogVisible}
-                    onAddGroupHideHandler={() =>
-                      setAddGroupDialogVisible(false)
-                    }
-                    groupAddedController={props.groupAddedController}
-                  ></AddGroupDialog>
-
-                  {/* {formik.values.item = selectedGroups} */}
-                </div>
-              </span>
-            </Card>
-
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 37 }}>
-                <strong style={{ textAlign: "left" }}>Department</strong>
-                    {console.log(selectedDepartment,allDepartments)}
-                <Dropdown
-                  value={selectedDepartment}
-                  onChange={(e) => {
-                    console.log("selected department", e.value);
-
-                    formik.setFieldValue("department", e.value);
-
-                    console.log(formik.values);
-
-                    user.department = e.value;
-
-                    // console.log(user.department);
-
-                    setSelectedDepartment(e.value);
-
-                  }}
-                  options={allDepartments}
-                  style={{ position: "relative", left: 302, height: 35 }}
-                  placeholder="Department"
-                  className="w-full md:w-14rem"
-                />
-
-                <Button
-                  style={{
-                    position: "absolute",
-                    left: 700,
-                    backgroundColor: "blue",
-                    height: 10,
-                    width: 20,
-                    color: "white",
-                  }}
-                  onClick={() => setAddDepartmentDialogVisible(true)}
+          <form
+            onSubmit={formik.handleSubmit}
+            // className="flex flex-column gap-2"
+            // style={formStyle}
+          >
+            <span>
+              <Toast ref={toast} />
+              <Card sx={{ boxShadow: 2, padding: "0.5rem 1rem" }}>
+                <Grid
+                  container
+                  //rowSpacing={3}
+                  //columnSpacing={3}
+                  style={{ rowGap: "0.6rem" }}
                 >
-                  <i className="pi pi-user"></i>
-                </Button>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Email
+                    </Typography>{" "}
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography>{user.userId}</Typography>
+                  </Grid>
 
-                <AddDepartmentDialog
-                  visible={addDepartmentDialogVisible}
-                  onAddDepartmentHideHandler={() =>
-                    setAddDepartmentDialogVisible(false)
-                  }
-                  allDepartments={props.allDepartments}
-                  deptAddedController={props.deptAddedController}
-                ></AddDepartmentDialog>
-              </span>
-            </Card>
+                  <Grid xs={6}>
+                    <Typography sx={{ fontWeight: "lighter" }}>
+                      User Name
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <InputText
+                      id="value"
+                      name="value"
+                      value={formik.values.userName}
+                      defaultValue={user.userName}
+                      //style={{ position: "relative", left: 310, height: 35 }}
+                      onChange={(event) => {
+                        // console.log(formik.initialValues.value);
+                        formik.setFieldValue("userName", event.target.value);
+                        user.userName = event.target.value;
+                        // console.log(user.userName);
+                        console.log(formik.values);
+                      }}
+                      // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                    />
+                  </Grid>
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 35 }}>
-                <strong style={{ textAlign: "left" }}>Green360 Admin</strong>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Phone Number
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <InputText
+                      id="value"
+                      name="value"
+                      value={formik.values.phone}
+                      defaultValue={Number.parseInt(user.phone)}
+                      onChange={(event) => {
+                        formik.setFieldValue("phone", event.target.value);
+                        // console.log(formik.initialValues.value);
+                        // formik.setFieldValue('value',user.userName)
 
-                <MyButton
-                  label={adminButtonLabel}
-                  style={{
-                    backgroundColor: buttonBackgroundColor,
-                    position: "relative",
-                    left: 300,
-                    height: 30,
-                  }}
-                  clickHandler={adminClickHandler}
-                ></MyButton>
-              </span>
-            </Card>
+                        // user.phone = event.target.value;
+                        console.log(formik.values);
+                      }}
+                      // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                    />
+                  </Grid>
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 35 }}>
-                <strong style={{ textAlign: "left" }}>Active</strong>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Group
+                    </Typography>
+                  </Grid>
+                  <Grid xs={4}>
+                    <MultiSelect
+                      style={{ width: "15.5rem" }}
+                      value={selectedGroups}
+                      onChange={(e) => {
+                        // formik.setFieldValue('group', e.value);
 
-                <MyButton
-                  label={statusLabel}
-                  style={{
-                    backgroundColor: statusBackgroundColor,
-                    position: "relative",
-                    left: 370,
-                    height: 30,
-                  }}
-                  clickHandler={statusClickHandler}
-                ></MyButton>
-              </span>
-            </Card>
+                        setSelectedGroups(e.value);
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>Created On</strong>{" "}
-                <strong style={{ position: "relative", left: 350 }}>
-                  {user.createdOn}
-                </strong>
-              </span>
-            </Card>
+                        formik.setFieldValue("group", e.value);
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>Created By</strong>{" "}
-                <strong style={{ position: "relative", left: 350 }}>
-                  {user.createdBy}
-                </strong>
-              </span>
-            </Card>
+                        submitUser.group = e.value;
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>Modified On</strong>{" "}
-                <strong style={{ position: "relative", left: 350 }}>
-                  {user.modifiedOn}
-                </strong>
-              </span>
-            </Card>
+                        console.log(submitUser);
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>Modified By</strong>{" "}
-                <strong style={{ position: "relative", left: 350 }}>
-                  {user.modifiedBy}
-                </strong>
-              </span>
-            </Card>
+                        // console.log(formik.values);
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 35 }}>
-                <strong style={{ textAlign: "left" }}>
-                  Required password change on first login
-                </strong>
+                        // user.group = e.value;
 
-                <MyButton
-                  label={requireLabel}
-                  style={{
-                    backgroundColor: requireBackgroundColor,
-                    position: "relative",
-                    left: 115,
-                    height: 30,
-                  }}
-                  clickHandler={requireClickHandler}
-                ></MyButton>
-              </span>
-            </Card>
+                        console.log(user.group);
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 35 }}>
-                <strong style={{ textAlign: "left" }}>
-                  Password expiry duration
-                </strong>
+                        setSelectedGroups(e.value);
+                      }}
+                      options={allGroupIds}
+                      placeholder="User Groups"
+                      maxSelectedLabels={99}
+                      //className="w-full md:w-20rem"
+                    />
+                  </Grid>
+                  <Grid xs={2} style={{ columnGap: "1rem" }}>
+                    <Button
+                      rounded
+                      severity="info"
+                      icon="pi pi-users"
+                      size="small"
+                      onClick={() => setAddGroupDialogVisible(true)}
+                    />
+                    {/* <i className="pi pi-users"></i> */}
+                    {/* </Button> */}
+                    <AddGroupDialog
+                      groups={allGroups}
+                      visible={addGroupDialogVisible}
+                      onAddGroupHideHandler={() =>
+                        setAddGroupDialogVisible(false)
+                      }
+                      groupAddedController={props.groupAddedController}
+                    ></AddGroupDialog>
+                  </Grid>
 
-                <InputText
-                  id="value"
-                  name="value"
-                  value={formik.values.passwordExpiryDuration}
-                  style={{
-                    position: "relative",
-                    left: 190,
-                    height: 35,
-                    bottom: 2,
-                  }}
-                  defaultValue={user.passwordExpiryDuration}
-                  onChange={(event) => {
-                    formik.setFieldValue(
-                      "passwordExpiryDuration",
-                      event.target.value
-                    );
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Department
+                    </Typography>
+                  </Grid>
+                  <Grid xs={4}>
+                    <Dropdown
+                      value={selectedDepartment}
+                      style={{ width: "15.5rem" }}
+                      onChange={(e) => {
+                        console.log("selected department", e.value);
+                        formik.setFieldValue("department", e.value);
 
-                    // console.log(formik.initialValues.value);
+                        console.log(formik.values);
 
-                    // formik.setFieldValue('value',user.userName);
+                        user.department = e.value;
 
-                    console.log("user dashboard", user);
+                        // console.log(user.department);
 
-                    console.log(formik.values);
-                  }}
+                        setSelectedDepartment(e.value);
+                      }}
+                      options={allDepartments}
+                      // style={{ position: "relative", height: 35 }}
+                      placeholder="Department"
+                      // className="w-full md:w-14rem"
+                    />
+                  </Grid>
+                  <Grid xs={2}>
+                    <Button
+                      rounded
+                      severity="info"
+                      icon="pi pi-user"
+                      size="small"
+                      onClick={() => setAddDepartmentDialogVisible(true)}
+                    />
 
-                  // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-                />
-              </span>
-            </Card>
+                    <AddDepartmentDialog
+                      visible={addDepartmentDialogVisible}
+                      onAddDepartmentHideHandler={() =>
+                        setAddDepartmentDialogVisible(false)
+                      }
+                      allDepartments={props.allDepartments}
+                      deptAddedController={props.deptAddedController}
+                    ></AddDepartmentDialog>
+                  </Grid>
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>
-                  Password expiry date
-                </strong>{" "}
-                <strong style={{ position: "relative", left: 270 }}>
-                  {user.passwordExpiryDate}
-                </strong>
-              </span>
-            </Card>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Green360 Admin
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <MyButton
+                      icon={
+                        adminButtonLabel === "Yes"
+                          ? "pi pi-check"
+                          : "pi pi-times"
+                      }
+                      severity={
+                        adminButtonLabel === "Yes" ? "success" : "danger"
+                      }
+                      label={adminButtonLabel}
+                      clickHandler={adminClickHandler}
+                    ></MyButton>
+                  </Grid>
 
-            <Card style={divStyle}>
-              <span style={{ position: "relative", bottom: 30 }}>
-                <strong style={{ textAlign: "left" }}>Last login</strong>{" "}
-                <strong style={{ position: "relative", left: 270 }}>
-                  {user.lastLogIn}
-                </strong>
-              </span>
-            </Card>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Active
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <MyButton
+                      icon={
+                        statusLabel === "Active" ? "pi pi-check" : "pi pi-times"
+                      }
+                      severity={statusLabel === "Active" ? "success" : "danger"}
+                      label={statusLabel}
+                      clickHandler={statusClickHandler}
+                    ></MyButton>
+                  </Grid>
 
-            {/* ========================ADD GROUP BUTTON AND ADD DEPARTMENT BUTTON======================================== */}
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Created On
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography style={{ position: "relative" }}>
+                      {user.createdOn}
+                    </Typography>
+                  </Grid>
 
-            <Card style={divStyle}>
-              <strong
-                style={{ textAlign: "left", position: "relative", bottom: 30 }}
-              >
-                Operation 360 Pages
-              </strong>
-              {console.log(allOp360Pages)}
-              {console.log('Alloted pages',user.allotedPages)}
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Created By
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography style={{ position: "relative" }}>
+                      {user.createdBy}
+                    </Typography>
+                  </Grid>
 
-              <MyCheckBoxList
-                list={allOp360Pages}
-                page="user"
-                checkBoxHandler={checkBoxHandlerOp360}
-                checkedList={user && user.allotedPages ?  user.allotedPages : ''}
-              ></MyCheckBoxList>
-            </Card>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Modified On
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography style={{ position: "relative" }}>
+                      {user.modifiedOn}
+                    </Typography>
+                  </Grid>
 
-            <Card style={divStyle}>
-              <strong
-                style={{ textAlign: "left", position: "relative", bottom: 30 }}
-              >
-                G360 Pages
-              </strong>
-              {console.log(allG360Pages)}
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Modified By
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography style={{ position: "relative" }}>
+                      {user.modifiedBy}
+                    </Typography>
+                  </Grid>
 
-              <MyCheckBoxList
-                list={allG360Pages}
-                page="user"
-                checkBoxHandler={checkBoxHandlerG360}
-                checkedList={user && user.allotedPages ?  user.allotedPages : ''}
-              ></MyCheckBoxList>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Required Password Change On First Login
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <MyButton
+                      label={requireLabel}
+                      icon={
+                        requireLabel === "Yes" ? "pi pi-check" : "pi pi-times"
+                      }
+                      severity={requireLabel === "Yes" ? "success" : "danger"}
+                      // style={{
+                      //   backgroundColor: requireBackgroundColor,
+                      // }}
+                      clickHandler={requireClickHandler}
+                    ></MyButton>
+                  </Grid>
 
-            </Card>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Password Expiry Duration
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <InputText
+                      id="value"
+                      name="value"
+                      value={formik.values.passwordExpiryDuration}
+                      style={{
+                        position: "relative",
+                      }}
+                      defaultValue={user.passwordExpiryDuration}
+                      onChange={(event) => {
+                        formik.setFieldValue(
+                          "passwordExpiryDuration",
+                          event.target.value
+                        );
 
-            <Card style={divStyle}>
-              <strong style={{ textAlign: "left" }}>
-                Select WorkFlow Home page
-              </strong>
+                        // console.log(formik.initialValues.value);
 
-              <Dropdown
-                value={formik.values.workFlowHomePage}
-                onChange={(e) => {
-                  formik.setFieldValue("workFlowHomePage", e.value);
+                        // formik.setFieldValue('value',user.userName);
 
-                  submitUser.workFlowHomePage = e.value;
+                        console.log("user dashboard", user);
 
-                  console.log(submitUser);
-                }}
-                options={
-                  formik.values.workflowAllottedPageList
-                    ? formik.values.workflowAllottedPageList
-                    : user.workflowAllottedPageList
-                }
-                placeholder="Select your operation360 home page"
-                className="w-full md:w-14rem"
-                style={{ position: "relative", left: 200 }}
-              />
-            </Card>
+                        console.log(formik.values);
+                      }}
 
-            <Card style={divStyle}>
-              <strong style={{ textAlign: "left" }}>
-                Select G360 Home page
-              </strong>
+                      // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                    />
+                  </Grid>
 
-    
+                  <Grid xs={6} sx={{ height: "2rem" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Password Expiry Date
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography style={{ position: "relative" }}>
+                      {user.passwordExpiryDate}
+                    </Typography>
+                  </Grid>
 
-              <Dropdown
-                value={formik.values.g360HomePage}
-                onChange={(e) => {
-                  formik.setFieldValue("g360HomePage", e.value);
+                  <Grid xs={6}>
+                    <Typography
+                      style={{
+                        textAlign: "left",
+                        fontSize: "1rem",
+                        fontWeight: "lighter",
+                      }}
+                    >
+                      Last login
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography style={{ position: "relative" }}>
+                      {user.lastLogIn}
+                    </Typography>
+                  </Grid>
+                  <br />
+                  <br />
 
-                  submitUser.g360HomePage = e.value;
+                  <Grid xs={12} style={{ columnGap: "1rem" }}>
+                    <Card>
+                      <Typography
+                        style={{
+                          textAlign: "left",
+                          fontWeight: "lighter",
+                          padding: "0.5rem",
+                        }}
+                      >
+                        Operation 360 Pages
+                      </Typography>
+                      <Divider />
+                      {console.log(allOp360Pages)}
+                      {console.log("Alloted pages", user.allotedPages)}
+                      <Box sx={{ padding: "0.5rem 1rem" }}>
+                        <MyCheckBoxList
+                          list={allOp360Pages}
+                          page="user"
+                          checkBoxHandler={checkBoxHandlerOp360}
+                          checkedList={
+                            user && user.allotedPages ? user.allotedPages : ""
+                          }
+                        ></MyCheckBoxList>
+                      </Box>
+                    </Card>
+                  </Grid>
+                  <Grid xs={12}>
+                    <Card>
+                      <Typography
+                        style={{ textAlign: "left", fontWeight: "bold" }}
+                      >
+                        G360 Pages
+                      </Typography>
+                      <MyCheckBoxList
+                        list={allG360Pages}
+                        page="user"
+                        checkBoxHandler={checkBoxHandlerG360}
+                        checkedList={
+                          user && user.allotedPages ? user.allotedPages : ""
+                        }
+                      ></MyCheckBoxList>
+                    </Card>
+                  </Grid>
+                  <Grid xs={12} sx={{ marginTop: "0.7rem" }}></Grid>
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Select WorkFlow Home page
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Dropdown
+                      placeholder="Select Your Home Page"
+                      value={formik.values.workFlowHomePage}
+                      onChange={(e) => {
+                        formik.setFieldValue("workFlowHomePage", e.value);
 
-                }}
-                options={
-                  formik.values.g360AllottedPageList
-                    ? formik.values.g360AllottedPageList
-                    : user.g360AllottedPageList
-                }
-                placeholder="Select your home page"
-                className="w-full md:w-14rem"
-                style={{ position: "relative", left: 235 }}
-              />
-            </Card>
-          </span>
+                        submitUser.workFlowHomePage = e.value;
 
-          {getFormErrorMessage("value")}
-          <Button type="submit" label="Update" />
-        </form>
-      </Formik>
+                        console.log(submitUser);
+                      }}
+                      options={
+                        formik.values.workflowAllottedPageList
+                          ? formik.values.workflowAllottedPageList
+                          : user.workflowAllottedPageList
+                      }
+
+                      // className="w-full md:w-14rem"
+                      //style={{ position: "relative" }}
+                    />
+                  </Grid>
+
+                  <Grid xs={6}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Select G360 Home page
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Dropdown
+                      value={formik.values.g360HomePage}
+                      onChange={(e) => {
+                        formik.setFieldValue("g360HomePage", e.value);
+
+                        submitUser.g360HomePage = e.value;
+                      }}
+                      options={
+                        formik.values.g360AllottedPageList
+                          ? formik.values.g360AllottedPageList
+                          : user.g360AllottedPageList
+                      }
+                      placeholder="Select Your Home Page"
+                      //className="w-full md:w-14rem"
+                      //style={{ position: "relative" }}
+                    />
+                  </Grid>
+
+                  <Grid
+                    xs={12}
+                    container
+                    //  direction="row"
+                    justifyContent="center"
+                    //alignItems="center"
+                    sx={{ margin: "1rem 0rem" }}
+                  >
+                    {getFormErrorMessage("value")}
+                    <Button
+                      icon="pi pi-save"
+                      severity="info"
+                      size="small"
+                      type="submit"
+                      label="Update"
+                    />
+                  </Grid>
+                </Grid>
+
+                {/* <Box>
+                  <span
+                    style={{ display: "flex", justifyContent: "space-between" }}
+                  >
+                    <strong style={{ textAlign: "left" }}>Department</strong>
+                    {console.log(selectedDepartment, allDepartments)}
+                    <Dropdown
+                      value={selectedDepartment}
+                      onChange={(e) => {
+                        console.log("selected department", e.value);
+
+                        formik.setFieldValue("department", e.value);
+
+                        console.log(formik.values);
+
+                        user.department = e.value;
+
+                        // console.log(user.department);
+
+                        setSelectedDepartment(e.value);
+                      }}
+                      options={allDepartments}
+                      style={{ position: "relative", left: 302, height: 35 }}
+                      placeholder="Department"
+                      className="w-full md:w-14rem"
+                    />
+
+                    <Button
+                      style={{
+                        position: "absolute",
+                        left: 700,
+                        backgroundColor: "blue",
+                        height: 10,
+                        width: 20,
+                        color: "white",
+                      }}
+                      onClick={() => setAddDepartmentDialogVisible(true)}
+                    >
+                      <i className="pi pi-user"></i>
+                    </Button>
+
+                    <AddDepartmentDialog
+                      visible={addDepartmentDialogVisible}
+                      onAddDepartmentHideHandler={() =>
+                        setAddDepartmentDialogVisible(false)
+                      }
+                      allDepartments={props.allDepartments}
+                      deptAddedController={props.deptAddedController}
+                    ></AddDepartmentDialog>
+                  </span>
+                </Box> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 35 }}>
+                    <strong style={{ textAlign: "left" }}>
+                      Green360 Admin
+                    </strong>
+
+                    <MyButton
+                      label={adminButtonLabel}
+                      style={{
+                        backgroundColor: buttonBackgroundColor,
+                        position: "relative",
+                        left: 300,
+                        height: 30,
+                      }}
+                      clickHandler={adminClickHandler}
+                    ></MyButton>
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 35 }}>
+                    <strong style={{ textAlign: "left" }}>Active</strong>
+
+                    <MyButton
+                      label={statusLabel}
+                      style={{
+                        backgroundColor: statusBackgroundColor,
+                        position: "relative",
+                        left: 370,
+                        height: 30,
+                      }}
+                      clickHandler={statusClickHandler}
+                    ></MyButton>
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 30 }}>
+                    <strong style={{ textAlign: "left" }}>Created On</strong>{" "}
+                    <strong style={{ position: "relative", left: 350 }}>
+                      {user.createdOn}
+                    </strong>
+                  </span>
+                </Card> */}
+                {/* 
+                <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 30 }}>
+                    <strong style={{ textAlign: "left" }}>Created By</strong>{" "}
+                    <strong style={{ position: "relative", left: 350 }}>
+                      {user.createdBy}
+                    </strong>
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 30 }}>
+                    <strong style={{ textAlign: "left" }}>Modified On</strong>{" "}
+                    <strong style={{ position: "relative", left: 350 }}>
+                      {user.modifiedOn}
+                    </strong>
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 30 }}>
+                    <strong style={{ textAlign: "left" }}>Modified By</strong>{" "}
+                    <strong style={{ position: "relative", left: 350 }}>
+                      {user.modifiedBy}
+                    </strong>
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 35 }}>
+                    <strong style={{ textAlign: "left" }}>
+                      Required password change on first login
+                    </strong>
+
+                    <MyButton
+                      label={requireLabel}
+                      style={{
+                        backgroundColor: requireBackgroundColor,
+                        position: "relative",
+                        left: 115,
+                        height: 30,
+                      }}
+                      clickHandler={requireClickHandler}
+                    ></MyButton>
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 35 }}>
+                    <strong style={{ textAlign: "left" }}>
+                      Password expiry duration
+                    </strong>
+
+                    <InputText
+                      id="value"
+                      name="value"
+                      value={formik.values.passwordExpiryDuration}
+                      style={{
+                        position: "relative",
+                        left: 190,
+                        height: 35,
+                        bottom: 2,
+                      }}
+                      defaultValue={user.passwordExpiryDuration}
+                      onChange={(event) => {
+                        formik.setFieldValue(
+                          "passwordExpiryDuration",
+                          event.target.value
+                        );
+
+                        
+
+                        console.log("user dashboard", user);
+
+                        console.log(formik.values);
+                      }}
+
+                      
+                    />
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 30 }}>
+                    <strong style={{ textAlign: "left" }}>
+                      Password expiry date
+                    </strong>{" "}
+                    <strong style={{ position: "relative", left: 270 }}>
+                      {user.passwordExpiryDate}
+                    </strong>
+                  </span>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <span style={{ position: "relative", bottom: 30 }}>
+                    <strong style={{ textAlign: "left" }}>Last login</strong>{" "}
+                    <strong style={{ position: "relative", left: 270 }}>
+                      {user.lastLogIn}
+                    </strong>
+                  </span>
+                </Card> */}
+
+                {/* ========================ADD GROUP BUTTON AND ADD DEPARTMENT BUTTON======================================== */}
+
+                {/* <Card style={divStyle}>
+                  <strong
+                    style={{
+                      textAlign: "left",
+                      position: "relative",
+                      bottom: 30,
+                    }}
+                  >
+                    Operation 360 Pages
+                  </strong>
+                  {console.log(allOp360Pages)}
+                  {console.log("Alloted pages", user.allotedPages)}
+
+                  <MyCheckBoxList
+                    list={allOp360Pages}
+                    page="user"
+                    checkBoxHandler={checkBoxHandlerOp360}
+                    checkedList={
+                      user && user.allotedPages ? user.allotedPages : ""
+                    }
+                  ></MyCheckBoxList>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <strong
+                    style={{
+                      textAlign: "left",
+                      position: "relative",
+                      bottom: 30,
+                    }}
+                  >
+                    G360 Pages
+                  </strong>
+                  {console.log(allG360Pages)}
+
+                  <MyCheckBoxList
+                    list={allG360Pages}
+                    page="user"
+                    checkBoxHandler={checkBoxHandlerG360}
+                    checkedList={
+                      user && user.allotedPages ? user.allotedPages : ""
+                    }
+                  ></MyCheckBoxList>
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <strong style={{ textAlign: "left" }}>
+                    Select WorkFlow Home page
+                  </strong>
+
+                  <Dropdown
+                    value={formik.values.workFlowHomePage}
+                    onChange={(e) => {
+                      formik.setFieldValue("workFlowHomePage", e.value);
+
+                      submitUser.workFlowHomePage = e.value;
+
+                      console.log(submitUser);
+                    }}
+                    options={
+                      formik.values.workflowAllottedPageList
+                        ? formik.values.workflowAllottedPageList
+                        : user.workflowAllottedPageList
+                    }
+                    placeholder="Select your operation360 home page"
+                    className="w-full md:w-14rem"
+                    style={{ position: "relative", left: 200 }}
+                  />
+                </Card> */}
+
+                {/* <Card style={divStyle}>
+                  <strong style={{ textAlign: "left" }}>
+                    Select G360 Home page
+                  </strong>
+
+                  <Dropdown
+                    value={formik.values.g360HomePage}
+                    onChange={(e) => {
+                      formik.setFieldValue("g360HomePage", e.value);
+
+                      submitUser.g360HomePage = e.value;
+                    }}
+                    options={
+                      formik.values.g360AllottedPageList
+                        ? formik.values.g360AllottedPageList
+                        : user.g360AllottedPageList
+                    }
+                    placeholder="Select your home page"
+                    className="w-full md:w-14rem"
+                    style={{ position: "relative", left: 235 }}
+                  />
+                </Card> */}
+              </Card>
+            </span>
+          </form>
+        </Formik>
+      </div>
     </Dialog>
   );
 }
