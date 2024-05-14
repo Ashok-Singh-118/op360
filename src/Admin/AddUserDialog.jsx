@@ -13,7 +13,8 @@ import { Checkbox } from "primereact/checkbox";
 import MyButton from "../components/shared/button/MyButton";
 import { MultiSelect } from "primereact/multiselect";
 import AdminButton from "../components/shared/tag/AdminButton";
-import MyCheckBoxList from "./MyCheckBoxList";
+import MyCheckBoxList from "./components/MyCheckBoxList";
+
 
 export default function AddUserDialog(props) {
   let dialogStyle = {
