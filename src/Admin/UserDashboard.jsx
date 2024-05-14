@@ -27,6 +27,9 @@ export default function UserDashboard(props) {
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [allOp360Pages, setAllOp360Pages] = useState(props.allOp360Pages);
   const [allG360Pages, setAllG360Pages] = useState(props.allG360Pages);
+  const [checkedG360List,setCheckedG360List] = useState([]);
+
+  const [checkedOp360List,setCheckedOp360List] = useState([]);
 
   const [statusBackgroundColor, setStatusBackGroundColor] = useState(
     user.active === true ? "green" : "red"
@@ -131,6 +134,7 @@ export default function UserDashboard(props) {
       ) {
         // setWorkflowAllotedPageList(props.user.allo);
       }
+
     };
 
     fetchUserFromProps();

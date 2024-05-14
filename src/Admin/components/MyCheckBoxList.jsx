@@ -6,15 +6,17 @@ export default function MyCheckBoxList(props) {
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [pages, setPages] = useState([]);
 
-  const { list, page, checkBoxHandler, checkedList } = props;
+  const { list, page, checkBoxHandler, checkedList,setCheckedList } = props;
 
   useEffect(() => {
+
     setPages(list);
 
     console.log(pages);
 
     console.log(checkedList);
 
+    if(list)
     setPages(
       list.map((page, index) => {
         return {
@@ -27,21 +29,40 @@ export default function MyCheckBoxList(props) {
     console.log(pages);
 
   }, [props]);
+  
+
+  // const onCategoryChange = (e) => {
+    
+  //   let _selectedCategories = [...selectedCategories];
+
+  //   if (e.checked) _selectedCategories.push(e.value);
+  //   else
+  //     _selectedCategories = _selectedCategories.filter(
+  //       (page) => page.value !== e.value
+  //     );
+
+  //   setSelectedCategories(_selectedCategories);
+
+  //   props.checkBoxHandler(_selectedCategories);
+
+  // };
 
   const onCategoryChange = (e) => {
-    
+
     let _selectedCategories = [...selectedCategories];
 
-    if (e.checked) _selectedCategories.push(e.value);
+    if (e.checked)
+        _selectedCategories.push(e.value);
     else
-      _selectedCategories = _selectedCategories.filter(
-        (page) => page.value !== e.value
-      );
+        _selectedCategories = _selectedCategories.filter(category => category.key !== e.value.key);
 
     setSelectedCategories(_selectedCategories);
 
+    // setCheckedList(_selectedCategories);
+
     props.checkBoxHandler(_selectedCategories);
-  };
+
+};
 
   return (
     <div className="card flex justify-content-center">
@@ -56,6 +77,7 @@ export default function MyCheckBoxList(props) {
             console.log(page);
 
             if(checkedList && checkedList.includes(page.value))
+                
                 checked = true;
 
                 console.log(checked);
@@ -82,14 +104,9 @@ export default function MyCheckBoxList(props) {
                     <Checkbox
                       inputId={page.key}
                       value={page.value}
-                      onChange={(e) => {
-
-                        console.log(e.value);
-
-                        list.push({key : list.length + 1,value : e.value});
-                    
-                      }} 
+                      onChange={onCategoryChange}
                       checked={checked}
+                      //  checked={checkedList ? checkedList.some((item) => item.key === page.key) : ''}
                     />
                     <div style={{ position: "relative", top: "50",left : '2rem',marginBottom : '1rem'}}>
                       {page.value}
@@ -98,7 +115,7 @@ export default function MyCheckBoxList(props) {
                 </div>
               );
             })
-          : ""}
+          : null}
       </div>
     </div>
   );
