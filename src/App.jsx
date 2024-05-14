@@ -23,7 +23,7 @@ import TaskReviewer from "./taskreviewer/taskReviewer";
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
-import 'react-toastify/dist/ReactToastify.css';
+import "react-toastify/dist/ReactToastify.css";
 
 // import 'bootstrap/dist/css/bootstrap.min.css';
 
@@ -134,6 +134,8 @@ function App() {
     {
       path: "/logbookForm",
       element: <LogbookForm />,
+      //<Route exact path="/" element={<LogBookSelection />} />
+      //<Route path="/LogbookView" element={<LogbookForm />} />
     },
     {
       path: "/lView",

@@ -39,6 +39,7 @@ import {
   getCellEditHistory,
   getQueryResult,
   getQueryResultForGlobalCellUpdate,
+  getRestData,
 } from "../LogbookApi";
 import Image from "../../components/shared/Image/Image.component";
 import InputTextBox from "../../components/shared/TextBox/InputTextBox.component";
@@ -51,6 +52,7 @@ import Label from "../../components/shared/Label/Label.component";
 import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
 import NumberBox from "../../components/shared/NumberBox/NumberBox.component";
 import { useLocation } from "react-router-dom";
+import LabelApi from "../../Components/Shared/LabelApi/LabelApi.component";
 
 // // creating the custom useInterval hook
 // function useInterval(callback, delay) {
@@ -141,6 +143,128 @@ const onCommentChange = (e, elem, gridDataTest, setGridDataTest) => {
         return cell;
       }),
     }));
+  });
+};
+
+const onTextChange = async (
+  e,
+  elem,
+  gridDataTest,
+  setGridDataTest,
+  pollObj,
+  setPollObj
+) => {
+  // await setGridDataTest((prevArray) => {
+  //   return prevArray.map((item) => ({
+  //     ...item,
+  //     cellData: item.cellData.map((cell) => {
+  //       if (cell.cellId === elem.cellId) {
+  //         return {
+  //           ...cell,
+  //           value: e.target.value,
+  //         };
+  //       }
+  //       return cell;
+  //     }),
+  //   }));
+  // });
+
+  // Update the cell value in the gridDataTest
+  let updatedGridDataTest = gridDataTest.map((item) => ({
+    ...item,
+    cellData: item.cellData.map((cell) => {
+      if (cell.cellId === elem.cellId) {
+        return {
+          ...cell,
+          value: e.target.value,
+        };
+      }
+      return cell;
+    }),
+  }));
+  await setGridDataTest(updatedGridDataTest);
+
+  if (elem.globalSql) {
+    // Get SQL query result
+    const sql = await findSQL(elem.globalSql, elem, updatedGridDataTest);
+    const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+    // console.log(sqltest);
+
+    // Update cell values based on SQL test result
+    updatedGridDataTest = gridDataTest.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) => {
+        if (
+          sqltest.hasOwnProperty(cell.cellId) ||
+          sqltest.hasOwnProperty(cell.aliasId)
+        ) {
+          return {
+            ...cell,
+            value:
+              sqltest[cell.cellId] !== undefined
+                ? sqltest[cell.cellId]
+                : sqltest[cell.aliasId],
+          };
+        }
+        return cell;
+      }),
+    }));
+    await setGridDataTest(updatedGridDataTest);
+  }
+
+  pollObj.forEach(async (item, index) => {
+    if (item.cell && item.cell.pollStartExpType) {
+      let startExp = await findSQL(
+        item.cell.pollStartExpression,
+        item.cell,
+        updatedGridDataTest
+      );
+      let stopExp = await findSQL(
+        item.cell.pollStopExpression,
+        item.cell,
+        updatedGridDataTest
+      );
+
+      if (eval(startExp)) {
+        setPollObj((prevPollObj) =>
+          prevPollObj.map((poll) => {
+            if (poll.cell.cellId === item.cell.cellId) {
+              return {
+                ...poll,
+                autoRefresh: true,
+                refreshInterval: poll.cell.refreshInterval,
+              };
+            }
+            return poll;
+          })
+        );
+        // setPollObj((prevPollObj) => ({
+        //   ...prevPollObj,
+        //   autoRefresh: true,
+        //   refreshInterval: pollObj.cell.refreshInterval,
+        //   // cell: element,
+        // }));
+      }
+
+      if (eval(stopExp)) {
+        setPollObj((prevPollObj) =>
+          prevPollObj.map((poll) => {
+            if (poll.cell.cellId === item.cell.cellId)
+              return {
+                ...poll,
+                autoRefresh: false,
+              };
+            return poll;
+          })
+        );
+        // setPollObj((prevPollObj) => ({
+        //   ...prevPollObj,
+        //   autoRefresh: false,
+        //   // refreshInterval: pollObj.cell.refreshInterval,
+        //   // cell: element,
+        // }));
+      }
+    }
   });
 };
 
@@ -332,6 +456,7 @@ const onCellValueChange = async (
         //   // cell: element,
         // }));
       }
+
       if (eval(stopExp)) {
         setPollObj((prevPollObj) =>
           prevPollObj.map((poll) => {
@@ -418,6 +543,7 @@ async function findSQL(sql, elem, gridData) {
       let cellId = sql.substring(firstIndex, lastIndex);
       //console.log(cellId);
       let cellValue = await findCellValue(cellId, elem, gridData);
+      // console.log("cellValue", cellValue);
       sql = sql
         .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
         .replace("{{", "")
@@ -426,7 +552,7 @@ async function findSQL(sql, elem, gridData) {
     console.log(elem.cellId + " final sql is:" + sql);
     return sql;
   } catch (error) {
-    console.error("Error fetching SQL:", error);
+    console.error("Error fetching SQL at:", elem.aliasId.trim(), error);
     return "";
   }
 }
@@ -659,6 +785,291 @@ const handleSaveClose = async (
   console.log(status);
 };
 
+const onDepenedentCellUpdate = async (
+  cell,
+  itm,
+  updatedGridDataTest,
+  setGridDataTest
+) => {
+  for (const item of updatedGridDataTest) {
+    for (const element of item.cellData) {
+      if (element.cellId === itm.cellId) {
+        if (element.fieldType === "API") {
+          const api = await findSQL(
+            element.apiUrl,
+            element,
+            updatedGridDataTest
+          );
+          const restData = await getRestData(
+            "http://localhost:8080/api/randomdata"
+          );
+          element.value = restData;
+        } else {
+          if (element.depSql !== null && element.depSql.trim() !== "") {
+            // console.log("element.depSql", element.depSql);
+            let sql = await findSQL(
+              element.depSql,
+              element,
+              updatedGridDataTest
+            );
+            if (sql) {
+              if (element.fieldType === "Dropdown") {
+                // console.log("cellId", element.cellId);
+                // console.log("dependent", element.dependent);
+                // console.log("element.depSql", element.depSql);
+                let sqlRes = await getQueryResult(sql);
+                element.drpItems = sqlRes;
+              } else if (element.fieldType === "Number") {
+                let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                element.value = Object.values(sqlRes)[0];
+                // element.value = "45";
+                // if (sqlRes.length > 0) {
+                //   element.setNumVal(parseFloat(element.value));
+                // } else {
+                //   element.setNumVal(0.0);
+                // }
+              } else {
+                let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                if (element.isExpression) {
+                  console.log("element", element);
+                  // change the logic later.
+                  let val = await findCellValue(
+                    element.cellId,
+                    element,
+                    updatedGridDataTest
+                  );
+                  element.value = eval(val);
+                } else {
+                  if (sqlRes) {
+                    element.value = Object.values(sqlRes)[0];
+                  } else {
+                    element.value = "please debug";
+                  }
+                  // console.log(
+                  //   "Object.values(sqlRes)[0]",
+                  //   Object.values(sqlRes)[0]
+                  // );
+                }
+              }
+            }
+          }
+
+          if (
+            element.disableExpression &&
+            element.disableExpression.trim().length > 0
+          ) {
+            if (element.disabledExpType) {
+              let exp = await findSQL(
+                element.disableExpression,
+                element,
+                updatedGridDataTest
+              );
+              let expop = eval(exp);
+              element.disabled = expop ? true : false;
+            } else {
+              let disableSql = element.disableExpression.trim();
+              if (disableSql.length) {
+                let sql = await findSQL(
+                  element.depSql,
+                  element,
+                  updatedGridDataTest
+                );
+                let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                let disabled = Object.values(sqlRes)[0];
+                element.disabled = disabled === 1 ? true : false;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+const onPassiveFieldChange = async (
+  cell,
+  updatedGridDataTest,
+  setGridDataTest,
+  pollObj,
+  setPollObj
+) => {
+  if (cell.dependentFields) {
+    cell.dependentFields.forEach(
+      async (itm, idx) =>
+        await onDepenedentCellUpdate(
+          cell,
+          itm,
+          updatedGridDataTest,
+          setGridDataTest
+        )
+    );
+  }
+  // Update cell values based on SQL test result
+  // let updatedGridDataTest = updatedGridDataTest.map((item) => ({
+  //   ...item,
+  //   cellData: item.cellData.map((cell) => {
+  //     if (
+  //       sqltest.hasOwnProperty(cell.cellId) ||
+  //       sqltest.hasOwnProperty(cell.aliasId)
+  //     ) {
+  //       return {
+  //         ...cell,
+  //         value:
+  //           sqltest[cell.cellId] !== undefined
+  //             ? sqltest[cell.cellId]
+  //             : sqltest[cell.aliasId],
+  //       };
+  //     }
+  //     return cell;
+  //   }),
+  // }));
+  // setGridDataTest(updatedGridDataTest);
+};
+
+const handleButtonClick = async (
+  e,
+  elem,
+  gridDataTest,
+  setGridDataTest,
+  pollObj,
+  setPollObj
+) => {
+  if (elem.buttonLogic) {
+    const sql = await findSQL(elem.buttonLogic, elem, gridDataTest);
+
+    if (elem.buttonType === "SQL") {
+      const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+      let updatedGridDataTest = gridDataTest.map((item) => ({
+        ...item,
+        cellData: item.cellData.map((cell) => {
+          if (
+            sqltest.hasOwnProperty(cell.cellId) ||
+            sqltest.hasOwnProperty(cell.aliasId)
+          ) {
+            return {
+              ...cell,
+              value:
+                sqltest[cell.cellId] !== undefined
+                  ? sqltest[cell.cellId]
+                  : sqltest[cell.aliasId],
+            };
+          }
+          return cell;
+        }),
+      }));
+      await setGridDataTest(updatedGridDataTest);
+
+      await gridDataTest.forEach((item) => ({
+        ...item,
+        cellData: item.cellData.forEach(async (cell) => {
+          if (
+            sqltest.hasOwnProperty(cell.cellId) ||
+            sqltest.hasOwnProperty(cell.aliasId)
+          ) {
+            await onPassiveFieldChange(
+              cell,
+              updatedGridDataTest,
+              setGridDataTest,
+              pollObj,
+              setPollObj
+            );
+          }
+        }),
+      }));
+
+      pollObj.forEach(async (item, index) => {
+        if (item.cell && item.cell.pollStartExpType) {
+          let startExp = await findSQL(
+            item.cell.pollStartExpression,
+            item.cell,
+            updatedGridDataTest
+          );
+          let stopExp = await findSQL(
+            item.cell.pollStopExpression,
+            item.cell,
+            updatedGridDataTest
+          );
+
+          if (eval(startExp)) {
+            console.log("exppollstart", eval(startExp), startExp);
+            setPollObj((prevPollObj) =>
+              prevPollObj.map((poll) => {
+                if (poll.cell.cellId === item.cell.cellId) {
+                  return {
+                    ...poll,
+                    autoRefresh: true,
+                    refreshInterval: poll.cell.refreshInterval,
+                  };
+                }
+                return poll;
+              })
+            );
+            // setPollObj((prevPollObj) => ({
+            //   ...prevPollObj,
+            //   autoRefresh: true,
+            //   refreshInterval: pollObj.cell.refreshInterval,
+            //   // cell: element,
+            // }));
+          }
+
+          if (eval(stopExp)) {
+            console.log("exppollstop", eval(stopExp), stopExp);
+            setPollObj((prevPollObj) =>
+              prevPollObj.map((poll) => {
+                if (poll.cell.cellId === item.cell.cellId) {
+                  return {
+                    ...poll,
+                    autoRefresh: false,
+                  };
+                }
+                return poll;
+              })
+            );
+            // setPollObj((prevPollObj) => ({
+            //   ...prevPollObj,
+            //   autoRefresh: false,
+            //   // refreshInterval: pollObj.cell.refreshInterval,
+            //   // cell: element,
+            // }));
+          }
+        }
+      });
+    } else if (elem.buttonType === "Expression") {
+      let cellValue = eval(sql);
+      let updatedGridDataTest = gridDataTest.map((item) => ({
+        ...item,
+        cellData: item.cellData.map((cell) => {
+          if (cell.dependentFields) {
+            cell.dependentFields.forEach((dependentField) => {
+              if (dependentField.cellId === elem.cellId) {
+                cell = { ...cell, value: cellValue };
+              }
+            });
+          }
+          return cell;
+        }),
+      }));
+
+      setGridDataTest(updatedGridDataTest);
+
+      // let updatedGridDataTest = gridDataTest.map((item) => ({
+      //   ...item,
+      //   cellData: item.cellData.map((cell) => {
+      //     if (cell.dependentFields) {
+      //       cell.dependentFields.map((arr) => {
+      //         if (arr.cellId === elem.cellId) {
+      //           cell.value = cellValue;
+      //         }
+      //         return arr;
+      //       });
+      //     }
+      //     return cell;
+      //   }),
+      // }));
+    }
+  }
+};
+
 // function LogbookForm({
 //   jobId,
 //   activityId,
@@ -700,141 +1111,167 @@ function LogbookForm() {
         formName,
         versionNumber
       );
-      console.log("Current Form Details : ",data,formName,versionNumber)
+      console.log("Current Form Details : ", data, formName, versionNumber);
       // Create an array of promises
-      if(data)
-      {
-      const promises = data.map(async (item) => {
-        await Promise.all(
-          item.cellData.map(async (element) => {
-            if (
-              element.dependent ||
-              (element.depSql !== null && element.depSql.trim() !== "")
-            ) {
-              if (element.fieldType !== "API") {
-                // console.log("element.depSql", element.depSql);
-                let sql = await findSQL(element.depSql, element, data);
-                if (sql) {
-                  if (element.fieldType === "Dropdown") {
-                    // console.log("cellId", element.cellId);
-                    // console.log("dependent", element.dependent);
-                    // console.log("element.depSql", element.depSql);
-                    let sqlRes = await getQueryResult(sql);
-                    element.drpItems = sqlRes;
-                  } else if (element.fieldType === "Number") {
-                    let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-                    element.value = Object.values(sqlRes)[0];
-                    // element.value = "45";
-                    // if (sqlRes.length > 0) {
-                    //   element.setNumVal(parseFloat(element.value));
-                    // } else {
-                    //   element.setNumVal(0.0);
-                    // }
-                  } else {
-                    let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-                    if (element.isExpression) {
-                      let val = await findCellValue(
-                        element.cellId,
-                        element,
-                        gridDataTest
-                      );
-                      element.value = eval(val);
+      if (data) {
+        const promises = data.map(async (item) => {
+          await Promise.all(
+            item.cellData.map(async (element) => {
+              if (
+                element.dependent ||
+                (element.depSql !== null && element.depSql.trim() !== "")
+              ) {
+                if (element.fieldType !== "API") {
+                  // console.log("element.depSql", element.depSql);
+                  let sql = await findSQL(element.depSql, element, data);
+                  if (sql) {
+                    if (element.fieldType === "Dropdown") {
+                      // console.log("cellId", element.cellId);
+                      // console.log("dependent", element.dependent);
+                      // console.log("element.depSql", element.depSql);
+                      let sqlRes = await getQueryResult(sql);
+                      element.drpItems = sqlRes;
+                    } else if (element.fieldType === "Number") {
+                      let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                      element.value = Object.values(sqlRes)[0];
+                      // element.value = "45";
+                      // if (sqlRes.length > 0) {
+                      //   element.setNumVal(parseFloat(element.value));
+                      // } else {
+                      //   element.setNumVal(0.0);
+                      // }
                     } else {
-                      if (sqlRes) {
-                        element.value = Object.values(sqlRes)[0];
+                      let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                      if (element.isExpression) {
+                        console.log("element", element);
+                        // change the logic later.
+                        let val = await findCellValue(
+                          element.cellId,
+                          element,
+                          gridDataTest // data
+                        );
+                        element.value = eval(val);
                       } else {
-                        element.value = "123";
+                        if (sqlRes) {
+                          element.value = Object.values(sqlRes)[0];
+                        } else {
+                          element.value = "123";
+                        }
+                        // console.log(
+                        //   "Object.values(sqlRes)[0]",
+                        //   Object.values(sqlRes)[0]
+                        // );
                       }
-                      // console.log(
-                      //   "Object.values(sqlRes)[0]",
-                      //   Object.values(sqlRes)[0]
-                      // );
+                    }
+                  }
+                } else {
+                  const api = await findSQL(element.apiUrl, element, data);
+                  const restData = await getRestData(
+                    "http://localhost:8080/api/randomdata"
+                  );
+                  element.value = restData;
+                  // String api = formCell.getApiUrl();
+                  // if(formCell.getApiUrl().contains("{{")) {
+                  // 	api = replaceBracWithValueforAPI(formCell.getApiUrl(), formModel);
+                  // }
+                  // formCell.setValue(getRestData(api, formCell.getApiBody(), formCell.getApiMethod()));
+                }
+
+                if (
+                  element.disableExpression &&
+                  element.disableExpression.trim().length > 0
+                ) {
+                  if (element.disabledExpType) {
+                    let exp = await findSQL(
+                      element.disableExpression,
+                      element,
+                      data
+                    );
+                    let expop = eval(exp);
+                    element.disabled = expop ? true : false;
+                  } else {
+                    let disableSql = element.disableExpression.trim();
+                    if (disableSql.length) {
+                      let sql = await findSQL(element.depSql, element, data);
+                      let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                      let disabled = Object.values(sqlRes)[0];
+                      element.disabled = disabled === 1 ? true : false;
                     }
                   }
                 }
-              } else {
-                // String api = formCell.getApiUrl();
-                // if(formCell.getApiUrl().contains("{{")) {
-                // 	api = replaceBracWithValueforAPI(formCell.getApiUrl(), formModel);
-                // }
-                // formCell.setValue(getRestData(api, formCell.getApiBody(), formCell.getApiMethod()));
+
+                if (element.autoRefresh) {
+                  let newPollObj = element.pollStartExpType
+                    ? {
+                        autoRefresh: false,
+                        refreshInterval: null,
+                        cell: element,
+                      }
+                    : {
+                        autoRefresh: true,
+                        refreshInterval: element.refreshInterval,
+                        cell: element,
+                      };
+                  setPollObj((prevPollObj) => [...prevPollObj, newPollObj]);
+                  // setPollObj((prevPollObj) => ({
+                  //   ...prevPollObj,
+                  //   // autoRefresh: true,
+                  //   // refreshInterval: element.refreshInterval,
+                  //   cell: element,
+                  // }));
+                }
               }
-              if (element.autoRefresh) {
-                let newPollObj = element.pollStartExpType
-                  ? {
-                      autoRefresh: false,
-                      refreshInterval: null,
-                      cell: element,
-                    }
-                  : {
-                      autoRefresh: true,
-                      refreshInterval: element.refreshInterval,
-                      cell: element,
-                    };
-                setPollObj((prevPollObj) => [...prevPollObj, newPollObj]);
-                // setPollObj((prevPollObj) => ({
-                //   ...prevPollObj,
-                //   // autoRefresh: true,
-                //   // refreshInterval: element.refreshInterval,
-                //   cell: element,
-                // }));
+            })
+          );
+        });
+
+        // // Wait for all promises to complete before updating state
+        await Promise.all(promises);
+
+        // for (const item of data) {
+        //   for (const element of item.cellData) {
+        //     if (element.depSql !== "" && element.depSql !== null) {
+        //       let res = await getQueryResult(element.depSql);
+        //       element.drpItems = res;
+        //     }
+        //   }
+        // }
+        // console.log("transactionData", transactionData);
+        if (transactionData) {
+          data = data.map((item) => ({
+            ...item,
+            cellData: item.cellData.map((cell) => {
+              if (transactionData.logbookData.hasOwnProperty(cell.cellId)) {
+                if (transactionData.logbookData[cell.cellId].value) {
+                  return {
+                    ...cell,
+                    value: transactionData.logbookData[cell.cellId].value,
+                  };
+                }
               }
-            }
-          })
+              return cell;
+            }),
+          }));
+        }
+        // data.forEach((item) => {
+        //   item.cellData.forEach((cell) => {
+        //     if (transactionData.jsonInfo.hasOwnProperty(cell.cellId)) {
+        //       if (transactionData.jsonInfo[cell.cellId].value) {
+        //         console.log(transactionData.jsonInfo[cell.cellId].value);
+        //       }
+        //     }
+        //   });
+        // });
+        setGridDataTest(data);
+        // setGridDataCopy(data);
+        setColTot(() =>
+          data[0].cellData.reduce((sum, elem) => sum + elem.colsSpan, 0)
         );
-      });
-    
-
-      // // Wait for all promises to complete before updating state
-      await Promise.all(promises);
-   
-
-      // for (const item of data) {
-      //   for (const element of item.cellData) {
-      //     if (element.depSql !== "" && element.depSql !== null) {
-      //       let res = await getQueryResult(element.depSql);
-      //       element.drpItems = res;
-      //     }
-      //   }
-      // }
-      // console.log("transactionData", transactionData);
-      if (transactionData) {
-        data = data.map((item) => ({
-          ...item,
-          cellData: item.cellData.map((cell) => {
-            if (transactionData.logbookData.hasOwnProperty(cell.cellId)) {
-              if (transactionData.logbookData[cell.cellId].value) {
-                return {
-                  ...cell,
-                  value: transactionData.logbookData[cell.cellId].value,
-                };
-              }
-            }
-            return cell;
-          }),
-        }));
+      } else {
+        console.log("Logbook not found ! ");
       }
-      // data.forEach((item) => {
-      //   item.cellData.forEach((cell) => {
-      //     if (transactionData.jsonInfo.hasOwnProperty(cell.cellId)) {
-      //       if (transactionData.jsonInfo[cell.cellId].value) {
-      //         console.log(transactionData.jsonInfo[cell.cellId].value);
-      //       }
-      //     }
-      //   });
-      // });
-      setGridDataTest(data);
-      // setGridDataCopy(data);
-      setColTot(() =>
-        data[0].cellData.reduce((sum, elem) => sum + elem.colsSpan, 0)
-      );
     }
-    else
-    {
-      console.log('Logbook not found ! ')
-    }
-  }
-    
+
     fetchData();
   }, []);
 
@@ -863,6 +1300,7 @@ function LogbookForm() {
   // );
 
   console.log(gridDataTest);
+  console.log("pollObj", pollObj);
 
   const containerStyle = {
     display: "grid",
@@ -940,12 +1378,60 @@ function LogbookForm() {
                 // />
                 <Image height={elem.imgHeight} width={elem.imgWidth} />
               )}
-              {!elem.editable && elem.fieldType !== "Image" && (
-                // <Typography title={elem.aliasId} variant="h6">
-                //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
-                //   {elem.value ? elem.value : elem.aliasId}
-                // </Typography>
-                <Label
+              {elem.fieldType === "Button" && (
+                <Button
+                  variant="contained"
+                  color="primary"
+                  // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                  onClick={(e) =>
+                    handleButtonClick(
+                      e,
+                      elem,
+                      gridDataTest,
+                      setGridDataTest,
+                      pollObj,
+                      setPollObj
+                    )
+                  }
+                  // onClick={(e) =>
+                  //   handleSave(
+                  //     e,
+                  //     gridDataTest,
+                  //     setRemarkDiag,
+                  //     transactionData,
+                  //     setCellChanges,
+                  //     setNewTransacData
+                  //     // gridDataCopy
+                  //   )
+                  // }
+                >
+                  {elem.buttonKeyValue}
+                </Button>
+              )}
+              {!elem.editable &&
+                elem.fieldType !== "Image" &&
+                elem.fieldType !== "Button" &&
+                elem.fieldType !== "API" && (
+                  // <Typography title={elem.aliasId} variant="h6">
+                  //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
+                  //   {elem.value ? elem.value : elem.aliasId}
+                  // </Typography>
+                  <Label
+                    // title={elem.aliasId}
+                    // value={elem.value}
+                    elem={elem}
+                    pollObj={pollObj}
+                    setPollObj={setPollObj}
+                    gridDataTest={gridDataTest}
+                    setGridDataTest={setGridDataTest}
+                    findSQL={findSQL}
+                    getQueryResultForGlobalCellUpdate={
+                      getQueryResultForGlobalCellUpdate
+                    }
+                  />
+                )}
+              {elem.fieldType === "API" && (
+                <LabelApi
                   // title={elem.aliasId}
                   // value={elem.value}
                   elem={elem}
@@ -958,11 +1444,10 @@ function LogbookForm() {
                     getQueryResultForGlobalCellUpdate
                   }
                 />
-              )}
-              {elem.fieldType === "API" && (
-                <Typography title={elem.aliasId} variant="h6">
-                  {elem.value}
-                </Typography>
+                // <Typography title={elem.aliasId} variant="h6">
+                //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId}  */}
+                //   {elem.value}
+                // </Typography>
               )}
               {elem.editable && elem.fieldType === "Text" && (
                 // <TextField
@@ -981,6 +1466,16 @@ function LogbookForm() {
                   value={elem.value}
                   disabled={elem.disabled}
                   required={elem.requiredfield}
+                  onTextChange={(e) =>
+                    onTextChange(
+                      e,
+                      elem,
+                      gridDataTest,
+                      setGridDataTest,
+                      pollObj,
+                      setPollObj
+                    )
+                  }
                 />
               )}
               {elem.editable && elem.fieldType === "CommentBox" && (

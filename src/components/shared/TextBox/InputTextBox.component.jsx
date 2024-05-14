@@ -1,7 +1,7 @@
 import { TextField } from "@mui/material";
 import React from "react";
 
-function InputTextBox({ label, value, disabled, required }) {
+function InputTextBox({ label, value, disabled, required, onTextChange }) {
   return (
     <>
       <TextField
@@ -9,7 +9,7 @@ function InputTextBox({ label, value, disabled, required }) {
         label={label}
         // value={elem.value ? elem.value : ""}
         defaultValue={value ? value : ""}
-        // onChange={(e) => onTextValueChange(e, elem)}
+        onChange={onTextChange}
         // onBlur={() => onCellValueChange(col)}
         type="text"
         disabled={disabled}
