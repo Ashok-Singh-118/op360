@@ -21,6 +21,16 @@ body{
   .p-card .p-card-content {
     padding: 0.7rem !important;
 }
+.resetDialog{
+  background: #00000002 !important;
+}
+.newresetDialog.p-dialog{
+  box-shadow: none !important;
+  height: 21.5rem;
+  width:  22rem;
+  padding: 0.5rem 1rem !important;
+}
+.newresetDialog.p-dialog .p-dialog-header{padding: 0.5rem 1rem 0.5rem 1rem !important}
 
 /* custom scrollbar */
 ::-webkit-scrollbar {

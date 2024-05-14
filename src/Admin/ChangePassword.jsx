@@ -7,7 +7,7 @@ import { Password } from "primereact/password";
 import { Card } from "primereact/card";
 import { InputText } from "primereact/inputtext";
 import { Toast } from "primereact/toast";
-import { Box } from "@mui/material";
+import { Box, Grid, Typography } from "@mui/material";
 
 export default function ChangePassword(props) {
   const [changePassowordDialogvisible, setChangePassowordDialogvisible] =
@@ -30,25 +30,6 @@ export default function ChangePassword(props) {
 
     setPasswordChanged(props.passwordChanged);
   }, [props]);
-
-  let buttonStyle = {
-    position: "relative",
-    left: 50,
-    backgroundColor: "grey",
-    width: 60,
-    height: 30,
-    borderRadius: 100,
-    color: "white",
-    padding: 20,
-  };
-
-  let dialogStyle = {
-    position: "relative",
-    right: 20,
-    width: 400,
-    height: 400,
-    color: "white",
-  };
 
   useEffect(() => {
     formik.setFieldValue("password", user.password);
@@ -113,9 +94,28 @@ export default function ChangePassword(props) {
       />
 
       <Dialog
-        header="Change Password"
-        headerStyle={{ textAlign: "center" }}
-        style={dialogStyle}
+        //maskStyle={{background :"red"}}
+        className="newresetDialog"
+        style={{ boxShadow: "none !important" }}
+        maskClassName="resetDialog"
+        header={
+          <>
+            <Typography
+              style={{
+                textAlign: "center",
+                fontSize: "0.9rem",
+                fontWeight: "600",
+              }}
+            >
+              Change Password
+            </Typography>
+          </>
+        }
+        headerStyle={{
+          textAlign: "center",
+          borderBottom: "1px solid #a9a7a785",
+          padding: "0.5rem 1rem !important",
+        }}
         visible={changePassowordDialogvisible}
         onHide={props.hideHandler}
       >
@@ -123,49 +123,66 @@ export default function ChangePassword(props) {
           <form onSubmit={formik.handleSubmit}>
             <span className="p-float-label">
               <Toast ref={toast} />
-              <h3 style={{ textAlign: "center" }}>password</h3>
+              <Grid
+                container
+                //rowSpacing={3}
+                //columnSpacing={3}
+                //style={{ rowGap: "0.6rem" }}
+              >
+                <Grid xs={12}>
+                  <h3 style={{ textAlign: "center", fontSize: "0.8rem" }}>
+                    Password
+                  </h3>
+                </Grid>
+                <Grid xs={12} container justifyContent={"center"}>
+                  <InputText
+                    id="password"
+                    name="value"
+                    value={formik.values.password}
+                    defaultValue={props.user.password}
+                    type="password"
+                    onChange={(event) => {
+                      formik.setFieldValue("password", event.target.value);
+
+                      formik.setFieldValue("userId");
+                    }}
+
+                    // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                  />
+                </Grid>
+                <Grid xs={12}>
+                  <h3 style={{ textAlign: "center", fontSize: "0.8rem" }}>
+                    Confirm Password
+                  </h3>
+                </Grid>
+                <Grid xs={12} container justifyContent={"center"}>
+                  <InputText
+                    id="confirm"
+                    name="confirm"
+                    value={formik.values.confirm}
+                    defaultValue={formik.values.confirm}
+                    type="password"
+                    onChange={(event) => {
+                      formik.setFieldValue("confirm", event.target.value);
+                    }}
+
+                    // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                  />
+                </Grid>
+
+                <Grid
+                  xs={12}
+                  container
+                  justifyContent={"center"}
+                  sx={{ marginTop: "1rem" }}
+                >
+                  <Button type="submit" size="small" label="Submit" />
+                </Grid>
+              </Grid>
               {/* <Password value={formik.values.password} defaultValue={user.password} style={{position : 'relative',left : 40}} onChange={(e) => formik.setFieldValue('password',e.target.value)} toggleMask /> */}
               {/* {console.log(formik.values)} */}
-              <InputText
-                id="password"
-                name="value"
-                value={formik.values.password}
-                defaultValue={props.user.password}
-                style={{ position: "relative", left: 50, height: 35 }}
-                type="password"
-                onChange={(event) => {
-                  formik.setFieldValue("password", event.target.value);
-
-                  formik.setFieldValue("userId");
-                }}
-
-                // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-              />
-              <br /> <br />
-              <h3 style={{ textAlign: "center" }}>confirm password</h3>
-              <InputText
-                id="confirm"
-                name="confirm"
-                value={formik.values.confirm}
-                defaultValue={formik.values.confirm}
-                style={{ position: "relative", left: 50, height: 35 }}
-                type="password"
-                onChange={(event) => {
-                  formik.setFieldValue("confirm", event.target.value);
-                }}
-
-                // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-              />
-              <Button
-                type="submit"
-                style={{
-                  position: "relative",
-                  top: 60,
-                  right: 120,
-                  width: 100,
-                }}
-                label="Submit"
-              />
+              <br />
+              {/* <h3 style={{ textAlign: "center" }}>confirm password</h3> */}
             </span>
           </form>
         </Formik>

@@ -564,6 +564,26 @@ export default function Admin() {
         <Card>
           <DataTable
             value={rows}
+            emptyMessage={
+              <>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    columnGap: "2rem",
+                  }}
+                >
+                  <Skeleton width={"8rem"} height={"2rem"} />
+                  <Skeleton width={"8rem"} height={"2rem"} />
+                  <Skeleton width={"12rem"} height={"2rem"} />
+                  <Skeleton width={"12rem"} height={"2rem"} />
+                  <Skeleton width={"6rem"} height={"2rem"} />
+                  <Skeleton width={"6rem"} height={"2rem"} />
+                  <Skeleton shape="circle" size="2rem"></Skeleton>
+                  <Skeleton shape="circle" size="2rem"></Skeleton>
+                </div>
+              </>
+            }
             header={
               <div
                 style={{
