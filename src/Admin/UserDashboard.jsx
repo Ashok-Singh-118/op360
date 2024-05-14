@@ -4,7 +4,7 @@ import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
 import { Toast } from "primereact/toast";
 import { Dialog } from "primereact/dialog";
-import { Card } from "primereact/card";
+import { Card } from "@mui/material";
 import { MultiSelect } from "primereact/multiselect";
 import { Dropdown } from "primereact/dropdown";
 import MyButton from "../components/shared/button/MyButton";
@@ -464,27 +464,33 @@ export default function UserDashboard(props) {
         >
           <form
             onSubmit={formik.handleSubmit}
-            className="flex flex-column gap-2"
-            style={formStyle}
+            // className="flex flex-column gap-2"
+            // style={formStyle}
           >
-            <span className="p-float-label">
+            <span>
               <Toast ref={toast} />
-              <Card>
+              <Card sx={{ boxShadow: 2, padding: "0.5rem 1rem" }}>
                 <Grid
                   container
-                  rowSpacing={3}
-                  columnSpacing={3}
+                  //rowSpacing={3}
+                  //columnSpacing={3}
                   style={{ rowGap: "0.6rem" }}
                 >
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>Email</Typography>{" "}
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Email
+                    </Typography>{" "}
                   </Grid>
                   <Grid xs={6}>
                     <Typography>{user.userId}</Typography>
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography>User Name</Typography>
+                    <Typography sx={{ fontWeight: "lighter" }}>
+                      User Name
+                    </Typography>
                   </Grid>
                   <Grid xs={6}>
                     <InputText
@@ -505,7 +511,9 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Phone Number
                     </Typography>
                   </Grid>
@@ -528,7 +536,11 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>Group</Typography>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Group
+                    </Typography>
                   </Grid>
                   <Grid xs={4}>
                     <MultiSelect
@@ -580,7 +592,9 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Department
                     </Typography>
                   </Grid>
@@ -626,7 +640,9 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Green360 Admin
                     </Typography>
                   </Grid>
@@ -646,7 +662,9 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Active
                     </Typography>
                   </Grid>
@@ -662,52 +680,62 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Created On
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
-                    <strong style={{ position: "relative" }}>
+                    <Typography style={{ position: "relative" }}>
                       {user.createdOn}
-                    </strong>
+                    </Typography>
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Created By
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
-                    <strong style={{ position: "relative" }}>
+                    <Typography style={{ position: "relative" }}>
                       {user.createdBy}
-                    </strong>
+                    </Typography>
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Modified On
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
-                    <strong style={{ position: "relative" }}>
+                    <Typography style={{ position: "relative" }}>
                       {user.modifiedOn}
-                    </strong>
+                    </Typography>
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Modified By
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
-                    <strong style={{ position: "relative" }}>
+                    <Typography style={{ position: "relative" }}>
                       {user.modifiedBy}
-                    </strong>
+                    </Typography>
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
-                      Required password change on first login
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Required Password Change On First Login
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
@@ -725,8 +753,10 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
-                      Password expiry duration
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Password Expiry Duration
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
@@ -757,48 +787,69 @@ export default function UserDashboard(props) {
                     />
                   </Grid>
 
-                  <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
-                      Password expiry date
+                  <Grid xs={6} sx={{ height: "2rem" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
+                      Password Expiry Date
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
-                    <strong style={{ position: "relative" }}>
+                    <Typography style={{ position: "relative" }}>
                       {user.passwordExpiryDate}
-                    </strong>
+                    </Typography>
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{
+                        textAlign: "left",
+                        fontSize: "1rem",
+                        fontWeight: "lighter",
+                      }}
+                    >
                       Last login
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
-                    <strong style={{ position: "relative" }}>
+                    <Typography style={{ position: "relative" }}>
                       {user.lastLogIn}
-                    </strong>
+                    </Typography>
                   </Grid>
+                  <br />
+                  <br />
 
-                  <Grid xs={6} style={{ columnGap: "1rem" }}>
+                  <Grid xs={12} style={{ columnGap: "1rem" }}>
                     <Card>
-                      <Typography style={{ textAlign: "left" }}>
+                      <Typography
+                        style={{
+                          textAlign: "left",
+                          fontWeight: "lighter",
+                          padding: "0.5rem",
+                        }}
+                      >
                         Operation 360 Pages
                       </Typography>
+                      <Divider />
                       {console.log(allOp360Pages)}
                       {console.log("Alloted pages", user.allotedPages)}
-                      <MyCheckBoxList
-                        list={allOp360Pages}
-                        page="user"
-                        checkBoxHandler={checkBoxHandlerOp360}
-                        checkedList={
-                          user && user.allotedPages ? user.allotedPages : ""
-                        }
-                      ></MyCheckBoxList>
+                      <Box sx={{ padding: "0.5rem 1rem" }}>
+                        <MyCheckBoxList
+                          list={allOp360Pages}
+                          page="user"
+                          checkBoxHandler={checkBoxHandlerOp360}
+                          checkedList={
+                            user && user.allotedPages ? user.allotedPages : ""
+                          }
+                        ></MyCheckBoxList>
+                      </Box>
                     </Card>
                   </Grid>
-                  <Grid xs={6}>
+                  <Grid xs={12}>
                     <Card>
-                      <Typography style={{ textAlign: "left" }}>
+                      <Typography
+                        style={{ textAlign: "left", fontWeight: "bold" }}
+                      >
                         G360 Pages
                       </Typography>
                       <MyCheckBoxList
@@ -811,15 +862,17 @@ export default function UserDashboard(props) {
                       ></MyCheckBoxList>
                     </Card>
                   </Grid>
-
+                  <Grid xs={12} sx={{ marginTop: "0.7rem" }}></Grid>
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Select WorkFlow Home page
                     </Typography>
                   </Grid>
                   <Grid xs={6}>
                     <Dropdown
-                      placeholder="Select your operation360 home page"
+                      placeholder="Select Your Home Page"
                       value={formik.values.workFlowHomePage}
                       onChange={(e) => {
                         formik.setFieldValue("workFlowHomePage", e.value);
@@ -840,7 +893,9 @@ export default function UserDashboard(props) {
                   </Grid>
 
                   <Grid xs={6}>
-                    <Typography style={{ textAlign: "left" }}>
+                    <Typography
+                      style={{ textAlign: "left", fontWeight: "lighter" }}
+                    >
                       Select G360 Home page
                     </Typography>
                   </Grid>
@@ -857,12 +912,20 @@ export default function UserDashboard(props) {
                           ? formik.values.g360AllottedPageList
                           : user.g360AllottedPageList
                       }
-                      placeholder="Select your home page"
-                      className="w-full md:w-14rem"
-                      style={{ position: "relative" }}
+                      placeholder="Select Your Home Page"
+                      //className="w-full md:w-14rem"
+                      //style={{ position: "relative" }}
                     />
                   </Grid>
-                  <Grid xs={12}>
+
+                  <Grid
+                    xs={12}
+                    container
+                    //  direction="row"
+                    justifyContent="center"
+                    //alignItems="center"
+                    sx={{ margin: "1rem 0rem" }}
+                  >
                     {getFormErrorMessage("value")}
                     <Button
                       icon="pi pi-save"
