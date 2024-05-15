@@ -247,7 +247,7 @@ export default function Menubar({ children }) {
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" noWrap component="div">
-            Persistent drawer
+            Operations360
           </Typography>
         </Toolbar>
       </AppBar>
