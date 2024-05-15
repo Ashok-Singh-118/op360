@@ -34,8 +34,8 @@ export const getAllTransactions = async (
   selectedFormName,
   selectedVersion
 ) => {
-  console.log("Selected Form Details : ", selectedFormName, selectedVersion);
-  console.log("Details : ", jobId, activityId);
+  console.log("Selected Form Details : ",selectedFormName, selectedVersion);
+  console.log('Details : ',jobId,activityId)
   try {
     const response = await axios.get(
       "http://localhost:8081/logbook/forminfo/getalltransactions",
@@ -180,21 +180,6 @@ export const SaveTransaction = async (requestBody) => {
     return response.status;
   } catch (error) {
     console.error("Error saving transaction data.", error);
-    return null;
-  }
-};
-
-export const getRestData = async (url) => {
-  console.log("getRestData", url);
-  try {
-    const response = await axios.get(url, {
-      headers: {
-        Authorization: "Basic " + encoded,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching Rest Data", error);
     return null;
   }
 };

@@ -23,7 +23,6 @@ import {
   TableRow,
 } from "@mui/material";
 import { Checkbox } from "@mui/material";
-import { Skeleton } from "primereact/skeleton";
 //Icon
 import AddIcon from "@mui/icons-material/Add";
 
@@ -65,8 +64,6 @@ export default function Admin() {
   const [allG360Pages, setAllG360Pages] = useState([]);
   const [userUpdated, setUserUpdated] = useState(false);
 
-  const [loading, setLoading] = useState(false);
-
   // let clickedCellUser = {};
 
   const usersDataUrl = "http://localhost:8082/usermodule/allusers";
@@ -95,7 +92,6 @@ export default function Admin() {
     };
 
     fetchData();
-    setLoading();
   }, [userUpdated]);
 
   useEffect(() => {
@@ -395,11 +391,13 @@ export default function Admin() {
   };
 
   const renderAdminButton = (rowData) => {
+    // console.log(rowData);
+
     return (
       <AdminButton
         text={rowData.g360Admin ? "Yes" : "No"}
         adminStatus={rowData.g360Admin}
-      />
+      ></AdminButton>
     );
   };
 
@@ -518,7 +516,9 @@ export default function Admin() {
 
   const renderLogButton = (rowData) => {
     const fetchTransactionsByUserId = async () => {};
+
     fetchTransactionsByUserId();
+
     console.log(transactions);
 
     return (
@@ -565,26 +565,6 @@ export default function Admin() {
         <Card>
           <DataTable
             value={rows}
-            emptyMessage={
-              <>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    columnGap: "2rem",
-                  }}
-                >
-                  <Skeleton width={"8rem"} height={"2rem"} />
-                  <Skeleton width={"8rem"} height={"2rem"} />
-                  <Skeleton width={"12rem"} height={"2rem"} />
-                  <Skeleton width={"12rem"} height={"2rem"} />
-                  <Skeleton width={"6rem"} height={"2rem"} />
-                  <Skeleton width={"6rem"} height={"2rem"} />
-                  <Skeleton shape="circle" size="2rem"></Skeleton>
-                  <Skeleton shape="circle" size="2rem"></Skeleton>
-                </div>
-              </>
-            }
             header={
               <div
                 style={{
@@ -616,12 +596,9 @@ export default function Admin() {
           >
             <Column
               headerStyle={{ fontSize: "0.8rem" }}
-              //field="userId"
+              field="userId"
               header="User ID"
               bodyStyle={{ textAlign: "center" }}
-              body={(rowData) =>
-                loading ? <Skeleton width={100} height={20} /> : rowData.userId
-              }
             ></Column>
             <Column
               headerStyle={{ fontSize: "0.8rem" }}
@@ -733,6 +710,7 @@ export default function Admin() {
         {/* <UserTable users={rows}></UserTable> */}
 
         <MyContext.Provider allUsers={rows}></MyContext.Provider>
+        
       </div>
     </Container>
   );

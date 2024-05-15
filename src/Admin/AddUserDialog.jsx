@@ -63,11 +63,6 @@ export default function AddUserDialog(props) {
 
   const [allUserIds, setAllUserIds] = useState([]);
 
-  const [checkedG360List,setCheckedG360List] = useState([]);
-
-  const [checkedOp360List,setCheckedOp360List] = useState([]);
-
-
   useEffect(() => {
     setAllGroups(props.allGroups);
 
@@ -870,8 +865,6 @@ export default function AddUserDialog(props) {
                 list={allOp360Pages}
                 checkBoxHandler={checkBoxHandlerOp360}
                 page="add"
-                checkedList={checkedOp360List}
-                setCheckedList={setCheckedOp360List}
               ></MyCheckBoxList>
             </Card> */}
 
@@ -886,7 +879,6 @@ export default function AddUserDialog(props) {
                 list={allG360Pages}
                 checkBoxHandler={checkBoxHandlerG360}
                 page="add"
-                
               ></MyCheckBoxList>
             </Card> */}
 

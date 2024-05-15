@@ -33,10 +33,7 @@ function Label({
   findSQL,
   getQueryResultForGlobalCellUpdate,
 }) {
-  let cellObj = pollObj.find((item) => {
-    // console.log("item.cell.cellId", item.cell.cellId);
-    return elem.cellId === item.cell.cellId;
-  });
+  let cellObj = pollObj.find((item) => elem.cellId === item.cell.cellId);
   if (cellObj === undefined)
     cellObj = {
       autoRefresh: false,

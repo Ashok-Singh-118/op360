@@ -29,6 +29,7 @@ import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
 import HorizontalGraph from './HorizontalGraph'
 import axios from "axios";
+import Menubar from "../MenuBar/Menubar";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -320,7 +321,7 @@ const JobPerformer = () => {
   //},10000)
   
   return (
-    <>
+    <Menubar>
       <Grid container>
         <Grid item xs={12}>
           <Container maxWidth="lg">
@@ -661,7 +662,7 @@ const JobPerformer = () => {
           </Container>
         </Grid>
       </Grid>
-    </>
+    </Menubar>
   );
 };
 
