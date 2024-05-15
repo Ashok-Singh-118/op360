@@ -52,7 +52,7 @@ import Label from "../../components/shared/Label/Label.component";
 import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
 import NumberBox from "../../components/shared/NumberBox/NumberBox.component";
 import { useLocation } from "react-router-dom";
-import LabelApi from "../../Components/Shared/LabelApi/LabelApi.component";
+import LabelApi from "../../components/shared/LabelApi/LabelApi.component";
 
 // // creating the custom useInterval hook
 // function useInterval(callback, delay) {

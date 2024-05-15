@@ -5,7 +5,7 @@ import {
   getAssetGroupsList,
   handlePostData,
 } from "./LogbookAssetApi";
-import DataTable from "../Components/Shared/DataTable/DataTable";
+import DataTable from "../components/shared/DataTable/DataTable";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useState } from "react";
 import {
