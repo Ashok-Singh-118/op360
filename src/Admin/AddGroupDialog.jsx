@@ -1,4 +1,4 @@
-import { Card, Divider, Grid, Typography } from "@mui/material";
+import { Divider, Grid, Typography } from "@mui/material";
 import { Form, Formik, useFormik } from "formik";
 import { Button } from "primereact/button";
 import { Checkbox } from "primereact/checkbox";
@@ -11,11 +11,16 @@ import { ToggleButton } from "primereact/togglebutton";
 import { useRef, useState } from "react";
 
 import Chip from "@mui/material/Chip";
+import { Card } from "primereact/card";
+import { Tag } from "primereact/tag";
+import { InputNumber } from "primereact/inputnumber";
 
 export default function AddGroupDialog(props) {
   const toast = useRef(null);
 
   let [checked, setChecked] = useState(false);
+  const [editButtonClicked,setEditButtonClicked] = useState(false);
+  const [selectedGroup,setSelectedGroup] = useState({});
 
   const formik = useFormik({
     initialValues: {
@@ -97,18 +102,19 @@ export default function AddGroupDialog(props) {
     );
   };
 
-  const renderEditButton = () => {
-    return (
-      <Button
-        icon="pi pi-pencil"
-        size="small"
-        rounded
-        onClick={() => {
-          alert("");
-        }}
-      />
-    );
-  };
+  // const renderEditButton = () => {
+  //   return (
+  //     <Card
+  //       icon="pi pi-pencil"
+  //       size="small"
+  //       rounded
+  //       onClick={() => {
+
+  //           setEditButtonClicked(!editButtonClicked);
+  //       }}
+  //     />
+  //   );
+  // };
 
   // const phoneNumberValidation = (event) => {
 
@@ -261,18 +267,77 @@ export default function AddGroupDialog(props) {
           </Card>
         </form>
       </Formik>
+      { !editButtonClicked ?             
       <Card sx={{ boxShadow: 1, padding: "0.5rem 1rem", marginTop: "1rem" }}>
         <DataTable
           value={props.groups}
           //tableStyle={{ minWidth: "50rem", position: "absolute" }}
+          onRowClick={(event) => setSelectedGroup(event.data)}
+          // selection={(event) => setSelectedGroup(event.data)}
         >
           <Column field="groupId" header="Group Id"></Column>
           <Column header="Group Name" body={rendergroupName}></Column>
           <Column field="phoneNumber" header="Phone Number"></Column>
           <Column header="Active" body={renderActiveCheckBox}></Column>
-          <Column body={renderEditButton}></Column>
+          <Column body={() => <Tag value='' icon='pi pi-pencil' onClick={() => setEditButtonClicked(!editButtonClicked)}/>}></Column>
         </DataTable>
       </Card>
+       
+      : 
+
+      <Card sx={{ boxShadow: 1, padding: "0.5rem 1rem", marginTop: "1rem" }}>
+      <DataTable
+        value={props.groups}
+        //tableStyle={{ minWidth: "50rem", position: "absolute" }}
+      >
+        <Column field="groupId" header="Group Id"></Column>
+        <Column header="Group Name" body={(rowData) => <InputText defaultValue={rowData.groupName} onChange={(e) => {
+          
+            let group = {...selectedGroup};
+
+            group = {...group,groupName : e.target.value};
+
+            console.log(group);
+
+            setSelectedGroup(group);
+
+        }}/>
+        }></Column>
+        <Column field="phoneNumber" header="Phone Number" body={(rowData) => <InputText type="phone" defaultValue={rowData.phoneNumber}
+        onChange={(e) => {
+
+            let group = {...selectedGroup};
+
+            group = {...group,phoneNumber : e.target.value};
+
+            console.log(group);
+
+            setSelectedGroup(group);
+
+        }}/>
+        }></Column>
+        <Column header="Active" body={(rowData) => <Checkbox defaultChecked={rowData.active} checked={checked}
+        onChange={(e) => {
+
+          let group = {...selectedGroup};
+
+          group = {...group,active : e.checked};
+
+          setSelectedGroup(group);
+
+        }}/>}></Column>
+        {/* <Column body={renderEditButton}></Column> */}
+        <Column body={() => <Tag value="Update" onClick={() => {
+
+          setEditButtonClicked(!editButtonClicked);
+
+          console.log(selectedGroup);
+
+        }}/>}></Column>
+      </DataTable>
+    </Card>
+  }
     </Dialog>
   );
+  {console.log(selectedGroup)}
 }

@@ -27,6 +27,7 @@ export default function UserDashboard(props) {
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [allOp360Pages, setAllOp360Pages] = useState(props.allOp360Pages);
   const [allG360Pages, setAllG360Pages] = useState(props.allG360Pages);
+
   const [checkedG360List,setCheckedG360List] = useState([]);
 
   const [checkedOp360List,setCheckedOp360List] = useState([]);
@@ -155,26 +156,40 @@ export default function UserDashboard(props) {
     },
 
     validate: (data) => {
+
       let errors = {};
 
       // if (data.g360AllottedPageList) {
       //     errors.value = 'Name - Surname is required.';
       // }
 
-      if (!data.workFlowHomePage && !data.g360HomePage) {
-        formik.setFieldError(
-          "homePageNull",
-          "please select at least one homepage"
-        );
+      // if (!data.workFlowHomePage && !data.g360HomePage) {
+      //   formik.setFieldError(
+      //     "homePageNull",
+      //     "please select at least one homepage"
+      //   );
+
+      //   toast.current.show({
+      //     severity: "error",
+      //     summary: "Error",
+      //     detail: "Select at least one home page",
+      //     life: 3000,
+      //   });
+      // }
+
+      if(data && ((data.workFlowHomePage && !data.workFlowHomePage.length) || (data.g360HomePage && !data.g360HomePage.length))){
+
+        errors.value = "Select at least one home page";
 
         toast.current.show({
-          severity: "error",
-          summary: "Error",
-          detail: "Select at least one home page",
-          life: 3000,
-        });
-      }
+              severity: "error",
+              summary: "Error",
+              detail: errors.value,
+              life: 3000,
+            });
 
+      }
+     
       return errors;
     },
 

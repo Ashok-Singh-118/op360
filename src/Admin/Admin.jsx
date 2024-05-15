@@ -251,7 +251,8 @@ export default function Admin() {
   };
 
   const handleAddUser = (data) => {
-    delete data.values;
+   
+    // delete data.values;
 
     data.phone = Number.parseInt(data.phone);
 
@@ -344,7 +345,7 @@ export default function Admin() {
 
     updateUser();
 
-    setUserUpdated(true ? false : true);
+    setUserUpdated(!userUpdated);
   };
 
   let buttonStyle = {
