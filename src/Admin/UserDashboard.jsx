@@ -27,13 +27,13 @@ export default function UserDashboard(props) {
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [allOp360Pages, setAllOp360Pages] = useState(props.allOp360Pages);
   const [allG360Pages, setAllG360Pages] = useState(props.allG360Pages);
-<<<<<<< HEAD
+// <<<<<<< HEAD
 
-  const [checkedG360List,setCheckedG360List] = useState([]);
+  // const [checkedG360List,setCheckedG360List] = useState([]);
 
-  const [checkedOp360List,setCheckedOp360List] = useState([]);
-=======
->>>>>>> 5a2a7b9578fdc789efcddc0a31513cea4968f614
+  // const [checkedOp360List,setCheckedOp360List] = useState([]);
+// =======
+// >>>>>>> 5a2a7b9578fdc789efcddc0a31513cea4968f614
 
   const [statusBackgroundColor, setStatusBackGroundColor] = useState(
     user.active === true ? "green" : "red"

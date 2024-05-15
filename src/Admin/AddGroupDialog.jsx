@@ -127,6 +127,11 @@ export default function AddGroupDialog(props) {
 
   // }
 
+  const rendergroupName = (rowData) => {
+
+      
+  }
+
   return (
     <Dialog
       onHide={props.onAddGroupHideHandler}
