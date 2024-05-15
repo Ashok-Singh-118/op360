@@ -75,6 +75,7 @@ export default function AddUserDialog(props) {
     setAllUserIds(props.allUsers.map((user) => user.userId));
 
     console.log(allUserIds);
+
   }, [props]);
 
   let formik = useFormik({
@@ -154,7 +155,7 @@ export default function AddUserDialog(props) {
 
       console.log(pages);
 
-      console.log(data);
+      console.log(data);  
 
       //  if(data.g360AllottedPageList.length === 0 && data.workflowAllottedPageList.length === 0){
 
@@ -307,11 +308,12 @@ export default function AddUserDialog(props) {
         </>
       }
     >
-      <Formik enableReinitialize="true">
+      <Formik enableReinitialize="true"
+      onSubmit={() => console.log(formik.values)}>
         <form
           onSubmit={formik.handleSubmit}
-          className="flex flex-column gap-2"
-          style={formStyle}
+          // className="flex flex-column gap-2"
+          // style={formStyle}
         >
           <span className="p-float-label">
             <Toast ref={toast} />
@@ -652,7 +654,11 @@ export default function AddUserDialog(props) {
                   //alignItems="center"
                   sx={{ margin: "1rem 0rem" }}
                 >
-                  <Button type="submit" label="Add User" />
+                  <Button icon="pi pi-save"
+                      severity="info"
+                      size="small"
+                      type="submit"
+                      label="add user"/>
                 </Grid>
               </Grid>
             </Card>
