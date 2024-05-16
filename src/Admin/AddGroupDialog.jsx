@@ -129,7 +129,8 @@ export default function AddGroupDialog(props) {
 
   const rendergroupName = (rowData) => {
 
-      
+
+
   }
 
   return (
@@ -271,7 +272,6 @@ export default function AddGroupDialog(props) {
           value={props.groups}
           //tableStyle={{ minWidth: "50rem", position: "absolute" }}
           onRowClick={(event) => setSelectedGroup(event.data)}
-          // selection={(event) => setSelectedGroup(event.data)}
         >
           <Column field="groupId" header="Group Id"></Column>
           <Column header="Group Name" body={rendergroupName}></Column>
@@ -330,6 +330,33 @@ export default function AddGroupDialog(props) {
           setEditButtonClicked(!editButtonClicked);
 
           console.log(selectedGroup);
+    
+          if (!selectedGroup.groupId) {
+            // errors.value = "group id is required.";
+            toast.current.show({
+              severity: "error",
+              summary: "Error",
+              detail: "group id is required.",
+              life: 3000,
+            });
+
+            return;
+          }
+           else if (!selectedGroup.groupName) {
+            // errors.value = "group name is required";
+         
+            toast.current.show({
+              severity: "error",
+              summary: "Error",
+              detail: "group name is required",
+              life: 3000,
+            });
+
+            return;
+
+          }
+
+          props.groupAddedController(selectedGroup);
 
         }}/>}></Column>
       </DataTable>

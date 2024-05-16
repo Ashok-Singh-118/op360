@@ -209,7 +209,8 @@ export default function Admin() {
 
     addGroup();
 
-    setGroupAdded(groupAdded === true ? false : true);
+    setGroupAdded(!groupAdded);
+    
   };
 
   // let [style, setStyle] = useState();
