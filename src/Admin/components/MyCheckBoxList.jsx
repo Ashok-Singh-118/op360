@@ -86,7 +86,7 @@ export default function MyCheckBoxList(props) {
 
                         console.log(e.value);
 
-                        list.push({key : list.length + 1,value : e.value});
+                        // list.push({key : list.length + 1,value : e.value});
                     
                       }} 
                       checked={checked}

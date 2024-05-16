@@ -1,7 +1,10 @@
 import { Form, Formik, useFormik } from "formik";
 import { Button } from "primereact/button";
+import { Column } from "primereact/column";
+import { DataTable } from "primereact/datatable";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
+import { Tag } from "primereact/tag";
 import { Toast } from "primereact/toast";
 import { useEffect, useRef, useState } from "react";
 
@@ -13,6 +16,12 @@ export default function AddDepartmentDialog(props) {
     const [allDepartments,setAllDepartments] = useState([]);
     const [selectedDepartment,setSelectedDepartment] = useState({});
     const [deptClicked,setDeptClicked] = useState(false);
+    const [oldDepartment,setOldDepartment] = useState({});
+
+    let deptsForTable = allDepartments.map(dept => {
+        
+        return {deptName  : dept}
+    });
 
     useEffect(() => {
 
@@ -116,15 +125,73 @@ export default function AddDepartmentDialog(props) {
         </Formik>       
 
 
-             {  
-              allDepartments ?  allDepartments.map((dept) => {
+             { !deptClicked ?
 
-                    return <div>
-                    <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
-                        <h3 onClick={() => setDeptClicked(!deptClicked)}>{dept}</h3>
-                    </div>
-                    </div>
-                }) : ''
+            //   allDepartments ?  allDepartments.map((dept) => {
+
+            //         return <div>
+            //         <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
+            //             <h3>{dept} <Tag icon='pi pi-pencil' onClick={() => {setDeptClicked(!deptClicked)}}/></h3>
+            //         </div>
+            //         </div>
+            //     }) : ''
+
+            <DataTable value={deptsForTable} stripedRows onRowClick={(e) => {
+                
+                setSelectedDepartment(e.data);
+
+                let oldDepartment = e.data;
+
+                setOldDepartment(oldDepartment);
+
+                console.log(oldDepartment);
+            }}
+            style={{position : 'relative',top : '10rem'}}>
+                <Column field="deptName" style={{textAlign : 'center'}}/>
+                <Column body={() => <Tag icon='pi pi-pencil' onClick={() => setDeptClicked(!deptClicked)}/>}/>
+            </DataTable>
+
+                : 
+
+                // allDepartments ?  allDepartments.map((dept) => {
+
+                //     return <div>
+                //     <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
+                //         <div><InputText defaultValue={dept}></InputText>
+                //         <Tag icon='pi pi-check' onClick={() => {setDeptClicked(!deptClicked)}}/>
+                //         </div>
+                //     </div>
+                //     </div>
+                // }) : ''
+
+                <DataTable value={deptsForTable}>
+                <Column field="deptName" style={{textAlign : 'center'}} body={(rowData) => <InputText defaultValue={rowData.deptName} onChange={(e) => {
+
+                       let dept = {...selectedDepartment};
+
+                       setOldDepartment(selectedDepartment);
+
+                       dept = {...dept,deptName : e.target.value};
+
+                       console.log(dept);
+
+                       setSelectedDepartment(dept);
+
+                }}/>}/>
+                <Column body={() => <Tag icon='pi pi-check' onClick={() => {
+                    
+                    setDeptClicked(!deptClicked);
+
+                    console.log(oldDepartment,selectedDepartment);  
+
+                        // if(selectedDepartment && selectedDepartment.deptName)
+                        // props.deptUpdateController(oldDepartment,selectedDepartment);
+
+                }}/>
+                
+             }/>
+                 </DataTable>
+                
              }       
                     
     </Dialog>
