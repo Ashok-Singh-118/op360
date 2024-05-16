@@ -4,6 +4,11 @@ import { DataTable } from "primereact/datatable";
 import { Calendar } from "primereact/calendar";
 import { Dropdown } from "primereact/dropdown";
 import { Button } from "primereact/button";
+import { useLocation } from "react-router-dom";
+import {
+  allLogbookReportsApi,
+  getLogbookReportsApi,
+} from "./LogbookReportsApi";
 
 export default function ReportView() {
   const creator = "info@greenwave.co.in";
@@ -12,6 +17,9 @@ export default function ReportView() {
   const [toDate, setToDate] = useState(null);
   const [reportName, setReportName] = useState(null);
   const [allLogbookReports, setAllLogbookReports] = useState([]);
+
+  const location = useLocation();
+  const urlParams = new URLSearchParams(location.search);
 
   const getFormattedDate = (date) => {
     const year = date.getFullYear();
@@ -31,6 +39,13 @@ export default function ReportView() {
   useEffect(() => {
     fetchAllLogbookReports();
   }, []);
+
+  useEffect(() => {
+    const selectedReport = urlParams.get("selectedReport");
+    if (selectedReport) {
+      setReportName(selectedReport);
+    }
+  }, [location.search]);
 
   // const fetchAllLogbookReports = async () => {
   //   try {
@@ -71,14 +86,25 @@ export default function ReportView() {
     }
   };
 
+  // const getLogbookReports = async () => {
+  //   try {
+  //     const logbookReports = await getLogbookReportsApi(
+  //       fromDate,
+  //       toDate,
+  //       reportName
+  //     );
+  //     console.log("logbookReports : ", logbookReports);
+  //     setAllLogbookReports(logbookReports);
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // };
+
   const fetchAllLogbookReports = async () => {
     try {
-      await fetch(allLogbookReportsUrl + creator)
-        .then((response) => response.json())
-        .then((data) => {
-          console.log("AllLogbookReports : ", data.payload);
-          setAllLogbookReportNames(data.payload);
-        });
+      const data = allLogbookReportsApi(creator);
+      console.log("AllLogbookReports : ", data);
+      setAllLogbookReportNames(data);
     } catch (error) {
       console.log(error);
     }
@@ -97,8 +123,9 @@ export default function ReportView() {
         <div>
           <label htmlFor="reportViewName" className="font-bold block mb-2">
             <h3>Select Report Name : </h3>
+            <h3>{reportName}</h3>
           </label>
-          <Dropdown
+          {/* <Dropdown
             id="reportViewName"
             value={reportName}
             onChange={(e) => {
@@ -108,7 +135,7 @@ export default function ReportView() {
             options={allLogbookReportNames}
             // optionLabel="formName"
             placeholder="Select Report Name"
-          />
+          /> */}
         </div>
         <div>
           <label htmlFor="fromDate" className="font-bold block mb-2">
@@ -159,7 +186,16 @@ export default function ReportView() {
       {allLogbookReports.length > 0 && (
         <DataTable value={allLogbookReports}>
           {Object.keys(allLogbookReports[0]).map((columnName, index) => (
-            <Column key={index} field={columnName} header={columnName} />
+            <Column
+              key={index}
+              field={columnName}
+              header={columnName}
+              sortable
+              filterField={columnName}
+              filter
+              // filterPlaceholder="Search"
+              // filterMatchMode="contains"
+            />
           ))}
         </DataTable>
       )}

@@ -7,7 +7,7 @@ export default function LogbookReportViewComponent({ gridData }) {
   const [colTot, setColTot] = useState();
   const [cellData, setCellData] = useState([]);
   const [rowTot, setRowTot] = useState();
-  const containerStyleHeight = 100;
+  const containerStyleHeight = 80;
 
   useEffect(() => {
     console.log(
@@ -58,6 +58,18 @@ export default function LogbookReportViewComponent({ gridData }) {
 
     return muiStyles;
   };
+  const renderContent = (elem) => {
+    if (elem.editable && elem.fieldType !== "Image") {
+      return gridData.logbookData.hasOwnProperty(elem.cellId)
+        ? gridData.logbookData[elem.cellId].value
+        : elem.aliasId;
+    } else if (!elem.editable && elem.fieldType === "Text") {
+      return elem.aliasId;
+    } else if (elem.fieldType === "Image") {
+      return <Image height={elem.imgHeight} width={elem.imgWidth} />;
+    }
+    return null;
+  };
 
   return (
     <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
@@ -73,24 +85,7 @@ export default function LogbookReportViewComponent({ gridData }) {
                 ...convertCssStringToMuiStyles(elem.cellCss),
               }}
             >
-              {elem.editable &&
-                elem.fieldType !== "Image" &&
-                (gridData.logbookData.hasOwnProperty(elem.cellId) ? (
-                  <TextField value={gridData.logbookData[elem.cellId].value} />
-                ) : (
-                  <TextField value={elem.aliasId} disabled="true" />
-                ))}
-              {!elem.editable && elem.fieldType === "Text" && (
-                <TextField
-                  value={elem.aliasId}
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                />
-              )}
-              {elem.fieldType === "Image" && (
-                <Image height={elem.imgHeight} width={elem.imgWidth} />
-              )}
+              {renderContent(elem)}
             </Paper>
           ))
         )}
@@ -98,3 +93,46 @@ export default function LogbookReportViewComponent({ gridData }) {
     </div>
   );
 }
+
+//   return (
+//     <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
+//       <Grid style={containerStyle}>
+//         {cellData.map((item, index) =>
+//           item.cellData.map((elem, ind) => (
+//             <Paper
+//               key={elem.cellId}
+//               style={{
+//                 padding: "20px",
+//                 gridColumn: `span ${elem.colsSpan}`,
+//                 gridRow: `span ${elem.rowSpan}`,
+//                 ...convertCssStringToMuiStyles(elem.cellCss),
+//               }}
+//             >
+//               {elem.editable &&
+//                 elem.fieldType !== "Image" &&
+//                 (gridData.logbookData.hasOwnProperty(elem.cellId) ? (
+//                   // <TextField value={gridData.logbookData[elem.cellId].value} />
+//                   {gridData.logbookData[elem.cellId].value}
+//                 ) : (
+//                   // <TextField value={elem.aliasId} disabled="true" />
+//                   {elem.aliasId}
+//                 ))}
+//               {!elem.editable && elem.fieldType === "Text" && (
+//                 // <TextField
+//                 //   value={elem.aliasId}
+//                 //   InputProps={{
+//                 //     readOnly: true,
+//                 //   }}
+//                 // />
+//                 {elem.aliasId}
+//               )}
+//               {elem.fieldType === "Image" && (
+//                 <Image height={elem.imgHeight} width={elem.imgWidth} />
+//               )}
+//             </Paper>
+//           ))
+//         )}
+//       </Grid>
+//     </div>
+//   );
+// }
