@@ -14,11 +14,13 @@ export default function AdminButton(props) {
   }
 
   return (
-    <Tag
-      rounded
-      icon={props.text === "Yes" ? "pi pi-check" : "pi pi-times"}
-      severity={props.text === "Yes" ? "success" : "danger"}
-      value={props.text}
-    ></Tag>
+    props.text && (
+      <Tag
+        style={{ fontSize: "0.6rem", padding: "0.1rem 0.7rem" }}
+        rounded
+        severity={props.text === "Admin" ? "success" : "warning"}
+        value={props.text}
+      ></Tag>
+    )
   );
 }
