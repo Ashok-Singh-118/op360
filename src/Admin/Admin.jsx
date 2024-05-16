@@ -253,8 +253,33 @@ export default function Admin() {
 
     addDepartment();
 
-    setDepartmentAdded(departmentAdded === true ? false : true);
+    setDepartmentAdded(!departmentAdded);
   };
+
+
+  const deptUpdateController = (oldName,newName) => {
+    const addDepartment = async () => {
+      const options = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      };
+
+      await fetch(
+        "http://localhost:8082/usermodule/adddept?departmentId=" +
+          oldName +
+          "&departmentName=" +
+          newName,
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => console.log(data.payload));
+    };
+
+    addDepartment();
+
+    setDepartmentAdded(!departmentAdded);
+  };
+
 
   const handleAddUser = (data) => {
     // delete data.values;
