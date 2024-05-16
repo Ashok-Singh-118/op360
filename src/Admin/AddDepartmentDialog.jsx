@@ -8,191 +8,232 @@ import { Tag } from "primereact/tag";
 import { Toast } from "primereact/toast";
 import { useEffect, useRef, useState } from "react";
 
-
 export default function AddDepartmentDialog(props) {
+  const toast = useRef(null);
+  const [allDepartments, setAllDepartments] = useState([]);
+  const [selectedDepartment, setSelectedDepartment] = useState({});
+  const [deptClicked, setDeptClicked] = useState(false);
+  const [oldDepartment, setOldDepartment] = useState({});
 
+  let deptsForTable = allDepartments.map((dept) => {
+    return { deptName: dept };
+  });
 
-    const toast = useRef(null);
-    const [allDepartments,setAllDepartments] = useState([]);
-    const [selectedDepartment,setSelectedDepartment] = useState({});
-    const [deptClicked,setDeptClicked] = useState(false);
-    const [oldDepartment,setOldDepartment] = useState({});
+  useEffect(() => {
+    console.log(props);
 
-    let deptsForTable = allDepartments.map(dept => {
-        
-        return {deptName  : dept}
-    });
+    setAllDepartments(props.allDepartments);
 
-    useEffect(() => {
+    console.log(allDepartments);
+  }, [props]);
 
-        console.log(props);
+  const formik = useFormik({
+    initialValues: {
+      values: {
+        // groupName : ''
+      },
+      deptName: "",
+      // groupActive: false
+      // passwordDuration : user.
+    },
 
-        setAllDepartments(props.allDepartments);
+    validate: (data) => {
+      let errors = {};
 
-        console.log(allDepartments)
-        
-    },[props]);
+      props.allDepartments.forEach((dept) => {
+        if (data.deptName === dept) {
+          errors.value = "department already exists";
 
-    const formik = useFormik({
-
-        initialValues: {
-            values: {
-                // groupName : ''
-            },
-            deptName: '',
-            // groupActive: false   
-            // passwordDuration : user.
-        },
-
-        validate: (data) => {
-         
-            let errors = {};
-
-            props.allDepartments.forEach((dept => {
-
-                if(data.deptName === dept){
-
-                    errors.value = 'department already exists'
-
-                    toast.current.show({severity:'error', summary: 'Error', detail:errors.value, life: 3000});
-
-                }
-
-            }));
-
-            if (!data.deptName) {
-                errors.value = 'name is required';
-            }
-
-
-            return errors;
-        },
-
-        onSubmit: (data) => {
-            // data && show(data);
-            formik.resetForm();
-
-            console.log(data);
-
-            // const group = {
-            //     groupId : data.groupId,
-            //     groupName : data.groupName,
-            //     phoneNumber : data.phoneNumber,
-            //     active : 
-            // }
-
-            props.deptAddedController(data);
+          toast.current.show({
+            severity: "error",
+            summary: "Error",
+            detail: errors.value,
+            life: 3000,
+          });
         }
-    });
+      });
 
+      if (!data.deptName) {
+        errors.value = "name is required";
+      }
 
+      return errors;
+    },
 
-    return <Dialog onHide={props.onAddDepartmentHideHandler} visible={props.visible} style={{ position: 'relative', backgroundColor: 'red', height: 700, width: 1000, right: 10 }}>
+    onSubmit: (data) => {
+      // data && show(data);
+      formik.resetForm();
 
-        <h1 style={{ textAlign: "center", position: 'relative', bottom: 25 }}>Add New Department</h1>
+      console.log(data);
 
-        <Formik>
+      // const group = {
+      //     groupId : data.groupId,
+      //     groupName : data.groupName,
+      //     phoneNumber : data.phoneNumber,
+      //     active :
+      // }
 
-            <Form onSubmit={formik.handleSubmit}>
+      props.deptAddedController(data);
+    },
+  });
 
-                <Toast ref={toast}/>
+  return (
+    <Dialog
+      onHide={props.onAddDepartmentHideHandler}
+      visible={props.visible}
+      style={{
+        position: "relative",
+        backgroundColor: "red",
+        height: 700,
+        width: 1000,
+        right: 10,
+      }}
+    >
+      <h1 style={{ textAlign: "center", position: "relative", bottom: 25 }}>
+        Add New Department
+      </h1>
 
-                <label htmlFor="groupId" style={{ position: 'relative', left: 0 }}>Department Name</label>
+      <Formik>
+        <Form onSubmit={formik.handleSubmit}>
+          <Toast ref={toast} />
 
-                <InputText
-                    id="deptName"
-                    name="deptName"
-                    value={formik.values.deptName}
-                    style={{ position: 'relative', left: 60, height: 35 }}
-                    placeholder="enter dept name"
-                    onChange={(event) => {
+          <label htmlFor="groupId" style={{ position: "relative", left: 0 }}>
+            Department Name
+          </label>
 
-                        formik.setFieldValue('deptName', event.target.value);
+          <InputText
+            id="deptName"
+            name="deptName"
+            value={formik.values.deptName}
+            style={{ position: "relative", left: 60, height: 35 }}
+            placeholder="enter dept name"
+            onChange={(event) => {
+              formik.setFieldValue("deptName", event.target.value);
 
-                        // console.log(formik.initialValues.value); 
+              // console.log(formik.initialValues.value);
 
-                        console.log(formik.values);
-
-                    }}
-                    required='true'
-                // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-                />
-
-                <Button type="submit" label="Add Department" style={{ position: 'relative', top: 100, right : 182 }} />
-
-            </Form>
-
-        </Formik>       
-
-
-             { !deptClicked ?
-
-            //   allDepartments ?  allDepartments.map((dept) => {
-
-            //         return <div>
-            //         <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
-            //             <h3>{dept} <Tag icon='pi pi-pencil' onClick={() => {setDeptClicked(!deptClicked)}}/></h3>
-            //         </div>
-            //         </div>
-            //     }) : ''
-
-            <DataTable value={deptsForTable} stripedRows onRowClick={(e) => {
-                
-                setSelectedDepartment(e.data);
-
-                let oldDepartment = e.data;
-
-                setOldDepartment(oldDepartment);
-
-                console.log(oldDepartment);
+              console.log(formik.values);
             }}
-            style={{position : 'relative',top : '10rem'}}>
-                <Column field="deptName" style={{textAlign : 'center'}}/>
-                <Column body={() => <Tag icon='pi pi-pencil' onClick={() => setDeptClicked(!deptClicked)}/>}/>
-            </DataTable>
+            required="true"
+            // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+          />
 
-                : 
+          <Button
+            type="submit"
+            label="Add Department"
+            style={{ position: "relative", top: 100, right: 182 }}
+          />
+        </Form>
+      </Formik>
 
-                // allDepartments ?  allDepartments.map((dept) => {
+      {!deptClicked ? (
+        //   allDepartments ?  allDepartments.map((dept) => {
 
-                //     return <div>
-                //     <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
-                //         <div><InputText defaultValue={dept}></InputText>
-                //         <Tag icon='pi pi-check' onClick={() => {setDeptClicked(!deptClicked)}}/>
-                //         </div>
-                //     </div>
-                //     </div>
-                // }) : ''
+        //         return <div>
+        //         <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
+        //             <h3>{dept} <Tag icon='pi pi-pencil' onClick={() => {setDeptClicked(!deptClicked)}}/></h3>
+        //         </div>
+        //         </div>
+        //     }) : ''
 
-                <DataTable value={deptsForTable}>
-                <Column field="deptName" style={{textAlign : 'center'}} body={(rowData) => <InputText defaultValue={rowData.deptName} onChange={(e) => {
+        <DataTable
+          value={deptsForTable}
+          stripedRows
+          onRowClick={(e) => {
+            setSelectedDepartment(e.data);
 
-                       let dept = {...selectedDepartment};
+            let oldDepartment = e.data;
 
-                       setOldDepartment(selectedDepartment);
+            setOldDepartment(oldDepartment);
 
-                       dept = {...dept,deptName : e.target.value};
+            console.log(oldDepartment);
 
-                       console.log(dept);
+            if (toast && toast.current) {
+              toast.current.show({
+                severity: "info",
+                summary: "Info",
+                detail: `${oldDepartment.deptName} selected`,
+                life: 3000,
+              });
+            }
+          }}
+          style={{ position: "relative", top: "10rem" }}
+        >
+          <Toast ref={toast} />
+          <Column field="deptName" style={{ textAlign: "center" }} />
+          <Column
+            body={() => (
+              <Tag
+                icon="pi pi-pencil"
+                onClick={() => setDeptClicked(!deptClicked)}
+              />
+            )}
+          />
+        </DataTable>
+      ) : (
+        // allDepartments ?  allDepartments.map((dept) => {
 
-                       setSelectedDepartment(dept);
+        //     return <div>
+        //     <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
+        //         <div><InputText defaultValue={dept}></InputText>
+        //         <Tag icon='pi pi-check' onClick={() => {setDeptClicked(!deptClicked)}}/>
+        //         </div>
+        //     </div>
+        //     </div>
+        // }) : ''
 
-                }}/>}/>
-                <Column body={() => <Tag icon='pi pi-check' onClick={() => {
-                    
-                    setDeptClicked(!deptClicked);
+        <DataTable value={deptsForTable}>
+          <Column
+            field="deptName"
+            style={{ textAlign: "center" }}
+            body={(rowData) => (
+              <InputText
+                defaultValue={rowData.deptName}
+                onChange={(e) => {
+                  let dept = { ...selectedDepartment };
 
-                    console.log(oldDepartment,selectedDepartment);  
+                  dept = { ...dept, deptName: e.target.value };
 
-                        // if(selectedDepartment && selectedDepartment.deptName)
-                        // props.deptUpdateController(oldDepartment,selectedDepartment);
+                  console.log(dept);
 
-                }}/>
-                
-             }/>
-                 </DataTable>
-                
-             }       
-                    
+                  setSelectedDepartment(dept);
+                }}
+              />
+            )}
+          />
+          <Column
+            body={() => (
+              <Tag
+                icon="pi pi-check"
+                onClick={() => {
+                  setDeptClicked(!deptClicked);
+
+                  console.log(oldDepartment, selectedDepartment);
+
+                  if (selectedDepartment && !selectedDepartment.deptName) {
+                    if (toast && toast.current) {
+                      toast.current.show({
+                        severity: "error",
+                        summary: "Error",
+                        detail: `department name cannot be empty`,
+                        life: 3000,
+                      });
+                    }
+
+                    return;
+                  }
+
+                  if (selectedDepartment && selectedDepartment.deptName)
+                    props.deptUpdateController(
+                      oldDepartment,
+                      selectedDepartment
+                    );
+                }}
+              />
+            )}
+          />
+        </DataTable>
+      )}
     </Dialog>
+  );
 }
