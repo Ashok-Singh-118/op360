@@ -220,7 +220,6 @@ export default function Admin() {
     addGroup();
 
     setGroupAdded(!groupAdded);
-    
   };
 
   // let [style, setStyle] = useState();
@@ -405,7 +404,7 @@ export default function Admin() {
 
     return (
       <AdminButton
-        text={rowData.g360Admin ? "Yes" : "No"}
+        text={rowData.g360Admin ? "Admin" : null}
         adminStatus={rowData.g360Admin}
       ></AdminButton>
     );
@@ -556,15 +555,14 @@ export default function Admin() {
             />
           );
         })}
-        <br></br>
       </div>
     );
   };
 
-  const StyledBadge = styled(Badge)(({ theme }) => ({
+  const StyledBadge = styled(Badge)(({ theme, active }) => ({
     "& .MuiBadge-badge": {
-      backgroundColor: "#44b700",
-      color: "#44b700",
+      backgroundColor: active ? "green" : "red",
+      //color: "#44b700",
       boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
       "&::after": {
         position: "absolute",
@@ -573,8 +571,8 @@ export default function Admin() {
         width: "100%",
         height: "100%",
         borderRadius: "50%",
-        animation: "ripple 1.2s infinite ease-in-out",
-        border: "1px solid currentColor",
+        //animation: "ripple 1.2s infinite ease-in-out",
+        // border: "1px solid currentColor",
         content: '""',
       },
     },
@@ -582,39 +580,66 @@ export default function Admin() {
 
   const convertToInitials = (name) => {
     const parts = name.split(" ");
-    const initials = parts.map((part) => part.charAt(0).toUpperCase()).join("");
-    return initials;
+    if (parts.length >= 2) {
+      return (
+        parts[0].charAt(0).toUpperCase() + parts[1].charAt(0).toUpperCase()
+      );
+    } else if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    } else {
+      return "";
+    }
   };
 
   const userInfo = (rowData) => {
+    const newColors = ["#ff7043", "#7e57c2", "#81c784"];
+    const backgroundColor = newColors[0];
+    console.log(`checkColor ${backgroundColor}`);
+    // newColors.forEach((itm, idx) => console.log("SERESRES",itm));
+
     return (
       <>
-        <div>
-          <Tooltip placement="bottom">
-            <StyledBadge
-              overlap="circular"
-              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-              variant="dot"
-            >
-              <Avatar
-                sizes=""
-                sx={{
-                  marginLeft: "auto",
-                  width: 32,
-                  height: 32,
-                }}
+        <div
+          style={{
+            display: "flex",
+            columnGap: "1rem",
+            alignItems: "center",
+            marginLeft: "2rem",
+          }}
+        >
+          <>
+            <Tooltip placement="bottom">
+              <StyledBadge
+                overlap="circular"
+                anchorOrigin={{ vertical: "top", horizontal: "right" }}
+                variant="dot"
+                active={rowData.active}
               >
-                {convertToInitials(rowData.userName)}
-              </Avatar>
-            </StyledBadge>
-          </Tooltip>
+                <Avatar
+                  sizes=""
+                  sx={{
+                    marginLeft: "auto",
+                    bgcolor: backgroundColor,
+                    width: 32,
+                    height: 32,
+                  }}
+                >
+                  {convertToInitials(rowData.userName)}
+                </Avatar>
+              </StyledBadge>
+            </Tooltip>
+          </>
+          <div style={{ display: "grid", justifyItems: "start" }}>
+            <Typography>{rowData.userName}</Typography>
+            {renderAdminButton(rowData)}
+          </div>
         </div>
       </>
     );
   };
 
   return (
-    <Container maxWidth="lg" sx={{ background: "green" }}>
+    <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
       <div className="Admin">
         <Toast ref={toast} />
         {/* <Card>
@@ -623,7 +648,7 @@ export default function Admin() {
             usersCount={rows.length}
           ></CurrentUserStatus>
         </Card> */}
-        <br />
+
         <Card>
           <DataTable
             value={rows}
@@ -657,9 +682,12 @@ export default function Admin() {
             tableStyle={{ fontSize: "0.8rem" }}
           >
             <Column
-              headerStyle={{ fontSize: "0.8rem" }}
               header="User ID"
               body={userInfo}
+              headerStyle={{
+                fontSize: "0.8rem",
+                width: "30rem",
+              }}
               bodyStyle={{ textAlign: "center" }}
             ></Column>
             <Column
@@ -668,15 +696,18 @@ export default function Admin() {
               header="User ID"
               bodyStyle={{ textAlign: "center" }}
             ></Column>
-            <Column
+            {/* <Column
               headerStyle={{ fontSize: "0.8rem" }}
               field="userName"
               header="Name"
-              //body={userNameWithAvater}
+              
               bodyStyle={{ textAlign: "center" }}
-            ></Column>
+            ></Column> */}
             <Column
-              headerStyle={{ fontSize: "0.8rem" }}
+              headerStyle={{
+                fontSize: "0.8rem",
+                width: "10rem",
+              }}
               field="phone"
               header="Phone Number"
               bodyStyle={{ textAlign: "center" }}
@@ -684,31 +715,31 @@ export default function Admin() {
             <Column
               headerStyle={{
                 fontSize: "0.75rem",
-                width: "14rem",
+                width: "54rem",
               }}
               field="group"
               header="User Group"
               body={renderGroups}
               bodyStyle={{ textAlign: "center" }}
             ></Column>
-            <Column
+            {/* <Column
               headerStyle={{ fontSize: "0.8rem" }}
               field="g360Admin"
               header="G360Admin"
               bodyStyle={{ textAlign: "center" }}
               body={renderAdminButton}
-            ></Column>
-            <Column
+            ></Column> */}
+            {/* <Column
               headerStyle={{ fontSize: "0.8rem" }}
               field="active"
               header="Status"
               bodyStyle={{ textAlign: "center" }}
               body={renderStatusButton}
-            ></Column>
+            ></Column> */}
             <Column
               headerStyle={{
                 fontSize: "0.75rem",
-                width: "5rem",
+                width: "15rem",
               }}
               header="Reset Password"
               bodyStyle={{ textAlign: "center" }}
@@ -717,7 +748,7 @@ export default function Admin() {
             <Column
               headerStyle={{
                 fontSize: "0.8rem",
-                width: "5rem",
+                width: "8rem",
               }}
               header="Logs"
               bodyStyle={{ textAlign: "center" }}
