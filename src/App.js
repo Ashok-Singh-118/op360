@@ -1,9 +1,5 @@
 import "./App.css";
-import {
-  BrowserRouter as Router,
-  Route,
-  Routes,
-} from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Admin from "./Admin/Admin";
 import NotFound from "./NotFound.component";
 import UserHomeDashboard from "./userhome/UserHomeDashboard.component";
@@ -33,15 +29,11 @@ import Menubar from "./MenuBar/Menubar";
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
-import 'react-toastify/dist/ReactToastify.css';
+import "react-toastify/dist/ReactToastify.css";
 
 function App() {
   return (
     <div>
-      <p style={{ textAlign: "center", background: "blue", margin: 0 }}>
-        Operations 360
-      </p>
-      
       <Router>
         <Menubar>
           <Routes>
@@ -55,7 +47,10 @@ function App() {
             <Route path="/logbookView" element={<LogbookView />} />
             <Route path="/assetMaster" element={<AssetMaster />} />
             <Route path="/jobAssign" element={<JobAssign />} />
-            <Route path="/onDemandjobAssign" element={<OnDemandjobAssignHome />} />
+            <Route
+              path="/onDemandjobAssign"
+              element={<OnDemandjobAssignHome />}
+            />
             <Route path="/editTask" element={<TaskFormDialog />} />
             <Route path="/addTask" element={<AddTaskFormDialog />} />
             <Route path="/reportConfig" element={<ReportConfigurator />} />

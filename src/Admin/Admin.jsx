@@ -13,7 +13,17 @@ import { Column } from "primereact/column";
 import CurrentUserStatus from "../Admin/CurrentUserStatus";
 import { Tag } from "primereact/tag";
 import MyContext from "../taskmaster/MyContext";
-import { Badge, Card, Chip, Container, Fab, Typography } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import {
+  Avatar,
+  Badge,
+  Card,
+  Chip,
+  Container,
+  Fab,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 
 import {
   Table,
@@ -247,7 +257,6 @@ export default function Admin() {
   };
 
   const handleAddUser = (data) => {
-   
     // delete data.values;
 
     data.phone = Number.parseInt(data.phone);
@@ -551,8 +560,60 @@ export default function Admin() {
     );
   };
 
+  const StyledBadge = styled(Badge)(({ theme }) => ({
+    "& .MuiBadge-badge": {
+      backgroundColor: "#44b700",
+      color: "#44b700",
+      boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
+      "&::after": {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        borderRadius: "50%",
+        animation: "ripple 1.2s infinite ease-in-out",
+        border: "1px solid currentColor",
+        content: '""',
+      },
+    },
+  }));
+
+  const convertToInitials = (name) => {
+    const parts = name.split(" ");
+    const initials = parts.map((part) => part.charAt(0).toUpperCase()).join("");
+    return initials;
+  };
+
+  const userInfo = (rowData) => {
+    return (
+      <>
+        <div>
+          <Tooltip placement="bottom">
+            <StyledBadge
+              overlap="circular"
+              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+              variant="dot"
+            >
+              <Avatar
+                sizes=""
+                sx={{
+                  marginLeft: "auto",
+                  width: 32,
+                  height: 32,
+                }}
+              >
+                {convertToInitials(rowData.userName)}
+              </Avatar>
+            </StyledBadge>
+          </Tooltip>
+        </div>
+      </>
+    );
+  };
+
   return (
-    <Container maxWidth="lg" sx={{}}>
+    <Container maxWidth="lg" sx={{ background: "green" }}>
       <div className="Admin">
         <Toast ref={toast} />
         {/* <Card>
@@ -594,6 +655,12 @@ export default function Admin() {
             className="UserInfoTableStyle"
             tableStyle={{ fontSize: "0.8rem" }}
           >
+            <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              header="User ID"
+              body={userInfo}
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
             <Column
               headerStyle={{ fontSize: "0.8rem" }}
               field="userId"
@@ -710,7 +777,6 @@ export default function Admin() {
         {/* <UserTable users={rows}></UserTable> */}
 
         <MyContext.Provider allUsers={rows}></MyContext.Provider>
-        
       </div>
     </Container>
   );
