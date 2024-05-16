@@ -164,6 +164,60 @@ const LogbookReportView = () => {
     }
   };
 
+  // const handleExportPDF = async () => {
+  //   const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
+  //   const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
+  //   try {
+  //     const response = await pdfDownloadApi(
+  //       selectedLogbook,
+  //       selectedVersion,
+  //       formattedFromDate,
+  //       formattedToDate,
+  //       currentIndex
+  //     );
+  //     const blob = new Blob([response.data], { type: "application/pdf" });
+  //     console.log("pdf response : ", response);
+  //     const url = window.URL.createObjectURL(blob);
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", `filename.pdf`);
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     window.URL.revokeObjectURL(url);
+  //     document.body.removeChild(link);
+  //   } catch (error) {
+  //     console.error("Error downloading PDF:", error);
+  //   }
+  // };
+
+  // const generateFilename = (formName) => {
+  //   const todaysDate = new Date();
+  //   const formattedDate = formatDateForMSSQL(todaysDate).replace(/-/g, "_");
+  //   const frmName = formName.replace(" ", "-");
+  //   return `${frmName}_${formattedDate}_.pdf`;
+  // };
+
+  const generateFilename = (formName) => {
+    const todaysDate = new Date();
+    const formattedDate = formatDateForMSSQL(todaysDate);
+    const formattedHour = todaysDate.toLocaleTimeString("en-US", {
+      hour12: false,
+      hour: "2-digit",
+    });
+    const formattedMinute = todaysDate.toLocaleTimeString("en-US", {
+      hour12: false,
+      minute: "2-digit",
+    });
+    const formattedSecond = todaysDate.toLocaleTimeString("en-US", {
+      hour12: false,
+      second: "2-digit",
+    });
+    const formattedTime = `${formattedHour}:${formattedMinute}:${formattedSecond}`;
+    console.log("formattedTime : ", formattedTime);
+    const frmName = formName.replace(/ /g, "_");
+    return `${frmName}-${formattedDate}-${formattedHour}:${formattedMinute}:${formattedSecond}.pdf`;
+  };
+
   const handleExportPDF = async () => {
     const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
     const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
@@ -175,11 +229,19 @@ const LogbookReportView = () => {
         formattedToDate,
         currentIndex
       );
+
+      console.log("response : ", response);
+
+      // const contentDisposition = response.headers["Content-Disposition"];
+      // console.log("contentDisposition : ", response.headers);
+      // console.log("contentDisposition : ", contentDisposition);
+      const fileName = generateFilename(selectedLogbook);
+
       const blob = new Blob([response.data], { type: "application/pdf" });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `filename.pdf`);
+      link.setAttribute("download", fileName);
       document.body.appendChild(link);
       link.click();
       window.URL.revokeObjectURL(url);

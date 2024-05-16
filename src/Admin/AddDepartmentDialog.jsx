@@ -11,6 +11,8 @@ export default function AddDepartmentDialog(props) {
 
     const toast = useRef(null);
     const [allDepartments,setAllDepartments] = useState([]);
+    const [selectedDepartment,setSelectedDepartment] = useState({});
+    const [deptClicked,setDeptClicked] = useState(false);
 
     useEffect(() => {
 
@@ -114,12 +116,12 @@ export default function AddDepartmentDialog(props) {
         </Formik>       
 
 
-             {
+             {  
               allDepartments ?  allDepartments.map((dept) => {
 
                     return <div>
                     <div style={{position : 'relative', top : 150 , textAlign :'center',margin : 0.7, border : '0.2px solid grey'}}>
-                        <h3>{dept}</h3>
+                        <h3 onClick={() => setDeptClicked(!deptClicked)}>{dept}</h3>
                     </div>
                     </div>
                 }) : ''

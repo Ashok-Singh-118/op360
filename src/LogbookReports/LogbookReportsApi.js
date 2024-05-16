@@ -1,12 +1,27 @@
 import axios from "axios";
 
+const baseUrl = "http://localhost:8081";
+
 export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   try {
     await fetch(
-      `http://localhost:8081/logbook/reportData?fromdate=${getFormattedDate(
+      `${baseUrl}/logbook/reportData?fromdate=${getFormattedDate(
         fromDate
       )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
     )
+      .then((response) => response.json())
+      .then((data) => {
+        console.log("getLogbookReportsApi : ", data.payload);
+        return data.payload;
+      });
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const allLogbookReportsApi = async (creator) => {
+  try {
+    await fetch(`${baseUrl}/logbook/distinctreportnames?creator=${creator}`)
       .then((response) => response.json())
       .then((data) => {
         console.log("data.payload : ", data.payload);
@@ -35,7 +50,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
 ) => {
   try {
     const response = await axios.get(
-      `http://localhost:8081/logbook/getTransactionsByFormNameAndVersion?formName=${formName}&version=${version}`
+      `${baseUrl}/logbook/getTransactionsByFormNameAndVersion?formName=${formName}&version=${version}`
     );
     return response.data;
   } catch (error) {
@@ -47,7 +62,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
 // API call to fetch all form information
 export const fetchAllFormInfoApi = async () => {
   try {
-    const response = await axios.get("http://localhost:8081/logbook/forminfo");
+    const response = await axios.get(`${baseUrl}/logbook/forminfo`);
     console.log("response.data.payload : ", response.data.payload);
     return response.data.payload;
   } catch (error) {
@@ -59,9 +74,7 @@ export const fetchAllFormInfoApi = async () => {
 // API call to fetch form information by form name
 export const fetchFormInfoApi = async (formName) => {
   try {
-    const response = await axios.get(
-      `http://localhost:8081/logbook/forminfo/${formName}`
-    );
+    const response = await axios.get(`${baseUrl}/logbook/forminfo/${formName}`);
     return response.data.payload;
   } catch (error) {
     console.error(error);
@@ -73,7 +86,7 @@ export const fetchFormInfoApi = async (formName) => {
 export const fetchCellInfoApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      `http://localhost:8081/logbook/forminfo/${formName}/versions/${version}`
+      `${baseUrl}/logbook/forminfo/${formName}/versions/${version}`
     );
     return response.data.payload;
   } catch (error) {
@@ -90,14 +103,7 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 ) => {
   try {
     const response = await axios.get(
-      "http://localhost:8081/logbook/getTransactionsByFormnameAndVersionBetweenDates?formName=" +
-        selectedLogbook +
-        "&version=" +
-        selectedVersion +
-        "&fromDate=" +
-        formattedFromDate +
-        "&toDate=" +
-        formattedToDate
+      `${baseUrl}/logbook/getTransactionsByFormnameAndVersionBetweenDates?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`
     );
     return response.data.payload;
   } catch (error) {
@@ -108,16 +114,41 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 export const forminfoByformNameAndVersionApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      "http://localhost:8081/logbook/formInfoByformNameAndVersion?formName=" +
-        formName +
-        "&version=" +
-        version
+      `${baseUrl}/logbook/formInfoByformNameAndVersion?formName=${formName}&version=${version}`
     );
     return response.data.payload;
   } catch (error) {
     console.error(error);
   }
 };
+
+// export const pdfDownloadApi = async (
+//   formName,
+//   version,
+//   fromDate,
+//   toDate,
+//   index
+// ) => {
+//   try {
+//     const response = await axios.get(
+//       "http://localhost:8081/logbook/logbookPdf",
+//       {
+//         params: {
+//           formName,
+//           version,
+//           fromDate,
+//           toDate,
+//           index,
+//         },
+//         responseType: "blob",
+//       }
+//     );
+//     return response;
+//   } catch (error) {
+//     console.error(error);
+//     throw error;
+//   }
+// };
 
 export const pdfDownloadApi = async (
   formName,
@@ -127,19 +158,16 @@ export const pdfDownloadApi = async (
   index
 ) => {
   try {
-    const response = await axios.get(
-      "http://localhost:8081/logbook/logbookPdf",
-      {
-        params: {
-          formName,
-          version,
-          fromDate,
-          toDate,
-          index,
-        },
-        responseType: "blob",
-      }
-    );
+    const response = await axios.get(`${baseUrl}/logbook/logbookPdf`, {
+      params: {
+        formName,
+        version,
+        fromDate,
+        toDate,
+        index,
+      },
+      responseType: "blob",
+    });
     return response;
   } catch (error) {
     console.error(error);
@@ -149,17 +177,14 @@ export const pdfDownloadApi = async (
 
 export const singlePdfDownloadApi = async (formName, version, index) => {
   try {
-    const response = await axios.get(
-      "http://localhost:8081/logbook/singleLogbookPdf",
-      {
-        params: {
-          formName,
-          version,
-          index,
-        },
-        responseType: "blob",
-      }
-    );
+    const response = await axios.get(`${baseUrl}/logbook/singleLogbookPdf`, {
+      params: {
+        formName,
+        version,
+        index,
+      },
+      responseType: "blob",
+    });
     return response;
   } catch (error) {
     console.error(error);
@@ -172,17 +197,11 @@ export const getTransactionByJobidAndActivityidApi = async (
   activityId
 ) => {
   console.log(
-    "http://localhost:8081/logbook/getTransactionByJobidAndActivityid?jobId=" +
-      jobId +
-      "&activityId=" +
-      activityId
+    `${baseUrl}/logbook/getTransactionByJobidAndActivityid?jobId=${jobId}&activityId=${activityId}`
   );
   try {
     const response = await axios.get(
-      "http://localhost:8081/logbook/getTransactionByJobidAndActivityid?jobId=" +
-        jobId +
-        "&activityId=" +
-        activityId
+      `${baseUrl}/logbook/getTransactionByJobidAndActivityid?jobId=${jobId}&activityId=${activityId}`
     );
     console.log("response.data : => ", response.data);
     console.log("response.data.payload : ==> ", response.data.payload);
@@ -203,6 +222,92 @@ export const pdfDetailsApi = async (jobId, activityId) => {
     );
     console.log("response.data : => ", response.data);
     return response.data;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+export const getActiveFormInfoApi = async () => {
+  try {
+    const response = await axios.get(`${baseUrl}/logbook/activeforminfo`);
+    return response.data.payload;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+export const getUsersApi = async () => {
+  try {
+    const response = await axios.get(`${baseUrl}/logbook/users`);
+    return response.data.payload;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+export const getUserWiseReportApi = async (creator) => {
+  try {
+    const response = await axios.get(
+      `${baseUrl}/logbook/userwisereport?userId=${creator}`
+    );
+    return response.data.payload;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+export const getUserWiseReportInfoApi = async (reportName) => {
+  try {
+    const response = await axios.get(
+      `${baseUrl}/logbook/userwisereportinfo?reportName=${reportName}`
+    );
+    return response.data.payload;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+export const saveLogbookConfigApi = async (
+  reportName,
+  reportConfig,
+  reportData,
+  creatorId,
+  sharedUserLists
+) => {
+  try {
+    const response = await axios.post(
+      `${baseUrl}/logbook/insertreport?reportName=${reportName}`,
+      {
+        reportConfig,
+        reportData,
+        creatorId,
+        sharedUserLists,
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+export const getEditableFormInfoApi = async (selectedCity) => {
+  try {
+    const response = await axios.get(
+      `${baseUrl}/logbook/editableforminfo/versions`,
+      {
+        params: {
+          version: selectedCity.versionNumber,
+          formName: selectedCity.formName,
+        },
+      }
+    );
+    return response.data.payload;
   } catch (error) {
     console.error(error);
     throw error;
