@@ -5,43 +5,491 @@ import { DataTable } from "primereact/datatable";
 import { useEffect, useState } from "react";
 import { Accordion, AccordionTab } from "primereact/accordion";
 import { Card } from "primereact/card";
+import Paper from "@mui/material/Paper";
 import ActiveStatus from "../components/shared/tag/ActiveStatus";
 import MyButton from "../components/shared/button/MyButton";
 import AdminButton from "../components/shared/tag/AdminButton";
 import { Button } from "primereact/button";
+import { toast } from "react-toastify";
+import { Grid, Typography } from "@mui/material";
 
 export default function LogButton(props) {
   // let [transDialogVisible, setTransDialogVisible] = useState(false);
 
   let [transactions, setTransactions] = useState(props.trData);
 
+  const [expandedRows, setExpandedRows] = useState(null);
+
+  const onRowExpand = (event) => {
+    toast.current.show({
+      severity: "info",
+      summary: "Product Expanded",
+      detail: event.data.name,
+      life: 3000,
+    });
+  };
+
+  const onRowCollapse = (event) => {
+    toast.current.show({
+      severity: "success",
+      summary: "Product Collapsed",
+      detail: event.data.name,
+      life: 3000,
+    });
+  };
+
+  const rowExpansionTemplate = (rowData) => {
+    const oldData = JSON.parse(rowData.olddata);
+    const newData = JSON.parse(rowData.newdata);
+
+    return (
+      <div>
+        <Grid container sx={{ border: "1px solid #eeeeee" }}>
+          <Grid
+            container
+            sx={{
+              justifyContent: "center",
+              padding: "0.7rem 1rem",
+              borderBottom: "1px solid #eeeeee",
+            }}
+            item
+            xs={12}
+          >
+            <Typography sx={{ fontWeight: "700" }}>OLD DATA</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User ID</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{oldData.userId}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User Name</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{oldData.userName}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Phone</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography> {oldData.phone}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Group</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <>
+              {" "}
+              {oldData.group
+                ? oldData.group.map((gr) => <Tag value={gr}></Tag>)
+                : ""}
+            </>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Department</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.department}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>WorkFlow Home Page</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.workFlowHomePage}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>G360 Admin</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <AdminButton
+              text={oldData.g360Admin === true ? "Yes" : "No"}
+              adminStatus={oldData.g360Admin}
+            ></AdminButton>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Active</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <AdminButton
+              text={oldData.active === true ? "Yes" : "No"}
+              adminStatus={oldData.active}
+            ></AdminButton>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified On</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.modifiedOn}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified By</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.modifiedBy}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Required For First Login</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <AdminButton
+              text={oldData.firstLoginRequired === true ? "Yes" : "No"}
+              adminStatus={oldData.firstLoginRequired}
+            ></AdminButton>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Duration</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.passwordExpiryDuration}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Alloted pages</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.allotedPages
+              ? oldData.allotedPages.map((page) => <Tag value={page}></Tag>)
+              : ""}
+          </Grid>
+        </Grid>
+
+        <br />
+        <Grid sx={{ border: "1px solid #f5f5f5" }} container>
+          <Grid
+            item
+            xs={12}
+            container
+            sx={{
+              justifyContent: "center",
+              padding: "0.7rem 1rem",
+              borderBottom: "1px solid #eeeeee",
+            }}
+          >
+            <Typography sx={{ fontWeight: "bold" }}>NEW DATA</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User ID</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{newData.userId}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User Name</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{newData.userName}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Phone</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography> {newData.phone}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Group</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <>
+              {" "}
+              {newData.group
+                ? newData.group.map((gr) => <Tag value={gr}></Tag>)
+                : ""}
+            </>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Department</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.department}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>WorkFlow Home Page</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.workFlowHomePage}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>G360 Admin</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <AdminButton
+              text={newData.g360Admin === true ? "Yes" : "No"}
+              adminStatus={newData.g360Admin}
+            ></AdminButton>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Active</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <AdminButton
+              text={newData.active === true ? "Yes" : "No"}
+              adminStatus={newData.active}
+            ></AdminButton>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified On</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.modifiedOn}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified By</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.modifiedBy}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Required For First Login</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <AdminButton
+              text={newData.firstLoginRequired === true ? "Yes" : "No"}
+              adminStatus={newData.firstLoginRequired}
+            ></AdminButton>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Duration</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.passwordExpiryDuration}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Alloted pages</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.allotedPages
+              ? newData.allotedPages.map((page) => <Tag value={page}></Tag>)
+              : ""}
+          </Grid>
+        </Grid>
+      </div>
+    );
+  };
+
   transactions = props.trData;
 
   let dialogStyle = {
-    position: "relative",
-    right: 20,
-    backgroundColor: "white",
-    width: 1100,
+    width: "80%",
     height: 600,
-    color: "black",
-    padding: 20,
-    // bottom: 200,
-    fontSize: 17,
-    border: "1px solid grey",
   };
 
   const informationStyle = {
     backgroundColor: "white",
     color: "black",
     border: "1px solid grey",
+    padding: "0.5rem",
   };
 
   const renderInformationBox = (rowData) => {
-    return (
-      <Card style={informationStyle}>
-        <p>{rowData.data}</p>
-      </Card>
-    );
+    return <Paper style={{ padding: "0.8rem" }}>{rowData.data}</Paper>;
   };
 
   const dataStyle = {
@@ -82,7 +530,7 @@ export default function LogButton(props) {
 
     // const keyValueArrayForNew = Object.entries(newData).map(([key, value]) => ({ key, value }));
 
-    console.log(oldData);
+    console.log("tes", oldData);
 
     console.log(Object.keys(oldData));
 
@@ -90,22 +538,11 @@ export default function LogButton(props) {
 
     return (
       <div>
-        <Accordion style={{ fontSize: 18 }}>
-          <AccordionTab>
+        {/* <Accordion style={{ fontSize: 18 }}>
+          <AccordionTab style={{ background: "red" }}>
             <h2 style={{ textAlign: "center", width: 900 }}>OLD DATA</h2>
-
-            {/* ==========================USE GRID HERE IN PLACE OF DATATABLE====================================== */}
-
-            {/* <DataTable value={keyValueArrayForOld} style={dataStyle}>
-
-                        <Column style={{ border: '2px solid black', padding: 10, fontSize : 18, textAlign : 'center' }} field='key' header='Field'></Column>
-
-                        <Column style={{ border: '2px solid black', padding: 10 }} field='value' header='Value' body={listRenderer}></Column>
-
-                    </DataTable> */}
-
             <div class="grid">
-              <div class="col-6">
+              <div class="col-12">
                 <div class="text-center p-3 border-round-sm bg-primary font-bold">
                   <h3>user ID</h3>
                 </div>
@@ -496,13 +933,13 @@ export default function LogButton(props) {
               </div>
             </div>
           </AccordionTab>
-        </Accordion>
+        </Accordion> */}
       </div>
     );
   };
 
   return (
-    <div>
+    <>
       {/* <Tag onClick={props.onClickHandler}>
         <i
           className="pi pi-file"
@@ -520,32 +957,50 @@ export default function LogButton(props) {
 
       <Dialog
         style={dialogStyle}
-        header="LOGS"
+        header={
+          <>
+            <p>LOGS</p>
+            <p>{}</p>
+          </>
+        }
         visible={props.visible}
         onHide={props.onHideHandler}
       >
-        <p className="m-0">
-          <h1>Logs</h1>
+        <>
+          <Grid container sx={{ background: "red" }}>
+            <Grid item xs={12}>
+              <DataTable
+                key="transaction_id"
+                header={transactions.id}
+                value={transactions}
+                expandedRows={expandedRows}
+                onRowToggle={(e) => setExpandedRows(e.data)}
+                rowExpansionTemplate={rowExpansionTemplate}
+              >
+                {/* <Column field="" header="" body={renderOldAndNewData}></Column> */}
 
-          <DataTable
-            key="transaction_id"
-            value={transactions}
-            tableStyle={{ minWidth: "50rem", fontSize: 18 }}
-          >
-            <Column field="" header="" body={renderOldAndNewData}></Column>
-            {/* <Column style={dataStyle} field="" header="NewData" body={renderNewData}></Column> */}
-            <Column field="id" header="email"></Column>
-            <Column field="transaction_id" header="Transaction ID"></Column>
-            <Column field="timestamp" header="Time"></Column>
-            <Column field="modified_by" header="Modified By"></Column>
-            <Column
-              field="data"
-              header="Information"
-              body={renderInformationBox}
-            ></Column>
-          </DataTable>
-        </p>
+                <Column
+                  expander={renderOldAndNewData}
+                  style={{ width: "5rem" }}
+                />
+                {/* <Column field="id" header="Email"></Column> */}
+                <Column field="transaction_id" header="Transaction ID"></Column>
+                <Column field="timestamp" header="Time" sortable></Column>
+                <Column
+                  field="modified_by"
+                  header="Modified By"
+                  sortable
+                ></Column>
+                <Column
+                  field="data"
+                  header="Information"
+                  body={renderInformationBox}
+                ></Column>
+              </DataTable>
+            </Grid>
+          </Grid>
+        </>
       </Dialog>
-    </div>
+    </>
   );
 }
