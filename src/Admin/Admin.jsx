@@ -75,7 +75,7 @@ export default function Admin() {
   const [allG360Pages, setAllG360Pages] = useState([]);
   const [userUpdated, setUserUpdated] = useState(false);
 
-  const newColors = ["#ff7043", "#7e57c2", "#81c784"];
+  const newColors = ["#ff6f00", "#0097a7"];
 
   // let clickedCellUser = {};
 
@@ -98,7 +98,7 @@ export default function Admin() {
           // console.log("userDataPayload", userDataPayload);
           // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
           let modifiedPayload = userDataPayload.map((row, idx) => {
-            row = { ...row, avatarBgColor: newColors[idx % 3] };
+            row = { ...row, avatarBgColor: newColors[idx % 2] };
             return row;
           });
           setRows(modifiedPayload);
@@ -692,14 +692,18 @@ export default function Admin() {
                     columnGap: "2rem",
                   }}
                 >
-                  <Skeleton width={"8rem"} height={"2rem"} />
-                  <Skeleton width={"8rem"} height={"2rem"} />
-                  <Skeleton width={"12rem"} height={"2rem"} />
-                  <Skeleton width={"12rem"} height={"2rem"} />
-                  <Skeleton width={"6rem"} height={"2rem"} />
-                  <Skeleton width={"6rem"} height={"2rem"} />
+                  <Skeleton width={"15rem"} height={"2rem"} />
+
+                  <Skeleton width={"5rem"} height={"2rem"} />
+                  <Skeleton width={"15rem"} height={"2rem"} />
+                  <Skeleton width={"22rem"} height={"2rem"} />
+
                   <Skeleton shape="circle" size="2rem"></Skeleton>
-                  <Skeleton shape="circle" size="2rem"></Skeleton>
+                  <Skeleton
+                    style={{ marginLeft: "1rem" }}
+                    shape="circle"
+                    size="2rem"
+                  ></Skeleton>
                 </div>
               </>
             }
@@ -742,9 +746,9 @@ export default function Admin() {
               bodyStyle={{ textAlign: "center" }}
             ></Column>
             <Column
-              headerStyle={{ fontSize: "0.8rem" }}
+              headerStyle={{ fontSize: "0.8rem", width: "20rem" }}
               field="userId"
-              header="User ID"
+              header="Email ID"
               bodyStyle={{ textAlign: "center" }}
               sortable
             ></Column>
@@ -767,7 +771,7 @@ export default function Admin() {
             <Column
               headerStyle={{
                 fontSize: "0.75rem",
-                width: "54rem",
+                width: "50rem",
               }}
               field="group"
               header="User Group"
