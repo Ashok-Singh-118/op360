@@ -973,8 +973,9 @@ export default function LogButton(props) {
         style={dialogStyle}
         header={
           <>
-            <p>LOGS</p>
-            <p>{}</p>
+            <Typography sx={{ fontSize: "1rem", fontWeight: "bold" }}>
+              Logs
+            </Typography>
           </>
         }
         visible={props.visible}
@@ -984,6 +985,7 @@ export default function LogButton(props) {
           <Grid container sx={{ background: "red" }}>
             <Grid item xs={12}>
               <DataTable
+                style={{ fontSize: "0.8rem" }}
                 key="transaction_id"
                 header={transactions.id}
                 value={transactions}

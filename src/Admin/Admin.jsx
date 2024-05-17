@@ -75,6 +75,8 @@ export default function Admin() {
   const [allG360Pages, setAllG360Pages] = useState([]);
   const [userUpdated, setUserUpdated] = useState(false);
 
+  const newColors = ["#ff7043", "#7e57c2", "#81c784"];
+
   // let clickedCellUser = {};
 
   const usersDataUrl = "http://localhost:8082/usermodule/allusers";
@@ -92,18 +94,21 @@ export default function Admin() {
       await fetch(usersDataUrl)
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data.payload);
-
+          let userDataPayload = data.payload;
+          // console.log("userDataPayload", userDataPayload);
           // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
-
-          setRows(data.payload);
-
-          // console.log(rows);
+          let modifiedPayload = userDataPayload.map((row, idx) => {
+            row = { ...row, avatarBgColor: newColors[idx % 3] };
+            return row;
+          });
+          setRows(modifiedPayload);
         });
     };
 
     fetchData();
   }, [userUpdated]);
+
+  console.log("modified", rows);
 
   useEffect(() => {
     const fetchTransactions = async (user) => {
@@ -257,9 +262,7 @@ export default function Admin() {
     setDepartmentAdded(!departmentAdded);
   };
 
-
-  const deptUpdateController = (oldName,newName) => {
-
+  const deptUpdateController = (oldName, newName) => {
     const addDepartment = async () => {
       const options = {
         method: "POST",
@@ -267,8 +270,10 @@ export default function Admin() {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/updatedept?departmentId="+oldName.deptName+"&departmentName="+newName.deptName
-        ,
+        "http://localhost:8082/usermodule/updatedept?departmentId=" +
+          oldName.deptName +
+          "&departmentName=" +
+          newName.deptName,
         options
       )
         .then((resp) => resp.json())
@@ -279,7 +284,6 @@ export default function Admin() {
 
     setDepartmentAdded(!departmentAdded);
   };
-
 
   const handleAddUser = (data) => {
     // delete data.values;
@@ -375,9 +379,8 @@ export default function Admin() {
 
     updateUser();
 
-    setDashBoardVisible(!dashBoardVisible); 
+    setDashBoardVisible(!dashBoardVisible);
     setUserUpdated(!userUpdated);
-    
   };
 
   let buttonStyle = {
@@ -619,9 +622,9 @@ export default function Admin() {
   };
 
   const userInfo = (rowData) => {
-    const newColors = ["#ff7043", "#7e57c2", "#81c784"];
     const backgroundColor = newColors[0];
     console.log(`checkColor ${backgroundColor}`);
+
     // newColors.forEach((itm, idx) => console.log("SERESRES",itm));
 
     return (
@@ -646,7 +649,8 @@ export default function Admin() {
                   sizes=""
                   sx={{
                     marginLeft: "auto",
-                    bgcolor: backgroundColor,
+                    bgcolor: rowData.avatarBgColor,
+                    fontSize: "0.95rem",
                     width: 32,
                     height: 32,
                   }}
@@ -668,7 +672,7 @@ export default function Admin() {
   return (
     <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
       <div className="Admin">
-        <Toast ref={toast} />
+        <Toast ref={toast} style={{ zIndex: "9999" }} />
         {/* <Card>
           <CurrentUserStatus
             className="currentUserStatus"
