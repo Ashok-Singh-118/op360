@@ -76,6 +76,17 @@ export default function Admin() {
   const [userUpdated, setUserUpdated] = useState(false);
 
   const newColors = ["#ff6f00", "#0097a7"];
+  const [rowSelectionMode,setRowSelectionMode] = useState('single');
+
+  useEffect(() => {
+
+    if(logDialogVisibile)
+      setRowSelectionMode('none');
+    else 
+      setRowSelectionMode('single');
+
+  },[logDialogVisibile]);
+
 
   // let clickedCellUser = {};
 
@@ -724,7 +735,7 @@ export default function Admin() {
                 ></CurrentUserStatus>
               </div>
             }
-            selectionMode="single"
+            selectionMode={rowSelectionMode}
             stripedRows="true"
             selection={selectedUser}
             onSelectionChange={(e) => setSelectedUser(e.value)}
@@ -735,6 +746,7 @@ export default function Admin() {
             size={"small"}
             className="UserInfoTableStyle"
             tableStyle={{ fontSize: "0.8rem" }}
+        
           >
             <Column
               header="User Name"
