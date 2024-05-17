@@ -24,6 +24,10 @@ body{
 .resetDialog{
   background: #00000002 !important;
 }
+.p-component {
+  font-size: 0.8rem !important;
+}
+
 .newresetDialog.p-dialog{
   box-shadow: none !important;
   height: 21.5rem;

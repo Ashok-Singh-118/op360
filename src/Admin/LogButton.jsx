@@ -8,7 +8,7 @@ import { Card } from "primereact/card";
 import Paper from "@mui/material/Paper";
 import ActiveStatus from "../components/shared/tag/ActiveStatus";
 import MyButton from "../components/shared/button/MyButton";
-import AdminButton from "../components/shared/tag/AdminButton";
+import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
 import { Button } from "primereact/button";
 import { toast } from "react-toastify";
 import { Grid, Typography } from "@mui/material";
@@ -114,7 +114,7 @@ export default function LogButton(props) {
             <>
               {" "}
               {oldData.group
-                ? oldData.group.map((gr) => <Tag value={gr}></Tag>)
+                ? oldData.group.map((gr) => <Tag rounded value={gr}></Tag>)
                 : ""}
             </>
           </Grid>
@@ -158,10 +158,10 @@ export default function LogButton(props) {
             item
             xs={6}
           >
-            <AdminButton
+            <LogButtonDashboard
               text={oldData.g360Admin === true ? "Yes" : "No"}
               adminStatus={oldData.g360Admin}
-            ></AdminButton>
+            ></LogButtonDashboard>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -175,10 +175,10 @@ export default function LogButton(props) {
             item
             xs={6}
           >
-            <AdminButton
+            <LogButtonDashboard
               text={oldData.active === true ? "Yes" : "No"}
               adminStatus={oldData.active}
-            ></AdminButton>
+            ></LogButtonDashboard>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -220,10 +220,10 @@ export default function LogButton(props) {
             item
             xs={6}
           >
-            <AdminButton
+            <LogButtonDashboard
               text={oldData.firstLoginRequired === true ? "Yes" : "No"}
               adminStatus={oldData.firstLoginRequired}
-            ></AdminButton>
+            ></LogButtonDashboard>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -252,7 +252,14 @@ export default function LogButton(props) {
             xs={6}
           >
             {oldData.allotedPages
-              ? oldData.allotedPages.map((page) => <Tag value={page}></Tag>)
+              ? oldData.allotedPages.map((page) => (
+                  <Tag
+                    rounded
+                    severity="success"
+                    style={{ marginRight: "0.5rem" }}
+                    value={page}
+                  ></Tag>
+                ))
               : ""}
           </Grid>
         </Grid>
@@ -328,7 +335,7 @@ export default function LogButton(props) {
             <>
               {" "}
               {newData.group
-                ? newData.group.map((gr) => <Tag value={gr}></Tag>)
+                ? newData.group.map((gr) => <Tag rounded value={gr}></Tag>)
                 : ""}
             </>
           </Grid>
@@ -372,10 +379,10 @@ export default function LogButton(props) {
             item
             xs={6}
           >
-            <AdminButton
+            <LogButtonDashboard
               text={newData.g360Admin === true ? "Yes" : "No"}
               adminStatus={newData.g360Admin}
-            ></AdminButton>
+            ></LogButtonDashboard>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -389,10 +396,10 @@ export default function LogButton(props) {
             item
             xs={6}
           >
-            <AdminButton
+            <LogButtonDashboard
               text={newData.active === true ? "Yes" : "No"}
               adminStatus={newData.active}
-            ></AdminButton>
+            ></LogButtonDashboard>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -434,10 +441,10 @@ export default function LogButton(props) {
             item
             xs={6}
           >
-            <AdminButton
+            <LogButtonDashboard
               text={newData.firstLoginRequired === true ? "Yes" : "No"}
               adminStatus={newData.firstLoginRequired}
-            ></AdminButton>
+            ></LogButtonDashboard>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -466,7 +473,14 @@ export default function LogButton(props) {
             xs={6}
           >
             {newData.allotedPages
-              ? newData.allotedPages.map((page) => <Tag value={page}></Tag>)
+              ? newData.allotedPages.map((page) => (
+                  <Tag
+                    rounded
+                    severity="success"
+                    style={{ marginRight: "0.5rem" }}
+                    value={page}
+                  ></Tag>
+                ))
               : ""}
           </Grid>
         </Grid>
@@ -633,10 +647,10 @@ export default function LogButton(props) {
 
               <div class="col">
                 <div class="text-center p-3 border-round-sm bg-primary font-bold ">
-                  <AdminButton
+                  <LogButtonDashboard
                     text={oldData.g360Admin === true ? "yes" : "no"}
                     adminStatus={oldData.g360Admin}
-                  ></AdminButton>
+                  ></LogButtonDashboard>
                 </div>
               </div>
             </div>
@@ -650,10 +664,10 @@ export default function LogButton(props) {
 
               <div class="col">
                 <div class="text-center p-3 border-round-sm bg-primary font-bold ">
-                  <AdminButton
+                  <LogButtonDashboard
                     text={oldData.active === true ? "yes" : "no"}
                     adminStatus={oldData.active}
-                  ></AdminButton>
+                  ></LogButtonDashboard>
                 </div>
               </div>
             </div>
@@ -695,10 +709,10 @@ export default function LogButton(props) {
 
               <div class="col-6">
                 <div class="text-center p-3 border-round-sm bg-primary font-bold ">
-                  <AdminButton
+                  <LogButtonDashboard
                     text={oldData.firstLoginRequired === true ? "yes" : "no"}
                     adminStatus={oldData.firstLoginRequired}
-                  ></AdminButton>
+                  ></LogButtonDashboard>
                 </div>
               </div>
             </div>
@@ -831,10 +845,10 @@ export default function LogButton(props) {
 
               <div class="col">
                 <div class="text-center p-3 border-round-sm bg-primary font-bold ">
-                  <AdminButton
+                  <LogButtonDashboard
                     text={newData.g360Admin === true ? "yes" : "no"}
                     adminStatus={newData.g360Admin}
-                  ></AdminButton>
+                  ></LogButtonDashboard>
                 </div>
               </div>
             </div>
@@ -848,10 +862,10 @@ export default function LogButton(props) {
 
               <div class="col">
                 <div class="text-center p-3 border-round-sm bg-primary font-bold ">
-                  <AdminButton
+                  <LogButtonDashboard
                     text={newData.active === true ? "yes" : "no"}
                     adminStatus={newData.active}
-                  ></AdminButton>
+                  ></LogButtonDashboard>
                 </div>
               </div>
             </div>
@@ -893,10 +907,10 @@ export default function LogButton(props) {
 
               <div class="col-6">
                 <div class="text-center p-3 border-round-sm bg-primary font-bold ">
-                  <AdminButton
+                  <LogButtonDashboard
                     text={newData.firstLoginRequired === true ? "yes" : "no"}
                     adminStatus={newData.firstLoginRequired === true}
-                  ></AdminButton>
+                  ></LogButtonDashboard>
                 </div>
               </div>
             </div>
