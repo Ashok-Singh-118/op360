@@ -375,7 +375,9 @@ export default function Admin() {
 
     updateUser();
 
+    setDashBoardVisible(!dashBoardVisible); 
     setUserUpdated(!userUpdated);
+    
   };
 
   let buttonStyle = {
