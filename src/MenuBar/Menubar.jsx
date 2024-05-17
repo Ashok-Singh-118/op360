@@ -83,6 +83,7 @@ export default function Menubar({ children }) {
   const handleLinkClick = (path) => {
     console.log("path", path);
     navigate(path);
+    setOpen(false)
   };
   const renderMenuItems = (items) => {
     console.log("renderedMenutitems call", items);

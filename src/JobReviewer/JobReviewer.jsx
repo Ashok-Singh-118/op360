@@ -75,10 +75,19 @@ const JobReviewer = () => {
             rejectedCountUpdate=rejectedCountUpdate+1
       });
       setPendingCount(pendingCountUpdate)
-      setApprovedCount(approvedCountUpdate)
+      //setApprovedCount(approvedCountUpdate)
       setRejectedCount(rejectedCountUpdate)
          setJobs(jobDetails)
         //////console.log("Step 2")
+        
+        const responseApprovedCount = await axios.get(`http://localhost:8084/tasks/getCompletedJobCount/${reviewer}`, {
+          headers: {
+            "Content-Type": "application/json"
+          }
+        });
+        let approvedJobCount=responseApprovedCount.data
+        console.log("ApprovedJob count:",approvedJobCount)
+        setApprovedCount(approvedJobCount)
       }catch{
 
       }
@@ -153,7 +162,7 @@ const JobReviewer = () => {
                         startIcon={<ThumbUpOutlinedIcon fontSize="small" />}
                         size="small"
                       >
-                        33
+                        {approvedCount}
                       </Button>
                     </Stack>
                   </PaddedPaper>
@@ -163,7 +172,7 @@ const JobReviewer = () => {
                     <PaddedPaper
                       elevation={12}
                     >
-                      <Chart data={33}  />
+                      <Chart data={approvedCount}  />
                     </PaddedPaper>
                   </Grid>
                 </Grid>
