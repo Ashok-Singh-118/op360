@@ -539,7 +539,7 @@ export default function Admin() {
 
           transactions = [...data.payload];
 
-          // setTransactions(data.payload);
+          setTransactions(data.payload);
 
           // console.log(data.payload);
 
