@@ -91,7 +91,6 @@ const JobPerformer = () => {
       setCalenderData([]);
     };
     const convertToDate=(date)=>{
-      //////console.log("convertToDate:"+date)
       const scheduledDateParts = date.split(/[T\-:]/);
             const scheduledDate = new Date(
               scheduledDateParts[0], // Year
@@ -108,8 +107,7 @@ const JobPerformer = () => {
         // Compare the date strings to find a match
         return dateObj.date === obj.dateStr;
       });
-      ////console.log("Date::--------"+obj.dateStr.toString())
-      ////console.log("MAtch===",match)
+      
       if (match) {
         let matchingObjects = upcomingActivityDetails.filter((activity) => {
           const scheduledStartDateTime = activity.scheduledStartTime.split(',')[0];
@@ -147,8 +145,6 @@ const JobPerformer = () => {
       let dept=responsedata.payload.department
       let groups=responsedata.payload.group
       let userlist=performer.concat(",",dept.trim(),",",groups.join(","))
-      //////console.log("User list::"+userlist)
-      // Encode the username and password in base64
       const credentials = btoa(`${username}:${password}`);
       
         const response = await axios.get(`http://localhost:8099/jobperform/joblistperformerlist/${userlist}`, {
@@ -159,7 +155,7 @@ const JobPerformer = () => {
         });
         
         let data = response.data;
-        
+        console.log("Data:",data)
          setJobData(data)
         function getFormattedDateTime(currentDate) {
           var options = {
@@ -173,12 +169,9 @@ const JobPerformer = () => {
              second: '2-digit',
            };
            
-           ////////console.log("Current::"+currentDate)
            if(currentDate===undefined)
             return null
            let date=new Date(currentDate)
-           ////////console.log("Current::"+currentDate)
-           ////////console.log("Current date::"+date)
            return date.toLocaleString('en-IN', options).replace(/\//g, '-');
           
         }
@@ -192,7 +185,6 @@ const JobPerformer = () => {
               year: 'numeric',
           };
           let date = new Date(currentDate);
-          //////console.log("Date::"+date.toLocaleString('en-IN', options).split('/').reverse().join('-'))
           return date.toLocaleString('en-IN', options).split('/').reverse().join('-');
       }
       
@@ -206,8 +198,7 @@ const JobPerformer = () => {
         let majorActivityCount=0
         let minorActivityCount=0
         let criticalActivityCount=0
-          ////////console.log("Data::"+JSON.stringify(data))
-        data.forEach(item => {
+          data.forEach(item => {
           const jobname = item.task.taskName;
           const jobid=item.jobID
           item.task.activityList.forEach(activity => {
@@ -221,11 +212,6 @@ const JobPerformer = () => {
             const activityId=activity.activityId
             const activityStatus=activity.actvityStatus;
             const priority=item.priority
-            ////////console.log("Data1")
-            //////console.log("Activity::"+activityActualstart)
-            //////console.log("Activity2::"+activityActualend)
-            //////console.log("Activity::"+getFormattedDateTime(activityActualstart))
-            //////console.log("Activity2::"+getFormattedDateTime(activityActualend))
             
             getFormattedDateTime(scheduledStartTime)
             const jobDetail={jobname:jobname,jobid:jobid,scheduledStartTime:getFormattedDateTime(scheduledStartTime),scheduledEndTime:getFormattedDateTime(scheduledEndTime)
@@ -234,7 +220,6 @@ const JobPerformer = () => {
               ,activityActualstart:activityActualstart!==null?getFormattedDateTime(activityActualstart):'-',activityActualend:activityActualend!==null?getFormattedDateTime(activityActualend):'-'
               ,actFile:activity.actFile,performer:activity.performer
             }
-            ////////console.log("Data2")
             const currentDate = new Date();
 
             const scheduledStart=new Date(scheduledStartTime)
@@ -292,19 +277,17 @@ const JobPerformer = () => {
        setApprovedActivityCount(approvedCount)
        setRejectedActivityCount(rejectedCount)
        setUpcomingActivityCount(upcomingCount)
-       ////////console.log("UpcominActivity:"+JSON.stringify(upcomingActivity))
+       
       } catch (error) {
-      ////////////////console.error('Error fetching data:', error);
+      
+
     }
     }
     useEffect(()=>{
      fetchData()
       },[])
   
-      // useEffect(()=>{
-      //   ////////////////console.log(calenderData)
-      //    },[calenderData])
-     
+      
   
       useEffect(()=>{
      const interval = setInterval(() => {
