@@ -472,6 +472,15 @@ export default function AddUserDialog(props) {
                     size="small"
                     onClick={() => setAddDepartmentDialogVisible(true)}
                   />
+                  <AddDepartmentDialog
+                  visible={addDepartmentDialogVisible}
+                  onAddDepartmentHideHandler={() =>
+                    setAddDepartmentDialogVisible(false)
+                  }
+                  allDepartments={props.allDepartments}
+                  deptAddedController={props.deptAddedController}
+                  deptUpdateController={props.deptUpdateController}
+                ></AddDepartmentDialog>
                 </Grid>
                 <Grid xs={6}>
                   <Typography

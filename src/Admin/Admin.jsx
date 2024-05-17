@@ -259,6 +259,7 @@ export default function Admin() {
 
 
   const deptUpdateController = (oldName,newName) => {
+
     const addDepartment = async () => {
       const options = {
         method: "POST",
@@ -266,10 +267,8 @@ export default function Admin() {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/adddept?departmentId=" +
-          oldName +
-          "&departmentName=" +
-          newName,
+        "http://localhost:8082/usermodule/updatedept?departmentId="+oldName.deptName+"&departmentName="+newName.deptName
+        ,
         options
       )
         .then((resp) => resp.json())
@@ -376,7 +375,9 @@ export default function Admin() {
 
     updateUser();
 
+    setDashBoardVisible(!dashBoardVisible); 
     setUserUpdated(!userUpdated);
+    
   };
 
   let buttonStyle = {
@@ -728,7 +729,7 @@ export default function Admin() {
             tableStyle={{ fontSize: "0.8rem" }}
           >
             <Column
-              header="User ID"
+              header="User Name"
               body={userInfo}
               headerStyle={{
                 fontSize: "0.8rem",
@@ -741,6 +742,7 @@ export default function Admin() {
               field="userId"
               header="User ID"
               bodyStyle={{ textAlign: "center" }}
+              sortable
             ></Column>
             {/* <Column
               headerStyle={{ fontSize: "0.8rem" }}
@@ -767,6 +769,7 @@ export default function Admin() {
               header="User Group"
               body={renderGroups}
               bodyStyle={{ textAlign: "center" }}
+              sortable
             ></Column>
             {/* <Column
               headerStyle={{ fontSize: "0.8rem" }}
@@ -833,6 +836,7 @@ export default function Admin() {
           allUsers={rows}
           groupAddedController={groupAddedController}
           deptAddedController={deptAddedController}
+          deptUpdateController={deptUpdateController}
           allOp360Pages={allOp360Pages}
           allG360Pages={allG360Pages}
           handleAddUser={handleAddUser}
@@ -847,6 +851,7 @@ export default function Admin() {
           onDashboardHideHandler={() => setDashBoardVisible(false)}
           groupAddedController={groupAddedController}
           deptAddedController={deptAddedController}
+          deptUpdateController={deptUpdateController}
           allOp360Pages={allOp360Pages}
           allG360Pages={allG360Pages}
           handleUpdateUser={handleUpdateUser}

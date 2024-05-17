@@ -657,6 +657,7 @@ export default function UserDashboard(props) {
                       }
                       allDepartments={props.allDepartments}
                       deptAddedController={props.deptAddedController}
+                      deptUpdateController={props.deptUpdateController}
                     ></AddDepartmentDialog>
                   </Grid>
 
