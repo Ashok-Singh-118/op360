@@ -118,7 +118,6 @@ const handleFileUpload = (event,rowData) => {
         byteNumbers[i] = byteCharacters.charCodeAt(i);
       }
       const byteArray = new Uint8Array(byteNumbers);
-      //////console.log("Byte Array:"+byteArray)
       setFileContent(byteArray);
     };
     reader.readAsDataURL(file);
