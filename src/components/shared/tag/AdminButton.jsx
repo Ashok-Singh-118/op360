@@ -16,7 +16,7 @@ export default function AdminButton(props) {
   return (
     props.text && (
       <Tag
-        style={{ fontSize: "0.6rem", padding: "0.1rem 0.7rem" }}
+        style={{ fontSize: "0.6rem", padding: "0.05rem 0.7rem 0rem 0.7rem" }}
         rounded
         severity={props.text === "Admin" ? "success" : "warning"}
         value={props.text}

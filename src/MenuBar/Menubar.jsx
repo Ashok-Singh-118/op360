@@ -83,7 +83,7 @@ export default function Menubar({ children }) {
   const handleLinkClick = (path) => {
     console.log("path", path);
     navigate(path);
-    setOpen(false)
+    setOpen(false);
   };
   const renderMenuItems = (items) => {
     console.log("renderedMenutitems call", items);
@@ -275,6 +275,7 @@ export default function Menubar({ children }) {
         </List> */}
         {menuJson && (
           <PanelMenu
+            style={{ padding: "0.25rem" }}
             model={renderMenuItems(menuJson)}
             className="w-full md:w-20rem"
           />
