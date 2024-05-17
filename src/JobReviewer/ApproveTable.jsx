@@ -167,13 +167,10 @@ const handleFilterChange=(event)=>{
       reviewerIntimationTime:new Date(),
       jobStatus:'Review Started'
     };
-    ////console.log("Job====>"+JSON.stringify(updatedJob))
-    //////console.log("Date==="+new Date())
     submitToDb(updatedJob)
   }
 
   const handleApproveReject=(job,approveOrRejectValue)=>{
-    ////console.log("approveOrRejectValue::"+approveOrRejectValue)
     const updatedJob = {
       ...job,
       
@@ -185,8 +182,6 @@ const handleFilterChange=(event)=>{
 
   const submitToDb=async(job)=>{
     try{
-      ////console.log("approveOrRejectValue::"+job.jobStatus)
-   
       const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
         headers: {
           "Content-Type": "application/json"
