@@ -10,6 +10,7 @@ import Select from "@mui/material/Select";
 import {
   Checkbox,
   Chip,
+  Container,
   Divider,
   ListItemText,
   OutlinedInput,
@@ -18,9 +19,9 @@ import "./styles.css";
 import ManufacturingTablesContainer from "./ManufacturingTablesContainer";
 import AssetOrUserTableContainer from "./AssetOrUserTableContainer";
 import { fetchLogbooksAndAssets } from "./DashboardAPI";
-import AdapterDateFns from '@mui/lab/AdapterDateFns';
-import LocalizationProvider from '@mui/lab/LocalizationProvider';
-import DatePicker from '@mui/lab/DatePicker';
+import AdapterDateFns from "@mui/lab/AdapterDateFns";
+import LocalizationProvider from "@mui/lab/LocalizationProvider";
+import DatePicker from "@mui/lab/DatePicker";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
@@ -420,46 +421,47 @@ export default function FilterSidebar() {
           }}
         />
       </div>
-
-      {loading ? ( // Conditionally render ProgressSpinner if loading is true
-        <div className="spinner-container">
-          <ProgressSpinner style={{ width: "175px", height: "175px" }} />
-        </div>
-      ) : (
-        <>
-          {isTabularClick && (
-            <>
-              {taskOrTagData && (
-                <div>
-                  <ManufacturingTablesContainer
-                    manufacturingData={taskOrTagData}
-                    groupBy={groupBy}
-                  />
-                </div>
-              )}
-              {assetOrUserData && (
-                <div>
-                  <ManufacturingTablesContainer
-                    manufacturingData={assetOrUserData}
-                    groupBy={groupBy}
-                  />
-                </div>
-              )}
-            </>
-          )}
-          {isCardClick && (
-            <>
-              {cardData && (
-                <div>
-                  <AssetOrUserTableContainer
-                    jsonData={cardData}
-                  ></AssetOrUserTableContainer>
-                </div>
-              )}
-            </>
-          )}
-        </>
-      )}
+      <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
+        {loading ? ( // Conditionally render ProgressSpinner if loading is true
+          <div className="spinner-container">
+            <ProgressSpinner style={{ width: "175px", height: "175px" }} />
+          </div>
+        ) : (
+          <>
+            {isTabularClick && (
+              <>
+                {taskOrTagData && (
+                  <div>
+                    <ManufacturingTablesContainer
+                      manufacturingData={taskOrTagData}
+                      groupBy={groupBy}
+                    />
+                  </div>
+                )}
+                {assetOrUserData && (
+                  <div>
+                    <ManufacturingTablesContainer
+                      manufacturingData={assetOrUserData}
+                      groupBy={groupBy}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+            {isCardClick && (
+              <>
+                {cardData && (
+                  <div>
+                    <AssetOrUserTableContainer
+                      jsonData={cardData}
+                    ></AssetOrUserTableContainer>
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </Container>
     </div>
   );
 }

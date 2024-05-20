@@ -19,3 +19,13 @@
     transform: translate(-50%, -50%);
     z-index: 9999; /* Ensures the spinner is on top of other content */
   }
+ .panelContant .p-panel-content{
+  padding: 0 !important;
+  border: 0 !important;
+ }
+ .p-dataview .p-dataview-header{
+  padding: 0.5rem;
+ }
+ .p-progressbar-determinate .p-progressbar-label{
+  font-size: 0.7rem;
+ }

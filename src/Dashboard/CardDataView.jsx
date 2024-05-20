@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { DataView, DataViewLayoutOptions } from "primereact/dataview";
 import { Tag } from "primereact/tag";
+import Chip from "@mui/material/Chip";
 import { Rating } from "primereact/rating";
 import { Button } from "primereact/button";
 import { ProgressBar } from "primereact/progressbar";
@@ -8,6 +9,11 @@ import { Avatar } from "primereact/avatar";
 import { Panel } from "primereact/panel";
 import { Tooltip } from "primereact/tooltip";
 import { Grid } from "@mui/material";
+import "primeicons/primeicons.css";
+import { PrimeReactProvider } from "primereact/api";
+import "primeflex/primeflex.css";
+import "primereact/resources/primereact.css";
+import "primereact/resources/themes/lara-light-indigo/theme.css";
 
 export default function CardDataView({ products, header }) {
   const [layout, setLayout] = useState("grid");
@@ -17,9 +23,9 @@ export default function CardDataView({ products, header }) {
       case "Critical":
         return "danger";
       case "Normal":
-        return "warning";
+        return "success";
       default:
-        return "info";
+        return "warning";
     }
   };
 
@@ -150,9 +156,12 @@ export default function CardDataView({ products, header }) {
 
     return (
       <div
-        className="p-col-12"
+        className="col-12"
         key={index}
-        style={{ padding: "1em", boxSizing: "border-box" }}
+        style={{
+          padding: "0.5rem 0.5rem 0rem 0.5rem",
+          boxSizing: "border-box",
+        }}
       >
         <div
           className="product-list-item"
@@ -161,58 +170,62 @@ export default function CardDataView({ products, header }) {
             borderRadius: "8px",
             padding: "1em",
             backgroundColor: "#f9f9f9",
-            marginBottom: "1em",
           }}
         >
-          <div className="product-details" style={{ marginBottom: "1em" }}>
-            <Tooltip target=".tag" position="right" />
-            <Tag
-              value={product.jobName}
-              severity={getSeverity(product.priority)}
-              style={{ marginBottom: "0.5em" }}
-              className="tag" // Add a class name to target the Tag component
-              tooltip={product.jobName}
-              data-pr-tooltip={product.jobId}
-            />
-            <Avatar
-              label={avatarLabel}
-              style={{
-                backgroundColor: "#2196F3",
-                color: "#ffffff",
-                marginBottom: "0.5em",
-              }}
-              shape="circle"
-              className="avatar"
-              data-pr-tooltip={tooltipText}
-            />
-            <Tooltip target=".avatar" />
-            <Tag
-              value={product.workStatus === " " ? "NA" : product.workStatus}
-              severity={getSeverityWithIcon(product.workStatus)}
-              style={{ marginBottom: "0.5em" }}
-            />
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div className="product-details">
+              <Tooltip target=".tag" position="right" />
+              <Tag
+                icon="pi pi-check"
+                value={
+                  <div>
+                    {product.jobName} ({product.jobId})
+                  </div>
+                }
+                severity={getSeverity(product.priority)}
+                style={{ marginBottom: "0.7em" }}
+                className="tag" // Add a class name to target the Tag component
+                data-pr-tooltip={product.jobId}
+              />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  columnGap: "0.7rem",
+                  marginBottom: "0.5rem",
+                }}
+              >
+                <Chip label={product.asset} />
+                <Tag
+                  rounded
+                  value={product.priority === " " ? "NA" : product.priority}
+                  severity={getSeverityWithIcon(product.priority)}
+                />
+              </div>
+            </div>
+            <div style={{ display: "grid" }}>
+              <Tag
+                rounded
+                value={product.workStatus === " " ? "NA" : product.workStatus}
+                severity={getSeverityWithIcon(product.workStatus)}
+                style={{ marginBottom: "0.5em" }}
+              />
+              <Chip label={product.statusMsg} />
+            </div>
           </div>
-          <Tag value={product.asset} style={{ marginBottom: "0.5em" }} />
-          <Tag value={product.statusMsg} style={{ marginBottom: "0.5em" }} />
-          <Tag
-            value={
-              product.currentActivity === " " ? "NA" : product.currentActivity
-            }
-            style={{ marginBottom: "0.5em" }}
-          />
           <div className="product-progress">
             <p style={{ margin: "0 0 0.5em 0" }}>Actual</p>
             <ProgressBar
               value={product.progress}
               displayValueTemplate={() => `${product.progress}%`}
-              style={{ height: "20px", marginBottom: "0.5em" }}
+              style={{ height: "12px", marginBottom: "0.5em" }}
             />
             <p style={{ margin: "0 0 0.5em 0" }}>Plan</p>
             <ProgressBar
               value={product.plannedProgress}
               className="p-mt-2"
               displayValueTemplate={() => `${product.plannedProgress}%`}
-              style={{ height: "20px" }}
+              style={{ height: "12px" }}
             />
           </div>
         </div>
@@ -229,8 +242,9 @@ export default function CardDataView({ products, header }) {
       //   <Grid xs={6}>q</Grid>
       // </Grid>
       <div
+        className="col-4 p-1"
         key={product.jobId}
-        style={{ padding: "1em", boxSizing: "border-box", width: "50%" }}
+        // style={{ padding: "1em", boxSizing: "border-box", width: "50%" }}
       >
         <div
           className="product-grid-item"
@@ -282,14 +296,14 @@ export default function CardDataView({ products, header }) {
             <ProgressBar
               value={product.progress}
               displayValueTemplate={() => `${product.progress}%`}
-              style={{ height: "20px", marginBottom: "0.5em" }} // Set the width to 80%
+              style={{ height: "12px", marginBottom: "0.5em" }} // Set the width to 80%
             />
             <p style={{ margin: "0 0 0.5em 0" }}>Plan</p>
             <ProgressBar
               value={product.plannedProgress}
               className="p-mt-2"
               displayValueTemplate={() => `${product.plannedProgress}%`}
-              style={{ height: "20px" }}
+              style={{ height: "12px" }}
             />
           </div>
         </div>
@@ -310,9 +324,18 @@ export default function CardDataView({ products, header }) {
 
   return (
     <div className="card">
-      <Panel header={header === " " ? "Self Assigned Job" : header} toggleable>
+      <Panel
+        style={{ padding: "0" }}
+        className="col-12 panelContant"
+        header={<div>{header === " " ? "Self Assigned Job" : header}</div>}
+        toggleable
+      >
         <DataView
-          style={{ border: "1px solid #ccc", padding: "10px" }}
+          style={{
+            borderLeft: "1px solid #ccc",
+            borderRight: "1px solid #ccc",
+            padding: "0",
+          }}
           value={products}
           layout={layout}
           itemTemplate={itemTemplate}
