@@ -7,13 +7,21 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
-import { Checkbox, ListItemText, OutlinedInput } from "@mui/material";
+import {
+  Checkbox,
+  Chip,
+  Divider,
+  ListItemText,
+  OutlinedInput,
+} from "@mui/material";
 import "./styles.css";
 import ManufacturingTablesContainer from "./ManufacturingTablesContainer";
 import AssetOrUserTableContainer from "./AssetOrUserTableContainer";
 import { fetchLogbooksAndAssets } from "./DashboardAPI";
+import AdapterDateFns from '@mui/lab/AdapterDateFns';
+import LocalizationProvider from '@mui/lab/LocalizationProvider';
+import DatePicker from '@mui/lab/DatePicker';
 import { ProgressSpinner } from "primereact/progressspinner";
-import { Divider } from "primereact/divider";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 
@@ -254,7 +262,7 @@ export default function FilterSidebar() {
     <div className="card flex justify-content-center">
       <Sidebar visible={visible} onHide={() => setVisible(false)}>
         <div>
-          <div className="flex-auto">
+          <div className="flex-auto" style={{ marginTop: "0.7rem" }}>
             <label htmlFor="fromDate" className="font-bold block mb-2">
               From Date
             </label>
@@ -263,7 +271,9 @@ export default function FilterSidebar() {
               value={fromDate}
               onChange={(e) => setFromDate(e.value)}
               showIcon
+              variant="outlined"
             />
+
             <label htmlFor="toDate" className="font-bold block mb-2">
               To Date
             </label>
@@ -274,29 +284,44 @@ export default function FilterSidebar() {
               showIcon
             />
           </div>
-          <Divider align="center">
-            <span className="p-tag">View</span>
+
+          <Divider sx={{ margin: "1rem 0rem" }}>
+            <Chip label="View" size="small" />
           </Divider>
 
-          <div>
-            <ButtonGroup variant="contained" aria-label="Basic button group">
-              <Button onClick={handleCardClick}>Card</Button>
-              <Button onClick={handleTimelineClick}>Timeline</Button>
-              <Button onClick={handleTabularClick}>Tabular</Button>
-            </ButtonGroup>
+          <div style={{ display: "flex", justifyContent: "space-around" }}>
+            <Button
+              style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}
+              onClick={handleCardClick}
+            >
+              Card
+            </Button>
+            <Button
+              style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}
+              onClick={handleTimelineClick}
+            >
+              Timeline
+            </Button>
+            <Button
+              style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}
+              onClick={handleTabularClick}
+            >
+              Tabular
+            </Button>
           </div>
 
-          <Divider align="center">
-            <span className="p-tag">Additional Filter</span>
+          <Divider sx={{ margin: "1rem 0rem" }}>
+            <Chip label="Additional Filter" size="small" />
           </Divider>
 
           <div>
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel id="group-by-label">Group By</InputLabel>
               <Select
                 labelId="group-by-label"
                 id="group-by-select"
                 value={groupBy}
+                input={<OutlinedInput label="Group By" />}
                 onChange={(e) => setGroupBy(e.target.value)}
               >
                 <MenuItem value={"Task"}>Task</MenuItem>
@@ -308,7 +333,7 @@ export default function FilterSidebar() {
             <br />
             <br />
 
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel id="logbook-label">Select Logbook</InputLabel>
               <Select
                 labelId="logbook-label"
@@ -338,7 +363,7 @@ export default function FilterSidebar() {
 
             <br />
             <br />
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel id="asset-label">Select Asset</InputLabel>
               <Select
                 labelId="asset-label"
@@ -366,7 +391,18 @@ export default function FilterSidebar() {
               </Select>
             </FormControl>
             <br />
-            <Button label="Submit" icon={<FontAwesomeIcon icon={faFilter} />} />
+            <br />
+            <Button
+              size="small"
+              label="Submit"
+              style={{ padding: "0.5rem 0.7rem", fontSize: "0.8rem" }}
+              icon={
+                <FontAwesomeIcon
+                  style={{ marginRight: "0.2rem" }}
+                  icon={faFilter}
+                />
+              }
+            />
           </div>
         </div>
       </Sidebar>
