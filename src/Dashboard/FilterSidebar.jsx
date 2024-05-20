@@ -13,6 +13,9 @@ import ManufacturingTablesContainer from "./ManufacturingTablesContainer";
 import AssetOrUserTableContainer from "./AssetOrUserTableContainer";
 import { fetchLogbooksAndAssets } from "./DashboardAPI";
 import { ProgressSpinner } from "primereact/progressspinner";
+import { Divider } from "primereact/divider";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faFilter } from "@fortawesome/free-solid-svg-icons";
 
 export default function FilterSidebar() {
   const [visible, setVisible] = useState(false);
@@ -271,12 +274,10 @@ export default function FilterSidebar() {
               showIcon
             />
           </div>
-          <div>
-            <br />
-            <label>-------------- VIEW-----------------</label>
-            <br />
-          </div>
-          <br />
+          <Divider align="center">
+            <span className="p-tag">View</span>
+          </Divider>
+
           <div>
             <ButtonGroup variant="contained" aria-label="Basic button group">
               <Button onClick={handleCardClick}>Card</Button>
@@ -284,12 +285,10 @@ export default function FilterSidebar() {
               <Button onClick={handleTabularClick}>Tabular</Button>
             </ButtonGroup>
           </div>
-          <div>
-            <br />
-            <label>-----------Additional Filter----------</label>
-            <br />
-          </div>
-          <br />
+
+          <Divider align="center">
+            <span className="p-tag">Additional Filter</span>
+          </Divider>
 
           <div>
             <FormControl fullWidth>
@@ -308,22 +307,7 @@ export default function FilterSidebar() {
             </FormControl>
             <br />
             <br />
-            <FormControl fullWidth>
-              <InputLabel id="sort-by-label">Sort By</InputLabel>
-              <Select
-                labelId="sort-by-label"
-                id="sort-by-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <MenuItem value={"Job"}>Job</MenuItem>
-                <MenuItem value={"Priority"}>Priority</MenuItem>
-                <MenuItem value={"Progress"}>Progress</MenuItem>
-              </Select>
-            </FormControl>
 
-            <br />
-            <br />
             <FormControl fullWidth>
               <InputLabel id="logbook-label">Select Logbook</InputLabel>
               <Select
@@ -381,6 +365,8 @@ export default function FilterSidebar() {
                 ))}
               </Select>
             </FormControl>
+            <br />
+            <Button label="Submit" icon={<FontAwesomeIcon icon={faFilter} />} />
           </div>
         </div>
       </Sidebar>
@@ -392,7 +378,10 @@ export default function FilterSidebar() {
           raised
           severity="success"
           aria-label="Search"
-          onClick={() => setVisible(true)}
+          onClick={() => {
+            console.log("visible ", visible);
+            setVisible(true);
+          }}
         />
       </div>
 

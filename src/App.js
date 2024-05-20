@@ -30,6 +30,7 @@ import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
 import "react-toastify/dist/ReactToastify.css";
+import FilterSidebar from "./Dashboard/FilterSidebar";
 
 function App() {
   return (
@@ -62,6 +63,7 @@ function App() {
             <Route path="/logbookReportView" element={<LogbookReportView />} />
             <Route path="/logbookForm" element={<LogbookForm />} />
             <Route path="/lView" element={<LView />} />
+            <Route path="/dashboard" element={<FilterSidebar />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Menubar>
