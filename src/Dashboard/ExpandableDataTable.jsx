@@ -1,0 +1,425 @@
+import React, { useRef, useState } from "react";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import { Tag } from "primereact/tag";
+import { Toast } from "primereact/toast";
+import { ProgressBar } from "primereact/progressbar";
+import { Avatar } from "primereact/avatar";
+import { Tooltip } from "primereact/tooltip";
+import { Dialog } from "primereact/dialog";
+import { Button } from "primereact/button";
+import TransactionTable from "./TransactionTable";
+import LogbookViewTest from "../Logbook/View/LogbookViewTest";
+
+export default function ExpandableDataTable({ key, data, header, groupBy }) {
+  const [expandedRows, setExpandedRows] = useState(null);
+  //const toast = useRef(null);
+  const [selectedActivity, setSelectedActivity] = useState(null);
+  const [displayDialog, setDisplayDialog] = useState(false);
+  const [activityNameClick, setactivityNameClick] = useState(false);
+  const [logbookClick, setLogbookClick] = useState(false);
+
+  //   const onRowExpand = (event) => {
+  //     toast.current.show({
+  //       severity: "info",
+  //       summary: "Product Expanded",
+  //       detail: event.data.jobName,
+  //       life: 3000,
+  //     });
+  //   };
+
+  //   const onRowCollapse = (event) => {
+  //     toast.current.show({
+  //       severity: "success",
+  //       summary: "Product Collapsed",
+  //       detail: event.data.jobName,
+  //       life: 3000,
+  //     });
+  //   };
+
+  const getActivitySeverity = (status) => {
+    switch (status) {
+      case "Not Started":
+        return "info";
+      case "Started":
+        return "warning";
+      case "Completed":
+        return "success";
+      case "Approved":
+        return "success";
+      default:
+        return "info";
+    }
+  };
+
+  const statusActivityBodyTemplate = (rowData) => {
+    return (
+      <Tag
+        value={rowData.actvityStatus}
+        severity={getActivitySeverity(rowData.actvityStatus)}
+      />
+    );
+  };
+  const activityNameBodyTemplate = (jobId) => (rowData) => {
+    console.log(jobId);
+    return (
+      <span
+        style={{ cursor: "pointer" }}
+        onClick={() => onActivityNameClick(rowData, jobId)}
+      >
+        {rowData.activityName}
+      </span>
+    );
+  };
+  const logbookBodyTemplate = (jobId) => (rowData) => {
+    console.log(jobId);
+    return (
+      <span
+        style={{ cursor: "pointer" }}
+        onClick={() => onLogbookClick(rowData, jobId)}
+      >
+        {rowData.logbook}
+      </span>
+    );
+  };
+
+  const formatDate = (datetime) => {
+    const date = new Date(datetime);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+    return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+  };
+  const rowExpansionTemplate = (rowData, jobId) => {
+    console.log("rowData.activityList => ", rowData.actvityList);
+    console.log("{rowData.jobName} => ", rowData.jobName);
+    return (
+      <div className="p-3">
+        {/* <h5>Activities for {rowData.jobName}</h5> */}
+        <DataTable value={rowData.actvityList}>
+          <Column field="sequence" header="Order" sortable />
+          <Column
+            field="activityName"
+            header="Activity Name"
+            body={activityNameBodyTemplate(jobId)}
+            sortable
+          />
+          <Column
+            field="logbook"
+            header="Logbook"
+            body={logbookBodyTemplate(jobId)}
+            sortable
+          />
+
+          <Column
+            field="scheduledActivityStartTime"
+            header="Activity Schedule Start Time"
+            body={(rowData) => formatDate(rowData.scheduledActivityStartTime)}
+            sortable
+          />
+          <Column
+            field="scheduledActivityEndTime"
+            header="Activity Schedule Stop Time"
+            body={(rowData) => formatDate(rowData.scheduledActivityEndTime)}
+            sortable
+          />
+
+          <Column
+            field="actualActivityStartTime"
+            header="Activity Start Time"
+            body={(rowData) => renderDateTime(rowData.actualActivityStartTime)}
+            sortable
+          />
+          <Column
+            field="actualActivityEndTime"
+            header="Activity Stop Time"
+            body={(rowData) => renderDateTime(rowData.actualActivityEndTime)}
+            sortable
+          />
+
+          <Column field="assetName" header="Assets" sortable />
+          <Column
+            field="actvityStatus"
+            header="Status"
+            body={statusActivityBodyTemplate}
+            sortable
+          />
+
+          {/* Add more columns as needed */}
+        </DataTable>
+      </div>
+    );
+  };
+  const statusBodyTemplate = (rowData) => {
+    return (
+      <Tag
+        value={rowData.jobstatus}
+        severity={getSeverity(rowData.jobstatus)}
+      />
+    );
+  };
+
+  const progressBodyTemplate = (rowData) => {
+    return <ProgressBar value={rowData.progress} showValue={false} />;
+  };
+
+  const getSeverity = (status) => {
+    switch (status) {
+      case "Not Started":
+        return "info";
+      case "Started":
+        return "warning";
+      case "Approved":
+        return "success";
+      default:
+        return "info";
+    }
+  };
+
+  const priorityBodyTemplate = (rowData) => {
+    let severityClass;
+    let priorityValue;
+    switch (rowData.priority) {
+      case "Critical":
+        severityClass = "p-tag-danger";
+        priorityValue = rowData.priority;
+        break;
+      case "High":
+        severityClass = "p-tag-warning";
+        priorityValue = rowData.priority;
+        break;
+      case "Medium":
+        severityClass = "p-tag-info";
+        priorityValue = rowData.priority;
+        break;
+      case " ":
+        severityClass = "p-tag-success";
+        priorityValue = "None"; // Change the value to 'None'
+        break;
+      default:
+        severityClass = "";
+        priorityValue = rowData.priority;
+    }
+    return <Tag value={priorityValue} className={severityClass} />;
+  };
+
+  const performersBodyTemplate = (rowData) => {
+    const initials = rowData.performers
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase())
+      .join("");
+
+    return (
+      <div className="performers-avatar-container">
+        <Tooltip
+          target={`.performers-avatar-${rowData.jobId}`}
+          position="bottom"
+        >
+          {rowData.performers}
+        </Tooltip>
+        <Avatar
+          label={initials}
+          className={`performers-avatar-${rowData.jobId}`}
+        />
+      </div>
+    );
+  };
+
+  const assetsBodyTemplate = (rowData) => {
+    let assetsArray;
+    let firstAsset;
+    let restAssets;
+
+    if (rowData.assets) {
+      assetsArray = rowData.assets.split(",");
+      firstAsset = assetsArray[0];
+      restAssets = assetsArray.slice(1).join(", ");
+    } else {
+      // If rowData.assets is null, set firstAsset and restAssets to empty strings
+      firstAsset = "";
+      restAssets = "";
+    }
+
+    return (
+      <>
+        <Tooltip target={`.assets-tooltip-${rowData.jobId}`} position="bottom">
+          {rowData.assets}
+        </Tooltip>
+        {/* <span>{"firstAsset"}...</span> */}
+        {restAssets.length > 0 && (
+          <span className={`assets-tooltip-${rowData.jobId}`}>
+            {firstAsset}...
+          </span>
+        )}
+      </>
+    );
+  };
+
+  const currentPerformerBodyTemplate = (rowData) => {
+    const initials = rowData.currentPerformer
+      .split(" ")
+      .map((name) => name.charAt(0).toUpperCase())
+      .join("");
+
+    return (
+      <div className="current-performer-avatar-container">
+        <Tooltip
+          target={`.current-performer-avatar-${rowData.jobId}`}
+          position="bottom"
+        >
+          {rowData.currentPerformer}
+        </Tooltip>
+        <Avatar
+          label={initials}
+          className={`current-performer-avatar-${rowData.jobId}`}
+        />
+      </div>
+    );
+  };
+
+  const renderDateTime = (datetime) => {
+    return isYearLessThan2000(datetime) ? "----" : datetime;
+  };
+  const isYearLessThan2000 = (datetime) => {
+    const year = new Date(datetime).getFullYear();
+    return year < 2000;
+  };
+  const onActivityNameClick = (rowData, jobId) => {
+    setactivityNameClick(true);
+    setLogbookClick(false);
+    setSelectedActivity({
+      jobName: jobId,
+      activityName: rowData.activityId,
+    });
+    setDisplayDialog(true);
+  };
+  const onLogbookClick = (rowData, jobId) => {
+    setactivityNameClick(false);
+    setLogbookClick(true);
+    setSelectedActivity({
+      jobName: jobId,
+      activityName: rowData.activityId,
+    });
+    setDisplayDialog(true);
+  };
+  const dialogFooter = (
+    <div>
+      <Button
+        label="Close"
+        icon="pi pi-times"
+        onClick={() => setDisplayDialog(false)}
+      />
+    </div>
+  );
+  return (
+    <div className="card">
+      {/* <Toast ref={toast} /> */}
+      <DataTable
+        removableSort
+        header={header}
+        value={data}
+        expandedRows={expandedRows}
+        onRowToggle={(e) => setExpandedRows(e.data)}
+        // onRowExpand={onRowExpand}
+        // onRowCollapse={onRowCollapse}
+        rowExpansionTemplate={(rowData) =>
+          rowExpansionTemplate(rowData, rowData.jobId)
+        }
+        dataKey="jobId"
+      >
+        <Column expander style={{ width: "3rem" }} />
+        <Column field="jobName" header="Job Name" sortable />
+
+        {groupBy === "Tag" && (
+          <Column field="taskTemplate" header="Task Template" sortable />
+        )}
+
+        <Column
+          field="jobScheduleStartTime"
+          header="Assign Time"
+          body={(rowData) => renderDateTime(rowData.jobScheduleStartTime)}
+          sortable
+        />
+        <Column
+          field="jobActualStartTime"
+          header="Job Start Time"
+          body={(rowData) => renderDateTime(rowData.jobActualStartTime)}
+          sortable
+        />
+        <Column
+          field="jobActualStopTime"
+          header="Job Stop Time"
+          body={(rowData) => renderDateTime(rowData.jobActualStopTime)}
+          sortable
+        />
+        <Column
+          field="progress"
+          header="Progress"
+          body={progressBodyTemplate}
+          sortable
+        />
+        <Column
+          field="priority"
+          header="Priority"
+          body={priorityBodyTemplate}
+          sortable
+        />
+        {/* <Column field="groupId" header="Tag" sortable /> */}
+        {groupBy === "Task" && <Column field="groupId" header="Tag" sortable />}
+
+        <Column field="jobElapsedTime" header="Elapsed Time" sortable />
+        <Column field="currentActivity" header="Current Activity" sortable />
+        <Column
+          field="currentPerformer"
+          header="Current Performer"
+          body={currentPerformerBodyTemplate}
+        />
+        <Column
+          field="assets"
+          header="Assets"
+          body={assetsBodyTemplate}
+        ></Column>
+        <Column
+          field="performers"
+          header="Performers"
+          body={performersBodyTemplate}
+        />
+        <Column
+          field="jobstatus"
+          header="Job Status"
+          body={statusBodyTemplate}
+          sortable
+        />
+      </DataTable>
+
+      <Dialog
+        visible={displayDialog}
+        onHide={() => setDisplayDialog(false)}
+        maximizable
+        style={{ width: "50vw" }}
+        blockScroll
+        // footer={dialogFooter}
+      >
+        <div>
+          {/* <p>Job Name: {selectedActivity?.jobName}</p>
+          <p>Activity Name: {selectedActivity?.activityName}</p> */}
+          {activityNameClick && (
+            <TransactionTable
+              jobId={selectedActivity?.jobName}
+              activityId={selectedActivity?.activityName}
+            />
+          )}
+          {logbookClick && (
+            <LogbookViewTest
+              jobId={selectedActivity?.jobName}
+              activityId={selectedActivity?.activityName}
+            />
+          )}
+        </div>
+      </Dialog>
+    </div>
+  );
+}
