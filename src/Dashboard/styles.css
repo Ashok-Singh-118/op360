@@ -29,3 +29,23 @@
  .p-progressbar-determinate .p-progressbar-label{
   font-size: 0.7rem;
  }
+ .dashboardDatatable.p-datatable .p-datatable-thead > tr > th{
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  text-align: center;
+ }
+ .dashboardDatatable.p-datatable .p-datatable-tbody > tr > td{
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  text-align: center;
+ }
+ .dashboardDatatable.p-datatable .p-column-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* width: max-content; */
+
+}
+.dateTimeSection.p-column-header-content{
+  width: 9rem;
+}
