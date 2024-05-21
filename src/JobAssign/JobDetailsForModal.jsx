@@ -426,13 +426,26 @@ const renderSelectGroup = useMemo(() => {
   {
     console.log('handleAssetChange() called => ',event.target.value)
     
-    let assetGroup_data=await  getSelectedOptionTask(event.target.value);
-    console.log("Asset Data from DB :  ",assetGroup_data)
-    if(assetGroup_data)
-    {
-    setAssetDataFromDb(assetGroup_data)
+    const selected_asset=event.target.value;
+    let allAssetGroup_data=await  getSelectedOptionTask(event.target.value);//This particular API is returning all assets so need to filter 
+    console.log("Asset Data from DB :  ",allAssetGroup_data)
+
+    if (event?.target?.value?.toLowerCase() === "all") {
+      setAssetDataFromDb(allAssetGroup_data);
+    } else {
+      let selectedOptionData;
+      if (allAssetGroup_data) {
+        selectedOptionData = allAssetGroup_data.filter(
+          (element) => element.assetGroup === selected_asset
+        );
+        console.log("Final Selected Option Data : ", selectedOptionData);
+        // console.log("Asset Data from DB :  ",assetGroup_data)
+      }
+      if (selectedOptionData) {
+        setAssetDataFromDb(selectedOptionData);
+      }
     }
-    setAssetGroup(event.target.value)
+    setAssetGroup(event.target.value);
     setSelectedOption('')//user  is changing the main asset Group so we need to reset the resources
     setTask('')
     setCurrentActivityDetailsObject([])// If the user is changing the task then related activities will change
@@ -590,6 +603,9 @@ console.log(`Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}
               // error={true}
               error={validationForJobDetailsForModal && assetGroup === ""}
             >
+                <MenuItem key={'All'} value={'All'}>
+                  {'All'}
+                </MenuItem>
               {assetGroupList.map((itm, index) => (
                 <MenuItem key={index} value={itm}>
                   {itm}

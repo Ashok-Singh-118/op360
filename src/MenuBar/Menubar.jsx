@@ -18,7 +18,7 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import InboxIcon from "@mui/icons-material/MoveToInbox";
 import MailIcon from "@mui/icons-material/Mail";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { TreeView } from "@mui/x-tree-view";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { PanelMenu } from "primereact/panelmenu";
@@ -218,6 +218,12 @@ export default function Menubar({ children }) {
   const handleDrawerClose = () => {
     setOpen(false);
   };
+  const location = useLocation();
+
+  const callDashboard = () => {
+    alert("newTest");
+    //setVisible(true);
+  };
 
   return (
     <Box sx={{ display: "flex" }}>
@@ -233,9 +239,24 @@ export default function Menubar({ children }) {
           >
             <MenuIcon />
           </IconButton>
+
+          {/* <Button
+             icon="pi pi-search"
+            rounded
+            text
+            raised
+            severity="success"
+            aria-label="Search"
+            onClick={() => setVisible(true)}
+          /> */}
           <Typography variant="h6" noWrap component="div">
             Operations360
           </Typography>
+          {location.pathname === "/dashboard" && (
+            <IconButton>
+              <MenuIcon onClick={callDashboard} />
+            </IconButton>
+          )}
         </Toolbar>
       </AppBar>
       <Drawer
