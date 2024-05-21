@@ -224,6 +224,7 @@ export default function CardDataView({ products, header }) {
             <ProgressBar
               value={product.plannedProgress}
               className="p-mt-2"
+              color="#64b5f6"
               displayValueTemplate={() => `${product.plannedProgress}%`}
               style={{ height: "12px" }}
             />
@@ -242,7 +243,7 @@ export default function CardDataView({ products, header }) {
       //   <Grid xs={6}>q</Grid>
       // </Grid>
       <div
-        className="col-4 p-1"
+        className="col-6 p-1"
         key={product.jobId}
         // style={{ padding: "1em", boxSizing: "border-box", width: "50%" }}
       >
@@ -255,41 +256,68 @@ export default function CardDataView({ products, header }) {
             backgroundColor: "#f9f9f9",
           }}
         >
-          <div className="product-details" style={{ marginBottom: "1em" }}>
-            <Tooltip target=".tag" position="right" />
-            <Tag
-              value={product.jobName}
-              severity={getSeverity(product.priority)}
-              style={{ marginBottom: "0.5em" }}
-              className="tag" // Add a class name to target the Tag component
-              tooltip={product.jobName}
-              data-pr-tooltip={product.jobId}
-            />
-            <Avatar
-              label={avatarLabel}
-              style={{
-                backgroundColor: "#2196F3",
-                color: "#ffffff",
-                marginBottom: "0.5em",
-              }}
-              shape="circle"
-              data-pr-tooltip={tooltipText}
-            />
-            <Tooltip target=".p-avatar" />
-            <Tag
-              value={product.workStatus === " " ? "NA" : product.workStatus}
-              severity={getSeverityWithIcon(product.workStatus)}
-              style={{ marginBottom: "0.5em" }}
-            />
-            <br></br>
-            <Tag value={product.asset} style={{ marginBottom: "0.5em" }} />
-            <Tag value={product.statusMsg} style={{ marginBottom: "0.5em" }} />
-            <Tag
-              value={
-                product.currentActivity === " " ? "NA" : product.currentActivity
-              }
-              style={{ marginBottom: "0.5em" }}
-            />
+          <div className="product-details">
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <div style={{ display: "grid", justifyItems: "start" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  <Avatar
+                    label={avatarLabel}
+                    style={{
+                      backgroundColor: "#2196F3",
+                      color: "#ffffff",
+                      marginRight: "0.7rem",
+                    }}
+                    shape="circle"
+                    data-pr-tooltip={tooltipText}
+                  />
+
+                  <Tooltip target=".tag" position="right" />
+                  <Tag
+                    rounded
+                    value={product.jobName}
+                    icon="pi pi-check"
+                    severity={getSeverity(product.priority)}
+                    className="tag" // Add a class name to target the Tag component
+                    tooltip={product.jobName}
+                    data-pr-tooltip={product.jobId}
+                  />
+                </div>
+                <Chip label={product.asset} style={{ marginBottom: "0.5em" }} />
+                <Tag
+                  value={
+                    product.currentActivity === " "
+                      ? "NA"
+                      : product.currentActivity
+                  }
+                  style={{ marginBottom: "0.5em" }}
+                />
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  alignContent: "center",
+                  marginBottom: "1.52rem",
+                }}
+              >
+                <Tooltip target=".p-avatar" />
+                <Tag
+                  value={product.workStatus === " " ? "NA" : product.workStatus}
+                  severity={getSeverityWithIcon(product.workStatus)}
+                  style={{ marginBottom: "0.5em" }}
+                />
+
+                <Chip
+                  label={product.statusMsg}
+                  style={{ marginBottom: "0.5em" }}
+                />
+              </div>
+            </div>
           </div>
           <div className="product-progress">
             <p style={{ margin: "0 0 0.5em 0" }}>Actual</p>
@@ -302,6 +330,7 @@ export default function CardDataView({ products, header }) {
             <ProgressBar
               value={product.plannedProgress}
               className="p-mt-2"
+              color="#64b5f6"
               displayValueTemplate={() => `${product.plannedProgress}%`}
               style={{ height: "12px" }}
             />
