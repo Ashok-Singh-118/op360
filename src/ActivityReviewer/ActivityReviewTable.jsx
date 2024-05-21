@@ -44,7 +44,7 @@ export default function ActivityReviewTable({ rows,filter, setFilter }) {
 
 const handleFilterChange=(event)=>{
   console.log("Filter::"+event.target.value)
-  setFilter(event.target.value)
+  setFilter(event.target.value.trim())
   
 }
   const filteredRows = rows.filter((row) => {

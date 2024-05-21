@@ -19,7 +19,7 @@ import ListItemText from "@mui/material/ListItemText";
 import InboxIcon from "@mui/icons-material/MoveToInbox";
 import MailIcon from "@mui/icons-material/Mail";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { TreeView } from "@mui/x-tree-view";
+import {TreeView} from "@mui/x-tree-view/TreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { PanelMenu } from "primereact/panelmenu";
 import { Button } from "@mui/material";
@@ -84,17 +84,33 @@ export default function Menubar({ children }) {
     navigate(path);
     setOpen(false);
   };
+  const renderTree = (items) =>
+    items.map((item, index) => (
+      <TreeItem
+        key={item.label + index}
+        nodeId={item.label + index}
+        label={item.path ? (
+          <Button onClick={() => handleLinkClick(item.path)}>{item.label}</Button>
+        ) : (
+          item.label
+        )}
+      >
+        {Array.isArray(item.items) ? renderTree(item.items) : null}
+      </TreeItem>
+    ));
+
 
   const renderMenuItems = (items) => {
-    if (items === null) {
-      return null;
-    } else {
+    console.log("Items",items)
+    // if (items === null) {
+    //   return null;
+    // } else {
       return items.map((item) => ({
         ...item,
         label: <CustomMenuItem label={item.label} path={item.path} />,
         items: item.items ? renderMenuItems(item.items) : undefined,
       }));
-    }
+    // }
   };
 
   const CustomMenuItem = ({ label, path }) => {
@@ -204,6 +220,7 @@ export default function Menubar({ children }) {
       });
       if (response.ok) {
         const menuData = await response.json();
+        console.log("Menudata: ",menuData)
         SetMenuJson(menuData.items);
 
       } else {
@@ -292,11 +309,17 @@ export default function Menubar({ children }) {
           ))}
         </List> */}
         {menuJson && (
-          <PanelMenu
-            style={{ padding: "0.25rem" }}
-            model={renderMenuItems(menuJson)}
-            className="w-full md:w-20rem"
-          />
+          // <PanelMenu
+          //   style={{ padding: "0.25rem" }}
+          //   model={renderMenuItems(menuJson)}
+          //   className="w-full md:w-20rem"
+          // />
+          <TreeView
+            defaultCollapseIcon={<ChevronLeftIcon />}
+            defaultExpandIcon={<ChevronRightIcon />}
+          >
+            {renderTree(menuJson)}
+          </TreeView>
         )}
         {/* <Divider />
         <List>
