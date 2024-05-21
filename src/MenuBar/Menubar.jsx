@@ -85,6 +85,7 @@ export default function Menubar({ children }) {
     navigate(path);
     setOpen(false);
   };
+  
   const renderMenuItems = (items) => {
     if (items === null) {
       return null;
