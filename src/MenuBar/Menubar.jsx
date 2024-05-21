@@ -81,11 +81,10 @@ export default function Menubar({ children }) {
     setOpen(true);
   };
   const handleLinkClick = (path) => {
-    console.log("path", path);
     navigate(path);
     setOpen(false);
   };
-  
+
   const renderMenuItems = (items) => {
     if (items === null) {
       return null;
@@ -205,10 +204,8 @@ export default function Menubar({ children }) {
       });
       if (response.ok) {
         const menuData = await response.json();
-        console.log("");
         SetMenuJson(menuData.items);
 
-        console.log("data");
       } else {
         console.error("Error fetching data:", response.statusText);
       }
