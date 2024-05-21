@@ -86,7 +86,7 @@ const JobAssign = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [calendarEv, setCalendarEv] = useState(null);
-
+  const [allAssetGroupData,setAllAssetGroupData]=useState([])
   const [assetGroup, setAssetGroup] = useState("");
   const [assetGroupList, setAssetGroupList] = useState([]);
   const [selectedOption, setSelectedOption] = useState("");
@@ -1420,6 +1420,8 @@ const handleListItemClick=async(data)=>
                             setValidationForJobDetailsForModal={
                               setValidationForJobDetailsForModal
                             }
+                            allAssetGroupData={allAssetGroupData}
+                            setAllAssetGroupData={setAllAssetGroupData}
                           />
                         </Container>
                       </Grid>
