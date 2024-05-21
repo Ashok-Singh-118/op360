@@ -55,7 +55,7 @@ function App() {
             <Route path="/addTask" element={<AddTaskFormDialog />} />
             <Route path="/reportConfig" element={<ReportConfigurator />} />
             <Route path="/reportView" element={<ReportView />} />
-            <Route path="/jobPerformer" element={<JobPerformer />} />
+            <Route path="/Performer" element={<JobPerformer />} />
             <Route path="/activityReviewer" element={<ActivityReviewer />} />
             <Route path="/selfJobCreation" element={<SelfJobCreation />} />
             <Route path="/jobReviewer" element={<JobReviewer />} />
