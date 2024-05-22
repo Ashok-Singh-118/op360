@@ -146,7 +146,6 @@ const JobPerformer = () => {
       let groups=responsedata.payload.group
       let userlist=performer.concat(",",dept.trim(),",",groups.join(","))
       const credentials = btoa(`${username}:${password}`);
-      
         const response = await axios.get(`http://localhost:8099/jobperform/joblistperformerlist/${userlist}`, {
           headers: {
             Authorization: `Basic ${credentials}`,
@@ -155,7 +154,6 @@ const JobPerformer = () => {
         });
         
         let data = response.data;
-        console.log("Data:",data)
          setJobData(data)
         function getFormattedDateTime(currentDate) {
           var options = {
@@ -218,7 +216,7 @@ const JobPerformer = () => {
               ,activityName:activityName,activityId:activityId,performerType:activity.performerType,
               logbook:logbook,activityStatus:activityStatus
               ,activityActualstart:activityActualstart!==null?getFormattedDateTime(activityActualstart):'-',activityActualend:activityActualend!==null?getFormattedDateTime(activityActualend):'-'
-              ,actFile:activity.actFile,performer:activity.performer
+              ,actFile:activity.actFile,performer:activity.performer,attachmentData:activity.activityFileData
             }
             const currentDate = new Date();
 
@@ -267,7 +265,7 @@ const JobPerformer = () => {
                 minorActivityCount=minorActivityCount+1
           });
         });
-       setUpcomingActivityDetails(upcomingActivity)
+        setUpcomingActivityDetails(upcomingActivity)
        setCurrentActivityDetails(currentActivity)
        setPendingActivityDetails(pendingActivity)
        setCalenderData(calenderDetails)
