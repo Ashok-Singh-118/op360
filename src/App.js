@@ -32,6 +32,7 @@ import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
 import "react-toastify/dist/ReactToastify.css";
 import FilterSidebar from "./Dashboard/FilterSidebar";
+import DemoMenu from "./MenuBar/demoMenu";
 
 function App() {
   return (

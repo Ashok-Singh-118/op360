@@ -1,212 +1,104 @@
-import * as React from "react";
-import { styled, useTheme } from "@mui/material/styles";
-import Box from "@mui/material/Box";
-import Drawer from "@mui/material/Drawer";
-import CssBaseline from "@mui/material/CssBaseline";
-import MuiAppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
-import List from "@mui/material/List";
-import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
-import IconButton from "@mui/material/IconButton";
-import MenuIcon from "@mui/icons-material/Menu";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import ListItem from "@mui/material/ListItem";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import InboxIcon from "@mui/icons-material/MoveToInbox";
-import MailIcon from "@mui/icons-material/Mail";
+import * as React from 'react';
+import { styled, useTheme } from '@mui/material/styles';
+import Box from '@mui/material/Box';
+import MuiDrawer from '@mui/material/Drawer';
+import MuiAppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
+import List from '@mui/material/List';
+import CssBaseline from '@mui/material/CssBaseline';
+import Typography from '@mui/material/Typography';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import InboxIcon from '@mui/icons-material/MoveToInbox';
+import MailIcon from '@mui/icons-material/Mail';
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import {TreeView} from "@mui/x-tree-view/TreeView";
-import { TreeItem } from "@mui/x-tree-view/TreeItem";
-import { PanelMenu } from "primereact/panelmenu";
-import { Button } from "@mui/material";
+import { Button, Collapse } from "@mui/material";
+import CustomMenuIcon from './CustomMenuIcon';
+
 
 const drawerWidth = 240;
 
-const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
-  ({ theme, open }) => ({
-    flexGrow: 1,
-    padding: theme.spacing(3),
-    transition: theme.transitions.create("margin", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-    marginLeft: `-${drawerWidth}px`,
-    ...(open && {
-      transition: theme.transitions.create("margin", {
-        easing: theme.transitions.easing.easeOut,
-        duration: theme.transitions.duration.enteringScreen,
-      }),
-      marginLeft: 0,
-    }),
-  })
-);
+const openedMixin = (theme) => ({
+  width: drawerWidth,
+  transition: theme.transitions.create('width', {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.enteringScreen,
+  }),
+  overflowX: 'hidden',
+});
+
+const closedMixin = (theme) => ({
+  transition: theme.transitions.create('width', {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  overflowX: 'hidden',
+  width: `calc(${theme.spacing(7)} + 1px)`,
+  [theme.breakpoints.up('sm')]: {
+    width: `calc(${theme.spacing(8)} + 1px)`,
+  },
+});
+
+const DrawerHeader = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  padding: theme.spacing(0, 1),
+  // necessary for content to be below app bar
+  ...theme.mixins.toolbar,
+}));
 
 const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== "open",
+  shouldForwardProp: (prop) => prop !== 'open',
 })(({ theme, open }) => ({
-  transition: theme.transitions.create(["margin", "width"], {
+  zIndex: theme.zIndex.drawer + 1,
+  transition: theme.transitions.create(['width', 'margin'], {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
   ...(open && {
+    marginLeft: drawerWidth,
     width: `calc(100% - ${drawerWidth}px)`,
-    marginLeft: `${drawerWidth}px`,
-    transition: theme.transitions.create(["margin", "width"], {
-      easing: theme.transitions.easing.easeOut,
+    transition: theme.transitions.create(['width', 'margin'], {
+      easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
     }),
   }),
 }));
 
-const DrawerHeader = styled("div")(({ theme }) => ({
-  display: "flex",
-  alignItems: "center",
-  padding: theme.spacing(0, 1),
-  // necessary for content to be below app bar
-  ...theme.mixins.toolbar,
-  justifyContent: "flex-end",
-}));
+const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
+  ({ theme, open }) => ({
+    width: drawerWidth,
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
+    boxSizing: 'border-box',
+    ...(open && {
+      ...openedMixin(theme),
+      '& .MuiDrawer-paper': openedMixin(theme),
+    }),
+    ...(!open && {
+      ...closedMixin(theme),
+      '& .MuiDrawer-paper': closedMixin(theme),
+    }),
+  }),
+);
 
-export default function Menubar({ children }) {
+export default function MiniDrawer({children}) {
   const theme = useTheme();
-  const [open, setOpen] = React.useState(false);
+  
   const navigate = useNavigate();
+  const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
+  const [openChildMenu,setOpenChildMenu]=React.useState(false)
   const userid = "info@greenwave.co.in";
-  const handleDrawerOpen = () => {
-    setOpen(true);
-  };
-  const handleLinkClick = (path) => {
-    navigate(path);
-    setOpen(false);
-  };
-  const renderTree = (items) =>
-    items.map((item, index) => (
-      <TreeItem
-        key={item.label + index}
-        nodeId={item.label + index}
-        label={item.path ? (
-          <Button onClick={() => handleLinkClick(item.path)}>{item.label}</Button>
-        ) : (
-          item.label
-        )}
-      >
-        {Array.isArray(item.items) ? renderTree(item.items) : null}
-      </TreeItem>
-    ));
-
-
-  const renderMenuItems = (items) => {
-    console.log("Items",items)
-    // if (items === null) {
-    //   return null;
-    // } else {
-      return items.map((item) => ({
-        ...item,
-        label: <CustomMenuItem label={item.label} path={item.path} />,
-        items: item.items ? renderMenuItems(item.items) : undefined,
-      }));
-    // }
-  };
-
-  const CustomMenuItem = ({ label, path }) => {
-    if (path) {
-      return <Button onClick={() => handleLinkClick(path)}>{label}</Button>;
-    } else {
-      return <div>{label}</div>;
-    }
-  };
-  // const items = [
-  //   {
-  //     label: "Admin",
-  //     icon: "pi pi-fw pi-user",
-  //     items: [
-  //       {
-  //         label: "Configure",
-  //         icon: "pi pi-fw pi-cog",
-  //         items: [
-  //           {
-  //             label: "Application",
-  //             icon: "pi pi-fw pi-desktop",
-  //             path: "/admin/applicationConfigure",
-  //           },
-  //           {
-  //             label: "Infrastructure",
-  //             icon: "pi pi-fw pi-globe",
-  //             path: "/admin/InfrastructureConfigure",
-  //           },
-  //           {
-  //             label: "Device",
-  //             icon: "pi pi-fw pi-mobile",
-  //             items: [
-  //               {
-  //                 label: "Device Category",
-  //                 icon: "pi pi-fw pi-tags",
-  //                 path: "/admin/device/CategoryConfigure",
-  //               },
-  //               {
-  //                 label: "Device Tree",
-  //                 icon: "pi pi-fw pi-sitemap",
-  //                 path: "/admin/deviceConfigure",
-  //               },
-  //             ],
-  //           },
-  //         ],
-  //       },
-  //       {
-  //         label: "Home",
-  //         icon: "pi pi-fw pi-home",
-  //         path: "/admin/home",
-  //       },
-  //       {
-  //         label: "Create Admin",
-  //         icon: "pi pi-fw pi-user-plus",
-  //         path: "/admin/registration",
-  //       },
-  //       {
-  //         label: "Create User",
-  //         icon: "pi pi-fw pi-user-plus",
-  //         path: "/user/registration",
-  //       },
-  //     ],
-  //   },
-  //   {
-  //     label: "User",
-  //     icon: "pi pi-fw pi-users",
-  //     items: [
-  //       {
-  //         label: "Home",
-  //         icon: "pi pi-fw pi-home",
-  //         path: "/user/home",
-  //       },
-  //       {
-  //         label: "Report",
-  //         icon: "pi pi-fw pi-chart-bar",
-  //         items: [
-  //           {
-  //             label: "Application",
-  //             icon: "pi pi-fw pi-desktop",
-  //             path: "/user/reportapplication",
-  //           },
-  //           {
-  //             label: "Device",
-  //             icon: "pi pi-fw pi-mobile",
-  //             path: "/user/reportdevice",
-  //           },
-  //           {
-  //             label: "Infrastructure",
-  //             icon: "pi pi-fw pi-globe",
-  //             path: "/user/reportinfrastructure",
-  //           },
-  //         ],
-  //       },
-  //     ],
-  //   },
-  // ];
+  //Call Api
   React.useEffect(() => {
     fetchData();
   }, []);
@@ -220,9 +112,8 @@ export default function Menubar({ children }) {
       });
       if (response.ok) {
         const menuData = await response.json();
-        console.log("Menudata: ",menuData)
+        console.log("Menudata: ", menuData);
         SetMenuJson(menuData.items);
-
       } else {
         console.error("Error fetching data:", response.statusText);
       }
@@ -230,18 +121,64 @@ export default function Menubar({ children }) {
       console.error("Error fetching data:", error);
     }
   };
+  const handleLinkClick = (path) => {
+    navigate(path);
+    setOpen(false);
+  };
+  const renderTree = (items) =>{
+   console.log("Items:",items)
+   return items.map((item, index) => (
+    <React.Fragment key={index}>
+      <ListItem
+        className="menuTree"
+        >
+              {item.path ?(
+              <ListItemButton
+                sx={{
+                  minHeight: 48,
+                  justifyContent: open ? "initial" : "center",
+                }}
+              >
+                <ListItemIcon
+                  sx={{
+                    minWidth: 0,
+                    mr: open ? 3 : "auto",
+                    justifyContent: "center",
+                  }}
+                >
+                  <CustomMenuIcon iconname={item.logo}/>
+                </ListItemIcon>
+                <ListItemText
+                  primary={item.label}
+                  onClick={() => handleLinkClick(item.path)}
+                  sx={{ opacity: open ? 1 : 0 }}
+                />
+              </ListItemButton>
+              ) : (
+                item.label
+              )
+            }
+            {Array.isArray(item.items) ? <Collapse in={openChildMenu} timeout="auto" unmountOnExit ><List>{renderTree(item.items)}</List></Collapse> : null}
+      
+              </ListItem>
+              </React.Fragment>
+              
+          
+      
+    ));
+  }
+
+
+  const handleDrawerOpen = () => {
+    setOpen(true);
+  };
+
   const handleDrawerClose = () => {
     setOpen(false);
   };
-  const location = useLocation();
-
-  const callDashboard = () => {
-    alert("newTest");
-    //setVisible(true);
-  };
 
   return (
-    <Box sx={{ display: "flex" }}>
+    <Box sx={{ display: 'flex' }}>
       <CssBaseline />
       <AppBar position="fixed" open={open}>
         <Toolbar>
@@ -250,95 +187,38 @@ export default function Menubar({ children }) {
             aria-label="open drawer"
             onClick={handleDrawerOpen}
             edge="start"
-            sx={{ mr: 2, ...(open && { display: "none" }) }}
+            sx={{
+              marginRight: 5,
+              ...(open && { display: 'none' }),
+            }}
           >
             <MenuIcon />
           </IconButton>
-
-          {/* <Button
-             icon="pi pi-search"
-            rounded
-            text
-            raised
-            severity="success"
-            aria-label="Search"
-            onClick={() => setVisible(true)}
-          /> */}
           <Typography variant="h6" noWrap component="div">
-            Operations360
+            Operations 360
           </Typography>
-          {location.pathname === "/dashboard" && (
-            <IconButton>
-              <MenuIcon onClick={callDashboard} />
-            </IconButton>
-          )}
         </Toolbar>
       </AppBar>
-      <Drawer
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: drawerWidth,
-            boxSizing: "border-box",
-          },
-        }}
-        variant="persistent"
-        anchor="left"
-        open={open}
-      >
+      <Drawer variant="permanent" open={open}>
         <DrawerHeader>
           <IconButton onClick={handleDrawerClose}>
-            {theme.direction === "ltr" ? (
-              <ChevronLeftIcon />
-            ) : (
-              <ChevronRightIcon />
-            )}
+            {theme.direction === 'rtl' ? <ChevronRightIcon /> : <ChevronLeftIcon />}
           </IconButton>
         </DrawerHeader>
         <Divider />
-        {/* <List>
-          {[{pagename:'Job Performer',pageurl:'/JobPerformer'}, {pagename:'Job Reviewer',pageurl:'/Jobreviewer'}].map((obj, index) => (
-            <ListItem key={index} disablePadding>
-              <ListItemButton component="a" href={obj.pageurl}>
-                
-                <ListItemText primary={obj.pagename} >{console.log(obj.pageurl)}
-                  </ListItemText>
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List> */}
-        {menuJson && (
-          // <PanelMenu
-          //   style={{ padding: "0.25rem" }}
-          //   model={renderMenuItems(menuJson)}
-          //   className="w-full md:w-20rem"
-          // />
-          <TreeView
-            defaultCollapseIcon={<ChevronLeftIcon />}
-            defaultExpandIcon={<ChevronRightIcon />}
-          >
-            {renderTree(menuJson)}
-          </TreeView>
-        )}
-        {/* <Divider />
         <List>
-          {['All mail', 'Trash', 'Spam'].map((text, index) => (
-            <ListItem key={text} disablePadding>
-              <ListItemButton>
-                <ListItemIcon>
-                  {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
-                </ListItemIcon>
-                <ListItemText primary={text} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List> */}
+          
+          {menuJson && 
+          renderTree(menuJson)
+          }
+        </List>
+        <Divider />
+        
       </Drawer>
-      <Main open={open}>
+      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
         <DrawerHeader />
         {children}
-      </Main>
+      </Box>
     </Box>
   );
 }
