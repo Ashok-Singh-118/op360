@@ -20,24 +20,6 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const [activityNameClick, setactivityNameClick] = useState(false);
   const [logbookClick, setLogbookClick] = useState(false);
 
-  //   const onRowExpand = (event) => {
-  //     toast.current.show({
-  //       severity: "info",
-  //       summary: "Product Expanded",
-  //       detail: event.data.jobName,
-  //       life: 3000,
-  //     });
-  //   };
-
-  //   const onRowCollapse = (event) => {
-  //     toast.current.show({
-  //       severity: "success",
-  //       summary: "Product Collapsed",
-  //       detail: event.data.jobName,
-  //       life: 3000,
-  //     });
-  //   };
-
   const getActivitySeverity = (status) => {
     switch (status) {
       case "Not Started":
@@ -166,7 +148,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   };
 
   const progressBodyTemplate = (rowData) => {
-    return <ProgressBar value={rowData.progress} showValue={false} />;
+    return <ProgressBar value={rowData.progress} showValue={true} />;
   };
 
   const getSeverity = (status) => {
@@ -219,9 +201,12 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
       <div className="performers-avatar-container">
         <Tooltip
           target={`.performers-avatar-${rowData.jobId}`}
+          onBeforeShow={() => {
+            console.log("inside : ", rowData.jobName);
+          }}
           position="bottom"
         >
-          {rowData.performers}Performers
+          {rowData.performers}
         </Tooltip>
         <Avatar
           shape="circle"
@@ -279,7 +264,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         </Tooltip>
         <Avatar
           shape="circle"
-          label={initials}
+          label={initials ? initials : "NA"}
           className={`current-performer-avatar-${rowData.jobId}`}
           style={{ backgroundColor: "#04888d", color: "#ffffff" }}
         />
@@ -321,6 +306,23 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
       />
     </div>
   );
+  const jobNameTemplate = (rowData) => {
+    return (
+      <div className="Test">
+        <span className={`job-name-${rowData.jobId}`}>{rowData.jobName}</span>
+        <Tooltip
+          target={`.job-name-${rowData.jobId}`}
+          position="bottom"
+          onBeforeShow={() => {
+            console.log("inside name : ", rowData.jobName);
+          }}
+        >
+          {rowData.jobName}
+        </Tooltip>
+      </div>
+    );
+  };
+
   return (
     <>
       <Card>
@@ -341,12 +343,14 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           className="dashboardDatatable"
         >
           <Column expander />
+
           <Column
             headerStyle={{ maxWidth: "10rem !important" }}
             bodyStyle={{ maxWidth: "10rem" }}
             field="jobName"
             header="Job Name"
             sortable
+            body={jobNameTemplate}
           />
 
           {groupBy === "Tag" && (

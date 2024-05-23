@@ -26,7 +26,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 
-export default function FilterSidebar() {
+export default function FilterSidebar({ sidebar }) {
   const [visible, setVisible] = useState(false);
   const [fromDate, setFromDate] = useState(new Date());
   const [toDate, setToDate] = useState(new Date());
@@ -177,6 +177,11 @@ export default function FilterSidebar() {
   //         });
   //     }
   //   }, [fromDate, toDate, groupBy]);
+
+  useEffect(() => {
+    console.log("sidebar : ", sidebar);
+    setVisible(sidebar);
+  }, []);
 
   useEffect(() => {
     setLoading(true);
