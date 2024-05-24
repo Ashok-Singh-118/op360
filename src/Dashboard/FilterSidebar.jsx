@@ -12,6 +12,7 @@ import {
   Chip,
   Container,
   Divider,
+  Fab,
   ListItemText,
   OutlinedInput,
 } from "@mui/material";
@@ -194,7 +195,7 @@ export default function Dashboard() {
 
   return (
     <div className="card flex justify-content-center">
-      <Sidebar visible={visible} onHide={() => setVisible(false)}>
+      <Sidebar visible={visible} onHide={() => setVisible(false)} position="right">
         <div>
           <div className="flex-auto" style={{ marginTop: "0.7rem" }}>
             <label htmlFor="fromDate" className="font-bold block mb-2">
@@ -341,7 +342,7 @@ export default function Dashboard() {
           </div>
         </div>
       </Sidebar>
-      <div className="appbar">
+      {/* <div >
         <Button
           icon="pi pi-search"
           rounded
@@ -353,6 +354,22 @@ export default function Dashboard() {
             setVisible(true);
           }}
         />
+      </div> */}
+      <div>
+        <Fab
+          sx={{ position: "fixed", left: "90%", top: "10%" }}
+          onClick={() => {
+            console.log("visible ", visible);
+            setVisible(true);
+          }}
+        >
+          <Button
+            icon="pi pi-search"
+            rounded
+            severity="success"
+            aria-label="Search"
+          />
+        </Fab>
       </div>
       <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
