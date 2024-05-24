@@ -12,6 +12,9 @@ import {
   Typography,
   Box,
   Divider,
+  Alert,
+  Snackbar,
+  Slide,
 } from "@mui/material";
 
 import GoogleIcon from "@mui/icons-material/Google";
@@ -19,8 +22,65 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import loginImage from "../Image/login.jpg";
 import Operations360logo from "../Image/logo.png";
 import bgimage from "../Image/bgimage.jpg";
+import { useState } from "react";
+import { login } from "../helper/AuthService";
 
 function Login() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [snackbarSeverity, setsnackbarSeverity] = useState("");
+  const [open, setOpen] = useState(false);
+  const [snackbarText, setSnackbarText] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleClick = () => {
+    setOpen(true);
+  };
+
+  const handleClose = (event, reason) => {
+    if (reason === "clickaway") {
+      return;
+    }
+    setOpen(false);
+  };
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    if (!username || !password) {
+      handleClick();
+      setSnackbarText("User ID and password are required.");
+      setsnackbarSeverity("error");
+      return;
+    }
+    setLoading(true);
+    const loggedIn = await login(username, password);
+    if (loggedIn) {
+      let token = localStorage.getItem("token");
+      // let attempts = 0;
+      const startTime = Date.now();
+      while (token === null && Date.now() - startTime < 2000) {
+        // while (token === null && attempts < 5) {
+        // await new Promise((resolve) => setTimeout(resolve, 5000));
+        token = localStorage.getItem("token");
+        // attempts++;
+      }
+      if (token !== null) {
+        // fetchUser();
+        console.log("Logged in");
+      } else {
+        handleClick();
+        setSnackbarText("Failed to login. Check User ID and password");
+        setsnackbarSeverity("error");
+      }
+    } else {
+      handleClick();
+      setSnackbarText("Failed to login. Check User ID and password");
+      setsnackbarSeverity("error");
+    }
+    setLoading(false);
+  };
+
   return (
     <>
       <div
@@ -33,7 +93,6 @@ function Login() {
           backgroundImage: `url(${bgimage})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
-          position: "absolute",
           width: "100%",
           height: "100%",
         }}
@@ -84,41 +143,48 @@ function Login() {
                       </p>
                     </Grid>
                   </Grid>
-                  <TextField
-                    fullWidth
-                    label="Email"
-                    variant="outlined"
-                    margin="normal"
-                    size="small"
-                  />
-                  <TextField
-                    fullWidth
-                    label="Password"
-                    type="password"
-                    variant="outlined"
-                    margin="normal"
-                    size="small"
-                  />
-                  <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: "flex-start",
-                      mb: 1,
-                    }}
-                  >
-                    <FormControlLabel
-                      control={<Checkbox />}
-                      label="Remember me"
+                  <form>
+                    <TextField
+                      fullWidth
+                      label="Email"
+                      variant="outlined"
+                      margin="normal"
+                      size="small"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
                     />
-                  </Box>
-                  <Button
-                    variant="contained"
-                    fullWidth
-                    size="medium"
-                    sx={{ mb: 3 }}
-                  >
-                    Log In
-                  </Button>
+                    <TextField
+                      fullWidth
+                      label="Password"
+                      type="password"
+                      variant="outlined"
+                      margin="normal"
+                      size="small"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "flex-start",
+                        mb: 1,
+                      }}
+                    >
+                      <FormControlLabel
+                        control={<Checkbox />}
+                        label="Remember me"
+                      />
+                    </Box>
+                    <Button
+                      variant="contained"
+                      fullWidth
+                      size="medium"
+                      sx={{ mb: 3 }}
+                      onClick={handleLogin}
+                    >
+                      Log In
+                    </Button>
+                  </form>
                   <Box sx={{ textAlign: "center" }}>
                     <IconButton color="primary">
                       <GoogleIcon />
@@ -153,6 +219,22 @@ function Login() {
           </Grid>
         </Grid>
       </div>
+      <Snackbar
+        open={open}
+        autoHideDuration={3000}
+        onClose={handleClose}
+        TransitionComponent={Slide}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <Alert
+          onClose={handleClose}
+          severity={snackbarSeverity}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {snackbarText}
+        </Alert>
+      </Snackbar>
     </>
   );
 }
