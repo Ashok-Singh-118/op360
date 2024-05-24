@@ -1,8 +1,8 @@
 import React from "react";
 
-const EllipsisText = ({ text }) => {
+const EllipsisText = ({ text, maxWidth }) => {
   const ellipsisStyle = {
-    width: "80px", // Set the desired width
+    width: maxWidth, // Set the desired width
     whiteSpace: "nowrap", // Prevent text from wrapping
     overflow: "hidden", // Hide the overflowing text
     textOverflow: "ellipsis", // Add the ellipsis

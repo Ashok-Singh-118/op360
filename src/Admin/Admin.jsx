@@ -21,7 +21,7 @@ import {
   Chip,
   Container,
   Fab,
-  Tooltip,
+  IconButton,
   Typography,
 } from "@mui/material";
 
@@ -33,9 +33,11 @@ import {
   TableRow,
 } from "@mui/material";
 import { Checkbox } from "@mui/material";
+import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
 //Icon
 import AddIcon from "@mui/icons-material/Add";
 import { Skeleton } from "primereact/skeleton";
+import EllipsisText from "../Dashboard/EllipsisText";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -76,17 +78,12 @@ export default function Admin() {
   const [userUpdated, setUserUpdated] = useState(false);
 
   const newColors = ["#ff6f00", "#0097a7"];
-  const [rowSelectionMode,setRowSelectionMode] = useState('single');
+  const [rowSelectionMode, setRowSelectionMode] = useState("single");
 
   useEffect(() => {
-
-    if(logDialogVisibile)
-      setRowSelectionMode('none');
-    else 
-      setRowSelectionMode('single');
-
-  },[logDialogVisibile]);
-
+    if (logDialogVisibile) setRowSelectionMode("none");
+    else setRowSelectionMode("single");
+  }, [logDialogVisibile]);
 
   // let clickedCellUser = {};
 
@@ -583,20 +580,59 @@ export default function Admin() {
   };
 
   const renderGroups = (rowData) => {
-    const groups = rowData.group;
-
+    const groups = rowData.group[0];
+    const fullGroupDate = rowData.group;
+    let groupsStr = fullGroupDate.join(",");
+    let groupArray = fullGroupDate.length;
+    console.log(`arrayLenght${groupArray}`);
     return (
-      <div>
-        {groups.map((group) => {
-          return (
-            <Chip
-              sx={{ marginBottom: "0.2rem" }}
-              key={group.GroupId}
-              label={group}
-            />
-          );
-        })}
-      </div>
+      <>
+        <Tooltip
+          title={groupsStr}
+          slotProps={{
+            popper: {
+              sx: {
+                [`&.${tooltipClasses.popper}[data-popper-placement*="bottom"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginTop: "0px",
+                  },
+                [`&.${tooltipClasses.popper}[data-popper-placement*="top"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginBottom: "0px",
+                  },
+                [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginLeft: "0px",
+                  },
+                [`&.${tooltipClasses.popper}[data-popper-placement*="left"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginRight: "0px",
+                  },
+              },
+            },
+          }}
+          placement="right"
+        >
+          {groupArray > 1 ? (
+            <div>
+              <IconButton sx={{ padding: 0 }}>
+                <Badge
+                  anchorOrigin={{
+                    vertical: "top",
+                    horizontal: "right",
+                  }}
+                  badgeContent={groupArray}
+                  color="secondary"
+                >
+                  <Chip label={groups} />
+                </Badge>
+              </IconButton>
+            </div>
+          ) : (
+            <Chip label={groups} />
+          )}
+        </Tooltip>
+      </>
     );
   };
 
@@ -746,7 +782,6 @@ export default function Admin() {
             size={"small"}
             className="UserInfoTableStyle"
             tableStyle={{ fontSize: "0.8rem" }}
-        
           >
             <Column
               header="User Name"
@@ -774,7 +809,7 @@ export default function Admin() {
             <Column
               headerStyle={{
                 fontSize: "0.8rem",
-                width: "10rem",
+                width: "20rem",
               }}
               field="phone"
               header="Phone Number"
@@ -783,7 +818,7 @@ export default function Admin() {
             <Column
               headerStyle={{
                 fontSize: "0.75rem",
-                width: "50rem",
+                width: "18rem",
               }}
               field="group"
               header="User Group"
