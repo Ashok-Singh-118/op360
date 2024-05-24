@@ -433,16 +433,16 @@ const renderSelectGroup = useMemo(() => {
     if (event?.target?.value?.toLowerCase() === "all") {
       setAssetDataFromDb(allAssetGroup_data);
     } else {
-      let selectedOptionData;
+      let selectedAssetData=null;
       if (allAssetGroup_data) {
-        selectedOptionData = allAssetGroup_data.filter(
+        selectedAssetData = allAssetGroup_data.filter(
           (element) => element.assetGroup === selected_asset
         );
-        console.log("Final Selected Option Data : ", selectedOptionData);
+        console.log("Final Selected AssetGroup Data : ", selectedAssetData);
         // console.log("Asset Data from DB :  ",assetGroup_data)
       }
-      if (selectedOptionData) {
-        setAssetDataFromDb(selectedOptionData);
+      if (selectedAssetData) {
+        setAssetDataFromDb(selectedAssetData);
       }
     }
     setAssetGroup(event.target.value);
