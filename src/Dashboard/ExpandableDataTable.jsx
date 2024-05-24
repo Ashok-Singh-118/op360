@@ -11,6 +11,7 @@ import { Button } from "primereact/button";
 import TransactionTable from "./TransactionTable";
 import LogbookViewTest from "../Logbook/View/LogbookViewTest";
 import { Card, Chip } from "@mui/material";
+import EllipsisText from "./EllipsisText";
 
 export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const [expandedRows, setExpandedRows] = useState(null);
@@ -44,7 +45,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     );
   };
   const activityNameBodyTemplate = (jobId) => (rowData) => {
-    console.log(jobId);
+    // console.log(jobId);
     return (
       <Chip
         style={{ cursor: "pointer" }}
@@ -56,7 +57,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     );
   };
   const logbookBodyTemplate = (jobId) => (rowData) => {
-    console.log(jobId);
+    // console.log(jobId);
     return (
       <Chip
         style={{ cursor: "pointer" }}
@@ -69,6 +70,11 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   };
 
   const formatDate = (datetime) => {
+    const d = isYearLessThan2000(datetime);
+    if (d) {
+      return "----";
+    }
+
     const date = new Date(datetime);
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -78,9 +84,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     const seconds = String(date.getSeconds()).padStart(2, "0");
     return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
   };
+
   const rowExpansionTemplate = (rowData, jobId) => {
-    console.log("rowData.activityList => ", rowData.actvityList);
-    console.log("{rowData.jobName} => ", rowData.jobName);
+    // console.log("rowData.activityList => ", rowData.actvityList);
+    // console.log("{rowData.jobName} => ", rowData.jobName);
     return (
       <Card>
         {/* <h5>Activities for {rowData.jobName}</h5> */}
@@ -115,17 +122,22 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           <Column
             field="actualActivityStartTime"
             header="Activity Start Time"
-            body={(rowData) => renderDateTime(rowData.actualActivityStartTime)}
             sortable
+            body={(rowData) => formatDate(rowData.actualActivityStartTime)}
           />
           <Column
             field="actualActivityEndTime"
             header="Activity Stop Time"
-            body={(rowData) => renderDateTime(rowData.actualActivityEndTime)}
+            body={(rowData) => formatDate(rowData.actualActivityEndTime)}
             sortable
           />
 
-          <Column field="assetName" header="Assets" sortable />
+          <Column
+            field="assetName"
+            header="Assets"
+            sortable
+            body={assetsBodyTemplateTest}
+          />
           <Column
             field="actvityStatus"
             header="Status"
@@ -192,18 +204,31 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   };
 
   const performersBodyTemplate = (rowData) => {
-    const initials = rowData.performers
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase())
-      .join("");
+    // Split the performers string by commas to determine if there are multiple names
+    const performerNames = rowData.performers.split(",");
+
+    let initials = "";
+
+    if (performerNames.length > 1) {
+      // Multiple names case
+      initials = performerNames
+        .map((name) => name.trim().charAt(0).toUpperCase())
+        .join(",");
+    } else {
+      // Single name case
+      initials = rowData.performers
+        .split(" ")
+        .map((word) => word.charAt(0).toUpperCase())
+        .join("");
+    }
 
     return (
       <div className="performers-avatar-container">
         <Tooltip
           target={`.performers-avatar-${rowData.jobId}`}
-          onBeforeShow={() => {
-            console.log("inside : ", rowData.jobName);
-          }}
+          // onBeforeShow={() => {
+          //   console.log("inside : ", rowData.jobName);
+          // }}
           position="bottom"
         >
           {rowData.performers}
@@ -219,31 +244,32 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   };
 
   const assetsBodyTemplate = (rowData) => {
-    let assetsArray;
-    let firstAsset;
-    let restAssets;
-
-    if (rowData.assets) {
-      assetsArray = rowData.assets.split(",");
-      firstAsset = assetsArray[0];
-      restAssets = assetsArray.slice(1).join(", ");
-    } else {
-      // If rowData.assets is null, set firstAsset and restAssets to empty strings
-      firstAsset = "";
-      restAssets = "";
-    }
-
     return (
       <>
         <Tooltip target={`.assets-tooltip-${rowData.jobId}`} position="bottom">
           {rowData.assets}
         </Tooltip>
         {/* <span>{"firstAsset"}...</span> */}
-        {restAssets.length > 0 && (
-          <span className={`assets-tooltip-${rowData.jobId}`}>
-            {firstAsset}...
-          </span>
-        )}
+
+        <span className={`assets-tooltip-${rowData.jobId}`}>
+          <EllipsisText text={rowData.assets}></EllipsisText>
+        </span>
+      </>
+    );
+  };
+
+  const assetsBodyTemplateTest = (rowData) => {
+    return (
+      <>
+        <Tooltip
+          target={`.assets-tooltip-${rowData.activityId}`}
+          position="bottom"
+        >
+          {rowData.assetName}
+        </Tooltip>
+        <span className={`assets-tooltip-${rowData.activityId}`}>
+          <EllipsisText text={rowData.assetName}></EllipsisText>
+        </span>
       </>
     );
   };
@@ -310,17 +336,21 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return (
       <div className="Test">
         <span className={`job-name-${rowData.jobId}`}>{rowData.jobName}</span>
-        <Tooltip
-          target={`.job-name-${rowData.jobId}`}
-          position="bottom"
-          onBeforeShow={() => {
-            console.log("inside name : ", rowData.jobName);
-          }}
-        >
-          {rowData.jobName}
+        <Tooltip target={`.job-name-${rowData.jobId}`} position="bottom">
+          {rowData.jobName}({rowData.jobId})
         </Tooltip>
       </div>
     );
+  };
+  const formatElapsedTime = (elapsedTime) => {
+    // Regex to match the pattern -Xd:-Xh:-Xm
+    const negativeTimePattern = /^-\d+d:-\d+h:-\d+m$/;
+
+    if (negativeTimePattern.test(elapsedTime)) {
+      return "0d:0h:0m";
+    }
+
+    return elapsedTime;
   };
 
   return (
@@ -395,7 +425,12 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             <Column field="groupId" header="Tag" sortable />
           )}
 
-          <Column field="jobElapsedTime" header="Elapsed Time" sortable />
+          <Column
+            field="jobElapsedTime"
+            header="Elapsed Time"
+            body={(rowData) => formatElapsedTime(rowData.jobElapsedTime)}
+            sortable
+          />
           <Column field="currentActivity" header="Current Activity" sortable />
           <Column
             field="currentPerformer"

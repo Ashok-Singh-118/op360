@@ -19,19 +19,16 @@ import "./styles.css";
 import ManufacturingTablesContainer from "./ManufacturingTablesContainer";
 import AssetOrUserTableContainer from "./AssetOrUserTableContainer";
 import { fetchLogbooksAndAssets } from "./DashboardAPI";
-import AdapterDateFns from "@mui/lab/AdapterDateFns";
-import LocalizationProvider from "@mui/lab/LocalizationProvider";
-import DatePicker from "@mui/lab/DatePicker";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
+import { object } from "yup";
 
-export default function FilterSidebar({ sidebar }) {
+export default function Dashboard() {
   const [visible, setVisible] = useState(false);
   const [fromDate, setFromDate] = useState(new Date());
   const [toDate, setToDate] = useState(new Date());
   const [groupBy, setGroupBy] = useState("Task");
-  const [sortBy, setSortBy] = useState("");
   const [logbooks, setLogbooks] = useState([]);
   const [selectedLogbook, setSelectedLogbook] = useState([]);
   const [selectAllLogbook, setSelectAllLogbook] = useState(false);
@@ -40,184 +37,118 @@ export default function FilterSidebar({ sidebar }) {
   const [selectAllAsset, setSelectAllAsset] = useState(false);
   const [taskOrTagData, setTaskOrTagData] = useState("");
   const [assetOrUserData, setAssetOrUserData] = useState("");
+
+  const [originalTaskOrTagData, setOriginalTaskOrTagData] = useState("");
+  const [originalAssetOrUserData, setOriginalAssetOrUserData] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [cardData, setCardData] = useState("");
-
   const [isTabularClick, setIsTebularClick] = useState(true);
   const [isCardClick, setIsCardClick] = useState(false);
   const [isTimelineClick, setIsTimelineClick] = useState(false);
 
-  // Fetch data from the API endpoint
-  // Fetch data from the API endpoint
-  //   useEffect(() => {
-  //     // Function to format date as "YYYY-MM-DD"
-  //     const formatDate = (date) => {
-  //       const year = date.getFullYear();
-  //       const month = String(date.getMonth() + 1).padStart(2, "0");
-  //       const day = String(date.getDate()).padStart(2, "0");
-  //       return `${year}-${month}-${day}`;
-  //     };
-
-  //     // Format fromDate and toDate
-  //     const formattedFromDate = formatDate(fromDate);
-  //     const formattedToDate = formatDate(toDate);
-
-  //     // Fetch data from the API endpoint
-  //     fetch(
-  //       `http://localhost:8090/dashboard/logbooks?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
-  //     )
-  //       .then((response) => {
-  //         if (!response.ok) {
-  //           throw new Error("Network response was not ok");
-  //         }
-  //         return response.json();
-  //       })
-  //       .then((data) => {
-  //         if (Array.isArray(data)) {
-  //           setLogbooks(data);
-  //         } else {
-  //           console.error("Data received is not an array:", data);
-  //         }
-  //       })
-  //       .catch((error) => {
-  //         console.error("Error fetching logbooks data:", error);
-  //       });
-
-  //     fetch(
-  //       `http://localhost:8090/dashboard/assests?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
-  //     )
-  //       .then((response) => {
-  //         if (!response.ok) {
-  //           throw new Error("Network response was not ok");
-  //         }
-  //         return response.json();
-  //       })
-  //       .then((data) => {
-  //         if (Array.isArray(data)) {
-  //           setAssets(data);
-  //         } else {
-  //           console.error("Data received is not an array:", data);
-  //         }
-  //       })
-  //       .catch((error) => {
-  //         console.error("Error fetching assets data:", error);
-  //       });
-  //     if (groupBy === "Task") {
-  //       fetch(
-  //         `http://localhost:8090/dashboard/taskWiseJob?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
-  //       )
-  //         .then((response) => {
-  //           if (!response.ok) {
-  //             throw new Error("Network response was not ok");
-  //           }
-  //           return response.json();
-  //         })
-  //         .then((data) => {
-  //           setTaskOrTagData(data);
-  //           setAssetOrUserData();
-  //         })
-  //         .catch((error) => {
-  //           console.error("Error fetching logbooks data:", error);
-  //         });
-  //     }
-  //     if (groupBy === "Tag") {
-  //       setAssetOrUserData();
-  //       fetch(
-  //         `http://localhost:8090/dashboard/tagWiseJob?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
-  //       )
-  //         .then((response) => {
-  //           if (!response.ok) {
-  //             throw new Error("Network response was not ok");
-  //           }
-  //           return response.json();
-  //         })
-  //         .then((data) => {
-  //           setTaskOrTagData(data);
-  //         })
-  //         .catch((error) => {
-  //           console.error("Error fetching logbooks data:", error);
-  //         });
-  //     }
-
-  //     if (groupBy === "User") {
-  //       setTaskOrTagData();
-  //       fetch(
-  //         `http://localhost:8090/dashboard/userWiseJob?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
-  //       )
-  //         .then((response) => {
-  //           if (!response.ok) {
-  //             throw new Error("Network response was not ok");
-  //           }
-  //           return response.json();
-  //         })
-  //         .then((data) => {
-  //           setAssetOrUserData(data);
-  //         })
-  //         .catch((error) => {
-  //           console.error("Error fetching logbooks data:", error);
-  //         });
-  //     }
-
-  //     if (groupBy === "Asset") {
-  //       setTaskOrTagData();
-  //       fetch(
-  //         `http://localhost:8090/dashboard/assetWiseJob?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
-  //       )
-  //         .then((response) => {
-  //           if (!response.ok) {
-  //             throw new Error("Network response was not ok");
-  //           }
-  //           return response.json();
-  //         })
-  //         .then((data) => {
-  //           setAssetOrUserData(data);
-  //         })
-  //         .catch((error) => {
-  //           console.error("Error fetching logbooks data:", error);
-  //         });
-  //     }
-  //   }, [fromDate, toDate, groupBy]);
-
-  useEffect(() => {
-    console.log("sidebar : ", sidebar);
-    setVisible(sidebar);
-  }, []);
-
   useEffect(() => {
     setLoading(true);
-    fetchLogbooksAndAssets(fromDate, toDate, groupBy).then(
-      ([logbooksData, assetsData, tabularDataResponse, cardDataResponse]) => {
-        if (Array.isArray(logbooksData)) {
-          setLogbooks(logbooksData);
-        } else {
-          console.error(
-            "Logbooks data received is not an array:",
-            logbooksData
-          );
-        }
+    fetchLogbooksAndAssets(fromDate, toDate, groupBy)
+      .then(
+        ([logbooksData, assetsData, tabularDataResponse, cardDataResponse]) => {
+          if (Array.isArray(logbooksData)) {
+            setLogbooks(logbooksData);
+          } else {
+            console.error(
+              "Logbooks data received is not an array:",
+              logbooksData
+            );
+          }
 
-        if (Array.isArray(assetsData)) {
-          setAssets(assetsData);
-        } else {
-          console.error("Assets data received is not an array:", assetsData);
-        }
+          if (Array.isArray(assetsData)) {
+            setAssets(assetsData);
+          } else {
+            console.error("Assets data received is not an array:", assetsData);
+          }
 
-        if (groupBy === "Task" || groupBy === "Tag") {
-          setTaskOrTagData(tabularDataResponse);
-          setCardData(cardDataResponse);
-          setAssetOrUserData();
+          if (groupBy === "Task" || groupBy === "Tag") {
+            setTaskOrTagData(tabularDataResponse);
+            setOriginalTaskOrTagData(tabularDataResponse);
+            setAssetOrUserData();
+            setCardData(cardDataResponse);
+            setAssetOrUserData([]);
+          }
+          if (groupBy === "User" || groupBy === "Asset") {
+            setTaskOrTagData([]);
+            setOriginalAssetOrUserData(tabularDataResponse);
+            setOriginalTaskOrTagData();
+            setAssetOrUserData(tabularDataResponse);
+            setCardData(cardDataResponse);
+          }
+          setLoading(false);
+          setVisible(false);
         }
-        if (groupBy === "User" || groupBy === "Asset") {
-          setTaskOrTagData();
-          setAssetOrUserData(tabularDataResponse);
-          setCardData(cardDataResponse);
-        }
+      )
+      .catch((error) => {
+        console.error("Error fetching data:", error);
         setLoading(false);
-        setVisible(false);
-      }
-    );
+      });
   }, [fromDate, toDate, groupBy]);
 
+  const updateTableData = () => {
+    console.log("Selected Logbooks:", selectedLogbook);
+    // console.log("taskOrTagData before filtering:", taskOrTagData);
+    // console.log("assetOrUserData before filtering:", assetOrUserData);
+
+    // console.log("keys : ", Object.keys(taskOrTagData));
+    let finalTaskData = {};
+
+    if (selectedLogbook.length > 0) {
+      if (originalTaskOrTagData) {
+        for (const currentTask in originalTaskOrTagData) {
+          // console.log("key : ", key);
+          if (originalTaskOrTagData.hasOwnProperty(currentTask)) {
+            const currentJobList = originalTaskOrTagData[currentTask];
+            console.log("currentTask:", currentTask);
+            console.log("currentJobList:", currentJobList);
+            // let currentActivityListArray = [];
+            let updatedJobList = [];
+            currentJobList?.forEach((currentjob) => {
+              let currentJobActivityList = [];
+
+              console.log("Current Job : ", currentjob);
+              currentjob?.actvityList?.forEach((currentActivity) => {
+                // logbooks.push(element.logbook);
+                if (selectedLogbook.includes(currentActivity.logbook))
+                  currentJobActivityList.push(currentActivity);
+              });
+              if (currentJobActivityList.length === 0) {
+                return;
+              }
+              const updatedJob = {
+                ...currentjob,
+                actvityList: currentJobActivityList,
+              };
+              updatedJobList.push(updatedJob);
+            });
+            if (updatedJobList.length > 0)
+              finalTaskData = {
+                ...finalTaskData,
+                [currentTask]: updatedJobList,
+              };
+          }
+        }
+      }
+      // console.log("Final Logbook : ", logbooks);
+
+      console.log("Final Task : ", finalTaskData);
+      setTaskOrTagData(finalTaskData);
+
+      if (assetOrUserData.length > 0) {
+        const filteredAssetOrUserData = assetOrUserData.filter((item) =>
+          selectedLogbook.includes(item.logBook)
+        );
+        console.log("Filtered assetOrUserData:", filteredAssetOrUserData);
+        setAssetOrUserData(filteredAssetOrUserData);
+      }
+    }
+  };
   const handleSelectAllLogbookChange = (event) => {
     setSelectAllLogbook(event.target.checked);
     setSelectedLogbook(event.target.checked ? logbooks : []);
@@ -239,8 +170,6 @@ export default function FilterSidebar({ sidebar }) {
   };
 
   const handleCardClick = () => {
-    // Add your logic for the Card button click here
-    // console.log('Card button clicked');
     setIsCardClick(true);
     setIsTimelineClick(false);
     setIsTebularClick(false);
@@ -248,20 +177,19 @@ export default function FilterSidebar({ sidebar }) {
   };
 
   const handleTimelineClick = () => {
-    // Add your logic for the Timeline button click here
-    // console.log('Timeline button clicked');
     setIsCardClick(false);
     setIsTimelineClick(true);
     setIsTebularClick(false);
   };
 
   const handleTabularClick = () => {
-    // Add your logic for the Tabular button click here
-    //console.log('Tabular button clicked');
     setIsCardClick(false);
     setIsTimelineClick(false);
     setIsTebularClick(true);
     setVisible(false);
+  };
+  const handleSubmit = () => {
+    updateTableData();
   };
 
   return (
@@ -408,6 +336,7 @@ export default function FilterSidebar({ sidebar }) {
                   icon={faFilter}
                 />
               }
+              onClick={handleSubmit}
             />
           </div>
         </div>
@@ -421,7 +350,6 @@ export default function FilterSidebar({ sidebar }) {
           severity="success"
           aria-label="Search"
           onClick={() => {
-            console.log("visible ", visible);
             setVisible(true);
           }}
         />
