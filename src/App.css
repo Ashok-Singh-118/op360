@@ -14,6 +14,8 @@ body{
   }
   
 
+  .MuiToolbar-root{display: none !important;}
+.MuiDrawer-root{display: none !important;}
   /* Common Style */
   .p-dialog .p-dialog-header{
     padding: 1rem 1rem 0.2rem 1rem !important;
