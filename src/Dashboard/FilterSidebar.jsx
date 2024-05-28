@@ -48,6 +48,8 @@ export default function Dashboard() {
   const [isCardClick, setIsCardClick] = useState(false);
   const [isTimelineClick, setIsTimelineClick] = useState(false);
 
+  const [containerSize, setContainerSize] = useState("xl");
+
   useEffect(() => {
     setLoading(true);
     fetchLogbooksAndAssets(fromDate, toDate, groupBy)
@@ -55,6 +57,8 @@ export default function Dashboard() {
         ([logbooksData, assetsData, tabularDataResponse, cardDataResponse]) => {
           if (Array.isArray(logbooksData)) {
             setLogbooks(logbooksData);
+            setSelectAllLogbook(logbooksData);
+            setSelectedLogbook(logbooksData);
           } else {
             console.error(
               "Logbooks data received is not an array:",
@@ -64,6 +68,8 @@ export default function Dashboard() {
 
           if (Array.isArray(assetsData)) {
             setAssets(assetsData);
+            setSelectAllAsset(assetsData);
+            setSelectedAsset(assetsData);
           } else {
             console.error("Assets data received is not an array:", assetsData);
           }
@@ -93,14 +99,16 @@ export default function Dashboard() {
   }, [fromDate, toDate, groupBy]);
 
   const updateTableData = () => {
-    console.log("Selected Logbooks:", selectedLogbook);
+    console.log("Selected Logbooks: ", selectedLogbook);
+    console.log("Selected Assets : ", selectedAsset);
     // console.log("taskOrTagData before filtering:", taskOrTagData);
     // console.log("assetOrUserData before filtering:", assetOrUserData);
 
     // console.log("keys : ", Object.keys(taskOrTagData));
     let finalTaskData = {};
+    let finalAssetData = {};
 
-    if (selectedLogbook.length > 0) {
+    if (selectedLogbook.length > 0 && selectedAsset.length > 0) {
       if (originalTaskOrTagData) {
         for (const currentTask in originalTaskOrTagData) {
           // console.log("key : ", key);
@@ -116,8 +124,14 @@ export default function Dashboard() {
               console.log("Current Job : ", currentjob);
               currentjob?.actvityList?.forEach((currentActivity) => {
                 // logbooks.push(element.logbook);
-                if (selectedLogbook.includes(currentActivity.logbook))
-                  currentJobActivityList.push(currentActivity);
+                if (selectedLogbook.includes(currentActivity.logbook)) {
+                  const itemsArray = currentActivity.assetName
+                    .split(",")
+                    .map((item) => item.trim());
+                  if (itemsArray.some((item) => selectedAsset.includes(item))) {
+                    currentJobActivityList.push(currentActivity);
+                  }
+                }
               });
               if (currentJobActivityList.length === 0) {
                 return;
@@ -141,13 +155,53 @@ export default function Dashboard() {
       console.log("Final Task : ", finalTaskData);
       setTaskOrTagData(finalTaskData);
 
-      if (assetOrUserData.length > 0) {
-        const filteredAssetOrUserData = assetOrUserData.filter((item) =>
-          selectedLogbook.includes(item.logBook)
-        );
-        console.log("Filtered assetOrUserData:", filteredAssetOrUserData);
-        setAssetOrUserData(filteredAssetOrUserData);
+      if (originalAssetOrUserData) {
+        for (const currentTask in originalAssetOrUserData) {
+          // console.log("key : ", key);
+          if (originalAssetOrUserData.hasOwnProperty(currentTask)) {
+            const currentJobList = originalAssetOrUserData[currentTask];
+            // console.log("currentTask:", currentTask);
+            // console.log("currentJobList:", currentJobList);
+            // let currentActivityListArray = [];
+            let updatedJobList = [];
+            currentJobList?.forEach((currentjob) => {
+              // let currentJobActivityList = [];
+
+              console.log("Current Job : ", currentjob);
+              // currentjob?.actvityList?.forEach((currentActivity) => {
+              // logbooks.push(element.logbook);
+              console.log("currentjob.logbook : ", currentjob.logBook);
+              if (selectedLogbook.includes(currentjob.logBook)) {
+                const itemsArray = currentjob.assets
+                  .split(",")
+                  .map((item) => item.trim());
+                console.log("Item array : ", itemsArray);
+                if (itemsArray.some((item) => selectedAsset.includes(item))) {
+                  updatedJobList.push(currentjob);
+                }
+              }
+              // });
+              // if (currentJobActivityList.length === 0) {
+              //   return;
+              // }
+              // const updatedJob = {
+              //   ...currentjob,
+              //   actvityList: currentJobActivityList,
+              // };
+              // updatedJobList.push(updatedJob);
+            });
+            console.log("updatedJobList : ", updatedJobList);
+            if (updatedJobList.length > 0)
+              finalAssetData = {
+                ...finalAssetData,
+                [currentTask]: updatedJobList,
+              };
+          }
+        }
       }
+
+      console.log("Final Asset : ", finalAssetData);
+      setAssetOrUserData(finalAssetData);
     }
   };
   const handleSelectAllLogbookChange = (event) => {
@@ -171,6 +225,7 @@ export default function Dashboard() {
   };
 
   const handleCardClick = () => {
+    setContainerSize("lg");
     setIsCardClick(true);
     setIsTimelineClick(false);
     setIsTebularClick(false);
@@ -184,6 +239,7 @@ export default function Dashboard() {
   };
 
   const handleTabularClick = () => {
+    setContainerSize("xl");
     setIsCardClick(false);
     setIsTimelineClick(false);
     setIsTebularClick(true);
@@ -194,8 +250,16 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="card flex justify-content-center">
-      <Sidebar visible={visible} onHide={() => setVisible(false)} position="right">
+    <div
+      className="card flex justify-content-center"
+      // style={{ zIndex: "-99999999999999999" }}
+    >
+      <Sidebar
+        // style={{ zIndex: "99999999999999999" }}
+        visible={visible}
+        onHide={() => setVisible(false)}
+        position="right"
+      >
         <div>
           <div className="flex-auto" style={{ marginTop: "0.7rem" }}>
             <label htmlFor="fromDate" className="font-bold block mb-2">
@@ -357,7 +421,7 @@ export default function Dashboard() {
       </div> */}
       <div>
         <Fab
-          sx={{ position: "fixed", left: "90%", top: "10%" }}
+          sx={{ position: "fixed", left: "90%", top: "0.5%", zIndex: "950910" }}
           onClick={() => {
             console.log("visible ", visible);
             setVisible(true);
@@ -371,7 +435,7 @@ export default function Dashboard() {
           />
         </Fab>
       </div>
-      <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
+      <Container maxWidth={containerSize} sx={{ padding: "0 !important" }}>
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
           <div className="spinner-container">
             <ProgressSpinner style={{ width: "175px", height: "175px" }} />
