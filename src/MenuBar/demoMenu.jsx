@@ -22,7 +22,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { TreeView } from "@mui/x-tree-view/TreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { Button } from "@mui/material";
-import "font-awesome/css/font-awesome.min.css";
+// import "font-awesome/css/font-awesome.min.css";
 const drawerWidth = 240;
 
 const openedMixin = (theme) => ({
