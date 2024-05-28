@@ -9,6 +9,7 @@ export default function MyCheckBoxList(props) {
   const { list, page, checkBoxHandler, checkedList } = props;
 
   useEffect(() => {
+
     setPages(list);
 
     console.log(pages);
@@ -40,7 +41,7 @@ export default function MyCheckBoxList(props) {
 
     setSelectedCategories(_selectedCategories);
 
-    props.checkBoxHandler(_selectedCategories);
+    // props.checkBoxHandler(_selectedCategories);
   };
 
   return (
@@ -56,6 +57,7 @@ export default function MyCheckBoxList(props) {
             console.log(page);
 
             if(checkedList && checkedList.includes(page.value))
+               
                 checked = true;
 
                 console.log(checked);
@@ -87,9 +89,22 @@ export default function MyCheckBoxList(props) {
                         console.log(e.value);
 
                         // list.push({key : list.length + 1,value : e.value});
-                    
+
+                        if(checkedList && checkedList.includes(page.value)){
+                          
+                        let index = checkedList.indexOf(e.value);
+
+                         if(index !== -1)
+                            checkedList.splice(index,1);
+                        }
+                        else {
+                          
+                        if(checkedList)
+                          checkedList.push(e.value);
+                        }
+
                       }} 
-                      checked={checked}
+                      checked={checkedList && checkedList.includes(page.value)}
                     />
                     <div style={{ position: "relative", top: "50",left : '2rem',marginBottom : '1rem'}}>
                       {page.value}
