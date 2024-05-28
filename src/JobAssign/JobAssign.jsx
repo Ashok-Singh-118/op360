@@ -86,7 +86,7 @@ const JobAssign = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [calendarEv, setCalendarEv] = useState(null);
-
+  const [allAssetGroupData,setAllAssetGroupData]=useState([])
   const [assetGroup, setAssetGroup] = useState("");
   const [assetGroupList, setAssetGroupList] = useState([]);
   const [selectedOption, setSelectedOption] = useState("");
@@ -244,13 +244,15 @@ const fetchAllCalendarEvents=async()=>
 // setfilteredEventsList(filteredEvents)
 let filteredEvents = [];
     let selectedTime = dayjs();
-    console.log("Month: ", selectedTime.month());
+    console.log("Month: ", selectedTime.month());//while fetching the month the index starts from 0
     console.log("Year: ", selectedTime.year());
     console.log("Date: ", selectedTime.date());
 
     calendarEvents.forEach((data) => {
         console.log('Data: ', data);
         let currentDate = dayjs(data.start);
+        console.log("Current Date: ", currentDate.format('YYYY-MM-DDTHH:mm:ss'));
+        console.log('Current Month using dayjs() : ',currentDate.month()) // Note : Month count starts from 0
         if (
             currentDate.date() === selectedTime.date() &&
             currentDate.month() === selectedTime.month() &&
@@ -312,8 +314,8 @@ let filteredEvents = [];
 // console.log('Selected Day : ',selectedDay)
     
     console.log("Date Selected in Calendar : ", dateselected);
-    const currentDate = new Date();
-    console.log('Current Date : ',currentDate)
+    // const currentDate = new Date();
+    // console.log('Current Date : ',currentDate)
     const selectedDate = dateselected.start;
     const selectedDay = selectedDate.getDate();
     const selectedMonth = selectedDate.getMonth() + 1; // Adding 1 to get 1-indexed months
@@ -340,13 +342,14 @@ let filteredEvents = [];
       
     } else {
       setOpenDialog(true);
-      if (dateselected.start.toLocaleDateString() === currentDate) {
-        setFromdate(dayjs(new Date()));
-        setSnackbarOpen(false)
-      } else {
-        setFromdate(dayjs(dateselected.start));
-        setSnackbarOpen(false)
-      }
+      // if (dateselected.start.toLocaleDateString() === currentDate) {
+      //   setFromdate(dayjs());
+      //   setSnackbarOpen(false)
+      // } else {
+      //   setFromdate(dayjs(dateselected.start));
+      //   setSnackbarOpen(false)
+      // }
+      setFromdate(dayjs())
 
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
@@ -678,6 +681,18 @@ const checkForValidationsJobDetailsModal=()=>
    console.log("Current Fromdate Day ",dayjs(fromdate).day())
     if (activeStep === 0) {
       console.log("Previous Page was Job Details");
+      if(dayjs().isAfter(fromdate))
+        {
+          console.error("From Date should be greater than current datetime ! ")
+          console.log("From Date  should not be in past ! ")
+          setSeverityText("Job can't be assigned in past ! Selected Time : "+fromdate.format("YYYY-MM-DD HH:mm"))
+          setSeverityType('error')
+          setSnackbarOpen(true)
+          setIsSaveDisabled(false)
+          return;
+        }
+
+
       //Saturday-Sunday Check
         //Sat-Sunday  check 
         if (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0))  //i.e saturday or sunday selection need to be checked
@@ -703,6 +718,9 @@ const checkForValidationsJobDetailsModal=()=>
       const validFields=checkForValidationsJobDetailsModal();
       if(!validFields)
       {
+        setSeverityText('Fill the required data ! ')
+        setSeverityType('error')
+        setSnackbarOpen(true)
         return;
       }
       else{
@@ -970,7 +988,7 @@ const checkForValidationsJobDetailsModal=()=>
 
     if(dayjs().isAfter(fromdate))
     {
-      console.log("From Date is current datetime ! ")
+      console.log("From Date always  current datetime ! ")
       console.log("From Date  should not be in past ! ")
       setSeverityText("Job can't be assigned in past ! Selected Time : "+fromdate.format("YYYY-MM-DD HH:mm"))
       setSeverityType('error')
@@ -1103,17 +1121,21 @@ const handleListItemClick=async(data)=>
     );
 
    //If eventStart is less than the current date then the job should not be allowed to update/delete
-   if (
-    selectedYear < currentYear ||
-    (selectedYear === currentYear &&
-      (selectedMonth < currentMonth ||
-        (selectedMonth === currentMonth &&
-          (selectedDay < currentDay ||
-            (selectedDay === currentDay &&
-              (selectedHour < currentHour ||
-                (selectedHour === currentHour &&
-                  selectedMinute < currentMinute)))))))
-  ) 
+  //  if (
+  //   selectedYear < currentYear ||
+  //   (selectedYear === currentYear &&
+  //     (selectedMonth < currentMonth ||
+  //       (selectedMonth === currentMonth &&
+  //         (selectedDay < currentDay ||
+  //           (selectedDay === currentDay &&
+  //             (selectedHour < currentHour ||
+  //               (selectedHour === currentHour &&
+  //                 selectedMinute < currentMinute)))))))
+  // ) 
+  const isSameOrBefore = require("dayjs/plugin/isSameOrBefore");
+  dayjs.extend(isSameOrBefore);
+
+  if(dayjs().isSameOrBefore(dayjs(data.start)))
       {
         console.log('Previous date was selected !')
         setSeverityText(`Past Job cannot be modified ! `)
@@ -1420,6 +1442,8 @@ const handleListItemClick=async(data)=>
                             setValidationForJobDetailsForModal={
                               setValidationForJobDetailsForModal
                             }
+                            allAssetGroupData={allAssetGroupData}
+                            setAllAssetGroupData={setAllAssetGroupData}
                           />
                         </Container>
                       </Grid>

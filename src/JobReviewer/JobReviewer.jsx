@@ -34,11 +34,9 @@ const JobReviewer = () => {
   const [filter,setFilter]=useState("")
   const navigate=useNavigate()
   const reviewer='info@greenwave.co.in'
-  //useEffect(()=>{////console.log("Jobs::::"+JSON.stringify(jobs))},[jobs])
   
   const fetchData=async()=>{
     try {
-      //////console.log("Step 0")
       const username = 'user123';
       const password = 'pass123';
 
@@ -62,10 +60,7 @@ const JobReviewer = () => {
     let pendingCountUpdate=0
     let approvedCountUpdate=0
     let rejectedCountUpdate=0
-    //////console.log("Step 1")
       jobDetails.forEach(element => {
-        ////console.log("ELEMENT::"+element.jobID)
-        ////////console.log("ELEMENT::"+element.reviewStarted)
         if(element.jobStatus!=='Not Started'){
             pendingCountUpdate=pendingCountUpdate+1
         }
@@ -96,7 +91,6 @@ const JobReviewer = () => {
       const check = row.task.activityList.every((activity) => {
           return activity.actvityStatus === 'Completed';
       });
-      ////////console.log("Check::" + check);
       
       return check; // Return the result
   }

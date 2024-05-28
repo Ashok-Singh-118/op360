@@ -44,7 +44,7 @@ export default function ActivityReviewTable({ rows,filter, setFilter }) {
 
 const handleFilterChange=(event)=>{
   console.log("Filter::"+event.target.value)
-  setFilter(event.target.value)
+  setFilter(event.target.value.trim())
   
 }
   const filteredRows = rows.filter((row) => {
@@ -216,16 +216,17 @@ const handleFilterChange=(event)=>{
         console.log("PDF");
         downloadFile(byteArray, 'document.pdf', 'application/pdf');
     }
+    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+      console.log("Excel");
+      downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
     // Check for Word (DOC, DOCX) signature bytes
     else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
         console.log("Word");
         downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     }
     // Check for Excel (XLS, XLSX) signature bytes
-    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-        console.log("Excel");
-        downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    }
+    
     else {
         console.log("Unknown");
         downloadFile(byteArray, 'file', 'application/octet-stream');

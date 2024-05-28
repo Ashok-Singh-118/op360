@@ -5,7 +5,7 @@ import NotFound from "./NotFound.component";
 import UserHomeDashboard from "./userhome/UserHomeDashboard.component";
 import TaskHome from "./taskmaster/TaskHome";
 import Test from "./test/Test";
-import Login from "./test/Login";
+// import Login from "./test/Login";
 import LogbookView from "./Logbook/View/LogBookView";
 import LogBookSelection from "./Logbook/View/LogBookSelection";
 import LogbookForm from "./Logbook/View/LogbookForm";
@@ -25,11 +25,15 @@ import SelfJobCreation from "./SelfJobCreation/SelfJobCreation";
 import LogbookReportView from "./Logbook/View/LogbookReportView";
 import LView from "./Logbook/View/LView";
 import Menubar from "./MenuBar/Menubar";
+import Login from "./Login/Login";
+import "font-awesome/css/font-awesome.min.css";
 
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
 import "react-toastify/dist/ReactToastify.css";
+import DemoMenu from "./MenuBar/demoMenu";
+import Dashboard from "./Dashboard/FilterSidebar";
 
 function App() {
   return (
@@ -42,7 +46,7 @@ function App() {
             <Route path="/userprofile" element={<UserHomeDashboard />} />
             <Route path="/taskhome" element={<TaskHome />} />
             <Route path="/taskapprove" element={<TaskReviewer />} />
-            <Route path="/login" element={<Login />} />
+            {/* <Route path="/login" element={<Login />} /> */}
             <Route path="/logbook" element={<LogBookSelection />} />
             <Route path="/logbookView" element={<LogbookView />} />
             <Route path="/assetMaster" element={<AssetMaster />} />
@@ -55,13 +59,15 @@ function App() {
             <Route path="/addTask" element={<AddTaskFormDialog />} />
             <Route path="/reportConfig" element={<ReportConfigurator />} />
             <Route path="/reportView" element={<ReportView />} />
-            <Route path="/jobPerformer" element={<JobPerformer />} />
+            <Route path="/Performer" element={<JobPerformer />} />
             <Route path="/activityReviewer" element={<ActivityReviewer />} />
             <Route path="/selfJobCreation" element={<SelfJobCreation />} />
             <Route path="/jobReviewer" element={<JobReviewer />} />
             <Route path="/logbookReportView" element={<LogbookReportView />} />
             <Route path="/logbookForm" element={<LogbookForm />} />
             <Route path="/lView" element={<LView />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/login" element={<Login />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Menubar>

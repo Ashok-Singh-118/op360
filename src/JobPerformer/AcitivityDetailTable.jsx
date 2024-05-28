@@ -3,7 +3,7 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Rating } from "primereact/rating";
 import { Tag } from "primereact/tag";
-import { Box, Button, IconButton, InputAdornment, TextField, Tooltip } from "@mui/material";
+import { Box, Button, IconButton, InputAdornment, Modal, TextField, Tooltip } from "@mui/material";
 import { PrimeReactProvider } from "primereact/api";
 import SearchIcon from '@mui/icons-material/Search';
 
@@ -21,6 +21,11 @@ import  axios  from 'axios'
 export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails}) {
   const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
+  const [fileUrl, setFileUrl] = useState(null);
+  const [fileType, setFileType] = useState(null);
+  const [openModal, setOpenModal] = useState(false);
+
+
   const navigate=useNavigate()
   const filteredRows = activityDetails.filter((row) => {
     if (activityDetails && activityDetails.length > 0) {
@@ -30,23 +35,15 @@ export default function ActivityDetailTable({ activityDetails,filter,setFilter, 
     }
     
   });
-  console.log("activityDetails=>"+JSON.stringify(filteredRows)) 
   
     function parseDateTime(dateTimeString) {
     
-    ////console.log("PArse date time::"+dateTimeString)
       let [datePart, timePart] = dateTimeString.split(", ");
       if(timePart===undefined)
       [datePart, timePart] = dateTimeString.split(" ");
-    ////console.log(timePart+"***************"+datePart)
-    //////console.log(timePart)
-    // Split the date part into day, month, and year
     const [day, month, year] = datePart.split("-").map(Number);
+const [hours, minutes, seconds] = timePart.split(":").map(Number);
 
-    // Split the time part into hours, minutes, and seconds
-    const [hours, minutes, seconds] = timePart.split(":").map(Number);
-
-    // Create a new Date object
     return new Date(year, month - 1, day, hours, minutes, seconds);
 }
     function compareObjects(obj1, obj2) {
@@ -54,15 +51,12 @@ export default function ActivityDetailTable({ activityDetails,filter,setFilter, 
   const keys1 = Object.keys(obj1);
   const keys2 = Object.keys(obj2);
   if (keys1.length !== keys2.length) {
-      //////console.log("Length mismatched:") 
     return false;
   }
 
   // Check if all property values match
   for (const key of keys1) {
     if (obj1[key] !== obj2[key]) {
-        //////console.log("Key mismatched:"+key+"-------"+obj1[key] +"!=="+ obj2[key]) 
-    
     return false;
     }
   }
@@ -70,14 +64,7 @@ export default function ActivityDetailTable({ activityDetails,filter,setFilter, 
   return true;
 }
 function handleLinkClick(row)  {
-  console.log("handleClick Reviewer",{
-    jobId: "row.jobID",
-    activityId: "activity.activityId",
-    userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-    formName: "activity.logbook",
-    versionNumber: null,
-    transactionData:null,//for the first time the transaction data is null
-  })
+    
   navigate("/LogbookForm",  {
     state:{
       jobId: row.jobId,
@@ -95,17 +82,11 @@ function handleLinkClick(row)  {
   // });
 }
 const handleFilterChange=(event)=>{
-  //console.log("Filter::"+event.target.value)
   setFilter(event.target.value)
-  
-}
+  }
 
 const handleFileUpload = (event,rowData) => {
-    //////console.log("Handle file upload")
-  // Clear previous image URL when selecting a new file
-  const file = event.target.files[event.target.files.length - 1];
-  //rowData.actFile=(URL.createObjectURL(file)); 
-  ////////console.log("File name:"+rowData.actFile)
+    const file = event.target.files[event.target.files.length - 1];
   if (file) {
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -122,7 +103,31 @@ const handleFileUpload = (event,rowData) => {
     };
     reader.readAsDataURL(file);
   }
-  
+  console.log("Row data,",rowData)
+  const data=rowData
+  let foundJob=null
+      jobDetails.forEach(job => {
+         
+        if (job.jobID === data.jobid) {
+            // Filter the activity list to keep only the activity with the matching ID
+            const matchingActivity = job.task.activityList.map(activity => {
+                if (activity.activityId === data.activityId) {
+                    return { 
+                        ...activity, 
+                        activityFileData:fileContent!=null?Array.from(fileContent):activity.activityFileData
+                    };
+                }else return null
+                
+            }).filter(activity=>(activity!==null));
+            // If a matching activity is found, update the job object with the filtered activity list
+            if (matchingActivity.length > 0) {
+                job.task.activityList = matchingActivity;
+                job.jobStatus=job.jobStatus==='Not Started'?'Started':job.jobStatus
+                foundJob = job;
+            }
+        }
+      })
+      submitToDb(foundJob)
   }
 
   const convertToDate=(date)=>{
@@ -137,6 +142,7 @@ const handleFileUpload = (event,rowData) => {
           );
           return scheduledDate;
   }
+  
   const handleStartButtonClick = (data) => {
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
@@ -147,8 +153,7 @@ const handleFileUpload = (event,rowData) => {
     else
         
       startTime=new Date();
-      //////console.log("Starttime::"+startTime+"____"+stopTime)
-    let foundJob=null
+      let foundJob=null
       jobDetails.forEach(job => {
          
         if (job.jobID === data.jobid) {
@@ -160,7 +165,7 @@ const handleFileUpload = (event,rowData) => {
                         actualActivityStartTime: (startTime), 
                         actualActivityEndTime: (stopTime),
                         actvityStatus: data.activityStatus==='Not Started'?'Started':'Sent For Approval',
-                        activityFileData:fileContent!=null?Array.from(fileContent):null
+                        activityFileData:fileContent!=null?Array.from(fileContent):activity.activityFileData
                     };
                 }else return null
                 
@@ -173,51 +178,8 @@ const handleFileUpload = (event,rowData) => {
             }
         }
     });
-    //////console.log("File content=="+JSON.stringify(foundJob))
     setFileContent(null)
     submitToDb(foundJob)
-//     if(submitToDb(foundJob)===false)
-//         return
-//       ////////console.log(JSON.stringify(foundJob))
-//     var options = {
-//             timeZone: 'Asia/Kolkata',
-//             hour12: false, // Use 24-hour format
-//             day: '2-digit',
-//             month: '2-digit',
-//             year: 'numeric',
-//             hour: '2-digit',
-//             minute: '2-digit',
-//             second: '2-digit',
-//           };
-//     let data1 = { 
-//         ...data,
-//         activityStatus: data.activityStatus==='Not Started'||data.activityStatus==='Rejected'?'Started':'Sent For Approval',
-//         activityActualstart: startTime!==null?startTime.toLocaleString('en-IN', options).replace(/\//g, '-'):'-',
-//         activityActualend: stopTime!==null?stopTime.toLocaleString('en-IN', options).replace(/\//g, '-'):'-'
-// };
-//     const updatedActivity = activityDetails.map(activity => {
-//     if (compareObjects(activity,data)) {
-//         return {
-//             jobname: data1.jobname,
-//             jobid: data1.jobid,
-//             scheduledStartTime: data1.scheduledStartTime,
-//             scheduledEndTime: data1.scheduledEndTime,
-//             activityName: data1.activityName,
-//             activityId: data1.activityId,
-//             logbook: data1.logbook,
-//             activityStatus: data1.activityStatus,
-//             activityActualstart: data1.activityActualstart,
-//             activityActualend: data1.activityActualend,
-        
-        
-//         };
-//     } else {
-//         // Keep the object unchanged
-//         return activity;
-//     }
-// });
-     
-//     setActivityDetails(updatedActivity);
   };
   const updateJobStatus=async(jobid)=>{
     try{
@@ -231,6 +193,7 @@ const handleFileUpload = (event,rowData) => {
   }
   const submitToDb=async(job)=>{
       try{
+        console.log("Submit to db called")
       const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
           headers: {
             "Content-Type": "application/json"
@@ -239,8 +202,7 @@ const handleFileUpload = (event,rowData) => {
           
         });
         if(response.ok){
-          console.log("Response.ok")
-         updateJobStatus(job.jobID)
+          updateJobStatus(job.jobID)
           return true
         }
       }catch{
@@ -257,6 +219,94 @@ const handleFileUpload = (event,rowData) => {
   const BoldTableCell = styled(TableCell)(({ theme }) => ({
     fontWeight: 'bold',
   }));
+
+  /*
+  Mime type signature:
+  */
+  const handleDownloadFileClick = (file) => {
+    console.log("Download File method invoked",file);
+    if(file===undefined)
+      return
+     // Decode the Base64 string
+     const byteCharacters = atob(file);
+ 
+     // Convert to byte array
+     const byteNumbers = new Array(byteCharacters.length);
+     for (let i = 0; i < byteCharacters.length; i++) {
+         byteNumbers[i] = byteCharacters.charCodeAt(i);
+     }
+     const byteArray = new Uint8Array(byteNumbers);
+     // Check for Excel (XLS, XLSX) signature bytess
+     if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+      console.log("ZIP");
+      downloadFile(byteArray, 'archive.zip', 'application/zip');
+  }
+     // Check for PNG signature bytes
+     else if (checkSignature(byteArray, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
+         console.log("PNG");
+         downloadFile(byteArray, 'image.png', 'image/png');
+     }
+     // Check for JPEG signature bytes
+     else if (checkSignature(byteArray, [0xFF, 0xD8, 0xFF])) {
+         console.log("JPEG");
+         downloadFile(byteArray, 'image.jpg', 'image/jpeg');
+     }
+     // Check for PDF signature bytes
+     else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
+         console.log("PDF");
+         downloadFile(byteArray, 'document.pdf', 'application/pdf');
+     }
+     else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+       console.log("Excel");
+       downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+   }
+     // Check for Word (DOC, DOCX) signature bytes
+     else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+         console.log("Word");
+         downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+     }
+     
+     else {
+         console.log("Unknown");
+         downloadFile(byteArray, 'file', 'application/octet-stream');
+     }
+};
+
+const checkSignature = (byteArray, signature) => {
+    for (let i = 0; i < signature.length; i++) {
+        if (byteArray[i] !== signature[i]) {
+            return false;
+        }
+    }
+    return true;
+};
+
+const downloadFile = (byteArray, fileName, mimeType) => {
+  const blob = new Blob([byteArray], { type: mimeType });
+
+  // Create URL for the Blob
+  const url = URL.createObjectURL(blob);
+
+  // Create a link element
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', fileName); // Set the download attribute with the desired file name
+
+  // Append the link to the body
+  document.body.appendChild(link);
+
+  // Programmatically click the link to trigger the download
+  link.click();
+
+  // Clean up
+  URL.revokeObjectURL(url);
+  document.body.removeChild(link);
+};
+const handleCloseModal = () => {
+  setOpenModal(false);
+  setFileUrl(null);
+  setFileType(null);
+};
   
   return (
     <Box sx={{ padding: "1rem" }}>
@@ -311,6 +361,7 @@ const handleFileUpload = (event,rowData) => {
               <BoldTableCell>Activity Start</BoldTableCell>
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
+              
               <BoldTableCell>Start</BoldTableCell>
             </TableRow>
           </TableHead>
@@ -329,14 +380,25 @@ const handleFileUpload = (event,rowData) => {
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' ?
+                <TableCell>{row.activityStatus === 'Started' &&
                   <Button component="label" variant="contained" color="primary">
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
-                  </Button> :
-                  <Typography>{row.actFile}</Typography>
-                }</TableCell>
+                  </Button> 
+                }&nbsp;&nbsp;
+                {row.attachmentData && 
+                <Button
+                component="label"
+                variant="contained"
+                color="primary"
+                onClick={() => handleDownloadFileClick(row.attachmentData)}
+              >
+                Download File
+              </Button>
+              }
+                </TableCell>
+                
                 <TableCell>
                   <Button
                     variant="contained"
@@ -388,7 +450,9 @@ const handleFileUpload = (event,rowData) => {
               <BoldTableCell>Activity Start</BoldTableCell>
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
+              
               <BoldTableCell>Start</BoldTableCell>
+              
             </TableRow>
           </TableHead>
           <TableBody>
@@ -407,15 +471,26 @@ const handleFileUpload = (event,rowData) => {
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' ?
+                <TableCell>{row.activityStatus === 'Started' &&
                   <Button component="label" variant="contained" color="primary">
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
-                  </Button> :
-                  <Typography>{row.actFile}</Typography>
-                }</TableCell>
+                  </Button> 
+                }&nbsp;&nbsp;
+                {row.attachmentData && 
+                <Button
+                component="label"
+                variant="contained"
+                color="primary"
+                onClick={() => handleDownloadFileClick(row.attachmentData)}
+              >
+                Download File
+              </Button>
+              }
+                </TableCell>
                 <TableCell>
+                
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
@@ -465,7 +540,9 @@ const handleFileUpload = (event,rowData) => {
               <BoldTableCell>Activity Start</BoldTableCell>
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
+              
               <BoldTableCell>Start</BoldTableCell>
+              
             </TableRow>
           </TableHead>
           <TableBody>
@@ -484,14 +561,24 @@ const handleFileUpload = (event,rowData) => {
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' ?
+                <TableCell>{row.activityStatus === 'Started' &&
                   <Button component="label" variant="contained" color="primary">
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
-                  </Button> :
-                  <Typography>{row.actFile}</Typography>
-                }</TableCell>
+                  </Button> 
+                }&nbsp;&nbsp;
+                {row.attachmentData && 
+                <Button
+                component="label"
+                variant="contained"
+                color="primary"
+                onClick={() => handleDownloadFileClick(row.attachmentData)}
+              >
+                Download File
+              </Button>
+              }
+                </TableCell>
                 <TableCell>
                   <Button
                     variant="contained"
@@ -507,6 +594,31 @@ const handleFileUpload = (event,rowData) => {
       </TableContainer>
       </Box>
     }
+    <Modal
+        open={openModal}
+        onClose={handleCloseModal}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+      >
+        <Box
+          sx={{
+             position: 'absolute',
+              top: '50%',
+              left: '50%',
+               width:'50%',
+               height:'50%',
+             transform: 'translate(-50%, -50%)',
+              bgcolor: 'background.paper',
+              boxShadow: 24,
+              p: 4,
+              
+          }}
+        >
+          {fileUrl && (
+            <iframe src={fileUrl} title="File Preview" width="100%" height="100%" />
+          )}
+        </Box>
+      </Modal>
     </Box>
   );
 }

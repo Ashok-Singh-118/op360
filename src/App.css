@@ -14,6 +14,7 @@ body{
   }
   
 
+
   /* Common Style */
   .p-dialog .p-dialog-header{
     padding: 1rem 1rem 0.2rem 1rem !important;
@@ -23,6 +24,18 @@ body{
 }
 .resetDialog{
   background: #00000002 !important;
+}
+
+/* MenuSection Style */
+.menuTreeSectionStyle .MuiTreeItem-content .MuiTreeItem-label{
+background-color: rgb(255, 0, 0) !important;
+}
+.menuTreeSectionStyle .MuiTreeItem-content .MuiTreeItem-iconContainer{
+  background: green;
+  width: 0;
+}
+.menuTreeSectionStyle .MuiTreeItem-content{
+  padding: 0;
 }
 
 
