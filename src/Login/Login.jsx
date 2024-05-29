@@ -61,7 +61,7 @@ function Login() {
     const loggedIn = await login(username, password);
     let token = "";
     if (loggedIn) {
-      if (sessionStorage.getItem("token") !== null) {
+      if (sessionStorage.getItem("token") !== null&& sessionStorage.getItem("token")!=="") {
         token = sessionStorage.getItem("token");
         navigate("/userprofile");
       }
