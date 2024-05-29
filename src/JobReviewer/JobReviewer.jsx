@@ -14,10 +14,9 @@ import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 import ThumbDownOutlinedIcon from "@mui/icons-material/ThumbDownOutlined";
 import React, { useEffect, useState } from "react";
 import ApprovedTable from "./ApproveTable";
-import axios from 'axios';
+import axios from "axios";
 import Chart from "./Chart";
 import { useNavigate } from "react-router-dom";
-
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -26,86 +25,85 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
 }));
 
 const JobReviewer = () => {
+  const [jobs, setJobs] = useState([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [approvedCount, setApprovedCount] = useState(0);
+  const [rejectedCount, setRejectedCount] = useState(0);
+  const [filter, setFilter] = useState("");
+  const navigate = useNavigate();
+  // const reviewer='info@greenwave.co.in'
+  const reviewer = sessionStorage.getItem("username");
 
-  const [jobs,setJobs]=useState([])
-  const [pendingCount,setPendingCount]=useState(0)
-  const [approvedCount,setApprovedCount]=useState(0)
-  const [rejectedCount,setRejectedCount]=useState(0)
-  const [filter,setFilter]=useState("")
-  const navigate=useNavigate()
-  const reviewer='info@greenwave.co.in'
-  
-  const fetchData=async()=>{
+  const fetchData = async () => {
     try {
-      const username = 'user123';
-      const password = 'pass123';
+      const username = "user123";
+      const password = "pass123";
 
       // Encode the username and password in base64
       const credentials = btoa(`${username}:${password}`);
-      
-        const response = await axios.get(`http://localhost:8099/jobs/jobreview/${reviewer}`, {
+
+      const response = await axios.get(
+        `http://localhost:8099/jobs/jobreview/${reviewer}`,
+        {
           headers: {
             Authorization: `Basic ${credentials}`,
-            "Content-Type": "application/json"
-          }
-        });
-        const data = response.data;
-        let jobDetails = data.map((job) => ({
-          ...job,
-          reviewStarted: isReviewStarted(job)
-          
-      }
-    
-    ));
-    let pendingCountUpdate=0
-    let approvedCountUpdate=0
-    let rejectedCountUpdate=0
-      jobDetails.forEach(element => {
-        if(element.jobStatus!=='Not Started'){
-            pendingCountUpdate=pendingCountUpdate+1
+            "Content-Type": "application/json",
+          },
         }
-          if(element.jobStatus==='Completed')
-            approvedCountUpdate=approvedCountUpdate+1
-            if(element.jobStatus==='Rejected')
-            rejectedCountUpdate=rejectedCountUpdate+1
+      );
+      const data = response.data;
+      let jobDetails = data.map((job) => ({
+        ...job,
+        reviewStarted: isReviewStarted(job),
+      }));
+      let pendingCountUpdate = 0;
+      let approvedCountUpdate = 0;
+      let rejectedCountUpdate = 0;
+      jobDetails.forEach((element) => {
+        if (element.jobStatus !== "Not Started") {
+          pendingCountUpdate = pendingCountUpdate + 1;
+        }
+        if (element.jobStatus === "Completed")
+          approvedCountUpdate = approvedCountUpdate + 1;
+        if (element.jobStatus === "Rejected")
+          rejectedCountUpdate = rejectedCountUpdate + 1;
       });
-      setPendingCount(pendingCountUpdate)
+      setPendingCount(pendingCountUpdate);
       //setApprovedCount(approvedCountUpdate)
-      setRejectedCount(rejectedCountUpdate)
-         setJobs(jobDetails)
-        //////console.log("Step 2")
-        
-        const responseApprovedCount = await axios.get(`http://localhost:8084/tasks/getCompletedJobCount/${reviewer}`, {
+      setRejectedCount(rejectedCountUpdate);
+      setJobs(jobDetails);
+      //////console.log("Step 2")
+
+      const responseApprovedCount = await axios.get(
+        `http://localhost:8084/tasks/getCompletedJobCount/${reviewer}`,
+        {
           headers: {
-            "Content-Type": "application/json"
-          }
-        });
-        let approvedJobCount=responseApprovedCount.data
-        console.log("ApprovedJob count:",approvedJobCount)
-        setApprovedCount(approvedJobCount)
-      }catch{
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      let approvedJobCount = responseApprovedCount.data;
+      console.log("ApprovedJob count:", approvedJobCount);
+      setApprovedCount(approvedJobCount);
+    } catch {}
+  };
+  const isReviewStarted = (row) => {
+    const check = row.task.activityList.every((activity) => {
+      return activity.actvityStatus === "Completed";
+    });
 
-      }
-    }
-    const isReviewStarted = (row) => {
-      const check = row.task.activityList.every((activity) => {
-          return activity.actvityStatus === 'Completed';
-      });
-      
-      return check; // Return the result
-  }
+    return check; // Return the result
+  };
 
-    React.useEffect(()=>{
-      fetchData()
-    },[])
-    React.useEffect(()=>{
-      const interval = setInterval(() => {
-          fetchData()
-       
-     }, 1000);
-     return () => clearInterval(interval);
-   
-   },[])
+  React.useEffect(() => {
+    fetchData();
+  }, []);
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      fetchData();
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
   return (
     <>
       <Grid container>
@@ -124,7 +122,7 @@ const JobReviewer = () => {
                         variant="contained"
                         color="warning"
                         startIcon={<AutorenewOutlinedIcon fontSize="small" />}
-                        size="small" 
+                        size="small"
                       >
                         {pendingCount}
                       </Button>
@@ -133,9 +131,7 @@ const JobReviewer = () => {
                 </Grid>
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
-                    <PaddedPaper
-                      elevation={12} 
-                    >
+                    <PaddedPaper elevation={12}>
                       <Chart data={pendingCount} />
                     </PaddedPaper>
                   </Grid>
@@ -163,10 +159,8 @@ const JobReviewer = () => {
                 </Grid>
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
-                    <PaddedPaper
-                      elevation={12}
-                    >
-                      <Chart data={approvedCount}  />
+                    <PaddedPaper elevation={12}>
+                      <Chart data={approvedCount} />
                     </PaddedPaper>
                   </Grid>
                 </Grid>
@@ -193,10 +187,8 @@ const JobReviewer = () => {
                 </Grid>
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
-                    <PaddedPaper
-                      elevation={12}
-                    >
-                      <Chart data={rejectedCount}/> 
+                    <PaddedPaper elevation={12}>
+                      <Chart data={rejectedCount} />
                     </PaddedPaper>
                   </Grid>
                 </Grid>
@@ -209,7 +201,11 @@ const JobReviewer = () => {
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
-                    <ApprovedTable filter={filter} setFilter={setFilter} rows={jobs}/>
+                    <ApprovedTable
+                      filter={filter}
+                      setFilter={setFilter}
+                      rows={jobs}
+                    />
                   </Box>
                 </PaddedPaper>
               </Grid>

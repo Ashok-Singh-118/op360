@@ -27,7 +27,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
-import HorizontalGraph from './HorizontalGraph'
+import HorizontalGraph from "./HorizontalGraph";
 import axios from "axios";
 import Menubar from "../MenuBar/Menubar";
 
@@ -50,257 +50,278 @@ const BootstrapTooltip = styled(({ className, ...props }) => (
 }));
 const styles = {
   container: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-start', // Align items at the top
-    height: '100%', // Ensure container takes full height of Paper
-    width:'100%'
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "flex-start", // Align items at the top
+    height: "100%", // Ensure container takes full height of Paper
+    width: "100%",
   },
 };
 const JobPerformer = () => {
   const [showCalendar, setshowCalendar] = useState(true);
   const [tabvalue, setTabvalue] = useState("1");
-  const [currentActivityDetails,setCurrentActivityDetails]=useState([])
-  const [pendingActivityDetails,setPendingActivityDetails]=useState([])
-  const [upcomingActivityDetails,setUpcomingActivityDetails]=useState([])
-  const [upcomingActivityCount,setUpcomingActivityCount]=useState(0)
-  const [approvedActivityCount,setApprovedActivityCount]=useState(0)
-  const [rejectedActivityCount,setRejectedActivityCount]=useState(0)
-  const [criticalCount,setCriticalCount]=useState(0)
-  const [normalCount,setNormalCount]=useState(0)
-  const [minorCount,setMinorCount]=useState(0)
-  const [jobData,setJobData]=useState(null)
-  const[calenderData,setCalenderData]=useState([])
-  const [dateBasedRows,setDateBasedRows]=useState([])
-  const [selectedDate,setSelectedDate]=useState(null)
-  const [filter,setFilter]=useState("")
-  const performer='ashok.singh@greenwave.co.in'
+  const [currentActivityDetails, setCurrentActivityDetails] = useState([]);
+  const [pendingActivityDetails, setPendingActivityDetails] = useState([]);
+  const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]);
+  const [upcomingActivityCount, setUpcomingActivityCount] = useState(0);
+  const [approvedActivityCount, setApprovedActivityCount] = useState(0);
+  const [rejectedActivityCount, setRejectedActivityCount] = useState(0);
+  const [criticalCount, setCriticalCount] = useState(0);
+  const [normalCount, setNormalCount] = useState(0);
+  const [minorCount, setMinorCount] = useState(0);
+  const [jobData, setJobData] = useState(null);
+  const [calenderData, setCalenderData] = useState([]);
+  const [dateBasedRows, setDateBasedRows] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [filter, setFilter] = useState("");
+  // const performer='ashok.singh@greenwave.co.in'
+  const performer = sessionStorage.getItem("username");
   const setInitialStates = () => {
-      //setshowCalendar(true);
-      //setTabvalue("1");
-      setCurrentActivityDetails([]);
-      setPendingActivityDetails([]);
-      setUpcomingActivityDetails([]);
-      setUpcomingActivityCount(0);
-      setApprovedActivityCount(0);
-      setRejectedActivityCount(0);
-      setCriticalCount(0);
-      setNormalCount(0);
-      setMinorCount(0);
-      setJobData(null);
-      setCalenderData([]);
-    };
-    const convertToDate=(date)=>{
-      const scheduledDateParts = date.split(/[T\-:]/);
-            const scheduledDate = new Date(
-              scheduledDateParts[0], // Year
-              scheduledDateParts[1]-1 , // Month (months are zero-based in JavaScript)
-              scheduledDateParts[2], // Day
-              scheduledDateParts[3], // Hour
-              scheduledDateParts[4], // Minute
-              scheduledDateParts[5].split('.')[0], // Second (remove milliseconds)
-            );
-            return scheduledDate;
-    }
-    const handleDateClick = (obj) => {
-      const match = calenderData.find((dateObj) => {
-        // Compare the date strings to find a match
-        return dateObj.date === obj.dateStr;
+    //setshowCalendar(true);
+    //setTabvalue("1");
+    setCurrentActivityDetails([]);
+    setPendingActivityDetails([]);
+    setUpcomingActivityDetails([]);
+    setUpcomingActivityCount(0);
+    setApprovedActivityCount(0);
+    setRejectedActivityCount(0);
+    setCriticalCount(0);
+    setNormalCount(0);
+    setMinorCount(0);
+    setJobData(null);
+    setCalenderData([]);
+  };
+  const convertToDate = (date) => {
+    const scheduledDateParts = date.split(/[T\-:]/);
+    const scheduledDate = new Date(
+      scheduledDateParts[0], // Year
+      scheduledDateParts[1] - 1, // Month (months are zero-based in JavaScript)
+      scheduledDateParts[2], // Day
+      scheduledDateParts[3], // Hour
+      scheduledDateParts[4], // Minute
+      scheduledDateParts[5].split(".")[0] // Second (remove milliseconds)
+    );
+    return scheduledDate;
+  };
+  const handleDateClick = (obj) => {
+    const match = calenderData.find((dateObj) => {
+      // Compare the date strings to find a match
+      return dateObj.date === obj.dateStr;
+    });
+
+    if (match) {
+      let matchingObjects = upcomingActivityDetails.filter((activity) => {
+        const scheduledStartDateTime =
+          activity.scheduledStartTime.split(",")[0];
+        const scheduledStartDate = scheduledStartDateTime.split("-");
+
+        // Extract the date components for comparison
+        const matchDate = new Date(match.date);
+
+        // Check if the date components match
+        const yearMatches =
+          Number(scheduledStartDate[2]) === matchDate.getFullYear();
+        const monthMatches =
+          Number(scheduledStartDate[1]) === matchDate.getMonth() + 1;
+        const dayMatches =
+          Number(scheduledStartDate[0]) === matchDate.getDate();
+
+        return yearMatches && monthMatches && dayMatches;
       });
-      
-      if (match) {
-        let matchingObjects = upcomingActivityDetails.filter((activity) => {
-          const scheduledStartDateTime = activity.scheduledStartTime.split(',')[0];
-          const scheduledStartDate = scheduledStartDateTime.split('-');
-        
-          // Extract the date components for comparison
-          const matchDate = new Date(match.date);
-        
-          // Check if the date components match
-          const yearMatches = Number(scheduledStartDate[2]) === matchDate.getFullYear();
-          const monthMatches = Number(scheduledStartDate[1]) === matchDate.getMonth() + 1;
-          const dayMatches = Number(scheduledStartDate[0]) === matchDate.getDate();
-        
-          return yearMatches && monthMatches && dayMatches;
-        });
-        
-        setDateBasedRows(matchingObjects)
-        setshowCalendar(false)
-        setSelectedDate(obj.dateStr)
-        
-      }
-    };
-    
-  const fetchData=async()=>{
+
+      setDateBasedRows(matchingObjects);
+      setshowCalendar(false);
+      setSelectedDate(obj.dateStr);
+    }
+  };
+
+  const fetchData = async () => {
     try {
-      const username = 'user123';
-      const password = 'pass123';
-      const responseUserGroup=await axios.get(`http://localhost:8082/usermodule/userbyuserid?userId=${performer}`, {
-        headers: {
-          
-          "Content-Type": "application/json"
+      const username = "user123";
+      const password = "pass123";
+      const responseUserGroup = await axios.get(
+        `http://localhost:8082/usermodule/userbyuserid?userId=${performer}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
         }
-      })
-      const responsedata=responseUserGroup.data
-      let dept=responsedata.payload.department
-      let groups=responsedata.payload.group
-      let userlist=performer.concat(",",dept.trim(),",",groups.join(","))
+      );
+      const responsedata = responseUserGroup.data;
+      let dept = responsedata.payload.department;
+      let groups = responsedata.payload.group;
+      let userlist = performer.concat(",", dept.trim(), ",", groups.join(","));
       const credentials = btoa(`${username}:${password}`);
-        const response = await axios.get(`http://localhost:8099/jobperform/joblistperformerlist/${userlist}`, {
+      const response = await axios.get(
+        `http://localhost:8099/jobperform/joblistperformerlist/${userlist}`,
+        {
           headers: {
             Authorization: `Basic ${credentials}`,
-            "Content-Type": "application/json"
-          }
-        });
-        
-        let data = response.data;
-         setJobData(data)
-        function getFormattedDateTime(currentDate) {
-          var options = {
-            //timeZone: 'Asia/Kolkata',
-            hour12: false, // Use 24-hour format
-            day: '2-digit',
-             month: '2-digit',
-             year: 'numeric',
-             hour: '2-digit',
-             minute: '2-digit',
-             second: '2-digit',
-           };
-           
-           if(currentDate===undefined)
-            return null
-           let date=new Date(currentDate)
-           return date.toLocaleString('en-IN', options).replace(/\//g, '-');
-          
+            "Content-Type": "application/json",
+          },
         }
-        
+      );
 
-        function getFormattedDate(currentDate) {
-          var options = {
-              timeZone: 'Asia/Kolkata',
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-          };
-          let date = new Date(currentDate);
-          return date.toLocaleString('en-IN', options).split('/').reverse().join('-');
+      let data = response.data;
+      setJobData(data);
+      function getFormattedDateTime(currentDate) {
+        var options = {
+          //timeZone: 'Asia/Kolkata',
+          hour12: false, // Use 24-hour format
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        };
+
+        if (currentDate === undefined) return null;
+        let date = new Date(currentDate);
+        return date.toLocaleString("en-IN", options).replace(/\//g, "-");
       }
-      
-        let upcomingActivity=[]
-        let pendingActivity=[]
-        let currentActivity=[]
-        let calenderDetails=[]
-        let approvedCount=0
-        let rejectedCount=0
-        let upcomingCount=0
-        let majorActivityCount=0
-        let minorActivityCount=0
-        let criticalActivityCount=0
-          data.forEach(item => {
-          const jobname = item.task.taskName;
-          const jobid=item.jobID
-          item.task.activityList.forEach(activity => {
-            const activityName = activity.activityName;
-            const logbook=activity.logbook;
-            const scheduledStartTime =(activity.scheduledActivityStartTime);
-            const scheduledEndTime = (activity.scheduledActivityEndTime);
-            
-            const activityActualstart=activity.actualActivityStartTime;
-            const activityActualend=activity.actualActivityEndTime;
-            const activityId=activity.activityId
-            const activityStatus=activity.actvityStatus;
-            const priority=item.priority
-            
-            getFormattedDateTime(scheduledStartTime)
-            const jobDetail={jobname:jobname,jobid:jobid,scheduledStartTime:getFormattedDateTime(scheduledStartTime),scheduledEndTime:getFormattedDateTime(scheduledEndTime)
-              ,activityName:activityName,activityId:activityId,performerType:activity.performerType,
-              logbook:logbook,activityStatus:activityStatus
-              ,activityActualstart:activityActualstart!==null?getFormattedDateTime(activityActualstart):'-',activityActualend:activityActualend!==null?getFormattedDateTime(activityActualend):'-'
-              ,actFile:activity.actFile,performer:activity.performer,attachmentData:activity.activityFileData
-            }
-            const currentDate = new Date();
 
-            const scheduledStart=new Date(scheduledStartTime)
-            
-            
-            const twelveHoursAgo = new Date(currentDate.getTime() - 12 * 60 * 60 * 1000); // Subtract 12 hours from the current date
+      function getFormattedDate(currentDate) {
+        var options = {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        };
+        let date = new Date(currentDate);
+        return date
+          .toLocaleString("en-IN", options)
+          .split("/")
+          .reverse()
+          .join("-");
+      }
 
-            if (
-              scheduledStart.getTime() < twelveHoursAgo.getTime() //&&
-              //(activityActualstart === null || activityActualend === null)
-            ){
-              
-              pendingActivity = [...pendingActivity, jobDetail];
+      let upcomingActivity = [];
+      let pendingActivity = [];
+      let currentActivity = [];
+      let calenderDetails = [];
+      let approvedCount = 0;
+      let rejectedCount = 0;
+      let upcomingCount = 0;
+      let majorActivityCount = 0;
+      let minorActivityCount = 0;
+      let criticalActivityCount = 0;
+      data.forEach((item) => {
+        const jobname = item.task.taskName;
+        const jobid = item.jobID;
+        item.task.activityList.forEach((activity) => {
+          const activityName = activity.activityName;
+          const logbook = activity.logbook;
+          const scheduledStartTime = activity.scheduledActivityStartTime;
+          const scheduledEndTime = activity.scheduledActivityEndTime;
+
+          const activityActualstart = activity.actualActivityStartTime;
+          const activityActualend = activity.actualActivityEndTime;
+          const activityId = activity.activityId;
+          const activityStatus = activity.actvityStatus;
+          const priority = item.priority;
+
+          getFormattedDateTime(scheduledStartTime);
+          const jobDetail = {
+            jobname: jobname,
+            jobid: jobid,
+            scheduledStartTime: getFormattedDateTime(scheduledStartTime),
+            scheduledEndTime: getFormattedDateTime(scheduledEndTime),
+            activityName: activityName,
+            activityId: activityId,
+            performerType: activity.performerType,
+            logbook: logbook,
+            activityStatus: activityStatus,
+            activityActualstart:
+              activityActualstart !== null
+                ? getFormattedDateTime(activityActualstart)
+                : "-",
+            activityActualend:
+              activityActualend !== null
+                ? getFormattedDateTime(activityActualend)
+                : "-",
+            actFile: activity.actFile,
+            performer: activity.performer,
+            attachmentData: activity.activityFileData,
+          };
+          const currentDate = new Date();
+
+          const scheduledStart = new Date(scheduledStartTime);
+
+          const twelveHoursAgo = new Date(
+            currentDate.getTime() - 12 * 60 * 60 * 1000
+          ); // Subtract 12 hours from the current date
+
+          if (
+            scheduledStart.getTime() < twelveHoursAgo.getTime() //&&
+            //(activityActualstart === null || activityActualend === null)
+          ) {
+            pendingActivity = [...pendingActivity, jobDetail];
+          }
+          const twelveHoursLater = new Date(
+            currentDate.getTime() + 12 * 60 * 60 * 1000
+          ); // Add 12 hours to the current date
+          if (
+            scheduledStart.getTime() >= twelveHoursAgo.getTime() &&
+            scheduledStart.getTime() < twelveHoursLater.getTime()
+          ) {
+            currentActivity = [...currentActivity, jobDetail];
+            calenderDetails = [
+              ...calenderDetails,
+              {
+                title: activityName,
+                date: getFormattedDate(
+                  activity.scheduledActivityStartTime
+                ).toString(),
+              },
+            ];
+          }
+          if (scheduledStart > twelveHoursLater) {
+            upcomingActivity = [...upcomingActivity, jobDetail];
+            const sevenDaysDate =
+              currentDate.getTime() + 7 * 24 * 60 * 60 * 1000;
+            if (scheduledStart.getTime() <= sevenDaysDate) {
+              upcomingCount = upcomingCount + 1;
             }
-            const twelveHoursLater = new Date(currentDate.getTime() + 12 * 60 * 60 * 1000); // Add 12 hours to the current date
-            if (
-              scheduledStart.getTime() >= twelveHoursAgo.getTime() && scheduledStart.getTime() < twelveHoursLater.getTime()
-            ) {
-              currentActivity = [...currentActivity, jobDetail];
-              calenderDetails = [...calenderDetails,{title:activityName,date:getFormattedDate(activity.scheduledActivityStartTime).toString()}]
-              
-            }
-            if (
-              scheduledStart > twelveHoursLater
-            ) {
-              upcomingActivity = [...upcomingActivity, jobDetail];
-              const sevenDaysDate = currentDate.getTime() + (7 * 24 * 60 * 60 * 1000);
-              if (scheduledStart.getTime() <= sevenDaysDate) {
-                upcomingCount = upcomingCount + 1;
-              }
-            
-            
-              }
-              if(activityStatus==='Completed')
-              approvedCount=approvedCount+1
-              if(activityStatus==='Rejected')
-              rejectedCount=rejectedCount+1
-            
-                if(priority==='Critical')
-                criticalActivityCount=criticalActivityCount+1
-                   
-                if(priority==='Major')
-                majorActivityCount=majorActivityCount+1
-                if(priority==='Minor')
-                minorActivityCount=minorActivityCount+1
-          });
+          }
+          if (activityStatus === "Completed") approvedCount = approvedCount + 1;
+          if (activityStatus === "Rejected") rejectedCount = rejectedCount + 1;
+
+          if (priority === "Critical")
+            criticalActivityCount = criticalActivityCount + 1;
+
+          if (priority === "Major") majorActivityCount = majorActivityCount + 1;
+          if (priority === "Minor") minorActivityCount = minorActivityCount + 1;
         });
-        setUpcomingActivityDetails(upcomingActivity)
-       setCurrentActivityDetails(currentActivity)
-       setPendingActivityDetails(pendingActivity)
-       setCalenderData(calenderDetails)
-       setCriticalCount(criticalActivityCount)
-       setMinorCount(minorActivityCount)
-       setNormalCount(majorActivityCount)
-       setApprovedActivityCount(approvedCount)
-       setRejectedActivityCount(rejectedCount)
-       setUpcomingActivityCount(upcomingCount)
-       
-      } catch (error) {
-      
+      });
+      setUpcomingActivityDetails(upcomingActivity);
+      setCurrentActivityDetails(currentActivity);
+      setPendingActivityDetails(pendingActivity);
+      setCalenderData(calenderDetails);
+      setCriticalCount(criticalActivityCount);
+      setMinorCount(minorActivityCount);
+      setNormalCount(majorActivityCount);
+      setApprovedActivityCount(approvedCount);
+      setRejectedActivityCount(rejectedCount);
+      setUpcomingActivityCount(upcomingCount);
+    } catch (error) {}
+  };
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-    }
-    }
-    useEffect(()=>{
-     fetchData()
-      },[])
-  
-      
-  
-      useEffect(()=>{
-     const interval = setInterval(() => {
-         fetchData()
-      
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchData();
     }, 1000);
 
     return () => clearInterval(interval);
-  
-  },[jobData])
- 
+  }, [jobData]);
+
   //setInterval(()=>{
-   // setInitialStates()
+  // setInitialStates()
   //},10000)
-  
+
   return (
     <Menubar>
       <Grid container>
@@ -527,115 +548,127 @@ const JobPerformer = () => {
               </Grid>
             </Grid> */}
             <Grid container spacing={2} mt={3}>
-              <Grid item xs={12} >
+              <Grid item xs={12}>
                 <PaddedPaper
                   elevation={3}
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
-                  <BootstrapTooltip
-                            title="Calendar View On/Off"
-                            placement="top"
-                          >
+                    <BootstrapTooltip
+                      title="Calendar View On/Off"
+                      placement="top"
+                    >
                       <Switch
-                              checked={showCalendar}
-                              onChange={(event) =>{
-                                setshowCalendar(event.target.checked)
-                                if(event.target.checked===true)
-                                {
-                                  setDateBasedRows([])
-                                  setSelectedDate(null)
-                                }
-                                }
-                              }
-                              inputProps={{ "aria-label": "controlled" }}
-                            />
-                            
+                        checked={showCalendar}
+                        onChange={(event) => {
+                          setshowCalendar(event.target.checked);
+                          if (event.target.checked === true) {
+                            setDateBasedRows([]);
+                            setSelectedDate(null);
+                          }
+                        }}
+                        inputProps={{ "aria-label": "controlled" }}
+                      />
                     </BootstrapTooltip>
                     {showCalendar ? (
                       <Box>
-                          <Typography>
-                           Calendar View 
-                           </Typography>
-                            
-                          <FullCalendar
-                            themeSystem="bootstrap5"
-                            height="90vh"
-                            plugins={[
-                              dayGridPlugin,
-                              timeGridPlugin,
-                              interactionPlugin,
-                              listPlugin,
-                            ]}
-                            headerToolbar={{
-                              left: "prev,next today",
-                              center: "title",
-                              right:
-                                "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
-                            }}
-                            initialView="dayGridMonth"
-                            //editable={true}
-                            //selectable={true}
-                            selectMirror={true}
-                            dayMaxEvents={true}
-                            // select={handleDateClick}
-                            // eventClick={handleEventClick}
-                            // eventsSet={(events) => setCurrentEvents(events)}
-                            //initialEvents={calenderData}
-                            events={calenderData}
-                            dateClick={handleDateClick}
-                          />
-                          </Box>
-                        ):(
-                          
-                          <Box>{dateBasedRows.length===0 ? (
-                            <Box>
-                            <Typography>
-                            Tabular View
-                          </Typography>
-                    <TabContext value={tabvalue}>
-                      <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-                        <TabList
-                          onChange={(event, newValue) => setTabvalue(newValue)}
-                          aria-label="lab API tabs example"
-                        >
-                          <Tab label="Current Job" value="1" />
-                          <Tab label="Pending Job" value="2" />
-                          <Tab label="Upcoming Job" value="3" />
-                        </TabList>
+                        <Typography>Calendar View</Typography>
+
+                        <FullCalendar
+                          themeSystem="bootstrap5"
+                          height="90vh"
+                          plugins={[
+                            dayGridPlugin,
+                            timeGridPlugin,
+                            interactionPlugin,
+                            listPlugin,
+                          ]}
+                          headerToolbar={{
+                            left: "prev,next today",
+                            center: "title",
+                            right:
+                              "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
+                          }}
+                          initialView="dayGridMonth"
+                          //editable={true}
+                          //selectable={true}
+                          selectMirror={true}
+                          dayMaxEvents={true}
+                          // select={handleDateClick}
+                          // eventClick={handleEventClick}
+                          // eventsSet={(events) => setCurrentEvents(events)}
+                          //initialEvents={calenderData}
+                          events={calenderData}
+                          dateClick={handleDateClick}
+                        />
                       </Box>
-                      <TabPanel value="1">
-                        
-                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={currentActivityDetails} setActivityDetails={setCurrentActivityDetails} jobDetails={jobData}/>
-                      
-                      </TabPanel>
-                      <TabPanel value="2">
-                        
-                          
-                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={pendingActivityDetails} setActivityDetails={setPendingActivityDetails}  jobDetails={jobData}/>
-                        
-                      </TabPanel>
-                      <TabPanel value="3">
-                         
-                        
-                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={upcomingActivityDetails} setActivityDetails={setUpcomingActivityDetails}  jobDetails={jobData}/>
-                        
-                      </TabPanel>
-                    </TabContext>
-                    </Box>):
-                    (
+                    ) : (
                       <Box>
-                        <Grid>
-                        <Typography>{selectedDate}</Typography>
-                        </Grid>
-                        <AcitivityDetailTable  filter={filter} setFilter={setFilter} activityDetails={dateBasedRows} setActivityDetails={setDateBasedRows}  jobDetails={jobData}/>
-                        
-                      </Box>
-                    )
-                    
-                  }
-                    </Box>
+                        {dateBasedRows.length === 0 ? (
+                          <Box>
+                            <Typography>Tabular View</Typography>
+                            <TabContext value={tabvalue}>
+                              <Box
+                                sx={{ borderBottom: 1, borderColor: "divider" }}
+                              >
+                                <TabList
+                                  onChange={(event, newValue) =>
+                                    setTabvalue(newValue)
+                                  }
+                                  aria-label="lab API tabs example"
+                                >
+                                  <Tab label="Current Job" value="1" />
+                                  <Tab label="Pending Job" value="2" />
+                                  <Tab label="Upcoming Job" value="3" />
+                                </TabList>
+                              </Box>
+                              <TabPanel value="1">
+                                <AcitivityDetailTable
+                                  filter={filter}
+                                  setFilter={setFilter}
+                                  activityDetails={currentActivityDetails}
+                                  setActivityDetails={setCurrentActivityDetails}
+                                  jobDetails={jobData}
+                                />
+                              </TabPanel>
+                              <TabPanel value="2">
+                                <AcitivityDetailTable
+                                  filter={filter}
+                                  setFilter={setFilter}
+                                  activityDetails={pendingActivityDetails}
+                                  setActivityDetails={setPendingActivityDetails}
+                                  jobDetails={jobData}
+                                />
+                              </TabPanel>
+                              <TabPanel value="3">
+                                <AcitivityDetailTable
+                                  filter={filter}
+                                  setFilter={setFilter}
+                                  activityDetails={upcomingActivityDetails}
+                                  setActivityDetails={
+                                    setUpcomingActivityDetails
+                                  }
+                                  jobDetails={jobData}
+                                />
+                              </TabPanel>
+                            </TabContext>
+                          </Box>
+                        ) : (
+                          <Box>
+                            <Grid>
+                              <Typography>{selectedDate}</Typography>
+                            </Grid>
+                            <AcitivityDetailTable
+                              filter={filter}
+                              setFilter={setFilter}
+                              activityDetails={dateBasedRows}
+                              setActivityDetails={setDateBasedRows}
+                              jobDetails={jobData}
+                            />
+                          </Box>
                         )}
+                      </Box>
+                    )}
                   </Box>
                 </PaddedPaper>
               </Grid>

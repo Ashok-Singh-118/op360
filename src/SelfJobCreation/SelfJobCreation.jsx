@@ -10,30 +10,29 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
-import CardHeader from '@mui/material/CardHeader';
-import "./SelfJob.css"
-import { styled } from '@mui/material/styles';
-import Paper from '@mui/material/Paper';
-import Button from '@mui/material/Button';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import debounce from 'lodash.debounce'; 
-import { createNewAutoJob, getAllActiveForms, getAssetLogbooks, getpendingJobDetails } from "./SelfJobCreationAPI";
+import CardHeader from "@mui/material/CardHeader";
+import "./SelfJob.css";
+import { styled } from "@mui/material/styles";
+import Paper from "@mui/material/Paper";
+import Button from "@mui/material/Button";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
+import debounce from "lodash.debounce";
+import {
+  createNewAutoJob,
+  getAllActiveForms,
+  getAssetLogbooks,
+  getpendingJobDetails,
+} from "./SelfJobCreationAPI";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import { Fragment, useRef, useState } from "react";
 import { useEffect } from "react";
 import PendingJobsModal from "./PendingJobsModal";
 import MultipleLogbookModal from "./MultipleLogbookModal";
-import DisabledByDefaultRoundedIcon from '@mui/icons-material/DisabledByDefaultRounded';
+import DisabledByDefaultRoundedIcon from "@mui/icons-material/DisabledByDefaultRounded";
 import EditIcon from "@mui/icons-material/Edit";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import {
-   
-    IconButton,
-    InputAdornment,
-    Tooltip,
-    Typography
-} from "@mui/material";
+import { IconButton, InputAdornment, Tooltip, Typography } from "@mui/material";
 import { fetchAllUsers, getAllAssetGroups } from "../JobAssign/JobAssignAPI";
 import { useNavigate } from "react-router-dom";
 import SelectAssetModal from "./SelectAssetModal";
@@ -41,104 +40,96 @@ import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 
 const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
+  backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
   ...theme.typography.body2,
   padding: theme.spacing(1),
-  textAlign: 'center',
+  textAlign: "center",
   color: theme.palette.text.secondary,
 }));
 
 export default function SelfJobCreation() {
-
-
   /**
    * ***************************All useStates here **********************************
    */
   const navigate = useNavigate();
 
-  const [assetIdScan,setAssetIdScan]=useState('');
-  const [assetIdScanError,setAssetIdScanError]=useState(false)
-  const [clearVisible,setClearVisible]=useState(false)
+  const [assetIdScan, setAssetIdScan] = useState("");
+  const [assetIdScanError, setAssetIdScanError] = useState(false);
+  const [clearVisible, setClearVisible] = useState(false);
 
+  //for Asset Properties
+  const logbookAssetPropsName = ["Asset Name", "Asset Id"];
+  const logbookAssetPropsValues = ["aliasName", "nodeName"];
 
+  //for Logbook Properties
+  const logBookProps = ["Logbook Name", "Logbook Id", "Logbook Version"];
+  const logBookPropsValue = ["FormName", "FormId", "VersionNumber"];
 
-  //for Asset Properties 
-  const logbookAssetPropsName=["Asset Name","Asset Id"]
-  const logbookAssetPropsValues=["aliasName","nodeName"]
+  const [allActiveFormsMap, setAllActiveFormsMap] = useState([]);
 
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("info");
 
-//for Logbook Properties
-  const logBookProps=["Logbook Name","Logbook Id","Logbook Version"]
-  const logBookPropsValue=["FormName","FormId","VersionNumber"]
-
-  const [allActiveFormsMap,setAllActiveFormsMap]=useState([]);
-
-  const [snackbarOpen,setSnackbarOpen]=useState(false)
-  const [snackbarMessage,setSnackbarMessage]=useState("")
-  const [snackbarSeverity,setSnackbarSeverity]=useState('info')
-
-
-  const [openPendingJobDlg,setOpenPendingJobDlg]=useState(false)
-  const [openMultipleLogbookModal,setOpenMultipleLogbookModal]=useState(false)
-  const [openSelectAssetModal,setOpenSelectAssetModal]=useState(false)
-
+  const [openPendingJobDlg, setOpenPendingJobDlg] = useState(false);
+  const [openMultipleLogbookModal, setOpenMultipleLogbookModal] =
+    useState(false);
+  const [openSelectAssetModal, setOpenSelectAssetModal] = useState(false);
 
   // const[selectedForm,setSelectedForm]=useState({})
 
+  //these are the logbook details of Selected Logbook Info
+  const [currentAssetInfo, setCurrentAssetInfo] = useState({});
+  const [currentLogbookInfo, setCurrentLogbookInfo] = useState({});
 
-   //these are the logbook details of Selected Logbook Info
-  const [currentAssetInfo,setCurrentAssetInfo]=useState({})
-  const [currentLogbookInfo,setCurrentLogbookInfo]=useState({})
+  const [multipleLogbooksDropdown, setMultipleLogbookDropdown] = useState(null);
+  const [selectedLogbook, setSelectedLogbook] = useState(""); //this is the dropdown value selected in MultipleLogbookModal
 
-  const [multipleLogbooksDropdown,setMultipleLogbookDropdown]=useState(null)
-  const [selectedLogbook,setSelectedLogbook]=useState(''); //this is the dropdown value selected in MultipleLogbookModal
+  const [
+    pendingJobDetailsForSelectedAsset,
+    setPendingJobDetailsForSelectedAsset,
+  ] = useState({});
 
-  const [pendingJobDetailsForSelectedAsset,setPendingJobDetailsForSelectedAsset]=useState({})
-
-
-  const [mainLogbookSelection,setMainLogbookSelection]=useState('')//for main dropdown of logbook
+  const [mainLogbookSelection, setMainLogbookSelection] = useState(""); //for main dropdown of logbook
   const logbookSelectRef = useRef(null);
 
+  const [allUsersData, setAllUsersData] = useState([]);
+  const [approverList, setApproverList] = useState([]);
 
-  const [allUsersData,setAllUsersData]=useState([])
-  const [approverList,setApproverList]=useState([])
-
-  const [currentLogbookApprover,setCurrentLogbookApprover]=useState('')//later on it will change dynamically
-  const [booleanSelfApproved,setBooleanSelfApproved]=useState(true)
-
+  const [currentLogbookApprover, setCurrentLogbookApprover] = useState(""); //later on it will change dynamically
+  const [booleanSelfApproved, setBooleanSelfApproved] = useState(true);
 
   //for Select Asset Modal
-  const [assetGroupList,setAssetGroupList]=useState([])
-  const [selectedNode,setSelectedNode]=useState({})
-
+  const [assetGroupList, setAssetGroupList] = useState([]);
+  const [selectedNode, setSelectedNode] = useState({});
 
   function formConstructor(formName, formId) {
     return {
       formName: formName,
-      formId: formId
+      formId: formId,
     };
   }
 
   function createUserDropdown(userName, userValue) {
     return {
       userName: userName,
-      userValue: userValue
+      userValue: userValue,
     };
   }
 
   function createAssetGroupDropDown(groupName, groupId) {
     return {
       groupName: groupName,
-      groupId: groupId
+      groupId: groupId,
     };
   }
-  
+
   async function fetchDataForAssetGroup() {
     let assetGroupData = await getAllAssetGroups();
     console.log("Asset Group from API : ", assetGroupData);
     if (assetGroupData) {
       assetGroupData = assetGroupData.map((item, index) => {
-        return createAssetGroupDropDown(item.groupName,item.groupId);
+        return createAssetGroupDropDown(item.groupName, item.groupId);
       });
     }
 
@@ -147,13 +138,12 @@ export default function SelfJobCreation() {
     }
   }
 
-  
-  const fetchAllActiveForms=async()=>
-  {
-    console.log('fetchAllActiveForms() called')
-    const userId='info@greenwave.co.in'
-    const formList=await getAllActiveForms(userId)
-    let map=new Map()
+  const fetchAllActiveForms = async () => {
+    console.log("fetchAllActiveForms() called");
+    // const userId='info@greenwave.co.in'
+    const userId = sessionStorage.getItem("username");
+    const formList = await getAllActiveForms(userId);
+    let map = new Map();
     if (formList) {
       formList.forEach((form) => {
         map.set(form.FormId, form);
@@ -161,243 +151,230 @@ export default function SelfJobCreation() {
       setAllActiveFormsMap(map);
       console.log("Form Map : ", map);
     }
-  }
-  useEffect(()=>
-{
-console.log("UseEffect called")
-fetchAllActiveForms();
-getAllUsers();
-fetchDataForAssetGroup();
+  };
+  useEffect(() => {
+    console.log("UseEffect called");
+    fetchAllActiveForms();
+    getAllUsers();
+    fetchDataForAssetGroup();
+  }, []);
 
-},[])
+  useEffect(() => {
+    if (assetIdScan === "") {
+      setClearVisible(false);
+      setCurrentAssetInfo({});
+      setCurrentLogbookInfo({});
+      return;
+    }
+    const delayDebounceFn = setTimeout(() => {
+      console.log("Current AssetId Scan : ", assetIdScan);
+      updateAsset(assetIdScan);
+    }, 800);
 
-useEffect(() => {
-  if(assetIdScan==='')
-  {
-    setClearVisible(false)
-    setCurrentAssetInfo({})
-    setCurrentLogbookInfo({})
-       return;
-  }
-  const delayDebounceFn = setTimeout(() => {
-    console.log("Current AssetId Scan : ",assetIdScan)
-    updateAsset(assetIdScan)
-  }, 800)
+    return () => clearTimeout(delayDebounceFn);
+  }, [assetIdScan]);
 
-  return () => clearTimeout(delayDebounceFn)
-}, [assetIdScan])
-
-
-
-
-  const updateAsset = async(assetStr) => {
+  const updateAsset = async (assetStr) => {
     //setAssetIdScan(e.target.value);
-    console.log('updateAsset() called ')
-    setClearVisible(true)
-    const scanStr=assetStr;
+    console.log("updateAsset() called ");
+    setClearVisible(true);
+    const scanStr = assetStr;
     console.log("Updated Scan Asset Id : ", scanStr);
     if (scanStr === "") return;
 
     //call for API
-    const scanStrAssetDetails=await getAssetLogbooks(scanStr)
-    console.log("Selected Asset Details : ",scanStrAssetDetails)
-    if(scanStrAssetDetails)
-    {
-    setCurrentAssetInfo(scanStrAssetDetails)
+    const scanStrAssetDetails = await getAssetLogbooks(scanStr);
+    console.log("Selected Asset Details : ", scanStrAssetDetails);
+    if (scanStrAssetDetails) {
+      setCurrentAssetInfo(scanStrAssetDetails);
     }
-    const pendingJobDetails= await getpendingJobDetails(scanStr)
-    console.log("Pending Job Details : ",pendingJobDetails);
+    const pendingJobDetails = await getpendingJobDetails(scanStr);
+    console.log("Pending Job Details : ", pendingJobDetails);
 
-    setAssetIdScanError(false)
+    setAssetIdScanError(false);
 
-    if(pendingJobDetails.jobid)//This is the moment the pending job Modal will be shown 
-    {
-      setPendingJobDetailsForSelectedAsset(pendingJobDetails)
-      setOpenPendingJobDlg(true)
-    }
-    else if(scanStrAssetDetails.logbooksList&&scanStrAssetDetails.logbooksList.length>0)
-    {
-        //setOpenMultipleLogbookModal(true)
-        if(scanStrAssetDetails.logbooksList.length===1)
-        {
-          console.log("LogbookList Size is 1")
-          const currentLogbook=scanStrAssetDetails.logbooksList[0];
-          console.log('Current Logbook : ',currentLogbook)
-          if(allActiveFormsMap.get(currentLogbook))
-          {
-            console.log("Form Id found in map : ",allActiveFormsMap.get(currentLogbook))
+    if (pendingJobDetails.jobid) {
+      //This is the moment the pending job Modal will be shown
+      setPendingJobDetailsForSelectedAsset(pendingJobDetails);
+      setOpenPendingJobDlg(true);
+    } else if (
+      scanStrAssetDetails.logbooksList &&
+      scanStrAssetDetails.logbooksList.length > 0
+    ) {
+      //setOpenMultipleLogbookModal(true)
+      if (scanStrAssetDetails.logbooksList.length === 1) {
+        console.log("LogbookList Size is 1");
+        const currentLogbook = scanStrAssetDetails.logbooksList[0];
+        console.log("Current Logbook : ", currentLogbook);
+        if (allActiveFormsMap.get(currentLogbook)) {
+          console.log(
+            "Form Id found in map : ",
+            allActiveFormsMap.get(currentLogbook)
+          );
           // setSelectedForm(allActiveFormsMap.get(currentLogbook))
-          }
         }
-        else
-        {
-          console.log("Logbook List size is greater than 1")
-          let dropdownList=scanStrAssetDetails.logbooksList.map((formId)=>
-        {
-          return new formConstructor(allActiveFormsMap.get(formId).FormName,formId)
-        })
-        console.log("New Dropdown list for Multiple Logbooks => ",dropdownList)
-        console.log(allActiveFormsMap)
+      } else {
+        console.log("Logbook List size is greater than 1");
+        let dropdownList = scanStrAssetDetails.logbooksList.map((formId) => {
+          return new formConstructor(
+            allActiveFormsMap.get(formId).FormName,
+            formId
+          );
+        });
+        console.log(
+          "New Dropdown list for Multiple Logbooks => ",
+          dropdownList
+        );
+        console.log(allActiveFormsMap);
         // console.log("****",allActiveFormsMap.get("86"))
-        setMultipleLogbookDropdown(dropdownList)
-           setOpenMultipleLogbookModal(true)
-        }
-
+        setMultipleLogbookDropdown(dropdownList);
+        setOpenMultipleLogbookModal(true);
+      }
+    } else {
+      setAssetIdScanError(true);
+      setSnackbarMessage("No Active Logbook found for Selected Asset");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
     }
-    else
-    {
-        setAssetIdScanError(true)
-        setSnackbarMessage("No Active Logbook found for Selected Asset")
-        setSnackbarSeverity("error")
-        setSnackbarOpen(true)
-    }
-
-
   };
 
- // const handleAssetIdChange = debounce(updateAsset, 800); // creating a debouncing effect of 800ms
+  // const handleAssetIdChange = debounce(updateAsset, 800); // creating a debouncing effect of 800ms
 
- const handleMainLogbookChange=(e)=>
- {
-  console.log('handleMainLogbookChange() called')
-  setAssetIdScan('')
+  const handleMainLogbookChange = (e) => {
+    console.log("handleMainLogbookChange() called");
+    setAssetIdScan("");
 
-
-  const currentLogbookKey=e.target.value;
-  setMainLogbookSelection(currentLogbookKey)
-  const formDetails=allActiveFormsMap.get(currentLogbookKey)
-  console.log('formDetails',formDetails)
-  setCurrentAssetInfo({})
-  if(formDetails)
-  {
-    setCurrentLogbookInfo(formDetails);
-  }
- 
- }
-
-
-
- async function getAllUsers() {
-  console.log('getAllApprover()')
-  let userList = await fetchAllUsers();
-  console.log("User List from API : ", userList);
-  if(userList)
-  {
-  setAllUsersData(userList)
-  }
-
- 
-  if (userList) {
-    let approverList=[];
-    userList.forEach(user=>{if(
-      user.allotedPages.includes("JobReviewer"))
-      approverList.push(createUserDropdown('('+user.userName+')',user.userId))})
-   console.log('Current Approver List : ',approverList)
-    setApproverList(approverList);
-  }
-
-  setCurrentLogbookApprover('info@greenwave.co.in')//Later on it wil change dynamically
-}
-
-
-const handleSelfApproverChange=(event)=>
-{
-  console.log('handleSelfApproverChange() called ',event.target.checked)
-  const checked=event.target.checked
-  setBooleanSelfApproved(event.target.checked)
-  if(checked)
-  {
-    setCurrentLogbookApprover('info@greenwave.co.in') //Later on it will change dynamically 
-  }
-  else
-  {
-    setCurrentLogbookApprover('')
-  }
-
-}
-
-const handleSelectAssetModal=()=>
-{
-  console.log('handleSelectAssetModal() called ')
-  setAssetIdScan('')
-  setMainLogbookSelection('')
-  setOpenSelectAssetModal(true)
-}
-
-function createAutoJob(jobid, activityid, jobname, assetid, assetname, logbookid,
-  formname, logbookversion, performer, reviewer,
-  status) {
-  return {
-    jobid: jobid,
-    activityid: activityid !== undefined ? activityid : null,
-    jobname: "Auto job created by " + jobname,
-    assetid: assetid !== undefined ? assetid : null,
-    assetname: assetname !== undefined ? assetname : null,
-    logbookid: logbookid,
-    formname: formname,
-    logbookversion: logbookversion,
-    performer: performer,
-    reviewer: reviewer,
-    //activitystarttime: activitystarttime,
-    status: status
+    const currentLogbookKey = e.target.value;
+    setMainLogbookSelection(currentLogbookKey);
+    const formDetails = allActiveFormsMap.get(currentLogbookKey);
+    console.log("formDetails", formDetails);
+    setCurrentAssetInfo({});
+    if (formDetails) {
+      setCurrentLogbookInfo(formDetails);
+    }
   };
-}
 
+  async function getAllUsers() {
+    console.log("getAllApprover()");
+    let userList = await fetchAllUsers();
+    console.log("User List from API : ", userList);
+    if (userList) {
+      setAllUsersData(userList);
+    }
 
+    if (userList) {
+      let approverList = [];
+      userList.forEach((user) => {
+        if (user.allotedPages.includes("JobReviewer"))
+          approverList.push(
+            createUserDropdown("(" + user.userName + ")", user.userId)
+          );
+      });
+      console.log("Current Approver List : ", approverList);
+      setApproverList(approverList);
+    }
 
-const handleFinalProceedClick=async()=>
-{
-  
-  // const jobId = state.jobId;
-  // const activityId = state.activityId;
-  // const userId = state.userId;
-  // const formName = state.formName;
-  // const versionNumber = state.versionNumber;
-  // const transactionData = state.transactionData;
-  
-  console.log('handleFinalProceedClick() called')
-  const generateJobId="AJ"+dayjs().format("YYYYMMDDTHHmmssSSS")
-  const generateActivityId="AA"+dayjs().format("YYYYMMDDTHHmmssSSS")
-  console.log('Generated JobId : ',generateJobId)
-  console.log('Generated ActivityId : ',generateActivityId)
-  const newAutoJob=createAutoJob
-  (
-    generateJobId,
-    generateActivityId,
-    "info@greenwave.co.in",//Later on it will be changed dynamically ....
-    currentAssetInfo.nodeName,
-    currentAssetInfo.aliasName,
-    currentLogbookInfo.FormId,
-    currentLogbookInfo.FormName,
-    currentLogbookInfo.VersionNumber,
-    "info@greenwave.co.in",
-    currentLogbookApprover,
-    "Started"
-  )
+    // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it wil change dynamically
+    setCurrentLogbookApprover(sessionStorage.getItem("username"));
+  }
 
-  console.log("New Auto Job Object : ",newAutoJob)
-  const success=await createNewAutoJob(newAutoJob)
-  if(success)
-  {
-   navigate("/LogbookForm", {
+  const handleSelfApproverChange = (event) => {
+    console.log("handleSelfApproverChange() called ", event.target.checked);
+    const checked = event.target.checked;
+    setBooleanSelfApproved(event.target.checked);
+    if (checked) {
+      // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
+      setCurrentLogbookApprover(sessionStorage.getItem("username"));
+    } else {
+      setCurrentLogbookApprover("");
+    }
+  };
+
+  const handleSelectAssetModal = () => {
+    console.log("handleSelectAssetModal() called ");
+    setAssetIdScan("");
+    setMainLogbookSelection("");
+    setOpenSelectAssetModal(true);
+  };
+
+  function createAutoJob(
+    jobid,
+    activityid,
+    jobname,
+    assetid,
+    assetname,
+    logbookid,
+    formname,
+    logbookversion,
+    performer,
+    reviewer,
+    status
+  ) {
+    return {
+      jobid: jobid,
+      activityid: activityid !== undefined ? activityid : null,
+      jobname: "Auto job created by " + jobname,
+      assetid: assetid !== undefined ? assetid : null,
+      assetname: assetname !== undefined ? assetname : null,
+      logbookid: logbookid,
+      formname: formname,
+      logbookversion: logbookversion,
+      performer: performer,
+      reviewer: reviewer,
+      //activitystarttime: activitystarttime,
+      status: status,
+    };
+  }
+
+  const handleFinalProceedClick = async () => {
+    // const jobId = state.jobId;
+    // const activityId = state.activityId;
+    // const userId = state.userId;
+    // const formName = state.formName;
+    // const versionNumber = state.versionNumber;
+    // const transactionData = state.transactionData;
+
+    console.log("handleFinalProceedClick() called");
+    const generateJobId = "AJ" + dayjs().format("YYYYMMDDTHHmmssSSS");
+    const generateActivityId = "AA" + dayjs().format("YYYYMMDDTHHmmssSSS");
+    console.log("Generated JobId : ", generateJobId);
+    console.log("Generated ActivityId : ", generateActivityId);
+    const newAutoJob = createAutoJob(
+      generateJobId,
+      generateActivityId,
+      // "info@greenwave.co.in", //Later on it will be changed dynamically ....
+      sessionStorage.getItem("username"),
+      currentAssetInfo.nodeName,
+      currentAssetInfo.aliasName,
+      currentLogbookInfo.FormId,
+      currentLogbookInfo.FormName,
+      currentLogbookInfo.VersionNumber,
+      // "info@greenwave.co.in",
+      sessionStorage.getItem("username"),
+      currentLogbookApprover,
+      "Started"
+    );
+
+    console.log("New Auto Job Object : ", newAutoJob);
+    const success = await createNewAutoJob(newAutoJob);
+    if (success) {
+      navigate("/LogbookForm", {
         state: {
           jobId: generateJobId,
           activityId: generateActivityId,
-          userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+          // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
+          userId: sessionStorage.getItem("username"),
           formName: currentLogbookInfo.FormName,
           versionNumber: currentLogbookInfo.VersionNumber,
-          transactionData:null,//for the first time the transaction data is null
+          transactionData: null, //for the first time the transaction data is null
         },
       });
+    } else {
+      setSnackbarMessage("Error initializing Autojob ! ");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
     }
-    else
-    {
-      setSnackbarMessage("Error initializing Autojob ! ")
-      setSnackbarSeverity('error')
-      setSnackbarOpen(true)
-    }
-}
-
+  };
 
   return (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -616,8 +593,10 @@ const handleFinalProceedClick=async()=>
                   selectedOption={currentLogbookApprover}
                   disabled={booleanSelfApproved}
                   // dropdownLabel={"Select Approver"}
-                  handleDropdownChange={(e)=>setCurrentLogbookApprover(e.target.value)}
-                   style={ {height: "30px", width: "150px"}}
+                  handleDropdownChange={(e) =>
+                    setCurrentLogbookApprover(e.target.value)
+                  }
+                  style={{ height: "30px", width: "150px" }}
                   // error={
                   //   toggleChecked &&
                   //   validationForActivityDetails &&

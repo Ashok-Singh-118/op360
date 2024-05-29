@@ -4,46 +4,40 @@ import { DataTable } from "primereact/datatable";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-
 export default function OnDemandjobAssignHome() {
   const [jobs, setJobs] = useState([]);
-  const [users,setUsers] = useState([]);
-  const [allGroups,setAllGroups] = useState([]);
-  const [allDepts,setAllDepts] = useState([]);
-  const [allAssetGroups,setAllAssetGroups] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [allGroups, setAllGroups] = useState([]);
+  const [allDepts, setAllDepts] = useState([]);
+  const [allAssetGroups, setAllAssetGroups] = useState([]);
 
   const navigate = useNavigate();
 
   useEffect(() => {
-   
     const getJobs = async () => {
-   
-        await fetch("http://localhost:8099/jobs/getAllJobs")
+      await fetch("http://localhost:8099/jobs/getAllJobs")
         .then((resp) => resp.json())
         .then((data) => {
-        
+          console.log(data);
+
+          if (data && data.length) {
+            //=================FROM CONTEXT================//
+            //  data = data.filter(job => job.Assigner === 'somnath.deshmukh@greenwave.co.in');
+            data = data.filter(
+              (job) => job.Assigner === sessionStorage.getItem("username")
+            );
+
+            setJobs(data);
+
             console.log(data);
+          }
 
-            if(data && data.length){
-
-                //=================FROM CONTEXT================//
-               data = data.filter(job => job.Assigner === 'somnath.deshmukh@greenwave.co.in');
-
-               setJobs(data);
-
-               console.log(data);
-
-            }
-
-            // setJobs(data);
-
+          // setJobs(data);
         });
     };
 
     getJobs();
-
   }, []);
-
 
   useEffect(() => {
     const fetchData = async () => {
@@ -126,44 +120,38 @@ export default function OnDemandjobAssignHome() {
     fetchAllAssetGroups();
   }, []);
 
-
-
-
   const addJobNavigationHandler = () => {
+    const options = {
+      state: {
+        users: users,
+        groups: allGroups,
+        depts: allDepts,
+        assetGroups: allAssetGroups,
+      },
+    };
 
-        const options = {
-            state : {
-            users : users,
-            groups : allGroups,
-            depts : allDepts,
-            assetGroups : allAssetGroups 
-            }
-        }
-
-        navigate('/addJob',options);
-  }
+    navigate("/addJob", options);
+  };
 
   return (
     <div style={{ textAlign: "center" }}>
       <h2>Select rows to edit Draft Task</h2>
 
       <>
-        <DataTable value={jobs} key="TaskId" stripedRows >
+        <DataTable value={jobs} key="TaskId" stripedRows>
+          <Column field="TaskName" header="Job Name" />
 
-            <Column field='TaskName' header='Job Name'/>
+          <Column field="Assigner" header="Creator" />
 
-            <Column field='Assigner' header='Creator'/>
+          <Column field="Approver" header="Approver" />
 
-            <Column field='Approver' header='Approver'/>
+          <Column field="Status" header="Status" />
 
-            <Column field='Status' header='Status'/>
+          <Column field="Status" header="Asset Group" />
 
-            <Column field='Status' header='Asset Group'/>
-            
-            <Column field='Status' header='User Groups'/>
-            
-            <Column field='Status' header='Departments'/>
+          <Column field="Status" header="User Groups" />
 
+          <Column field="Status" header="Departments" />
         </DataTable>
       </>
 

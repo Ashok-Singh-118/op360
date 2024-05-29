@@ -1,26 +1,23 @@
-import * as React from 'react';
-import {useState} from 'react'
-import PropTypes from 'prop-types';
-import Box from '@mui/material/Box';
-import Collapse from '@mui/material/Collapse';
-import IconButton from '@mui/material/IconButton';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Typography from '@mui/material/Typography';
-import Paper from '@mui/material/Paper';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import {
-  Grid,Container
-} from "@mui/material";
-import ActivityReviewTable from './ActivityReviewTable'
-import SelfJobTable from './SelfJobTable'
-import axios from 'axios';
-
+import * as React from "react";
+import { useState } from "react";
+import PropTypes from "prop-types";
+import Box from "@mui/material/Box";
+import Collapse from "@mui/material/Collapse";
+import IconButton from "@mui/material/IconButton";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { Grid, Container } from "@mui/material";
+import ActivityReviewTable from "./ActivityReviewTable";
+import SelfJobTable from "./SelfJobTable";
+import axios from "axios";
 
 /*
 Row.propTypes = {
@@ -42,81 +39,102 @@ Row.propTypes = {
 };
 */
 
-export default function ActivityReviewer(){
-  const [jobs,setJobs]=useState([])
-  const reviewer='info@greenwave.co.in'
-  const [filter,setFilter]=useState("")
-  
-  const fetchData=async()=>{
+export default function ActivityReviewer() {
+  const [jobs, setJobs] = useState([]);
+  // const reviewer='info@greenwave.co.in'
+  const reviewer = sessionStorage.getItem("username");
+  const [filter, setFilter] = useState("");
+
+  const fetchData = async () => {
     try {
-      
-      const username = 'user123';
-      const password = 'pass123';
+      const username = "user123";
+      const password = "pass123";
 
       // Encode the username and password in base64
       const credentials = btoa(`${username}:${password}`);
-      
-        const response = await axios.get(`http://localhost:8099/jobs/jobreview/${reviewer}`, {
+
+      const response = await axios.get(
+        `http://localhost:8099/jobs/jobreview/${reviewer}`,
+        {
           headers: {
             Authorization: `Basic ${credentials}`,
-            "Content-Type": "application/json"
-          }
-        });
-        const data = response.data;
-        setJobs(data)
-        
-      }catch{
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      const data = response.data;
+      setJobs(data);
+    } catch {}
+  };
 
-      }
-    }
-
-    React.useEffect(()=>{
-      fetchData()
-    },[])
-    React.useEffect(()=>{
-      const interval = setInterval(() => {
-          fetchData()
-       
-     }, 1000);
-     return () => clearInterval(interval);
-   
-   },[])
-   React.useEffect(()=>{
-console.log("JOBS:::::"+JSON.stringify(jobs))
-   },[jobs])
+  React.useEffect(() => {
+    fetchData();
+  }, []);
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      fetchData();
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+  React.useEffect(() => {
+    console.log("JOBS:::::" + JSON.stringify(jobs));
+  }, [jobs]);
   return (
-      <Grid container>
+    <Grid container>
       <Grid container spacing={5}>
-  <Grid item xs={12} mt={3}>
-  <Container maxWidth="lg">
-  <Paper elevation={4}sx={{ display: 'flex', justifyContent: 'center',height: "10vh", alignItems: 'center'}}>
-
-  <Typography variant="body1" fontWeight='bold' sx={{ fontFamily: 'Arial, sans-serif' }}>
-   Activities To Review
-</Typography>
-
-  </Paper>
-  <Paper elevation={4}>
-  
-    <ActivityReviewTable  filter={filter} setFilter={setFilter} rows={jobs} />
-       
-    </Paper>
-    </Container>
+        <Grid item xs={12} mt={3}>
+          <Container maxWidth="lg">
+            <Paper
+              elevation={4}
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                height: "10vh",
+                alignItems: "center",
+              }}
+            >
+              <Typography
+                variant="body1"
+                fontWeight="bold"
+                sx={{ fontFamily: "Arial, sans-serif" }}
+              >
+                Activities To Review
+              </Typography>
+            </Paper>
+            <Paper elevation={4}>
+              <ActivityReviewTable
+                filter={filter}
+                setFilter={setFilter}
+                rows={jobs}
+              />
+            </Paper>
+          </Container>
+        </Grid>
+        <Grid item xs={12} mt={3}>
+          <Container maxWidth="lg">
+            <Paper
+              elevation={4}
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                height: "10vh",
+              }}
+            >
+              <Typography
+                variant="body1"
+                fontWeight="bold"
+                sx={{ fontFamily: "Arial, sans-serif" }}
+              >
+                Self Jobs To Review
+              </Typography>
+            </Paper>
+            <Paper elevation={4}>
+              <SelfJobTable filter={filter} setFilter={setFilter} rows={jobs} />
+            </Paper>
+          </Container>
+        </Grid>
+      </Grid>
     </Grid>
-    <Grid item xs={12} mt={3}>
-    <Container maxWidth="lg">
-    <Paper elevation={4}sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center',height: "10vh"}}> 
-    <Typography variant="body1" fontWeight='bold' sx={{ fontFamily: 'Arial, sans-serif' }}>
-  Self Jobs To Review
-            </Typography>
-          </Paper>
-    <Paper elevation={4}>
-        
-        <SelfJobTable  filter={filter} setFilter={setFilter} rows={jobs}/>
-    </Paper>
-    </Container>
-    </Grid>
-    </Grid>
-  </Grid>
   );
 }
