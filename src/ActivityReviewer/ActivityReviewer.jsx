@@ -57,7 +57,8 @@ export default function ActivityReviewer() {
         `http://localhost:8099/jobs/jobreview/${reviewer}`,
         {
           headers: {
-            Authorization: `Basic ${credentials}`,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
             "Content-Type": "application/json",
           },
         }

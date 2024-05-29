@@ -228,6 +228,8 @@ const downloadFile = (byteArray, fileName, mimeType) => {
     try{
       const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
         headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
           "Content-Type": "application/json"
         },
             

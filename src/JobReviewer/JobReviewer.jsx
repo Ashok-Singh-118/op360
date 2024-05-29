@@ -46,7 +46,7 @@ const JobReviewer = () => {
         `http://localhost:8099/jobs/jobreview/${reviewer}`,
         {
           headers: {
-            Authorization: `Basic ${credentials}`,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
             "Content-Type": "application/json",
           },
         }
@@ -69,15 +69,15 @@ const JobReviewer = () => {
           rejectedCountUpdate = rejectedCountUpdate + 1;
       });
       setPendingCount(pendingCountUpdate);
-      //setApprovedCount(approvedCountUpdate)
       setRejectedCount(rejectedCountUpdate);
       setJobs(jobDetails);
-      //////console.log("Step 2")
 
       const responseApprovedCount = await axios.get(
         `http://localhost:8084/tasks/getCompletedJobCount/${reviewer}`,
         {
           headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
             "Content-Type": "application/json",
           },
         }
