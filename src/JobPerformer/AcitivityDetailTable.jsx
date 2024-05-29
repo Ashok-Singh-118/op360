@@ -183,7 +183,12 @@ const handleFileUpload = (event,rowData) => {
   };
   const updateJobStatus=async(jobid)=>{
     try{
-      const response = await axios.put(`http://localhost:8084/tasks/updateJobStatus/${jobid}`);
+      const response = await axios.put(`http://localhost:8084/tasks/updateJobStatus/${jobid}`,
+        {
+           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
+        }
+      );
         if(response.ok)
             return true
       }catch{
@@ -196,7 +201,9 @@ const handleFileUpload = (event,rowData) => {
         console.log("Submit to db called")
       const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
           },
               
           
