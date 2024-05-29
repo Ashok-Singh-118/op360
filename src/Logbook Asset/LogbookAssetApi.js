@@ -8,7 +8,8 @@ export const getAssetGroupsList = async () => {
   try {
     const response = await axios.get("http://localhost:8088/api/assetgroups", {
       headers: {
-        Authorization: "Basic " + encoded,
+        // Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
     return response.data;
@@ -24,7 +25,8 @@ export const getAllDepartments = async () => {
       "http://localhost:8082/usermodule/getalldeptartments",
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -41,7 +43,8 @@ export const getAllGroup = async () => {
       "http://localhost:8082/usermodule/getallgroupdetails",
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -58,7 +61,8 @@ export const getAssetGroupTree = async (assetGroupId) => {
       `http://localhost:8088/api/assetGroups/${assetGroupId}`,
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
           // Accept: "application/json",
           "Content-type": "text/plain",
         },

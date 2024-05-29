@@ -48,7 +48,7 @@ function LogBookSelection() {
     setTransactionData(data[data.length - 1]);
     if (selectedFormName && selectedVersion) {
       //   setOpenLogbook(true);
-      navigate("/LogbookView", {
+      navigate("/logbookForm", {
         state: {
           jobId: jobId,
           activityId: activityId,

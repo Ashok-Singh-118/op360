@@ -7,8 +7,15 @@ const formatDate = (date) => {
     return `${year}-${month}-${day}`;
   };
   
-  const fetchData = (url) => {
-    return fetch(url)
+  const fetchData = async(url) => {
+    return await fetch(url,{
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        // Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    })
       .then((response) => {
         if (!response.ok) {
           throw new Error("Network response was not ok");

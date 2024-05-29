@@ -19,7 +19,8 @@ import {
 } from "./LogbookReportsApi";
 
 export default function ReportConfigurator() {
-  const creator = "info@greenwave.co.in";
+  // const creator = "info@greenwave.co.in";
+  const creator = sessionStorage.getItem("username");
   const [selectedCity, setSelectedCity] = useState(null);
   const [selectedCells, setSelectedCells] = useState([]);
   const [form, setForm] = useState();
@@ -186,7 +187,8 @@ export default function ReportConfigurator() {
       reportName,
       reportConfig,
       reportData,
-      "info@greenwave.co.in",
+      // "info@greenwave.co.in",
+      sessionStorage.getItem("username"),
       sharedUserListString
     );
     console.log("saveLogbookConfig : ", data);

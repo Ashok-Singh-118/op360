@@ -11,7 +11,8 @@ import {
 } from "./LogbookReportsApi";
 
 export default function ReportView() {
-  const creator = "info@greenwave.co.in";
+  // const creator = "info@greenwave.co.in";
+  const creator = sessionStorage.getItem("username");
   const [allLogbookReportNames, setAllLogbookReportNames] = useState([]);
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
