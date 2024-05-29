@@ -17,7 +17,8 @@ export const getAllFormInfo = async () => {
       // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -34,8 +35,8 @@ export const getAllTransactions = async (
   selectedFormName,
   selectedVersion
 ) => {
-  console.log("Selected Form Details : ",selectedFormName, selectedVersion);
-  console.log('Details : ',jobId,activityId)
+  console.log("Selected Form Details : ", selectedFormName, selectedVersion);
+  console.log("Details : ", jobId, activityId);
   try {
     const response = await axios.get(
       "http://localhost:8081/logbook/forminfo/getalltransactions",
@@ -47,7 +48,8 @@ export const getAllTransactions = async (
           formVersion: selectedVersion,
         },
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -81,7 +83,8 @@ export const getAllCellInfoByFormNameAndVersion = async (
       // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -101,7 +104,8 @@ export const getQueryResult = async (body) => {
       body,
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
           // Accept: "application/json",
           "Content-type": "text/plain",
         },
@@ -123,7 +127,8 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
       body,
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
           // Accept: "application/json",
           "Content-type": "text/plain",
         },
@@ -151,7 +156,8 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
           activityId: activityId,
         },
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -170,7 +176,8 @@ export const SaveTransaction = async (requestBody) => {
       requestBody,
       {
         headers: {
-          Authorization: "Basic " + encoded,
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
           Accept: "application/json",
           // "Content-type": "text/plain",
         },
