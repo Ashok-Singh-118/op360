@@ -57,6 +57,7 @@ function Login() {
     }
     setLoading(true);
     console.log("username : ", username, " , password : ", password);
+    sessionStorage.clear();
     const loggedIn = await login(username, password);
     let token = "";
     if (loggedIn) {
