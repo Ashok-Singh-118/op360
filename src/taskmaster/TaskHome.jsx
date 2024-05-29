@@ -429,7 +429,7 @@ export default function TaskHome() {
         edges : edges
       };
 
-      navigate("/editTask", options);
+      navigate("/edittask", options);
 
     },1500);
 
@@ -517,7 +517,7 @@ useEffect(() => {
     }
   }
 
-    navigate("/addTask", options);
+    navigate("/addtask", options);
 
   };
 
