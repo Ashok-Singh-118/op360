@@ -29,7 +29,9 @@ export default function TaskDetailsDialog(props){
 
        const options = {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+      },
     };
 
       const update = async () => {

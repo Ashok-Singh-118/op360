@@ -54,9 +54,12 @@ export default function TaskHome() {
 
   useEffect(() => {
     const fetchAllTasks = async () => {
+
       const options = {
         method: "GET",
-        headers: { accept: "application/json" },
+        headers: { 'accept' : "application/json" ,
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+        },
       };
 
       await fetch("http://localhost:8084/tasks/alltasks", options)
@@ -101,10 +104,19 @@ export default function TaskHome() {
   }, [allTasks]);
 
   useEffect(() => {
+
+    const options = {
+      method: "GET",
+      headers: { 'accept' : "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+      },
+    };
+
     const fetchData = async () => {
-      await fetch("http://localhost:8082/usermodule/allusers")
+      await fetch("http://localhost:8082/usermodule/allusers",options)
         .then((resp) => resp.json())
         .then((data) => {
+          
           console.log(data.payload);
 
           // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
@@ -119,9 +131,13 @@ export default function TaskHome() {
   }, []);
 
   useEffect(() => {
+
+
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json",
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+       },
     };
 
     const fetchAllGroups = async () => {
@@ -143,7 +159,9 @@ export default function TaskHome() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json",
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+       },
     };
 
     const fetchAllDepts = async () => {
@@ -165,7 +183,10 @@ export default function TaskHome() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+      },
+
     };
 
     const fetchAllAssetGroups = async () => {
@@ -182,10 +203,13 @@ export default function TaskHome() {
   }, []);
 
   useEffect(() => {
-    // const options = {
-    //   method: "GET",
-    //   headers: { "Content-Type": "application/json" },
-    // };
+   
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json",
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+       },
+    };
 
     const fetchAllActivityConnections = async () => {
       await fetch(
@@ -214,7 +238,9 @@ export default function TaskHome() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json",
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+       },
     };
 
     const fetchAllNodePositions = async () => {
@@ -455,7 +481,9 @@ useEffect(() => {
   const fetchAllActivityConnections = (taskId) => {
     const option = {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json",
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+       },
     };
 
     const fetchActivityConnections = async () => {

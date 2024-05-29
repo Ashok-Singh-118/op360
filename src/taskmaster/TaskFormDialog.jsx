@@ -146,8 +146,16 @@ export default function TaskFormDialog(props) {
   // };
 
   useEffect(() => {
+
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
+    };
+
     const fetchAssetTree = async () => {
-      await fetch("http://localhost:8088/api/assetGroups/" + assetGroup.groupId)
+      await fetch("http://localhost:8088/api/assetGroups/" + assetGroup.groupId,options)
         .then((resp) => resp.json())
         .then((data) => {
           if (data && data.length !== 0) setTreeData(data[0]);
@@ -161,11 +169,20 @@ export default function TaskFormDialog(props) {
   }, [assetGroup]);
 
   useEffect(() => {
+
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
+    };
+
+
     const fetchLogbooks = async () => {
       if (selectedNode) {
         await fetch(
           "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
-            selectedNode.id
+            selectedNode.id,options
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -214,6 +231,8 @@ export default function TaskFormDialog(props) {
 
     if (location.state.task && location.state.task.userGroupsList) {
       location.state.task.userGroupsList.forEach((userGroup) => {
+
+        if(location.state.groups)
         location.state.groups.forEach((group) => {
           if (group.groupId === userGroup) {
             console.log(group.groupId, group.groupId === userGroup);

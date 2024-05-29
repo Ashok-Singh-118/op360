@@ -21,8 +21,17 @@ export default function UserHomeDashboard() {
     //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
 
     const fetchUserDetailsByUserId = async () => {
+
+      
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
+    };
+
       await fetch(
-        "http://localhost:8082/usermodule/userbyuserid?userId=" + userId
+        "http://localhost:8082/usermodule/userbyuserid?userId=" + userId,options
       )
         .then((resp) => resp.json())
         .then((data) => {
@@ -75,7 +84,9 @@ export default function UserHomeDashboard() {
 
     const options =  {
         method : 'PUT',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json',
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+        },
         body : JSON.stringify(user)};
 
       await fetch('http://localhost:8082/usermodule/changepassword',options)

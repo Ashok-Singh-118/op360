@@ -35,10 +35,12 @@ export default function TaskReviewer() {
     //===============GET THIS VALUE FROM CONTEXT =================//
     // setApprover("somnath.deshmukh@greenwave.co.in");
 
+
     const fetchAllTasks = async () => {
       const options = {
         method: "GET",
         headers: { accept: "application/json" },
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
       };
 
       await fetch("http://localhost:8084/tasks/alltasks", options)
@@ -69,12 +71,14 @@ export default function TaskReviewer() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
     };
 
     const fetchAllActivityConnections = async () => {
       await fetch(
-        `http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`
+        `http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`,options
       )
         .then((resp) => resp.json())
         .then((data) => {
@@ -208,6 +212,7 @@ export default function TaskReviewer() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
       },
       body: JSON.stringify(task),
     };

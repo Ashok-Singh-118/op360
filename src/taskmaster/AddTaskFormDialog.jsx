@@ -131,7 +131,16 @@ export default function AddTaskFormDialog(props) {
   }, []);
 
   useEffect(() => {
+
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
+    };
+
     let fetchTreeDataByAssetId = async () => {
+
       let assetName = "";
 
       if (selectedNode) assetName = selectedNode.assetName + "";
@@ -141,10 +150,11 @@ export default function AddTaskFormDialog(props) {
       if (selectedNode)
         await fetch(
           "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
-            selectedNode.id
+            selectedNode.id,options
         )
           .then((resp) => resp.json())
           .then((data) => {
+
             setLogbooks(data);
 
             console.log("logbooks", data);
@@ -158,10 +168,18 @@ export default function AddTaskFormDialog(props) {
   }, [selectedNode]);
 
   useEffect(() => {
+
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
+    };
+
     const fetchAssetTreeByAssetGroup = async () => {
       if (assetGroup)
         await fetch(
-          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId
+          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId,options
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -334,6 +352,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
       },
       body: JSON.stringify(task),
     };
@@ -470,6 +489,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
       },
       body: JSON.stringify(activity),
     };
@@ -559,10 +579,22 @@ export default function AddTaskFormDialog(props) {
 
   useEffect(() => {
 
+    
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
+      body: JSON.stringify(activity),
+    };
+
+
     const fetchTask = async () => {
 
         await fetch(
-          "http://localhost:8084/tasks/getTaskByTaskId?taskId=" + task.taskId
+          "http://localhost:8084/tasks/getTaskByTaskId?taskId=" + task.taskId,
+          options
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -630,7 +662,7 @@ export default function AddTaskFormDialog(props) {
         });
 
 
-      navigate("/taskHome");
+      navigate("/taskmaster");
     } catch (e) {
       console.log(e);
     }
@@ -640,13 +672,16 @@ export default function AddTaskFormDialog(props) {
     console.log(connections);
 
     const saveConnections = async () => {
+     
       const options = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
         },
         body: JSON.stringify(connections),
       };
+  
 
       await fetch(
         "http://localhost:8084/tasks/saveAllActivityConnections",
@@ -680,9 +715,11 @@ export default function AddTaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
         },
         body: JSON.stringify(nodes),
       };
+  
 
       console.log(options.body);
 
@@ -739,10 +776,15 @@ export default function AddTaskFormDialog(props) {
     console.log(activity);
 
     const deleteActivity = async () => {
+      
       const options = {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        },
       };
+  
 
       await fetch(
         "http://localhost:8084/tasks/deleteActivity?activityId=" +
@@ -845,10 +887,13 @@ export default function AddTaskFormDialog(props) {
   };
 
   const addActivityDetails = (activity) => {
+
+
     const options = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
       },
       body: JSON.stringify(activity),
     };
@@ -873,10 +918,13 @@ export default function AddTaskFormDialog(props) {
     console.log(activityConnections);
 
     const saveConnections = async () => {
+
+
       const options = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
         },
         body: JSON.stringify(activityConnections),
       };
@@ -1299,6 +1347,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
       },
       body: JSON.stringify(activityDetails),
     };
