@@ -21,6 +21,7 @@ import MailIcon from "@mui/icons-material/Mail";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button, Collapse } from "@mui/material";
 import CustomMenuIcon from "./CustomMenuIcon";
+import axios from "axios";
 
 const drawerWidth = 240;
 
@@ -91,6 +92,7 @@ const Drawer = styled(MuiDrawer, {
 
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
+  console.log("Session storage:",sessionStorage.getItem("token"))
 
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
@@ -103,19 +105,25 @@ export default function MiniDrawer({ children }) {
   }, []);
   const fetchData = async (role) => {
     try {
-      const response = await fetch(`http://localhost:8084/menu/${userid}`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (response.ok) {
-        const menuData = await response.json();
+      const response = await axios.get(
+        `http://localhost:8084/menu/${userid}`,
+        {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
+      //   method: "GET",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      // });
+        const menuData = await response.data;
         console.log("Menudata: ", menuData);
         SetMenuJson(menuData.items);
-      } else {
-        console.error("Error fetching data:", response.statusText);
-      }
+      
     } catch (error) {
       console.error("Error fetching data:", error);
     }
