@@ -7,7 +7,12 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
     await fetch(
       `${baseUrl}/logbook/reportData?fromdate=${getFormattedDate(
         fromDate
-      )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
+      )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     )
       .then((response) => response.json())
       .then((data) => {
@@ -21,7 +26,11 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
 
 export const allLogbookReportsApi = async (creator) => {
   try {
-    await fetch(`${baseUrl}/logbook/distinctreportnames?creator=${creator}`)
+    await fetch(`${baseUrl}/logbook/distinctreportnames?creator=${creator}`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    })
       .then((response) => response.json())
       .then((data) => {
         console.log("data.payload : ", data.payload);
@@ -50,7 +59,12 @@ export const getTransactionsByFormNameAndVersionApi = async (
 ) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/getTransactionsByFormNameAndVersion?formName=${formName}&version=${version}`
+      `${baseUrl}/logbook/getTransactionsByFormNameAndVersion?formName=${formName}&version=${version}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     return response.data;
   } catch (error) {
@@ -62,7 +76,11 @@ export const getTransactionsByFormNameAndVersionApi = async (
 // API call to fetch all form information
 export const fetchAllFormInfoApi = async () => {
   try {
-    const response = await axios.get(`${baseUrl}/logbook/forminfo`);
+    const response = await axios.get(`${baseUrl}/logbook/forminfo`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
     console.log("response.data.payload : ", response.data.payload);
     return response.data.payload;
   } catch (error) {
@@ -74,7 +92,14 @@ export const fetchAllFormInfoApi = async () => {
 // API call to fetch form information by form name
 export const fetchFormInfoApi = async (formName) => {
   try {
-    const response = await axios.get(`${baseUrl}/logbook/forminfo/${formName}`);
+    const response = await axios.get(
+      `${baseUrl}/logbook/forminfo/${formName}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
     return response.data.payload;
   } catch (error) {
     console.error(error);
@@ -86,7 +111,12 @@ export const fetchFormInfoApi = async (formName) => {
 export const fetchCellInfoApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/forminfo/${formName}/versions/${version}`
+      `${baseUrl}/logbook/forminfo/${formName}/versions/${version}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     return response.data.payload;
   } catch (error) {
@@ -103,7 +133,12 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 ) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/getTransactionsByFormnameAndVersionBetweenDates?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`
+      `${baseUrl}/logbook/getTransactionsByFormnameAndVersionBetweenDates?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     return response.data.payload;
   } catch (error) {
@@ -114,7 +149,12 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 export const forminfoByformNameAndVersionApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/formInfoByformNameAndVersion?formName=${formName}&version=${version}`
+      `${baseUrl}/logbook/formInfoByformNameAndVersion?formName=${formName}&version=${version}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     return response.data.payload;
   } catch (error) {
@@ -159,6 +199,9 @@ export const pdfDownloadApi = async (
 ) => {
   try {
     const response = await axios.get(`${baseUrl}/logbook/logbookPdf`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
       params: {
         formName,
         version,
@@ -178,6 +221,9 @@ export const pdfDownloadApi = async (
 export const singlePdfDownloadApi = async (formName, version, index) => {
   try {
     const response = await axios.get(`${baseUrl}/logbook/singleLogbookPdf`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
       params: {
         formName,
         version,
@@ -201,7 +247,12 @@ export const getTransactionByJobidAndActivityidApi = async (
   );
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/getTransactionByJobidAndActivityid?jobId=${jobId}&activityId=${activityId}`
+      `${baseUrl}/logbook/getTransactionByJobidAndActivityid?jobId=${jobId}&activityId=${activityId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     console.log("response.data : => ", response.data);
     console.log("response.data.payload : ==> ", response.data.payload);
@@ -218,7 +269,12 @@ export const pdfDetailsApi = async (jobId, activityId) => {
       "http://localhost:8099/jobs/pdfDetails?jobId=" +
         jobId +
         "&activityId=" +
-        activityId
+        activityId,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     console.log("response.data : => ", response.data);
     return response.data;
@@ -230,7 +286,11 @@ export const pdfDetailsApi = async (jobId, activityId) => {
 
 export const getActiveFormInfoApi = async () => {
   try {
-    const response = await axios.get(`${baseUrl}/logbook/activeforminfo`);
+    const response = await axios.get(`${baseUrl}/logbook/activeforminfo`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
     return response.data.payload;
   } catch (error) {
     console.error(error);
@@ -240,7 +300,11 @@ export const getActiveFormInfoApi = async () => {
 
 export const getUsersApi = async () => {
   try {
-    const response = await axios.get(`${baseUrl}/logbook/users`);
+    const response = await axios.get(`${baseUrl}/logbook/users`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
     return response.data.payload;
   } catch (error) {
     console.error(error);
@@ -251,7 +315,12 @@ export const getUsersApi = async () => {
 export const getUserWiseReportApi = async (creator) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/userwisereport?userId=${creator}`
+      `${baseUrl}/logbook/userwisereport?userId=${creator}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     return response.data.payload;
   } catch (error) {
@@ -263,7 +332,12 @@ export const getUserWiseReportApi = async (creator) => {
 export const getUserWiseReportInfoApi = async (reportName) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/userwisereportinfo?reportName=${reportName}`
+      `${baseUrl}/logbook/userwisereportinfo?reportName=${reportName}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
     );
     return response.data.payload;
   } catch (error) {
@@ -287,6 +361,11 @@ export const saveLogbookConfigApi = async (
         reportData,
         creatorId,
         sharedUserLists,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
       }
     );
     return response.data;
@@ -301,6 +380,9 @@ export const getEditableFormInfoApi = async (selectedCity) => {
     const response = await axios.get(
       `${baseUrl}/logbook/editableforminfo/versions`,
       {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
         params: {
           version: selectedCity.versionNumber,
           formName: selectedCity.formName,
