@@ -252,7 +252,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         {/* <span>{"firstAsset"}...</span> */}
 
         <span className={`assets-tooltip-${rowData.jobId}`}>
-          <EllipsisText text={rowData.assets}></EllipsisText>
+          <EllipsisText text={rowData.assets} maxWidth={"80px"}></EllipsisText>
         </span>
       </>
     );
@@ -268,7 +268,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           {rowData.assetName}
         </Tooltip>
         <span className={`assets-tooltip-${rowData.activityId}`}>
-          <EllipsisText text={rowData.assetName}></EllipsisText>
+          <EllipsisText
+            text={rowData.assetName}
+            maxWidth={"80px"}
+          ></EllipsisText>
         </span>
       </>
     );

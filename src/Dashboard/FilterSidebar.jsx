@@ -267,9 +267,10 @@ export default function Dashboard() {
             </label>
             <Calendar
               id="fromDate"
+              showButtonBar
+              showIcon
               value={fromDate}
               onChange={(e) => setFromDate(e.value)}
-              showIcon
               variant="outlined"
             />
 
@@ -278,6 +279,7 @@ export default function Dashboard() {
             </label>
             <Calendar
               id="toDate"
+              showButtonBar
               value={toDate}
               onChange={(e) => setToDate(e.value)}
               showIcon
