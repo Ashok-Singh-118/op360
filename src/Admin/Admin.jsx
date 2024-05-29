@@ -124,7 +124,10 @@ export default function Admin() {
 
       const options = {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
       };
 
       await fetch(getTransactionsByUserId + user.userId, options)
