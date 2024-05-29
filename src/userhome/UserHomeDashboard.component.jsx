@@ -13,12 +13,12 @@ export default function UserHomeDashboard() {
   const [transactions, setTransactions] = useState([]);
   let [password,setPassword] = useState('');
 
-  const userId = "subhsd@dff";
+  const userId = sessionStorage.getItem('username');
 
   useEffect(() => {
-    setCurrentUser({ userId: "kisoloy.roy@greenwave.co.in" });
+    setCurrentUser({ userId: sessionStorage.getItem('username') });
 
-    //================GET USER ID FROM CONTEXT THEN PASS IT===================//
+    //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
 
     const fetchUserDetailsByUserId = async () => {
       await fetch(

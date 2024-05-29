@@ -26,7 +26,7 @@ import LogbookReportView from "./Logbook/View/LogbookReportView";
 import LView from "./Logbook/View/LView";
 import Menubar from "./MenuBar/Menubar";
 import Login from "./Login/Login";
-import "font-awesome/css/font-awesome.min.css";
+// import "font-awesome/css/font-awesome.min.css";
 
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";

@@ -182,7 +182,7 @@ export default function AddTaskFormDialog(props) {
 
     // if (task) { 
 
-      alert('task adding');
+      // alert('task adding');
 
       // task.taskId =
       //   "T" +
@@ -239,7 +239,7 @@ export default function AddTaskFormDialog(props) {
         userDeptsList: selectedDepartmentList,
         assetGroup: assetGroup.groupName,
         status: "Not Ready",
-        creator: "subhajit.khasnobish@greenwave.co.in", // Assign the creator property from context
+        creator: sessionStorage.getItem('username'), // Assign the creator property from context
         creationTime: creationTime,
       };
 

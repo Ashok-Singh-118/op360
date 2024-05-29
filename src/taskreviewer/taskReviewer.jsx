@@ -52,7 +52,7 @@ export default function TaskReviewer() {
             data && data.payload
               ? data.payload.filter(
                   (task) =>
-                    task.reviewer === "santanu.bhattacharya@greenwave.co.in" &&
+                    task.reviewer === sessionStorage.getItem('username') &&
                     task.status === "Pending"
                 )
               : [];
