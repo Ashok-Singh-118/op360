@@ -1,15 +1,16 @@
 
 import axios from "axios";
 
-const username = "user123";
-const password = "pass123";
-const encoded = btoa(username + ":" + password);
+// const username = "user123";
+// const password = "pass123";
+// const encoded = btoa(username + ":" + password);
 
 export const getAssetLogbooks = async (assetId) => {
     try {
       const response = await axios.get(`http://localhost:8099/selfJob/assetlogbooks/${assetId}`, {
         headers: {
-          Authorization: "Basic " + encoded,
+          //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
       });
       if(response.data)
@@ -28,7 +29,8 @@ export const getAssetLogbooks = async (assetId) => {
     try {
       const response = await axios.get(`http://localhost:8099/selfJob/pendingJobs/${assetId}`, {
         headers: {
-          Authorization: "Basic " + encoded,
+          //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
       });
       if(response.data)
@@ -46,7 +48,8 @@ export const getAssetLogbooks = async (assetId) => {
     try {
       const response = await axios.get(`http://localhost:8081/logbook/getLogbooksByUserId`, {
         headers: {
-          Authorization: "Basic " + encoded,
+          //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
         params:
         {
@@ -70,7 +73,8 @@ export const getAssetLogbooks = async (assetId) => {
       assetDetails,
       {
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
       });
       if(response.data)
@@ -91,7 +95,8 @@ export const getAssetLogbooks = async (assetId) => {
       autojob,
       {
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
       });
       if(response.data)
