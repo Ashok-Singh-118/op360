@@ -58,10 +58,13 @@ function Login() {
     setLoading(true);
     console.log("username : ", username, " , password : ", password);
     const loggedIn = await login(username, password);
+    let token = "";
     if (loggedIn) {
-      let token = sessionStorage.getItem("token");
+      if (sessionStorage.getItem("token") !== null) {
+        token = sessionStorage.getItem("token");
+        navigate("/userprofile");
+      }
       // let attempts = 0;
-      navigate("/userprofile");
       const startTime = Date.now();
       while (token === null && Date.now() - startTime < 2000) {
         // while (token === null && attempts < 5) {
