@@ -20,8 +20,8 @@ export const login = async (username, password) => {
     if (response.ok) {
       const res = await response.json();
       console.log("token : ", res);
-      localStorage.setItem("token", res.token);
-      localStorage.setItem("expire", res.expire);
+      sessionStorage.setItem("token", res.token);
+      sessionStorage.setItem("expire", res.expire);
       return true;
     } else {
       const errorResponse = await response.json();
@@ -34,14 +34,14 @@ export const login = async (username, password) => {
 };
 
 export const logout = (setUserData) => {
-  localStorage.clear();
+  sessionStorage.clear();
   // const navigate = useNavigate();
   // navigate("/login");
   setUserData({});
 };
 
 export const isAuthenticated = () => {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   return !!token; // Returns true if token, false otherwise
 };
 
