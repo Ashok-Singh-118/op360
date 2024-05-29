@@ -74,8 +74,8 @@ const JobPerformer = () => {
   const [dateBasedRows, setDateBasedRows] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filter, setFilter] = useState("");
-  // const performer='ashok.singh@greenwave.co.in'
-  const performer = sessionStorage.getItem("username");
+   const performer='ashok.singh@greenwave.co.in'
+  //const performer = sessionStorage.getItem("username");
   const setInitialStates = () => {
     //setshowCalendar(true);
     //setTabvalue("1");
@@ -144,6 +144,8 @@ const JobPerformer = () => {
         {
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
           },
         }
       );
@@ -156,7 +158,7 @@ const JobPerformer = () => {
         `http://localhost:8099/jobperform/joblistperformerlist/${userlist}`,
         {
           headers: {
-            Authorization: `Basic ${credentials}`,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
             "Content-Type": "application/json",
           },
         }
