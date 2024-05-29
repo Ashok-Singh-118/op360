@@ -26,7 +26,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { deleteJobDetails, fetchAllUsers, getAllGroupId, saveJobDetails } from "./JobAssignAPI";
+import { deleteJobDetails, fetchAllUsers, getAllGroupId, getPerformerAvailability, saveJobDetails } from "./JobAssignAPI";
 import Fab from '@mui/material/Fab';
 import AddIcon from '@mui/icons-material/Add';
 import UpgradeIcon from '@mui/icons-material/Upgrade';
@@ -247,14 +247,18 @@ export default function EventModal({
       let newStartDate = dayjs(newvalue);
       copyEventJob.scheduledJobStartTime = newStartDate;
       copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
-  
       console.log("New Event Job : ", copyEventJob);
-      const newList = copyEventJob.task.activityList.map(obj => {
+      const newList = copyEventJob?.task?.activityList?.map(async (obj) => {
         // Apply the function constructor to create a new Activity object
         const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         newStartDate=newStartDate.add(obj.duration,'minute');
         //const duration = endTime.diff(startTime, 'millisecond');
+        console.log('Current Performer : ',obj.performer)
+
+        // let performerAvailabilityList = await getPerformerAvailability(newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.performer);
+        // console.log('Performer Available ? ',performerAvailabilityList)
+        
         return createActivity(
           obj.taskId || null,
           obj.taskName || null,
