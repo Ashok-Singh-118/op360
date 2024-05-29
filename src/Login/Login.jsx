@@ -24,6 +24,7 @@ import Operations360logo from "../Image/logo.png";
 import bgimage from "../Image/bgimage.jpg";
 import { useState } from "react";
 import { login } from "../helper/AuthService";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -33,6 +34,7 @@ function Login() {
   const [snackbarText, setSnackbarText] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleClick = () => {
     setOpen(true);
@@ -54,15 +56,17 @@ function Login() {
       return;
     }
     setLoading(true);
+    console.log("username : ", username, " , password : ", password);
     const loggedIn = await login(username, password);
     if (loggedIn) {
-      let token = localStorage.getItem("token");
+      let token = sessionStorage.getItem("token");
       // let attempts = 0;
+      navigate("/userprofile");
       const startTime = Date.now();
       while (token === null && Date.now() - startTime < 2000) {
         // while (token === null && attempts < 5) {
         // await new Promise((resolve) => setTimeout(resolve, 5000));
-        token = localStorage.getItem("token");
+        token = sessionStorage.getItem("token");
         // attempts++;
       }
       if (token !== null) {
