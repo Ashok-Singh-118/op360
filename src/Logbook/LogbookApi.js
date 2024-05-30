@@ -7,12 +7,12 @@ const encoded = btoa(username + ":" + password);
 export const getAllFormInfo = async () => {
   try {
     const response = await axios.get(
-      "http://localhost:8081/logbook/forminfo",
-      // "http://192.168.7.28:8081/logbook/forminfo/Employee/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/Azarul_TestLogbook/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/RM Preparation/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
+      "http://localhost:8079/logbook/forminfo",
+      // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/RM Preparation/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
       // "http://192.168.7.25:9090/logbooks/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/1",
       // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
       {
@@ -39,7 +39,7 @@ export const getAllTransactions = async (
   console.log("Details : ", jobId, activityId);
   try {
     const response = await axios.get(
-      "http://localhost:8081/logbook/forminfo/getalltransactions",
+      "http://localhost:8079/logbook/forminfo/getalltransactions",
       {
         params: {
           jobId: jobId,
@@ -64,21 +64,21 @@ export const getAllCellInfoByFormNameAndVersion = async (
   formName,
   versionNumber
 ) => {
-  const url = `http://localhost:8081/logbook/forminfo/${formName}/versions/${versionNumber}`;
+  const url = `http://localhost:8079/logbook/forminfo/${formName}/versions/${versionNumber}`;
   // console.log(url);
   try {
     const response = await axios.get(
-      // "http://localhost:8081/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
-      // "http://localhost:8081/logbook/forminfo/Dependent_Test/versions/1",
-      // "http://localhost:8081/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
-      // "http://localhost:8081/logbook/forminfo/Azarul_TestLogbook/versions/1",
-      // "http://localhost:8081/logbook/forminfo/Mespack-ULB-CLSFMT-02-00/versions/1",
+      // "http://localhost:8079/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
+      // "http://localhost:8079/logbook/forminfo/Dependent_Test/versions/1",
+      // "http://localhost:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
+      // "http://localhost:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
+      // "http://localhost:8079/logbook/forminfo/Mespack-ULB-CLSFMT-02-00/versions/1",
       url,
-      // "http://192.168.7.28:8081/logbook/forminfo/Employee/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/Azarul_TestLogbook/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/RM Preparation/versions/1",
-      // "http://192.168.7.28:8081/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/RM Preparation/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
       // "http://192.168.7.25:9090/logbooks/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/1",
       // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
       {
@@ -98,8 +98,8 @@ export const getAllCellInfoByFormNameAndVersion = async (
 export const getQueryResult = async (body) => {
   try {
     const response = await axios.post(
-      "http://localhost:8081/logbook/forminfo/getdropdownforquery",
-      // "http://192.168.7.28:8081/logbook/forminfo/getresultforquery",
+      "http://localhost:8079/logbook/forminfo/getdropdownforquery",
+      // "http://192.168.7.28:8079/logbook/forminfo/getresultforquery",
       // JSON.stringify(body),
       body,
       {
@@ -121,8 +121,8 @@ export const getQueryResult = async (body) => {
 export const getQueryResultForGlobalCellUpdate = async (body) => {
   try {
     const response = await axios.post(
-      "http://localhost:8081/logbook/forminfo/getqueryresultforglobalcellupdate",
-      // "http://192.168.7.28:8081/logbook/forminfo/getqueryresultforglobalcellupdate",
+      "http://localhost:8079/logbook/forminfo/getqueryresultforglobalcellupdate",
+      // "http://192.168.7.28:8079/logbook/forminfo/getqueryresultforglobalcellupdate",
       // JSON.stringify(body),
       body,
       {
@@ -148,7 +148,7 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
   console.log(cellId, jobId, activityId);
   try {
     const response = await axios.get(
-      "http://localhost:8081/logbook/forminfo/getcelledithistory",
+      "http://localhost:8079/logbook/forminfo/getcelledithistory",
       {
         params: {
           cellId: cellId,
@@ -172,7 +172,7 @@ export const SaveTransaction = async (requestBody) => {
   console.log(requestBody);
   try {
     const response = await axios.post(
-      "http://localhost:8081/logbook/forminfo/savetransaction",
+      "http://localhost:8079/logbook/forminfo/savetransaction",
       requestBody,
       {
         headers: {
