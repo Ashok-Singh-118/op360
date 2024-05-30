@@ -52,10 +52,18 @@ export default function UserHomeDashboard() {
   }, []);
 
   useEffect(() => {
+
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json" ,
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      },
+    };
+
     const getTransactions = async () => {
       await fetch(
         "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
-          userId
+          userId,options
       )
         .then((resp) => resp.json())
         .then((data) => {
