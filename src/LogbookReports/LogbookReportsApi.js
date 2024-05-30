@@ -292,14 +292,11 @@ export const pdfDetailsApi = async (jobId, activityId) => {
 
 export const getActiveFormInfoApi = async () => {
   try {
-    const response = await axios.get(
-      `${baseUrl}/logbookreport/activeforminfo`,
-      {
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      }
-    );
+    const response = await axios.get(`${baseUrl}/logbook/activeforminfo`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
     return response.data.payload;
   } catch (error) {
     console.error(error);
