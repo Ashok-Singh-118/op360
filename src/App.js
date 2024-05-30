@@ -34,45 +34,18 @@ import "reactflow/dist/style.css";
 import "react-toastify/dist/ReactToastify.css";
 import DemoMenu from "./MenuBar/demoMenu";
 import Dashboard from "./Dashboard/FilterSidebar";
+import WrappedRoutes from "./WrappedRoutes";
 
 function App() {
   return (
     <div>
       <Router>
-        <Menubar>
           <Routes>
             <Route path="/" element={<NotFound />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/userprofile" element={<UserHomeDashboard />} />
-            <Route path="/taskmaster" element={<TaskHome />} />
-            <Route path="/taskreview" element={<TaskReviewer />} />
-            {/* <Route path="/login" element={<Login />} /> */}
-            <Route path="/logbook" element={<LogBookSelection />} />
-            <Route path="/logbookarchive" element={<LogbookView />} />
-            <Route path="/assetmaster" element={<AssetMaster />} />
-            <Route path="/jobassign" element={<JobAssign />} />
-            <Route path="/addhocjob" element={<OnDemandjobAssignHome />} />
-            <Route path="/edittask" element={<TaskFormDialog />} />
-            <Route path="/addtask" element={<AddTaskFormDialog />} />
-            <Route
-              path="/configurelogbookreport"
-              element={<ReportConfigurator />}
-            />
-            {/*?*/}
-            <Route path="/reportview" element={<ReportView />} />
-            {/*?*/}
-            <Route path="/performer" element={<JobPerformer />} />
-            <Route path="/activityreviewer" element={<ActivityReviewer />} />
-            <Route path="/selfjob" element={<SelfJobCreation />} />
-            <Route path="/jobreviewer" element={<JobReviewer />} />
-            <Route path="/logbookreportview" element={<LogbookReportView />} />
-            <Route path="/logbookform" element={<LogbookForm />} />
-            <Route path="/lView" element={<LView />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/workflow/*" element={<WrappedRoutes/>}/>
             <Route path="/login" element={<Login />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </Menubar>
       </Router>
     </div>
   );

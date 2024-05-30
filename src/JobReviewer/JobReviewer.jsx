@@ -33,7 +33,7 @@ const JobReviewer = () => {
   const navigate = useNavigate();
   // const reviewer='info@greenwave.co.in'
   const reviewer = sessionStorage.getItem("username");
-
+  const [showpipispinner,setShowpipispinner]=useState(true)
   const fetchData = async () => {
     try {
       const username = "user123";
@@ -94,18 +94,30 @@ const JobReviewer = () => {
 
     return check; // Return the result
   };
+  const handleUseeffectFunctions=async()=>{
+    await fetchData()
+    setShowpipispinner(false)
+  }
 
   React.useEffect(() => {
-    fetchData();
+
+    handleUseeffectFunctions();
   }, []);
   React.useEffect(() => {
     const interval = setInterval(() => {
-      fetchData();
+      handleUseeffectFunctions();
     }, 1000);
     return () => clearInterval(interval);
   }, []);
   return (
-    <>
+    <div>
+      {showpipispinner &&
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
+              <i className="pi pi-spin pi-spinner"  style={{ fontSize: '40px' }} />
+              </div>
+              
+            }
+      {!showpipispinner &&
       <Grid container>
         <Grid item xs={12}>
           <Container maxWidth="lg">
@@ -213,7 +225,8 @@ const JobReviewer = () => {
           </Container>
         </Grid>
       </Grid>
-    </>
+      }
+    </div>
   );
 };
 

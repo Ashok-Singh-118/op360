@@ -74,6 +74,7 @@ const JobPerformer = () => {
   const [dateBasedRows, setDateBasedRows] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filter, setFilter] = useState("");
+  const [showpipispinner,setShowpipispinner]=useState(true)
    //const performer='ashok.singh@greenwave.co.in'
   const performer = sessionStorage.getItem("username");
   const setInitialStates = () => {
@@ -308,13 +309,17 @@ const JobPerformer = () => {
       setUpcomingActivityCount(upcomingCount);
     } catch (error) {}
   };
+  const handleUseeffectFunctions=async()=>{
+    await fetchData()
+    setShowpipispinner(false)
+  }
   useEffect(() => {
-    fetchData();
+    handleUseeffectFunctions();
   }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      fetchData();
+      handleUseeffectFunctions();
     }, 1000);
 
     return () => clearInterval(interval);
@@ -325,7 +330,14 @@ const JobPerformer = () => {
   //},10000)
 
   return (
-    <Menubar>
+    <div>
+      {showpipispinner &&
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
+              <i className="pi pi-spin pi-spinner"  style={{ fontSize: '40px' }} />
+              </div>
+              
+            }
+      {!showpipispinner &&
       <Grid container>
         <Grid item xs={12}>
           <Container maxWidth="lg">
@@ -678,7 +690,8 @@ const JobPerformer = () => {
           </Container>
         </Grid>
       </Grid>
-    </Menubar>
+      }
+      </div>
   );
 };
 

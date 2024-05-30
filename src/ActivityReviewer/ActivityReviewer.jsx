@@ -14,7 +14,7 @@ import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import { Grid, Container } from "@mui/material";
+import { Grid, Container, Skeleton, TextField } from "@mui/material";
 import ActivityReviewTable from "./ActivityReviewTable";
 import SelfJobTable from "./SelfJobTable";
 import axios from "axios";
@@ -44,7 +44,7 @@ export default function ActivityReviewer() {
   // const reviewer='info@greenwave.co.in'
   const reviewer = sessionStorage.getItem("username");
   const [filter, setFilter] = useState("");
-
+  const [showpipispinner,setShowpipispinner]=useState(true)
   const fetchData = async () => {
     try {
       const username = "user123";
@@ -67,20 +67,29 @@ export default function ActivityReviewer() {
       setJobs(data);
     } catch {}
   };
-
+  const handleUseeffectFunctions=async()=>{
+    await fetchData();
+    setShowpipispinner(false)
+  }
   React.useEffect(() => {
-    fetchData();
+    handleUseeffectFunctions()
   }, []);
   React.useEffect(() => {
     const interval = setInterval(() => {
-      fetchData();
+      handleUseeffectFunctions();
     }, 1000);
     return () => clearInterval(interval);
   }, []);
-  React.useEffect(() => {
-    console.log("JOBS:::::" + JSON.stringify(jobs));
-  }, [jobs]);
+  
   return (
+    <div>
+      {showpipispinner &&
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
+              <i className="pi pi-spin pi-spinner"  style={{ fontSize: '40px' }} />
+              </div>
+              
+            }
+            {!showpipispinner &&
     <Grid container>
       <Grid container spacing={5}>
         <Grid item xs={12} mt={3}>
@@ -137,5 +146,7 @@ export default function ActivityReviewer() {
         </Grid>
       </Grid>
     </Grid>
+    }
+    </div>
   );
 }

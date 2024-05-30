@@ -63,7 +63,7 @@ function Login() {
     if (loggedIn) {
       if (sessionStorage.getItem("token") !== null&& sessionStorage.getItem("token")!=="") {
         token = sessionStorage.getItem("token");
-        navigate("/userprofile");
+        navigate("/workflow/userprofile");
       }
       // let attempts = 0;
       const startTime = Date.now();
