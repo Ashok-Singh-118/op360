@@ -57,11 +57,17 @@ function Login() {
     }
     setLoading(true);
     console.log("username : ", username, " , password : ", password);
+    console.log(
+      "User ID and password are printed for testing purposes only. Don't be a fool and laugh."
+    );
     sessionStorage.clear();
     const loggedIn = await login(username, password);
     let token = "";
     if (loggedIn) {
-      if (sessionStorage.getItem("token") !== null&& sessionStorage.getItem("token")!=="") {
+      if (
+        sessionStorage.getItem("token") !== null &&
+        sessionStorage.getItem("token") !== ""
+      ) {
         token = sessionStorage.getItem("token");
         navigate("/userprofile");
       }
