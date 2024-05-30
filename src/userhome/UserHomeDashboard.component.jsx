@@ -1,6 +1,7 @@
 import { Dialog } from "primereact/dialog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import UserDetails from "./UserDetails";
+//import PasswordChangeForm from "./PasswordChange"
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
 import Notification from "./Notification";
@@ -9,12 +10,15 @@ import { Box, Card, Container, Tab, Tabs } from "@mui/material";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import LockResetIcon from "@mui/icons-material/LockReset";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
+import { Password } from "primereact/password";
+import { Toast } from "primereact/toast";
 
 export default function UserHomeDashboard() {
   const [currentUser, setCurrentUser] = useState({});
   const [content, setContent] = useState();
   const [transactions, setTransactions] = useState([]);
   let [password, setPassword] = useState("");
+  const toast = useRef(null);
 
   const userId = sessionStorage.getItem("username");
   const [value, setValue] = useState(0);
@@ -43,7 +47,7 @@ export default function UserHomeDashboard() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data);
+          console.log("userbyuseri", data.payload);
 
           setCurrentUser(data.payload);
 
@@ -87,8 +91,12 @@ export default function UserHomeDashboard() {
   }, []);
 
   const passwordSubmitHandler = () => {
-    console.log(password);
-
+    console.log("setPassword", password);
+    // toast.current.show({
+    //   severity: "success",
+    //   summary: "Password Change",
+    //   detail: currentUser.userId,
+    // });
     handlePasswordUpdate({ userId: currentUser.userId, password: password });
   };
 
@@ -106,40 +114,82 @@ export default function UserHomeDashboard() {
       await fetch("http://localhost:8082/usermodule/changepassword", options)
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data.payload);
+          console.log("changepassword", data.payload);
         });
     };
     changePassword();
   };
 
-  const cardStyle = {
-    position: "relative",
-    height: 170,
-    width: 500,
-    margin: 50,
-  };
-
   const renderChangePassword = () => {
     return (
       <div>
-        <label htmlFor="username" style={{ fontSize: "2rem" }}>
-          Password
-        </label>
+        <div className="p-d-flex p-jc-center p-ai-center p-flex-column">
+          <Toast ref={toast} />
+          <form className="p-fluid">
+            <div className="p-field">
+              <label htmlFor="oldPassword">Old Password</label>
+              <Password
+                id="oldPassword"
+                //value={oldPassword}
+                //onChange={(e) => setOldPassword(e.target.value)}
+                toggleMask
+              />
+            </div>
 
-        <InputText
-          placeholder="enter new password"
-          onChange={(event) => {
-            //    setPassword(event.target.value);
+            <div className="p-field">
+              <label htmlFor="newPassword">New Password</label>
+              <Password
+                id="newPassword"
+                //value={newPassword}
+                // onChange={(e) => setNewPassword(e.target.value)}
+                promptLabel="Enter a new password"
+                weakLabel="Weak"
+                mediumLabel="Medium"
+                strongLabel="Strong"
+                toggleMask
+              />
+            </div>
 
-            console.log(event.target.value);
+            <div className="p-field">
+              <label htmlFor="confirmPassword">Confirm New Password</label>
+              <Password
+                id="confirmPassword"
+                //value={confirmPassword}
+                //onChange={(e) => setConfirmPassword(e.target.value)}
+                feedback={false}
+                toggleMask
+              />
+            </div>
 
-            password = event.target.value;
+            <Button
+              style={{ marginTop: "1rem" }}
+              type="submit"
+              label="Change Password"
+              className="p-mt-2"
+            />
+          </form>
+        </div>
 
-            console.log(password);
-          }}
-        ></InputText>
+        <div>
+          <label htmlFor="username" style={{ fontSize: "2rem" }}>
+            Password
+          </label>
 
-        <Button label="Confirm" onClick={passwordSubmitHandler}></Button>
+          <InputText
+            placeholder="enter new password"
+            onChange={(event) => {
+              //    setPassword(event.target.value);
+
+              console.log(event.target.value);
+
+              password = event.target.value;
+
+              console.log(password);
+            }}
+          ></InputText>
+
+          <Button label="Confirm" onClick={passwordSubmitHandler}></Button>
+        </div>
       </div>
     );
   };

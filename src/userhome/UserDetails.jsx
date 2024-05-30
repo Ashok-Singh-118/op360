@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Tag } from "primereact/tag";
 import LogButton from "../components/shared/button/MyButton";
-import { Grid, Typography } from "@mui/material";
+import { Chip, Grid, Typography } from "@mui/material";
 
 export default function UserDetails(props) {
   const [user, setUser] = useState(props.user);
@@ -110,11 +110,12 @@ export default function UserDetails(props) {
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user.allotedPages
               ? user.allotedPages.map((page) => (
-                  <Tag
+                  <Chip
                     rounded
-                    style={{ marginRight: "0.2rem" }}
-                    value={page}
-                  ></Tag>
+                    size="small"
+                    style={{ marginRight: "0.2rem", marginBottom: "0.5rem" }}
+                    label={page}
+                  ></Chip>
                 ))
               : ""}
           </Typography>
