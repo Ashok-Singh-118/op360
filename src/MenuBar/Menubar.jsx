@@ -98,8 +98,7 @@ export default function MiniDrawer({ children }) {
   const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
   const [openChildMenu, setOpenChildMenu] = React.useState(false);
-  const userid = "info@greenwave.co.in";
-  //Call Api
+  const userid = sessionStorage.getItem("username");
   React.useEffect(() => {
     fetchData();
   }, []);
