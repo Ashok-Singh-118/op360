@@ -131,7 +131,7 @@ export default function MiniDrawer({ children }) {
     console.log("Items:", items);
     return items.map((item, index) => (
       <React.Fragment key={index}>
-        <ListItem className="menuTree scrollBarHide" sx={{ background: "red" }}>
+        <ListItem className="menuTree scrollBarHide" >
           {item.path ? (
             <ListItemButton
               sx={{

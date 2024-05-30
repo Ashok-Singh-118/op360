@@ -77,7 +77,7 @@ const handleFilterChange=(event)=>{
         jobId: row.jobID,
         activityId: activity.activityId,
         userId: "info@greenwave.co.in",
-        formName: activity.logbook,
+        formName: "Fiama L&J Smooth Skin SG Bulk",
         versionNumber: 1,
         transactionData:1,
       }
