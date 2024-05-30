@@ -27,7 +27,7 @@ function LogbookReportViewWithPageNavigation() {
   const handleReportSelection = (e) => {
     setReportName(e.value);
     console.log("e.value : ", e.value);
-    navigate(`/reportview?selectedReport=${e.value}`);
+    navigate(`/workflow/reportview?selectedReport=${e.value}`);
   };
 
   return (

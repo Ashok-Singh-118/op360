@@ -35,21 +35,24 @@ import "react-toastify/dist/ReactToastify.css";
 import DemoMenu from "./MenuBar/demoMenu";
 import Dashboard from "./Dashboard/FilterSidebar";
 import { useEffect, useState } from "react";
+import LogbookReportViewWithPageNavigation from "./LogbookReports/LogbookReportViewWithPageNavigation";
 
 export default function WrappedRoutes() {
-    const [isNotFound,setIsNotFound]=useState(false)
-    const CustomNotFound=({setIsNotFoundComonent})=>{
-        useEffect(()=>{
-            console.log("CustomNotFound mounted")
-            setIsNotFoundComonent(true)
-        },[])
-        return (
-        <div><NotFound/></div>
-    )
-    }
+  const [isNotFound, setIsNotFound] = useState(false);
+  const CustomNotFound = ({ setIsNotFoundComonent }) => {
+    useEffect(() => {
+      console.log("CustomNotFound mounted");
+      setIsNotFoundComonent(true);
+    }, []);
+    return (
+      <div>
+        <NotFound />
+      </div>
+    );
+  };
   return (
     <div>
-      {!isNotFound&&
+      {!isNotFound && (
         <Menubar>
           <Routes>
             <Route path="/admin" element={<Admin />} />
@@ -71,6 +74,10 @@ export default function WrappedRoutes() {
             {/*?*/}
             <Route path="/reportview" element={<ReportView />} />
             {/*?*/}
+            <Route
+              path="/logbookreportviewwithpagenavigation"
+              element={<LogbookReportViewWithPageNavigation />}
+            />
             <Route path="/performer" element={<JobPerformer />} />
             <Route path="/activityreviewer" element={<ActivityReviewer />} />
             <Route path="/selfjob" element={<SelfJobCreation />} />
@@ -79,15 +86,21 @@ export default function WrappedRoutes() {
             <Route path="/logbookform" element={<LogbookForm />} />
             <Route path="/lView" element={<LView />} />
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/*" element={<CustomNotFound setIsNotFoundComonent={setIsNotFound}/>}/>
+            <Route
+              path="/*"
+              element={<CustomNotFound setIsNotFoundComonent={setIsNotFound} />}
+            />
           </Routes>
         </Menubar>
-    }
-    {isNotFound &&
+      )}
+      {isNotFound && (
         <Routes>
-            <Route path="/*" element={<CustomNotFound setIsNotFoundComonent={setIsNotFound}/>}/>
+          <Route
+            path="/*"
+            element={<CustomNotFound setIsNotFoundComonent={setIsNotFound} />}
+          />
         </Routes>
-    }
+      )}
     </div>
   );
 }
