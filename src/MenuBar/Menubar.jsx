@@ -22,7 +22,12 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button, Collapse } from "@mui/material";
 import CustomMenuIcon from "./CustomMenuIcon";
 import axios from "axios";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { fas } from "@fortawesome/free-solid-svg-icons";
+import { far } from "@fortawesome/free-regular-svg-icons";
 
+library.add(fas);
 const drawerWidth = 240;
 
 const openedMixin = (theme) => ({
@@ -117,7 +122,7 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await response.data;
-      console.log("Menudata: ", menuData);
+      console.log("Menudata", menuData);
       SetMenuJson(menuData.items);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -131,9 +136,10 @@ export default function MiniDrawer({ children }) {
     console.log("Items:", items);
     return items.map((item, index) => (
       <React.Fragment key={index}>
-        <ListItem className="menuTree scrollBarHide" >
+        <ListItem className="menuTree scrollBarHide">
           {item.path ? (
             <ListItemButton
+              onClick={() => handleLinkClick(item.path)}
               sx={{
                 minHeight: 48,
                 justifyContent: open ? "initial" : "center",
@@ -144,13 +150,15 @@ export default function MiniDrawer({ children }) {
                   minWidth: 0,
                   mr: open ? 3 : "auto",
                   justifyContent: "center",
+                  alignItems: "center",
                 }}
               >
-                <CustomMenuIcon iconname={item.logo} />
+                <FontAwesomeIcon icon={item.logo} />
+                {/* <CustomMenuIcon iconname={item.logo} /> */}
               </ListItemIcon>
               <ListItemText
                 primary={item.label}
-                onClick={() => handleLinkClick(item.path)}
+                //onClick={() => handleLinkClick(item.path)}
                 sx={{ opacity: open ? 1 : 0 }}
               />
             </ListItemButton>
