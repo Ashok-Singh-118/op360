@@ -270,22 +270,23 @@ export const deleteJobDetails = async (job) => {
   console.log("Job Details to Detete: ",job)
   try {
     const response = await axios.delete(`http://localhost:8099/jobassign/deletejobs`, 
-    { data: job},
+    
       {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
+        data: job,
       }
     );
-
+    console.log('Current Response for delete : ',response)
     if (response.status === 200) {
       return true;
     } else {
       return false;
     }
   } catch (error) {
-    console.error("Error occurred while saving job details:", error);
+    console.error("Error occurred while deleting job details:", error);
     return false;
   }
 };
