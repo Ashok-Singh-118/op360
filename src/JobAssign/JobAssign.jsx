@@ -816,19 +816,19 @@ const JobAssign = () => {
         }
       }
 
-      // let finalJobObj = createFinalJsonForPost();
-      // console.log('Current Final Job : ',finalJobObj)
-      // if(finalJobObj)
-      //   {
-      // setFinalJob(finalJobObj);
-      //   }
-      //   else
-      //   {
-      //     setSeverityText('Error !')
-      //     setSeverityType('error')
-      //     setSnackbarOpen(true)
-      //     return;
-      //   }
+      let finalJobObj = createFinalJsonForPost();
+      console.log('Current Final Job : ',finalJobObj)
+      if(finalJobObj)
+        {
+      setFinalJob(finalJobObj);
+        }
+        else
+        {
+          setSeverityText('Error !')
+          setSeverityType('error')
+          setSnackbarOpen(true)
+          return;
+        }
       // return finalJobObj
     }
     // setActiveStep((prevActiveStep) => prevActiveStep + 1);
@@ -1103,9 +1103,9 @@ const JobAssign = () => {
     //   end: calendarEv.endStr,
     //   allDay: calendarEv.allDay,
     // });
-
-    const success = await saveJobDetails(finalJob);
     console.log("Single Post Final Job => ", finalJob);
+    const success = await saveJobDetails(finalJob);
+    
     //const success=true
     if (success) {
       console.log("Data has been posted successfully !");
