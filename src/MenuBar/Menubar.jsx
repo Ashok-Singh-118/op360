@@ -92,7 +92,7 @@ const Drawer = styled(MuiDrawer, {
 
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
-  console.log("Session storage:",sessionStorage.getItem("token"))
+  console.log("Session storage:", sessionStorage.getItem("token"));
 
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
@@ -105,25 +105,21 @@ export default function MiniDrawer({ children }) {
   }, []);
   const fetchData = async (role) => {
     try {
-      const response = await axios.get(
-        `http://localhost:8084/menu/${userid}`,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await axios.get(`http://localhost:8084/menu/${userid}`, {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+      });
       // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
       //   method: "GET",
       //   headers: {
       //     "Content-Type": "application/json",
       //   },
       // });
-        const menuData = await response.data;
-        console.log("Menudata: ", menuData);
-        SetMenuJson(menuData.items);
-      
+      const menuData = await response.data;
+      console.log("Menudata: ", menuData);
+      SetMenuJson(menuData.items);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -136,7 +132,7 @@ export default function MiniDrawer({ children }) {
     console.log("Items:", items);
     return items.map((item, index) => (
       <React.Fragment key={index}>
-        <ListItem className="menuTree">
+        <ListItem className="menuTree scrollBarHide" sx={{ background: "red" }}>
           {item.path ? (
             <ListItemButton
               sx={{

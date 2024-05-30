@@ -1,272 +1,311 @@
 import { useEffect, useState } from "react";
-import { Tag } from 'primereact/tag';
+import { Tag } from "primereact/tag";
 import LogButton from "../components/shared/button/MyButton";
+import { Grid, Typography } from "@mui/material";
 
 export default function UserDetails(props) {
-
   const [user, setUser] = useState(props.user);
-  const [logDialogVisibile,setLogDialogVisibile] = useState(false);
-//   const [transactions,setTransactions] = useState(props.transactions);
+  const [logDialogVisibile, setLogDialogVisibile] = useState(false);
+  //   const [transactions,setTransactions] = useState(props.transactions);
 
   console.log(props);
 
   useEffect(() => {
-
     setUser(props.user);
 
     // setTransactions(props.transactions);
 
     console.log(props.transactions);
-
-  },[props]);
+  }, [props]);
 
   return (
-    <div style={{ textAlign: "center"}}>
-     
-      <p className="header">User Details</p>
-
-      <div className="grid">
-       
-        <div className="col-6">
-        
-          <div className="text-center p-1 border-round-sm bg-primary font-bold">
-            <h3>User Name</h3>
-          </div>
-
-        </div>
-
-        <div className="col-6">
-          <div className="text-center p-4 border-round-sm bg-primary font-bold">
+    <>
+      <Grid rowGap={0} container sx={{ mt: 2 }}>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            User Name
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.userName : ""}
-          </div>
-        </div>
-      </div>
-
-      
-      <div className="grid">
-       
-        <div className="col-6">
-        
-          <div className="text-center p-1 border-round-sm bg-primary font-bold">
-            <h3>User Email</h3>
-          </div>
-
-        </div>
-
-        <div className="col-6">
-          <div className="text-center p-4 border-round-sm bg-primary font-bold">
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            User Email
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.userId : ""}
-          </div>
-        </div>
-      </div>
-
-
-      <div className="grid">
-       
-        <div className="col-6">
-        
-          <div className="text-center p-1 border-round-sm bg-primary font-bold">
-            <h3>WorkFlow Home Page</h3>
-          </div>
-
-        </div>
-
-        <div className="col-6">
-          <div className="text-center p-4 border-round-sm bg-primary font-bold">
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            WorkFlow Home Page
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.workFlowHomePage : ""}
-          </div>
-        </div>
-      </div>
-
-
-      <div className="grid">
-       
-        <div className="col-6">
-        
-          <div className="text-center p-1 border-round-sm bg-primary font-bold">
-            <h3>G360 Home Page</h3>
-          </div>
-
-        </div>
-
-        <div className="col-6">
-          <div className="text-center p-4 border-round-sm bg-primary font-bold">
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            G360 Home Page
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.g360HomePage : ""}
-          </div>
-        </div>
-      </div>
-
-
-
-      <div className="grid">
-       
-        <div className="col-6">
-        
-          <div className="text-center p-1 border-round-sm bg-primary font-bold">
-            <h3>Alloted Pages</h3>
-          </div>
-
-        </div>
-
-        <div className="col-6">
-          <div className="text-center p-4 border-round-sm bg-primary font-bold">
-            {user.allotedPages ? user.allotedPages.map(page => <Tag value={page}></Tag>) : ""}
-          </div>
-        </div>
-      </div>
-
-
-
-      <div className="grid">
-       
-        <div className="col-6">
-        
-          <div className="text-center p-1 border-round-sm bg-primary font-bold">
-            <h3>Phone Number</h3>
-          </div>
-
-        </div>
-
-        <div className="col-6">
-          <div className="text-center p-4 border-round-sm bg-primary font-bold">
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Alloted Pages
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user.allotedPages
+              ? user.allotedPages.map((page) => (
+                  <Tag
+                    rounded
+                    style={{ marginRight: "0.2rem" }}
+                    value={page}
+                  ></Tag>
+                ))
+              : ""}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Phone Number
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.phone : ""}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Created On
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.createdOn : ""}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Modified On
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.modifiedOn : ""}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Created By
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.createdBy : ""}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Modified By
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.modifiedBy : ""}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Last login
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.lastLogIn : "NA"}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Last login
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.lastLogIn : "NA"}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Password Expiry Date
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.passwordExpiryDate : ""}
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Logs
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <LogButton
+            trData={props.transactions}
+            onClickHandler={() => setLogDialogVisibile(true)}
+            onHideHandler={() => setLogDialogVisibile(false)}
+            visible={logDialogVisibile}
+          ></LogButton>
+        </Grid>
+      </Grid>
+
+      {/* <div style={{ textAlign: "center" }}>
+        <div className="grid">
+          <div className="col-6">
+            <div className="text-center p-3 border-round-sm bg-primary font-bold">
+              <h3>Logs</h3>
+            </div>
+          </div>
+
+          <div className="col-6">
+            <div className="text-center p-3 border-round-sm bg-primary font-bold">
+              <LogButton
+                trData={props.transactions}
+                onClickHandler={() => setLogDialogVisibile(true)}
+                onHideHandler={() => setLogDialogVisibile(false)}
+                visible={logDialogVisibile}
+              ></LogButton>
+            </div>
           </div>
         </div>
-
-      </div>
-
-
-
-      <div className="grid">
-       
-       <div className="col-6">
-       
-         <div className="text-center p-1 border-round-sm bg-primary font-bold">
-           <h3>Created On</h3>
-         </div>
-
-       </div>
-
-       <div className="col-6">
-         <div className="text-center p-4 border-round-sm bg-primary font-bold">
-           {user ? user.createdOn : ""}
-         </div>
-       </div>
-     </div>
-
-
-     <div className="grid">
-       
-       <div className="col-6">
-       
-         <div className="text-center p-1 border-round-sm bg-primary font-bold">
-           <h3>Modified On</h3>
-         </div>
-
-       </div>
-
-       <div className="col-6">
-         <div className="text-center p-4 border-round-sm bg-primary font-bold">
-           {user ? user.modifiedOn : ""}
-         </div>
-       </div>
-     </div>
-
-
-     <div className="grid">
-       
-       <div className="col-6">
-       
-         <div className="text-center p-1 border-round-sm bg-primary font-bold">
-           <h3>Created By</h3>
-         </div>
-
-       </div>
-
-       <div className="col-6">
-         <div className="text-center p-4 border-round-sm bg-primary font-bold">
-           {user ? user.createdBy : ""}
-         </div>
-       </div>
-     </div>
-     
-     
-     <div className="grid">
-       
-       <div className="col-6">
-       
-         <div className="text-center p-1 border-round-sm bg-primary font-bold">
-           <h3>Modified By</h3>
-         </div>
-
-       </div>
-
-       <div className="col-6">
-         <div className="text-center p-4 border-round-sm bg-primary font-bold">
-           {user ? user.modifiedBy : ""}
-         </div>
-       </div>
-     </div>
-
-
-     <div className="grid">
-       
-       <div className="col-6">
-       
-         <div className="text-center p-3 border-round-sm bg-primary font-bold">
-           <h3>Last login</h3>
-         </div>
-
-       </div>
-
-       <div className="col-6">
-         <div className="text-center p-3 border-round-sm bg-primary font-bold">
-           {user ? user.lastLogIn : ""}
-         </div>
-       </div>
-     </div>
-
-
-     <div className="grid">
-       
-       <div className="col-6">
-       
-         <div className="text-center p-3 border-round-sm bg-primary font-bold">
-           <h3>Password Expiry Date</h3>
-         </div>
-
-       </div>
-
-       <div className="col-6">
-         <div className="text-center p-3 border-round-sm bg-primary font-bold">
-           {user ? user.passwordExpiryDate : ""}
-         </div>
-       </div>
-     </div>
-
-
-
-     <div className="grid">
-       
-       <div className="col-6">
-       
-         <div className="text-center p-3 border-round-sm bg-primary font-bold">
-           <h3>Logs</h3>
-         </div>
-
-       </div>
-
-       <div className="col-6">
-            
-             <div className="text-center p-3 border-round-sm bg-primary font-bold">
-                
-             <LogButton trData={props.transactions} onClickHandler={() => setLogDialogVisibile(true)} onHideHandler={() => setLogDialogVisibile(false)} visible={logDialogVisibile}></LogButton>
-
-         </div>
-       </div>
-     </div>
-
-
-    </div>
+      </div> */}
+    </>
   );
 }

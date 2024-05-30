@@ -37,7 +37,18 @@ background-color: rgb(255, 0, 0) !important;
 .menuTreeSectionStyle .MuiTreeItem-content{
   padding: 0;
 }
-
+/* DatePIcker */
+.p-datepicker table td {
+  padding: 0.2rem;
+}
+.p-datepicker table th{
+  padding: 0.2rem;
+}
+/* Date Table */
+.p-datatable .p-datatable-header {
+  padding: 0.5rem 0.5rem;
+  font-size: 0.8rem;
+}
 
 .newresetDialog.p-dialog{
   box-shadow: none !important;
@@ -47,6 +58,10 @@ background-color: rgb(255, 0, 0) !important;
 }
 .newresetDialog.p-dialog .p-dialog-header{padding: 0.5rem 1rem 0.5rem 1rem !important}
 
+
+.MuiDrawer-paper::-webkit-scrollbar {
+  display: none;
+}
 /* custom scrollbar */
 ::-webkit-scrollbar {
   width: 1rem;
