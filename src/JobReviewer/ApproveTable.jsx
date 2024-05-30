@@ -68,10 +68,10 @@ export default function ApproveTable({ rows ,filter, setFilter}) {
       state:{
         jobId: row.jobID,
         activityId: activity.activityId,
-        userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+        userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
         formName: activity.logbook,
         versionNumber: 1,
-        transactionData:1,//for the first time the transaction data is null
+        transactionData:null,//for the first time the transaction data is null
       }
   
     });

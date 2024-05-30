@@ -76,10 +76,10 @@ const handleFilterChange=(event)=>{
       state:{
         jobId: row.jobID,
         activityId: activity.activityId,
-        userId: "info@greenwave.co.in",
-        formName: "Fiama L&J Smooth Skin SG Bulk",
+        userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
+        formName: activity.logbook,
         versionNumber: 1,
-        transactionData:1,
+        transactionData:null,//for the first time the transaction data is null
       }
   
     });

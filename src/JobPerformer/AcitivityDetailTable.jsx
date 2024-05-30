@@ -63,16 +63,17 @@ const [hours, minutes, seconds] = timePart.split(":").map(Number);
   
   return true;
 }
+
 function handleLinkClick(row)  {
     
   navigate("/LogbookForm",  {
     state:{
       jobId: row.jobId,
       activityId: row.activityId,
-      userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+      userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
       formName: row.logbook,
       versionNumber: 1,
-      transactionData:1,//for the first time the transaction data is null
+      transactionData:null,//for the first time the transaction data is null
     }
 
   });
