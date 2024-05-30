@@ -41,9 +41,8 @@ function App() {
     <div>
       <Router>
           <Routes>
-            <Route path="/" element={<NotFound />} />
             <Route path="/workflow/*" element={<WrappedRoutes/>}/>
-            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Login />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
       </Router>

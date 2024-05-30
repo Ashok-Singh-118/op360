@@ -72,14 +72,14 @@ const handleFilterChange=(event)=>{
     //   versionNumber: null,
     //   transactionData:null,//for the first time the transaction data is null
     // })
-    navigate("/LogbookForm",  {
+    navigate("/workflow/LogbookForm",  {
       state:{
         jobId: row.jobID,
         activityId: activity.activityId,
-        userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+        userId: "info@greenwave.co.in",
         formName: activity.logbook,
         versionNumber: 1,
-        transactionData:1,//for the first time the transaction data is null
+        transactionData:1,
       }
   
     });
