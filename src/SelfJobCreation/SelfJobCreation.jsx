@@ -142,6 +142,7 @@ export default function SelfJobCreation() {
     console.log("fetchAllActiveForms() called");
     // const userId='info@greenwave.co.in'
     const userId = sessionStorage.getItem("username");
+    console.log('Current UserId : ',userId)
     const formList = await getAllActiveForms(userId);
     let map = new Map();
     if (formList) {
@@ -358,7 +359,7 @@ export default function SelfJobCreation() {
     console.log("New Auto Job Object : ", newAutoJob);
     const success = await createNewAutoJob(newAutoJob);
     if (success) {
-      navigate("/LogbookForm", {
+      navigate("/workflow/LogbookForm", {
         state: {
           jobId: generateJobId,
           activityId: generateActivityId,
@@ -378,7 +379,7 @@ export default function SelfJobCreation() {
 
   return (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
-      <PendingJobsModal
+     {openPendingJobDlg&& <PendingJobsModal
         openPendingJobDlg={openPendingJobDlg}
         setOpenPendingJobDlg={setOpenPendingJobDlg}
         pendingJobDetailsForSelectedAsset={pendingJobDetailsForSelectedAsset}
@@ -389,7 +390,7 @@ export default function SelfJobCreation() {
         snackbarMessage={snackbarMessage}
         setSnackbarMessage={setSnackbarMessage}
         currentLogbookApprover={currentLogbookApprover}
-      />
+      />}
       <MultipleLogbookModal
         openMultipleLogbookModal={openMultipleLogbookModal}
         setOpenMultipleLogbookModal={setOpenMultipleLogbookModal}
