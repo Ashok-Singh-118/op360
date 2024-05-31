@@ -117,11 +117,13 @@ export default function TaskHome() {
         .then((resp) => resp.json())
         .then((data) => {
           
+           if(data){ 
           console.log(data.payload);
 
           // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
 
           setUsers(data.payload);
+           }
 
           // console.log(rows);
         });
@@ -147,6 +149,8 @@ export default function TaskHome() {
       )
         .then((resp) => resp.json())
         .then((data) => {
+
+          if(data)
           setAllGroups(data.payload);
 
           console.log("userGroups", allGroups);
@@ -171,9 +175,12 @@ export default function TaskHome() {
       )
         .then((resp) => resp.json())
         .then((data) => {
+         
+          if(data){
           setAllDepts(data.payload);
 
           console.log("user dept", allDepts);
+          }
         });
     };
 
@@ -227,6 +234,7 @@ export default function TaskHome() {
 
           console.log(data.payload);
 
+          if(options && options.state)
           options.state.edges = data.payload;
           
         });
