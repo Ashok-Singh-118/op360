@@ -69,6 +69,11 @@ const getGroupedDropdown_By_UserGroups = (
   console.log("All UserGroup Data : ", allgroup_data);
   let final_groupMap = new Map();
   let final_userGroups = new Set();
+  if(!assetGroup_data)
+    {
+      console.error('assetData is null!')
+      return;
+    }
   assetGroup_data.map((element) =>
     element.userGroupsList
       .filter((item) => item.length > 0)
