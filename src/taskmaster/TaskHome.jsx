@@ -40,7 +40,7 @@ export default function TaskHome() {
   const [taskAdded, setTaskAdded] = useState(false);
   const [taskName, setTaskName] = useState("");
   const [taskId, setTaskId] = useState("");
-  const [edges,setEdges] = useState([]);
+  const [edges, setEdges] = useState([]);
 
   let options = {
     state: {
@@ -54,23 +54,26 @@ export default function TaskHome() {
 
   useEffect(() => {
     const fetchAllTasks = async () => {
-
       const options = {
         method: "GET",
-        headers: { 'accept' : "application/json" ,
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+        headers: {
+          accept: "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
 
-      await fetch("http://localhost:8084/tasks/alltasks", options)
+      await fetch("http://localhost:8095/tasks/alltasks", options)
         .then((resp) => resp.json())
         .then((data) => {
+          console.log("data", data);
+
           setAllTasks(data.payload);
 
           console.log(data.payload);
 
           setValues(data.payload);
         });
+      // .catch((e) => navigate("/"));
     };
 
     fetchAllTasks();
@@ -104,26 +107,25 @@ export default function TaskHome() {
   }, [allTasks]);
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { 'accept' : "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+      headers: {
+        accept: "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const fetchData = async () => {
-      await fetch("http://localhost:8082/usermodule/allusers",options)
+      await fetch("http://localhost:8082/usermodule/allusers", options)
         .then((resp) => resp.json())
         .then((data) => {
-          
-           if(data){ 
-          console.log(data.payload);
+          if (data) {
+            console.log(data.payload);
 
-          // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+            // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
 
-          setUsers(data.payload);
-           }
+            setUsers(data.payload);
+          }
 
           // console.log(rows);
         });
@@ -133,13 +135,12 @@ export default function TaskHome() {
   }, []);
 
   useEffect(() => {
-
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json",
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
-       },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
     };
 
     const fetchAllGroups = async () => {
@@ -149,9 +150,7 @@ export default function TaskHome() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-
-          if(data)
-          setAllGroups(data.payload);
+          if (data) setAllGroups(data.payload);
 
           console.log("userGroups", allGroups);
         });
@@ -163,9 +162,10 @@ export default function TaskHome() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json",
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
-       },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
     };
 
     const fetchAllDepts = async () => {
@@ -175,11 +175,10 @@ export default function TaskHome() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-         
-          if(data){
-          setAllDepts(data.payload);
+          if (data) {
+            setAllDepts(data.payload);
 
-          console.log("user dept", allDepts);
+            console.log("user dept", allDepts);
           }
         });
     };
@@ -190,10 +189,10 @@ export default function TaskHome() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
-
     };
 
     const fetchAllAssetGroups = async () => {
@@ -210,22 +209,21 @@ export default function TaskHome() {
   }, []);
 
   useEffect(() => {
-   
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json",
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
-       },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
     };
 
     const fetchAllActivityConnections = async () => {
       await fetch(
-        "http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId=" +
+        "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
           taskId
       )
         .then((resp) => resp.json())
         .then((data) => {
-
           setActivityConnections(data.payload);
 
           // if (options.state) options.state.activityConnections = data.payload;
@@ -234,9 +232,7 @@ export default function TaskHome() {
 
           console.log(data.payload);
 
-          if(options && options.state)
-          options.state.edges = data.payload;
-          
+          if (options && options.state) options.state.edges = data.payload;
         });
     };
 
@@ -246,15 +242,16 @@ export default function TaskHome() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json",
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
-       },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
     };
 
     const fetchAllNodePositions = async () => {
       if (selectedTask)
         await fetch(
-          "http://localhost:8084/tasks/getAllActivityNodePositionsByTaskId?taskId=" +
+          "http://localhost:8095/tasks/getAllActivityNodePositionsByTaskId?taskId=" +
             selectedTask.taskId,
           options
         )
@@ -279,7 +276,7 @@ export default function TaskHome() {
     };
 
     const updateTask = async () => {
-      await fetch("http://localhost:8084/tasks/saveTask", options)
+      await fetch("http://localhost:8095/tasks/saveTask", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -303,7 +300,7 @@ export default function TaskHome() {
     console.log("options", options);
 
     const addTask = async () => {
-      await fetch("http://localhost:8084/tasks/saveTask", options)
+      await fetch("http://localhost:8095/tasks/saveTask", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -440,9 +437,7 @@ export default function TaskHome() {
 
   const navigate = useNavigate();
 
-
   const onRowClickHandler = (event) => {
-
     setSelectedTask(event.data);
 
     console.log(event.data);
@@ -454,81 +449,67 @@ export default function TaskHome() {
     //  fetchAllActivityConnections(event.data.taskId);
 
     setTimeout(() => {
-
       options.state = {
         task: event.data,
         groups: allGroups,
         depts: allDepts,
         assetGroups: allAssetGroups,
-        edges : edges
+        edges: edges,
       };
 
       navigate("/edittask", options);
-
-    },1500);
-
+    }, 1500);
   };
 
   console.log(activityConnections);
   console.log(taskId);
   console.log(selectedTask);
 
-
-  useEffect(() =>{
-
-    setTaskId(selectedTask ? selectedTask.taskId : '');
+  useEffect(() => {
+    setTaskId(selectedTask ? selectedTask.taskId : "");
 
     console.log(taskId);
+  }, [selectedTask]);
 
-},[selectedTask]);
+  useEffect(() => {
+    const fetchAllActivityConnections = (taskId) => {
+      const option = {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      };
 
+      const fetchActivityConnections = async () => {
+        console.log(selectedTask);
 
-useEffect(() => {
+        if (selectedTask && selectedTask.taskId) {
+          await fetch(
+            "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
+              selectedTask.taskId,
+            option
+          )
+            .then((resp) => resp.json())
+            .then((data) => {
+              setActivityConnections(data.payload);
 
+              console.log(data);
 
-  const fetchAllActivityConnections = (taskId) => {
-    const option = {
-      method: "GET",
-      headers: { "Content-Type": "application/json",
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`  
-       },
+              console.log(data.payload);
+
+              console.log(data.payload);
+
+              console.log(activityConnections);
+            });
+        }
+      };
+
+      fetchActivityConnections();
     };
-
-    const fetchActivityConnections = async () => {
-   
-      console.log(selectedTask);
-
-      if (selectedTask && selectedTask.taskId) {
-        await fetch(
-          "http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          selectedTask.taskId,
-          option
-        )
-          .then((resp) => resp.json())
-          .then((data) => {
-            setActivityConnections(data.payload);
-
-            console.log(data);
-
-            console.log(data.payload);
-
-            console.log(data.payload);
-            
-            console.log(activityConnections);
-
-          });
-      }
-    };
-
-    fetchActivityConnections();
-
-  };
 
     fetchAllActivityConnections();
-
-},[selectedTask])
-
- 
+  }, [selectedTask]);
 
   const addTaskNavigationHandler = () => {
     const options = {
@@ -537,24 +518,22 @@ useEffect(() => {
         groups: allGroups,
         depts: allDepts,
         assetGroups: allAssetGroups,
-        task : { 
-                  taskId: '',
-                  taskName: '', // Shorthand property assignment, assuming taskName is defined
-                  reviewer: '',
-                  description: '',
-                  userGroupsList: [],
-                  userDeptsList: [],
-                  assetGroup: '',
-                  status: '',
-                  creator: "", // Assign the creator property from context
-                  creationTime: '',
-          
+        task: {
+          taskId: "",
+          taskName: "", // Shorthand property assignment, assuming taskName is defined
+          reviewer: "",
+          description: "",
+          userGroupsList: [],
+          userDeptsList: [],
+          assetGroup: "",
+          status: "",
+          creator: "", // Assign the creator property from context
+          creationTime: "",
+        },
       },
-    }
-  }
+    };
 
     navigate("/addtask", options);
-
   };
 
   return (

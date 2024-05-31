@@ -142,7 +142,7 @@ export default function SelfJobCreation() {
     console.log("fetchAllActiveForms() called");
     // const userId='info@greenwave.co.in'
     const userId = sessionStorage.getItem("username");
-    console.log('Current UserId : ',userId)
+    console.log("Current UserId : ", userId);
     const formList = await getAllActiveForms(userId);
     let map = new Map();
     if (formList) {
@@ -266,7 +266,7 @@ export default function SelfJobCreation() {
     if (userList) {
       let approverList = [];
       userList.forEach((user) => {
-        if (user.allotedPages.includes("JobReviewer"))
+        if (user.allotedPages.includes("Job Reviewer"))
           approverList.push(
             createUserDropdown("(" + user.userName + ")", user.userId)
           );
@@ -379,18 +379,20 @@ export default function SelfJobCreation() {
 
   return (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
-     {openPendingJobDlg&& <PendingJobsModal
-        openPendingJobDlg={openPendingJobDlg}
-        setOpenPendingJobDlg={setOpenPendingJobDlg}
-        pendingJobDetailsForSelectedAsset={pendingJobDetailsForSelectedAsset}
-        snackbarSeverity={snackbarSeverity}
-        setSnackbarSeverity={setSnackbarSeverity}
-        snackbarOpen={snackbarOpen}
-        setSnackbarOpen={setSnackbarOpen}
-        snackbarMessage={snackbarMessage}
-        setSnackbarMessage={setSnackbarMessage}
-        currentLogbookApprover={currentLogbookApprover}
-      />}
+      {openPendingJobDlg && (
+        <PendingJobsModal
+          openPendingJobDlg={openPendingJobDlg}
+          setOpenPendingJobDlg={setOpenPendingJobDlg}
+          pendingJobDetailsForSelectedAsset={pendingJobDetailsForSelectedAsset}
+          snackbarSeverity={snackbarSeverity}
+          setSnackbarSeverity={setSnackbarSeverity}
+          snackbarOpen={snackbarOpen}
+          setSnackbarOpen={setSnackbarOpen}
+          snackbarMessage={snackbarMessage}
+          setSnackbarMessage={setSnackbarMessage}
+          currentLogbookApprover={currentLogbookApprover}
+        />
+      )}
       <MultipleLogbookModal
         openMultipleLogbookModal={openMultipleLogbookModal}
         setOpenMultipleLogbookModal={setOpenMultipleLogbookModal}

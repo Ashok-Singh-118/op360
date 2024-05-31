@@ -2,43 +2,26 @@ import { useState } from "react";
 import ActivityDetails from "./ActivityDetails";
 import { Form, useFormik } from "formik";
 
-export function AddActivity(props){
+export function AddActivity(props) {
+  const [activity, setActivity] = useState({});
 
-    const [activity,setActivity] = useState({});
+  const formik = useFormik({
+    initialValues: {},
 
-    const formik = useFormik({
-        initialValues: {
-          
-        },
-    
-        onSubmit: (values) => {
-          // alert(JSON.stringify(values, null, 2));
-    
-          
-          console.log(activity);
-    
-        //   props.updateTaskHandler(activity);
+    onSubmit: (values) => {
+      // alert(JSON.stringify(values, null, 2));
 
-          formik.resetForm();
-    
-        },
-      });
-    
-     
+      console.log(activity);
 
-    return <div>
+      //   props.updateTaskHandler(activity);
 
-        <Form>
+      formik.resetForm();
+    },
+  });
 
-
-
-        </Form>
-        
+  return (
+    <div>
+      <Form></Form>
     </div>
-
-
+  );
 }
-
-
-
-

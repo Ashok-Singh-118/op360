@@ -39,7 +39,7 @@ import { getAllFormInfo } from "../Logbook/LogbookApi";
 import ModalBox from "./ModalBox.component";
 
 const handleAddAsset = (navigate) => {
-  navigate("/AssetMaster");
+  navigate("/workflow/assetCreation");
 };
 
 const handleDelete = async (event, row, setAssetGroupList, assetGroupList) => {
