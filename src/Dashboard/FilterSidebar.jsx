@@ -48,7 +48,7 @@ export default function Dashboard() {
   const [isCardClick, setIsCardClick] = useState(false);
   const [isTimelineClick, setIsTimelineClick] = useState(false);
 
-  const [containerSize, setContainerSize] = useState("lg");
+  const [containerSize, setContainerSize] = useState("xl");
 
   useEffect(() => {
     setLoading(true);
