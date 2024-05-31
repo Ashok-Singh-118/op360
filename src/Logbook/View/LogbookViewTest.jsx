@@ -1,8 +1,17 @@
 import LogbookReportViewComponent from "./LogbookReportViewComponent";
-import { getTransactionByJobidAndActivityidApi } from "../../LogbookReports/LogbookReportsApi";
 import { useEffect, useState } from "react";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Dialog } from "primereact/dialog";
+
+import {
+  forminfoByformNameAndVersionApi,
+  getTransactionByJobidAndActivityidApi,
+  pdfDetailsApi,
+  singlePdfDownloadApi,
+} from "../../LogbookReports/LogbookReportsApi";
+import { Button, IconButton } from "@mui/material";
+
+import { InputText } from "primereact/inputtext";
 
 const LogbookViewTest = ({ jobId, activityId }) => {
   //jobId = "J20240408123203395"; // Hardcoded job ID
@@ -12,8 +21,12 @@ const LogbookViewTest = ({ jobId, activityId }) => {
   const [showDataGrid, setShowDataGrid] = useState(false);
   const [loading, setLoading] = useState(true); // State to track loading status
   const [showInfoDialog, setShowInfoDialog] = useState(false); // State to track visibility of info dialog
+  const [error, setError] = useState("");
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
+  const [activityName, setActivityName] = useState("");
+  const [taskName, setTaskName] = useState("");
+  const [assetName, setAssetName] = useState("");
   useEffect(() => {
     const fetchData = async () => {
       try {

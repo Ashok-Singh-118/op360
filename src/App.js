@@ -32,7 +32,7 @@ import "primereact/resources/themes/lara-light-cyan/theme.css";
 import "primeicons/primeicons.css";
 import "reactflow/dist/style.css";
 import "react-toastify/dist/ReactToastify.css";
-import DemoMenu from "./MenuBar/demoMenu";
+// import DemoMenu from "./MenuBar/demoMenu";
 import Dashboard from "./Dashboard/FilterSidebar";
 import WrappedRoutes from "./WrappedRoutes";
 
