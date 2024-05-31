@@ -46,6 +46,24 @@ export const isAuthenticated = () => {
   return !!token; // Returns true if token, false otherwise
 };
 
+export const extendTokenExpiration = async () => {
+  try {
+    const response = await fetch(
+      `http://${DB_IP}/auth/extendTokenExpiration?token=${sessionStorage.getItem(
+        "token"
+      )}`
+    );
+    const data = await response.text();
+    console.log("old token : ", sessionStorage.getItem("token"));
+    sessionStorage.removeItem("token");
+    console.log("new token : ", data);
+    sessionStorage.setItem("token", data);
+    console.log("extendTokenExpiration data : ", data);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
 // export const handleFetchResponse = (response, redirectTo) => {
 //   const navigate = useNavigate();
 //   if (response.status === 403) {
