@@ -62,7 +62,9 @@ export default function WrappedRoutes() {
             {/* <Route path="/login" element={<Login />} /> */}
             <Route path="/logbook" element={<LogBookSelection />} />
             <Route path="/logbookarchive" element={<LogbookView />} />
-            <Route path="/assetmaster" element={<AssetMaster />} />
+            <Route path="/assetCreation" element={<AssetMaster />} />
+            <Route path="/assetmaster" element={<LogbookAsset />} />
+
             <Route path="/jobassign" element={<JobAssign />} />
             <Route path="/addhocjob" element={<OnDemandjobAssignHome />} />
             <Route path="/edittask" element={<TaskFormDialog />} />

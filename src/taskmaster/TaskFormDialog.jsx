@@ -49,7 +49,7 @@ export default function TaskFormDialog(props) {
   const [logbooks, setLogbooks] = useState([]);
   const [asset, setAsset] = useState({});
   const [activityDialogVisible, setActivityDialogVisible] = useState(false);
-  const [selectedLogbook, setSelectedLogbook] = useState('');
+  const [selectedLogbook, setSelectedLogbook] = useState("");
   const [logbookDropdownVisible, setLogbookDropdownVisible] = useState(false);
   const [nodeChanged, setNodeChanged] = useState(false);
   const [groups, setGroups] = useState();
@@ -85,12 +85,11 @@ export default function TaskFormDialog(props) {
   const [resetForm, setResetForm] = useState(false);
   const [assetData, setAssetData] = useState([]);
   const [activityUpdated, setActivityUpdated] = useState(false);
-  const [allActivitiesConnected,setAllActivitiesConnected] = useState(true);
-  const [disconnectedNode,setDisconnectedNode] = useState({});
-  const [edges,setEdges] = useState([]);
-  const [nodes,setNodes] = useState([]);
-  const [,forceUpdate] = useState([]);
-
+  const [allActivitiesConnected, setAllActivitiesConnected] = useState(true);
+  const [disconnectedNode, setDisconnectedNode] = useState({});
+  const [edges, setEdges] = useState([]);
+  const [nodes, setNodes] = useState([]);
+  const [, forceUpdate] = useState([]);
 
   const stepperRef = useRef(null);
 
@@ -146,16 +145,19 @@ export default function TaskFormDialog(props) {
   // };
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const fetchAssetTree = async () => {
-      await fetch("http://localhost:8088/api/assetGroups/" + assetGroup.groupId,options)
+      await fetch(
+        "http://localhost:8088/api/assetGroups/" + assetGroup.groupId,
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           if (data && data.length !== 0) setTreeData(data[0]);
@@ -165,24 +167,23 @@ export default function TaskFormDialog(props) {
     };
 
     fetchAssetTree();
-
   }, [assetGroup]);
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
-
 
     const fetchLogbooks = async () => {
       if (selectedNode) {
         await fetch(
           "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
-            selectedNode.id,options
+            selectedNode.id,
+          options
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -210,7 +211,6 @@ export default function TaskFormDialog(props) {
   console.log(location);
 
   useEffect(() => {
-
     console.log("LOCATION", location);
 
     setTask(location.state.task);
@@ -231,15 +231,14 @@ export default function TaskFormDialog(props) {
 
     if (location.state.task && location.state.task.userGroupsList) {
       location.state.task.userGroupsList.forEach((userGroup) => {
+        if (location.state.groups)
+          location.state.groups.forEach((group) => {
+            if (group.groupId === userGroup) {
+              console.log(group.groupId, group.groupId === userGroup);
 
-        if(location.state.groups)
-        location.state.groups.forEach((group) => {
-          if (group.groupId === userGroup) {
-            console.log(group.groupId, group.groupId === userGroup);
-
-            groupIdList.push(group);
-          }
-        });
+              groupIdList.push(group);
+            }
+          });
       });
 
       console.log("GROUPS", groupIdList, groups);
@@ -273,7 +272,6 @@ export default function TaskFormDialog(props) {
 
           console.log("DEFAULT ASSET GROUP", assetGroup);
         }
-
       });
     }
   }, []);
@@ -346,10 +344,13 @@ export default function TaskFormDialog(props) {
     console.log(validation);
 
     if (validation && validation.error === "ERROR") {
-
-      if(toast && toast.current)
-        toast.current.show({severity:'error', summary: 'Error', detail:validation.message, life: 3000});
-
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: validation.message,
+          life: 3000,
+        });
 
       return;
     }
@@ -371,7 +372,7 @@ export default function TaskFormDialog(props) {
     };
 
     const addActivity = async () => {
-      await fetch("http://localhost:8084/tasks/saveActivity", options)
+      await fetch("http://localhost:8095/tasks/saveActivity", options)
         .then((resp) => resp.json())
         .then((data) => {
           if (data.status_code === 200) {
@@ -516,8 +517,12 @@ export default function TaskFormDialog(props) {
     if (validation && validation.error === "ERROR") {
       // alert(validation.message);
 
-      toast.current.show({severity:'error', summary: 'Error', detail: validation.message, life: 1000});
-
+      toast.current.show({
+        severity: "error",
+        summary: "Error",
+        detail: validation.message,
+        life: 1000,
+      });
 
       return "ERROR";
     }
@@ -533,7 +538,7 @@ export default function TaskFormDialog(props) {
     console.log(options.body);
 
     const updateTask = async () => {
-      await fetch("http://localhost:8084/tasks/saveTask", options)
+      await fetch("http://localhost:8095/tasks/saveTask", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -593,7 +598,7 @@ export default function TaskFormDialog(props) {
     console.log(data);
 
     const firstStepApiCall = async () => {
-      await fetch(`http://localhost:8084/tasks/firstStepUpdation`, options)
+      await fetch(`http://localhost:8095/tasks/firstStepUpdation`, options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -609,7 +614,7 @@ export default function TaskFormDialog(props) {
     const fetchTask = async () => {
       if (task && task.taskId)
         await fetch(
-          "http://localhost:8084/tasks/getTaskByTaskId?taskId=" + task.taskId
+          "http://localhost:8095/tasks/getTaskByTaskId?taskId=" + task.taskId
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -629,7 +634,6 @@ export default function TaskFormDialog(props) {
   };
 
   const addConnections = (connections) => {
- 
     console.log(connections);
 
     const resp = checkAllconnections(connections);
@@ -647,7 +651,7 @@ export default function TaskFormDialog(props) {
       };
 
       await fetch(
-        "http://localhost:8084/tasks/saveAllActivityConnections",
+        "http://localhost:8095/tasks/saveAllActivityConnections",
         options
       )
         .then((resp) => resp.json())
@@ -686,7 +690,7 @@ export default function TaskFormDialog(props) {
       console.log(options.body);
 
       const saveNodes = async () => {
-        await fetch("http://localhost:8084/tasks/saveActivityNodes", options)
+        await fetch("http://localhost:8095/tasks/saveActivityNodes", options)
           .then((resp) => resp.json())
           .then((data) => {
             console.log("==========DATA ", data);
@@ -722,7 +726,7 @@ export default function TaskFormDialog(props) {
 
     const fetchAllActivityConnections = async () => {
       await fetch(
-        "http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId=" +
+        "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
           location.state.task.taskId
       )
         .then((resp) => resp.json())
@@ -734,28 +738,25 @@ export default function TaskFormDialog(props) {
           console.log(data.payload);
 
           const edges =
-          data && data.payload
-            ? data.payload.map((activityConnection) => {
-                return {
-                  id:
-                    "e" +
-                    activityConnection.sourceId +
-                    "-" +
-                    activityConnection.targetId,
-                  source: activityConnection.sourceId,
-                  target: activityConnection.targetId,
-                };
-              })
-            : [];
-    
-    
-        if (edges && edges.length) {
-          setEdges(edges);
-        }
-    
-        console.log(edges);
-    
+            data && data.payload
+              ? data.payload.map((activityConnection) => {
+                  return {
+                    id:
+                      "e" +
+                      activityConnection.sourceId +
+                      "-" +
+                      activityConnection.targetId,
+                    source: activityConnection.sourceId,
+                    target: activityConnection.targetId,
+                  };
+                })
+              : [];
 
+          if (edges && edges.length) {
+            setEdges(edges);
+          }
+
+          console.log(edges);
         });
     };
 
@@ -770,7 +771,7 @@ export default function TaskFormDialog(props) {
 
     const fetchAllNodePositions = async () => {
       await fetch(
-        "http://localhost:8084/tasks/getAllActivityNodePositionsByTaskId?taskId=" +
+        "http://localhost:8095/tasks/getAllActivityNodePositionsByTaskId?taskId=" +
           location.state.task.taskId,
         options
       )
@@ -779,9 +780,6 @@ export default function TaskFormDialog(props) {
           setActivityNodePositions(data.payload);
 
           console.log(data.payload);
-
-
-
         });
     };
 
@@ -829,7 +827,7 @@ export default function TaskFormDialog(props) {
       };
 
       await fetch(
-        "http://localhost:8084/tasks/deleteActivity?activityId=" +
+        "http://localhost:8095/tasks/deleteActivity?activityId=" +
           activity.activityId +
           "&taskId=" +
           task.taskId,
@@ -963,7 +961,7 @@ export default function TaskFormDialog(props) {
     console.log(activity);
 
     const addActivity = async () => {
-      await fetch("http://localhost:8084/tasks/saveActivity", options)
+      await fetch("http://localhost:8095/tasks/saveActivity", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -993,7 +991,7 @@ export default function TaskFormDialog(props) {
       };
 
       await fetch(
-        "http://localhost:8084/tasks/saveAllActivityConnections",
+        "http://localhost:8095/tasks/saveAllActivityConnections",
         options
       )
         .then((resp) => resp.json())
@@ -1010,13 +1008,10 @@ export default function TaskFormDialog(props) {
     };
 
     // saveConnections();
-
   }, [activityConnections]);
 
   useEffect(() => {
-
     if (selectedActivity) {
-
       setActivityName(
         selectedActivity.activityName ? selectedActivity.activityName : ""
       );
@@ -1026,16 +1021,12 @@ export default function TaskFormDialog(props) {
       );
 
       if (selectedActivity.assetNameList) {
-        
         if (
           selectedActivity.assetNameList.length === 1 &&
           selectedActivity.assetNameList[0] === ""
         ) {
-
-              setAssetData([]);
-
-        }
-         else {
+          setAssetData([]);
+        } else {
           setAssetData(
             selectedActivity.assetNameList.map((assetName) => {
               return {
@@ -1047,7 +1038,6 @@ export default function TaskFormDialog(props) {
         }
         console.log(assetData);
       }
-
 
       let hour = Math.floor(
         selectedActivity.duration ? selectedActivity.duration / 60 : 0
@@ -1064,23 +1054,23 @@ export default function TaskFormDialog(props) {
       setEnforce(selectedActivity.enforce);
 
       forceUpdate();
-
     }
   }, [selectedActivity]);
 
   const updateActivity = () => {
-   
     let assetId = "";
 
     console.log(selectedAssets);
 
-    if(selectedAssets){
-
-       setAssetData(selectedAssets.map(selectedAsset => {
-
-          return {assetName : selectedAsset.assetName,
-                  logbook : selectedLogbook.lookbookname}
-        }));
+    if (selectedAssets) {
+      setAssetData(
+        selectedAssets.map((selectedAsset) => {
+          return {
+            assetName: selectedAsset.assetName,
+            logbook: selectedLogbook.lookbookname,
+          };
+        })
+      );
     }
 
     console.log(assetData);
@@ -1095,20 +1085,15 @@ export default function TaskFormDialog(props) {
       }
     }
 
-    if(!assetId){
-        
-      if(selectedAssets){
-
-         for(let i = 0;i<selectedAssets.length;i++){
-
-          if (i === selectedAssets.length - 1)
-          assetId += selectedAssets[i].id;
-        else {
-          assetId += selectedAssets[i].id + ",";
+    if (!assetId) {
+      if (selectedAssets) {
+        for (let i = 0; i < selectedAssets.length; i++) {
+          if (i === selectedAssets.length - 1) assetId += selectedAssets[i].id;
+          else {
+            assetId += selectedAssets[i].id + ",";
+          }
         }
-         }
-
-        }
+      }
     }
 
     let asset = "";
@@ -1123,10 +1108,8 @@ export default function TaskFormDialog(props) {
     //   }
     // }
 
-
-    
     // if(!asset){
-        
+
     //   if(selectedAssets){
 
     //      for(let i = 0;i<selectedAssets.length;i++){
@@ -1136,31 +1119,22 @@ export default function TaskFormDialog(props) {
     //     else {
     //       asset += selectedAssets[i].assetName + ",";
     //     }
-         
+
     //   }
 
     //     }
 
     //   }
 
+    if (assetData) {
+      for (let i = 0; i < assetData.length; i++) {
+        if (i === assetData.length - 1) asset += assetData[i].assetName;
+        else {
+          asset += assetData[i].assetName + ",";
+        }
+      }
+    }
 
-
-        if(assetData){
-
-          for(let i = 0;i<assetData.length;i++){
- 
-           if (i === assetData.length - 1)
-           asset += assetData[i].assetName;
-         else {
-           asset += assetData[i].assetName + ",";
-         }    
-       }
- 
-     }
-
-
-    
-    
     console.log(asset);
 
     let durationMin = hour * 60 + minutes;
@@ -1172,59 +1146,74 @@ export default function TaskFormDialog(props) {
       activityId: selectedActivity.activityId,
       activityName: activityName,
       sequence: selectedActivity.sequence,
-      logbook: selectedActivity.logbook ? selectedActivity.logbook : selectedLogbook.lookbookname,
+      logbook: selectedActivity.logbook
+        ? selectedActivity.logbook
+        : selectedLogbook.lookbookname,
       asset: asset,
       durationMin: durationMin,
       activityAbrv: activityId,
       buffer: buffer,
       enforce: enforce,
-      assetId: assetId
+      assetId: assetId,
     };
 
-    if(!activityName){
-
-      if(toast && toast.current)
-        toast.current.show({severity:'error', summary: 'Error', detail:'activity name is required', life: 3000});
-
-
-      return;
-    }
-    if(!activityId){
-     
-      if(toast && toast.current)
-        toast.current.show({severity:'error', summary: 'Error', detail:'activity abbreviation is required', life: 3000});
+    if (!activityName) {
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "activity name is required",
+          life: 3000,
+        });
 
       return;
     }
-    if(activityDetails && activityDetails.durationMin === 0){
+    if (!activityId) {
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "activity abbreviation is required",
+          life: 3000,
+        });
+
+      return;
+    }
+    if (activityDetails && activityDetails.durationMin === 0) {
       // alert('activity duration is required');
 
-      if(toast && toast.current)
-        toast.current.show({severity:'error', summary: 'Error', detail:'activity duration is required', life: 3000});
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "activity duration is required",
+          life: 3000,
+        });
 
-
-      return; 
+      return;
     }
-    if(task && task.activityList){
-
-      const filActs = task.activityList.filter(activity => activity.activityAbrv !== selectedActivity.activityAbrv);
+    if (task && task.activityList) {
+      const filActs = task.activityList.filter(
+        (activity) => activity.activityAbrv !== selectedActivity.activityAbrv
+      );
 
       console.log(filActs);
 
-      if(filActs){
+      if (filActs) {
+        for (let i = 0; i < filActs.length; i++) {
+          if (filActs[i].activityAbrv === activityId) {
+            if (toast && toast.current)
+              toast.current.show({
+                severity: "error",
+                summary: "Error",
+                detail: "activity abbreviation should not be same",
+                life: 3000,
+              });
 
-        for(let i = 0;i<filActs.length;i++){
-
-            if(filActs[i].activityAbrv === activityId){
-
-              if(toast && toast.current)
-                toast.current.show({severity:'error', summary: 'Error', detail:'activity abbreviation should not be same', life: 3000});
-
-              return;
-            }
+            return;
+          }
         }
       }
-
     }
 
     console.log(activityDetails);
@@ -1249,20 +1238,19 @@ export default function TaskFormDialog(props) {
     };
 
     const addActivity = async () => {
-      await fetch("http://localhost:8084/tasks/saveActivity", options)
+      await fetch("http://localhost:8095/tasks/saveActivity", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
 
           if (data.status_code === 200) {
-            // setTaskUpdated(!taskUpdated);  
+            // setTaskUpdated(!taskUpdated);
 
             const respData = data.payload;
 
-            setSelectedActivity({...respData});
+            setSelectedActivity({ ...respData });
 
             if (respData) {
-
               setActivityName(
                 selectedActivity.activityName
                   ? selectedActivity.activityName
@@ -1288,10 +1276,10 @@ export default function TaskFormDialog(props) {
                 console.log(assetData);
               }
 
-              let hour = '';
+              let hour = "";
 
-              if(selectedActivity.duration)
-              hour = Math.floor(selectedActivity.duration / 60);
+              if (selectedActivity.duration)
+                hour = Math.floor(selectedActivity.duration / 60);
 
               setHour(hour ? hour : 0);
 
@@ -1319,94 +1307,76 @@ export default function TaskFormDialog(props) {
     addActivity();
   };
 
-
   const checkAllconnections = (connections) => {
+    if (connections && connections.length) {
+      let sourceList = connections.map((edgesData) => edgesData.sourceId);
 
-    if(connections && connections.length){
+      let targetList = connections.map((edgesData) => edgesData.targetId);
 
-      let sourceList = connections.map(edgesData => edgesData.sourceId);
+      console.log(sourceList, targetList);
 
-      let targetList = connections.map(edgesData => edgesData.targetId);
+      if (task && task.activityList) {
+        for (let i = 0; i < task.activityList.length; i++) {
+          console.log(task.activityList[i].activityId);
 
-      console.log(sourceList,targetList);
+          if (
+            task.activityList.length > 1 &&
+            !sourceList.includes(task.activityList[i].activityId) &&
+            !targetList.includes(task.activityList[i].activityId)
+          ) {
+            setAllActivitiesConnected(false);
 
-      if(task && task.activityList) {
+            console.log(task.activityList[i]);
 
-          for(let i = 0;i<task.activityList.length;i++){
+            setDisconnectedNode(task.activityList[i]);
 
-            console.log(task.activityList[i].activityId);
+            // alert('all activities should be connected');
 
-              if((task.activityList.length > 1) && !sourceList.includes(task.activityList[i].activityId) && !targetList.includes(task.activityList[i].activityId)){
+            if (toast && toast.current)
+              toast.current.show({
+                severity: "error",
+                summary: "Error",
+                detail: "all activities should be connected",
+                life: 1500,
+              });
 
-                setAllActivitiesConnected(false);
+            return;
+          } else {
+            // setAllActivitiesConnected(true);
+          }
+        }
 
-                console.log(task.activityList[i]);
+        setAllActivitiesConnected(true);
 
-                setDisconnectedNode(task.activityList[i]);
+        console.log(disconnectedNode);
 
-                // alert('all activities should be connected');
-
-                if(toast && toast.current)
-                toast.current.show({severity:'error', summary: 'Error', detail:'all activities should be connected', life: 1500});
-
-                return;
-
-              }
-              else {
-
-                // setAllActivitiesConnected(true);
-
-              }
-     
-          };
-
-          setAllActivitiesConnected(true);
-          
-          console.log(disconnectedNode);
-
-          console.log(allActivitiesConnected);
+        console.log(allActivitiesConnected);
       }
-
- 
     }
-
-         
   };
 
-
   useEffect(() => {
-
     console.log(activityConnections);
 
     checkAllconnections(activityConnections);
-
-  },[activityConnections]);
-
-
+  }, [activityConnections]);
 
   useEffect(() => {
-
     console.log(selectedActivity);
 
     console.log(selectedLogbook);
 
-    setSelectedAssets(selectedActivity && selectedActivity.assetNameList ? selectedActivity.assetNameList.map(assetName => {
-      
-      
-      return {assetName : assetName,
-              logbook : selectedActivity.logbook
-      };
-
-    }) : null);
-
-  },[selectedActivity]);
-
+    setSelectedAssets(
+      selectedActivity && selectedActivity.assetNameList
+        ? selectedActivity.assetNameList.map((assetName) => {
+            return { assetName: assetName, logbook: selectedActivity.logbook };
+          })
+        : null
+    );
+  }, [selectedActivity]);
 
   useEffect(() => {
-
-
     if (task && task.activityList) {
-
       const initialNodes = task.activityList
         ? task.activityList.map((activity) => {
             if (activity) {
@@ -1427,9 +1397,7 @@ export default function TaskFormDialog(props) {
       console.log(initialNodes);
 
       setNodes(initialNodes);
-
     }
-
 
     console.log(activityConnections);
 
@@ -1448,7 +1416,6 @@ export default function TaskFormDialog(props) {
           })
         : [];
 
-
     if (edges && edges.length) {
       setEdges(edges);
     }
@@ -1456,10 +1423,7 @@ export default function TaskFormDialog(props) {
     console.log(edges);
 
     forceUpdate();
-
-
-  },[task,location]);
-
+  }, [task, location]);
 
   if (task && (task.status === "Published" || task.status === "Pending")) {
     return (
@@ -1474,8 +1438,12 @@ export default function TaskFormDialog(props) {
             {task.status} Task <br /> {task && task.taskName}
           </h2>
 
-          <Button type='button' icon='pi pi-home' onClick={() => navigate('/taskHome')}
-          style={{position : 'relative',right : '35rem',bottom : '5rem'}}/>
+          <Button
+            type="button"
+            icon="pi pi-home"
+            onClick={() => navigate("/taskHome")}
+            style={{ position: "relative", right: "35rem", bottom: "5rem" }}
+          />
 
           <Grid container spacing={2}>
             <Grid xs={6}>
@@ -1625,33 +1593,32 @@ export default function TaskFormDialog(props) {
             edgesUpdatable={false}
           /> */}
 
-          
-    <div
-        style={{
-          position: "relative",
-          width: "100vw",
-          height: "100vh",
-          bottom: 0,
-          left: 0,
-        }}
-      > 
-      {console.log(nodes,edges)}
-      <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          // onNodesChange={onNodesChange}
-          // onEdgesChange={onEdgesChange}
-          // onConnect={onConnect}
-          nodesDraggable={false} 
-          edgesUpdatable={false}
-          fitView
-        >
-          {/* {console.log(selectedActivity ? selectedActivity.activityName : '')} */}
-          <Background/>
-          <Controls />
-          <MiniMap />
-        </ReactFlow>
-        </div>
+          <div
+            style={{
+              position: "relative",
+              width: "100vw",
+              height: "100vh",
+              bottom: 0,
+              left: 0,
+            }}
+          >
+            {console.log(nodes, edges)}
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              // onNodesChange={onNodesChange}
+              // onEdgesChange={onEdgesChange}
+              // onConnect={onConnect}
+              nodesDraggable={false}
+              edgesUpdatable={false}
+              fitView
+            >
+              {/* {console.log(selectedActivity ? selectedActivity.activityName : '')} */}
+              <Background />
+              <Controls />
+              <MiniMap />
+            </ReactFlow>
+          </div>
         </>
       </div>
     );
@@ -1667,14 +1634,16 @@ export default function TaskFormDialog(props) {
       // >
 
       <>
-        <h1 style={{ position: "relative", bottom: 20,textAlign : 'center' }}>
+        <h1 style={{ position: "relative", bottom: 20, textAlign: "center" }}>
           Edit Task <br /> {task && task.taskName}
         </h1>
 
-        <Button type='button' icon='pi pi-home' onClick={() => navigate('/taskHome')}
-          style={{position : 'relative',left : '1rem',bottom : '5rem'}}
-          />
-
+        <Button
+          type="button"
+          icon="pi pi-home"
+          onClick={() => navigate("/taskHome")}
+          style={{ position: "relative", left: "1rem", bottom: "5rem" }}
+        />
 
         <div className="card flex justify-content-center">
           <Stepper
@@ -1792,9 +1761,13 @@ export default function TaskFormDialog(props) {
 
                       stepperRef.current.nextCallback();
                     } else {
-                     
-                      toast.current.show({severity:'error', summary: 'Error', detail:"department and asset group selection is mandatory", life: 3000});
-
+                      toast.current.show({
+                        severity: "error",
+                        summary: "Error",
+                        detail:
+                          "department and asset group selection is mandatory",
+                        life: 3000,
+                      });
                     }
                   }}
                 />
@@ -2001,7 +1974,6 @@ export default function TaskFormDialog(props) {
                           type="button"
                           label="Update activity"
                           onClick={() => {
-
                             setActivityUpdated(!activityUpdated);
 
                             updateActivity();
@@ -2033,23 +2005,20 @@ export default function TaskFormDialog(props) {
                         type="button"
                         label="add activity"
                         onClick={() => {
-
                           addActivityHandler();
 
                           setActivityExists(!activityExists);
-
                         }}
                         style={{ position: "relative", top: 70, right: "0rem" }}
                       >
                         <i className="pi pi-plus"></i>
                       </Button>
                     )}
-                    
+
                     <Button
                       type="button"
                       label="reset"
                       onClick={() => {
-
                         setActivitySelected(false);
 
                         // setAssetData([]);
@@ -2075,7 +2044,6 @@ export default function TaskFormDialog(props) {
                         setBuffer(0);
 
                         setEnforce(false);
-
                       }}
                       style={{ position: "relative", top: 65, left: "2.5rem" }}
                     />
@@ -2393,14 +2361,13 @@ export default function TaskFormDialog(props) {
                     right: "30rem",
                   }}
                 />
-                
+
                 <Button
                   label="Save & Next"
                   icon="pi pi-arrow-right"
                   iconPos="right"
                   disabled={!allActivitiesConnected}
                   onClick={() => {
-
                     console.log(activityConnections);
 
                     setNextButtonClicked(!nextButtonClicked);
@@ -2416,21 +2383,19 @@ export default function TaskFormDialog(props) {
 
                     // renderSpinner();
 
-                    console.log(nextButtonClicked,allActivitiesConnected);
+                    console.log(nextButtonClicked, allActivitiesConnected);
 
                     console.log(activityConnections);
 
                     const resp = checkAllconnections(activityConnections);
 
-                    console.log(disconnectedNode);  
+                    console.log(disconnectedNode);
 
                     setTimeout(() => {
-
                       // if(Object.keys(disconnectedNode) && !Object.keys(disconnectedNode).length)
                       stepperRef.current.nextCallback();
                     }, 1500);
                     // }
-
                   }}
                   style={{
                     position: "relative",
@@ -2593,7 +2558,12 @@ export default function TaskFormDialog(props) {
                     console.log(task);
 
                     if (updateTaskHandler(task) === "ERROR") {
-                      toast.current.show({severity:'error', summary: 'Error', detail:"invalid task", life: 3000});
+                      toast.current.show({
+                        severity: "error",
+                        summary: "Error",
+                        detail: "invalid task",
+                        life: 3000,
+                      });
 
                       return;
                     }

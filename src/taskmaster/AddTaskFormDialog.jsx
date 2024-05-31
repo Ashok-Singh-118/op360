@@ -90,18 +90,14 @@ export default function AddTaskFormDialog(props) {
   const [assetData, setAssetData] = useState([]);
   const [activityUpdated, setActivityUpdated] = useState(false);
   const [allActivitiesConnected, setAllActivitiesConnected] = useState(true);
-  const [taskValid,setTaskValid] = useState(false);
-  
-  
+  const [taskValid, setTaskValid] = useState(false);
 
   const stepperRef = useRef(null);
   const dataRef = useRef(null);
 
-
   const location = useLocation();
 
   useEffect(() => {
-
     console.log(location);
 
     setUsers(location.state.users);
@@ -113,9 +109,7 @@ export default function AddTaskFormDialog(props) {
     setAssetGroups(location.state.assetGroups);
 
     setTask(location.state.task);
-
   }, []);
-
 
   const confirm1 = (event) => {
     confirmPopup({
@@ -131,16 +125,15 @@ export default function AddTaskFormDialog(props) {
   }, []);
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     let fetchTreeDataByAssetId = async () => {
-
       let assetName = "";
 
       if (selectedNode) assetName = selectedNode.assetName + "";
@@ -150,11 +143,11 @@ export default function AddTaskFormDialog(props) {
       if (selectedNode)
         await fetch(
           "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
-            selectedNode.id,options
+            selectedNode.id,
+          options
         )
           .then((resp) => resp.json())
           .then((data) => {
-
             setLogbooks(data);
 
             console.log("logbooks", data);
@@ -168,18 +161,19 @@ export default function AddTaskFormDialog(props) {
   }, [selectedNode]);
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const fetchAssetTreeByAssetGroup = async () => {
       if (assetGroup)
         await fetch(
-          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId,options
+          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId,
+          options
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -192,109 +186,103 @@ export default function AddTaskFormDialog(props) {
     };
 
     fetchAssetTreeByAssetGroup();
-
   }, [assetGroup]);
 
   const taskDraftHandler = () => {
+    // if (task) {
 
+    // alert('task adding');
 
-    // if (task) { 
+    // task.taskId =
+    //   "T" +
+    //   new Date()
+    //     .toISOString()
+    //     .replace(/-/g, "")
+    //     .replace(/:/g, "")
+    //     .replace(/\..+/, "");
 
-      // alert('task adding');
+    //     // setTaskId(task.taskId);
 
-      // task.taskId =
-      //   "T" +
-      //   new Date()
-      //     .toISOString()
-      //     .replace(/-/g, "")
-      //     .replace(/:/g, "")
-      //     .replace(/\..+/, "");
+    // task.taskName = taskName;
 
-      //     // setTaskId(task.taskId);
+    // task.reviewer = reviewer.userId;
 
-      // task.taskName = taskName;
+    // task.description = description;
 
-      // task.reviewer = reviewer.userId;
+    // task.userGroupsList = selectedGroupList.map((group) => group.groupId);
 
-      // task.description = description;
+    // task.userDeptsList = selectedDepartmentList;
 
-      // task.userGroupsList = selectedGroupList.map((group) => group.groupId);
+    // task.assetGroup = assetGroup.groupName;
 
-      // task.userDeptsList = selectedDepartmentList;
+    // task.status = "Not Ready";
 
-      // task.assetGroup = assetGroup.groupName;
+    // // ==================FROM CONTEXT====================
+    // task.creator = "subhajit.khasnobish@greenwave.co.in";
 
-      // task.status = "Not Ready";
+    let creationTime = new Date();
 
-      // // ==================FROM CONTEXT====================
-      // task.creator = "subhajit.khasnobish@greenwave.co.in";
+    creationTime.setHours(creationTime.getHours() + 5);
+    creationTime.setMinutes(creationTime.getMinutes() + 30);
 
-      let creationTime = new Date();
+    // task.creationTime = creationTime.toISOString();
 
-      creationTime.setHours(creationTime.getHours() + 5);
-      creationTime.setMinutes(creationTime.getMinutes() + 30);
+    let taskId =
+      "T" +
+      new Date()
+        .toISOString()
+        .replace(/-/g, "")
+        .replace(/:/g, "")
+        .replace(/\..+/, "");
 
-      // task.creationTime = creationTime.toISOString();
+    // setTaskId(taskId);
 
-      let taskId =
-        "T" +
-        new Date()
-          .toISOString()
-          .replace(/-/g, "")
-          .replace(/:/g, "")
-          .replace(/\..+/, "");
+    let groupIdList = selectedGroupList.map((group) => group.groupId);
 
-          // setTaskId(taskId);
-  
-      let groupIdList = selectedGroupList.map((group) => group.groupId);
+    let task = {
+      taskId: taskId,
+      taskName: taskName, // Shorthand property assignment, assuming taskName is defined
+      reviewer: reviewer.userId,
+      description: description,
+      userGroupsList: groupIdList,
+      userDeptsList: selectedDepartmentList,
+      assetGroup: assetGroup.groupName,
+      status: "Not Ready",
+      creator: sessionStorage.getItem("username"), // Assign the creator property from context
+      creationTime: creationTime,
+    };
 
-      let task = {
-        taskId: taskId,
-        taskName: taskName, // Shorthand property assignment, assuming taskName is defined
-        reviewer: reviewer.userId,
-        description: description,
-        userGroupsList: groupIdList,
-        userDeptsList: selectedDepartmentList,
-        assetGroup: assetGroup.groupName,
-        status: "Not Ready",
-        creator: sessionStorage.getItem('username'), // Assign the creator property from context
-        creationTime: creationTime,
-      };
-
-      setTask(task);
+    setTask(task);
 
     // }
 
-      console.log(task);
+    console.log(task);
 
-      const taskValidation = validateTask(task);
+    const taskValidation = validateTask(task);
 
-      if (taskValidation && taskValidation.error === "ERROR") {
-        // alert(taskValidation.message);
+    if (taskValidation && taskValidation.error === "ERROR") {
+      // alert(taskValidation.message);
 
-        if (toast && toast.current)
-          toast.current.show({
-            severity: "error",
-            summary: "Error",
-            detail: taskValidation.message,
-            life: 3000,
-          });
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: taskValidation.message,
+          life: 3000,
+        });
 
-        return "ERROR";
-      }
+      return "ERROR";
+    }
 
-      if (task) setTask(task);
-
-      console.log(task);
-
-      addTaskHandler(task);
-
-  };
-
-  useEffect(() => {
+    if (task) setTask(task);
 
     console.log(task);
 
+    addTaskHandler(task);
+  };
+
+  useEffect(() => {
+    console.log(task);
   }, [task]);
 
   const validateTask = (task) => {
@@ -347,12 +335,11 @@ export default function AddTaskFormDialog(props) {
   //   }, [selectedNode]);
 
   const addTaskHandler = (task) => {
-   
     const options = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(task),
     };
@@ -360,47 +347,44 @@ export default function AddTaskFormDialog(props) {
     console.log("options", options);
 
     const addTask = async () => {
-      await fetch("http://localhost:8084/tasks/saveTask", options)
+      await fetch("http://localhost:8095/tasks/saveTask", options)
         .then((resp) => resp.json())
         .then((data) => {
-         
           console.log(data);
 
           if (data && data.status_code === 200) {
-
             // if(toast && toast.current)
-            // toast.current.show({severity:'success', summary: 'Success', detail:'Task saved', life: 3000});  
+            // toast.current.show({severity:'success', summary: 'Success', detail:'Task saved', life: 3000});
 
-            alert('task added');
+            alert("task added");
 
             setTaskAdded(!taskAdded);
 
-            if(data.payload)
-            setTask(data.payload);
+            if (data.payload) setTask(data.payload);
 
             setTaskUpdated(!taskUpdated);
+          } else {
+            if (toast && toast.current)
+              toast.current.show({
+                severity: "error",
+                summary: "Error",
+                detail: "Task already added, if you want to edit go to draft",
+                life: 3000,
+              });
+
+            return;
           }
-          else {
-
-             if(toast && toast.current)
-            toast.current.show({severity:'error', summary: 'Error', detail:'Task already added, if you want to edit go to draft', life: 3000}); 
-
-             return;
-          }
-
         });
     };
 
     addTask();
   };
 
-
   useEffect(() => {
     console.log(task);
   }, [task]);
 
   const addActivityHandler = () => {
-
     activity.creationTime = new Date();
 
     activity.creationTime.setHours(activity.creationTime.getHours() + 5);
@@ -489,13 +473,13 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
 
     const addActivity = async () => {
-      await fetch("http://localhost:8084/tasks/saveActivity", options)
+      await fetch("http://localhost:8095/tasks/saveActivity", options)
         .then((resp) => resp.json())
         .then((data) => {
           if (data.status_code === 200) {
@@ -578,44 +562,32 @@ export default function AddTaskFormDialog(props) {
   };
 
   useEffect(() => {
-
-    
     const options = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
 
-
     const fetchTask = async () => {
+      await fetch(
+        "http://localhost:8095/tasks/getTaskByTaskId?taskId=" + task.taskId,
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log("TASK", data);
 
-        await fetch(
-          "http://localhost:8084/tasks/getTaskByTaskId?taskId=" + task.taskId,
-          options
-        )
-          .then((resp) => resp.json())
-          .then((data) => {
-            
-            console.log("TASK", data);
-
-            if(data.payload)
-            setTask(data.payload);
-            else {
-
-              if(useRef)
-              setTask(useRef.current);
-
-            }
-
-          });
+          if (data.payload) setTask(data.payload);
+          else {
+            if (useRef) setTask(useRef.current);
+          }
+        });
     };
 
-    if(task)
-    fetchTask();
-
+    if (task) fetchTask();
   }, [taskAdded, taskUpdated]);
 
   const navigate = useNavigate();
@@ -657,10 +629,9 @@ export default function AddTaskFormDialog(props) {
         toast.current.show({
           severity: "info",
           summary: "Info",
-          detail: 'Task sent for approval',
+          detail: "Task sent for approval",
           life: 3000,
         });
-
 
       navigate("/taskmaster");
     } catch (e) {
@@ -672,19 +643,17 @@ export default function AddTaskFormDialog(props) {
     console.log(connections);
 
     const saveConnections = async () => {
-     
       const options = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(connections),
       };
-  
 
       await fetch(
-        "http://localhost:8084/tasks/saveAllActivityConnections",
+        "http://localhost:8095/tasks/saveAllActivityConnections",
         options
       )
         .then((resp) => resp.json())
@@ -715,16 +684,15 @@ export default function AddTaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(nodes),
       };
-  
 
       console.log(options.body);
 
       const saveNodes = async () => {
-        await fetch("http://localhost:8084/tasks/saveActivityNodes", options)
+        await fetch("http://localhost:8095/tasks/saveActivityNodes", options)
           .then((resp) => resp.json())
           .then((data) => {
             console.log("==========DATA ", data);
@@ -776,18 +744,16 @@ export default function AddTaskFormDialog(props) {
     console.log(activity);
 
     const deleteActivity = async () => {
-      
       const options = {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
-  
 
       await fetch(
-        "http://localhost:8084/tasks/deleteActivity?activityId=" +
+        "http://localhost:8095/tasks/deleteActivity?activityId=" +
           activity.activityId +
           "&taskId=" +
           task.taskId,
@@ -887,19 +853,17 @@ export default function AddTaskFormDialog(props) {
   };
 
   const addActivityDetails = (activity) => {
-
-
     const options = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
 
     const addActivity = async () => {
-      await fetch("http://localhost:8084/tasks/saveActivity", options)
+      await fetch("http://localhost:8095/tasks/saveActivity", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -918,19 +882,17 @@ export default function AddTaskFormDialog(props) {
     console.log(activityConnections);
 
     const saveConnections = async () => {
-
-
       const options = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(activityConnections),
       };
 
       await fetch(
-        "http://localhost:8084/tasks/saveAllActivityConnections",
+        "http://localhost:8095/tasks/saveAllActivityConnections",
         options
       )
         .then((resp) => resp.json())
@@ -950,9 +912,7 @@ export default function AddTaskFormDialog(props) {
   }, [activityConnections]);
 
   useEffect(() => {
-
     if (selectedActivity) {
-
       setActivityName(
         selectedActivity.activityName ? selectedActivity.activityName : ""
       );
@@ -966,11 +926,8 @@ export default function AddTaskFormDialog(props) {
           selectedActivity.assetNameList.length === 1 &&
           selectedActivity.assetNameList[0] === ""
         ) {
-
-              setAssetData(null);
-
-        }
-         else {
+          setAssetData(null);
+        } else {
           setAssetData(
             selectedActivity.assetNameList.map((assetName) => {
               return {
@@ -998,7 +955,6 @@ export default function AddTaskFormDialog(props) {
       setEnforce(selectedActivity.enforce);
     }
   }, [selectedActivity]);
-
 
   // const updateActivity = () => {
 
@@ -1166,20 +1122,20 @@ export default function AddTaskFormDialog(props) {
   //   addActivity();
   // };
 
-
   const updateActivity = () => {
-   
     let assetId = "";
 
     console.log(selectedAssets);
 
-    if(selectedAssets){
-
-       setAssetData(selectedAssets.map(selectedAsset => {
-
-          return {assetName : selectedAsset.assetName,
-                  logbook : selectedLogbook.lookbookname}
-        }));
+    if (selectedAssets) {
+      setAssetData(
+        selectedAssets.map((selectedAsset) => {
+          return {
+            assetName: selectedAsset.assetName,
+            logbook: selectedLogbook.lookbookname,
+          };
+        })
+      );
     }
 
     console.log(assetData);
@@ -1194,20 +1150,15 @@ export default function AddTaskFormDialog(props) {
       }
     }
 
-    if(!assetId){
-        
-      if(selectedAssets){
-
-         for(let i = 0;i<selectedAssets.length;i++){
-
-          if (i === selectedAssets.length - 1)
-          assetId += selectedAssets[i].id;
-        else {
-          assetId += selectedAssets[i].id + ",";
+    if (!assetId) {
+      if (selectedAssets) {
+        for (let i = 0; i < selectedAssets.length; i++) {
+          if (i === selectedAssets.length - 1) assetId += selectedAssets[i].id;
+          else {
+            assetId += selectedAssets[i].id + ",";
+          }
         }
-         }
-
-        }
+      }
     }
 
     let asset = "";
@@ -1222,10 +1173,8 @@ export default function AddTaskFormDialog(props) {
     //   }
     // }
 
-
-    
     // if(!asset){
-        
+
     //   if(selectedAssets){
 
     //      for(let i = 0;i<selectedAssets.length;i++){
@@ -1235,31 +1184,22 @@ export default function AddTaskFormDialog(props) {
     //     else {
     //       asset += selectedAssets[i].assetName + ",";
     //     }
-         
+
     //   }
 
     //     }
 
     //   }
 
+    if (assetData) {
+      for (let i = 0; i < assetData.length; i++) {
+        if (i === assetData.length - 1) asset += assetData[i].assetName;
+        else {
+          asset += assetData[i].assetName + ",";
+        }
+      }
+    }
 
-
-        if(assetData){
-
-          for(let i = 0;i<assetData.length;i++){
- 
-           if (i === assetData.length - 1)
-           asset += assetData[i].assetName;
-         else {
-           asset += assetData[i].assetName + ",";
-         }    
-       }
- 
-     }
-
-
-    
-    
     console.log(asset);
 
     let durationMin = hour * 60 + minutes;
@@ -1271,63 +1211,76 @@ export default function AddTaskFormDialog(props) {
       activityId: selectedActivity.activityId,
       activityName: activityName,
       sequence: selectedActivity.sequence,
-      logbook: selectedActivity.logbook ? selectedActivity.logbook : selectedLogbook.lookbookname,
+      logbook: selectedActivity.logbook
+        ? selectedActivity.logbook
+        : selectedLogbook.lookbookname,
       asset: asset,
       durationMin: durationMin,
       activityAbrv: activityId,
       buffer: buffer,
       enforce: enforce,
-      assetId: assetId
+      assetId: assetId,
     };
-
 
     console.log(activityDetails);
 
-
-    if(!activityName){
-
-      if(toast && toast.current)
-        toast.current.show({severity:'error', summary: 'Error', detail:'activity name is required', life: 3000});
-
-
-      return;
-    }
-    if(!activityId){
-     
-      if(toast && toast.current)
-        toast.current.show({severity:'error', summary: 'Error', detail:'activity abbreviation is required', life: 3000});
+    if (!activityName) {
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "activity name is required",
+          life: 3000,
+        });
 
       return;
     }
-    if(activityDetails && activityDetails.durationMin === 0){
+    if (!activityId) {
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "activity abbreviation is required",
+          life: 3000,
+        });
+
+      return;
+    }
+    if (activityDetails && activityDetails.durationMin === 0) {
       // alert('activity duration is required');
 
-      if(toast && toast.current)
-        toast.current.show({severity:'error', summary: 'Error', detail:'activity duration is required', life: 3000});
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "activity duration is required",
+          life: 3000,
+        });
 
-
-      return; 
+      return;
     }
-    if(task && task.activityList){
-
-      const filActs = task.activityList.filter(activity => activity.activityAbrv !== selectedActivity.activityAbrv);
+    if (task && task.activityList) {
+      const filActs = task.activityList.filter(
+        (activity) => activity.activityAbrv !== selectedActivity.activityAbrv
+      );
 
       console.log(filActs);
 
-      if(filActs){
+      if (filActs) {
+        for (let i = 0; i < filActs.length; i++) {
+          if (filActs[i].activityAbrv === activityId) {
+            if (toast && toast.current)
+              toast.current.show({
+                severity: "error",
+                summary: "Error",
+                detail: "activity abbreviation should not be same",
+                life: 3000,
+              });
 
-        for(let i = 0;i<filActs.length;i++){
-
-            if(filActs[i].activityAbrv === activityId){
-
-              if(toast && toast.current)
-                toast.current.show({severity:'error', summary: 'Error', detail:'activity abbreviation should not be same', life: 3000});
-
-              return;
-            }
+            return;
+          }
         }
       }
-
     }
 
     console.log(activityDetails);
@@ -1347,13 +1300,13 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activityDetails),
     };
 
     const addActivity = async () => {
-      await fetch("http://localhost:8084/tasks/saveActivity", options)
+      await fetch("http://localhost:8095/tasks/saveActivity", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -1365,12 +1318,10 @@ export default function AddTaskFormDialog(props) {
 
             console.log(respData);
 
-            if(respData){
-
-              setSelectedActivity({...respData});
-
+            if (respData) {
+              setSelectedActivity({ ...respData });
             }
-            
+
             if (respData) {
               setActivityName(
                 selectedActivity.activityName
@@ -1428,7 +1379,6 @@ export default function AddTaskFormDialog(props) {
   };
 
   const checkAllconnections = (connections) => {
-
     if (connections && connections.length) {
       let sourceList = connections.map((edgesData) => edgesData.sourceId);
 
@@ -1474,11 +1424,8 @@ export default function AddTaskFormDialog(props) {
     }
   };
 
-
   useEffect(() => {
-
     if (activitySelected) {
-
       setActivityName(
         activitySelected.activityName ? activitySelected.activityName : ""
       );
@@ -1488,16 +1435,12 @@ export default function AddTaskFormDialog(props) {
       );
 
       if (activitySelected.assetNameList) {
-        
         if (
           activitySelected.assetNameList.length === 1 &&
           activitySelected.assetNameList[0] === ""
         ) {
-
-              setAssetData([]);
-
-        }
-         else {
+          setAssetData([]);
+        } else {
           setAssetData(
             activitySelected.assetNameList.map((assetName) => {
               return {
@@ -1510,35 +1453,29 @@ export default function AddTaskFormDialog(props) {
         console.log(assetData);
       }
 
-
       let hour = Math.floor(
         activitySelected.duration ? activitySelected.duration / 60 : 0
       );
 
-      setHour(hour ? hour : '');
+      setHour(hour ? hour : "");
 
       let mins = activitySelected.duration ? activitySelected.duration % 60 : 0;
 
-      setMinutes(mins ? mins : '');
+      setMinutes(mins ? mins : "");
 
       setBuffer(activitySelected.buffer);
 
       setEnforce(activitySelected.enforce);
-
     }
   }, [activitySelected]);
 
-
-
   useEffect(() => {
-
     console.log(activitySelected);
 
     const act = activitySelected;
 
     setSelectedActivity(act);
-
-  },[activitySelected]);
+  }, [activitySelected]);
 
   return (
     <>
@@ -1643,7 +1580,6 @@ export default function AddTaskFormDialog(props) {
                   optionLabel="userName"
                   required
                   onChange={(e) => {
-
                     setReviewer(e.value);
 
                     console.log(e.value);
@@ -1701,19 +1637,15 @@ export default function AddTaskFormDialog(props) {
                   icon="pi pi-arrow-right"
                   iconPos="right"
                   onClick={() => {
-
                     let resp = taskDraftHandler();
 
-                    if(resp === 'ERROR')
-                      return;
+                    if (resp === "ERROR") return;
 
-                    if(task && dataRef)
-                    dataRef.current = task;
+                    if (task && dataRef) dataRef.current = task;
 
                     console.log(dataRef.current);
 
                     stepperRef.current.nextCallback();
-
                   }}
                   style={{ position: "relative", top: "2rem" }}
                 />
@@ -1847,53 +1779,52 @@ export default function AddTaskFormDialog(props) {
                   /> */}
 
                   <AssetDialog
-                      onHide={() => setAssetDialogVisible(false)}
-                      treeData={treeData}
-                      logbooks={logbooks}
-                      selectedLogbook={selectedLogbook}
-                      setSelectedLogbook={setSelectedLogbook}
-                      setSelectedNode={setSelectedNode}
-                      assetDialogVisible={assetDialogVisible}
-                      setAssetDialogVisible={setAssetDialogVisible}
-                      selectedAssets={selectedAssets}
-                      setSelectedAssets={setSelectedAssets}
-                      activityName={activityName}
-                      count={count}
-                      setCount={setCount}
-                      activityUpdated={activityUpdated}
-                      assetData={assetData}
-                      setAssetData={setAssetData}
-                      selectedActivity={selectedActivity}
-                    />
+                    onHide={() => setAssetDialogVisible(false)}
+                    treeData={treeData}
+                    logbooks={logbooks}
+                    selectedLogbook={selectedLogbook}
+                    setSelectedLogbook={setSelectedLogbook}
+                    setSelectedNode={setSelectedNode}
+                    assetDialogVisible={assetDialogVisible}
+                    setAssetDialogVisible={setAssetDialogVisible}
+                    selectedAssets={selectedAssets}
+                    setSelectedAssets={setSelectedAssets}
+                    activityName={activityName}
+                    count={count}
+                    setCount={setCount}
+                    activityUpdated={activityUpdated}
+                    assetData={assetData}
+                    setAssetData={setAssetData}
+                    selectedActivity={selectedActivity}
+                  />
 
-            {assetData && assetData.length ? (
-                      <div
+                  {assetData && assetData.length ? (
+                    <div
+                      style={{
+                        position: "relative",
+                        bottom: "3.0rem",
+                        left: "14rem",
+                        maxWidth: "30%",
+                      }}
+                    >
+                      <DataTable
+                        value={assetData}
                         style={{
                           position: "relative",
-                          bottom: "3.0rem",
-                          left: "14rem",
-                          maxWidth: "30%",
+                          top: "5rem",
+                          left: "15rem",
+                          minWidth: "70%",
                         }}
+                        stripedRows
+                        header="Existing assets and logbook"
                       >
-                        <DataTable
-                          value={assetData}
-                          style={{
-                            position: "relative",
-                            top: "5rem",
-                            left: "15rem",
-                            minWidth: "70%",
-                          }}
-                          stripedRows
-                          header="Existing assets and logbook"
-                        >
-                          <Column field="assetName" header="Asset Name" />
-                          <Column field="logbook" header="Logbook" />
-                        </DataTable>
-                      </div>
-                    ) : (
-                      <h3>{activityName} does not have assets</h3>
-                    )}
-
+                        <Column field="assetName" header="Asset Name" />
+                        <Column field="logbook" header="Logbook" />
+                      </DataTable>
+                    </div>
+                  ) : (
+                    <h3>{activityName} does not have assets</h3>
+                  )}
 
                   <h3
                     style={{
@@ -2019,7 +1950,6 @@ export default function AddTaskFormDialog(props) {
                       type="button"
                       label="reset"
                       onClick={() => {
-
                         setActivitySelected(false);
 
                         // setAssetData([]);
@@ -2045,7 +1975,6 @@ export default function AddTaskFormDialog(props) {
                         setBuffer(0);
 
                         setEnforce(false);
-
                       }}
                       style={{ position: "relative", top: 65, left: "2.5rem" }}
                     />
@@ -2293,10 +2222,8 @@ export default function AddTaskFormDialog(props) {
                         life: 3000,
                       });
 
-                      return;
-                  } 
-                
-                  else if (!allActivitiesConnected) {
+                    return;
+                  } else if (!allActivitiesConnected) {
                     if (toast && toast.current)
                       toast.current.show({
                         severity: "error",
@@ -2305,23 +2232,19 @@ export default function AddTaskFormDialog(props) {
                         life: 3000,
                       });
 
-                      return;
-
-                  }
-                  else if(!task){
-
+                    return;
+                  } else if (!task) {
                     if (toast && toast.current)
                       toast.current.show({
                         severity: "error",
                         summary: "Error",
-                        detail: "task is not valid, if task is saved, visit draft tasks",
+                        detail:
+                          "task is not valid, if task is saved, visit draft tasks",
                         life: 3000,
                       });
 
-                      return;
-
-                  } 
-                  else {
+                    return;
+                  } else {
                     setTimeout(() => {
                       stepperRef.current.nextCallback();
                     }, 2000);
@@ -2484,7 +2407,7 @@ export default function AddTaskFormDialog(props) {
                 label="Back"
                 severity="secondary"
                 icon="pi pi-arrow-left"
-                onClick={() =>  stepperRef.current.prevCallback()}
+                onClick={() => stepperRef.current.prevCallback()}
                 style={{ position: "relative", right: "20rem", bottom: "1rem" }}
               />
             </div>
