@@ -38,7 +38,7 @@ export const logout = (setUserData) => {
   sessionStorage.clear();
   // const navigate = useNavigate();
   // navigate("/login");
-  setUserData({});
+  // setUserData({});
 };
 
 export const isAuthenticated = () => {
