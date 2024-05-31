@@ -24,7 +24,12 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import CustomMenuIcon from "./CustomMenuIcon";
 import axios from "axios";
 import { logout } from "../helper/AuthService";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { fas } from "@fortawesome/free-solid-svg-icons";
+import { far } from "@fortawesome/free-regular-svg-icons";
 
+library.add(fas);
 const drawerWidth = 240;
 
 const openedMixin = (theme) => ({
@@ -146,9 +151,10 @@ export default function MiniDrawer({ children }) {
                   minWidth: 0,
                   mr: open ? 3 : "auto",
                   justifyContent: "center",
+                  alignItems: "center",
                 }}
               >
-                <CustomMenuIcon iconname={item.logo} />
+                <FontAwesomeIcon icon={item.logo} />
               </ListItemIcon>
               <ListItemText
                 primary={item.label}
