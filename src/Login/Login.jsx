@@ -56,10 +56,6 @@ function Login() {
       return;
     }
     setLoading(true);
-    console.log("username : ", username, " , password : ", password);
-    console.log(
-      "User ID and password are printed for testing purposes only. Don't be a fool and laugh."
-    );
     sessionStorage.clear();
     const loggedIn = await login(username, password);
     let token = "";
