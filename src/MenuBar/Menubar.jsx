@@ -19,15 +19,12 @@ import ListItemText from "@mui/material/ListItemText";
 import InboxIcon from "@mui/icons-material/MoveToInbox";
 import MailIcon from "@mui/icons-material/Mail";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Button, Collapse } from "@mui/material";
+import { Button, Collapse, Tooltip } from "@mui/material";
+import LogoutIcon from "@mui/icons-material/Logout";
 import CustomMenuIcon from "./CustomMenuIcon";
 import axios from "axios";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import { fas } from "@fortawesome/free-solid-svg-icons";
-import { far } from "@fortawesome/free-regular-svg-icons";
+import { logout } from "../helper/AuthService";
 
-library.add(fas);
 const drawerWidth = 240;
 
 const openedMixin = (theme) => ({
@@ -122,7 +119,7 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await response.data;
-      console.log("Menudata", menuData);
+      console.log("Menudata: ", menuData);
       SetMenuJson(menuData.items);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -139,7 +136,6 @@ export default function MiniDrawer({ children }) {
         <ListItem className="menuTree scrollBarHide">
           {item.path ? (
             <ListItemButton
-              onClick={() => handleLinkClick(item.path)}
               sx={{
                 minHeight: 48,
                 justifyContent: open ? "initial" : "center",
@@ -150,15 +146,13 @@ export default function MiniDrawer({ children }) {
                   minWidth: 0,
                   mr: open ? 3 : "auto",
                   justifyContent: "center",
-                  alignItems: "center",
                 }}
               >
-                <FontAwesomeIcon icon={item.logo} />
-                {/* <CustomMenuIcon iconname={item.logo} /> */}
+                <CustomMenuIcon iconname={item.logo} />
               </ListItemIcon>
               <ListItemText
                 primary={item.label}
-                //onClick={() => handleLinkClick(item.path)}
+                onClick={() => handleLinkClick(item.path)}
                 sx={{ opacity: open ? 1 : 0 }}
               />
             </ListItemButton>
@@ -183,26 +177,52 @@ export default function MiniDrawer({ children }) {
     setOpen(false);
   };
 
+  const handleLogout = () => {
+    logout();
+  };
+
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
       <AppBar position="fixed" open={open}>
         <Toolbar>
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            onClick={handleDrawerOpen}
-            edge="start"
-            sx={{
-              marginRight: 5,
-              ...(open && { display: "none" }),
+          <div
+            style={{
+              display: "flex",
+              columnGap: "1rem",
+              alignItems: "center",
             }}
           >
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" noWrap component="div">
-            Operations 360
-          </Typography>
+            <IconButton
+              color="inherit"
+              aria-label="open drawer"
+              onClick={handleDrawerOpen}
+              edge="start"
+              sx={{
+                marginRight: 5,
+                ...(open && { display: "none" }),
+              }}
+            >
+              <MenuIcon />
+            </IconButton>
+            <div>
+              <Typography variant="h6" noWrap component="div">
+                Operations 360
+              </Typography>
+            </div>
+            <div style={{ marginLeft: "auto" }}>
+              <Tooltip title="Logout">
+                <LogoutIcon
+                  sx={{ marginRight: "0.4rem" }}
+                  fontSize="small"
+                  onClick={() => {
+                    handleLogout();
+                    navigate("/");
+                  }}
+                />
+              </Tooltip>
+            </div>
+          </div>
         </Toolbar>
       </AppBar>
       <Drawer variant="permanent" open={open}>
