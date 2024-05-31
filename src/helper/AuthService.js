@@ -1,4 +1,5 @@
-const DB_IP = process.env.REACT_APP_SERVERIP;
+// const DB_IP = process.env.REACT_APP_SERVERIP;
+const AUTH_API = "localhost:8097";
 
 export const login = async (username, password) => {
   // if (localStorage.getItem("token") !== null) {
@@ -7,7 +8,7 @@ export const login = async (username, password) => {
   try {
     const response = await fetch(
       // `http://${DB_IP}/auth/signin`
-      "http://localhost:8097/auth/signin",
+      `http://${AUTH_API}/auth/signin`,
       {
         method: "POST",
         headers: {
@@ -49,7 +50,7 @@ export const isAuthenticated = () => {
 export const extendTokenExpiration = async () => {
   try {
     const response = await fetch(
-      `http://${DB_IP}/auth/extendTokenExpiration?token=${sessionStorage.getItem(
+      `http://${AUTH_API}/auth/extendTokenExpiration?token=${sessionStorage.getItem(
         "token"
       )}`
     );
