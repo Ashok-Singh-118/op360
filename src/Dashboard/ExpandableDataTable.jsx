@@ -462,25 +462,34 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           visible={displayDialog}
           onHide={() => setDisplayDialog(false)}
           maximizable
-          style={{ width: "50vw" }}
+          // style={{ width: "50vw" }}
           blockScroll
+          // style={{
+          //   width: "50vw",
+          //   // height: "50vh",
+          //   // display: "flex",
+          //   // justifyContent: "center",
+          //   // alignItems: "center",
+          // }}
           // footer={dialogFooter}
         >
           <div>
-            {/* <p>Job Name: {selectedActivity?.jobName}</p>
+            <center>
+              {/* <p>Job Name: {selectedActivity?.jobName}</p>
           <p>Activity Name: {selectedActivity?.activityName}</p> */}
-            {activityNameClick && (
-              <TransactionTable
-                jobId={selectedActivity?.jobName}
-                activityId={selectedActivity?.activityName}
-              />
-            )}
-            {logbookClick && (
-              <LogbookViewTest
-                jobId={selectedActivity?.jobName}
-                activityId={selectedActivity?.activityName}
-              />
-            )}
+              {activityNameClick && (
+                <TransactionTable
+                  jobId={selectedActivity?.jobName}
+                  activityId={selectedActivity?.activityName}
+                />
+              )}
+              {logbookClick && (
+                <LogbookViewTest
+                  jobId={selectedActivity?.jobName}
+                  activityId={selectedActivity?.activityName}
+                />
+              )}
+            </center>
           </div>
         </Dialog>
       </Card>

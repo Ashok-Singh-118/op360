@@ -48,7 +48,7 @@ export default function Dashboard() {
   const [isCardClick, setIsCardClick] = useState(false);
   const [isTimelineClick, setIsTimelineClick] = useState(false);
 
-  const [containerSize, setContainerSize] = useState("xl");
+  const [containerSize, setContainerSize] = useState("lg");
 
   useEffect(() => {
     setLoading(true);
@@ -423,11 +423,11 @@ export default function Dashboard() {
       </div> */}
       <div>
         <Fab
+          size="small"
           sx={{
             position: "fixed",
-            left: "13%",
+            left: "6%",
             top: "0.5%",
-            zIndex: "950910",
           }}
           onClick={() => {
             console.log("visible ", visible);
@@ -436,14 +436,17 @@ export default function Dashboard() {
         >
           <i
             className="pi pi-search"
-            style={{ color: "green", fontSize: "1.5rem" }}
+            style={{ color: "green" }}
             // rounded
             // severity="success"
             // aria-label="Search"
           />
         </Fab>
       </div>
-      <Container maxWidth={containerSize} sx={{ padding: "0 !important" }}>
+      <Container
+        maxWidth={containerSize}
+        sx={{ padding: "0 !important", margin: "50px" }}
+      >
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
           <div className="spinner-container">
             <ProgressSpinner style={{ width: "175px", height: "175px" }} />
