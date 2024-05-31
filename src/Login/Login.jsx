@@ -218,7 +218,7 @@ function Login() {
                   backgroundSize: "cover",
                   backgroundPosition: "center",
                   marginLeft: "1rem",
-                  backgroundColor: "red",
+                  // backgroundColor: "red",
                 }}
                 xs={5.9}
               >
