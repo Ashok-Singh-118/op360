@@ -464,7 +464,7 @@ const AssetMaster = () => {
             sx={{ m: "1rem", border: "1px solid grey", borderRadius: "5px" }}
           >
             <img
-              src="./6213287.jpg"
+              src="./assetCreation.jpg"
               alt=""
               style={{
                 width: "100%",
