@@ -57,7 +57,7 @@ export default function Dashboard() {
         ([logbooksData, assetsData, tabularDataResponse, cardDataResponse]) => {
           if (Array.isArray(logbooksData)) {
             setLogbooks(logbooksData);
-            setSelectAllLogbook(logbooksData);
+            setSelectAllLogbook(true);
             setSelectedLogbook(logbooksData);
           } else {
             console.error(
@@ -68,7 +68,7 @@ export default function Dashboard() {
 
           if (Array.isArray(assetsData)) {
             setAssets(assetsData);
-            setSelectAllAsset(assetsData);
+            setSelectAllAsset(true);
             setSelectedAsset(assetsData);
           } else {
             console.error("Assets data received is not an array:", assetsData);
@@ -255,10 +255,10 @@ export default function Dashboard() {
       // style={{ zIndex: "-99999999999999999" }}
     >
       <Sidebar
-        // style={{ zIndex: "99999999999999999" }}
+        style={{ zIndex: "99999999999999999", margin: "55px" }}
         visible={visible}
         onHide={() => setVisible(false)}
-        position="right"
+        position="left"
       >
         <div>
           <div className="flex-auto" style={{ marginTop: "0.7rem" }}>
@@ -423,17 +423,23 @@ export default function Dashboard() {
       </div> */}
       <div>
         <Fab
-          sx={{ position: "fixed", left: "90%", top: "0.5%", zIndex: "950910" }}
+          sx={{
+            position: "fixed",
+            left: "13%",
+            top: "0.5%",
+            zIndex: "950910",
+          }}
           onClick={() => {
             console.log("visible ", visible);
             setVisible(true);
           }}
         >
-          <Button
-            icon="pi pi-search"
-            rounded
-            severity="success"
-            aria-label="Search"
+          <i
+            className="pi pi-search"
+            style={{ color: "green", fontSize: "1.5rem" }}
+            // rounded
+            // severity="success"
+            // aria-label="Search"
           />
         </Fab>
       </div>
