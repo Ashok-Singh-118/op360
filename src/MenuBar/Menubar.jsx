@@ -21,13 +21,13 @@ import MailIcon from "@mui/icons-material/Mail";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button, Collapse, Tooltip } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
-import CustomMenuIcon from "./CustomMenuIcon";
 import axios from "axios";
 import { logout } from "../helper/AuthService";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { fas } from "@fortawesome/free-solid-svg-icons";
 import { far } from "@fortawesome/free-regular-svg-icons";
+import { ExpandLess, ExpandMore } from "@mui/icons-material";
 
 library.add(fas);
 const drawerWidth = 240;
@@ -104,11 +104,14 @@ export default function MiniDrawer({ children }) {
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
-  const [openChildMenu, setOpenChildMenu] = React.useState(false);
+  const [openedChild,setOpenedChild]=React.useState([])
   const userid = sessionStorage.getItem("username");
   React.useEffect(() => {
     fetchData();
   }, []);
+  React.useEffect(()=>{
+    console.log("Opened child:",openedChild)
+  },[openedChild])
   const fetchData = async (role) => {
     try {
       const response = await axios.get(`http://localhost:8084/menu/${userid}`, {
@@ -135,16 +138,22 @@ export default function MiniDrawer({ children }) {
     setOpen(false);
   };
   const renderTree = (items) => {
-    console.log("Items:", items);
-    return items.map((item, index) => (
+    return items.map((item, index) => {
+        console.log("Item:",item)
+        
+      return(
+      
       <React.Fragment key={index}>
         <ListItem className="menuTree scrollBarHide">
-          {item.path ? (
+        {Array.isArray(item.items) &&(openedChild.length!==0&& openedChild.some((currentitem)=>currentitem.label===item.label && currentitem.parent===item.parent)? <ListItemButton onClick={()=>{setOpenedChild([]);}}><ExpandLess /></ListItemButton> : <ListItemButton onClick={()=>{setOpenedChild([...openedChild,item])}}><ExpandMore /></ListItemButton> )}
+          
             <ListItemButton
               sx={{
                 minHeight: 48,
                 justifyContent: open ? "initial" : "center",
               }}
+              onClick={() => handleLinkClick(item.path)}
+                
             >
               <ListItemIcon
                 sx={{
@@ -158,21 +167,19 @@ export default function MiniDrawer({ children }) {
               </ListItemIcon>
               <ListItemText
                 primary={item.label}
-                onClick={() => handleLinkClick(item.path)}
                 sx={{ opacity: open ? 1 : 0 }}
               />
+              
             </ListItemButton>
-          ) : (
-            item.label
-          )}
-          {Array.isArray(item.items) ? (
-            <Collapse in={openChildMenu} timeout="auto" unmountOnExit>
+            {Array.isArray(item.items) ? (
+            <Collapse in={openedChild.some((currentitem)=>currentitem.label===item.label && currentitem.parent===item.parent)} timeout="auto" unmountOnExit>
               <List>{renderTree(item.items)}</List>
             </Collapse>
           ) : null}
         </ListItem>
       </React.Fragment>
-    ));
+    )
+  });
   };
 
   const handleDrawerOpen = () => {
@@ -181,6 +188,7 @@ export default function MiniDrawer({ children }) {
 
   const handleDrawerClose = () => {
     setOpen(false);
+    setOpenedChild([])
   };
 
   const handleLogout = () => {
