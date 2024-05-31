@@ -775,7 +775,7 @@ export default function Admin() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
+    <Container maxWidth="lg" sx={{ padding: "0 !important" ,background:"blue"}}>
       <div className="Admin">
         <Toast ref={toast} style={{ zIndex: "9999" }} />
         {/* <Card>

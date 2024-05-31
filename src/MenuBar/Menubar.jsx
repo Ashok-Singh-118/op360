@@ -19,7 +19,7 @@ import ListItemText from "@mui/material/ListItemText";
 import InboxIcon from "@mui/icons-material/MoveToInbox";
 import MailIcon from "@mui/icons-material/Mail";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Button, Collapse, Tooltip } from "@mui/material";
+import { Avatar, Button, Collapse, Tooltip } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import axios from "axios";
 import { logout } from "../helper/AuthService";
@@ -104,14 +104,15 @@ export default function MiniDrawer({ children }) {
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
-  const [openedChild,setOpenedChild]=React.useState([])
+  const [openedChild, setOpenedChild] = React.useState([]);
   const userid = sessionStorage.getItem("username");
+  const [menuShow, setMenuShow] = React.useState(true);
   React.useEffect(() => {
     fetchData();
   }, []);
-  React.useEffect(()=>{
-    console.log("Opened child:",openedChild)
-  },[openedChild])
+  React.useEffect(() => {
+    console.log("Opened child:", openedChild);
+  }, [openedChild]);
   const fetchData = async (role) => {
     try {
       const response = await axios.get(`http://localhost:8084/menu/${userid}`, {
@@ -139,21 +140,41 @@ export default function MiniDrawer({ children }) {
   };
   const renderTree = (items) => {
     return items.map((item, index) => {
-        console.log("Item:",item)
-        
-      return(
-      
-      <React.Fragment key={index}>
-        <ListItem className="menuTree scrollBarHide">
-        {Array.isArray(item.items) &&(openedChild.length!==0&& openedChild.some((currentitem)=>currentitem.label===item.label && currentitem.parent===item.parent)? <ListItemButton onClick={()=>{setOpenedChild([]);}}><ExpandLess /></ListItemButton> : <ListItemButton onClick={()=>{setOpenedChild([...openedChild,item])}}><ExpandMore /></ListItemButton> )}
-          
+      console.log("Item:", item);
+
+      return (
+        <React.Fragment key={index}>
+          <ListItem className="menuTree scrollBarHide">
+            {Array.isArray(item.items) &&
+              (openedChild.length !== 0 &&
+              openedChild.some(
+                (currentitem) =>
+                  currentitem.label === item.label &&
+                  currentitem.parent === item.parent
+              ) ? (
+                <ListItemButton
+                  onClick={() => {
+                    setOpenedChild([]);
+                  }}
+                >
+                  <ExpandLess />
+                </ListItemButton>
+              ) : (
+                <ListItemButton
+                  onClick={() => {
+                    setOpenedChild([...openedChild, item]);
+                  }}
+                >
+                  <ExpandMore />
+                </ListItemButton>
+              ))}
+
             <ListItemButton
               sx={{
                 minHeight: 48,
                 justifyContent: open ? "initial" : "center",
               }}
               onClick={() => handleLinkClick(item.path)}
-                
             >
               <ListItemIcon
                 sx={{
@@ -169,26 +190,35 @@ export default function MiniDrawer({ children }) {
                 primary={item.label}
                 sx={{ opacity: open ? 1 : 0 }}
               />
-              
             </ListItemButton>
             {Array.isArray(item.items) ? (
-            <Collapse in={openedChild.some((currentitem)=>currentitem.label===item.label && currentitem.parent===item.parent)} timeout="auto" unmountOnExit>
-              <List>{renderTree(item.items)}</List>
-            </Collapse>
-          ) : null}
-        </ListItem>
-      </React.Fragment>
-    )
-  });
+              <Collapse
+                in={openedChild.some(
+                  (currentitem) =>
+                    currentitem.label === item.label &&
+                    currentitem.parent === item.parent
+                )}
+                timeout="auto"
+                unmountOnExit
+              >
+                <List>{renderTree(item.items)}</List>
+              </Collapse>
+            ) : null}
+          </ListItem>
+        </React.Fragment>
+      );
+    });
   };
 
   const handleDrawerOpen = () => {
     setOpen(true);
+    setMenuShow(false);
   };
 
   const handleDrawerClose = () => {
+    setMenuShow(true);
     setOpen(false);
-    setOpenedChild([])
+    setOpenedChild([]);
   };
 
   const handleLogout = () => {
@@ -196,67 +226,153 @@ export default function MiniDrawer({ children }) {
   };
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <CssBaseline />
-      <AppBar position="fixed" open={open}>
-        <Toolbar>
+    <>
+      <Box sx={{ marginTop: "-45px" }}>
+        <CssBaseline />
+
+        <AppBar position="fixed" open={open}>
+          {/* <Toolbar>
+        <IconButton
+          color="inherit"
+          aria-label="open drawer"
+          onClick={handleDrawerOpen}
+          edge="start"
+          sx={{
+            marginRight: 5,
+            ...(open && { display: "none" }),
+          }}
+        >
+          <MenuIcon />
+        </IconButton>
+        <Typography variant="h6" noWrap component="div">
+          Operations 360
+        </Typography>
+      </Toolbar> */}
+        </AppBar>
+        <Drawer variant="permanent" open={open}>
           <div
+            className="fixedSection"
             style={{
-              display: "flex",
-              columnGap: "1rem",
-              alignItems: "center",
+              position: "sticky",
+              top: "0",
+              left: "0",
+              background: "white",
+              zIndex: "+1",
             }}
           >
-            <IconButton
-              color="inherit"
-              aria-label="open drawer"
-              onClick={handleDrawerOpen}
-              edge="start"
-              sx={{
-                marginRight: 5,
-                ...(open && { display: "none" }),
-              }}
-            >
-              <MenuIcon />
-            </IconButton>
-            <div>
-              <Typography variant="h6" noWrap component="div">
-                Operations 360
-              </Typography>
-            </div>
-            <div style={{ marginLeft: "auto" }}>
-              <Tooltip title="Logout">
-                <LogoutIcon
-                  sx={{ marginRight: "0.4rem" }}
-                  fontSize="small"
-                  onClick={() => {
-                    handleLogout();
-                    navigate("/");
+            <DrawerHeader variant="permanent">
+              <>
+                <IconButton
+                  color="inherit"
+                  aria-label="open drawer"
+                  onClick={handleDrawerOpen}
+                  //edge="start"
+                  sx={{
+                    marginLeft: "50px",
+                    //...(open && { display: "none" }),
                   }}
+                >
+                  {" "}
+                  {menuShow && <MenuIcon />}
+                </IconButton>
+              </>
+              {!menuShow && (
+                <IconButton onClick={handleDrawerClose}>
+                  {theme.direction === "rtl" ? (
+                    <ChevronRightIcon />
+                  ) : (
+                    <ChevronLeftIcon />
+                  )}
+                </IconButton>
+              )}
+            </DrawerHeader>
+            <Divider />
+          </div>
+          <List>{menuJson && renderTree(menuJson)}</List>
+          <Divider />
+          <div
+            className="fixedSection"
+            style={{
+              position: "sticky",
+              bottom: "0",
+              left: "0",
+              background: "white",
+              zIndex: "+1",
+            }}
+          >
+            {/* <DrawerHeader variant="permanent">
+              <Avatar>H</Avatar>
+              <div>
+                <Tooltip title="Logout" position="right">
+                  <LogoutIcon
+                    sx={{ marginRight: "0.4rem" }}
+                    fontSize="small"
+                    onClick={() => {
+                      handleLogout();
+                      navigate("/");
+                    }}
+                  />
+                </Tooltip>
+              </div>
+            </DrawerHeader> */}
+            <div>
+              <Divider />
+              <ListItemButton
+                sx={{
+                  minHeight: 48,
+                  justifyContent: open ? "initial" : "center",
+                }}
+              >
+                <ListItemIcon
+                  sx={{
+                    minWidth: 0,
+                    mr: open ? 3 : "auto",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <Avatar sx={{ width: 35, height: 35, fontSize: "0.9rem" }}>
+                    GW
+                  </Avatar>
+                </ListItemIcon>
+                <ListItemText
+                  sx={{ opacity: open ? 1 : 0 }}
+                  primary={
+                    <>
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          handleLogout();
+                          navigate("/");
+                        }}
+                        startIcon={<LogoutIcon />}
+                        variant="outlined"
+                        color="error"
+                      >
+                        Logout
+                      </Button>
+                      {/* <Tooltip title="Logout" position="right">
+                        <LogoutIcon
+                          sx={{ marginRight: "0.4rem" }}
+                          fontSize="small"
+                          onClick={() => {
+                            handleLogout();
+                            navigate("/");
+                          }}
+                        />
+                      </Tooltip> */}
+                    </>
+                  }
                 />
-              </Tooltip>
+              </ListItemButton>
             </div>
           </div>
-        </Toolbar>
-      </AppBar>
-      <Drawer variant="permanent" open={open}>
-        <DrawerHeader>
-          <IconButton onClick={handleDrawerClose}>
-            {theme.direction === "rtl" ? (
-              <ChevronRightIcon />
-            ) : (
-              <ChevronLeftIcon />
-            )}
-          </IconButton>
-        </DrawerHeader>
-        <Divider />
-        <List>{menuJson && renderTree(menuJson)}</List>
-        <Divider />
-      </Drawer>
-      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
-        <DrawerHeader />
-        {children}
+        </Drawer>
+        <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+          <DrawerHeader />
+          {children}
+        </Box>
       </Box>
-    </Box>
+    </>
   );
 }
