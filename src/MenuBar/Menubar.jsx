@@ -138,13 +138,21 @@ export default function MiniDrawer({ children }) {
     navigate(path);
     setOpen(false);
   };
+  const location = useLocation();
   const renderTree = (items) => {
     return items.map((item, index) => {
+      const isSelected = location.pathname === item.path;
       console.log("Item:", item);
 
       return (
         <React.Fragment key={index}>
-          <ListItem className="menuTree scrollBarHide">
+          <ListItem
+            sx={{
+              borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+              background: isSelected ? "#e9eff7" : "inherit",
+            }}
+            className="menuTree scrollBarHide"
+          >
             {Array.isArray(item.items) &&
               (openedChild.length !== 0 &&
               openedChild.some(
@@ -173,6 +181,8 @@ export default function MiniDrawer({ children }) {
               sx={{
                 minHeight: 48,
                 justifyContent: open ? "initial" : "center",
+                color: isSelected ? "#4097FF" : "",
+                marginLeft: isSelected ? "-5px" : "",
               }}
               onClick={() => handleLinkClick(item.path)}
             >
@@ -182,6 +192,7 @@ export default function MiniDrawer({ children }) {
                   mr: open ? 3 : "auto",
                   justifyContent: "center",
                   alignItems: "center",
+                  color: isSelected ? "#4097FF" : "",
                 }}
               >
                 <FontAwesomeIcon icon={item.logo} />
