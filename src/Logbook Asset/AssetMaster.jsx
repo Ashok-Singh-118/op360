@@ -6,8 +6,13 @@ import {
   Box,
   Checkbox,
   Chip,
+  Container,
+  DialogContent,
+  DialogTitle,
+  Divider,
   FormControl,
   FormControlLabel,
+  Grid,
   IconButton,
   InputLabel,
   ListItemText,
@@ -22,11 +27,12 @@ import { TreeView } from "@mui/x-tree-view/TreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import { getAllDepartments } from "./LogbookAssetApi";
+import { getAllDepartments, handlePostData } from "./LogbookAssetApi";
 import Barcode from "react-barcode";
 import { getAllFormInfo } from "../Logbook/LogbookApi";
 import { useTheme } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
+import AssetViewItem from "./AssetViewItem";
 
 // const handleSubmit = (event, groupName) => {
 //   event.preventDefault();
@@ -38,12 +44,18 @@ const handleGroupNameRoot = (
   rootNodeName,
   setData,
   setRootNodeName,
+  setGroupId,
   createInitialData,
   setgroupNameState
 ) => {
   const rootName = rootNodeName.trim();
   if (rootName !== "") {
-    setData(createInitialData(rootName));
+    const id = `M${new Date()
+      .toISOString()
+      .replace(/[-:T.Z]/g, "")
+      .slice(0, 19)}`;
+    setGroupId(id);
+    setData(createInitialData(id, rootName));
     setRootNodeName("");
     setgroupNameState(true);
   }
@@ -62,18 +74,22 @@ const handleGroupNameRoot = (
 //   }
 // };
 
-const plantId = "plant Azarul";
-
-const createInitialData = (rootName, level = 0) => ({
-  id: `M${new Date()
-    .toISOString()
-    .replace(/[-:T.Z]/g, "")
-    .slice(0, 19)}`,
-  name: `M${new Date()
-    .toISOString()
-    .replace(/[-:T.Z]/g, "")
-    .slice(0, 19)} (${rootName})`,
+const createInitialData = (id, rootName, level = 0) => ({
+  id: id,
+  label: `${id} (${rootName})`,
   node_level: level,
+  assetName: rootName,
+  category: null,
+  icon: null,
+  users: null,
+  logbook: null,
+  location: null,
+  manufacturer: null,
+  model: null,
+  serialno: null,
+  description: null,
+  unit: null,
+  capacity: null,
   children: [],
 });
 
@@ -93,6 +109,7 @@ const handleChildNodeAdd = (
   icon,
   users,
   logbook,
+  logbookIdListMap,
   location,
   manufacturer,
   serialno,
@@ -104,6 +121,7 @@ const handleChildNodeAdd = (
   setCategory,
   setIcon,
   setLogbook,
+  setLogbookIdListMap,
   setLocation,
   setManufacturer,
   setSerialNo,
@@ -117,15 +135,16 @@ const handleChildNodeAdd = (
 ) => {
   if (assetId.trim() !== "" && selectedNode) {
     // console.log("ChildNode", childNodeName, selectedNode);
+    const formIdlist = logbook.map((itm) => logbookIdListMap.get(itm));
     const newChildNode = {
       id: assetId,
-      name: assetId + " (" + assetName + ")",
+      label: assetId + " (" + assetName + ")",
       node_level: selectedNode.node_level + 1, // Calculate child nodeLevel
       assetName: assetName,
       category: category,
       icon: icon,
-      users: users,
-      logbook: logbook,
+      users: [users],
+      logbook: formIdlist,
       location: location,
       manufacturer: manufacturer,
       model: model,
@@ -157,12 +176,13 @@ const handleChildNodeAdd = (
     setCategory("");
     setIcon("");
     setLogbook([]);
+    // setLogbookIdListMap(null);
     setLocation("");
     setManufacturer("");
     setSerialNo("");
     setDescription("");
     setUnit("");
-    setCapacity("");
+    setCapacity();
     setDepartmentChecked(false);
     setGroupChecked(false);
     setUsers("");
@@ -175,34 +195,8 @@ const handleChildNodeAdd = (
 
 const handleSaveAssetTree = async (data) => {
   console.log(data);
-  window.location.reload();
-  // handlePostData(dataLocal);
-};
-
-const handlePostData = async (dataLocal) => {
-  try {
-    const response = await fetch(
-      "http://192.168.7.4:9999/saveTree/" + plantId,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(dataLocal),
-      }
-    );
-
-    // if (response.ok) {
-    //   setPostDataStatus("Data successfully posted!");
-    //   console.log("post completed");
-    // } else {
-    //   setPostDataStatus("Error posting data. Please try again.");
-    // }
-    console.log(response.status);
-  } catch (error) {
-    console.error("Error posting data:", error);
-    // setPostDataStatus("Error posting data. Please try again.");
-  }
+  // window.location.reload();
+  handlePostData([data]);
 };
 
 const findAndAddChildNode = (node, targetNodeId, childNode) => {
@@ -288,8 +282,10 @@ const handleViewItemClick = (setViewItemModalOpen) => {
   setViewItemModalOpen(true);
 };
 
-const handleViewItemModalClose = (setViewItemModalOpen) => {
-  setViewItemModalOpen(false);
+const handleViewItemModalClose = (event, reason, setViewItemModalOpen) => {
+  if (reason !== "backdropClick") {
+    setViewItemModalOpen(false);
+  }
 };
 
 const ITEM_HEIGHT = 48;
@@ -327,6 +323,7 @@ const AssetMaster = () => {
   const theme = useTheme();
   const [groupNameState, setgroupNameState] = useState(false);
   const [groupRootNodeName, setGroupRootNodeName] = useState("");
+  const [groupId, setGroupId] = useState("");
   const [data, setData] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
   const [rootNodeName, setRootNodeName] = useState("");
@@ -343,12 +340,13 @@ const AssetMaster = () => {
   const [serialno, setSerialNo] = useState("");
   const [description, setDescription] = useState("");
   const [unit, setUnit] = useState("");
-  const [capacity, setCapacity] = useState("");
+  const [capacity, setCapacity] = useState();
   const [departmentChecked, setDepartmentChecked] = useState(false);
   const [groupChecked, setGroupChecked] = useState(false);
   const [users, setUsers] = useState("");
   const [departmentList, setDepartmentList] = useState([]);
   const [logbookList, setLogbookList] = useState([]);
+  const [logbookIdListMap, setLogbookIdListMap] = useState(null);
 
   const [open, setOpen] = useState(false);
   const [viewItemModalOpen, setViewItemModalOpen] = useState(false);
@@ -373,10 +371,13 @@ const AssetMaster = () => {
     async function fetchLogBookList() {
       let data = await getAllFormInfo();
       const set = new Set();
+      const map = new Map();
       data.forEach((form) => {
         set.add(form.formName);
+        map.set(form.formName, form.formID);
       });
       setLogbookList([...set]);
+      setLogbookIdListMap(map);
     }
     fetchLogBookList();
   }, []);
@@ -385,7 +386,7 @@ const AssetMaster = () => {
     <TreeItem
       key={nodes.id}
       nodeId={nodes.id}
-      label={nodes.name}
+      label={nodes.label}
       onClick={() => handleNodeClick(nodes)}
     >
       {Array.isArray(nodes.children)
@@ -415,11 +416,11 @@ const AssetMaster = () => {
     top: "50%",
     left: "50%",
     transform: "translate(-50%, -50%)",
-    width: 400,
+    // width: 400,
     bgcolor: "background.paper",
-    borderRadius: "10px",
     boxShadow: 24,
     p: 4,
+    borderRadius: "10px",
   };
 
   return (
@@ -449,6 +450,7 @@ const AssetMaster = () => {
                   groupRootNodeName,
                   setData,
                   setRootNodeName,
+                  setGroupId,
                   createInitialData,
                   setgroupNameState
                 )
@@ -556,7 +558,7 @@ const AssetMaster = () => {
                       }}
                     >
                       <Typography variant="button">
-                        {`Node Selected: ${selectedNode.name}`}
+                        {`Node Selected: ${selectedNode.label}`}
                       </Typography>
                       <Button
                         className="button"
@@ -1027,6 +1029,7 @@ const AssetMaster = () => {
                 <TextField
                   label="Capacity"
                   variant="outlined"
+                  type="number"
                   fullWidth
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
@@ -1074,6 +1077,7 @@ const AssetMaster = () => {
                     icon,
                     users,
                     logbook,
+                    logbookIdListMap,
                     location,
                     manufacturer,
                     serialno,
@@ -1085,6 +1089,7 @@ const AssetMaster = () => {
                     setCategory,
                     setIcon,
                     setLogbook,
+                    setLogbookIdListMap,
                     setLocation,
                     setManufacturer,
                     setSerialNo,
@@ -1104,51 +1109,57 @@ const AssetMaster = () => {
           </Box>
         </Box>
       </Modal>
-      <Modal open={viewItemModalOpen} onClose={handleViewItemModalClose}>
+      <Modal
+        open={viewItemModalOpen}
+        onClose={(event, reason) =>
+          handleViewItemModalClose(event, reason, setViewItemModalOpen)
+        }
+        disableEscapeKeyDown
+        disableScrollLock
+      >
         <Box sx={style1}>
-          <Typography variant="h6" component="h2" gutterBottom>
-            Asset Details
-          </Typography>
-          {/* {selectedAsset && ( */}
-          <>
-            <Typography variant="body1" gutterBottom>
-              Group ID: "Group ID"
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Asset ID: <BarcodeGenerator value={groupRootNodeName} />
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Asset Name: Asset Name:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Category: Category:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Icon: Icon:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Logbook: Logbook:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Location: Location:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Manufacturer: Manufacturer:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Serial Number: Serial Number:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Description: Description:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Unit: Unit:
-            </Typography>
-            <Typography variant="body1" gutterBottom>
-              Capacity: Capacity:
-            </Typography>
-          </>
-          {/* )} */}
+          <Box
+            maxWidth="xl"
+            sx={{
+              //   display: "flex",
+              //   justifyContent: "space-between",
+              maxHeight: "500px",
+              width: "1000px",
+              overflow: "auto",
+              p: 2,
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={(event, reason) =>
+                handleViewItemModalClose(event, reason, setViewItemModalOpen)
+              }
+              sx={{
+                position: "absolute",
+                right: 8,
+                top: 8,
+                color: (theme) => theme.palette.grey[500],
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+              Asset Details For Group ID: {groupId} ({groupRootNodeName})
+            </DialogTitle>
+            <Divider />
+            <Box sx={{ width: "100%" }}>
+              <Grid container mt={3}>
+                <Grid item xs={12}>
+                  <Container maxWidth="md">
+                    <AssetViewItem
+                      selectedNode={selectedNode}
+                      logbookIdListMap={logbookIdListMap}
+                    />
+                  </Container>
+                </Grid>
+              </Grid>
+            </Box>
+          </Box>
         </Box>
       </Modal>
     </>
