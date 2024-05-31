@@ -20,7 +20,7 @@ export default function UserHomeDashboard() {
   let [password, setPassword] = useState("");
   const toast = useRef(null);
 
-  const userId = sessionStorage.getItem("username");
+  const [userId,setUserId] = useState(sessionStorage.getItem("username"));
   const [value, setValue] = useState(0);
 
   const handleChange = (event, newValue) => {
@@ -28,11 +28,16 @@ export default function UserHomeDashboard() {
   };
 
   useEffect(() => {
-    setCurrentUser({ userId: sessionStorage.getItem("username") });
+   
+    // setCurrentUser({ userId: sessionStorage.getItem("username") });
 
     //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
 
+    if(sessionStorage)
+    setUserId(sessionStorage.getItem("username"));
+
     const fetchUserDetailsByUserId = async () => {
+
       const options = {
         method: "GET",
         headers: {
@@ -47,6 +52,7 @@ export default function UserHomeDashboard() {
       )
         .then((resp) => resp.json())
         .then((data) => {
+
           console.log("userbyuseri", data.payload);
 
           setCurrentUser(data.payload);
@@ -131,7 +137,7 @@ export default function UserHomeDashboard() {
               <Password
                 id="oldPassword"
                 //value={oldPassword}
-                //onChange={(e) => setOldPassword(e.target.value)}
+                //onChange={(e) => setOldPassword(e.target.value)}  
                 toggleMask
               />
             </div>
@@ -178,13 +184,15 @@ export default function UserHomeDashboard() {
           <InputText
             placeholder="enter new password"
             onChange={(event) => {
-              //    setPassword(event.target.value);
+
+          //  setPassword(event.target.value);
 
               console.log(event.target.value);
 
               password = event.target.value;
 
               console.log(password);
+              
             }}
           ></InputText>
 
