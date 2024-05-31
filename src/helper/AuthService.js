@@ -5,6 +5,7 @@ export const login = async (username, password) => {
   // if (localStorage.getItem("token") !== null) {
   //   localStorage.removeItem("token");
   // }
+  console.log(`http://${AUTH_API}/auth/signin`);
   try {
     const response = await fetch(
       // `http://${DB_IP}/auth/signin`
