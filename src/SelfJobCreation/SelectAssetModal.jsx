@@ -97,7 +97,8 @@ export default function SelectAssetModal({openSelectAssetModal,setOpenSelectAsse
     
         //setAssetIdScanError(false)
     
-        if(pendingJobDetails)//This is the moment the pending job Modal will be shown 
+        if(pendingJobDetails&& pendingJobDetails.assetid&&pendingJobDetails.jobid
+        )//This is the moment the pending job Modal will be shown 
         {
           setPendingJobDetailsForSelectedAsset(pendingJobDetails)
           setOpenPendingJobDlg(true)

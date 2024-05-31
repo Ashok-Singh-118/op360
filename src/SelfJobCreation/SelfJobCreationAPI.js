@@ -46,7 +46,8 @@ export const getAssetLogbooks = async (assetId) => {
 
   export const getAllActiveForms = async (userId) => {
     try {
-      const response = await axios.get(`http://localhost:8081/logbook/getLogbooksByUserId`, {
+      console.log('UserId : ',userId)
+      const response = await axios.get(`http://localhost:8079/logbookreport/getLogbooksByUserId`, {
         headers: {
           //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`

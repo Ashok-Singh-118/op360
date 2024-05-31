@@ -71,7 +71,7 @@ export default function PendingJobsModal({
         setTransactionData(data[data.length - 1]);
       }
     };
-    useLayoutEffect(()=>
+    useEffect(()=>
   {
     console.log('useEffect() for PendingJobsModal')
     fetchAllTransactionsData(); 
@@ -126,7 +126,7 @@ export default function PendingJobsModal({
        );
        console.log("Cell Details of Form : ", data);
        if (data) {
-         navigate("/LogbookForm", {
+         navigate("/workflow/LogbookForm", {
            state: {
              jobId: pendingJobDetailsForSelectedAsset.jobid,
              activityId: pendingJobDetailsForSelectedAsset.activityid,
