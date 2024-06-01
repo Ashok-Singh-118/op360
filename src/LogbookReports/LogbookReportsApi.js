@@ -79,7 +79,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
 // API call to fetch all form information
 export const fetchAllFormInfoApi = async () => {
   try {
-    const response = await axios.get(`${baseUrl}/logbookreport/forminfo`, {
+    const response = await axios.get(`${baseUrl}/logbook/forminfo`, {
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
