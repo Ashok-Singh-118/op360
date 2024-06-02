@@ -9,6 +9,7 @@ import {
   allLogbookReportsApi,
   getLogbookReportsApi,
 } from "./LogbookReportsApi";
+import { extendTokenExpiration } from "../helper/AuthService";
 
 export default function ReportView() {
   // const creator = "info@greenwave.co.in";
@@ -38,6 +39,7 @@ export default function ReportView() {
     "http://localhost:8081/logbook/distinctreportnames?creator=";
 
   useEffect(() => {
+    extendTokenExpiration();
     fetchAllLogbookReports();
   }, []);
 

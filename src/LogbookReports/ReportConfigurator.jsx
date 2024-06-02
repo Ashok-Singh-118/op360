@@ -17,6 +17,7 @@ import {
   getUsersApi,
   saveLogbookConfigApi,
 } from "./LogbookReportsApi";
+import { extendTokenExpiration } from "../helper/AuthService";
 
 export default function ReportConfigurator() {
   // const creator = "info@greenwave.co.in";
@@ -93,6 +94,7 @@ export default function ReportConfigurator() {
   //   "http://localhost:8081/logbook/insertreport?reportName=";
 
   useEffect(() => {
+    extendTokenExpiration();
     const fetchData = async () => {
       // try {
       //   await fetch(activeFormUrl)

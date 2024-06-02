@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
+import { extendTokenExpiration } from "../../helper/AuthService";
 // import ReactPDF, {
 //   Document,
 //   Page,
@@ -50,6 +51,10 @@ const LogbookReportView = () => {
   const [assetName, setAssetName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isDelayedLoading, setIsDelayedLoading] = useState(false);
+
+  useEffect(() => {
+    extendTokenExpiration();
+  }, []);
 
   useEffect(() => {
     fetchAllFormInfo();

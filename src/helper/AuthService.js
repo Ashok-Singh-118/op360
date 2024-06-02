@@ -57,9 +57,9 @@ export const extendTokenExpiration = async () => {
     );
     const data = await response.text();
     console.log("old token : ", sessionStorage.getItem("token"));
-    sessionStorage.removeItem("token");
+    await sessionStorage.removeItem("token");
     console.log("new token : ", data);
-    sessionStorage.setItem("token", data);
+    await sessionStorage.setItem("token", data);
     console.log("extendTokenExpiration data : ", data);
   } catch (error) {
     console.log(error);
