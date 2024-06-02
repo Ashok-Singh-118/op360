@@ -10,7 +10,12 @@ import {
   pdfDetailsApi,
   pdfDownloadApi,
 } from "../../LogbookReports/LogbookReportsApi";
-import { Button, IconButton, Typography } from "@mui/material";
+import {
+  Button,
+  CircularProgress,
+  IconButton,
+  Typography,
+} from "@mui/material";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 // import ReactPDF, {
@@ -44,6 +49,7 @@ const LogbookReportView = () => {
   const [taskName, setTaskName] = useState("");
   const [assetName, setAssetName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isDelayedLoading, setIsDelayedLoading] = useState(false);
 
   useEffect(() => {
     fetchAllFormInfo();
@@ -140,7 +146,9 @@ const LogbookReportView = () => {
   };
 
   const handleSubmit = async (e) => {
+    e.preventDefault();
     setIsLoading(true);
+    setIsDelayedLoading(true);
     const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
     const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
     e.preventDefault();
@@ -154,8 +162,12 @@ const LogbookReportView = () => {
       setTransactionData(data);
       console.log("allTransactionData : ", data);
       setError("");
-      setShowDataGrid(true);
+      // setShowDataGrid(true);
       forminfoByformNameAndVersion();
+      setTimeout(() => {
+        setShowDataGrid(true);
+        setIsDelayedLoading(false);
+      }, 5000);
     } catch (error) {
       setError("Error fetching logbook data");
       console.error(error);
@@ -325,7 +337,17 @@ const LogbookReportView = () => {
           </Button>
         </div>
       </form>
-      {showDataGrid && (
+      {isLoading && (
+        <div style={{ textAlign: "center", margin: "20px 0" }}>
+          <CircularProgress />
+        </div>
+      )}
+      {showDataGrid && isDelayedLoading && (
+        <div style={{ textAlign: "center", margin: "20px 0" }}>
+          <CircularProgress />
+        </div>
+      )}
+      {showDataGrid && !isDelayedLoading && (
         <>
           <div>
             {gridData.length !== 0 ? (
