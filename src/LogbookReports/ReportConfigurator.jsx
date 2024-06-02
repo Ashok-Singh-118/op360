@@ -62,13 +62,6 @@ export default function ReportConfigurator() {
   const [snackbarText, setSnackbarText] = useState("");
   const [snackbarSeverity, setsnackbarSeverity] = useState("");
   // Inside the ReportConfigurator component
-  useEffect(() => {
-    if (selectedAvailableReportSharedUser.length > 0) {
-      setSelectedUsers(
-        selectedAvailableReportSharedUser.map((user) => ({ userId: user }))
-      );
-    }
-  }, [selectedAvailableReportSharedUser]);
 
   const handleClose = (event, reason) => {
     if (reason === "clickaway") {
@@ -113,6 +106,14 @@ export default function ReportConfigurator() {
     fetchUser();
     fetchUserWiseReport();
   }, []);
+
+  useEffect(() => {
+    if (selectedAvailableReportSharedUser.length > 0) {
+      setSelectedUsers(
+        selectedAvailableReportSharedUser.map((user) => ({ userId: user }))
+      );
+    }
+  }, [selectedAvailableReportSharedUser]);
 
   useEffect(() => {
     if (selectedCity) {
