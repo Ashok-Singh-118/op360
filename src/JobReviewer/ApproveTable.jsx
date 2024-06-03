@@ -112,7 +112,7 @@ const handleFilterChange=(event)=>{
 // }
    const handleConfirm=()=>{
     setOpenDialog(false)
-    setDisabled(true)
+    setDisabled([...isDisabled,jobHandleConfirm])
     handleApproveReject(jobHandleConfirm,valueHandleConfirm)
   }
   const handleDialogOpen=(job,approveOrRejectValue)=>{
@@ -162,7 +162,7 @@ const handleFilterChange=(event)=>{
 };
 
   const handleReview=(job)=>{
-    setDisabled(true)
+    setDisabled([...isDisabled,job])
     const updatedJob = {
       ...job,
       reviewerIntimationTime:new Date(),
@@ -276,7 +276,7 @@ const handleFilterChange=(event)=>{
                       <Button
                         variant="contained"
                         onClick={() => handleReview(row)}
-                        disabled={isDisabled}
+                        disabled={isDisabled.includes(row)}
                         >Start Review
                       </Button>
                     )}
@@ -286,13 +286,13 @@ const handleFilterChange=(event)=>{
                       <Button
                         variant="contained" color="success"
                         onClick={() => handleDialogOpen(row,"Completed")}
-                        disabled={isDisabled}
+                        disabled={isDisabled.includes(row)}
                         >Approve
                       </Button>&nbsp;&nbsp;
                       <Button
                       variant="contained" color="error"
                       onClick={() => handleDialogOpen(row,"Rejected")}
-                        disabled={isDisabled}
+                        disabled={isDisabled.includes(row)}
                       >Reject
                     </Button>
                     </Box>

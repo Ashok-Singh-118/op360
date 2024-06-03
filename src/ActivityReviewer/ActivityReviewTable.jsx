@@ -105,7 +105,7 @@ const handleFilterChange=(event)=>{
 
   }
   const handleReview=(job,activity)=>{
-    setDisabled(true)
+    setDisabled([...isDisabled,activity])
     var options = {
       timeZone: 'Asia/Kolkata',
       hour12: false, // Use 24-hour format
@@ -146,7 +146,7 @@ const handleFilterChange=(event)=>{
   }
 
   const handleApproveReject=(job,activity,approveOrRejectValue)=>{
-    setDisabled(true)
+    setDisabled(...isDisabled,activity)
     var options = {
       timeZone: 'Asia/Kolkata',
       hour12: false, // Use 24-hour format
@@ -406,7 +406,7 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 <Button
                                   variant="contained"
                                   onClick={() => handleReview(row,activity)}
-                                  disabled={isDisabled}  
+                                  disabled={isDisabled.includes(activity)}  
 
                                   >Start Review
                                 </Button>
@@ -416,13 +416,13 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 <Button
                                   variant="contained" color="success"
                                   onClick={() => handleDialogOpen(row,activity,'Completed')}
-                                  disabled={isDisabled}  
+                                  disabled={isDisabled.includes(activity)}  
                                   >Approve
                                 </Button>&nbsp;&nbsp;
                                 <Button
                                 variant="contained" color="error"
                                 onClick={() => handleDialogOpen(row,activity,'Rejected')}
-                                disabled={isDisabled}  
+                                disabled={isDisabled.includes(activity)}  
                                 >Reject
                               </Button></Box>
                                 }
