@@ -17,8 +17,9 @@ import { Typography } from "@mui/material";
 import { styled } from '@mui/material/styles';
 
 import  axios  from 'axios'
+import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails}) {
+export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled}) {
   const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
   const [fileUrl, setFileUrl] = useState(null);
@@ -145,6 +146,7 @@ const handleFileUpload = (event,rowData) => {
   }
   
   const handleStartButtonClick = (data) => {
+    setDisabled(true)
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
       //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
@@ -411,7 +413,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled===true||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
                   </Button>
                 </TableCell>
@@ -502,7 +504,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled===true||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
                   </Button>
                 </TableCell>
@@ -591,7 +593,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled===true||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
                   </Button>
                 </TableCell>

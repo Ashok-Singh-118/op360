@@ -313,6 +313,7 @@ const JobPerformer = () => {
   const handleUseeffectFunctions=async()=>{
     await fetchData()
     setShowpipispinner(false)
+    setDisabledButton(false)
   }
   useEffect(() => {
     handleUseeffectFunctions();
@@ -644,6 +645,7 @@ const JobPerformer = () => {
                                   activityDetails={currentActivityDetails}
                                   setActivityDetails={setCurrentActivityDetails}
                                   jobDetails={jobData}
+                                  isDisabled={isDisabledButton} setDisabled={setDisabledButton}
                                 />
                               </TabPanel>
                               <TabPanel value="2">
@@ -653,6 +655,8 @@ const JobPerformer = () => {
                                   activityDetails={pendingActivityDetails}
                                   setActivityDetails={setPendingActivityDetails}
                                   jobDetails={jobData}
+                                  isDisabled={isDisabledButton} setDisabled={setDisabledButton}
+                                
                                 />
                               </TabPanel>
                               <TabPanel value="3">
@@ -664,6 +668,8 @@ const JobPerformer = () => {
                                     setUpcomingActivityDetails
                                   }
                                   jobDetails={jobData}
+                                  isDisabled={isDisabledButton} setDisabled={setDisabledButton}
+                                
                                 />
                               </TabPanel>
                             </TabContext>
