@@ -35,7 +35,7 @@ const styles = {
   },
 };
 
-export default function ApproveTable({ rows ,filter, setFilter}) {
+export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDisabled}) {
   ////console.log("ROWS:::"+JSON.stringify(rows))
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
@@ -112,6 +112,7 @@ const handleFilterChange=(event)=>{
 // }
    const handleConfirm=()=>{
     setOpenDialog(false)
+    setDisabled(true)
     handleApproveReject(jobHandleConfirm,valueHandleConfirm)
   }
   const handleDialogOpen=(job,approveOrRejectValue)=>{
@@ -161,7 +162,7 @@ const handleFilterChange=(event)=>{
 };
 
   const handleReview=(job)=>{
-    
+    setDisabled(true)
     const updatedJob = {
       ...job,
       reviewerIntimationTime:new Date(),
@@ -275,7 +276,7 @@ const handleFilterChange=(event)=>{
                       <Button
                         variant="contained"
                         onClick={() => handleReview(row)}
-                        //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                        disabled={isDisabled}
                         >Start Review
                       </Button>
                     )}
@@ -285,13 +286,13 @@ const handleFilterChange=(event)=>{
                       <Button
                         variant="contained" color="success"
                         onClick={() => handleDialogOpen(row,"Completed")}
-                        //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                        disabled={isDisabled}
                         >Approve
                       </Button>&nbsp;&nbsp;
                       <Button
                       variant="contained" color="error"
                       onClick={() => handleDialogOpen(row,"Rejected")}
-                        //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                        disabled={isDisabled}
                       >Reject
                     </Button>
                     </Box>

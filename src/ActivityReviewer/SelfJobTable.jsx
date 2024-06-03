@@ -9,12 +9,13 @@ import TableCell from '@mui/material/TableCell';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import {Button, TextField } from "@mui/material";
+import {Button, TextField,InputAdornment } from "@mui/material";
 import Collapse from '@mui/material/Collapse';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import  axios  from 'axios'
 import ConfirmationDialog from './ConfirmationDialog';
+import SearchIcon from '@mui/icons-material/Search';
 import { useNavigate } from 'react-router-dom';
 
 const styles = {
@@ -31,7 +32,7 @@ const styles = {
   },
 };
 
-export default function ActivityReviewTable({ rows }) {
+export default function ActivityReviewTable({ rows,filter, setFilter,isDisabled,setDisabled }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
   const [openDialog,setOpenDialog]=useState(false)
@@ -39,6 +40,21 @@ export default function ActivityReviewTable({ rows }) {
   const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
   const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
   const navigate=useNavigate()
+  console.log("Rows:::"+JSON.stringify(rows))
+
+const handleFilterChange=(event)=>{
+  console.log("Filter::"+event.target.value)
+  setFilter(event.target.value.trim())
+  
+}
+  const filteredRows = rows.filter((row) => {
+    if (rows && rows.length > 0) {
+      return Object.values(row).some((value) =>
+        typeof value === 'string' && value.toLowerCase().includes(filter.toLowerCase())
+      );
+    }
+    
+  });
   const handleConfirm=()=>{
     handleApproveReject(jobHandleConfirm,activityHandleConfirm,valueHandleConfirm)
     setOpenDialog(false)
@@ -46,22 +62,7 @@ export default function ActivityReviewTable({ rows }) {
     setActivityHandleConfirm(null)
     setValueHandleConfirm(null)
   }
-  const handleDialogOpen=(job,activity,value)=>{
-    setOpenDialog(true)
-    setJobHandleConfirm(job)
-    setActivityHandleConfirm(activity)
-    setValueHandleConfirm(value)
-  }
-  const handleRowClick = (index) => {
-    const newOpenRows = [...openRows];
-    newOpenRows[index] = !newOpenRows[index];
-    setOpenRows(newOpenRows);
-  };
-  const handleRemarksChange=(event)=>{
-    event.preventDefault()
-    setRemarks(event.target.value)
 
-  }
   function handleLinkClick(row,activity) {
     // console.log("handleClick Reviewer",{
     //   jobId: "row.jobID",
@@ -87,8 +88,24 @@ export default function ActivityReviewTable({ rows }) {
     //   state: "Hello"
     // });
   }
-  
+  const handleDialogOpen=(job,activity,value)=>{
+    setOpenDialog(true)
+    setJobHandleConfirm(job)
+    setActivityHandleConfirm(activity)
+    setValueHandleConfirm(value)
+  }
+  const handleRowClick = (index) => {
+    const newOpenRows = [...openRows];
+    newOpenRows[index] = !newOpenRows[index];
+    setOpenRows(newOpenRows);
+  };
+  const handleRemarksChange=(event)=>{
+    event.preventDefault()
+    setRemarks(event.target.value)
+
+  }
   const handleReview=(job,activity)=>{
+    setDisabled(true)
     var options = {
       timeZone: 'Asia/Kolkata',
       hour12: false, // Use 24-hour format
@@ -129,6 +146,7 @@ export default function ActivityReviewTable({ rows }) {
   }
 
   const handleApproveReject=(job,activity,approveOrRejectValue)=>{
+    setDisabled(true)
     var options = {
       timeZone: 'Asia/Kolkata',
       hour12: false, // Use 24-hour format
@@ -200,16 +218,17 @@ export default function ActivityReviewTable({ rows }) {
         console.log("PDF");
         downloadFile(byteArray, 'document.pdf', 'application/pdf');
     }
+    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+      console.log("Excel");
+      downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
     // Check for Word (DOC, DOCX) signature bytes
     else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
         console.log("Word");
         downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     }
     // Check for Excel (XLS, XLSX) signature bytes
-    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-        console.log("Excel");
-        downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    }
+    
     else {
         console.log("Unknown");
         downloadFile(byteArray, 'file', 'application/octet-stream');
@@ -271,6 +290,25 @@ const downloadFile = (byteArray, fileName, mimeType) => {
     return false
 }
   return (
+    <Box>
+      <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+        <TextField
+          id="search1"
+          label="Search"
+           value={filter}
+          onChange={handleFilterChange}
+           InputProps={{
+             endAdornment: (
+               <InputAdornment position="end">
+                 <IconButton>
+                   <SearchIcon />
+                 </IconButton>
+               </InputAdornment>
+             ),
+           }}
+        />
+        </Box>
+    
     <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
       <Table aria-label="collapsible table" stickyHeader>
         <TableHead>
@@ -297,7 +335,7 @@ const downloadFile = (byteArray, fileName, mimeType) => {
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map((row, index) => (
+          {filteredRows.map((row, index) => (
             <React.Fragment key={index}>
               <TableRow sx={{ '& > *': { borderBottom: 'unset' } }}>
                 <TableCell>
@@ -346,7 +384,6 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 
                                 <Typography>{activity.logbook}</Typography>
                               }</TableCell>
-                              
                               <TableCell>{activity.scheduledActivityStartTime}</TableCell>
                               <TableCell>{activity.scheduledActivityEndTime}</TableCell>
                               <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
@@ -369,8 +406,9 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 <Button
                                   variant="contained"
                                   onClick={() => handleReview(row,activity)}
-                                  //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                                >Start Review
+                                  disabled={isDisabled}  
+
+                                  >Start Review
                                 </Button>
                                 }
                                 {(activity.actvityStatus==='Review Started')&&
@@ -378,14 +416,14 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 <Button
                                   variant="contained" color="success"
                                   onClick={() => handleDialogOpen(row,activity,'Completed')}
-                                //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                                >Approve
+                                  disabled={isDisabled}  
+                                  >Approve
                                 </Button>&nbsp;&nbsp;
                                 <Button
                                 variant="contained" color="error"
                                 onClick={() => handleDialogOpen(row,activity,'Rejected')}
-                                //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                              >Reject
+                                disabled={isDisabled}  
+                                >Reject
                               </Button></Box>
                                 }
                               </TableCell>
@@ -404,5 +442,6 @@ const downloadFile = (byteArray, fileName, mimeType) => {
       <ConfirmationDialog setOpen={setOpenDialog} open={openDialog} handleConfirm={handleConfirm}/>
     
     </TableContainer>
+  </Box>
   );
 }

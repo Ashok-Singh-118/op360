@@ -32,7 +32,7 @@ const styles = {
   },
 };
 
-export default function ActivityReviewTable({ rows,filter, setFilter }) {
+export default function ActivityReviewTable({ rows,filter, setFilter,isDisabled,setDisabled }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
   const [openDialog,setOpenDialog]=useState(false)
@@ -105,6 +105,7 @@ const handleFilterChange=(event)=>{
 
   }
   const handleReview=(job,activity)=>{
+    setDisabled(true)
     var options = {
       timeZone: 'Asia/Kolkata',
       hour12: false, // Use 24-hour format
@@ -145,6 +146,7 @@ const handleFilterChange=(event)=>{
   }
 
   const handleApproveReject=(job,activity,approveOrRejectValue)=>{
+    setDisabled(true)
     var options = {
       timeZone: 'Asia/Kolkata',
       hour12: false, // Use 24-hour format
@@ -404,8 +406,9 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 <Button
                                   variant="contained"
                                   onClick={() => handleReview(row,activity)}
-                                  //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                                >Start Review
+                                  disabled={isDisabled}  
+
+                                  >Start Review
                                 </Button>
                                 }
                                 {(activity.actvityStatus==='Review Started')&&
@@ -413,14 +416,14 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 <Button
                                   variant="contained" color="success"
                                   onClick={() => handleDialogOpen(row,activity,'Completed')}
-                                //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                                >Approve
+                                  disabled={isDisabled}  
+                                  >Approve
                                 </Button>&nbsp;&nbsp;
                                 <Button
                                 variant="contained" color="error"
                                 onClick={() => handleDialogOpen(row,activity,'Rejected')}
-                                //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                              >Reject
+                                disabled={isDisabled}  
+                                >Reject
                               </Button></Box>
                                 }
                               </TableCell>

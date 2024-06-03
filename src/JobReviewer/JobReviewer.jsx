@@ -34,6 +34,8 @@ const JobReviewer = () => {
   // const reviewer='info@greenwave.co.in'
   const reviewer = sessionStorage.getItem("username");
   const [showpipispinner,setShowpipispinner]=useState(true)
+  const [isDisabled,setDisabled]=useState(false)
+
   const fetchData = async () => {
     try {
       const username = "user123";
@@ -97,6 +99,7 @@ const JobReviewer = () => {
   const handleUseeffectFunctions=async()=>{
     await fetchData()
     setShowpipispinner(false)
+    
   }
 
   React.useEffect(() => {
@@ -217,6 +220,8 @@ const JobReviewer = () => {
                       filter={filter}
                       setFilter={setFilter}
                       rows={jobs}
+                      isDisabled={isDisabled}
+                      setDisabled={setDisabled}
                     />
                   </Box>
                 </PaddedPaper>

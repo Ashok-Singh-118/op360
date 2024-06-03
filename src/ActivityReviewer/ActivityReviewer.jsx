@@ -45,6 +45,8 @@ export default function ActivityReviewer() {
   const reviewer = sessionStorage.getItem("username");
   const [filter, setFilter] = useState("");
   const [showpipispinner,setShowpipispinner]=useState(true)
+  const [isDisabled,setDisabled]=useState(false)
+
   const fetchData = async () => {
     try {
       const username = "user123";
@@ -70,6 +72,7 @@ export default function ActivityReviewer() {
   const handleUseeffectFunctions=async()=>{
     await fetchData();
     setShowpipispinner(false)
+    setDisabled(false)
   }
   React.useEffect(() => {
     handleUseeffectFunctions()
@@ -116,6 +119,8 @@ export default function ActivityReviewer() {
                 filter={filter}
                 setFilter={setFilter}
                 rows={jobs}
+                isDisabled={isDisabled}
+                setDisabled={setDisabled}
               />
             </Paper>
           </Container>
@@ -140,7 +145,9 @@ export default function ActivityReviewer() {
               </Typography>
             </Paper>
             <Paper elevation={4}>
-              <SelfJobTable filter={filter} setFilter={setFilter} rows={jobs} />
+              <SelfJobTable filter={filter} setFilter={setFilter} rows={jobs}
+              isDisabled={isDisabled}
+              setDisabled={setDisabled} />
             </Paper>
           </Container>
         </Grid>
