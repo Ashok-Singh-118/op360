@@ -107,11 +107,37 @@ export default function MiniDrawer({ children }) {
   const [openedChild, setOpenedChild] = React.useState([]);
   const userid = sessionStorage.getItem("username");
   const [menuShow, setMenuShow] = React.useState(true);
+  const [newCurrentUser, setnewCurrentUser] = React.useState("");
   React.useEffect(() => {
     fetchData();
+
+    const fetchUserDetailsByUserId = async () => {
+      const options = {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      };
+
+      await fetch(
+        "http://localhost:8082/usermodule/userbyuserid?userId=" + userid,
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          const currentUserName = data.payload.userName;
+          console.log("currentUserName", data.payload.userName);
+          setnewCurrentUser(currentUserName);
+        });
+    };
+
+    fetchUserDetailsByUserId();
   }, []);
   React.useEffect(() => {
     console.log("Opened child:", openedChild);
+    const userNameForMenu = sessionStorage.getItem("username");
+    console.log("UserName", userNameForMenu);
   }, [openedChild]);
   const fetchData = async (role) => {
     try {
@@ -137,6 +163,19 @@ export default function MiniDrawer({ children }) {
   const handleLinkClick = (path) => {
     navigate(path);
     setOpen(false);
+  };
+  const convertToInitials = (name) => {
+    console.log("convertToInitials : ", name);
+    const parts = name.split(" ");
+    if (parts.length >= 2) {
+      return (
+        parts[0].charAt(0).toUpperCase() + parts[1].charAt(0).toUpperCase()
+      );
+    } else if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    } else {
+      return "";
+    }
   };
   const location = useLocation();
   const renderTree = (items) => {
@@ -176,32 +215,33 @@ export default function MiniDrawer({ children }) {
                   <ExpandMore />
                 </ListItemButton>
               ))}
-
-            <ListItemButton
-              sx={{
-                minHeight: 48,
-                justifyContent: open ? "initial" : "center",
-                color: isSelected ? "#4097FF" : "",
-                marginLeft: isSelected ? "-5px" : "",
-              }}
-              onClick={() => handleLinkClick(item.path)}
-            >
-              <ListItemIcon
+            <Tooltip placement="right" title={item.label}>
+              <ListItemButton
                 sx={{
-                  minWidth: 0,
-                  mr: open ? 3 : "auto",
-                  justifyContent: "center",
-                  alignItems: "center",
+                  minHeight: 48,
+                  justifyContent: open ? "initial" : "center",
                   color: isSelected ? "#4097FF" : "",
+                  marginLeft: isSelected ? "-5px" : "",
                 }}
+                onClick={() => handleLinkClick(item.path)}
               >
-                <FontAwesomeIcon icon={item.logo} />
-              </ListItemIcon>
-              <ListItemText
-                primary={item.label}
-                sx={{ opacity: open ? 1 : 0 }}
-              />
-            </ListItemButton>
+                <ListItemIcon
+                  sx={{
+                    minWidth: 0,
+                    mr: open ? 3 : "auto",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    color: isSelected ? "#4097FF" : "",
+                  }}
+                >
+                  <FontAwesomeIcon icon={item.logo} />
+                </ListItemIcon>
+                <ListItemText
+                  primary={item.label}
+                  sx={{ opacity: open ? 1 : 0 }}
+                />
+              </ListItemButton>
+            </Tooltip>
             {Array.isArray(item.items) ? (
               <Collapse
                 in={openedChild.some(
@@ -343,7 +383,7 @@ export default function MiniDrawer({ children }) {
                   }}
                 >
                   <Avatar sx={{ width: 35, height: 35, fontSize: "0.9rem" }}>
-                    GW
+                    {convertToInitials(newCurrentUser)}
                   </Avatar>
                 </ListItemIcon>
                 <ListItemText
