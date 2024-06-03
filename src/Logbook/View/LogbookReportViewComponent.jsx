@@ -37,7 +37,7 @@ export default function LogbookReportViewComponent({ gridData }) {
     gridTemplateColumns: `repeat(${colTot}, 1fr)`,
     gap: "2px",
     position: "relative",
-    height: `${containerStyleHeight}px`,
+    maxHeight: `${containerStyleHeight}px`,
   };
 
   const convertCssStringToMuiStyles = (cssString) => {
