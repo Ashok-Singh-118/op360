@@ -1518,8 +1518,8 @@ export default function AddTaskFormDialog(props) {
                   <h3
                     style={{
                       position: "relative",
-                      left: "2rem",
-                      bottom: "2rem",
+                      left: "15rem",
+                      bottom: "1rem",
                     }}
                   >
                     Task Name
@@ -1534,7 +1534,7 @@ export default function AddTaskFormDialog(props) {
 
                     // console.log(e.target.value);
                   }}
-                  style={{ position: "relative", right: "14rem" }}
+                  style={{ position: "relative", left: "18rem" ,bottom : '1rem'}}
                 />
 
                 <span>
