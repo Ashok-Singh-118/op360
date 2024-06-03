@@ -69,13 +69,13 @@ export default function ReportView() {
 
   const getLogbookReports = async () => {
     console.log(
-      `http://localhost:8081/logbook/reportData?fromdate=${getFormattedDate(
+      `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
         fromDate
       )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
     );
     try {
       await fetch(
-        `http://localhost:8081/logbook/reportData?fromdate=${getFormattedDate(
+        `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
           fromDate
         )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
       )
