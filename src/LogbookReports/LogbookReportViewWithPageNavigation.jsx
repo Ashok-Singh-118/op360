@@ -16,7 +16,7 @@ function LogbookReportViewWithPageNavigation() {
 
   const fetchAllLogbookReports = async () => {
     try {
-      const data = allLogbookReportsApi(creator);
+      const data = await allLogbookReportsApi(creator);
       console.log("AllLogbookReports : ", data);
       setAllLogbookReportNames(data);
     } catch (error) {
