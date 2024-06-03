@@ -1,4 +1,4 @@
-import { Card } from "primereact/card";
+import Card from "@mui/material/Card";
 import { useContext, useEffect, useState } from "react";
 
 import { Column } from "primereact/column";
@@ -13,6 +13,8 @@ import MyContext from "./MyContext";
 import { DataTable } from "primereact/datatable";
 import { useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
+import { Chip, Container, Divider, Fab, Grid, Typography } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 
 export default function TaskHome() {
   const [allTasks, setAllTasks] = useState([]);
@@ -305,35 +307,35 @@ export default function TaskHome() {
 
   useEffect(() => {
     setAllCardStyle({
-      height: 180,
+      height: 100,
       width: "33%",
       margin: 20,
       backgroundColor: "white",
     });
 
     setPublishCardStyle({
-      height: 180,
+      height: 100,
       width: "33%",
       margin: 20,
       backgroundColor: "white",
     });
 
     setPendingCardStyle({
-      height: 180,
+      height: 100,
       width: "33%",
       margin: 20,
       backgroundColor: "white",
     });
 
     setDraftStyle({
-      height: 180,
+      height: 100,
       width: "33%",
       margin: 20,
       backgroundColor: "#white",
     });
 
     setRejectedCardStyle({
-      height: 180,
+      height: 100,
       width: "33%",
       margin: 20,
       backgroundColor: "white",
@@ -414,14 +416,20 @@ export default function TaskHome() {
     const departments = rowData.userDeptsList;
 
     return departments.map((department) => (
-      <Tag key={department} value={department}></Tag>
+      <div style={{ marginBottom: "0.3rem" }}>
+        <Chip size="small" key={department} rounded label={department}></Chip>
+      </div>
     ));
   };
 
   const renderGroup = (rowData) => {
     const groups = rowData.userGroupsList;
 
-    return groups.map((group) => <Tag key={group} value={group}></Tag>);
+    return groups.map((group) => (
+      <div style={{ marginBottom: "0.3rem" }}>
+        <Chip key={group} size="small" label={group}></Chip>
+      </div>
+    ));
   };
 
   const navigate = useNavigate();
@@ -526,7 +534,10 @@ export default function TaskHome() {
   };
 
   return (
-    <div style={{ position: "sticky" }}>
+    <Container
+      maxWidth="lg"
+      sx={{ padding: "0 !important", background: "white" }}
+    >
       <span
         style={{
           display: "flex",
@@ -540,14 +551,24 @@ export default function TaskHome() {
           style={allCardStyle}
           onClick={allTaskClickHandler}
         >
-          <h3 style={{ position: "relative", bottom: 40 }}>All Tasks </h3>
-          <Knob
-            value={allTasks ? allTasks.length : 0}
-            max={allTasks ? allTasks.length : 0}
-            valueColor="#063948"
-            disabled
-            style={{ position: "relative", bottom: 40 }}
-          />
+          <Grid container>
+            <Grid
+              sx={{ border: "1px solid divider", borderColor: "divider" }}
+              xs={12}
+            >
+              <Typography>All Tasks</Typography>
+            </Grid>
+            <Divider />
+            <Grid xs={12}>
+              <Knob
+                value={allTasks ? allTasks.length : 0}
+                max={allTasks ? allTasks.length : 0}
+                valueColor="#063948"
+                size={70}
+                disabled
+              />
+            </Grid>
+          </Grid>
         </Card>
 
         <Card
@@ -555,14 +576,21 @@ export default function TaskHome() {
           style={publishCardStyle}
           onClick={allPublishedClickHandler}
         >
-          <h3 style={{ position: "relative", bottom: 40 }}>Published Tasks </h3>
-          <Knob
-            value={publishedTasks ? publishedTasks.length : 0}
-            max={allTasks ? allTasks.length : 0}
-            valueColor="green"
-            disabled
-            style={{ position: "relative", bottom: 40 }}
-          />
+          <Grid container>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Published Tasks</Typography>
+            </Grid>
+            <Divider />
+            <Grid xs={12}>
+              <Knob
+                value={publishedTasks ? publishedTasks.length : 0}
+                max={allTasks ? allTasks.length : 0}
+                valueColor="green"
+                size={70}
+                disabled
+              />
+            </Grid>
+          </Grid>
         </Card>
 
         <Card
@@ -570,14 +598,21 @@ export default function TaskHome() {
           style={pendingCardStyle}
           onClick={allPendingClickHandler}
         >
-          <h3 style={{ position: "relative", bottom: 40 }}>Pending Tasks </h3>
-          <Knob
-            value={pendingTasks ? pendingTasks.length : 0}
-            max={allTasks ? allTasks.length : 0}
-            valueColor="#13b3ec"
-            disabled
-            style={{ position: "relative", bottom: 40 }}
-          />
+          <Grid container>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Pending Tasks</Typography>
+            </Grid>
+            <Divider />
+            <Grid xs={12}>
+              <Knob
+                value={pendingTasks ? pendingTasks.length : 0}
+                max={allTasks ? allTasks.length : 0}
+                valueColor="#13b3ec"
+                size={70}
+                disabled
+              />
+            </Grid>
+          </Grid>
         </Card>
 
         <Card
@@ -585,14 +620,21 @@ export default function TaskHome() {
           style={draftStyle}
           onClick={allDraftClickHandler}
         >
-          <h3 style={{ position: "relative", bottom: 40 }}>Draft Tasks </h3>
-          <Knob
-            value={draftTasks ? draftTasks.length : 0}
-            max={allTasks ? allTasks.length : 0}
-            valueColor="#eaea16"
-            disabled
-            style={{ position: "relative", bottom: 40, color: "red" }}
-          />
+          <Grid container>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Draft Tasks</Typography>
+            </Grid>
+            <Divider />
+            <Grid xs={12}>
+              <Knob
+                value={draftTasks ? draftTasks.length : 0}
+                max={allTasks ? allTasks.length : 0}
+                valueColor="#eaea16"
+                size={70}
+                disabled
+              />
+            </Grid>
+          </Grid>
         </Card>
 
         <Card
@@ -600,14 +642,21 @@ export default function TaskHome() {
           style={rejectedCardStyle}
           onClick={allrejectedClickHandler}
         >
-          <h3 style={{ position: "relative", bottom: 40 }}>Rejected Tasks</h3>
-          <Knob
-            value={rejectedTasks ? rejectedTasks.length : 0}
-            max={allTasks ? allTasks.length : 0}
-            valueColor="red"
-            disabled
-            style={{ position: "relative", bottom: 40 }}
-          />
+          <Grid container>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Rejected Tasks</Typography>
+            </Grid>
+            <Divider />
+            <Grid xs={12}>
+              <Knob
+                value={rejectedTasks ? rejectedTasks.length : 0}
+                max={allTasks ? allTasks.length : 0}
+                valueColor="red"
+                size={70}
+                disabled
+              />
+            </Grid>
+          </Grid>
         </Card>
       </span>
 
@@ -624,20 +673,19 @@ export default function TaskHome() {
         
       }}/> */}
 
+      <Divider />
+      <br />
       <DataTable
+        className="UserInfoTableStyle"
+        showGridlines
         value={values}
         dataKey="taskId"
         stripedRows="true"
-        tableStyle={{
-          minWidth: "30rem",
-          textAlign: "center",
-          position: "absolute",
-          left: 5,
-        }}
         selectionMode="single"
         selection={selectedTask}
         onSelectionChange={(e) => setSelectedTask(e.value)}
         onRowClick={onRowClickHandler}
+        tableStyle={{ fontSize: "0.8rem" }}
       >
         <Column field="taskName" sortable header="Task Name"></Column>
         <Column field="creator" sortable header="Creator"></Column>
@@ -668,21 +716,34 @@ export default function TaskHome() {
 
       {/*========/==========THIS IS FOR ADDING A NEW TASK}==========/===========*/}
 
-      <Button
+      {/* <Button
         id=""
         onClick={addTaskNavigationHandler}
         style={{
           position: "relative",
-          left: "90rem",
-          top: "40rem",
+          // left: "90rem",
+          // top: "40rem",
           backgroundColor: "#002db3",
         }}
       >
         <i className="pi pi-plus-circle"></i>
-      </Button>
+      </Button> */}
+      <Fab
+        size="small"
+        onClick={addTaskNavigationHandler}
+        sx={{
+          position: "absolute",
+          left: "90%",
+          top: "86%",
+        }}
+        color="primary"
+        aria-label="add"
+      >
+        <AddIcon />
+      </Fab>
 
       {/* <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
        logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
-    </div>
+    </Container>
   );
 }
