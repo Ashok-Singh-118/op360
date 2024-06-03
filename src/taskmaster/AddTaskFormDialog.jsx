@@ -633,7 +633,7 @@ export default function AddTaskFormDialog(props) {
           life: 3000,
         });
 
-      navigate("/taskmaster");
+      navigate("/workflow/taskmaster");
     } catch (e) {
       console.log(e);
     }
@@ -1488,7 +1488,7 @@ export default function AddTaskFormDialog(props) {
           type="button"
           icon="pi pi-home"
           onClick={() => {
-            navigate("/taskHome");
+            navigate("/workflow/taskmaster");
           }}
           style={{ position: "relative", bottom: "2rem", left: "5rem" }}
         />
@@ -1518,8 +1518,8 @@ export default function AddTaskFormDialog(props) {
                   <h3
                     style={{
                       position: "relative",
-                      right: "26rem",
-                      top: "3rem",
+                      left: "2rem",
+                      bottom: "2rem",
                     }}
                   >
                     Task Name
@@ -1696,7 +1696,9 @@ export default function AddTaskFormDialog(props) {
                   logbooks={props.logbooks}
                 /> */}
 
-                <div style={{ position: "relative", right: "30rem" }}>
+                <div 
+                style={{ position: "relative", left: "30rem" }} 
+                >
                   <h3
                     style={{
                       position: "relative",
@@ -2200,8 +2202,8 @@ export default function AddTaskFormDialog(props) {
                 onClick={() => stepperRef.current.prevCallback()}
                 style={{
                   position: "relative",
-                  bottom: "20rem",
-                  right: "38rem",
+                  // bottom: "20rem",
+                  // right: "38rem",
                 }}
               />
               {console.log(task)}
@@ -2252,8 +2254,8 @@ export default function AddTaskFormDialog(props) {
                 }}
                 style={{
                   position: "relative",
-                  bottom: "20rem",
-                  left: "10rem",
+                  top: "50rem",
+                  left: "50rem",
                   backgroundColor: "red",
                 }}
               />
@@ -2261,14 +2263,15 @@ export default function AddTaskFormDialog(props) {
           </StepperPanel>
 
           <StepperPanel header="Confirm">
-            <div className="flex flex-column h-12rem">
-              <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
-                <Grid container spacing={2}>
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>Task Name</h3>
-                    </Item>
-                  </Grid>
+            {/* <div className="flex flex-column h-12rem"> */}
+              {/* <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium"> */}
+                {/* <Grid container spacing={2}> */}
+                
+                  {/* <Grid xs={6}> */}
+                    {/* <Item> */}
+                      <h3 style={{position : 'relative',right : '40rem'}}>Task Name</h3>
+                    {/* </Item> */}
+                  {/* </Grid> */}
 
                   <Grid xs={6}>
                     <Item>
@@ -2391,7 +2394,7 @@ export default function AddTaskFormDialog(props) {
                       </DataTable>
                     </>
                   </Grid>
-                </Grid>
+                {/* </Grid> */}
 
                 <Button
                   label="Send for approval"
@@ -2400,8 +2403,8 @@ export default function AddTaskFormDialog(props) {
                   icon="pi pi-arrow-right"
                   style={{ position: "relative", left: "20rem", top: "2rem" }}
                 />
-              </div>
-            </div>
+              {/* </div> */}
+            {/* </div> */}
             <div className="flex pt-4 justify-content-start">
               <Button
                 label="Back"

@@ -1441,7 +1441,7 @@ export default function TaskFormDialog(props) {
           <Button
             type="button"
             icon="pi pi-home"
-            onClick={() => navigate("/taskHome")}
+            onClick={() => navigate("/workflow/taskmaster")}
             style={{ position: "relative", right: "35rem", bottom: "5rem" }}
           />
 
@@ -1641,7 +1641,7 @@ export default function TaskFormDialog(props) {
         <Button
           type="button"
           icon="pi pi-home"
-          onClick={() => navigate("/taskHome")}
+          onClick={() => navigate("/workflow/taskmaster")}
           style={{ position: "relative", left: "1rem", bottom: "5rem" }}
         />
 
