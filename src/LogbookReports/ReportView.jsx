@@ -86,7 +86,8 @@ export default function ReportView() {
         }
       );
       console.log("data.payload : ", response.data.payload);
-      return response.data.payload;
+      // return response.data.payload;
+      setAllLogbookReports(response.data.payload);
       //   await fetch(
       //     `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
       //       fromDate
