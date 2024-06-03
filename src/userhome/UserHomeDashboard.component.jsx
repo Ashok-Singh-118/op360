@@ -12,6 +12,8 @@ import LockResetIcon from "@mui/icons-material/LockReset";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import { Password } from "primereact/password";
 import { Toast } from "primereact/toast";
+import { Message } from "primereact/message";
+import { useNavigate } from "react-router-dom";
 
 export default function UserHomeDashboard() {
   const [currentUser, setCurrentUser] = useState({});
@@ -20,24 +22,28 @@ export default function UserHomeDashboard() {
   let [password, setPassword] = useState("");
   const toast = useRef(null);
 
-  const [userId,setUserId] = useState(sessionStorage.getItem("username"));
+  const [userId, setUserId] = useState(sessionStorage.getItem("username"));
   const [value, setValue] = useState(0);
 
+  const [oldPassword, setOldPassword] = useState();
+  const [newPassword, setNewPassword] = useState();
+  const [confirmPassword, setConfirmPassword] = useState();
+
   const handleChange = (event, newValue) => {
-    setValue(newValue);
+    // setValue(newValue);
   };
 
+
+  const navigate = useNavigate();  
+
   useEffect(() => {
-   
     // setCurrentUser({ userId: sessionStorage.getItem("username") });
 
     //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
 
-    if(sessionStorage)
-    setUserId(sessionStorage.getItem("username"));
+    if (sessionStorage) setUserId(sessionStorage.getItem("username"));
 
     const fetchUserDetailsByUserId = async () => {
-
       const options = {
         method: "GET",
         headers: {
@@ -62,7 +68,12 @@ export default function UserHomeDashboard() {
           setContent(
             <UserDetails user={data.payload} transactions={transactions} />
           );
-        });
+        })
+        .catch(e => {     
+          
+          navigate("/");
+        
+    });
     };
 
     fetchUserDetailsByUserId();
@@ -90,38 +101,72 @@ export default function UserHomeDashboard() {
           setTransactions(data.payload);
 
           console.log(transactions);
-        });
+        })
+        .catch(e => {     
+          
+          navigate("/");
+        
+    });
     };
 
     getTransactions();
   }, []);
 
-  const passwordSubmitHandler = () => {
-    console.log("setPassword", password);
-    // toast.current.show({
-    //   severity: "success",
-    //   summary: "Password Change",
-    //   detail: currentUser.userId,
-    // });
-    handlePasswordUpdate({ userId: currentUser.userId, password: password });
-  };
+  // const passwordSubmitHandler = () => {
 
-  const handlePasswordUpdate = (user) => {
+  //   console.log("setPassword", password);
+
+  //   // toast.current.show({
+  //   //   severity: "success",
+  //   //   summary: "Password Change",
+  //   //   detail: currentUser.userId,
+  //   // });
+  //   handlePasswordUpdate({ userId: currentUser.userId, password: password });
+  // };
+
+  const handlePasswordUpdate = (e) => {
+    e.preventDefault();
+
     const changePassword = async () => {
       const options = {
-        method: "PUT",
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
-        body: JSON.stringify(user),
       };
 
-      await fetch("http://localhost:8082/usermodule/changepassword", options)
+      console.log(newPassword, confirmPassword);
+
+      if (newPassword !== confirmPassword) {
+        toast.current.show({
+          severity: "error",
+          summary: "Password Change",
+          detail: "password did not match",
+        });
+
+        return;
+      }
+
+      await fetch(
+        `http://localhost:8082/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           console.log("changepassword", data.payload);
-        });
+
+          console.log(data);
+
+          if (data && data.status_code === 200) {
+          } else {
+          }
+        })
+        .catch(e => {     
+          
+          navigate("/");
+        
+    });
     };
     changePassword();
   };
@@ -129,15 +174,23 @@ export default function UserHomeDashboard() {
   const renderChangePassword = () => {
     return (
       <div>
-        <div className="p-d-flex p-jc-center p-ai-center p-flex-column">
+        {/* <div className="p-d-flex p-jc-center p-ai-center p-flex-column">
           <Toast ref={toast} />
-          <form className="p-fluid">
-            <div className="p-field">
+          {/* <Form className="p-fluid"> */}
+
+        {/* <div className="p-field">
               <label htmlFor="oldPassword">Old Password</label>
-              <Password
+              <InputText
                 id="oldPassword"
-                //value={oldPassword}
-                //onChange={(e) => setOldPassword(e.target.value)}  
+                value={oldPassword}
+                type="password" 
+                onChange={(e) => {
+                 
+                  setOldPassword(e.target.value);
+                  
+                  console.log(e.target.value);
+
+                }}  
                 toggleMask
               />
             </div>
@@ -146,8 +199,9 @@ export default function UserHomeDashboard() {
               <label htmlFor="newPassword">New Password</label>
               <Password
                 id="newPassword"
-                //value={newPassword}
-                // onChange={(e) => setNewPassword(e.target.value)}
+                value={newPassword}
+                required
+                onChange={(e) => setNewPassword(e.target.value)}
                 promptLabel="Enter a new password"
                 weakLabel="Weak"
                 mediumLabel="Medium"
@@ -160,8 +214,9 @@ export default function UserHomeDashboard() {
               <label htmlFor="confirmPassword">Confirm New Password</label>
               <Password
                 id="confirmPassword"
-                //value={confirmPassword}
-                //onChange={(e) => setConfirmPassword(e.target.value)}
+                value={confirmPassword}
+                required
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 feedback={false}
                 toggleMask
               />
@@ -172,11 +227,12 @@ export default function UserHomeDashboard() {
               type="submit"
               label="Change Password"
               className="p-mt-2"
-            />
-          </form>
-        </div>
+              onClick={handlePasswordUpdate} */}
+        {/* />  */}
+        {/* </Form> */}
+        {/* </div> */}
 
-        <div>
+        {/* <div>
           <label htmlFor="username" style={{ fontSize: "2rem" }}>
             Password
           </label>
@@ -192,11 +248,76 @@ export default function UserHomeDashboard() {
               password = event.target.value;
 
               console.log(password);
-              
+
             }}
           ></InputText>
 
           <Button label="Confirm" onClick={passwordSubmitHandler}></Button>
+        </div> */}
+
+        <div className="card">
+          <div className="flex flex-wrap align-items-center mb-3 gap-2">
+            <label htmlFor="old password" className="p-sr-only">
+              Old Password
+            </label>
+            <InputText
+              id="old password"
+              placeholder="Old Password"
+              className="p-invalid mr-2"
+              value={oldPassword}
+            />
+
+            {oldPassword ? null : (
+              <Message severity="error" text="Old password is required" />
+            )}
+          </div>
+
+          <div className="flex flex-wrap align-items-center mb-3 gap-2">
+            <label htmlFor="new password" className="p-sr-only">
+              New Password
+            </label>
+            <InputText
+              id="new password"
+              placeholder="Old Password"
+              className="p-invalid mr-2"
+            />
+
+            {newPassword ? null : (
+              <Message severity="error" text="New password is required" />
+            )}
+          </div>
+
+          <div className="flex flex-wrap align-items-center mb-3 gap-2">
+            <label htmlFor="username" className="p-sr-only">
+              Old Password
+            </label>
+            <InputText
+              id="old password"
+              placeholder="Old Password"
+              className="p-invalid mr-2"  
+            />
+
+            {confirmPassword ? null : (
+              <Message severity="error" text="Confirm password is required" />
+            )}
+          </div>
+
+
+          <div className="flex flex-wrap align-items-center mb-3 gap-2">
+            <label htmlFor="bt" className="p-sr-only">
+              Submit
+            </label>
+            <Button
+              id="bt"
+              placeholder="Old Password"
+              className="p-invalid mr-2"  
+            />
+
+            {newPassword !== confirmPassword ? null : (
+              <Message severity="error" text="Passwords must match"/>
+            )}
+          </div>
+
         </div>
       </div>
     );

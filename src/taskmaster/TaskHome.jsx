@@ -81,6 +81,7 @@ export default function TaskHome() {
 
   useEffect(() => {
     if (allTasks.length !== 0) {
+      
       const published = allTasks.filter((task) => task.status === "Published");
 
       console.log(published);
