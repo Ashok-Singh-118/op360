@@ -2,6 +2,7 @@ import { Grid, Paper, TextField } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
 import Image from "../../components/shared/Image/Image.component";
+import { extendTokenExpiration } from "../../helper/AuthService";
 
 export default function LogbookReportViewComponent({ gridData }) {
   const [colTot, setColTot] = useState();
@@ -10,6 +11,7 @@ export default function LogbookReportViewComponent({ gridData }) {
   const containerStyleHeight = 80;
 
   useEffect(() => {
+    extendTokenExpiration();
     console.log(
       "LogbookReportViewComponent gridData.formName :=>  ",
       gridData.formName

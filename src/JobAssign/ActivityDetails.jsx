@@ -341,11 +341,12 @@ const handleSnackBarClose = (event, reason) => {
           }
           
         }
-        if (user.allotedPages.includes("ActivityReviewer")) {
+        if (user.allotedPages.includes("Activity Reviewer")) {
           fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
         }
       });
       console.log("Final Group Performer => ",fetched_performerList)
+      console.log("Final Group Approver => ",fetched_approverList)
       setPerformerList(fetched_performerList)
       setApproverList(fetched_approverList)
     } else if (selectedOption.toLowerCase() === "department") {
@@ -361,7 +362,7 @@ const handleSnackBarClose = (event, reason) => {
             fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
           }
         }
-        if (user.allotedPages.includes("ActivityReviewer")) {
+        if (user.allotedPages.includes("Activity Reviewer")) {
           fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
         }
       });

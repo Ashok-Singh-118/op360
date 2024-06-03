@@ -20,20 +20,27 @@ import { getAssetGroupsList } from "../Logbook Asset/LogbookAssetApi";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { fetchAllApprovers, fetchAllUsers, getAllAssetGroups, getAllGroupId, getAllUserGroupsData, getSelectedOptionTask } from "./JobAssignAPI";
+import {
+  fetchAllApprovers,
+  fetchAllUsers,
+  getAllAssetGroups,
+  getAllGroupId,
+  getAllUserGroupsData,
+  getSelectedOptionTask,
+} from "./JobAssignAPI";
 import { List } from "@mui/icons-material";
-import ListSubheader from '@mui/material/ListSubheader';
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
-import Switch from '@mui/material/Switch';
-import {Snackbar,Alert}  from "@mui/material";
-import MuiAlert from '@mui/material/Alert';
-import Autocomplete from '@mui/material/Autocomplete';
+import ListSubheader from "@mui/material/ListSubheader";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import Switch from "@mui/material/Switch";
+import { Snackbar, Alert } from "@mui/material";
+import MuiAlert from "@mui/material/Alert";
+import Autocomplete from "@mui/material/Autocomplete";
 import { memo } from "react";
 import { useMemo } from "react";
-import LinearProgress from '@mui/material/LinearProgress';
-import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import LinearProgress from "@mui/material/LinearProgress";
+import { MobileDateTimePicker } from "@mui/x-date-pickers/MobileDateTimePicker";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 
 // assetGroup,
@@ -50,107 +57,128 @@ import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.comp
 // priority,
 // priorityList,
 // tag
-const getGroupedDropdown_By_UserGroups=(assetGroup_data,allgroup_data,setUserGroupMap)=>
-{
-  console.log('inside getGroupedDropdown_By_UserGroups() called',assetGroup_data)
-  console.log('All UserGroup Data : ',allgroup_data)
-  let final_groupMap=new Map();
-  let final_userGroups=new Set();
-  assetGroup_data.map((element)=>element.userGroupsList.filter(item=>item.length>0).forEach((group)=>final_userGroups.add(group)))
-  allgroup_data.forEach((element)=>final_groupMap.set(element.groupId,element.groupName))
-  console.log("UserGroup Map : ",final_groupMap)
-  console.log("UserGroup List : ",final_userGroups)
+const getGroupedDropdown_By_UserGroups = (
+  assetGroup_data,
+  allgroup_data,
+  setUserGroupMap
+) => {
+  console.log(
+    "inside getGroupedDropdown_By_UserGroups() called",
+    assetGroup_data
+  );
+  console.log("All UserGroup Data : ", allgroup_data);
+  let final_groupMap = new Map();
+  let final_userGroups = new Set();
+  if(!assetGroup_data)
+    {
+      console.error('assetData is null!')
+      return;
+    }
+  assetGroup_data.map((element) =>
+    element.userGroupsList
+      .filter((item) => item.length > 0)
+      .forEach((group) => final_userGroups.add(group))
+  );
+  allgroup_data.forEach((element) =>
+    final_groupMap.set(element.groupId, element.groupName)
+  );
+  console.log("UserGroup Map : ", final_groupMap);
+  console.log("UserGroup List : ", final_userGroups);
   let finalUserGroupList = [];
   for (const data of final_userGroups) {
-    console.log("Current Data : ",data)
+    console.log("Current Data : ", data);
     let groupList = [];
     assetGroup_data.forEach((element) => {
       if (element.userGroupsList.includes(data)) {
         groupList.push(element.taskName);
       }
-    })
-    if(groupList.length>0)
-    {
-    let current_groupList = {
-      groupSubHeader: final_groupMap.get(data.trim()),
-      groupList: groupList,
-    };
-    if(current_groupList.groupSubHeader)
-    {
-    finalUserGroupList.push(current_groupList);
+    });
+    if (groupList.length > 0) {
+      let current_groupList = {
+        groupSubHeader: final_groupMap.get(data.trim()),
+        groupList: groupList,
+      };
+      if (current_groupList.groupSubHeader) {
+        finalUserGroupList.push(current_groupList);
+      }
     }
   }
-  }
-  console.log("Final UserGroup List : ",finalUserGroupList)
-  setUserGroupMap(final_groupMap)
+  console.log("Final UserGroup List : ", finalUserGroupList);
+  setUserGroupMap(final_groupMap);
   return finalUserGroupList;
+};
 
-  
-}
-
-
-
-const getGroupedDropdown_By_Department=(assetGroup_data)=>
-{
-console.log('inside getGroupedDropdown_By_Department() =>',assetGroup_data)
-let departements=new Set();
-assetGroup_data.map((element)=>element.userDeptsList.filter(item=>item.length>0).forEach((dept)=>departements.add(dept)))
-let finalDeptList = [];
-for (const data of departements) {
-  //console.log(data)
-  let groupList = [];
-  assetGroup_data.forEach((element) => {
-    if (element.userDeptsList.includes(data)) {
-      groupList.push(element.taskName);
+const getGroupedDropdown_By_Department = (assetGroup_data) => {
+  console.log("inside getGroupedDropdown_By_Department() =>", assetGroup_data);
+  let departements = new Set();
+  assetGroup_data.map((element) =>
+    element.userDeptsList
+      .filter((item) => item.length > 0)
+      .forEach((dept) => departements.add(dept))
+  );
+  let finalDeptList = [];
+  for (const data of departements) {
+    //console.log(data)
+    let groupList = [];
+    assetGroup_data.forEach((element) => {
+      if (element.userDeptsList.includes(data)) {
+        groupList.push(element.taskName);
+      }
+    });
+    if (groupList.length > 0) {
+      let current_groupList = {
+        groupSubHeader: data,
+        groupList: groupList,
+      };
+      finalDeptList.push(current_groupList);
     }
-  });
-  if(groupList.length>0)
-  {
-  let current_groupList = {
-    groupSubHeader: data,
-    groupList: groupList,
-  };
-  finalDeptList.push(current_groupList);
-}
-}
-console.log("Final Department List : ",finalDeptList)
+  }
+  console.log("Final Department List : ", finalDeptList);
   return finalDeptList;
+};
+
+function fetchSelectedAsset_FilterByTask(
+  selected_asset,
+  selected_filterBy,
+  setCurrentAssetData,
+  setUserGroupMap,
+  assetDataFromDb,
+  allGroupedUsersData
+) {
+  console.log(
+    "fetchSelectedAsset_FilterByTask() : ",
+    selected_asset,
+    " Selected Type : ",
+    selected_filterBy
+  );
+  // let assetGroup_data=await  getSelectedOptionTask(selected_asset);
+  let assetGroup_data = assetDataFromDb;
+  console.log("Asset Group Data : ", assetGroup_data);
+  //Here i am getting the array which consists of all the data related to the selected Asset
+  if (assetGroup_data) {
+    setCurrentAssetData(assetGroup_data);
+  }
+
+  if (selected_filterBy === "UserGroup") {
+    // let allgroup_data= await getAllUserGroupsData();
+    // console.log("All User Group Data : ",allgroup_data);
+    let allgroup_data = allGroupedUsersData; //This is the grouped data of all the users
+    console.log("All User Group Data : ", allgroup_data);
+    //setUserGroupMap(allgroup_data)
+    const user_group_dropdown = getGroupedDropdown_By_UserGroups(
+      assetGroup_data,
+      allgroup_data,
+      setUserGroupMap
+    );
+    console.log("User Group Dropdown : ", user_group_dropdown);
+    return user_group_dropdown;
+  } else {
+    const department_dropdown =
+      getGroupedDropdown_By_Department(assetGroup_data);
+    console.log("Department Dropdown : ", department_dropdown);
+    return department_dropdown;
+  }
 }
-
- function fetchSelectedAsset_FilterByTask(selected_asset,selected_filterBy,setCurrentAssetData,setUserGroupMap,assetDataFromDb,allGroupedUsersData)
-{
-  console.log("fetchSelectedAsset_FilterByTask() : ",selected_asset," Selected Type : ",selected_filterBy)
-// let assetGroup_data=await  getSelectedOptionTask(selected_asset);
-let assetGroup_data=assetDataFromDb;
-console.log("Asset Group Data : ",assetGroup_data)
-//Here i am getting the array which consists of all the data related to the selected Asset 
-if(assetGroup_data)
-{
-setCurrentAssetData(assetGroup_data)
-}
-
-
-if(selected_filterBy==='UserGroup')
-{
-// let allgroup_data= await getAllUserGroupsData();
-// console.log("All User Group Data : ",allgroup_data);
-let allgroup_data= allGroupedUsersData;//This is the grouped data of all the users
-console.log("All User Group Data : ",allgroup_data);
-//setUserGroupMap(allgroup_data)
-const user_group_dropdown= getGroupedDropdown_By_UserGroups(assetGroup_data,allgroup_data,setUserGroupMap);
-console.log("User Group Dropdown : ",user_group_dropdown)
-return user_group_dropdown;
-}
-
-else{
-  const department_dropdown= getGroupedDropdown_By_Department(assetGroup_data);
-  console.log("Department Dropdown : ",department_dropdown)
-  return department_dropdown;
-}
-}
-
-
-
 
 const JobDetailForModal = ({
   assetGroup,
@@ -202,10 +230,21 @@ const JobDetailForModal = ({
   setTaskDropdownList,
   taskDropdownList,
   currentAssetForSelectedTask,
-  setCurrentAssetForSelectedTask,currentActivityDetailsObject,setCurrentActivityDetailsObject,
-  assetDataFromDb,setAssetDataFromDb,allGroupedUsersData,setAllGroupedUsersData,setUserEditedActivityDetails,allUsersData,setAllUsersData,setCopytoallperformer,copytoallperformer,validationForJobDetailsForModal,setValidationForJobDetailsForModal
+  setCurrentAssetForSelectedTask,
+  currentActivityDetailsObject,
+  setCurrentActivityDetailsObject,
+  assetDataFromDb,
+  setAssetDataFromDb,
+  allGroupedUsersData,
+  setAllGroupedUsersData,
+  setUserEditedActivityDetails,
+  allUsersData,
+  setAllUsersData,
+  setCopytoallperformer,
+  copytoallperformer,
+  validationForJobDetailsForModal,
+  setValidationForJobDetailsForModal,
 }) => {
-
   async function fetchDataForAssetGroup() {
     let assetGroupData = await getAllAssetGroups();
     console.log("Asset Group from API : ", assetGroupData);
@@ -220,79 +259,84 @@ const JobDetailForModal = ({
     }
   }
 
-  async function fetchTagList()
-  {
-    console.log('fetchTagList() called')
+  async function fetchTagList() {
+    console.log("fetchTagList() called");
     let groupList = await getAllGroupId();
     console.log(" GroupId from API : ", groupList);
-    if(groupList)
-    {
-       setTagList(groupList)
+    if (groupList) {
+      setTagList(groupList);
     }
-
   }
   function createUserDropdown(userName, userValue) {
     return {
       userName: userName,
-      userValue: userValue
+      userValue: userValue,
     };
   }
 
   async function getAllApprover() {
-    console.log('getAllApprover()')
+    console.log("getAllApprover()");
     let userList = await fetchAllUsers();
     console.log("User List from API : ", userList);
-    if(userList)
-    {
-    setAllUsersData(userList)
-    }
-  
-   
     if (userList) {
-      let approverList=[];
-      userList.forEach(user=>{if(
-        user.allotedPages.includes("JobReviewer"))
-        approverList.push(createUserDropdown('('+user.userName+')',user.userId))})
-     
+      setAllUsersData(userList);
+    }
+
+    if (userList) {
+      let approverList = [];
+      userList.forEach((user) => {
+        if (user.allotedPages.includes("Job Reviewer"))
+          approverList.push(
+            createUserDropdown("(" + user.userName + ")", user.userId)
+          );
+      });
+      console.log("Final Approver List : ", approverList);
+
       setApproverList(approverList);
     }
   }
 
-
-  const handleSelectedOption =  (event, setSelectedOption) => {
-    console.log('handleSelectedOption() called => ', event.target.value);
+  const handleSelectedOption = (event, setSelectedOption) => {
+    console.log("handleSelectedOption() called => ", event.target.value);
     setSelectedOption(event.target.value);
     console.log("Current Asset Group: ", assetGroup);
 
-    setCopytoallperformer(false)
-  
+    setCopytoallperformer(false);
+
     // try {
-      const data =  fetchSelectedAsset_FilterByTask(assetGroup, event.target.value,setCurrentAssetData,setUserGroupMap,assetDataFromDb,allGroupedUsersData);
-      console.log("Current Dropdown data: ", data);
-      setTaskDropdownList(data);
-      setCurrentActivityDetailsObject([])// If the user is changing the task then related activities will change
-      setUserEditedActivityDetails(false); 
+    const data = fetchSelectedAsset_FilterByTask(
+      assetGroup,
+      event.target.value,
+      setCurrentAssetData,
+      setUserGroupMap,
+      assetDataFromDb,
+      allGroupedUsersData
+    );
+    console.log("Current Dropdown data: ", data);
+    setTaskDropdownList(data);
+    setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
+    setUserEditedActivityDetails(false);
     // } catch (error) {
     //   console.error("Error fetching data:", error);
     // }
   };
 
-  const getKeyByValue=((map, valueToFind)=> {
+  const getKeyByValue = (map, valueToFind) => {
     for (const [key, value] of map.entries()) {
       if (value === valueToFind) {
         return key;
       }
     }
     return null;
-})
+  };
   const handleTaskChange = (event) => {
     //event.stopPropagation();
     console.log("handleTaskChange : ", event);
     console.log("Selected value:", event.target.value);
     setTask(event.target.value);
-    setCurrentActivityDetailsObject([])// If the user is changing the task then related activities will change
-    setUserEditedActivityDetails(false); 
-    setCopytoallperformer(false)
+    setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
+    setUserEditedActivityDetails(false);
+    setCopytoallperformer(false);
 
     console.log("Current Asset Group : ", currentAssetData);
     console.log("Current User Group Map : ", userGroupMap);
@@ -372,68 +416,67 @@ const JobDetailForModal = ({
     }
   };
 
-  const fetchAllUserData=async()=>
-  {
-    let allgroup_data= await getAllUserGroupsData();
-    console.log("All User Group Data : ",allgroup_data);
-    setAllGroupedUsersData(allgroup_data)
-  }
-  
-  
+  const fetchAllUserData = async () => {
+    let allgroup_data = await getAllUserGroupsData();
+    console.log("All User Group Data : ", allgroup_data);
+    setAllGroupedUsersData(allgroup_data);
+  };
+
   useEffect(() => {
     console.log("UseEffect() called for JobDetailForModal");
     fetchDataForAssetGroup();
     getAllApprover();
     fetchTagList(setTagList);
     fetchAllUserData();
-    
   }, []);
 
-  useEffect(()=>
-{
-  console.log('useEffect() for currentTotalActivityDuration called ')
-  console.log('Current Duration : ',currentTotalActivityDuration)
-  const newDateTime = dayjs(fromdate).add(currentTotalActivityDuration, 'minute')
-  console.log('Current calculated toDate Time :',newDateTime)
-  setTodate(newDateTime)
-  //performerAndAssetReset(); //Because we nned to check the performer and asset availability  on the basis of changed time
-  
-  // setCurrentActivityDetailsObject([])// If the user is changing the task then related activities time will change
-  // setUserEditedActivityDetails(false); 
-},[currentTotalActivityDuration,setTodate,fromdate,setFromdate])
-  
+  useEffect(() => {
+    console.log("useEffect() for currentTotalActivityDuration called ");
+    console.log("Current Duration : ", currentTotalActivityDuration);
+    const newDateTime = dayjs(fromdate).add(
+      currentTotalActivityDuration,
+      "minute"
+    );
+    console.log("Current calculated toDate Time :", newDateTime);
+    setTodate(newDateTime);
+    //performerAndAssetReset(); //Because we nned to check the performer and asset availability  on the basis of changed time
 
-const renderSelectGroup = useMemo(() => {
-  return listitem => {
-    const items = listitem.groupList.map((item, index) => ({
-      id: listitem.groupSubHeader + "=>" + item,
-      value: item,
-      header: listitem.groupSubHeader
-    }));
+    // setCurrentActivityDetailsObject([])// If the user is changing the task then related activities time will change
+    // setUserEditedActivityDetails(false);
+  }, [currentTotalActivityDuration, setTodate, fromdate, setFromdate]);
 
-    return [
-      <ListSubheader key={listitem.groupSubHeader}>{listitem.groupSubHeader}</ListSubheader>,
-      ...items.map((item, index) => (
-        <MenuItem key={item.id} value={item.id}>
-          {item.value}
-        </MenuItem>
-      ))
-    ];
-  };
-}, []);
+  const renderSelectGroup = useMemo(() => {
+    return (listitem) => {
+      const items = listitem.groupList.map((item, index) => ({
+        id: listitem.groupSubHeader + "=>" + item,
+        value: item,
+        header: listitem.groupSubHeader,
+      }));
 
-  const handleAssetChange=async(event)=>
-  {
-    console.log('handleAssetChange() called => ',event.target.value)
-    
-    const selected_asset=event.target.value;
-    let allAssetGroup_data=await  getSelectedOptionTask(event.target.value);//This particular API is returning all assets so need to filter 
-    console.log("Asset Data from DB :  ",allAssetGroup_data)
+      return [
+        <ListSubheader key={listitem.groupSubHeader}>
+          {listitem.groupSubHeader}
+        </ListSubheader>,
+        ...items.map((item, index) => (
+          <MenuItem key={item.id} value={item.id}>
+            {item.value}
+          </MenuItem>
+        )),
+      ];
+    };
+  }, []);
+
+  const handleAssetChange = async (event) => {
+    console.log("handleAssetChange() called => ", event.target.value);
+
+    const selected_asset = event.target.value;
+    let allAssetGroup_data = await getSelectedOptionTask(event.target.value); //This particular API is returning all assets so need to filter
+    console.log("Asset Data from DB :  ", allAssetGroup_data);
 
     if (event?.target?.value?.toLowerCase() === "all") {
       setAssetDataFromDb(allAssetGroup_data);
     } else {
-      let selectedAssetData=null;
+      let selectedAssetData = null;
       if (allAssetGroup_data) {
         selectedAssetData = allAssetGroup_data.filter(
           (element) => element.assetGroup === selected_asset
@@ -446,17 +489,15 @@ const renderSelectGroup = useMemo(() => {
       }
     }
     setAssetGroup(event.target.value);
-    setSelectedOption('')//user  is changing the main asset Group so we need to reset the resources
-    setTask('')
-    setCurrentActivityDetailsObject([])// If the user is changing the task then related activities will change
-    setUserEditedActivityDetails(false); 
-    setCopytoallperformer(false)
-
-
+    setSelectedOption(""); //user  is changing the main asset Group so we need to reset the resources
+    setTask("");
+    setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
+    setUserEditedActivityDetails(false);
+    setCopytoallperformer(false);
 
     // if(assetGroup===''||selectedOption==='')
     // return;
-   
+
     // try {
     //   const data = await  fetchSelectedAsset_FilterByTask(event.target.value, selectedOption);
     //   console.log("Current Dropdown data: ", data);
@@ -464,43 +505,50 @@ const renderSelectGroup = useMemo(() => {
     // } catch (error) {
     //   console.error("Error fetching data:", error);
     // }
-  }
+  };
 
- 
-  const performerReset=()=>//When the user is toggling the performer is getting reset because at any given time if the group is selected then performer dropdown is diabled and i don't want to show previous setvalues in diabled state
-  {
-    let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-      console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-      
+  const performerReset = () =>
+    //When the user is toggling the performer is getting reset because at any given time if the group is selected then performer dropdown is diabled and i don't want to show previous setvalues in diabled state
+    {
+      let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+      console.log(
+        "Copy Current Activity Details: ",
+        copyCurrentActivityDetails
+      );
+
       let resetList = copyCurrentActivityDetails.map((data) => {
-          // Update the performer value to an empty string
-          data.performer = '';
-          //  data.assetName=''
-          // data.assetId=''
-          // data.assetname
-          return data;  // Return the modified data object
+        // Update the performer value to an empty string
+        data.performer = "";
+        //  data.assetName=''
+        // data.assetId=''
+        // data.assetname
+        return data; // Return the modified data object
       });
-      
+
       console.log("Reset Performer List: ", resetList);
       setCurrentActivityDetailsObject(resetList);
-  }
+    };
 
-  const performerAndAssetReset=()=>// The asset need to be reset because whether that particular asset is available for that user or not need to be validated
-  {
-    let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-      console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-      
+  const performerAndAssetReset = () =>
+    // The asset need to be reset because whether that particular asset is available for that user or not need to be validated
+    {
+      let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+      console.log(
+        "Copy Current Activity Details: ",
+        copyCurrentActivityDetails
+      );
+
       let resetList = copyCurrentActivityDetails.map((data) => {
-          // Update the performer value to an empty string
-          data.performer = '';
-           data.assetName=''
-          data.assetId=''
-          return data;  // Return the modified data object
+        // Update the performer value to an empty string
+        data.performer = "";
+        data.assetName = "";
+        data.assetId = "";
+        return data; // Return the modified data object
       });
-      
+
       console.log("Reset Performer List: ", resetList);
       setCurrentActivityDetailsObject(resetList);
-  }
+    };
 
   const handleChange = (event) => {
     settoggleChecked(event.target.checked);
@@ -508,41 +556,45 @@ const renderSelectGroup = useMemo(() => {
     //performerAndAssetReset();
     // let copyCurrentActivityDetails = [...currentActivityDetailsObject];
     //   console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-      
+
     //   let resetPerformerList = copyCurrentActivityDetails.map((data) => {
     //       // Update the performer value to an empty string
     //       data.performer = '';
     //       return data;  // Return the modified data object
     //   });
-      
+
     //   console.log("Reset Performer List: ", resetPerformerList);
     //   setCurrentActivityDetailsObject(resetPerformerList);
-    console.log('Current AssetGroup Data : ',currentAssetData)
+    console.log("Current AssetGroup Data : ", currentAssetData);
   };
 
   const handleFromDateChange = (newValue, setFromDate) => {
     console.log("handleFromDateChange() called => ", newValue);
     const currentTime = dayjs();
     const selectedTime = dayjs(newValue);
-  
+
     const currentYear = currentTime.year();
-    const currentMonth = currentTime.month()+1; //index starts from 0 for month count
+    const currentMonth = currentTime.month() + 1; //index starts from 0 for month count
     const currentDay = currentTime.date();
     const currentHour = currentTime.hour();
     const currentMinute = currentTime.minute();
-  
+
     const selectedYear = selectedTime.year();
-    const selectedMonth = selectedTime.month()+1;
+    const selectedMonth = selectedTime.month() + 1;
     const selectedDay = selectedTime.date();
     const selectedHour = selectedTime.hour();
     const selectedMinute = selectedTime.minute();
 
-    console.log('Current Date and Time:');
-console.log(`Year: ${currentYear}, Month: ${currentMonth}, Day: ${currentDay}, Hour: ${currentHour}, Minute: ${currentMinute}`);
+    console.log("Current Date and Time:");
+    console.log(
+      `Year: ${currentYear}, Month: ${currentMonth}, Day: ${currentDay}, Hour: ${currentHour}, Minute: ${currentMinute}`
+    );
 
-console.log('Selected Date and Time:');
-console.log(`Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}, Hour: ${selectedHour}, Minute: ${selectedMinute}`);
-  
+    console.log("Selected Date and Time:");
+    console.log(
+      `Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}, Hour: ${selectedHour}, Minute: ${selectedMinute}`
+    );
+
     if (
       selectedYear < currentYear ||
       (selectedYear === currentYear &&
@@ -551,24 +603,24 @@ console.log(`Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}
             (selectedDay < currentDay ||
               (selectedDay === currentDay &&
                 (selectedHour < currentHour ||
-                  (selectedHour === currentHour && selectedMinute < currentMinute)))))))
+                  (selectedHour === currentHour &&
+                    selectedMinute < currentMinute)))))))
     ) {
       console.log("Past Time selected !");
-      setSeverityText('Past time cannot be selected');
-      setSeverityType('error');
+      setSeverityText("Past time cannot be selected");
+      setSeverityType("error");
       setSnackbarOpen(true);
       setFromDate(dayjs());
       return;
     }
-    setCurrentActivityDetailsObject([])// If the user is changing the task then related activities time will change
-    setUserEditedActivityDetails(false); 
+    setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities time will change
+    setUserEditedActivityDetails(false);
     setFromDate(newValue);
-    if(toggleChecked)
-    {
+    if (toggleChecked) {
       performerReset();
     }
   };
-  
+
   const handleSnackBarClose = (event, reason) => {
     if (reason === "clickaway") {
       return;
@@ -576,7 +628,6 @@ console.log(`Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}
 
     setSnackbarOpen(false);
   };
-  
 
   return (
     <>
@@ -603,9 +654,9 @@ console.log(`Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}
               // error={true}
               error={validationForJobDetailsForModal && assetGroup === ""}
             >
-                <MenuItem key={'All'} value={'All'}>
-                  {'All'}
-                </MenuItem>
+              <MenuItem key={"All"} value={"All"}>
+                {"All"}
+              </MenuItem>
               {assetGroupList.map((itm, index) => (
                 <MenuItem key={index} value={itm}>
                   {itm}
@@ -774,7 +825,7 @@ console.log(`Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}
             handleDropdownChange={(event) => setApprover(event.target.value)}
             error={validationForJobDetailsForModal && approver === ""}
             fullWidth={true}
-            disabled={task===''}
+            disabled={task === ""}
             // currentRow={row}
           />
         </Grid>

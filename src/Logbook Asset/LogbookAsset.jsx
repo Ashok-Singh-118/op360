@@ -1,5 +1,10 @@
 import React, { useEffect } from "react";
-import { getAssetGroupTree, getAssetGroupsList } from "./LogbookAssetApi";
+import {
+  deleteAnAssetGroup,
+  getAssetGroupTree,
+  getAssetGroupsList,
+  handlePostData,
+} from "./LogbookAssetApi";
 import DataTable from "../components/shared/DataTable/DataTable";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useState } from "react";
@@ -37,21 +42,46 @@ const handleAddAsset = (navigate) => {
   navigate("/workflow/assetCreation");
 };
 
-const handleDelete = (row, setAssetGroupList, assetGroupList) => {
+const handleDelete = async (event, row, setAssetGroupList, assetGroupList) => {
   //   setAssetGroupList((prevAssetGroupList) => {
   //     prevAssetGroupList.filter((item) => item.id !== row.id);
   //   });
+  // deleteAnAssetGroup(row.groupId);
   setAssetGroupList(assetGroupList.filter((item) => item.id !== row.id));
 };
 
-const handleOnCellClick = async (params, setShow, setData) => {
+const handleOnCellClick = async (
+  params,
+  setShow,
+  setData,
+  logbookIdListMap
+) => {
   if (params.field === "groupId") {
     let assetGroupTreeData = await getAssetGroupTree(params.value);
-    setData(assetGroupTreeData[0]);
+    // Call the function to replace logbook array values
+    replaceLogbookWithKeys(assetGroupTreeData[0], logbookIdListMap);
     console.log(assetGroupTreeData[0]);
+    setData(assetGroupTreeData[0]);
+    // console.log(assetGroupTreeData[0]);
     setShow(false);
   }
 };
+
+function replaceLogbookWithKeys(data, logbookIdListMap) {
+  if (Array.isArray(data.logbook)) {
+    data.logbook = data.logbook.map((item) => {
+      const key = [...logbookIdListMap.entries()].find(
+        ([key, value]) => item === value
+      );
+      return key ? key[0] : item;
+    });
+  }
+  if (data.children) {
+    data.children.forEach((child) =>
+      replaceLogbookWithKeys(child, logbookIdListMap)
+    );
+  }
+}
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -66,17 +96,19 @@ const MenuProps = {
 
 function getStyles(name, personName, theme) {
   return {
-    fontWeight:
-      personName.indexOf(name) === -1
+    fontWeight: personName
+      ? personName.indexOf(name) === -1
         ? theme.typography.fontWeightRegular
-        : theme.typography.fontWeightMedium,
+        : theme.typography.fontWeightMedium
+      : null,
   };
 }
 
-const handleLogBook = (event, setLogbook) => {
+const handleLogBook = (event, setLogbook, logbook) => {
   const {
     target: { value },
   } = event;
+  console.log(value);
   setLogbook(
     // On autofill we get a stringified value.
     typeof value === "string" ? value.split(",") : value
@@ -100,6 +132,7 @@ const LogbookAsset = () => {
   const [unit, setUnit] = useState("");
   const [capacity, setCapacity] = useState("");
   const [logbookList, setLogbookList] = useState([]);
+  const [logbookIdListMap, setLogbookIdListMap] = useState(null);
   const [logbook, setLogbook] = useState([]);
   const [open, setOpen] = useState(false);
 
@@ -176,500 +209,6 @@ const LogbookAsset = () => {
     ],
   });
 
-  // const [data, setData] = useState({
-  //   children: [
-  //     {
-  //       id: "SD",
-  //       assetName: "Somnath Deshmukh",
-  //       checked: false,
-  //       name: "Somnath Deshmukh",
-  //       icon: "fas fa-heading",
-  //       category: null,
-  //       image: null,
-  //       users: [""],
-  //       logbook: [17, 327],
-  //       location: null,
-  //       manufacturer: null,
-  //       model: null,
-  //       serialno: null,
-  //       description: null,
-  //       unit: null,
-  //       capacity: 0,
-  //       assetGroup: null,
-  //       posX: null,
-  //       posY: null,
-  //       children: [
-  //         {
-  //           id: "SK",
-  //           assetName: "Somnath Karan",
-  //           checked: false,
-  //           name: "Somnath Karan",
-  //           icon: "fas fa-archive",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "kisoloy.roy@greenwave.co.in",
-  //             "munazir.aslam@greenwave.co.in",
-  //           ],
-  //           logbook: [17, 327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //         {
-  //           id: "Kashif",
-  //           assetName: "Kashif Ahmad",
-  //           checked: false,
-  //           name: "Kashif Ahmad",
-  //           icon: "fas fa-angry",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "azarul.islam@greenwave.co.in",
-  //             "kisoloy.roy@greenwave.co.in",
-  //             "munazir.aslam@greenwave.co.in",
-  //             "tarun.gantait@greenwave.co.in",
-  //           ],
-  //           logbook: [327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //         {
-  //           id: "Bimalendu",
-  //           assetName: "Bimalendu",
-  //           checked: false,
-  //           name: "Bimalendu",
-  //           icon: "fas fa-paint-brush",
-  //           category: null,
-  //           image: null,
-  //           users: [""],
-  //           logbook: [327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       id: "M28022023114853253",
-  //       assetName: "M28022023114853253",
-  //       checked: false,
-  //       name: "M28022023114853253",
-  //       icon: null,
-  //       category: null,
-  //       image: null,
-  //       users: null,
-  //       logbook: null,
-  //       location: null,
-  //       manufacturer: null,
-  //       model: null,
-  //       serialno: null,
-  //       description: null,
-  //       unit: null,
-  //       capacity: 0,
-  //       assetGroup: null,
-  //       posX: null,
-  //       posY: null,
-  //       children: [
-  //         {
-  //           id: "Avrajit",
-  //           assetName: "Avrajit",
-  //           checked: false,
-  //           name: "Avrajit",
-  //           icon: "fas fa-heading",
-  //           category: "",
-  //           image: null,
-  //           users: [""],
-  //           logbook: [17],
-  //           location: "",
-  //           manufacturer: "",
-  //           model: "",
-  //           serialno: "",
-  //           description: "",
-  //           unit: "",
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //         {
-  //           id: "SD",
-  //           assetName: "Somnath Deshmukh",
-  //           checked: false,
-  //           name: "Somnath Deshmukh",
-  //           icon: "fas fa-heading",
-  //           category: null,
-  //           image: null,
-  //           users: [""],
-  //           logbook: [17, 327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       id: "TG",
-  //       assetName: "Tarun Gantait",
-  //       checked: false,
-  //       name: "Tarun Gantait",
-  //       icon: "fas fa-archive",
-  //       category: null,
-  //       image: null,
-  //       users: [
-  //         "kashif.ahmad@greenwave.co.in",
-  //         "kisoloy.roy@greenwave.co.in",
-  //         "munazir.aslam@greenwave.co.in",
-  //         "pranab.quila@greenwave.co.in",
-  //       ],
-  //       logbook: [17, 327],
-  //       location: null,
-  //       manufacturer: null,
-  //       model: null,
-  //       serialno: null,
-  //       description: null,
-  //       unit: null,
-  //       capacity: 0,
-  //       assetGroup: null,
-  //       posX: null,
-  //       posY: null,
-  //       children: [
-  //         {
-  //           id: "Pranab",
-  //           assetName: "Pranab Quila",
-  //           checked: false,
-  //           name: "Pranab Quila",
-  //           icon: "fas fa-code",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "kisoloy.roy@greenwave.co.in",
-  //             "munazir.aslam@greenwave.co.in",
-  //           ],
-  //           logbook: [327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       id: "Bimalendu",
-  //       assetName: "Bimalendu",
-  //       checked: false,
-  //       name: "Bimalendu",
-  //       icon: "fas fa-paint-brush",
-  //       category: null,
-  //       image: null,
-  //       users: [""],
-  //       logbook: [327],
-  //       location: null,
-  //       manufacturer: null,
-  //       model: null,
-  //       serialno: null,
-  //       description: null,
-  //       unit: null,
-  //       capacity: 0,
-  //       assetGroup: null,
-  //       posX: null,
-  //       posY: null,
-  //       children: [
-  //         {
-  //           id: "PranabQ",
-  //           assetName: "Pranab",
-  //           checked: false,
-  //           name: "Pranab",
-  //           icon: "fas fa-paint-brush",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "kisoloy.roy@greenwave.co.in",
-  //             "munazir.aslam@greenwave.co.in",
-  //           ],
-  //           logbook: [17, 327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       id: "Avrajit",
-  //       assetName: "Avrajit",
-  //       checked: false,
-  //       name: "Avrajit",
-  //       icon: "fas fa-heading",
-  //       category: "",
-  //       image: null,
-  //       users: [""],
-  //       logbook: [17],
-  //       location: null,
-  //       manufacturer: null,
-  //       model: null,
-  //       serialno: null,
-  //       description: null,
-  //       unit: null,
-  //       capacity: 0,
-  //       assetGroup: null,
-  //       posX: null,
-  //       posY: null,
-  //       children: [
-  //         {
-  //           id: "Azarul",
-  //           assetName: "Azarul Islam",
-  //           checked: false,
-  //           name: "Azarul Islam",
-  //           icon: "fas fa-archive",
-  //           category: null,
-  //           image: null,
-  //           users: [""],
-  //           logbook: [],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //         {
-  //           id: "TG",
-  //           assetName: "Tarun Gantait",
-  //           checked: false,
-  //           name: "Tarun Gantait",
-  //           icon: "fas fa-archive",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "kashif.ahmad@greenwave.co.in",
-  //             "kisoloy.roy@greenwave.co.in",
-  //             "munazir.aslam@greenwave.co.in",
-  //             "pranab.quila@greenwave.co.in",
-  //           ],
-  //           logbook: [17, 327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       id: "SK",
-  //       assetName: "Somnath Karan",
-  //       checked: false,
-  //       name: "Somnath Karan",
-  //       icon: "fas fa-archive",
-  //       category: null,
-  //       image: null,
-  //       users: ["kisoloy.roy@greenwave.co.in", "munazir.aslam@greenwave.co.in"],
-  //       logbook: [17, 327],
-  //       location: null,
-  //       manufacturer: null,
-  //       model: null,
-  //       serialno: null,
-  //       description: null,
-  //       unit: null,
-  //       capacity: 0,
-  //       assetGroup: null,
-  //       posX: null,
-  //       posY: null,
-  //       children: [
-  //         {
-  //           id: "Koushik",
-  //           assetName: "Koushik Mondol",
-  //           checked: false,
-  //           name: "Koushik Mondol",
-  //           icon: "fas fa-trash-alt",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "kisoloy.roy@greenwave.co.in",
-  //             "munazir.aslam@greenwave.co.in",
-  //             "tarun.gantait@greenwave.co.in",
-  //           ],
-  //           logbook: [17],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //         {
-  //           id: "MunazirA",
-  //           assetName: "Munazir Aslam",
-  //           checked: false,
-  //           name: "Munazir Aslam",
-  //           icon: "fas fa-code",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "azarul.islam@greenwave.co.in",
-  //             "kisoloy.roy@greenwave.co.in",
-  //             "munazir.aslam@greenwave.co.in",
-  //           ],
-  //           logbook: [327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       id: "Kashif",
-  //       assetName: "Kashif Ahmad",
-  //       checked: false,
-  //       name: "Kashif Ahmad",
-  //       icon: "fas fa-angry",
-  //       category: null,
-  //       image: null,
-  //       users: [
-  //         "azarul.islam@greenwave.co.in",
-  //         "kisoloy.roy@greenwave.co.in",
-  //         "munazir.aslam@greenwave.co.in",
-  //         "tarun.gantait@greenwave.co.in",
-  //       ],
-  //       logbook: [327],
-  //       location: null,
-  //       manufacturer: null,
-  //       model: null,
-  //       serialno: null,
-  //       description: null,
-  //       unit: null,
-  //       capacity: 0,
-  //       assetGroup: null,
-  //       posX: null,
-  //       posY: null,
-  //       children: [
-  //         {
-  //           id: "Sohome",
-  //           assetName: "Sohome Sarkar",
-  //           checked: false,
-  //           name: "Sohome Sarkar",
-  //           icon: "fas fa-code",
-  //           category: null,
-  //           image: null,
-  //           users: ["kisoloy.roy@greenwave.co.in"],
-  //           logbook: [327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //         {
-  //           id: "KisoloyR",
-  //           assetName: "KisoloyR",
-  //           checked: false,
-  //           name: "KisoloyR",
-  //           icon: "fas fa-code",
-  //           category: null,
-  //           image: null,
-  //           users: [
-  //             "munazir.aslam@greenwave.co.in",
-  //             "tarun.gantait@greenwave.co.in",
-  //           ],
-  //           logbook: [17, 327],
-  //           location: null,
-  //           manufacturer: null,
-  //           model: null,
-  //           serialno: null,
-  //           description: null,
-  //           unit: null,
-  //           capacity: 0,
-  //           assetGroup: null,
-  //           posX: null,
-  //           posY: null,
-  //           children: null,
-  //         },
-  //       ],
-  //     },
-  //   ],
-  //   name: "Software4321",
-  //   id: "root",
-  // });
-
   const columns = [
     { field: "groupId", headerName: "Group ID", flex: 1 },
     { field: "groupName", headerName: "Group Name", flex: 1 },
@@ -690,8 +229,8 @@ const LogbookAsset = () => {
       flex: 0.5,
       renderCell: (params) => (
         <DeleteIcon
-          onClick={() =>
-            handleDelete(params.row, setAssetGroupList, assetGroupList)
+          onClick={(event) =>
+            handleDelete(event, params.row, setAssetGroupList, assetGroupList)
           }
         />
       ),
@@ -725,10 +264,13 @@ const LogbookAsset = () => {
     async function fetchLogBookList() {
       let data = await getAllFormInfo();
       const set = new Set();
+      const map = new Map();
       data.forEach((form) => {
         set.add(form.formName);
+        map.set(form.formName, form.formID);
       });
       setLogbookList([...set]);
+      setLogbookIdListMap(map);
     }
     fetchLogBookList();
   }, []);
@@ -736,7 +278,8 @@ const LogbookAsset = () => {
   const property = {
     assetGroupList: assetGroupList,
     columns: columns,
-    handleOnCellClick: (params) => handleOnCellClick(params, setShow, setData),
+    handleOnCellClick: (params) =>
+      handleOnCellClick(params, setShow, setData, logbookIdListMap),
   };
 
   const renderTree = (nodes) => (
@@ -792,7 +335,7 @@ const LogbookAsset = () => {
     if (node.id === targetNodeId) {
       node.assetName = assetName || node.assetName;
       node.category = category || node.category;
-      node.logbook = logbook.length > 0 || node.logbook;
+      node.logbook = logbook.length > 0 ? logbook : node.logbook;
       node.location = location || node.location;
       node.manufacturer = manufacturer || node.manufacturer;
       node.model = model || node.model;
@@ -822,6 +365,22 @@ const LogbookAsset = () => {
     }
   };
 
+  function replaceLogbookWithIds(data, logbookIdListMap) {
+    if (Array.isArray(data.logbook)) {
+      data.logbook = data.logbook.map((item) => {
+        const value = [...logbookIdListMap.entries()].find(
+          ([key, value]) => item === key
+        );
+        return value ? value[1] : item;
+      });
+    }
+    if (data.children) {
+      data.children.forEach((child) =>
+        replaceLogbookWithIds(child, logbookIdListMap)
+      );
+    }
+  }
+
   const handleEditNode = (
     data,
     selectedNode,
@@ -835,7 +394,8 @@ const LogbookAsset = () => {
     serialno,
     description,
     unit,
-    capacity
+    capacity,
+    setEditAsset
   ) => {
     setData((prevData) => {
       findAndEditChildNode(
@@ -856,6 +416,11 @@ const LogbookAsset = () => {
       );
       return prevData;
     });
+    setEditAsset(false);
+    replaceLogbookWithIds(data, logbookIdListMap);
+    console.log("data T,", data);
+    handlePostData([data]);
+    replaceLogbookWithKeys(data, logbookIdListMap);
   };
 
   const handleDeleteNode = (selectedNode, setData, setSelectedNode) => {
@@ -887,6 +452,10 @@ const LogbookAsset = () => {
   const handleModalOpen = (setOpen) => {
     setOpen(true);
   };
+
+  // function getKey(val) {
+  //   return [...logbookIdListMap].find(([key, value]) => val === value)[0];
+  // }
 
   return (
     <>
@@ -1155,7 +724,10 @@ const LogbookAsset = () => {
                     </Typography>
                     {!editAsset ? (
                       <Typography alignSelf="center">
-                        {selectedNode.logbook}
+                        {/* {selectedNode.logbook} */}
+                        {selectedNode.logbook
+                          ? selectedNode.logbook.toString()
+                          : ""}
                       </Typography>
                     ) : (
                       <FormControl fullWidth>
@@ -1166,11 +738,13 @@ const LogbookAsset = () => {
                           labelId="select-logbook"
                           label="Select Logbook"
                           multiple
-                          default
-                          defaultValue={selectedNode.logbook}
-                          // value={selectedNode.logbook}
+                          // default
+                          defaultValue={selectedNode.logbook || []}
+                          // value={selectedNode.logbook || []}
                           // value={logbook}
-                          onChange={(e) => handleLogBook(e, setLogbook)}
+                          onChange={(e) =>
+                            handleLogBook(e, setLogbook, selectedNode.logbook)
+                          }
                           input={
                             <OutlinedInput
                               id="select-multiple-chip"
@@ -1206,7 +780,10 @@ const LogbookAsset = () => {
                               )}
                             >
                               <Checkbox
-                                checked={selectedNode.logbook.indexOf(itm) > -1}
+                                checked={
+                                  selectedNode.logbook &&
+                                  selectedNode.logbook.indexOf(itm) > -1
+                                }
                               />
                               <ListItemText primary={itm} />
                               {/* {itm} */}
@@ -1454,7 +1031,8 @@ const LogbookAsset = () => {
                               serialno,
                               description,
                               unit,
-                              capacity
+                              capacity,
+                              setEditAsset
                             )
                           // handleEditNode(
                           //   data,

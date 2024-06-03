@@ -9,6 +9,8 @@ import {
   allLogbookReportsApi,
   getLogbookReportsApi,
 } from "./LogbookReportsApi";
+import { extendTokenExpiration } from "../helper/AuthService";
+import axios from "axios";
 
 export default function ReportView() {
   // const creator = "info@greenwave.co.in";
@@ -38,6 +40,7 @@ export default function ReportView() {
     "http://localhost:8081/logbook/distinctreportnames?creator=";
 
   useEffect(() => {
+    extendTokenExpiration();
     fetchAllLogbookReports();
   }, []);
 
@@ -67,21 +70,33 @@ export default function ReportView() {
 
   const getLogbookReports = async () => {
     console.log(
-      `http://localhost:8081/logbook/reportData?fromdate=${getFormattedDate(
+      `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
         fromDate
       )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
     );
     try {
-      await fetch(
-        `http://localhost:8081/logbook/reportData?fromdate=${getFormattedDate(
+      const response = await axios.get(
+        `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
           fromDate
-        )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
-      )
-        .then((response) => response.json())
-        .then((data) => {
-          console.log("data.payload : ", data.payload);
-          setAllLogbookReports(data.payload);
-        });
+        )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`,
+        {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          },
+        }
+      );
+      console.log("data.payload : ", response.data.payload);
+      return response.data.payload;
+      //   await fetch(
+      //     `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
+      //       fromDate
+      //     )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
+      //   )
+      //     .then((response) => response.json())
+      //     .then((data) => {
+      //       console.log("data.payload : ", data.payload);
+      //       setAllLogbookReports(data.payload);
+      //     });
     } catch (error) {
       console.log(error);
     }

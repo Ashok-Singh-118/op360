@@ -17,6 +17,7 @@ import {
   getUsersApi,
   saveLogbookConfigApi,
 } from "./LogbookReportsApi";
+import { extendTokenExpiration } from "../helper/AuthService";
 
 export default function ReportConfigurator() {
   // const creator = "info@greenwave.co.in";
@@ -61,13 +62,6 @@ export default function ReportConfigurator() {
   const [snackbarText, setSnackbarText] = useState("");
   const [snackbarSeverity, setsnackbarSeverity] = useState("");
   // Inside the ReportConfigurator component
-  useEffect(() => {
-    if (selectedAvailableReportSharedUser.length > 0) {
-      setSelectedUsers(
-        selectedAvailableReportSharedUser.map((user) => ({ userId: user }))
-      );
-    }
-  }, [selectedAvailableReportSharedUser]);
 
   const handleClose = (event, reason) => {
     if (reason === "clickaway") {
@@ -93,6 +87,7 @@ export default function ReportConfigurator() {
   //   "http://localhost:8081/logbook/insertreport?reportName=";
 
   useEffect(() => {
+    extendTokenExpiration();
     const fetchData = async () => {
       // try {
       //   await fetch(activeFormUrl)
@@ -111,6 +106,14 @@ export default function ReportConfigurator() {
     fetchUser();
     fetchUserWiseReport();
   }, []);
+
+  useEffect(() => {
+    if (selectedAvailableReportSharedUser.length > 0) {
+      setSelectedUsers(
+        selectedAvailableReportSharedUser.map((user) => ({ userId: user }))
+      );
+    }
+  }, [selectedAvailableReportSharedUser]);
 
   useEffect(() => {
     if (selectedCity) {

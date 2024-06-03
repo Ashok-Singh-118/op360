@@ -50,19 +50,31 @@ export const isAuthenticated = () => {
 
 export const extendTokenExpiration = async () => {
   try {
+    const token = sessionStorage.getItem("token");
+    if (!token) {
+      await sessionStorage.clear();
+      window.location.href = "/";
+      return;
+    }
     const response = await fetch(
       `http://${AUTH_API}/auth/extendTokenExpiration?token=${sessionStorage.getItem(
         "token"
       )}`
     );
-    const data = await response.text();
-    console.log("old token : ", sessionStorage.getItem("token"));
+    if (response.status === 403) {
+      await sessionStorage.clear();
+      window.location.href = "/";
+      return;
+    }
+    if (!response.ok) {
+      window.location.href = "/";
+      return;
+    }
+    const newToken = await response.text();
     sessionStorage.removeItem("token");
-    console.log("new token : ", data);
-    sessionStorage.setItem("token", data);
-    console.log("extendTokenExpiration data : ", data);
+    sessionStorage.setItem("token", newToken);
   } catch (error) {
-    console.log(error);
+    console.error(error);
   }
 };
 

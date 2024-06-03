@@ -26,19 +26,29 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
 
 export const allLogbookReportsApi = async (creator) => {
   try {
-    await fetch(
+    const response = await axios.get(
       `${baseUrl}/logbookreport/distinctreportnames?creator=${creator}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("data.payload : ", data.payload);
-        return data.payload;
-      });
+    );
+    console.log("data.payload : ", response.data.payload);
+    return response.data.payload;
+    // await fetch(
+    //   `${baseUrl}/logbookreport/distinctreportnames?creator=${creator}`,
+    //   {
+    //     headers: {
+    //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+    //     },
+    //   }
+    // )
+    //   .then((response) => response.json())
+    //   .then((data) => {
+    //     console.log("data.payload : ", data.payload);
+    //     return data.payload;
+    //   });
   } catch (error) {
     console.log(error);
   }
@@ -79,7 +89,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
 // API call to fetch all form information
 export const fetchAllFormInfoApi = async () => {
   try {
-    const response = await axios.get(`${baseUrl}/logbookreport/forminfo`, {
+    const response = await axios.get(`${baseUrl}/logbook/forminfo`, {
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
