@@ -162,6 +162,7 @@ export default function MiniDrawer({ children }) {
   };
   const handleLinkClick = (path) => {
     navigate(path);
+    setMenuShow(true);
     setOpen(false);
   };
   const convertToInitials = (name) => {
