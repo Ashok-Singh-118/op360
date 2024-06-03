@@ -36,6 +36,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Dashboard from "./Dashboard/FilterSidebar";
 import { useEffect, useState } from "react";
 import LogbookReportViewWithPageNavigation from "./LogbookReports/LogbookReportViewWithPageNavigation";
+import { Container } from "@mui/material";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -54,6 +55,7 @@ export default function WrappedRoutes() {
     <div>
       {!isNotFound && (
         <Menubar>
+          <Container>
           <Routes>
             <Route path="/admin" element={<Admin />} />
             <Route path="/userprofile" element={<UserHomeDashboard />} />
@@ -93,6 +95,7 @@ export default function WrappedRoutes() {
               element={<CustomNotFound setIsNotFoundComonent={setIsNotFound} />}
             />
           </Routes>
+          </Container>
         </Menubar>
       )}
       {isNotFound && (
