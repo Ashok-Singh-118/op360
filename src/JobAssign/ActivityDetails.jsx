@@ -61,7 +61,8 @@ const handleSnackBarClose = (event, reason,setSnackbarOpen) => {
 };
 
 const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityDetailsObject,selectedOption,currentAssetForSelectedTask,userEditedActivityDetails,setUserEditedActivityDetails
-  ,performerList, setPerformerList,approverList, setApproverList,fromdate,todate,toggleChecked,userGroupMap, allUsersData,setCopytoallperformer,copytoallperformer,validationForActivityDetails
+  ,performerList, setPerformerList,approverList, setApproverList,fromdate,todate,toggleChecked,userGroupMap, allUsersData,setCopytoallperformer,copytoallperformer,validationForActivityDetails,
+  setIsLoading
   // ,severityText,
   // setSeverityText,
   // severityType,
@@ -408,6 +409,7 @@ const handleSnackBarClose = (event, reason) => {
   }, []);
 
   const handlePerformerChange = async (event, row, index) => {
+    setIsLoading(true)
     console.log("handlePerformerChange() called ");
     console.log("Current Selected StartDate : ", fromdate);
     console.log('Current row Details : ',row)
@@ -444,6 +446,7 @@ const handleSnackBarClose = (event, reason) => {
     updatedList[index] = updatedObject;
     setCurrentActivityDetailsObject(updatedList);
     setUserEditedActivityDetails(true);
+    setIsLoading(false)
   };
 
 const handleApproverChange= (event, row, index) => {
@@ -457,6 +460,7 @@ const handleApproverChange= (event, row, index) => {
 };
 
 const handleAssetChange = async(event, row, index) => {
+  setIsLoading(true)
   const updatedList = [...currentActivityDetailsObject];
   const updatedObject = { ...updatedList[index] };
   const selectedAsset = event.target.value;
@@ -504,13 +508,14 @@ const handleAssetChange = async(event, row, index) => {
   console.log("Current updated List : ",updatedList)
   console.log("Current Asset name list : ",row.assetNameList)
   setUserEditedActivityDetails(true);
+  setIsLoading(false)
 };
 
 
 const handleCopyToAllPerformers=async(event)=>
 {
   console.log("handleCopyToAllPerformers() called")
- 
+  setIsLoading(true)
   console.log("Current Activity Details ",currentActivityDetailsObject)
   console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
   setCopytoallperformer(false)
@@ -584,6 +589,7 @@ const handleCopyToAllPerformers=async(event)=>
       setSnackbarOpen(true)
     }
   }
+  setIsLoading(false)
 }
 
 
