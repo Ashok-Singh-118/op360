@@ -80,30 +80,19 @@ export default function TaskHome() {
   }, [taskUpdated]);
 
   useEffect(() => {
-    if (allTasks.length !== 0) {
-      const published = allTasks.filter((task) => task.status === "Published");
-
-      console.log(published);
-
-      setAllPublishedTasks(published);
+    if (!allTasks) {
+      setAllTasks([]);
     }
 
-    console.log("published ", publishedTasks);
-
-    if (allTasks.length !== 0)
+    if (allTasks !== null) {
+      console.log("Inside The If : ", allTasks);
+      const published = allTasks.filter((task) => task.status === "Published");
+      console.log(published);
+      setAllPublishedTasks(published);
       setPendingTasks(allTasks.filter((task) => task.status === "Pending"));
-
-    console.log("pendingTasks ", pendingTasks);
-
-    if (allTasks.length !== 0)
       setDraftTasks(allTasks.filter((task) => task.status === "Not Ready"));
-
-    console.log("draft tasks", draftTasks);
-
-    if (allTasks.length !== 0)
       setRejectedTasks(allTasks.filter((task) => task.status === "Rejected"));
-
-    console.log("rejected tasks", rejectedTasks);
+    }
   }, [allTasks]);
 
   useEffect(() => {
@@ -457,7 +446,7 @@ export default function TaskHome() {
         edges: edges,
       };
 
-      navigate("/edittask", options);
+      navigate("/workflow/edittask", options);
     }, 1500);
   };
 
@@ -533,7 +522,7 @@ export default function TaskHome() {
       },
     };
 
-    navigate("/addtask", options);
+    navigate("/workflow/addtask", options);
   };
 
   return (
