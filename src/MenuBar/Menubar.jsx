@@ -115,7 +115,7 @@ export default function MiniDrawer({ children }) {
   }, [openedChild]);
   const fetchData = async (role) => {
     try {
-      const response = await axios.get(`http://localhost:8084/menu/${userid}`, {
+      const response = await axios.get(`http://localhost:8086/menu/${userid}`, {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
           "Content-Type": "application/json",
