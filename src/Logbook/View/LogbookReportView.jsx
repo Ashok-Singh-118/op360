@@ -387,7 +387,11 @@ const LogbookReportView = () => {
                   </div>
                 </div>
                 <div>
-                  <Button variant="contained" onClick={handleExportPDF}>
+                  <Button
+                    style={{ margin: "20px" }}
+                    variant="contained"
+                    onClick={handleExportPDF}
+                  >
                     Export PDF
                   </Button>
                 </div>

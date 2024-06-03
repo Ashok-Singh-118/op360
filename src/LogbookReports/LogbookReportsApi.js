@@ -3,8 +3,32 @@ import axios from "axios";
 const baseUrl = "http://localhost:8079";
 
 export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
+  // try {
+  //   await fetch(
+  //     `${baseUrl}/logbookreport/reportData?fromdate=${getFormattedDate(
+  //       fromDate
+  //     )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`,
+  //     {
+  //       headers: {
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     }
+  //   )
+  //     .then((response) => response.json())
+  //     .then((data) => {
+  //       console.log("getLogbookReportsApi : ", data.payload);
+  //       return data.payload;
+  //     });
+  // } catch (error) {
+  //   console.log(error);
+  // }
+  console.log(
+    `${baseUrl}/logbookreport/reportData?fromdate=${getFormattedDate(
+      fromDate
+    )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
+  );
   try {
-    await fetch(
+    const response = await axios.get(
       `${baseUrl}/logbookreport/reportData?fromdate=${getFormattedDate(
         fromDate
       )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`,
@@ -13,12 +37,20 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("getLogbookReportsApi : ", data.payload);
-        return data.payload;
-      });
+    );
+    console.log("data.payload : ", response.data.payload);
+    return response.data.payload;
+    // setAllLogbookReports(response.data.payload);
+    //   await fetch(
+    //     `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
+    //       fromDate
+    //     )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
+    //   )
+    //     .then((response) => response.json())
+    //     .then((data) => {
+    //       console.log("data.payload : ", data.payload);
+    //       setAllLogbookReports(data.payload);
+    //     });
   } catch (error) {
     console.log(error);
   }
@@ -281,11 +313,11 @@ export const getTransactionByJobidAndActivityidApi = async (
 
 export const pdfDetailsApi = async (jobId, activityId) => {
   try {
+    console.log(
+      `http://localhost:8099/jobs/pdfDetails?jobId=${jobId}&activityId=${activityId}`
+    );
     const response = await axios.get(
-      "http://localhost:8099/jobs/pdfDetails?jobId=" +
-        jobId +
-        "&activityId=" +
-        activityId,
+      `http://localhost:8099/jobs/pdfDetails?jobId=${jobId}&activityId=${activityId}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
