@@ -379,6 +379,7 @@ export default function MiniDrawer({ children }) {
             const isSelected = selectedReport === itemLogbook.label;
             return(<ListItem
           >
+            
             <ListItemButton key={itemindex}
                  sx={{
                   minHeight: 48,
@@ -388,6 +389,17 @@ export default function MiniDrawer({ children }) {
                 }}
                 onClick={() => handleLinkClick(itemLogbook.path,itemLogbook.label)}
               >
+                <ListItemIcon
+                  sx={{
+                    minWidth: 0,
+                    mr: open ? 3 : "auto",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    color: isSelected ? "#4097FF" : "",
+                  }}
+                >
+                  <FontAwesomeIcon icon="fa-solid fa-list-check" />
+                </ListItemIcon >
                 <ListItemText
                   primary={itemLogbook.label}
                   sx={{ opacity: open ? 1 : 0 }}
