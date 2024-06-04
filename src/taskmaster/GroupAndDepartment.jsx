@@ -21,6 +21,7 @@ export default function GroupAndDepartment(props) {
         </Grid>
         <Grid xs={3}>
           <MultiSelect
+            style={{ width: "200px" }}
             value={selectedGroupList}
             options={groups}
             optionLabel="groupName"
@@ -43,6 +44,7 @@ export default function GroupAndDepartment(props) {
         </Grid>
         <Grid xs={3}>
           <MultiSelect
+            style={{ width: "200px" }}
             value={selectedDepartmentList}
             options={depts}
             placeholder="Select departments"

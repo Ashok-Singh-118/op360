@@ -144,6 +144,7 @@ export default function AddTaskFormDialog(props) {
     };
 
     let fetchTreeDataByAssetId = async () => {
+     
       let assetName = "";
 
       if (selectedNode) assetName = selectedNode.assetName + "";
@@ -158,6 +159,7 @@ export default function AddTaskFormDialog(props) {
         )
           .then((resp) => resp.json())
           .then((data) => {
+           
             setLogbooks(data);
 
             console.log("logbooks", data);
@@ -366,7 +368,13 @@ export default function AddTaskFormDialog(props) {
             // if(toast && toast.current)
             // toast.current.show({severity:'success', summary: 'Success', detail:'Task saved', life: 3000});
 
-            alert("task added");
+            //alert("task added");
+            toast.current.show({
+              severity: "success",
+              //summary: "success",
+              detail: "Task added",
+              life: 3000,
+            });
 
             setTaskAdded(!taskAdded);
 
@@ -1559,6 +1567,7 @@ export default function AddTaskFormDialog(props) {
                         <Grid xs={3}>
                           <InputTextarea
                             value={description}
+                            style={{ width: "200px" }}
                             placeholder="Enter Description"
                             onChange={(e) => {
                               setDescription(e.target.value);
@@ -1578,6 +1587,9 @@ export default function AddTaskFormDialog(props) {
                             options={users}
                             optionLabel="userName"
                             required
+                            maxWidth={200}
+                            className="dropdownSectionWidth"
+                            style={{ width: "200px", maxWidth: "200px" }}
                             onChange={(e) => {
                               setReviewer(e.value);
 
@@ -1592,6 +1604,7 @@ export default function AddTaskFormDialog(props) {
                           <Dropdown
                             options={assetGroups}
                             optionLabel="groupName"
+                            style={{ width: "200px" }}
                             value={assetGroup}
                             onChange={(e) => setAssetGroup(e.value)}
                             placeholder="Select Asset Group"

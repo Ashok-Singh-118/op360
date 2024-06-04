@@ -29,6 +29,7 @@ export default function UserHomeDashboard() {
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
 
+
   const handleChange = (event, newValue) => {
     // setValue(newValue);
   };
@@ -163,6 +164,34 @@ export default function UserHomeDashboard() {
     changePassword();
   };
 
+
+  const passwordUpdateHandler = () => {
+
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    };
+
+      const update = async () => {
+
+          await fetch(`http://localhost:8082/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,options)
+          .then(resp => resp.json())
+          .then(data => {
+
+              console.log('=====Change=====',data);
+
+          });
+
+      }
+
+      update();
+
+  }
+
+
   const renderChangePassword = () => {
     return (
       <div>
@@ -257,10 +286,21 @@ export default function UserHomeDashboard() {
               placeholder="Old Password"
               className="p-invalid mr-2"
               value={oldPassword}
+              onChange={(e) => {
+
+                let pswrd = e.target.value;
+                 
+                setOldPassword(pswrd);
+
+                // oldPassword = pswrd;
+
+                console.log(oldPassword);
+
+              }}
             />
 
             {oldPassword ? null : (
-              <Message severity="error" text="Old password is required" />
+              <Message severity="error" text="Old password is required"/>
             )}
           </div>
 
@@ -270,8 +310,18 @@ export default function UserHomeDashboard() {
             </label>
             <InputText
               id="new password"
-              placeholder="Old Password"
+              placeholder="New Password"
               className="p-invalid mr-2"
+              onChange={(e) => {
+
+                let pswrd = e.target.value;
+
+                setNewPassword(pswrd);
+
+                console.log(newPassword);
+
+              }}
+              value={newPassword}
             />
 
             {newPassword ? null : (
@@ -281,12 +331,24 @@ export default function UserHomeDashboard() {
 
           <div className="flex flex-wrap align-items-center mb-3 gap-2">
             <label htmlFor="username" className="p-sr-only">
-              Old Password
+              Confirm Password
             </label>
             <InputText
-              id="old password"
-              placeholder="Old Password"
-              className="p-invalid mr-2"
+              id="confirm password"
+              placeholder="confirm Password"
+              className="p-invalid mr-2"  
+              onChange={(e) => {
+                
+                let pswrd = e.target.value;
+
+                // setConfirmPassword(pswrd);
+
+                // confirmPassword = pswrd;
+
+                console.log(confirmPassword);
+
+              }}
+              value={confirmPassword}
             />
 
             {confirmPassword ? null : (
@@ -300,8 +362,9 @@ export default function UserHomeDashboard() {
             </label>
             <Button
               id="bt"
-              placeholder="Old Password"
-              className="p-invalid mr-2"
+              placeholder="Confirm Password"
+              className="p-invalid mr-2"  
+              onClick={passwordUpdateHandler}
             />
 
             {newPassword !== confirmPassword ? null : (
