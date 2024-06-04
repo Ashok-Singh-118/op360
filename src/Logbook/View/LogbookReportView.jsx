@@ -12,7 +12,9 @@ import {
 } from "../../LogbookReports/LogbookReportsApi";
 import {
   Button,
+  Card,
   CircularProgress,
+  Container,
   IconButton,
   Typography,
 } from "@mui/material";
@@ -269,204 +271,207 @@ const LogbookReportView = () => {
   };
 
   return (
-    <div>
-      <h1>Logbook View</h1>
-      <form onSubmit={handleSubmit}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-evenly",
-            alignItems: "center",
-          }}
-        >
-          <label>
-            Select Department:
-            <Dropdown
-              value={selectedDepartment}
-              options={departments}
-              onChange={(e) => setSelectedDepartment(e.value)}
-              placeholder="Select a Department"
-              required
-            />
-          </label>
-          <br />
-          <label>
-            Select Logbook:
-            <Dropdown
-              value={selectedLogbook}
-              options={logbooks}
-              onChange={(e) => {
-                setSelectedLogbook(e.value);
-              }}
-              placeholder="Select a Logbook"
-              required
-            />
-          </label>
-          <label>
-            Select Version:
-            <Dropdown
-              value={selectedVersion}
-              options={versions}
-              onChange={(e) => {
-                setSelectedVersion(e.value);
-              }}
-              placeholder="Select a Version"
-              required
-            />
-          </label>
-          <br />
-          <label>
-            From Date:
-            <Calendar
-              value={fromDate}
-              onChange={(e) => setFromDate(e.value)}
-              dateFormat="dd-mm-yy"
-              placeholder="From Date"
-              required
-            />
-          </label>
-          <br />
-          <label>
-            To Date:
-            <Calendar
-              value={toDate}
-              onChange={(e) => setToDate(e.value)}
-              dateFormat="dd-mm-yy"
-              placeholder="To Date"
-              required
-            />
-          </label>
-          <br />
-          <Button variant="contained" type="submit">
-            Submit
-          </Button>
-        </div>
-      </form>
-      {isLoading && (
-        <div style={{ textAlign: "center", margin: "20px 0" }}>
-          <CircularProgress />
-        </div>
-      )}
-      {showDataGrid && isDelayedLoading && (
-        <div style={{ textAlign: "center", margin: "20px 0" }}>
-          <CircularProgress />
-        </div>
-      )}
-      {showDataGrid && !isDelayedLoading && (
-        <>
-          <div>
-            {gridData.length !== 0 ? (
-              <>
-                <div
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <div className="card flex justify-content-center">
-                    {/* <Image
+    <Container maxWidth="lg" sx={{ background: "green", padding: "0" }}>
+      <Card variant="outlined">
+        <h1>Logbook View</h1>
+        <form onSubmit={handleSubmit}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-evenly",
+              alignItems: "center",
+            }}
+          >
+            <label>
+              Select Department:
+              <Dropdown
+                value={selectedDepartment}
+                options={departments}
+                onChange={(e) => setSelectedDepartment(e.value)}
+                placeholder="Select a Department"
+                required
+              />
+            </label>
+            <br />
+            <label>
+              Select Logbook:
+              <Dropdown
+                value={selectedLogbook}
+                options={logbooks}
+                onChange={(e) => {
+                  setSelectedLogbook(e.value);
+                }}
+                placeholder="Select a Logbook"
+                required
+              />
+            </label>
+            <label>
+              Select Version:
+              <Dropdown
+                value={selectedVersion}
+                options={versions}
+                onChange={(e) => {
+                  setSelectedVersion(e.value);
+                }}
+                placeholder="Select a Version"
+                required
+              />
+            </label>
+            <br />
+            <label>
+              From Date:
+              <Calendar
+                value={fromDate}
+                onChange={(e) => setFromDate(e.value)}
+                dateFormat="dd-mm-yy"
+                placeholder="From Date"
+                required
+              />
+            </label>
+            <br />
+            <label>
+              To Date:
+              <Calendar
+                value={toDate}
+                onChange={(e) => setToDate(e.value)}
+                dateFormat="dd-mm-yy"
+                placeholder="To Date"
+                required
+              />
+            </label>
+            <br />
+            <Button variant="contained" type="submit">
+              Submit
+            </Button>
+          </div>
+        </form>
+        {isLoading && (
+          <div style={{ textAlign: "center", margin: "20px 0" }}>
+            <CircularProgress />
+          </div>
+        )}
+        {showDataGrid && isDelayedLoading && (
+          <div style={{ textAlign: "center", margin: "20px 0" }}>
+            <CircularProgress />
+          </div>
+        )}
+        {showDataGrid && !isDelayedLoading && (
+          <>
+            <div>
+              {gridData.length !== 0 ? (
+                <>
+                  <div
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <div className="card flex justify-content-center">
+                      {/* <Image
                       src="../components/shared/Image/Greenwave.jpg"
                       alt="Greenwave logo"
                     /> */}
-                  </div>
-                  <div className="LogbookName">
-                    <span>{gridData[currentIndex].formName}</span>
-                  </div>
-                  <div className="HeaderRightSideText">
-                    <p>
-                      Version Number:{" "}
-                      <span>{gridData[currentIndex].formversion}</span>
-                    </p>
-                    <p>Format id: {formatId}</p>
-                    <p>Document id: {documentId}</p>
-                    <p>
-                      Time Stamp: {gridData[currentIndex].transactionTimestamp}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <Button
-                    style={{ margin: "20px" }}
-                    variant="contained"
-                    onClick={handleExportPDF}
-                  >
-                    Export PDF
-                  </Button>
-                </div>
-                <div>
-                  {isLoading ? (
-                    <div>Loading...</div>
-                  ) : (
-                    <LogbookReportViewComponent
-                      gridData={gridData[currentIndex]}
-                    />
-                  )}
-                  <div
-                    className="footer"
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-around",
-                      width: "100%",
-                    }}
-                  >
-                    <div className="FooterLeftSide">
-                      <p>Greenwave Solutions Pvt Ltd.</p>
+                    </div>
+                    <div className="LogbookName">
+                      <span>{gridData[currentIndex].formName}</span>
+                    </div>
+                    <div className="HeaderRightSideText">
                       <p>
-                        Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
+                        Version Number:{" "}
+                        <span>{gridData[currentIndex].formversion}</span>
                       </p>
+                      <p>Format id: {formatId}</p>
+                      <p>Document id: {documentId}</p>
                       <p>
-                        Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
+                        Time Stamp:{" "}
+                        {gridData[currentIndex].transactionTimestamp}
                       </p>
-                      <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
-                      <p>Email-info@greenwave.co.in</p>
-                    </div>
-                    <div className="FooterRightSide">
-                      <p>Task Name: {taskName} </p>
-                      <p>Job Id: {gridData[currentIndex].jobId} </p>
-                      <p>Activity Name: {activityName} </p>
-                      <p>Asset: {assetName} </p>
-                      <p>Activity Id: {gridData[currentIndex].activityId} </p>
                     </div>
                   </div>
-                  {gridData.length > 1 && (
-                    <div>
-                      <IconButton
-                        disabled={currentIndex === 0}
-                        onClick={handlePrev}
-                        variant="contained"
-                        color="primary"
-                        size="large"
-                      >
-                        <ArrowCircleLeftIcon fontSize="inherit" />
-                      </IconButton>
-                      <IconButton
-                        disabled={currentIndex === gridData.length - 1}
-                        onClick={handleNext}
-                        variant="contained"
-                        color="primary"
-                        size="large"
-                      >
-                        <ArrowCircleRightIcon fontSize="inherit" />
-                      </IconButton>
+                  <div>
+                    <Button
+                      style={{ margin: "20px" }}
+                      variant="contained"
+                      onClick={handleExportPDF}
+                    >
+                      Export PDF
+                    </Button>
+                  </div>
+                  <div>
+                    {isLoading ? (
+                      <div>Loading...</div>
+                    ) : (
+                      <LogbookReportViewComponent
+                        gridData={gridData[currentIndex]}
+                      />
+                    )}
+                    <div
+                      className="footer"
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-around",
+                        width: "100%",
+                      }}
+                    >
+                      <div className="FooterLeftSide">
+                        <p>Greenwave Solutions Pvt Ltd.</p>
+                        <p>
+                          Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
+                        </p>
+                        <p>
+                          Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
+                        </p>
+                        <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
+                        <p>Email-info@greenwave.co.in</p>
+                      </div>
+                      <div className="FooterRightSide">
+                        <p>Task Name: {taskName} </p>
+                        <p>Job Id: {gridData[currentIndex].jobId} </p>
+                        <p>Activity Name: {activityName} </p>
+                        <p>Asset: {assetName} </p>
+                        <p>Activity Id: {gridData[currentIndex].activityId} </p>
+                      </div>
                     </div>
-                  )}
+                    {gridData.length > 1 && (
+                      <div>
+                        <IconButton
+                          disabled={currentIndex === 0}
+                          onClick={handlePrev}
+                          variant="contained"
+                          color="primary"
+                          size="large"
+                        >
+                          <ArrowCircleLeftIcon fontSize="inherit" />
+                        </IconButton>
+                        <IconButton
+                          disabled={currentIndex === gridData.length - 1}
+                          onClick={handleNext}
+                          variant="contained"
+                          color="primary"
+                          size="large"
+                        >
+                          <ArrowCircleRightIcon fontSize="inherit" />
+                        </IconButton>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <Typography variant="h6" component="h6">
+                    No Logbook found between Date Range{" "}
+                    {formatDateForMSSQL(fromDate)} and{" "}
+                    {formatDateForMSSQL(toDate)}
+                  </Typography>
                 </div>
-              </>
-            ) : (
-              <div>
-                <Typography variant="h6" component="h6">
-                  No Logbook found between Date Range{" "}
-                  {formatDateForMSSQL(fromDate)} and{" "}
-                  {formatDateForMSSQL(toDate)}
-                </Typography>
-              </div>
-            )}
-          </div>
-        </>
-      )}
-    </div>
+              )}
+            </div>
+          </>
+        )}
+      </Card>
+    </Container>
   );
 };
 
