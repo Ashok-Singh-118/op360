@@ -363,9 +363,20 @@ export default function MiniDrawer({ children }) {
           </div>
           <List>{menuJson&&(logbookReports===null) && renderTree(menuJson)}</List>
           {/* Rendering of Logbook reports */}
-          <List>{logbookReports && 
+          <List>
+            {logbookReports && 
+            <Button onClick={()=>{setLogbookReports(null)}}>
+              <i class="fa fa-arrow-left" aria-hidden="true"></i>
+            </Button>
+            }
+            {
+            
+          logbookReports && 
           logbookReports.map((itemLogbook,itemindex)=>{
-            const isSelected = location.pathname === itemLogbook.path;
+            const params = new URLSearchParams(location.search);  // Parse the query string
+            const selectedReport = params.get('selectedReport');  // Get the value of 'selectedReport' parameter
+
+            const isSelected = selectedReport === itemLogbook.label;
             return(<ListItem
           >
             <ListItemButton key={itemindex}
