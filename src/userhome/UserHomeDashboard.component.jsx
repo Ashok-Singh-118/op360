@@ -119,50 +119,50 @@ export default function UserHomeDashboard() {
   //   handlePasswordUpdate({ userId: currentUser.userId, password: password });
   // };
 
-  const handlePasswordUpdate = (e) => {
-    e.preventDefault();
+  // const handlePasswordUpdate = (e) => {
+  //   e.preventDefault();
 
-    const changePassword = async () => {
-      const options = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+  //   const changePassword = async () => {
+  //     const options = {
+  //       method: "GET",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     };
 
-      console.log(newPassword, confirmPassword);
+  //     console.log(newPassword, confirmPassword);
 
-      if (newPassword !== confirmPassword) {
-        toast.current.show({
-          severity: "error",
-          summary: "Password Change",
-          detail: "password did not match",
-        });
+  //     if (newPassword !== confirmPassword) {
+  //       toast.current.show({
+  //         severity: "error",
+  //         summary: "Password Change",
+  //         detail: "password did not match",
+  //       });
 
-        return;
-      }
+  //       return;
+  //     }
 
-      await fetch(
-        `http://localhost:8082/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log("changepassword", data.payload);
+  //     await fetch(
+  //       `http://localhost:8082/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         console.log("changepassword", data.payload);
 
-          console.log(data);
+  //         console.log(data);
 
-          if (data && data.status_code === 200) {
-          } else {
-          }
-        })
-        .catch((e) => {
-          navigate("/");
-        });
-    };
-    changePassword();
-  };
+  //         if (data && data.status_code === 200) {
+  //         } else {
+  //         }
+  //       })
+  //       .catch((e) => {
+  //         navigate("/");
+  //       });
+  //   };
+  //   changePassword();
+  // };
 
 
   const passwordUpdateHandler = () => {
@@ -174,6 +174,7 @@ export default function UserHomeDashboard() {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
+
 
       const update = async () => {
 
@@ -341,7 +342,7 @@ export default function UserHomeDashboard() {
                 
                 let pswrd = e.target.value;
 
-                // setConfirmPassword(pswrd);
+                setConfirmPassword(pswrd);
 
                 // confirmPassword = pswrd;
 
