@@ -1799,11 +1799,11 @@ export default function AddTaskFormDialog(props) {
                           )}
 
                           <h3
-                            style={{
-                              position: "relative",
-                              right: "12.5rem",
-                              top: "3.3rem",
-                            }}
+                            // style={{
+                            //   position: "relative",
+                            //   right: "12.5rem",
+                            //   top: "3.3rem",
+                            // }}
                           >
                             Set Hours
                           </h3>
@@ -1818,11 +1818,11 @@ export default function AddTaskFormDialog(props) {
                           />
 
                           <h3
-                            style={{
-                              position: "relative",
-                              right: "12.5rem",
-                              top: "3.3rem",
-                            }}
+                            // style={{
+                            //   position: "relative",
+                            //   right: "12.5rem",
+                            //   top: "3.3rem",
+                            // }}
                           >
                             Set Minutes
                           </h3>
@@ -2234,12 +2234,12 @@ export default function AddTaskFormDialog(props) {
                             }, 2000);
                           }
                         }}
-                        style={{
-                          position: "relative",
-                          top: "50rem",
-                          left: "50rem",
-                          backgroundColor: "red",
-                        }}
+                        // style={{
+                        //   position: "relative",
+                        //   top: "50rem",
+                        //   left: "50rem",
+                        //   backgroundColor: "red",
+                        // }}
                       />
                     </div>
                   </StepperPanel>
