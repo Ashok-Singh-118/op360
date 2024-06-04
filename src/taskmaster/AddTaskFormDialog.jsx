@@ -134,6 +134,7 @@ export default function AddTaskFormDialog(props) {
     };
 
     let fetchTreeDataByAssetId = async () => {
+     
       let assetName = "";
 
       if (selectedNode) assetName = selectedNode.assetName + "";
@@ -148,6 +149,7 @@ export default function AddTaskFormDialog(props) {
         )
           .then((resp) => resp.json())
           .then((data) => {
+           
             setLogbooks(data);
 
             console.log("logbooks", data);
