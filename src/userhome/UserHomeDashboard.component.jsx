@@ -334,7 +334,6 @@ export default function UserHomeDashboard() {
               Confirm Password
             </label>
             <InputText
-<<<<<<< HEAD
               id="confirm password"
               placeholder="confirm Password"
               className="p-invalid mr-2"  
@@ -350,11 +349,6 @@ export default function UserHomeDashboard() {
 
               }}
               value={confirmPassword}
-=======
-              id="old password"
-              placeholder="Old Password"
-              className="p-invalid mr-2"
->>>>>>> fd684ebc0d49bd5fbf8273e4137dae80467a0d98
             />
 
             {confirmPassword ? null : (
@@ -368,14 +362,9 @@ export default function UserHomeDashboard() {
             </label>
             <Button
               id="bt"
-<<<<<<< HEAD
               placeholder="Confirm Password"
               className="p-invalid mr-2"  
               onClick={passwordUpdateHandler}
-=======
-              placeholder="Old Password"
-              className="p-invalid mr-2"
->>>>>>> fd684ebc0d49bd5fbf8273e4137dae80467a0d98
             />
 
             {newPassword !== confirmPassword ? null : (
