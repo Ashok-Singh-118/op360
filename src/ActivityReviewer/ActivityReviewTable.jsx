@@ -146,7 +146,7 @@ const handleFilterChange=(event)=>{
   }
 
   const handleApproveReject=(job,activity,approveOrRejectValue)=>{
-    setDisabled(...isDisabled,activity)
+    setDisabled([...isDisabled,activity])
     var options = {
       timeZone: 'Asia/Kolkata',
       hour12: false, // Use 24-hour format
