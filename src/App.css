@@ -73,7 +73,11 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.5rem 1rem !important;
 }
 .newresetDialog.p-dialog .p-dialog-header{padding: 0.5rem 1rem 0.5rem 1rem !important}
+/* Dropdown */
+.p-dropdown-items-wrapper{
+  max-width: 200px !important;
 
+}
 
 .MuiDrawer-paper::-webkit-scrollbar {
   display: none;
