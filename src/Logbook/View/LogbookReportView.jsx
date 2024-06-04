@@ -24,6 +24,7 @@ import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import { extendTokenExpiration } from "../../helper/AuthService";
 import SaveIcon from "@mui/icons-material/Save";
+import GetAppIcon from "@mui/icons-material/GetApp";
 // import ReactPDF, {
 //   Document,
 //   Page,
@@ -276,14 +277,26 @@ const LogbookReportView = () => {
   return (
     <Container maxWidth="lg" sx={{ padding: "0" }}>
       <Card>
-        <Grid container sx={{ padding: "1rem 0.7rem" }}>
+        <Grid container sx={{ padding: "1rem 0.7rem", background: "#e7e7e7" }}>
           <Grid xs={10}>
-            <Typography sx={{ fontSize: "1.2rem", fontWeight: "600" }}>
+            <Typography sx={{ fontSize: "1rem", fontWeight: "600" }}>
               Logbook View
             </Typography>
           </Grid>
-          <Grid xs={2}>
-            <Button size="small" variant="outlined" onClick={handleExportPDF}>
+          <Grid
+            container
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+            xs={2}
+          >
+            <Button
+              size="small"
+              color="success"
+              variant="contained"
+              onClick={handleExportPDF}
+              startIcon={<GetAppIcon />}
+            >
               Export PDF
             </Button>
           </Grid>
@@ -387,7 +400,10 @@ const LogbookReportView = () => {
             <div>
               {gridData.length !== 0 ? (
                 <>
-                  <Grid container sx={{ padding: "1rem 0.7rem" }}>
+                  <Grid
+                    container
+                    sx={{ padding: "1rem 0.7rem", background: "#f7f7f7" }}
+                  >
                     <Grid xs={12}>
                       <Typography
                         sx={{ fontSize: "0.9rem", fontWeight: "600" }}
@@ -397,8 +413,8 @@ const LogbookReportView = () => {
                     </Grid>
                   </Grid>
 
-                  <Divider />
-                  <Grid container sx={{ padding: "1rem 0.7rem" }}>
+                  <Divider sx={{ opacity: 1 }} />
+                  <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
                     <Grid xs={3}>
                       <p>
                         Version Nuddmber:{" "}
@@ -414,7 +430,10 @@ const LogbookReportView = () => {
                     <Grid xs={3}>
                       <p>
                         Time Stamp:{" "}
-                        {gridData[currentIndex].transactionTimestamp}
+                        {new Date(gridData[currentIndex].transactionTimestamp)
+                          .toISOString()
+                          .replace("T", " ")
+                          .substring(0, 19)}
                       </p>
                     </Grid>
                   </Grid>
@@ -444,19 +463,20 @@ const LogbookReportView = () => {
                     </div>
                   </div> */}
                   <div>
-                     {isLoading ? (
+                    {isLoading ? (
                       <div>Loading...</div>
                     ) : (
                       <LogbookReportViewComponent
                         gridData={gridData[currentIndex]}
                       />
-                    )} 
+                    )}
                     <div
                       className="footer"
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
                         width: "100%",
+                        //background: "#f7f7f7",
                       }}
                     >
                       <div
@@ -486,7 +506,7 @@ const LogbookReportView = () => {
                     </div>
                     <Divider />
                     {gridData.length > 1 && (
-                      <div>
+                      <div style={{ background: "#f7f7f7" }}>
                         <IconButton
                           disabled={currentIndex === 0}
                           onClick={handlePrev}

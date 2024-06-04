@@ -78,10 +78,14 @@ background-color: rgb(255, 0, 0) !important;
   /* max-width: 200px !important; */
 
 }
-
 .MuiDrawer-paper::-webkit-scrollbar {
   display: none;
 }
+/* Calender Style*/
+.fc .fc-toolbar-title {
+  font-size: 1.2rem;
+}
+
 /* MenuBar Style */
 .MuiListItem-root{
     padding-top: 2px !important;  

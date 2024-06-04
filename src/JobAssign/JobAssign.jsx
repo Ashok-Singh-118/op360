@@ -1230,7 +1230,10 @@ const JobAssign = () => {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ padding: "0" }}>
+    <Container
+      maxWidth="lg"
+      sx={{ padding: "0 !important", background: "white" }}
+    >
       <>
         <Snackbar
           open={snackbarOpen}
@@ -1249,7 +1252,7 @@ const JobAssign = () => {
             {severityText}
           </MuiAlert>
         </Snackbar>
-        <Box m="20px">
+        <Box>
           <Box display="flex" justifyContent="space-between">
             {/* CALENDAR SIDEBAR */}
             <Box
@@ -1261,7 +1264,7 @@ const JobAssign = () => {
               overflow={"auto"}
             >
               <Typography
-                variant="h5"
+                variant="h6"
                 sx={{ color: "white", paddingBottom: "10px" }}
               >
                 Events
@@ -1270,7 +1273,7 @@ const JobAssign = () => {
                 variant="caption"
                 display="block"
                 gutterBottom
-                sx={{ color: "white" }}
+                sx={{ color: "white", fontSize: "0.8rem" }}
               >
                 Date :
               </Typography>

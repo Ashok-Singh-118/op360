@@ -11,6 +11,7 @@ import { useState } from "react";
 import {
   Box,
   Button,
+  Card,
   Checkbox,
   Chip,
   Container,
@@ -477,9 +478,10 @@ const LogbookAsset = () => {
             <Fab
               sx={{
                 position: "absolute",
-                bottom: 16,
-                right: 16,
-                backgroundColor: "Green",
+                bottom: 30,
+                right: 50,
+                color: "white",
+                background: "#3f64ca",
               }}
               aria-label="Add"
               onClick={() => handleAddAsset(navigate)}
@@ -490,9 +492,10 @@ const LogbookAsset = () => {
             <Fab
               sx={{
                 position: "absolute",
-                bottom: 16,
-                right: 16,
-                backgroundColor: "Green",
+                bottom: 30,
+                right: 50,
+                color: "white",
+                background: "#3f64ca",
               }}
               aria-label="Arrow"
               onClick={() => setShow(true)}
@@ -503,7 +506,9 @@ const LogbookAsset = () => {
           {/* </Zoom> */}
         </Box>
         {show ? (
-          <DataTable property={property} />
+          <Card>
+            <DataTable property={property} />
+          </Card>
         ) : (
           <Box sx={{ m: "2rem 10rem" }}>
             <Paper sx={{ display: "flex" }}>
