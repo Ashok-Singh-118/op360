@@ -110,6 +110,7 @@ export default function MiniDrawer({ children }) {
   const userid = sessionStorage.getItem("username");
   const [menuShow, setMenuShow] = React.useState(true);
   const [newCurrentUser, setnewCurrentUser] = React.useState("");
+  const [logbookReports,setLogbookReports]=React.useState(null)
   React.useEffect(() => {
     fetchData();
 
@@ -156,18 +157,7 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await response.data;
-      const allreports=await allLogbookReportsApi(userid)
-      let reportsIndex = menuData.items.findIndex(item => item.label === 'Reports');
       
-     
-        menuData.items[reportsIndex].items = allreports.map(report => ({
-          label: report,
-          path: `/workflow/reportview?selectedReport=${report}`,
-          items: null,
-          parent: 'Reports',
-          logo: null
-      }));
-
 
       console.log("Menudata: ", menuData);
       SetMenuJson(menuData.items);
@@ -175,12 +165,23 @@ export default function MiniDrawer({ children }) {
       console.error("Error fetching data:", error);
     }
   };
-  const handleLinkClick = (path,label) => {
-    
+  const handleLinkClick = async(path,label) => {
+    if(label!=='Reports'){
     navigate(path);
     setMenuShow(true);
     setOpen(false);
-    
+    }
+    else{
+      const allreports=await allLogbookReportsApi(userid)
+      
+     
+        setLogbookReports(allreports.map(report => ({
+          label: report,
+          path: `/workflow/reportview?selectedReport=${report}`,
+          
+      })));
+
+    }
   };
   const convertToInitials = (name) => {
     console.log("convertToInitials : ", name);
@@ -239,7 +240,7 @@ export default function MiniDrawer({ children }) {
                   minHeight: 48,
                   justifyContent: open ? "initial" : "center",
                   color: isSelected ? "#4097FF" : "",
-                  marginLeft: item.parent!==''?"-80px":isSelected ? "-5px" : "",
+                  marginLeft: isSelected ? "-5px" : "",
                 }}
                 onClick={() => handleLinkClick(item.path,item.label)}
               >{item.logo &&
@@ -360,7 +361,30 @@ export default function MiniDrawer({ children }) {
             </DrawerHeader>
             <Divider />
           </div>
-          <List>{menuJson && renderTree(menuJson)}</List>
+          <List>{menuJson&&(logbookReports===null) && renderTree(menuJson)}</List>
+          {/* Rendering of Logbook reports */}
+          <List>{logbookReports && 
+          logbookReports.map((itemLogbook,itemindex)=>{
+            const isSelected = location.pathname === itemLogbook.path;
+            return(<ListItem
+          >
+            <ListItemButton key={itemindex}
+                 sx={{
+                  minHeight: 48,
+                  justifyContent: open ? "initial" : "center",
+                  color: isSelected ? "#4097FF" : "",
+                  marginLeft: isSelected ? "-5px" : "",
+                }}
+                onClick={() => handleLinkClick(itemLogbook.path,itemLogbook.label)}
+              >
+                <ListItemText
+                  primary={itemLogbook.label}
+                  sx={{ opacity: open ? 1 : 0 }}
+                />
+              </ListItemButton>
+
+          </ListItem>)})
+          }</List>
           <Divider />
           <div
             className="fixedSection"
