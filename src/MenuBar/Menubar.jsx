@@ -28,6 +28,8 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { fas } from "@fortawesome/free-solid-svg-icons";
 import { far } from "@fortawesome/free-regular-svg-icons";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
+import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
+import { Container } from "react-bootstrap";
 
 library.add(fas);
 const drawerWidth = 240;
@@ -154,16 +156,31 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await response.data;
+      const allreports=await allLogbookReportsApi(userid)
+      let reportsIndex = menuData.items.findIndex(item => item.label === 'Reports');
+      
+     
+        menuData.items[reportsIndex].items = allreports.map(report => ({
+          label: report,
+          path: `/workflow/reportview?selectedReport=${report}`,
+          items: null,
+          parent: 'Reports',
+          logo: null
+      }));
+
+
       console.log("Menudata: ", menuData);
       SetMenuJson(menuData.items);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
-  const handleLinkClick = (path) => {
+  const handleLinkClick = (path,label) => {
+    
     navigate(path);
     setMenuShow(true);
     setOpen(false);
+    
   };
   const convertToInitials = (name) => {
     console.log("convertToInitials : ", name);
@@ -222,10 +239,10 @@ export default function MiniDrawer({ children }) {
                   minHeight: 48,
                   justifyContent: open ? "initial" : "center",
                   color: isSelected ? "#4097FF" : "",
-                  marginLeft: isSelected ? "-5px" : "",
+                  marginLeft: item.parent!==''?"-80px":isSelected ? "-5px" : "",
                 }}
-                onClick={() => handleLinkClick(item.path)}
-              >
+                onClick={() => handleLinkClick(item.path,item.label)}
+              >{item.logo &&
                 <ListItemIcon
                   sx={{
                     minWidth: 0,
@@ -237,6 +254,7 @@ export default function MiniDrawer({ children }) {
                 >
                   <FontAwesomeIcon icon={item.logo} />
                 </ListItemIcon>
+              }
                 <ListItemText
                   primary={item.label}
                   sx={{ opacity: open ? 1 : 0 }}
@@ -253,7 +271,9 @@ export default function MiniDrawer({ children }) {
                 timeout="auto"
                 unmountOnExit
               >
+                <Container style={{marginTop:'220px'}}>
                 <List>{renderTree(item.items)}</List>
+                </Container>
               </Collapse>
             ) : null}
           </ListItem>
