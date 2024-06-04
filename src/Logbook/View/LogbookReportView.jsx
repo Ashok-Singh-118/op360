@@ -15,12 +15,15 @@ import {
   Card,
   CircularProgress,
   Container,
+  Divider,
+  Grid,
   IconButton,
   Typography,
 } from "@mui/material";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import { extendTokenExpiration } from "../../helper/AuthService";
+import SaveIcon from "@mui/icons-material/Save";
 // import ReactPDF, {
 //   Document,
 //   Page,
@@ -174,7 +177,7 @@ const LogbookReportView = () => {
       setTimeout(() => {
         setShowDataGrid(true);
         setIsDelayedLoading(false);
-      }, 5000);
+      }, 1000);
     } catch (error) {
       setError("Error fetching logbook data");
       console.error(error);
@@ -271,80 +274,103 @@ const LogbookReportView = () => {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ background: "green", padding: "0" }}>
-      <Card variant="outlined">
-        <h1>Logbook View</h1>
-        <form onSubmit={handleSubmit}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-evenly",
-              alignItems: "center",
-            }}
-          >
-            <label>
-              Select Department:
-              <Dropdown
-                value={selectedDepartment}
-                options={departments}
-                onChange={(e) => setSelectedDepartment(e.value)}
-                placeholder="Select a Department"
-                required
-              />
-            </label>
-            <br />
-            <label>
-              Select Logbook:
-              <Dropdown
-                value={selectedLogbook}
-                options={logbooks}
-                onChange={(e) => {
-                  setSelectedLogbook(e.value);
-                }}
-                placeholder="Select a Logbook"
-                required
-              />
-            </label>
-            <label>
-              Select Version:
-              <Dropdown
-                value={selectedVersion}
-                options={versions}
-                onChange={(e) => {
-                  setSelectedVersion(e.value);
-                }}
-                placeholder="Select a Version"
-                required
-              />
-            </label>
-            <br />
-            <label>
-              From Date:
-              <Calendar
-                value={fromDate}
-                onChange={(e) => setFromDate(e.value)}
-                dateFormat="dd-mm-yy"
-                placeholder="From Date"
-                required
-              />
-            </label>
-            <br />
-            <label>
-              To Date:
-              <Calendar
-                value={toDate}
-                onChange={(e) => setToDate(e.value)}
-                dateFormat="dd-mm-yy"
-                placeholder="To Date"
-                required
-              />
-            </label>
-            <br />
-            <Button variant="contained" type="submit">
-              Submit
+    <Container maxWidth="lg" sx={{ padding: "0" }}>
+      <Card>
+        <Grid container sx={{ padding: "1rem 0.7rem" }}>
+          <Grid xs={10}>
+            <Typography sx={{ fontSize: "1.2rem", fontWeight: "600" }}>
+              Logbook View
+            </Typography>
+          </Grid>
+          <Grid xs={2}>
+            <Button size="small" variant="outlined" onClick={handleExportPDF}>
+              Export PDF
             </Button>
-          </div>
-        </form>
+          </Grid>
+        </Grid>
+        <Divider />
+        <Grid xs={12} sx={{ padding: "1rem 0.7rem" }}>
+          <form onSubmit={handleSubmit}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-evenly",
+                alignItems: "center",
+                columnGap: "0.6rem",
+              }}
+            >
+              <label>
+                Select Department:
+                <Dropdown
+                  value={selectedDepartment}
+                  options={departments}
+                  onChange={(e) => setSelectedDepartment(e.value)}
+                  placeholder="Select a Department"
+                  required
+                  style={{ width: "200px" }}
+                />
+              </label>
+              <br />
+              <label>
+                Select Logbook:
+                <Dropdown
+                  value={selectedLogbook}
+                  options={logbooks}
+                  onChange={(e) => {
+                    setSelectedLogbook(e.value);
+                  }}
+                  placeholder="Select a Logbook"
+                  required
+                  style={{ width: "270px" }}
+                />
+              </label>
+              <label>
+                Select Version:
+                <Dropdown
+                  value={selectedVersion}
+                  options={versions}
+                  onChange={(e) => {
+                    setSelectedVersion(e.value);
+                  }}
+                  placeholder="Select a Version"
+                  required
+                  style={{ width: "200px" }}
+                />
+              </label>
+              <br />
+              <label>
+                From Date:
+                <Calendar
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.value)}
+                  dateFormat="dd-mm-yy"
+                  placeholder="From Date"
+                  required
+                />
+              </label>
+              <br />
+              <label>
+                To Date:
+                <Calendar
+                  value={toDate}
+                  onChange={(e) => setToDate(e.value)}
+                  dateFormat="dd-mm-yy"
+                  placeholder="To Date"
+                  required
+                />
+              </label>
+              <br />
+              <Button
+                variant="contained"
+                type="submit"
+                sx={{ marginTop: "1.2rem" }}
+                // startIcon={<SaveIcon />}
+              >
+                Submit
+              </Button>
+            </div>
+          </form>
+        </Grid>
         {isLoading && (
           <div style={{ textAlign: "center", margin: "20px 0" }}>
             <CircularProgress />
@@ -355,31 +381,58 @@ const LogbookReportView = () => {
             <CircularProgress />
           </div>
         )}
+        <Divider />
         {showDataGrid && !isDelayedLoading && (
           <>
             <div>
               {gridData.length !== 0 ? (
                 <>
-                  <div
-                    style={{
-                      width: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                    }}
-                  >
+                  <Grid container sx={{ padding: "1rem 0.7rem" }}>
+                    <Grid xs={12}>
+                      <Typography
+                        sx={{ fontSize: "0.9rem", fontWeight: "600" }}
+                      >
+                        {gridData[currentIndex].formName}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+
+                  <Divider />
+                  <Grid container sx={{ padding: "1rem 0.7rem" }}>
+                    <Grid xs={3}>
+                      <p>
+                        Version Nuddmber:{" "}
+                        <span>{gridData[currentIndex].formversion}</span>
+                      </p>
+                    </Grid>
+                    <Grid xs={3}>
+                      <p>Format id: {formatId}</p>
+                    </Grid>
+                    <Grid xs={3}>
+                      <p>Document id: {documentId}</p>
+                    </Grid>
+                    <Grid xs={3}>
+                      <p>
+                        Time Stamp:{" "}
+                        {gridData[currentIndex].transactionTimestamp}
+                      </p>
+                    </Grid>
+                  </Grid>
+                  <Divider />
+
+                  {/* <div>
                     <div className="card flex justify-content-center">
-                      {/* <Image
+                       <Image
                       src="../components/shared/Image/Greenwave.jpg"
                       alt="Greenwave logo"
-                    /> */}
+                    />  
                     </div>
                     <div className="LogbookName">
                       <span>{gridData[currentIndex].formName}</span>
                     </div>
                     <div className="HeaderRightSideText">
                       <p>
-                        Version Number:{" "}
+                        Version Nuddmber:{" "}
                         <span>{gridData[currentIndex].formversion}</span>
                       </p>
                       <p>Format id: {formatId}</p>
@@ -389,33 +442,27 @@ const LogbookReportView = () => {
                         {gridData[currentIndex].transactionTimestamp}
                       </p>
                     </div>
-                  </div>
+                  </div> */}
                   <div>
-                    <Button
-                      style={{ margin: "20px" }}
-                      variant="contained"
-                      onClick={handleExportPDF}
-                    >
-                      Export PDF
-                    </Button>
-                  </div>
-                  <div>
-                    {isLoading ? (
+                     {isLoading ? (
                       <div>Loading...</div>
                     ) : (
                       <LogbookReportViewComponent
                         gridData={gridData[currentIndex]}
                       />
-                    )}
+                    )} 
                     <div
                       className="footer"
                       style={{
                         display: "flex",
-                        justifyContent: "space-around",
+                        justifyContent: "space-between",
                         width: "100%",
                       }}
                     >
-                      <div className="FooterLeftSide">
+                      <div
+                        className="FooterLeftSide"
+                        style={{ marginLeft: "2rem" }}
+                      >
                         <p>Greenwave Solutions Pvt Ltd.</p>
                         <p>
                           Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
@@ -426,7 +473,10 @@ const LogbookReportView = () => {
                         <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
                         <p>Email-info@greenwave.co.in</p>
                       </div>
-                      <div className="FooterRightSide">
+                      <div
+                        className="FooterRightSide"
+                        style={{ marginRight: "2rem" }}
+                      >
                         <p>Task Name: {taskName} </p>
                         <p>Job Id: {gridData[currentIndex].jobId} </p>
                         <p>Activity Name: {activityName} </p>
@@ -434,6 +484,7 @@ const LogbookReportView = () => {
                         <p>Activity Id: {gridData[currentIndex].activityId} </p>
                       </div>
                     </div>
+                    <Divider />
                     {gridData.length > 1 && (
                       <div>
                         <IconButton
