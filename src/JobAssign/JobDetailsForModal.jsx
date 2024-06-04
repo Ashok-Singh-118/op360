@@ -244,6 +244,7 @@ const JobDetailForModal = ({
   copytoallperformer,
   validationForJobDetailsForModal,
   setValidationForJobDetailsForModal,
+  setIsLoading
 }) => {
   async function fetchDataForAssetGroup() {
     let assetGroupData = await getAllAssetGroups();
@@ -255,6 +256,8 @@ const JobDetailForModal = ({
     }
 
     if (assetGroupData) {
+      assetGroupData?.unshift('All');
+
       setAssetGroupList(assetGroupData);
     }
   }
@@ -297,6 +300,7 @@ const JobDetailForModal = ({
   }
 
   const handleSelectedOption = (event, setSelectedOption) => {
+    setIsLoading(true)
     console.log("handleSelectedOption() called => ", event.target.value);
     setSelectedOption(event.target.value);
     console.log("Current Asset Group: ", assetGroup);
@@ -316,6 +320,7 @@ const JobDetailForModal = ({
     setTaskDropdownList(data);
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
     setUserEditedActivityDetails(false);
+    setIsLoading(false)
     // } catch (error) {
     //   console.error("Error fetching data:", error);
     // }
@@ -333,6 +338,9 @@ const JobDetailForModal = ({
     //event.stopPropagation();
     console.log("handleTaskChange : ", event);
     console.log("Selected value:", event.target.value);
+
+    setIsLoading(true)
+
     setTask(event.target.value);
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
     setUserEditedActivityDetails(false);
@@ -414,6 +422,7 @@ const JobDetailForModal = ({
       console.log("Total Activity Duration : ", total_activity_duration);
       setCurrentTotalActivityDuration(total_activity_duration);
     }
+    setIsLoading(false)
   };
 
   const fetchAllUserData = async () => {
@@ -468,6 +477,7 @@ const JobDetailForModal = ({
 
   const handleAssetChange = async (event) => {
     console.log("handleAssetChange() called => ", event.target.value);
+    setIsLoading(true)
 
     const selected_asset = event.target.value;
     let allAssetGroup_data = await getSelectedOptionTask(event.target.value); //This particular API is returning all assets so need to filter
@@ -489,11 +499,13 @@ const JobDetailForModal = ({
       }
     }
     setAssetGroup(event.target.value);
-    setSelectedOption(""); //user  is changing the main asset Group so we need to reset the resources
+    setSelectedOption(""); // * user  is changing the main asset Group so we need to reset the resources
     setTask("");
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
     setUserEditedActivityDetails(false);
     setCopytoallperformer(false);
+
+    setIsLoading(false)
 
     // if(assetGroup===''||selectedOption==='')
     // return;
@@ -551,6 +563,7 @@ const JobDetailForModal = ({
     };
 
   const handleChange = (event) => {
+    
     settoggleChecked(event.target.checked);
     performerAndAssetReset(); // The asset need to be reset too because the user might toggle this  and if a performer is not selected yet
     //performerAndAssetReset();
@@ -570,6 +583,7 @@ const JobDetailForModal = ({
 
   const handleFromDateChange = (newValue, setFromDate) => {
     console.log("handleFromDateChange() called => ", newValue);
+    setIsLoading(true)
     const currentTime = dayjs();
     const selectedTime = dayjs(newValue);
 
@@ -619,6 +633,7 @@ const JobDetailForModal = ({
     if (toggleChecked) {
       performerReset();
     }
+    setIsLoading(false)
   };
 
   const handleSnackBarClose = (event, reason) => {
@@ -654,9 +669,9 @@ const JobDetailForModal = ({
               // error={true}
               error={validationForJobDetailsForModal && assetGroup === ""}
             >
-              <MenuItem key={"All"} value={"All"}>
+              {/* <MenuItem key={"All"} value={"All"}>
                 {"All"}
-              </MenuItem>
+              </MenuItem> */}
               {assetGroupList.map((itm, index) => (
                 <MenuItem key={index} value={itm}>
                   {itm}

@@ -34,8 +34,7 @@ export default function UserHomeDashboard() {
     // setValue(newValue);
   };
 
-
-  const navigate = useNavigate();  
+  const navigate = useNavigate();
 
   useEffect(() => {
     // setCurrentUser({ userId: sessionStorage.getItem("username") });
@@ -59,7 +58,6 @@ export default function UserHomeDashboard() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-
           console.log("userbyuseri", data.payload);
 
           setCurrentUser(data.payload);
@@ -70,11 +68,9 @@ export default function UserHomeDashboard() {
             <UserDetails user={data.payload} transactions={transactions} />
           );
         })
-        .catch(e => {     
-          
+        .catch((e) => {
           navigate("/");
-        
-    });
+        });
     };
 
     fetchUserDetailsByUserId();
@@ -103,11 +99,9 @@ export default function UserHomeDashboard() {
 
           console.log(transactions);
         })
-        .catch(e => {     
-          
+        .catch((e) => {
           navigate("/");
-        
-    });
+        });
     };
 
     getTransactions();
@@ -163,11 +157,9 @@ export default function UserHomeDashboard() {
           } else {
           }
         })
-        .catch(e => {     
-          
+        .catch((e) => {
           navigate("/");
-        
-    });
+        });
     };
     changePassword();
   };
@@ -342,6 +334,7 @@ export default function UserHomeDashboard() {
               Confirm Password
             </label>
             <InputText
+<<<<<<< HEAD
               id="confirm password"
               placeholder="confirm Password"
               className="p-invalid mr-2"  
@@ -357,6 +350,11 @@ export default function UserHomeDashboard() {
 
               }}
               value={confirmPassword}
+=======
+              id="old password"
+              placeholder="Old Password"
+              className="p-invalid mr-2"
+>>>>>>> fd684ebc0d49bd5fbf8273e4137dae80467a0d98
             />
 
             {confirmPassword ? null : (
@@ -364,23 +362,26 @@ export default function UserHomeDashboard() {
             )}
           </div>
 
-
           <div className="flex flex-wrap align-items-center mb-3 gap-2">
             <label htmlFor="bt" className="p-sr-only">
               Submit
             </label>
             <Button
               id="bt"
+<<<<<<< HEAD
               placeholder="Confirm Password"
               className="p-invalid mr-2"  
               onClick={passwordUpdateHandler}
+=======
+              placeholder="Old Password"
+              className="p-invalid mr-2"
+>>>>>>> fd684ebc0d49bd5fbf8273e4137dae80467a0d98
             />
 
             {newPassword !== confirmPassword ? null : (
-              <Message severity="error" text="Passwords must match"/>
+              <Message severity="error" text="Passwords must match" />
             )}
           </div>
-
         </div>
       </div>
     );
@@ -388,7 +389,7 @@ export default function UserHomeDashboard() {
 
   return (
     <>
-      <Container maxWidth="md">
+      <Container maxWidth="lg">
         <Card sx={{ padding: "0.8rem" }}>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
             <Tabs

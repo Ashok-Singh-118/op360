@@ -45,7 +45,7 @@ export default function ActivityReviewer() {
   const reviewer = sessionStorage.getItem("username");
   const [filter, setFilter] = useState("");
   const [showpipispinner,setShowpipispinner]=useState(true)
-  const [isDisabled,setDisabled]=useState(false)
+  const [isDisabled,setDisabled]=useState([])
 
   const fetchData = async () => {
     try {
@@ -72,7 +72,7 @@ export default function ActivityReviewer() {
   const handleUseeffectFunctions=async()=>{
     await fetchData();
     setShowpipispinner(false)
-    setDisabled(false)
+    setDisabled([])
   }
   React.useEffect(() => {
     handleUseeffectFunctions()

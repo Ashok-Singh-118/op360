@@ -27,7 +27,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { deleteJobDetails, fetchAllUsers, getAllGroupId, getPerformerAvailability, saveJobDetails } from "./JobAssignAPI";
+import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability, saveJobDetails } from "./JobAssignAPI";
 import Fab from '@mui/material/Fab';
 import AddIcon from '@mui/icons-material/Add';
 import UpgradeIcon from '@mui/icons-material/Upgrade';
@@ -39,6 +39,7 @@ import{
 Typography,
 } from "@mui/material";
 import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
+import { RotatingLines } from 'react-loader-spinner'
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -85,6 +86,8 @@ export default function EventModal({
   
   //     setSnackbarOpen(false);
   //   };
+
+  const [isLoading,setIsLoading]=useState(false)
 
   const[confirmationDialog,setConfirmationDialog]=useState(false)
 
@@ -238,11 +241,18 @@ export default function EventModal({
 
     const handleFromDateChange = (newvalue) => {
       console.log('handleFromDateChange() called ');
+      setIsLoading(true)
       let copyEventJob = { ...eventJobDetails };
       let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
       console.log("Minute Difference : ", differenceInMinutes);
       console.log("Current Job Object Time : ", dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss"));
       console.log("Event Job Details : ", eventJobDetails);
+
+
+
+      //* Check for the Asset or the Performer is available or not 
+      const performerOrAssetAvailable=[];
+
   
       
       let newStartDate = dayjs(newvalue);
@@ -257,8 +267,25 @@ export default function EventModal({
         //const duration = endTime.diff(startTime, 'millisecond');
         console.log('Current Performer : ',obj.performer)
 
-        // let performerAvailabilityList = await getPerformerAvailability(newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.performer);
-        // console.log('Performer Available ? ',performerAvailabilityList)
+          //* Check for the Asset or the Performer is available or not
+        const performerAvailabilityList = await getPerformerAvailability(newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.performer);
+        console.log('Performer Available ? ',performerAvailabilityList.length===0)
+
+        let assetAvailabilityList=[];
+        if(obj.assetId)
+          {
+         assetAvailabilityList= await getAssetAvailability(
+          newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.assetId
+        );
+      }
+
+
+        if(performerAvailabilityList?.length>0)
+          performerOrAssetAvailable.push(false)
+
+        if((obj.assetId ?? '') && assetAvailabilityList?.length > 0)
+          performerOrAssetAvailable.push(false)
+          
         
         return createActivity(
           obj.taskId || null,
@@ -316,8 +343,19 @@ export default function EventModal({
         );
     });
 
+    if(performerOrAssetAvailable.includes(false))
+      {
+        setSeverityText('Performer or Asset unavailable !')
+        setSeverityType('error')
+        setSnackbarOpen(true)
+        // setEventJobDetails(eventJobDetails)
+        setIsLoading(false)
+        return;
+      }
+      setEventJobDetails()
     copyEventJob.task.activityList=newList
     console.log("Json after datetime change : ",copyEventJob)
+    setIsLoading(false)
       setEventJobDetails(copyEventJob);
   }
   
@@ -345,6 +383,14 @@ export default function EventModal({
 
     />
     <div style={{ position: 'fixed', top: 20, right: 100 }}>
+    <div>
+                          {isLoading&&<RotatingLines  
+                            visible={true}
+                            height="20"
+                            width="20"
+                            strokeWidth="5" 
+                          />}
+                        </div>
       
      <Button variant='contained' sx={{marginLeft:'20px'}}
      onClick={handleEventUpdateClick}
@@ -395,7 +441,7 @@ export default function EventModal({
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
   //   Job has started !
   // </Typography>
-  <Chip  variant="outlined" label='Job has started !' v></Chip>
+  <Chip  variant="outlined" color='warning' label='Job has started !'></Chip>
 )}
 {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>

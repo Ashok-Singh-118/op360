@@ -96,12 +96,13 @@ export default function Admin() {
     const fetchData = async () => {
       const options = {
         method: "GET",
-        headers: { "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
-         },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
       };
 
-      await fetch(usersDataUrl,options)
+      await fetch(usersDataUrl, options)
         .then((resp) => resp.json())
         .then((data) => {
           let userDataPayload = data.payload;
@@ -126,9 +127,10 @@ export default function Admin() {
 
       const options = {
         method: "GET",
-        headers: { "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
-         },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
       };
 
       await fetch(getTransactionsByUserId + user.userId, options)
@@ -146,16 +148,14 @@ export default function Admin() {
   // based on if it's a newly added group, it will fetch all group details
 
   useEffect(() => {
-
     const fetchAllGroups = async () => {
-
       const options = {
         method: "GET",
-        headers: { "Content-Type": "application/json" ,
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
-  
 
       await fetch(
         "http://localhost:8082/usermodule/getallgroupdetails",
@@ -174,19 +174,19 @@ export default function Admin() {
 
   // based on selected user it will get the user details
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
-
 
     const fetchGroupNamesByUserId = async () => {
       await fetch(
         "http://localhost:8082/usermodule/getgroupnamesbyuserid?userId=" +
-          selectedUser.userId , options
+          selectedUser.userId,
+        options
       )
         .then((resp) => resp.json())
         .then(
@@ -203,17 +203,19 @@ export default function Admin() {
   }, [selectedUser]);
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
-
     const fetchAllDepartments = async () => {
-      await fetch("http://localhost:8082/usermodule/getalldeptartments",options)
+      await fetch(
+        "http://localhost:8082/usermodule/getalldeptartments",
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           setAllDepartments(data.payload);
@@ -226,17 +228,16 @@ export default function Admin() {
   }, [departmentAdded]);
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
-
     const fetchAllWorkflowPageList = async () => {
-      await fetch("http://localhost:8082/usermodule/getallpagemap",options)
+      await fetch("http://localhost:8082/usermodule/getallpagemap", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data.payload);
@@ -258,9 +259,10 @@ export default function Admin() {
     const addGroup = async () => {
       const options = {
         method: "POST",
-        headers: { "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
-         },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
         body: JSON.stringify(data),
       };
 
@@ -289,10 +291,10 @@ export default function Admin() {
     const addDepartment = async () => {
       const options = {
         method: "POST",
-        headers: { "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
-         },
-
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
       };
 
       await fetch(
@@ -315,8 +317,9 @@ export default function Admin() {
     const addDepartment = async () => {
       const options = {
         method: "POST",
-        headers: { "Content-Type": "application/json" ,
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
 
@@ -352,7 +355,7 @@ export default function Admin() {
     data.group = groups;
 
     //=====================TAKE USER INFO FROM SESSION=====================//
-    data.createdBy = sessionStorage.getItem('username');
+    data.createdBy = sessionStorage.getItem("username");
 
     // data.createdBy = "info@greenwave.co.in";
 
@@ -387,11 +390,11 @@ export default function Admin() {
     console.log(data.passwordExpiryDate);
 
     const addUser = async () => {
-     
       const options = {
         method: "POST",
-        headers: { "Content-Type": "application/json" ,
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -414,8 +417,9 @@ export default function Admin() {
     const updateUser = async () => {
       const options = {
         method: "POST",
-        headers: { "Content-Type": "application/json" ,
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -528,8 +532,9 @@ export default function Admin() {
 
       const options = {
         method: "PUT",
-        headers: { "Content-Type": "application/json" ,
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -589,18 +594,19 @@ export default function Admin() {
   };
 
   useEffect(() => {
-
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const fetchTransactions = async () => {
       await fetch(
         "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
-          selectedUser.userId, options
+          selectedUser.userId,
+        options
       )
         .then((resp) => resp.json())
         .then((data) => {
@@ -775,7 +781,7 @@ export default function Admin() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ padding: "0 !important" ,background:"blue"}}>
+    <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
       <div className="Admin">
         <Toast ref={toast} style={{ zIndex: "9999" }} />
         {/* <Card>

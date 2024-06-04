@@ -75,7 +75,7 @@ const JobPerformer = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [filter, setFilter] = useState("");
   const [showpipispinner,setShowpipispinner]=useState(true)
-  const [isDisabledButton,setDisabledButton]=useState(false)
+  const [isDisabledButton,setDisabledButton]=useState([])
    //const performer='ashok.singh@greenwave.co.in'
   const performer = sessionStorage.getItem("username");
   const setInitialStates = () => {
@@ -313,7 +313,7 @@ const JobPerformer = () => {
   const handleUseeffectFunctions=async()=>{
     await fetchData()
     setShowpipispinner(false)
-    setDisabledButton(false)
+    setDisabledButton([])
   }
   useEffect(() => {
     handleUseeffectFunctions();

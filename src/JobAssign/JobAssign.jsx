@@ -31,9 +31,9 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { styled } from "@mui/material/styles";
-import JobDetailForm from "./JobDetailForm";
-import { Form, Formik, useField } from "formik";
-import { FORM_VALIDATION, INITIAL_FORM_STATE } from "./FormikMetaData";
+// import JobDetailForm from "./JobDetailForm";
+// import { Form, Formik, useField } from "formik";
+// import { FORM_VALIDATION, INITIAL_FORM_STATE } from "./FormikMetaData";
 import ActivityDetails from "./ActivityDetails";
 import { CheckBox } from "@mui/icons-material";
 import JobDetailForModal from "./JobDetailsForModal";
@@ -54,7 +54,8 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import ListSubheader from "@mui/material/ListSubheader";
 import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker";
 import CircularProgress from "@mui/material/CircularProgress";
-
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import { RotatingLines } from 'react-loader-spinner'
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
 // function _handleSubmit(values, actions, activeStep, setActiveStep) {
@@ -167,6 +168,9 @@ const JobAssign = () => {
 
   //for disabling save button
   const [isSaveDisabled, setIsSaveDisabled] = useState(false);
+
+  //for showing something is getting processed
+  const [isLoading,setIsLoading]=useState(false)
 
   const handleReset = () => {
     setActiveStep(0);
@@ -1436,6 +1440,16 @@ const JobAssign = () => {
                     return (
                       <Step key={label}>
                         <StepLabel {...labelProps}>{label}</StepLabel>
+                        <div>{activeStep>index &&<CheckCircleRoundedIcon fontSize="medium" sx={{ color: "#1A5D1A" }}/>}</div>
+
+                        <div>
+                          {isLoading&&activeStep===index&& <RotatingLines  
+                            visible={true}
+                            height="20"
+                            width="20"
+                            strokeWidth="5" 
+                          />}
+                        </div>
                       </Step>
                     );
                   })}
@@ -1529,6 +1543,7 @@ const JobAssign = () => {
                             }
                             allAssetGroupData={allAssetGroupData}
                             setAllAssetGroupData={setAllAssetGroupData}
+                            setIsLoading={setIsLoading}
                           />
                         </Container>
                       </Grid>
@@ -1591,6 +1606,7 @@ const JobAssign = () => {
                       severityText={severityText}
                       severityType={severityType}
                       snackbarOpen={snackbarOpen}
+                      setIsLoading={setIsLoading}
                     />
                     <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
                       <Button

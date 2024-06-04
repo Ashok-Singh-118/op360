@@ -1,3 +1,4 @@
+import { Grid, Typography } from "@mui/material";
 import { MultiSelect } from "primereact/multiselect";
 
 export default function GroupAndDepartment(props) {
@@ -8,40 +9,54 @@ export default function GroupAndDepartment(props) {
 
   return (
     <>
-      <span>
-        <label style={{ position: "relative", left: "28rem", bottom : "15rem",fontSize : '1.2rem'}}>
-          Select groups
-        </label>
-      </span>
+      <Grid container>
+        <Grid
+          sx={{
+            border: "1px solid divider",
+            borderColor: "divider",
+          }}
+          xs={3}
+        >
+          <Typography>Select Groups</Typography>
+        </Grid>
+        <Grid xs={3}>
+          <MultiSelect
+            style={{ width: "200px" }}
+            value={selectedGroupList}
+            options={groups}
+            optionLabel="groupName"
+            placeholder="Select Groups"
+            onChange={(e) => {
+              props.setSelectedGroupList(e.value);
 
-      <MultiSelect
-        value={selectedGroupList}
-        options={groups}
-        optionLabel="groupName"
-        placeholder="Select groups"
-        onChange={(e) => {
-          props.setSelectedGroupList(e.value);
+              console.log(e.value);
+            }}
+          />
+        </Grid>
+        <Grid
+          sx={{
+            border: "1px solid divider",
+            borderColor: "divider",
+          }}
+          xs={3}
+        >
+          <Typography>Select Departments</Typography>
+        </Grid>
+        <Grid xs={3}>
+          <MultiSelect
+            style={{ width: "200px" }}
+            value={selectedDepartmentList}
+            options={depts}
+            placeholder="Select departments"
+            onChange={(e) => {
+              props.setSelectedDepartmentList(e.value);
 
-          console.log(e.value);
-        }}
-        style={{ position: "relative", left: "30rem", bottom : "15rem",fontSize : '1.2rem'}}/>
-
-      <span>
-        <label style={{ position: "relative", left: "8rem", bottom: "8rem" ,fontSize : '1.2rem'}}>
-          Select depts
-        </label>
-      </span>
-
-      <MultiSelect
-        value={selectedDepartmentList}
-        options={depts}
-        placeholder="Select departments"
-        onChange={(e) => {
-          props.setSelectedDepartmentList(e.value);
-
-          console.log(props.selectedDepartmentList);
-        }}
-        style={{ position: "relative", left: "10rem", bottom: "8rem" ,fontSize : '1.2rem'}}/>
+              console.log(props.selectedDepartmentList);
+            }}
+            //style={{ position: "relative", left: "10rem", bottom: "8rem" ,fontSize : '1.2rem'}}
+          />
+        </Grid>
+      </Grid>
     </>
   );
 }

@@ -146,7 +146,7 @@ const handleFileUpload = (event,rowData) => {
   }
   
   const handleStartButtonClick = (data) => {
-    setDisabled(true)
+    setDisabled(...isDisabled,data)
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
       //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
@@ -413,7 +413,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled===true||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
                   </Button>
                 </TableCell>
@@ -504,7 +504,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled===true||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
                   </Button>
                 </TableCell>
@@ -593,7 +593,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled===true||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
                   </Button>
                 </TableCell>

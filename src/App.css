@@ -3,6 +3,7 @@ body{
   /* transform: scaleX(0.45);
   transform: scaleY(0.95); */
   background-color: #F3F6F8 !important;
+   
   }
   
   .CurrentUserStatus{
@@ -50,6 +51,20 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.5rem 0.5rem;
   font-size: 0.8rem;
 }
+.UserInfoTableStyle.p-datatable .p-datatable-thead > tr > th {
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 0.5rem 0.5rem;
+}
+.UserInfoTableStyle.p-datatable .p-column-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.UserInfoTableStyle.p-datatable .p-datatable-tbody > tr > td{
+  padding: 0.5rem 0.5rem;
+  text-align: center;
+}
 
 .newresetDialog.p-dialog{
   box-shadow: none !important;
@@ -58,7 +73,11 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.5rem 1rem !important;
 }
 .newresetDialog.p-dialog .p-dialog-header{padding: 0.5rem 1rem 0.5rem 1rem !important}
+/* Dropdown */
+.p-dropdown-items-wrapper{
+  max-width: 200px !important;
 
+}
 
 .MuiDrawer-paper::-webkit-scrollbar {
   display: none;

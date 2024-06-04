@@ -24,7 +24,16 @@ import { Router, useNavigate, useLocation } from "react-router-dom";
 import { InputNumber } from "primereact/inputnumber";
 import AssetDialog from "./AssetDialog";
 import { ToggleButton } from "primereact/togglebutton";
-import { Grid, Paper, styled } from "@mui/material";
+import {
+  Card,
+  Container,
+  Divider,
+  Grid,
+  IconButton,
+  Paper,
+  Typography,
+  styled,
+} from "@mui/material";
 import { Tag } from "primereact/tag";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
@@ -34,6 +43,7 @@ import { Toast } from "primereact/toast";
 // import { Panel } from "primereact/panel";
 // import { Splitter, SplitterPanel } from "primereact/splitter";
 // import { Container, Row, Col } from "react-bootstrap";
+import HomeIcon from "@mui/icons-material/Home";
 
 export default function AddTaskFormDialog(props) {
   const [activeIndex, setActiveIndex] = useState(1);
@@ -358,7 +368,13 @@ export default function AddTaskFormDialog(props) {
             // if(toast && toast.current)
             // toast.current.show({severity:'success', summary: 'Success', detail:'Task saved', life: 3000});
 
-            alert("task added");
+            //alert("task added");
+            toast.current.show({
+              severity: "success",
+              //summary: "success",
+              detail: "Task added",
+              life: 3000,
+            });
 
             setTaskAdded(!taskAdded);
 
@@ -565,12 +581,12 @@ export default function AddTaskFormDialog(props) {
 
   useEffect(() => {
     const options = {
-      method: "POST",
+      //method: "GET",                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
-      body: JSON.stringify(activity),
+      // body: JSON.stringify(activity),
     };
 
     const fetchTask = async () => {
@@ -1482,180 +1498,165 @@ export default function AddTaskFormDialog(props) {
   return (
     <>
       {/* <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} > */}
-
-      <div className="card flex justify-content-center">
-        <Toast ref={toast} />
-
-        <Button
-          type="button"
-          icon="pi pi-home"
-          onClick={() => {
-            navigate("/workflow/taskmaster");
-          }}
-          style={{ position: "relative", bottom: "2rem", left: "5rem" }}
-        />
-
-        <Stepper
-          ref={stepperRef}
-          style={{ flexBasis: "50rem", textAlign: "center" }}
+      <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
+        <div
+          //className="card flex justify-content-center"
+          style={{ background: "white" }}
         >
-          <StepperPanel header="Task Creation">
-            <div className="flex flex-column h-12rem">
-              <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
-                {/* <TaskCreation
-                        taskName={taskName}
-                        setTaskName={setTaskName}
-                        reviewer={reviewer}
-                        setReviewer={setReviewer}
-                        users={users}
-                        setTaskAdded={setTaskAdded}
-                        taskDraftHandler={taskDraftHandler}
-                        description={description}
-                        setDescription={setDescription}
-                      /> */}
-
-                {/* <h1 >Task Creation</h1> */}
-
-                <span>
-                  <h3
-                    style={{
-                      position: "relative",
-                      left: "15rem",
-                      bottom: "1rem",
-                    }}
-                  >
-                    Task Name
-                  </h3>
-                </span>
-
-                <InputText
-                  value={taskName}
-                  placeholder="Enter task name"
-                  onChange={(e) => {
-                    setTaskName(e.target.value);
-
-                    // console.log(e.target.value);
-                  }}
-                  style={{ position: "relative", left: "18rem" ,bottom : '1rem'}}
-                />
-
-                <span>
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "26rem",
-                      top: "3rem",
-                    }}
-                  >
-                    Description
-                  </h3>
-                </span>
-                <InputTextarea
-                  value={description}
-                  placeholder="Enter description"
-                  onChange={(e) => {
-                    setDescription(e.target.value);
-
-                    console.log(e.target.value);
-                  }}
-                  required
-                  style={{ position: "relative", right: "14rem" }}
-                />
-
-                <br />
-
-                <span>
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "26rem",
-                      top: "3rem",
-                    }}
-                  >
-                    Select Reviewer
-                  </h3>
-                </span>
-                <Dropdown
-                  value={reviewer}
-                  placeholder="Select reviewer"
-                  options={users}
-                  optionLabel="userName"
-                  required
-                  onChange={(e) => {
-                    setReviewer(e.value);
-
-                    console.log(e.value);
-                  }}
-                  style={{ position: "relative", left: "19rem" }}
-                />
-
-                <GroupAndDepartment
-                  groups={groups}
-                  selectedGroupList={selectedGroupList}
-                  selectedDepartmentList={selectedDepartmentList}
-                  setSelectedGroupList={setSelectedGroupList}
-                  setSelectedDepartmentList={setSelectedDepartmentList}
-                  depts={depts}
-                  task={task}
-                />
-
-                {console.log(selectedDepartmentList)}
-
-                {/* 
-<AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
-                setSelectedNode={setSelectedNode}/>  */}
-
-                <label
-                  style={{
-                    position: "relative",
-                    right: "16rem",
-                    top: "0rem",
-                    fontSize: "1.2rem",
-                  }}
-                >
-                  Select Asset Group
-                </label>
-                <Dropdown
-                  options={assetGroups}
-                  optionLabel="groupName"
-                  value={assetGroup}
-                  onChange={(e) => setAssetGroup(e.value)}
-                  placeholder="Select Asset Group"
-                  style={{
-                    position: "relative",
-                    right: "14rem",
-                    bottom: "0rem",
-                    fontSize: "1.2rem",
-                  }}
-                />
-                {/* </Panel> */}
-
-                {/* <Button label="Add" type="button" onClick={taskDraftHandler} style={{position : 'relative',top : 15}}/> */}
-              </div>
-              <div className="flex pt-4 justify-content-end">
-                <br />
-                <Button
-                  label="Save Task as Draft & Proceed"
-                  icon="pi pi-arrow-right"
-                  iconPos="right"
+          <Toast ref={toast} />
+          <Card>
+            <div>
+              <div
+                style={{
+                  padding: "0.3rem 0.7rem",
+                  display: "flex",
+                  alignItems: "center",
+                  columnGap: "0.3rem",
+                }}
+              >
+                <IconButton
+                  color="info"
                   onClick={() => {
-                    let resp = taskDraftHandler();
-
-                    if (resp === "ERROR") return;
-
-                    if (task && dataRef) dataRef.current = task;
-
-                    console.log(dataRef.current);
-
-                    stepperRef.current.nextCallback();
+                    navigate("/workflow/taskmaster");
                   }}
-                  style={{ position: "relative", top: "2rem" }}
-                />
+                  aria-label="home"
+                >
+                  <HomeIcon />
+                </IconButton>
+                {/* <Button
+                  type="button"
+                  icon="pi pi-home"
+                  size="small"
+                  rounded
+                  onClick={() => {
+                    navigate("/workflow/taskmaster");
+                  }}
+                /> */}
+                <Typography sx={{ fontWeight: 600, fontSize: "0.8rem" }}>
+                  Create Task
+                </Typography>
               </div>
-            </div>
-          </StepperPanel>
+              <Divider />
+              <div>
+                <Stepper ref={stepperRef} orientation="vertical">
+                  <StepperPanel header="Task Creation">
+                    <>
+                      <Grid container>
+                        <Grid
+                          sx={{
+                            border: "1px solid divider",
+                            borderColor: "divider",
+                          }}
+                          xs={3}
+                        >
+                          <Typography>Task Name</Typography>
+                        </Grid>
+                        <Grid xs={3}>
+                          <InputText
+                            value={taskName}
+                            placeholder="Enter Task Name"
+                            style={{ width: "200px" }}
+                            onChange={(e) => {
+                              setTaskName(e.target.value);
+                            }}
+                          />
+                        </Grid>
+                        <Grid xs={3}>
+                          <Typography>Description</Typography>
+                        </Grid>
+                        <Grid xs={3}>
+                          <InputTextarea
+                            value={description}
+                            style={{ width: "200px" }}
+                            placeholder="Enter Description"
+                            onChange={(e) => {
+                              setDescription(e.target.value);
 
-          {/* <StepperPanel header="Groups And Depts">
+                              console.log(e.target.value);
+                            }}
+                            required
+                          />
+                        </Grid>
+                        <Grid xs={3}>
+                          <Typography>Select Reviewer</Typography>
+                        </Grid>
+                        <Grid xs={3}>
+                          <Dropdown
+                            value={reviewer}
+                            placeholder="Select Reviewer"
+                            options={users}
+                            optionLabel="userName"
+                            required
+                            maxWidth={200}
+                            className="dropdownSectionWidth"
+                            style={{ width: "200px", maxWidth: "200px" }}
+                            onChange={(e) => {
+                              setReviewer(e.value);
+
+                              console.log(e.value);
+                            }}
+                          />
+                        </Grid>
+                        <Grid xs={3}>
+                          <Typography>Select Asset Group</Typography>
+                        </Grid>
+                        <Grid xs={3}>
+                          <Dropdown
+                            options={assetGroups}
+                            optionLabel="groupName"
+                            style={{ width: "200px" }}
+                            value={assetGroup}
+                            onChange={(e) => setAssetGroup(e.value)}
+                            placeholder="Select Asset Group"
+                          />
+                        </Grid>
+                      </Grid>
+                      <br />
+                      <GroupAndDepartment
+                        groups={groups}
+                        selectedGroupList={selectedGroupList}
+                        selectedDepartmentList={selectedDepartmentList}
+                        setSelectedGroupList={setSelectedGroupList}
+                        setSelectedDepartmentList={setSelectedDepartmentList}
+                        depts={depts}
+                        task={task}
+                      />
+                      <div className="flex py-4">
+                        <Button
+                          size="small"
+                          label="Save Task as Draft & Proceed"
+                          icon="pi pi-arrow-right"
+                          iconPos="right"
+                          onClick={() => {
+                            let resp = taskDraftHandler();
+                            if (resp === "ERROR") return;
+                            if (task && dataRef) dataRef.current = task;
+                            console.log(dataRef.current);
+                            stepperRef.current.nextCallback();
+                          }}
+                        />
+                      </div>
+
+                      {/* <Button
+                          label="Save Task as Draft & Proceed"
+                          icon="pi pi-arrow-right"
+                          iconPos="right"
+                          onClick={() => {
+                            let resp = taskDraftHandler();
+
+                            if (resp === "ERROR") return;
+
+                            if (task && dataRef) dataRef.current = task;
+
+                            console.log(dataRef.current);
+
+                            stepperRef.current.nextCallback();
+                          }}
+                        /> */}
+                    </>
+                  </StepperPanel>
+
+                  {/* <StepperPanel header="Groups And Depts">
                 <div className="flex flex-column h-12rem">
                     <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
 
@@ -1666,12 +1667,12 @@ export default function AddTaskFormDialog(props) {
                 </div>
                 <div className="flex pt-4 justify-content-between"> */}
 
-          {/* <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} /> */}
-          {/* <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
+                  {/* <Button label="Back" severity="secondary" icon="pi pi-arrow-left" onClick={() => stepperRef.current.prevCallback()} /> */}
+                  {/* <Button label="Next" icon="pi pi-arrow-right" iconPos="right" onClick={() => stepperRef.current.nextCallback()} />
                 </div>
             </StepperPanel> */}
 
-          {/* <StepperPanel header="Asset">
+                  {/* <StepperPanel header="Asset">
                 <div className="flex flex-column h-12rem">
                     <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
 
@@ -1686,85 +1687,59 @@ export default function AddTaskFormDialog(props) {
                 </div>
             </StepperPanel> */}
 
-          <h3>Task : {task ? task.taskName : ""}</h3>
+                  <h3>Task : {task ? task.taskName : ""}</h3>
 
-          <StepperPanel header="Activity">
-            <div className="flex flex-column h-12rem">
-              <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
-                {/* <ActivityCreation
+                  <StepperPanel header="Activity">
+                    <div className="flex flex-column h-12rem">
+                      <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+                        {/* <ActivityCreation
                   setActivityDialogVisible={setActivityDialogVisible}
                   activityDialogVisible={activityDialogVisible}
                   assetGroup={assetGroup}
                   logbooks={props.logbooks}
                 /> */}
 
-                <div 
-                style={{ position: "relative", left: "30rem" }} 
-                >
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "12.5rem",
-                      top: "3.3rem",
-                    }}
-                  >
-                    Activity Name
-                  </h3>
-                  <InputText
-                    value={activityName}
-                    placeholder="Enter Activity name"
-                    onChange={(e) => {
-                      // if(task){
+                        <div>
+                          <h3>Activity Name</h3>
+                          <InputText
+                            value={activityName}
+                            placeholder="Enter Activity name"
+                            onChange={(e) => {
+                              // if(task){
 
-                      //     task.activityList.forEach(activity => {
+                              //     task.activityList.forEach(activity => {
 
-                      //         if(e.target.value === activity.activityName){
+                              //         if(e.target.value === activity.activityName){
 
-                      //           toast.current.show({severity:'warn', summary: 'Warning', detail:'Toast already exists', life: 3000});
+                              //           toast.current.show({severity:'warn', summary: 'Warning', detail:'Toast already exists', life: 3000});
 
-                      //         }
+                              //         }
 
-                      //     });
+                              //     });
 
-                      // }
-                      // else
-                      setActivityName(e.target.value);
-                    }}
-                  />
+                              // }
+                              // else
+                              setActivityName(e.target.value);
+                            }}
+                          />
 
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "12.5rem",
-                      top: "3.3rem",
-                    }}
-                  >
-                    Activity Identity
-                  </h3>
-                  <InputText
-                    value={activityId}
-                    placeholder="Enter Activity Identity(max 6)"
-                    onChange={(e) => setActivityId(e.target.value)}
-                    maxLength={6}
-                  />
+                          <h3>Activity Identity</h3>
+                          <InputText
+                            value={activityId}
+                            placeholder="Enter Activity Identity(max 6)"
+                            onChange={(e) => setActivityId(e.target.value)}
+                            maxLength={6}
+                          />
 
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "12.5rem",
-                      top: "3.3rem",
-                    }}
-                  >
-                    Add Asset
-                  </h3>
-                  <Button
-                    type="button"
-                    label="Add Asset & Logbook"
-                    onClick={() => setAssetDialogVisible(true)}
-                    disabled={treeData && !treeData.id}
-                  />
+                          <h3>Add Asset</h3>
+                          <Button
+                            type="button"
+                            label="Add Asset & Logbook"
+                            onClick={() => setAssetDialogVisible(true)}
+                            disabled={treeData && !treeData.id}
+                          />
 
-                  {/* <AssetDialogForNewTask
+                          {/* <AssetDialogForNewTask
                     onHide={() => setAssetDialogVisible(false)}
                     treeData={treeData}
                     logbooks={logbooks}
@@ -1782,209 +1757,210 @@ export default function AddTaskFormDialog(props) {
                     setAssetData={setAssetData}
                   /> */}
 
-                  <AssetDialog
-                    onHide={() => setAssetDialogVisible(false)}
-                    treeData={treeData}
-                    logbooks={logbooks}
-                    selectedLogbook={selectedLogbook}
-                    setSelectedLogbook={setSelectedLogbook}
-                    setSelectedNode={setSelectedNode}
-                    assetDialogVisible={assetDialogVisible}
-                    setAssetDialogVisible={setAssetDialogVisible}
-                    selectedAssets={selectedAssets}
-                    setSelectedAssets={setSelectedAssets}
-                    activityName={activityName}
-                    count={count}
-                    setCount={setCount}
-                    activityUpdated={activityUpdated}
-                    assetData={assetData}
-                    setAssetData={setAssetData}
-                    selectedActivity={selectedActivity}
-                  />
+                          <AssetDialog
+                            onHide={() => setAssetDialogVisible(false)}
+                            treeData={treeData}
+                            logbooks={logbooks}
+                            selectedLogbook={selectedLogbook}
+                            setSelectedLogbook={setSelectedLogbook}
+                            setSelectedNode={setSelectedNode}
+                            assetDialogVisible={assetDialogVisible}
+                            setAssetDialogVisible={setAssetDialogVisible}
+                            selectedAssets={selectedAssets}
+                            setSelectedAssets={setSelectedAssets}
+                            activityName={activityName}
+                            count={count}
+                            setCount={setCount}
+                            activityUpdated={activityUpdated}
+                            assetData={assetData}
+                            setAssetData={setAssetData}
+                            selectedActivity={selectedActivity}
+                          />
 
-                  {assetData && assetData.length ? (
-                    <div
-                      style={{
-                        position: "relative",
-                        bottom: "3.0rem",
-                        left: "14rem",
-                        maxWidth: "30%",
-                      }}
-                    >
-                      <DataTable
-                        value={assetData}
-                        style={{
-                          position: "relative",
-                          top: "5rem",
-                          left: "15rem",
-                          minWidth: "70%",
-                        }}
-                        stripedRows
-                        header="Existing assets and logbook"
-                      >
-                        <Column field="assetName" header="Asset Name" />
-                        <Column field="logbook" header="Logbook" />
-                      </DataTable>
-                    </div>
-                  ) : (
-                    <h3>{activityName} does not have assets</h3>
-                  )}
+                          {assetData && assetData.length ? (
+                            <div>
+                              <DataTable
+                                value={assetData}
+                                style={{
+                                  position: "relative",
+                                  top: "5rem",
+                                  left: "15rem",
+                                  minWidth: "70%",
+                                }}
+                                stripedRows
+                                header="Existing assets and logbook"
+                              >
+                                <Column field="assetName" header="Asset Name" />
+                                <Column field="logbook" header="Logbook" />
+                              </DataTable>
+                            </div>
+                          ) : (
+                            <h3>{activityName} does not have assets</h3>
+                          )}
 
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "12.5rem",
-                      top: "3.3rem",
-                    }}
-                  >
-                    Set Hours
-                  </h3>
-                  <InputNumber
-                    inputId="minmax-buttons"
-                    value={hour}
-                    onValueChange={(e) => setHour(e.value)}
-                    mode="decimal"
-                    showButtons
-                    min={0}
-                    max={12}
-                  />
+                          <h3
+                            style={{
+                              position: "relative",
+                              right: "12.5rem",
+                              top: "3.3rem",
+                            }}
+                          >
+                            Set Hours
+                          </h3>
+                          <InputNumber
+                            inputId="minmax-buttons"
+                            value={hour}
+                            onValueChange={(e) => setHour(e.value)}
+                            mode="decimal"
+                            showButtons
+                            min={0}
+                            max={12}
+                          />
 
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "12.5rem",
-                      top: "3.3rem",
-                    }}
-                  >
-                    Set Minutes
-                  </h3>
-                  <InputNumber
-                    inputId="minmax-buttons"
-                    value={minutes}
-                    onValueChange={(e) => setMinutes(e.value)}
-                    mode="decimal"
-                    showButtons
-                    min={0}
-                    max={59}
-                  />
+                          <h3
+                            style={{
+                              position: "relative",
+                              right: "12.5rem",
+                              top: "3.3rem",
+                            }}
+                          >
+                            Set Minutes
+                          </h3>
+                          <InputNumber
+                            inputId="minmax-buttons"
+                            value={minutes}
+                            onValueChange={(e) => setMinutes(e.value)}
+                            mode="decimal"
+                            showButtons
+                            min={0}
+                            max={59}
+                          />
 
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "12.5rem",
-                      top: "3.3rem",
-                    }}
-                  >
-                    Buffer
-                  </h3>
-                  <InputNumber
-                    inputId="minmax-buttons"
-                    value={buffer}
-                    onValueChange={(e) => setBuffer(e.value)}
-                    mode="decimal"
-                    showButtons
-                    min={0}
-                    max={59}
-                  />
+                          <h3
+                            style={{
+                              position: "relative",
+                              right: "12.5rem",
+                              top: "3.3rem",
+                            }}
+                          >
+                            Buffer
+                          </h3>
+                          <InputNumber
+                            inputId="minmax-buttons"
+                            value={buffer}
+                            onValueChange={(e) => setBuffer(e.value)}
+                            mode="decimal"
+                            showButtons
+                            min={0}
+                            max={59}
+                          />
 
-                  <h3
-                    style={{
-                      position: "relative",
-                      right: "12.5rem",
-                      top: "3.3rem",
-                    }}
-                  >
-                    Enforce
-                  </h3>
+                          <h3
+                            style={{
+                              position: "relative",
+                              right: "12.5rem",
+                              top: "3.3rem",
+                            }}
+                          >
+                            Enforce
+                          </h3>
 
-                  <div style={{ position: "relative", left: "300" }}>
-                    <ToggleButton
-                      checked={enforce}
-                      onChange={(e) => setEnforce(e.value)}
-                    />
+                          <div style={{ position: "relative", left: "300" }}>
+                            <ToggleButton
+                              checked={enforce}
+                              onChange={(e) => setEnforce(e.value)}
+                            />
 
-                    {activitySelected ? (
-                      <>
-                        <Button
-                          type="button"
-                          label="Update activity"
-                          onClick={() => {
-                            setActivityUpdated(!activityUpdated);
+                            {activitySelected ? (
+                              <>
+                                <Button
+                                  type="button"
+                                  label="Update activity"
+                                  onClick={() => {
+                                    setActivityUpdated(!activityUpdated);
 
-                            updateActivity();
-                          }}
-                          style={{
-                            position: "relative",
-                            top: 65,
-                            right: "0rem",
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          label="Delete Activity"
-                          onClick={() => {
-                            deleteActivityHandler(selectedActivity);
+                                    updateActivity();
+                                  }}
+                                  style={{
+                                    position: "relative",
+                                    top: 65,
+                                    right: "0rem",
+                                  }}
+                                />
+                                <Button
+                                  type="button"
+                                  label="Delete Activity"
+                                  onClick={() => {
+                                    deleteActivityHandler(selectedActivity);
 
-                            setSelectedActivity({});
-                          }}
-                          style={{
-                            position: "relative",
-                            top: 65,
-                            left: "1.5rem",
-                          }}
-                        />
-                      </>
-                    ) : (
-                      <Button
-                        key="tr"
-                        type="button"
-                        label="add activity"
-                        onClick={() => {
-                          addActivityHandler();
+                                    setSelectedActivity({});
+                                  }}
+                                  style={{
+                                    position: "relative",
+                                    top: 65,
+                                    left: "1.5rem",
+                                  }}
+                                />
+                              </>
+                            ) : (
+                              <Button
+                                key="tr"
+                                type="button"
+                                label="add activity"
+                                onClick={() => {
+                                  addActivityHandler();
 
-                          // setActivityExists(!activityExists);
-                        }}
-                        style={{ position: "relative", top: 70, right: "0rem" }}
-                      >
-                        <i className="pi pi-plus"></i>
-                      </Button>
-                    )}
+                                  // setActivityExists(!activityExists);
+                                }}
+                                style={{
+                                  position: "relative",
+                                  top: 70,
+                                  right: "0rem",
+                                }}
+                              >
+                                <i className="pi pi-plus"></i>
+                              </Button>
+                            )}
 
-                    <Button
-                      type="button"
-                      label="reset"
-                      onClick={() => {
-                        setActivitySelected(false);
+                            <Button
+                              type="button"
+                              label="reset"
+                              onClick={() => {
+                                setActivitySelected(false);
 
-                        // setAssetData([]);
+                                // setAssetData([]);
 
-                        // setSelectedActivity('');
+                                // setSelectedActivity('');
 
-                        setActivityName("");
+                                setActivityName("");
 
-                        setActivityId("");
+                                setActivityId("");
 
-                        setSelectedAssets([]);
+                                setSelectedAssets([]);
 
-                        setCount(0);
+                                setCount(0);
 
-                        // let hour = Math.floor(selectedActivity.duration / 60);
+                                // let hour = Math.floor(selectedActivity.duration / 60);
 
-                        setHour(0);
+                                setHour(0);
 
-                        // let mins = selectedActivity.duration % 60;
+                                // let mins = selectedActivity.duration % 60;
 
-                        setMinutes(0);
+                                setMinutes(0);
 
-                        setBuffer(0);
+                                setBuffer(0);
 
-                        setEnforce(false);
-                      }}
-                      style={{ position: "relative", top: 65, left: "2.5rem" }}
-                    />
-                  </div>
+                                setEnforce(false);
+                              }}
+                              style={{
+                                position: "relative",
+                                top: 65,
+                                left: "2.5rem",
+                              }}
+                            />
+                          </div>
 
-                  {/* <Button
+                          {/* <Button
                     key="tr"
                     type="button"
                     onClick={addActivityHandler}
@@ -1993,57 +1969,57 @@ export default function AddTaskFormDialog(props) {
                   >
                     <i className="pi pi-plus"></i>
                   </Button> */}
-                </div>
+                        </div>
 
-                {/* <AddActivityDialog
+                        {/* <AddActivityDialog
                     visible={activityDialogVisible}
                     onHide={() => setActivityDialogVisible(false)}
                     assetGroup={assetGroup}
                     logbooks={logbooks}
                   /> */}
 
-                <span
-                  style={{
-                    position: "relative",
-                    bottom: "50rem",
-                    left: "28rem",
-                    height: "15rem",
-                  }}
-                >
-                  {/* <ActivityDetails
+                        <span
+                          style={{
+                            position: "relative",
+                            bottom: "50rem",
+                            left: "28rem",
+                            height: "15rem",
+                          }}
+                        >
+                          {/* <ActivityDetails
                     task={task}
                     activityConnections={props.activityConnections}
                     activityNodePositions={props.activityNodePositions}
                   /> */}
-                  {console.log(task)}
-                  <ActivityDetails
-                    task={task}
-                    activityConnections={activityConnections}
-                    setActivityConnections={setActivityConnections}
-                    activityNodePositions={activityNodePositions}
-                    setActivityNodePositions={setActivityNodePositions}
-                    addConnections={addConnections}
-                    nextButtonClicked={nextButtonClicked}
-                    setNextButtonClicked={setNextButtonClicked}
-                    setNodePositionChanged={setNodePositionChanged}
-                    setNodePositionSaved={setNodePositionSaved}
-                    nodeDataCreated={nodeDataCreated}
-                    setNodeDataCreated={setNodeDataCreated}
-                    nodesDraggable={true}
-                    selectedActivity={selectedActivity}
-                    setSelectedActivity={setSelectedActivity}
-                    activitySelected={activitySelected}
-                    setActivitySelected={setActivitySelected}
-                    activityUpdated={activityUpdated}
-                    setActivityUpdated={setActivityUpdated}
-                    edgesUpdatable={true}
-                  />
+                          {console.log(task)}
+                          <ActivityDetails
+                            task={task}
+                            activityConnections={activityConnections}
+                            setActivityConnections={setActivityConnections}
+                            activityNodePositions={activityNodePositions}
+                            setActivityNodePositions={setActivityNodePositions}
+                            addConnections={addConnections}
+                            nextButtonClicked={nextButtonClicked}
+                            setNextButtonClicked={setNextButtonClicked}
+                            setNodePositionChanged={setNodePositionChanged}
+                            setNodePositionSaved={setNodePositionSaved}
+                            nodeDataCreated={nodeDataCreated}
+                            setNodeDataCreated={setNodeDataCreated}
+                            nodesDraggable={true}
+                            selectedActivity={selectedActivity}
+                            setSelectedActivity={setSelectedActivity}
+                            activitySelected={activitySelected}
+                            setActivitySelected={setActivitySelected}
+                            activityUpdated={activityUpdated}
+                            setActivityUpdated={setActivityUpdated}
+                            edgesUpdatable={true}
+                          />
 
-                  {/* {task && task.activityList && task.activityList.length ? <h3>please click reset button to add a new task</h3> : 
+                          {/* {task && task.activityList && task.activityList.length ? <h3>please click reset button to add a new task</h3> : 
 <h3>select an activity to update</h3>} */}
-                </span>
+                        </span>
 
-                {/* {!editButtonClicked ? (
+                        {/* {!editButtonClicked ? (
                   <>
                   <DataTable
                     value={task ? task.activityList : []}
@@ -2194,232 +2170,249 @@ export default function AddTaskFormDialog(props) {
                     ></Column>
                   </DataTable>
                 </>)} */}
+                      </div>
+                    </div>
+                    <div className="flex pt-4 justify-content-start">
+                      <Button
+                        label="Back"
+                        severity="secondary"
+                        icon="pi pi-arrow-left"
+                        onClick={() => stepperRef.current.prevCallback()}
+                        style={{
+                          position: "relative",
+                          // bottom: "20rem",
+                          // right: "38rem",
+                        }}
+                      />
+                      {console.log(task)}
+                      <Button
+                        label="Next"
+                        icon="pi pi-arrow-right"
+                        iconPos="right"
+                        // disabled={!taskValid}
+                        onClick={() => {
+                          setNextButtonClicked(!nextButtonClicked);
+
+                          if (
+                            task &&
+                            task.activityList &&
+                            !task.activityList.length
+                          ) {
+                            if (toast && toast.current)
+                              toast.current.show({
+                                severity: "error",
+                                summary: "Error",
+                                detail: "task should have at least 1 activity",
+                                life: 3000,
+                              });
+
+                            return;
+                          } else if (!allActivitiesConnected) {
+                            if (toast && toast.current)
+                              toast.current.show({
+                                severity: "error",
+                                summary: "Error",
+                                detail: "all activities should be connected",
+                                life: 3000,
+                              });
+
+                            return;
+                          } else if (!task) {
+                            if (toast && toast.current)
+                              toast.current.show({
+                                severity: "error",
+                                summary: "Error",
+                                detail:
+                                  "task is not valid, if task is saved, visit draft tasks",
+                                life: 3000,
+                              });
+
+                            return;
+                          } else {
+                            setTimeout(() => {
+                              stepperRef.current.nextCallback();
+                            }, 2000);
+                          }
+                        }}
+                        style={{
+                          position: "relative",
+                          top: "50rem",
+                          left: "50rem",
+                          backgroundColor: "red",
+                        }}
+                      />
+                    </div>
+                  </StepperPanel>
+
+                  <StepperPanel header="Confirm">
+                    {/* <div className="flex flex-column h-12rem"> */}
+                    {/* <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium"> */}
+                    {/* <Grid container spacing={2}> */}
+
+                    {/* <Grid xs={6}> */}
+                    {/* <Item> */}
+                    <h3 style={{ position: "relative", right: "40rem" }}>
+                      Task Name
+                    </h3>
+                    {/* </Item> */}
+                    {/* </Grid> */}
+
+                    <Grid xs={6}>
+                      <Item>
+                        <h3>{task ? task.taskName : ""}</h3>
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        <h3>Description</h3>
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        <h3>{task ? task.description : ""}</h3>
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        <h3>Approver</h3>
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        <h3>{task ? task.reviewer : ""}</h3>
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        <h3>Groups</h3>
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        {task && task.userGroupsList
+                          ? task.userGroupsList.map((userGroup) => {
+                              return <Tag key={userGroup} value={userGroup} />;
+                            })
+                          : ""}
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        <h3>Departments</h3>
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Item>
+                        {task && task.userDeptsList
+                          ? task.userDeptsList.map((userDept) => {
+                              return <Tag value={userDept} />;
+                            })
+                          : ""}
+                      </Item>
+                    </Grid>
+
+                    <Grid xs={12}>
+                      <h3>Activities</h3>
+
+                      <>
+                        <DataTable
+                          value={task ? task.activityList : ""}
+                          key="activityId"
+                        >
+                          <Column
+                            field="sequence"
+                            header="Order"
+                            headerStyle={{
+                              backgroundColor: "black",
+                              color: "white",
+                            }}
+                          ></Column>
+                          <Column
+                            field="activityName"
+                            header="Activity Name"
+                            headerStyle={{
+                              backgroundColor: "black",
+                              color: "white",
+                            }}
+                          ></Column>
+                          <Column
+                            field="activityAbrv"
+                            header="Activity Abrv"
+                            headerStyle={{
+                              backgroundColor: "black",
+                              color: "white",
+                            }}
+                          ></Column>
+                          <Column
+                            field="logbook"
+                            header="Logbook"
+                            headerStyle={{
+                              backgroundColor: "black",
+                              color: "white",
+                            }}
+                          ></Column>
+                          <Column
+                            field="duration"
+                            header="Duration"
+                            headerStyle={{
+                              backgroundColor: "black",
+                              color: "white",
+                            }}
+                          ></Column>
+                          <Column
+                            header="Assets"
+                            body={renderAssets}
+                            headerStyle={{
+                              backgroundColor: "black",
+                              color: "white",
+                            }}
+                          />
+                        </DataTable>
+                      </>
+                    </Grid>
+                    {/* </Grid> */}
+
+                    <Button
+                      label="Send for approval"
+                      type="button"
+                      onClick={updateTaskHandler}
+                      icon="pi pi-arrow-right"
+                      style={{
+                        position: "relative",
+                        left: "20rem",
+                        top: "2rem",
+                      }}
+                    />
+                    {/* </div> */}
+                    {/* </div> */}
+                    <div className="flex pt-4 justify-content-start">
+                      <Button
+                        label="Back"
+                        severity="secondary"
+                        icon="pi pi-arrow-left"
+                        onClick={() => stepperRef.current.prevCallback()}
+                        style={{
+                          position: "relative",
+                          right: "20rem",
+                          bottom: "1rem",
+                        }}
+                      />
+                    </div>
+                  </StepperPanel>
+                </Stepper>
               </div>
             </div>
-            <div className="flex pt-4 justify-content-start">
-              <Button
-                label="Back"
-                severity="secondary"
-                icon="pi pi-arrow-left"
-                onClick={() => stepperRef.current.prevCallback()}
-                style={{
-                  position: "relative",
-                  // bottom: "20rem",
-                  // right: "38rem",
-                }}
-              />
-              {console.log(task)}
-              <Button
-                label="Next"
-                icon="pi pi-arrow-right"
-                iconPos="right"
-                // disabled={!taskValid}
-                onClick={() => {
-                  setNextButtonClicked(!nextButtonClicked);
-
-                  if (task && task.activityList && !task.activityList.length) {
-                    if (toast && toast.current)
-                      toast.current.show({
-                        severity: "error",
-                        summary: "Error",
-                        detail: "task should have at least 1 activity",
-                        life: 3000,
-                      });
-
-                    return;
-                  } else if (!allActivitiesConnected) {
-                    if (toast && toast.current)
-                      toast.current.show({
-                        severity: "error",
-                        summary: "Error",
-                        detail: "all activities should be connected",
-                        life: 3000,
-                      });
-
-                    return;
-                  } else if (!task) {
-                    if (toast && toast.current)
-                      toast.current.show({
-                        severity: "error",
-                        summary: "Error",
-                        detail:
-                          "task is not valid, if task is saved, visit draft tasks",
-                        life: 3000,
-                      });
-
-                    return;
-                  } else {
-                    setTimeout(() => {
-                      stepperRef.current.nextCallback();
-                    }, 2000);
-                  }
-                }}
-                style={{
-                  position: "relative",
-                  top: "50rem",
-                  left: "50rem",
-                  backgroundColor: "red",
-                }}
-              />
-            </div>
-          </StepperPanel>
-
-          <StepperPanel header="Confirm">
-            {/* <div className="flex flex-column h-12rem"> */}
-              {/* <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium"> */}
-                {/* <Grid container spacing={2}> */}
-                
-                  {/* <Grid xs={6}> */}
-                    {/* <Item> */}
-                      <h3 style={{position : 'relative',right : '40rem'}}>Task Name</h3>
-                    {/* </Item> */}
-                  {/* </Grid> */}
-
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>{task ? task.taskName : ""}</h3>
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>Description</h3>
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>{task ? task.description : ""}</h3>
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>Approver</h3>
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>{task ? task.reviewer : ""}</h3>
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>Groups</h3>
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      {task && task.userGroupsList
-                        ? task.userGroupsList.map((userGroup) => {
-                            return <Tag key={userGroup} value={userGroup} />;
-                          })
-                        : ""}
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      <h3>Departments</h3>
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={6}>
-                    <Item>
-                      {task && task.userDeptsList
-                        ? task.userDeptsList.map((userDept) => {
-                            return <Tag value={userDept} />;
-                          })
-                        : ""}
-                    </Item>
-                  </Grid>
-
-                  <Grid xs={12}>
-                    <h3>Activities</h3>
-
-                    <>
-                      <DataTable
-                        value={task ? task.activityList : ""}
-                        key="activityId"
-                      >
-                        <Column
-                          field="sequence"
-                          header="Order"
-                          headerStyle={{
-                            backgroundColor: "black",
-                            color: "white",
-                          }}
-                        ></Column>
-                        <Column
-                          field="activityName"
-                          header="Activity Name"
-                          headerStyle={{
-                            backgroundColor: "black",
-                            color: "white",
-                          }}
-                        ></Column>
-                        <Column
-                          field="activityAbrv"
-                          header="Activity Abrv"
-                          headerStyle={{
-                            backgroundColor: "black",
-                            color: "white",
-                          }}
-                        ></Column>
-                        <Column
-                          field="logbook"
-                          header="Logbook"
-                          headerStyle={{
-                            backgroundColor: "black",
-                            color: "white",
-                          }}
-                        ></Column>
-                        <Column
-                          field="duration"
-                          header="Duration"
-                          headerStyle={{
-                            backgroundColor: "black",
-                            color: "white",
-                          }}
-                        ></Column>
-                        <Column
-                          header="Assets"
-                          body={renderAssets}
-                          headerStyle={{
-                            backgroundColor: "black",
-                            color: "white",
-                          }}
-                        />
-                      </DataTable>
-                    </>
-                  </Grid>
-                {/* </Grid> */}
-
-                <Button
-                  label="Send for approval"
-                  type="button"
-                  onClick={updateTaskHandler}
-                  icon="pi pi-arrow-right"
-                  style={{ position: "relative", left: "20rem", top: "2rem" }}
-                />
-              {/* </div> */}
-            {/* </div> */}
-            <div className="flex pt-4 justify-content-start">
-              <Button
-                label="Back"
-                severity="secondary"
-                icon="pi pi-arrow-left"
-                onClick={() => stepperRef.current.prevCallback()}
-                style={{ position: "relative", right: "20rem", bottom: "1rem" }}
-              />
-            </div>
-          </StepperPanel>
-        </Stepper>
-      </div>
-
+          </Card>
+        </div>
+      </Container>
       {/* </Dialog> */}
     </>
   );
