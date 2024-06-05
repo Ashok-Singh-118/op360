@@ -377,7 +377,10 @@ export default function MiniDrawer({ children }) {
             const selectedReport = params.get('selectedReport');  // Get the value of 'selectedReport' parameter
 
             const isSelected = selectedReport === itemLogbook.label;
-            return(<ListItem
+            return(<ListItem sx={{
+              borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+              background: isSelected ? "#e9eff7" : "inherit",
+            }}
           >
             <Tooltip placement='right' title={itemLogbook.label}>
             <ListItemButton key={itemindex}
