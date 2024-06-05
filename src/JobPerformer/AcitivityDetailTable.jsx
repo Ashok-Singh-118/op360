@@ -17,7 +17,7 @@ import { Typography } from "@mui/material";
 import { styled } from '@mui/material/styles';
 
 import  axios  from 'axios'
-import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
+// import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled}) {
   const [tableType,setTableType]=useState(null) 
@@ -146,7 +146,7 @@ const handleFileUpload = (event,rowData) => {
   }
   
   const handleStartButtonClick = (data) => {
-    setDisabled(...isDisabled,data)
+    setDisabled([...isDisabled,data])
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
       //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){

@@ -1,4 +1,4 @@
-import { Grid, Paper, TextField } from "@mui/material";
+import { Container, Grid, Paper, TextField } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
 import Image from "../../components/shared/Image/Image.component";
@@ -8,7 +8,6 @@ export default function LogbookReportViewComponent({ gridData }) {
   const [colTot, setColTot] = useState();
   const [cellData, setCellData] = useState([]);
   const [rowTot, setRowTot] = useState();
-  const containerStyleHeight = 80;
 
   useEffect(() => {
     extendTokenExpiration();
@@ -36,8 +35,8 @@ export default function LogbookReportViewComponent({ gridData }) {
     display: "grid",
     gridTemplateColumns: `repeat(${colTot}, 1fr)`,
     gap: "2px",
-    position: "relative",
-    maxHeight: `${containerStyleHeight}px`,
+    //position: "relative",
+    //maxHeight: `${containerStyleHeight}px`,
   };
 
   const convertCssStringToMuiStyles = (cssString) => {
@@ -74,24 +73,40 @@ export default function LogbookReportViewComponent({ gridData }) {
   };
 
   return (
-    <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
-      <Grid style={containerStyle}>
-        {cellData.map((item, index) =>
-          item.cellData.map((elem, ind) => (
-            <Paper
-              key={elem.cellId}
-              style={{
-                padding: "20px",
-                gridColumn: `span ${elem.colsSpan}`,
-                gridRow: `span ${elem.rowSpan}`,
-                ...convertCssStringToMuiStyles(elem.cellCss),
-              }}
-            >
-              {renderContent(elem)}
-            </Paper>
-          ))
-        )}
-      </Grid>
+    // <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
+    <div>
+      
+        <Grid style={containerStyle}>
+          {cellData.map((item, index) =>
+            item.cellData.map((elem, ind) => (
+              <Paper
+                key={elem.cellId}
+                style={{
+                  padding: "1rem",
+                  fontSize: "0.8rem",
+                  gridColumn: `span ${elem.colsSpan}`,
+                  gridRow: `span ${elem.rowSpan}`,
+                  ...convertCssStringToMuiStyles(elem.cellCss),
+                }}
+              >
+                {renderContent(elem)}
+              </Paper>
+            ))
+          )}
+          {/* <Paper
+          key="footer"
+          style={{
+            padding: "1rem",
+            fontSize: "0.8rem",
+            gridColumn: `span ${colTot}`,
+            gridRow: "span 1",
+            backgroundColor: "rgba(0,0,0,0.5)",
+          }}
+        >
+          Footer
+        </Paper> */}
+        </Grid>
+      
     </div>
   );
 }

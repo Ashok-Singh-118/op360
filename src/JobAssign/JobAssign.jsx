@@ -54,8 +54,8 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import ListSubheader from "@mui/material/ListSubheader";
 import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker";
 import CircularProgress from "@mui/material/CircularProgress";
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import { RotatingLines } from 'react-loader-spinner'
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import { RotatingLines } from "react-loader-spinner";
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
 // function _handleSubmit(values, actions, activeStep, setActiveStep) {
@@ -170,7 +170,7 @@ const JobAssign = () => {
   const [isSaveDisabled, setIsSaveDisabled] = useState(false);
 
   //for showing something is getting processed
-  const [isLoading,setIsLoading]=useState(false)
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleReset = () => {
     setActiveStep(0);
@@ -821,18 +821,15 @@ const JobAssign = () => {
       }
 
       let finalJobObj = createFinalJsonForPost();
-      console.log('Current Final Job : ',finalJobObj)
-      if(finalJobObj)
-        {
-      setFinalJob(finalJobObj);
-        }
-        else
-        {
-          setSeverityText('Error !')
-          setSeverityType('error')
-          setSnackbarOpen(true)
-          return;
-        }
+      console.log("Current Final Job : ", finalJobObj);
+      if (finalJobObj) {
+        setFinalJob(finalJobObj);
+      } else {
+        setSeverityText("Error !");
+        setSeverityType("error");
+        setSnackbarOpen(true);
+        return;
+      }
       // return finalJobObj
     }
     // setActiveStep((prevActiveStep) => prevActiveStep + 1);
@@ -1109,7 +1106,7 @@ const JobAssign = () => {
     // });
     console.log("Single Post Final Job => ", finalJob);
     const success = await saveJobDetails(finalJob);
-    
+
     //const success=true
     if (success) {
       console.log("Data has been posted successfully !");
@@ -1193,7 +1190,7 @@ const JobAssign = () => {
     );
 
     //If eventStart is less than the current date then the job should not be allowed to update/delete
-     if (
+    if (
       selectedYear < currentYear ||
       (selectedYear === currentYear &&
         (selectedMonth < currentMonth ||
@@ -1203,12 +1200,11 @@ const JobAssign = () => {
                 (selectedHour < currentHour ||
                   (selectedHour === currentHour &&
                     selectedMinute < currentMinute)))))))
-    )
-    {
-    // const isSameOrBefore = require("dayjs/plugin/isSameOrBefore");
-    // dayjs.extend(isSameOrBefore);
+    ) {
+      // const isSameOrBefore = require("dayjs/plugin/isSameOrBefore");
+      // dayjs.extend(isSameOrBefore);
 
-    // if (dayjs().isSameOrBefore(dayjs(data.start))) {
+      // if (dayjs().isSameOrBefore(dayjs(data.start))) {
       console.log("Previous date was selected !");
       setSeverityText(`Past Job cannot be modified ! `);
       setSeverityType("error");
@@ -1234,152 +1230,156 @@ const JobAssign = () => {
   };
 
   return (
-    <>
-      <Snackbar
-        open={snackbarOpen}
-        //autoHideDuration={6000}
+    <Container
+      maxWidth="lg"
+      sx={{ padding: "0 !important", background: "white" }}
+    >
+      <>
+        <Snackbar
+          open={snackbarOpen}
+          //autoHideDuration={6000}
 
-        onClose={(event, reason) => handleSnackBarClose(event, reason)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MuiAlert
-          elevation={6}
-          variant="filled"
-          onClose={handleSnackBarClose}
-          severity={severityType} // You can adjust severity based on your requirement
-          sx={{ width: "100%" }}
+          onClose={(event, reason) => handleSnackBarClose(event, reason)}
+          anchorOrigin={{ vertical: "top", horizontal: "right" }}
         >
-          {severityText}
-        </MuiAlert>
-      </Snackbar>
-      <Box m="20px">
-        <Box display="flex" justifyContent="space-between">
-          {/* CALENDAR SIDEBAR */}
-          <Box
-            flex="1 1 20%"
-            backgroundColor="#1F2A40" //{colors.primary[400]}
-            p="15px"
-            borderRadius="4px"
-            maxHeight={"95vh"}
-            overflow={"auto"}
+          <MuiAlert
+            elevation={6}
+            variant="filled"
+            onClose={handleSnackBarClose}
+            severity={severityType} // You can adjust severity based on your requirement
+            sx={{ width: "100%" }}
           >
-            <Typography
-              variant="h5"
-              sx={{ color: "white", paddingBottom: "10px" }}
+            {severityText}
+          </MuiAlert>
+        </Snackbar>
+        <Box>
+          <Box display="flex" justifyContent="space-between">
+            {/* CALENDAR SIDEBAR */}
+            <Box
+              flex="1 1 20%"
+              backgroundColor="#1F2A40" //{colors.primary[400]}
+              p="15px"
+              borderRadius="4px"
+              maxHeight={"95vh"}
+              overflow={"auto"}
             >
-              Events
-            </Typography>
-            <Typography
-              variant="caption"
-              display="block"
-              gutterBottom
-              sx={{ color: "white" }}
-            >
-              Date :
-            </Typography>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DesktopDatePicker
-                sx={{ background: "white", color: "black" }}
-                defaultValue={dayjs()}
-                format="DD-MM-YYYY"
-                onChange={(newValue) => handleFilterEvents(newValue)}
-              />
-            </LocalizationProvider>
-            <List>
-              <ListSubheader
-                sx={{
-                  borderRadius: 2,
-                  color: "black",
-                  fontWeight: "bold",
-                  fontSize: "14px",
-                }}
-                component="div"
-                id="nested-list-subheader"
+              <Typography
+                variant="h6"
+                sx={{ color: "white", paddingBottom: "10px" }}
               >
-                List of Events :
-              </ListSubheader>
-              {filteredEventsList.map((data) => (
-                <ListItem
-                  key={data.id}
+                Events
+              </Typography>
+              <Typography
+                variant="caption"
+                display="block"
+                gutterBottom
+                sx={{ color: "white", fontSize: "0.8rem" }}
+              >
+                Date :
+              </Typography>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DesktopDatePicker
+                  sx={{ background: "white", color: "black" }}
+                  defaultValue={dayjs()}
+                  format="DD-MM-YYYY"
+                  onChange={(newValue) => handleFilterEvents(newValue)}
+                />
+              </LocalizationProvider>
+              <List>
+                <ListSubheader
                   sx={{
-                    backgroundColor: "#4cceac", //colors.greenAccent[500],
-                    margin: "10px 0",
-                    borderRadius: "2px",
-                    cursor: "pointer",
+                    borderRadius: 2,
+                    color: "black",
+                    fontWeight: "bold",
+                    fontSize: "14px",
                   }}
-                  onClick={() => {
-                    handleListItemClick(data);
-                  }}
+                  component="div"
+                  id="nested-list-subheader"
                 >
-                  <ListItemText
-                    primary={data.title}
-                    secondary={
-                      <Typography>
-                        {/* {formatDate(data.start, {
+                  List of Events :
+                </ListSubheader>
+                {filteredEventsList.map((data) => (
+                  <ListItem
+                    key={data.id}
+                    sx={{
+                      backgroundColor: "#4cceac", //colors.greenAccent[500],
+                      margin: "10px 0",
+                      borderRadius: "2px",
+                      cursor: "pointer",
+                    }}
+                    onClick={() => {
+                      handleListItemClick(data);
+                    }}
+                  >
+                    <ListItemText
+                      primary={data.title}
+                      secondary={
+                        <Typography>
+                          {/* {formatDate(data.start, {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
                         })} */}
-                        Start Time :
-                        {dayjs(data.start).format("DD-MM-YYYY HH:MM")}
-                      </Typography>
-                    }
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </Box>
+                          Start Time :
+                          {dayjs(data.start).format("DD-MM-YYYY HH:MM")}
+                        </Typography>
+                      }
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </Box>
 
-          {/* CALENDAR */}
-          <Box flex="1 1 100%" ml="15px">
-            <FullCalendar
-              themeSystem="bootstrap5"
-              height="90vh"
-              plugins={[
-                dayGridPlugin,
-                timeGridPlugin,
-                interactionPlugin,
-                listPlugin,
-              ]}
-              headerToolbar={{
-                left: "prev,next today",
-                center: "title",
-                right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
-              }}
-              initialView="dayGridMonth"
-              editable={true}
-              selectable={true}
-              selectMirror={true}
-              dayMaxEvents={true}
-              select={(dateselected) => {
-                handleDateClick(
-                  dateselected,
-                  setSnackbarOpen,
-                  setSeverityText,
-                  setSeverityType
-                );
-              }}
-              eventClick={(e) => handleEventClick(e)}
-              //eventsSet={(events) => setCurrentEvents(events)}
-              events={currentEvents}
-              // initialEvents={[
-              //   {
-              //     id: "12315",
-              //     title: "All-day event",
-              //     date: "2023-11-10",
-              //     event: "hello",
-              //   },
-              //   {
-              //     id: "5123",
-              //     title: "Timed event",
-              //     date: "2023-11-12",
-              //   },
-              // ]}
-            />
+            {/* CALENDAR */}
+            <Box flex="1 1 100%" ml="15px">
+              <FullCalendar
+                themeSystem="bootstrap5"
+                height="90vh"
+                plugins={[
+                  dayGridPlugin,
+                  timeGridPlugin,
+                  interactionPlugin,
+                  listPlugin,
+                ]}
+                headerToolbar={{
+                  left: "prev,next today",
+                  center: "title",
+                  right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
+                }}
+                initialView="dayGridMonth"
+                editable={true}
+                selectable={true}
+                selectMirror={true}
+                dayMaxEvents={true}
+                select={(dateselected) => {
+                  handleDateClick(
+                    dateselected,
+                    setSnackbarOpen,
+                    setSeverityText,
+                    setSeverityType
+                  );
+                }}
+                eventClick={(e) => handleEventClick(e)}
+                //eventsSet={(events) => setCurrentEvents(events)}
+                events={currentEvents}
+                // initialEvents={[
+                //   {
+                //     id: "12315",
+                //     title: "All-day event",
+                //     date: "2023-11-10",
+                //     event: "hello",
+                //   },
+                //   {
+                //     id: "5123",
+                //     title: "Timed event",
+                //     date: "2023-11-12",
+                //   },
+                // ]}
+              />
+            </Box>
           </Box>
         </Box>
-      </Box>
-      {/* <Snackbar
+        {/* <Snackbar
         open={openSnack}
         autoHideDuration={6000}
         onClose={handleSnackBarClose}
@@ -1397,159 +1397,170 @@ const JobAssign = () => {
           </Typography>
         </Alert>
       </Snackbar> */}
-      <Modal
-        open={openDialog}
-        onClose={(event, reason) => handleDialogClose(event, reason)}
-        aria-labelledby="modal-title"
-        aria-describedby="modal-description"
-        disableEscapeKeyDown
-        disableScrollLock
-      >
-        <Box sx={style}>
-          <Box
-            maxWidth="xl"
-            sx={{
-              //   display: "flex",
-              //   justifyContent: "space-between",
-              maxHeight: "500px",
-              width: "1000px",
-              overflow: "auto",
-              p: 2,
-            }}
-          >
-            <IconButton
-              aria-label="close"
-              onClick={(event, reason) => handleDialogClose(event, reason)}
+        <Modal
+          open={openDialog}
+          onClose={(event, reason) => handleDialogClose(event, reason)}
+          aria-labelledby="modal-title"
+          aria-describedby="modal-description"
+          disableEscapeKeyDown
+          disableScrollLock
+        >
+          <Box sx={style}>
+            <Box
+              maxWidth="xl"
               sx={{
-                position: "absolute",
-                right: 8,
-                top: 8,
-                color: (theme) => theme.palette.grey[500],
+                //   display: "flex",
+                //   justifyContent: "space-between",
+                maxHeight: "500px",
+                width: "1000px",
+                overflow: "auto",
+                p: 2,
               }}
             >
-              <CloseIcon />
-            </IconButton>
-            <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-              Job Details
-            </DialogTitle>
-            <DialogContent dividers>
-              <Box sx={{ width: "100%" }}>
-                <Stepper activeStep={activeStep} alternativeLabel>
-                  {steps.map((label, index) => {
-                    const labelProps = {};
-                    return (
-                      <Step key={label}>
-                        <StepLabel {...labelProps}>{label}</StepLabel>
-                        <div>{activeStep>index &&<CheckCircleRoundedIcon fontSize="medium" sx={{ color: "#1A5D1A" }}/>}</div>
+              <IconButton
+                aria-label="close"
+                onClick={(event, reason) => handleDialogClose(event, reason)}
+                sx={{
+                  position: "absolute",
+                  right: 8,
+                  top: 8,
+                  color: (theme) => theme.palette.grey[500],
+                }}
+              >
+                <CloseIcon />
+              </IconButton>
+              <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+                Job Details
+              </DialogTitle>
+              <DialogContent dividers>
+                <Box sx={{ width: "100%" }}>
+                  <Stepper activeStep={activeStep} alternativeLabel>
+                    {steps.map((label, index) => {
+                      const labelProps = {};
+                      return (
+                        <Step key={label}>
+                          <StepLabel {...labelProps}>{label}</StepLabel>
+                          <div>
+                            {activeStep > index && (
+                              <CheckCircleRoundedIcon
+                                fontSize="medium"
+                                sx={{ color: "#1A5D1A" }}
+                              />
+                            )}
+                          </div>
 
-                        <div>
-                          {isLoading&&activeStep===index&& <RotatingLines  
-                            visible={true}
-                            height="20"
-                            width="20"
-                            strokeWidth="5" 
-                          />}
-                        </div>
-                      </Step>
-                    );
-                  })}
-                </Stepper>
-                {activeStep === 0 && (
-                  <React.Fragment>
-                    <Grid container>
-                      <Grid item xs={12}>
-                        <Container maxWidth="md">
-                          <JobDetailForModal
-                            assetGroup={assetGroup}
-                            assetGroupList={assetGroupList}
-                            selectedOption={selectedOption}
-                            task={task}
-                            taskList={taskList}
-                            name={name}
-                            approver={approver}
-                            approverList={approverList}
-                            weekdays={weekdays}
-                            fromdate={fromdate}
-                            todate={todate}
-                            priority={priority}
-                            setPriority={setPriority}
-                            priorityList={priorityList}
-                            tag={tag}
-                            setAssetGroup={setAssetGroup}
-                            setAssetGroupList={setAssetGroupList}
-                            setSelectedOption={setSelectedOption}
-                            setTask={setTask}
-                            setTaskList={setTaskList}
-                            setName={setName}
-                            setApprover={setApprover}
-                            setApproverList={setApproverList}
-                            setWeekdays={setWeekdays}
-                            setFromdate={setFromdate}
-                            setTodate={setTodate}
-                            setPriorityList={setPriorityList}
-                            setTag={setTag}
-                            taskDropdownList={taskDropdownList}
-                            setTaskDropdownList={setTaskDropdownList}
-                            toggleChecked={toggleChecked}
-                            settoggleChecked={settoggleChecked}
-                            currentAssetData={currentAssetData}
-                            setCurrentAssetData={setCurrentAssetData}
-                            severityText={severityText}
-                            setSeverityText={setSeverityText}
-                            severityType={severityType}
-                            setSeverityType={setSeverityType}
-                            snackbarOpen={snackbarOpen}
-                            setSnackbarOpen={setSnackbarOpen}
-                            userGroupMap={userGroupMap}
-                            setUserGroupMap={setUserGroupMap}
-                            currentJobName={currentJobName}
-                            setCurrentJobName={setCurrentJobName}
-                            currentTotalActivityDuration={
-                              currentTotalActivityDuration
-                            }
-                            setCurrentTotalActivityDuration={
-                              setCurrentTotalActivityDuration
-                            }
-                            tagList={tagList}
-                            setTagList={setTagList}
-                            currentAssetForSelectedTask={
-                              currentAssetForSelectedTask
-                            }
-                            setCurrentAssetForSelectedTask={
-                              setCurrentAssetForSelectedTask
-                            }
-                            currentActivityDetailsObject={
-                              currentActivityDetailsObject
-                            }
-                            setCurrentActivityDetailsObject={
-                              setCurrentActivityDetailsObject
-                            }
-                            assetDataFromDb={assetDataFromDb}
-                            setAssetDataFromDb={setAssetDataFromDb}
-                            allGroupedUsersData={allGroupedUsersData}
-                            setAllGroupedUsersData={setAllGroupedUsersData}
-                            setUserEditedActivityDetails={
-                              setUserEditedActivityDetails
-                            }
-                            allUsersData={allUsersData}
-                            setAllUsersData={setAllUsersData}
-                            copytoallperformer={copytoallperformer}
-                            setCopytoallperformer={setCopytoallperformer}
-                            validationForJobDetailsForModal={
-                              validationForJobDetailsForModal
-                            }
-                            setValidationForJobDetailsForModal={
-                              setValidationForJobDetailsForModal
-                            }
-                            allAssetGroupData={allAssetGroupData}
-                            setAllAssetGroupData={setAllAssetGroupData}
-                            setIsLoading={setIsLoading}
-                          />
-                        </Container>
+                          <div>
+                            {isLoading && activeStep === index && (
+                              <RotatingLines
+                                visible={true}
+                                height="20"
+                                width="20"
+                                strokeWidth="5"
+                              />
+                            )}
+                          </div>
+                        </Step>
+                      );
+                    })}
+                  </Stepper>
+                  {activeStep === 0 && (
+                    <React.Fragment>
+                      <Grid container>
+                        <Grid item xs={12}>
+                          <Container maxWidth="md">
+                            <JobDetailForModal
+                              assetGroup={assetGroup}
+                              assetGroupList={assetGroupList}
+                              selectedOption={selectedOption}
+                              task={task}
+                              taskList={taskList}
+                              name={name}
+                              approver={approver}
+                              approverList={approverList}
+                              weekdays={weekdays}
+                              fromdate={fromdate}
+                              todate={todate}
+                              priority={priority}
+                              setPriority={setPriority}
+                              priorityList={priorityList}
+                              tag={tag}
+                              setAssetGroup={setAssetGroup}
+                              setAssetGroupList={setAssetGroupList}
+                              setSelectedOption={setSelectedOption}
+                              setTask={setTask}
+                              setTaskList={setTaskList}
+                              setName={setName}
+                              setApprover={setApprover}
+                              setApproverList={setApproverList}
+                              setWeekdays={setWeekdays}
+                              setFromdate={setFromdate}
+                              setTodate={setTodate}
+                              setPriorityList={setPriorityList}
+                              setTag={setTag}
+                              taskDropdownList={taskDropdownList}
+                              setTaskDropdownList={setTaskDropdownList}
+                              toggleChecked={toggleChecked}
+                              settoggleChecked={settoggleChecked}
+                              currentAssetData={currentAssetData}
+                              setCurrentAssetData={setCurrentAssetData}
+                              severityText={severityText}
+                              setSeverityText={setSeverityText}
+                              severityType={severityType}
+                              setSeverityType={setSeverityType}
+                              snackbarOpen={snackbarOpen}
+                              setSnackbarOpen={setSnackbarOpen}
+                              userGroupMap={userGroupMap}
+                              setUserGroupMap={setUserGroupMap}
+                              currentJobName={currentJobName}
+                              setCurrentJobName={setCurrentJobName}
+                              currentTotalActivityDuration={
+                                currentTotalActivityDuration
+                              }
+                              setCurrentTotalActivityDuration={
+                                setCurrentTotalActivityDuration
+                              }
+                              tagList={tagList}
+                              setTagList={setTagList}
+                              currentAssetForSelectedTask={
+                                currentAssetForSelectedTask
+                              }
+                              setCurrentAssetForSelectedTask={
+                                setCurrentAssetForSelectedTask
+                              }
+                              currentActivityDetailsObject={
+                                currentActivityDetailsObject
+                              }
+                              setCurrentActivityDetailsObject={
+                                setCurrentActivityDetailsObject
+                              }
+                              assetDataFromDb={assetDataFromDb}
+                              setAssetDataFromDb={setAssetDataFromDb}
+                              allGroupedUsersData={allGroupedUsersData}
+                              setAllGroupedUsersData={setAllGroupedUsersData}
+                              setUserEditedActivityDetails={
+                                setUserEditedActivityDetails
+                              }
+                              allUsersData={allUsersData}
+                              setAllUsersData={setAllUsersData}
+                              copytoallperformer={copytoallperformer}
+                              setCopytoallperformer={setCopytoallperformer}
+                              validationForJobDetailsForModal={
+                                validationForJobDetailsForModal
+                              }
+                              setValidationForJobDetailsForModal={
+                                setValidationForJobDetailsForModal
+                              }
+                              allAssetGroupData={allAssetGroupData}
+                              setAllAssetGroupData={setAllAssetGroupData}
+                              setIsLoading={setIsLoading}
+                            />
+                          </Container>
+                        </Grid>
                       </Grid>
-                    </Grid>
-                    <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                      {/* <Button
+                      <Box
+                        sx={{ display: "flex", flexDirection: "row", pt: 2 }}
+                      >
+                        {/* <Button
                         color="inherit"
                         disabled={activeStep === 0}
                         onClick={handleBack}
@@ -1557,204 +1568,213 @@ const JobAssign = () => {
                       >
                         Back
                       </Button> */}
-                      <Box sx={{ flex: "1 1 auto" }} />
+                        <Box sx={{ flex: "1 1 auto" }} />
 
-                      <Button
-                        type="submit"
-                        variant="contained"
-                        color="primary"
-                        onClick={handleNext}
+                        <Button
+                          type="submit"
+                          variant="contained"
+                          color="primary"
+                          onClick={handleNext}
+                        >
+                          {activeStep === steps.length - 1 ? "Finish" : "Next"}
+                        </Button>
+                      </Box>
+                    </React.Fragment>
+                  )}
+                  {activeStep === 1 && (
+                    <React.Fragment>
+                      <ActivityDetails
+                        currentActivityDetailsObject={
+                          currentActivityDetailsObject
+                        } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
+                        task={task}
+                        setCurrentActivityDetailsObject={
+                          setCurrentActivityDetailsObject
+                        }
+                        selectedOption={selectedOption}
+                        currentAssetForSelectedTask={
+                          currentAssetForSelectedTask
+                        }
+                        userEditedActivityDetails={userEditedActivityDetails}
+                        setUserEditedActivityDetails={
+                          setUserEditedActivityDetails
+                        }
+                        approverList={activityApproverList}
+                        setApproverList={setActivityApproverList}
+                        performerList={performerList}
+                        setPerformerList={setPerformerList}
+                        fromdate={fromdate}
+                        todate={todate}
+                        toggleChecked={toggleChecked}
+                        userGroupMap={userGroupMap}
+                        allUsersData={allUsersData}
+                        copytoallperformer={copytoallperformer}
+                        setCopytoallperformer={setCopytoallperformer}
+                        validationForActivityDetails={
+                          validationForActivityDetails
+                        }
+                        setSeverityText={setSeverityText}
+                        setSeverityType={setSeverityType}
+                        setSnackbarOpen={setSnackbarOpen}
+                        severityText={severityText}
+                        severityType={severityType}
+                        snackbarOpen={snackbarOpen}
+                        setIsLoading={setIsLoading}
+                      />
+                      <Box
+                        sx={{ display: "flex", flexDirection: "row", pt: 2 }}
                       >
-                        {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                      </Button>
-                    </Box>
-                  </React.Fragment>
-                )}
-                {activeStep === 1 && (
-                  <React.Fragment>
-                    <ActivityDetails
-                      currentActivityDetailsObject={
-                        currentActivityDetailsObject
-                      } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
-                      task={task}
-                      setCurrentActivityDetailsObject={
-                        setCurrentActivityDetailsObject
-                      }
-                      selectedOption={selectedOption}
-                      currentAssetForSelectedTask={currentAssetForSelectedTask}
-                      userEditedActivityDetails={userEditedActivityDetails}
-                      setUserEditedActivityDetails={
-                        setUserEditedActivityDetails
-                      }
-                      approverList={activityApproverList}
-                      setApproverList={setActivityApproverList}
-                      performerList={performerList}
-                      setPerformerList={setPerformerList}
-                      fromdate={fromdate}
-                      todate={todate}
-                      toggleChecked={toggleChecked}
-                      userGroupMap={userGroupMap}
-                      allUsersData={allUsersData}
-                      copytoallperformer={copytoallperformer}
-                      setCopytoallperformer={setCopytoallperformer}
-                      validationForActivityDetails={
-                        validationForActivityDetails
-                      }
-                      setSeverityText={setSeverityText}
-                      setSeverityType={setSeverityType}
-                      setSnackbarOpen={setSnackbarOpen}
-                      severityText={severityText}
-                      severityType={severityType}
-                      snackbarOpen={snackbarOpen}
-                      setIsLoading={setIsLoading}
-                    />
-                    <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                      <Button
-                        color="inherit"
-                        disabled={activeStep === 0}
-                        onClick={handleBack}
-                        sx={{ mr: 1 }}
+                        <Button
+                          color="inherit"
+                          disabled={activeStep === 0}
+                          onClick={handleBack}
+                          sx={{ mr: 1 }}
+                        >
+                          Back
+                        </Button>
+                        <Box sx={{ flex: "1 1 auto" }} />
+                        <Button
+                          variant="contained"
+                          color="primary"
+                          onClick={handleNext}
+                        >
+                          {activeStep === steps.length - 1 ? "Finish" : "Next"}
+                        </Button>
+                      </Box>
+                    </React.Fragment>
+                  )}
+                  {activeStep === 2 && (
+                    <React.Fragment>
+                      <Grid container>
+                        <Grid item xs={12}>
+                          <Container maxWidth="md">
+                            <Grid item xs={12}>
+                              <Typography sx={{ mt: 2, mb: 1 }}>
+                                Repeat?
+                              </Typography>
+                              <Checkbox
+                                title="Repeat ?"
+                                value={isRepeatChecked}
+                                onChange={(e) =>
+                                  setIsRepeatChecked(!isRepeatChecked)
+                                }
+                              />
+                            </Grid>
+                            {isRepeatChecked && (
+                              <RepeatJob
+                                repeatJobDate={repeatJobDate}
+                                setRepeatJobDate={setRepeatJobDate}
+                                repeatInterval={repeatInterval}
+                                setRepeatInterval={setRepeatInterval}
+                                repeatHour={repeatHour}
+                                setRepeatHour={setRepeatHour}
+                                repeatMinute={repeatMinute}
+                                setRepeatMinute={setRepeatMinute}
+                              />
+                            )}
+                          </Container>
+                        </Grid>
+                      </Grid>
+                      <Box
+                        sx={{ display: "flex", flexDirection: "row", pt: 2 }}
                       >
-                        Back
-                      </Button>
-                      <Box sx={{ flex: "1 1 auto" }} />
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleNext}
-                      >
-                        {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                      </Button>
-                    </Box>
-                  </React.Fragment>
-                )}
-                {activeStep === 2 && (
+                        <Button
+                          color="inherit"
+                          disabled={activeStep === 0}
+                          onClick={handleBack}
+                          sx={{ mr: 1 }}
+                        >
+                          Back
+                        </Button>
+                        <Box sx={{ flex: "1 1 auto" }} />
+                        <Button
+                          variant="contained"
+                          color="primary"
+                          onClick={handleSave}
+                          disabled={isSaveDisabled}
+                        >
+                          Save
+                        </Button>
+                        {isSaveDisabled && <CircularProgress />}
+                      </Box>
+                    </React.Fragment>
+                  )}
+                </Box>
+              </DialogContent>
+            </Box>
+          </Box>
+        </Modal>
+        <Modal
+          open={eventModalClick}
+          onClose={(event, reason) => handleEventDialogClose(event, reason)}
+          aria-labelledby="modal-title"
+          aria-describedby="modal-description"
+          disableEscapeKeyDown
+          disableScrollLock
+        >
+          <Box sx={style}>
+            <Box
+              maxWidth="xl"
+              sx={{
+                //   display: "flex",
+                //   justifyContent: "space-between",
+                maxHeight: "500px",
+                width: "1000px",
+                overflow: "auto",
+                p: 2,
+              }}
+            >
+              <IconButton
+                aria-label="close"
+                onClick={(event, reason) =>
+                  handleEventDialogClose(event, reason)
+                }
+                sx={{
+                  position: "absolute",
+                  right: 8,
+                  top: 8,
+                  color: (theme) => theme.palette.grey[500],
+                }}
+              >
+                <CloseIcon />
+              </IconButton>
+              <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+                Job Details
+              </DialogTitle>
+              <DialogContent dividers>
+                <Box sx={{ width: "100%" }}>
                   <React.Fragment>
                     <Grid container>
                       <Grid item xs={12}>
                         <Container maxWidth="md">
-                          <Grid item xs={12}>
-                            <Typography sx={{ mt: 2, mb: 1 }}>
-                              Repeat?
-                            </Typography>
-                            <Checkbox
-                              title="Repeat ?"
-                              value={isRepeatChecked}
-                              onChange={(e) =>
-                                setIsRepeatChecked(!isRepeatChecked)
-                              }
-                            />
-                          </Grid>
-                          {isRepeatChecked && (
-                            <RepeatJob
-                              repeatJobDate={repeatJobDate}
-                              setRepeatJobDate={setRepeatJobDate}
-                              repeatInterval={repeatInterval}
-                              setRepeatInterval={setRepeatInterval}
-                              repeatHour={repeatHour}
-                              setRepeatHour={setRepeatHour}
-                              repeatMinute={repeatMinute}
-                              setRepeatMinute={setRepeatMinute}
-                            />
-                          )}
+                          <EventModal
+                            eventJobDetails={eventJobDetails}
+                            setEventJobDetails={setEventJobDetails}
+                            approverList={activityApproverList}
+                            setApproverList={setActivityApproverList}
+                            tagList={tagList}
+                            setTagList={setTagList}
+                            priorityList={priorityList}
+                            allUsersData={allUsersData}
+                            setAllUsersData={setAllUsersData}
+                            setEventModalClick={setEventModalClick}
+                            setSnackbarOpen={setSnackbarOpen}
+                            setSeverityText={setSeverityText}
+                            setSeverityType={setSeverityType}
+                            refreshData={refreshData}
+                            setRefreshData={setRefreshData}
+                          />
                         </Container>
                       </Grid>
                     </Grid>
-                    <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-                      <Button
-                        color="inherit"
-                        disabled={activeStep === 0}
-                        onClick={handleBack}
-                        sx={{ mr: 1 }}
-                      >
-                        Back
-                      </Button>
-                      <Box sx={{ flex: "1 1 auto" }} />
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleSave}
-                        disabled={isSaveDisabled}
-                      >
-                        Save
-                      </Button>
-                      {isSaveDisabled && <CircularProgress />}
-                    </Box>
                   </React.Fragment>
-                )}
-              </Box>
-            </DialogContent>
+                </Box>
+              </DialogContent>
+            </Box>
           </Box>
-        </Box>
-      </Modal>
-      <Modal
-        open={eventModalClick}
-        onClose={(event, reason) => handleEventDialogClose(event, reason)}
-        aria-labelledby="modal-title"
-        aria-describedby="modal-description"
-        disableEscapeKeyDown
-        disableScrollLock
-      >
-        <Box sx={style}>
-          <Box
-            maxWidth="xl"
-            sx={{
-              //   display: "flex",
-              //   justifyContent: "space-between",
-              maxHeight: "500px",
-              width: "1000px",
-              overflow: "auto",
-              p: 2,
-            }}
-          >
-            <IconButton
-              aria-label="close"
-              onClick={(event, reason) => handleEventDialogClose(event, reason)}
-              sx={{
-                position: "absolute",
-                right: 8,
-                top: 8,
-                color: (theme) => theme.palette.grey[500],
-              }}
-            >
-              <CloseIcon />
-            </IconButton>
-            <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-              Job Details
-            </DialogTitle>
-            <DialogContent dividers>
-              <Box sx={{ width: "100%" }}>
-                <React.Fragment>
-                  <Grid container>
-                    <Grid item xs={12}>
-                      <Container maxWidth="md">
-                        <EventModal
-                          eventJobDetails={eventJobDetails}
-                          setEventJobDetails={setEventJobDetails}
-                          approverList={activityApproverList}
-                          setApproverList={setActivityApproverList}
-                          tagList={tagList}
-                          setTagList={setTagList}
-                          priorityList={priorityList}
-                          allUsersData={allUsersData}
-                          setAllUsersData={setAllUsersData}
-                          setEventModalClick={setEventModalClick}
-                          setSnackbarOpen={setSnackbarOpen}
-                          setSeverityText={setSeverityText}
-                          setSeverityType={setSeverityType}
-                          refreshData={refreshData}
-                          setRefreshData={setRefreshData}
-                        />
-                      </Container>
-                    </Grid>
-                  </Grid>
-                </React.Fragment>
-              </Box>
-            </DialogContent>
-          </Box>
-        </Box>
-      </Modal>
-    </>
+        </Modal>
+      </>
+    </Container>
   );
 };
 

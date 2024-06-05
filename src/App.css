@@ -75,13 +75,17 @@ background-color: rgb(255, 0, 0) !important;
 .newresetDialog.p-dialog .p-dialog-header{padding: 0.5rem 1rem 0.5rem 1rem !important}
 /* Dropdown */
 .p-dropdown-items-wrapper{
-  max-width: 200px !important;
+  /* max-width: 200px !important; */
 
 }
-
 .MuiDrawer-paper::-webkit-scrollbar {
   display: none;
 }
+/* Calender Style*/
+.fc .fc-toolbar-title {
+  font-size: 1.2rem;
+}
+
 /* MenuBar Style */
 .MuiListItem-root{
     padding-top: 2px !important;  
@@ -113,3 +117,5 @@ background-color: rgb(255, 0, 0) !important;
   cursor: pointer;
 }
 
+
+/* <Container maxWidth="lg" sx={{ padding: "0" }}> */

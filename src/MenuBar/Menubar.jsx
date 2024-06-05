@@ -28,6 +28,8 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { fas } from "@fortawesome/free-solid-svg-icons";
 import { far } from "@fortawesome/free-regular-svg-icons";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
+import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
+import { Container } from "react-bootstrap";
 
 library.add(fas);
 const drawerWidth = 240;
@@ -108,6 +110,7 @@ export default function MiniDrawer({ children }) {
   const userid = sessionStorage.getItem("username");
   const [menuShow, setMenuShow] = React.useState(true);
   const [newCurrentUser, setnewCurrentUser] = React.useState("");
+  const [logbookReports,setLogbookReports]=React.useState(null)
   React.useEffect(() => {
     fetchData();
 
@@ -154,16 +157,31 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await response.data;
+      
+
       console.log("Menudata: ", menuData);
       SetMenuJson(menuData.items);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
-  const handleLinkClick = (path) => {
+  const handleLinkClick = async(path,label) => {
+    if(label!=='Reports'){
     navigate(path);
     setMenuShow(true);
     setOpen(false);
+    }
+    else{
+      const allreports=await allLogbookReportsApi(userid)
+      
+     
+        setLogbookReports(allreports.map(report => ({
+          label: report,
+          path: `/workflow/reportview?selectedReport=${report}`,
+          
+      })));
+
+    }
   };
   const convertToInitials = (name) => {
     console.log("convertToInitials : ", name);
@@ -224,8 +242,8 @@ export default function MiniDrawer({ children }) {
                   color: isSelected ? "#4097FF" : "",
                   marginLeft: isSelected ? "-5px" : "",
                 }}
-                onClick={() => handleLinkClick(item.path)}
-              >
+                onClick={() => handleLinkClick(item.path,item.label)}
+              >{item.logo &&
                 <ListItemIcon
                   sx={{
                     minWidth: 0,
@@ -237,6 +255,7 @@ export default function MiniDrawer({ children }) {
                 >
                   <FontAwesomeIcon icon={item.logo} />
                 </ListItemIcon>
+              }
                 <ListItemText
                   primary={item.label}
                   sx={{ opacity: open ? 1 : 0 }}
@@ -253,7 +272,9 @@ export default function MiniDrawer({ children }) {
                 timeout="auto"
                 unmountOnExit
               >
+                <Container style={{marginTop:'220px'}}>
                 <List>{renderTree(item.items)}</List>
+                </Container>
               </Collapse>
             ) : null}
           </ListItem>
@@ -340,7 +361,56 @@ export default function MiniDrawer({ children }) {
             </DrawerHeader>
             <Divider />
           </div>
-          <List>{menuJson && renderTree(menuJson)}</List>
+          <List>{menuJson&&(logbookReports===null) && renderTree(menuJson)}</List>
+          {/* Rendering of Logbook reports */}
+          <List>
+            {logbookReports && 
+            <Button onClick={()=>{setLogbookReports(null)}}>
+              <i class="fa fa-arrow-left" aria-hidden="true"></i>
+            </Button>
+            }
+            {
+            
+          logbookReports && 
+          logbookReports.map((itemLogbook,itemindex)=>{
+            const params = new URLSearchParams(location.search);  // Parse the query string
+            const selectedReport = params.get('selectedReport');  // Get the value of 'selectedReport' parameter
+
+            const isSelected = selectedReport === itemLogbook.label;
+            return(<ListItem sx={{
+              borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+              background: isSelected ? "#e9eff7" : "inherit",
+            }}
+          >
+            <Tooltip placement='right' title={itemLogbook.label}>
+            <ListItemButton key={itemindex}
+                 sx={{
+                  minHeight: 48,
+                  justifyContent: open ? "initial" : "center",
+                  color: isSelected ? "#4097FF" : "",
+                  marginLeft: isSelected ? "-5px" : "",
+                }}
+                onClick={() => handleLinkClick(itemLogbook.path,itemLogbook.label)}
+              >
+                <ListItemIcon
+                  sx={{
+                    minWidth: 0,
+                    mr: open ? 3 : "auto",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    color: isSelected ? "#4097FF" : "",
+                  }}
+                >
+                  <FontAwesomeIcon icon="fa-solid fa-list-check" />
+                </ListItemIcon >
+                <ListItemText
+                  primary={itemLogbook.label} 
+                  sx={{ opacity: open ? 1 : 0 }}
+                />
+              </ListItemButton>
+                  </Tooltip>
+          </ListItem>)})
+          }</List>
           <Divider />
           <div
             className="fixedSection"

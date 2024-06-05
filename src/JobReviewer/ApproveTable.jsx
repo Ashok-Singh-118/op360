@@ -112,10 +112,11 @@ const handleFilterChange=(event)=>{
 // }
    const handleConfirm=()=>{
     setOpenDialog(false)
-    setDisabled([...isDisabled,jobHandleConfirm])
+    
     handleApproveReject(jobHandleConfirm,valueHandleConfirm)
   }
   const handleDialogOpen=(job,approveOrRejectValue)=>{
+    setDisabled([...isDisabled,job])
     setOpenDialog(true)
     setJobHandleConfirm(job)
     setValueHandleConfirm(approveOrRejectValue)

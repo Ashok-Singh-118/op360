@@ -55,7 +55,7 @@ export default function WrappedRoutes() {
     <div>
       {!isNotFound && (
         <Menubar>
-          <Container>
+          <>
           <Routes>
             <Route path="/admin" element={<Admin />} />
             <Route path="/userprofile" element={<UserHomeDashboard />} />
@@ -95,7 +95,7 @@ export default function WrappedRoutes() {
               element={<CustomNotFound setIsNotFoundComonent={setIsNotFound} />}
             />
           </Routes>
-          </Container>
+          </>
         </Menubar>
       )}
       {isNotFound && (

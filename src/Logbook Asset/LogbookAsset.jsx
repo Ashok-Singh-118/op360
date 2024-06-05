@@ -11,8 +11,10 @@ import { useState } from "react";
 import {
   Box,
   Button,
+  Card,
   Checkbox,
   Chip,
+  Container,
   Fab,
   FormControl,
   InputLabel,
@@ -458,9 +460,10 @@ const LogbookAsset = () => {
   // }
 
   return (
-    <>
-      <Box>
-        {/* <Zoom
+    <Container maxWidth="lg" sx={{ padding: "0" }}>
+      <>
+        <Box>
+          {/* <Zoom
           key={fab.color}
           in={value === index}
           timeout={transitionDuration}
@@ -471,186 +474,190 @@ const LogbookAsset = () => {
           }}
           unmountOnExit
         > */}
+          {show ? (
+            <Fab
+              sx={{
+                position: "absolute",
+                bottom: 30,
+                right: 50,
+                color: "white",
+                background: "#3f64ca",
+              }}
+              aria-label="Add"
+              onClick={() => handleAddAsset(navigate)}
+            >
+              <AddIcon />
+            </Fab>
+          ) : (
+            <Fab
+              sx={{
+                position: "absolute",
+                bottom: 30,
+                right: 50,
+                color: "white",
+                background: "#3f64ca",
+              }}
+              aria-label="Arrow"
+              onClick={() => setShow(true)}
+            >
+              <ArrowBackIcon />
+            </Fab>
+          )}
+          {/* </Zoom> */}
+        </Box>
         {show ? (
-          <Fab
-            sx={{
-              position: "absolute",
-              bottom: 16,
-              right: 16,
-              backgroundColor: "Green",
-            }}
-            aria-label="Add"
-            onClick={() => handleAddAsset(navigate)}
-          >
-            <AddIcon />
-          </Fab>
+          <Card>
+            <DataTable property={property} />
+          </Card>
         ) : (
-          <Fab
-            sx={{
-              position: "absolute",
-              bottom: 16,
-              right: 16,
-              backgroundColor: "Green",
-            }}
-            aria-label="Arrow"
-            onClick={() => setShow(true)}
-          >
-            <ArrowBackIcon />
-          </Fab>
-        )}
-        {/* </Zoom> */}
-      </Box>
-      {show ? (
-        <DataTable property={property} />
-      ) : (
-        <Box sx={{ m: "2rem 10rem" }}>
-          <Paper sx={{ display: "flex" }}>
-            <Box width="50%" sx={{ m: "1rem" }}>
-              <TreeView
-                sx={{
-                  borderRadius: "12px",
-                  overflow: "hidden",
-                  transition: "box-shadow 0.3s ease-in-out",
-                }}
-                aria-label="rich object"
-                defaultCollapseIcon={<ExpandMoreIcon />}
-                defaultExpanded={["root"]}
-                defaultExpandIcon={<ChevronRightIcon />}
-              >
-                {renderTree(data, setSelectedNode)}
-              </TreeView>
-            </Box>
-            {selectedNode && (
+          <Box sx={{ m: "2rem 10rem" }}>
+            <Paper sx={{ display: "flex" }}>
               <Box width="50%" sx={{ m: "1rem" }}>
-                <Box>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      marginY: 2,
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <Button
-                      className="button"
-                      variant="contained"
-                      color="secondary"
-                      onClick={
-                        () => setEditAsset((bool) => !bool)
-                        // handleEditNode(
-                        //   data,
-                        //   selectedNode
-                        //   // setData,
-                        //   // setSelectedNode,
-                        //   // setgroupNameState
-                        // )
-                      }
-                    >
-                      {!editAsset ? "Edit This Asset" : "Preview this Asset"}
-                    </Button>
-                    <Button
-                      className="button"
-                      variant="contained"
-                      color="secondary" // Use secondary color for delete button
-                      onClick={() =>
-                        handleDeleteNode(
-                          selectedNode,
-                          setData,
-                          setSelectedNode
-                          // setgroupNameState
-                        )
-                      }
-                    >
-                      Delete Node
-                    </Button>
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                      //   align="center"
-                    >
-                      Asset Id
-                    </Typography>
+                <TreeView
+                  sx={{
+                    borderRadius: "12px",
+                    overflow: "hidden",
+                    transition: "box-shadow 0.3s ease-in-out",
+                  }}
+                  aria-label="rich object"
+                  defaultCollapseIcon={<ExpandMoreIcon />}
+                  defaultExpanded={["root"]}
+                  defaultExpandIcon={<ChevronRightIcon />}
+                >
+                  {renderTree(data, setSelectedNode)}
+                </TreeView>
+              </Box>
+              {selectedNode && (
+                <Box width="50%" sx={{ m: "1rem" }}>
+                  <Box>
                     <Box
-                      style={{
-                        height: "auto",
-                        // margin: "0 auto",
-                        maxWidth: 64,
-                        width: "100%",
+                      sx={{
+                        display: "flex",
+                        marginY: 2,
+                        justifyContent: "space-between",
                       }}
                     >
-                      <QRcodeGenerator value={selectedNode.id} />
+                      <Button
+                        className="button"
+                        variant="contained"
+                        color="secondary"
+                        onClick={
+                          () => setEditAsset((bool) => !bool)
+                          // handleEditNode(
+                          //   data,
+                          //   selectedNode
+                          //   // setData,
+                          //   // setSelectedNode,
+                          //   // setgroupNameState
+                          // )
+                        }
+                      >
+                        {!editAsset ? "Edit This Asset" : "Preview this Asset"}
+                      </Button>
+                      <Button
+                        className="button"
+                        variant="contained"
+                        color="secondary" // Use secondary color for delete button
+                        onClick={() =>
+                          handleDeleteNode(
+                            selectedNode,
+                            setData,
+                            setSelectedNode
+                            // setgroupNameState
+                          )
+                        }
+                      >
+                        Delete Node
+                      </Button>
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
                       <Typography
                         // variant="h6"
                         // component="h4"
-                        // minWidth="200px"
+                        minWidth="200px"
                         alignSelf="center"
-                        // align="center"
+                        //   align="center"
                       >
-                        {selectedNode.id}
+                        Asset Id
                       </Typography>
+                      <Box
+                        style={{
+                          height: "auto",
+                          // margin: "0 auto",
+                          maxWidth: 64,
+                          width: "100%",
+                        }}
+                      >
+                        <QRcodeGenerator value={selectedNode.id} />
+                        <Typography
+                          // variant="h6"
+                          // component="h4"
+                          // minWidth="200px"
+                          alignSelf="center"
+                          // align="center"
+                        >
+                          {selectedNode.id}
+                        </Typography>
+                      </Box>
                     </Box>
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Asset Name
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.assetName}
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Asset Name
                       </Typography>
-                    ) : (
-                      <TextField
-                        label="Asset Name"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.assetName}
-                        // value={assetName}
-                        onChange={(e) => setAssetName(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Category
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.category}
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.assetName}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Asset Name"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.assetName}
+                          // value={assetName}
+                          onChange={(e) => setAssetName(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Category
                       </Typography>
-                    ) : (
-                      <TextField
-                        label="Category"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.category}
-                        // value={category}
-                        onChange={(e) => setCategory(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Filter By
-                    </Typography>
-                    {/* <FormControlLabel
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.category}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Category"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.category}
+                          // value={category}
+                          onChange={(e) => setCategory(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Filter By
+                      </Typography>
+                      {/* <FormControlLabel
                   control={
                     <Checkbox
                       checked={departmentChecked}
@@ -681,17 +688,17 @@ const LogbookAsset = () => {
                   }
                   label="Groups"
                 /> */}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Select Users
-                    </Typography>
-                    {/* <FormControl fullWidth>
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Select Users
+                      </Typography>
+                      {/* <FormControl fullWidth>
                   <InputLabel id="select-users">Select Users</InputLabel>
                   <Select
                     labelId="select-users"
@@ -709,220 +716,220 @@ const LogbookAsset = () => {
                     ))}
                   </Select>
                 </FormControl> */}
-                    <Typography alignSelf="center">
-                      {selectedNode.users}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Select Logbook
-                    </Typography>
-                    {!editAsset ? (
                       <Typography alignSelf="center">
-                        {/* {selectedNode.logbook} */}
-                        {selectedNode.logbook
-                          ? selectedNode.logbook.toString()
-                          : ""}
+                        {selectedNode.users}
                       </Typography>
-                    ) : (
-                      <FormControl fullWidth>
-                        <InputLabel id="select-logbook">
-                          Select Logbook
-                        </InputLabel>
-                        <Select
-                          labelId="select-logbook"
-                          label="Select Logbook"
-                          multiple
-                          // default
-                          defaultValue={selectedNode.logbook || []}
-                          // value={selectedNode.logbook || []}
-                          // value={logbook}
-                          onChange={(e) =>
-                            handleLogBook(e, setLogbook, selectedNode.logbook)
-                          }
-                          input={
-                            <OutlinedInput
-                              id="select-multiple-chip"
-                              label="Select Logbook"
-                            />
-                          }
-                          renderValue={(selected) => (
-                            <Box
-                              sx={{
-                                display: "flex",
-                                flexWrap: "wrap",
-                                gap: 0.5,
-                              }}
-                            >
-                              {selected.map((value) => (
-                                <Chip key={value} label={value} />
-                              ))}
-                            </Box>
-                          )}
-                          MenuProps={MenuProps}
-                        >
-                          {/* <MenuItem value="" disabled>
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Select Logbook
+                      </Typography>
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {/* {selectedNode.logbook} */}
+                          {selectedNode.logbook
+                            ? selectedNode.logbook.toString()
+                            : ""}
+                        </Typography>
+                      ) : (
+                        <FormControl fullWidth>
+                          <InputLabel id="select-logbook">
+                            Select Logbook
+                          </InputLabel>
+                          <Select
+                            labelId="select-logbook"
+                            label="Select Logbook"
+                            multiple
+                            // default
+                            defaultValue={selectedNode.logbook || []}
+                            // value={selectedNode.logbook || []}
+                            // value={logbook}
+                            onChange={(e) =>
+                              handleLogBook(e, setLogbook, selectedNode.logbook)
+                            }
+                            input={
+                              <OutlinedInput
+                                id="select-multiple-chip"
+                                label="Select Logbook"
+                              />
+                            }
+                            renderValue={(selected) => (
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  flexWrap: "wrap",
+                                  gap: 0.5,
+                                }}
+                              >
+                                {selected.map((value) => (
+                                  <Chip key={value} label={value} />
+                                ))}
+                              </Box>
+                            )}
+                            MenuProps={MenuProps}
+                          >
+                            {/* <MenuItem value="" disabled>
                       Test
                     </MenuItem> */}
-                          {logbookList.map((itm, index) => (
-                            <MenuItem
-                              key={itm}
-                              value={itm}
-                              style={getStyles(
-                                itm,
-                                selectedNode.logbook,
-                                theme
-                              )}
-                            >
-                              <Checkbox
-                                checked={
-                                  selectedNode.logbook &&
-                                  selectedNode.logbook.indexOf(itm) > -1
-                                }
-                              />
-                              <ListItemText primary={itm} />
-                              {/* {itm} */}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Location
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.location}
+                            {logbookList.map((itm, index) => (
+                              <MenuItem
+                                key={itm}
+                                value={itm}
+                                style={getStyles(
+                                  itm,
+                                  selectedNode.logbook,
+                                  theme
+                                )}
+                              >
+                                <Checkbox
+                                  checked={
+                                    selectedNode.logbook &&
+                                    selectedNode.logbook.indexOf(itm) > -1
+                                  }
+                                />
+                                <ListItemText primary={itm} />
+                                {/* {itm} */}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Location
                       </Typography>
-                    ) : (
-                      <TextField
-                        label="Location"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.location}
-                        // value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Manufacturer
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.manufacturer}
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.location}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Location"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.location}
+                          // value={location}
+                          onChange={(e) => setLocation(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Manufacturer
                       </Typography>
-                    ) : (
-                      <TextField
-                        label="Manufacturer"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.manufacturer}
-                        // value={manufacturer}
-                        onChange={(e) => setManufacturer(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Enter Model
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.model}
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.manufacturer}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Manufacturer"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.manufacturer}
+                          // value={manufacturer}
+                          onChange={(e) => setManufacturer(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Enter Model
                       </Typography>
-                    ) : (
-                      <TextField
-                        label="Enter Model"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.model}
-                        // value={model}
-                        onChange={(e) => setModel(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Serial No
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.serialno}
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.model}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Enter Model"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.model}
+                          // value={model}
+                          onChange={(e) => setModel(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Serial No
                       </Typography>
-                    ) : (
-                      <TextField
-                        label="Serial No"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.serialno}
-                        // value={serialno}
-                        onChange={(e) => setSerialNo(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Description
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.description}
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.serialno}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Serial No"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.serialno}
+                          // value={serialno}
+                          onChange={(e) => setSerialNo(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Description
                       </Typography>
-                    ) : (
-                      <TextField
-                        label="Description"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.description}
-                        // value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
-                    >
-                      Unit Of measurement
-                    </Typography>
-                    {/* <FormControl fullWidth>
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.description}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Description"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.description}
+                          // value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Unit Of measurement
+                      </Typography>
+                      {/* <FormControl fullWidth>
                   <InputLabel id="select-unit-of-measurement">
                     Select unit Of measurement
                   </InputLabel>
@@ -943,123 +950,124 @@ const LogbookAsset = () => {
                     </MenuItem>
                   </Select>
                 </FormControl> */}
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.unit}
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.unit}
+                        </Typography>
+                      ) : (
+                        <FormControl fullWidth>
+                          <InputLabel id="select-unit-of-measurement">
+                            Select unit Of measurement
+                          </InputLabel>
+                          <Select
+                            labelId="select-unit-of-measurement"
+                            label="Select unit Of measurement"
+                            defaultValue={selectedNode.unit}
+                            // value={unit}
+                            onChange={(e) => setUnit(e.target.value)}
+                          >
+                            <MenuItem key="1" value="Kg">
+                              Kg
+                            </MenuItem>
+                            <MenuItem key="2" value="Litre">
+                              Litre
+                            </MenuItem>
+                            <MenuItem key="3" value="Length">
+                              Length
+                            </MenuItem>
+                          </Select>
+                        </FormControl>
+                      )}
+                    </Box>
+                    <Box sx={{ display: "flex", marginY: 2 }}>
+                      <Typography
+                        // variant="h6"
+                        // component="h4"
+                        minWidth="200px"
+                        alignSelf="center"
+                      >
+                        Capacity
                       </Typography>
-                    ) : (
-                      <FormControl fullWidth>
-                        <InputLabel id="select-unit-of-measurement">
-                          Select unit Of measurement
-                        </InputLabel>
-                        <Select
-                          labelId="select-unit-of-measurement"
-                          label="Select unit Of measurement"
-                          defaultValue={selectedNode.unit}
-                          // value={unit}
-                          onChange={(e) => setUnit(e.target.value)}
-                        >
-                          <MenuItem key="1" value="Kg">
-                            Kg
-                          </MenuItem>
-                          <MenuItem key="2" value="Litre">
-                            Litre
-                          </MenuItem>
-                          <MenuItem key="3" value="Length">
-                            Length
-                          </MenuItem>
-                        </Select>
-                      </FormControl>
-                    )}
-                  </Box>
-                  <Box sx={{ display: "flex", marginY: 2 }}>
-                    <Typography
-                      // variant="h6"
-                      // component="h4"
-                      minWidth="200px"
-                      alignSelf="center"
+                      {!editAsset ? (
+                        <Typography alignSelf="center">
+                          {selectedNode.capacity}
+                        </Typography>
+                      ) : (
+                        <TextField
+                          label="Capacity"
+                          variant="outlined"
+                          fullWidth
+                          defaultValue={selectedNode.capacity}
+                          // value={capacity}
+                          onChange={(e) => setCapacity(e.target.value)}
+                        />
+                      )}
+                    </Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        marginY: 2,
+                        justifyContent: "space-between",
+                      }}
                     >
-                      Capacity
-                    </Typography>
-                    {!editAsset ? (
-                      <Typography alignSelf="center">
-                        {selectedNode.capacity}
-                      </Typography>
-                    ) : (
-                      <TextField
-                        label="Capacity"
-                        variant="outlined"
-                        fullWidth
-                        defaultValue={selectedNode.capacity}
-                        // value={capacity}
-                        onChange={(e) => setCapacity(e.target.value)}
-                      />
-                    )}
-                  </Box>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      marginY: 2,
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <Button
-                      className="button"
-                      variant="contained"
-                      color="primary" // Use secondary color for delete button
-                      onClick={() => handleModalOpen(setOpen)}
-                    >
-                      Add Item
-                    </Button>
-                    {editAsset && (
                       <Button
                         className="button"
                         variant="contained"
-                        color="warning" // Use secondary color for delete button
-                        onClick={
-                          () =>
-                            handleEditNode(
-                              data,
-                              selectedNode,
-                              assetName,
-                              category,
-                              logbook,
-                              // logbookList,
-                              location,
-                              manufacturer,
-                              model,
-                              serialno,
-                              description,
-                              unit,
-                              capacity,
-                              setEditAsset
-                            )
-                          // handleEditNode(
-                          //   data,
-                          //   selectedNode
-                          //   // setData,
-                          //   // setSelectedNode,
-                          //   // setgroupNameState
-                          // )
-                        }
+                        color="primary" // Use secondary color for delete button
+                        onClick={() => handleModalOpen(setOpen)}
                       >
-                        Save This Asset
+                        Add Item
                       </Button>
-                    )}
+                      {editAsset && (
+                        <Button
+                          className="button"
+                          variant="contained"
+                          color="warning" // Use secondary color for delete button
+                          onClick={
+                            () =>
+                              handleEditNode(
+                                data,
+                                selectedNode,
+                                assetName,
+                                category,
+                                logbook,
+                                // logbookList,
+                                location,
+                                manufacturer,
+                                model,
+                                serialno,
+                                description,
+                                unit,
+                                capacity,
+                                setEditAsset
+                              )
+                            // handleEditNode(
+                            //   data,
+                            //   selectedNode
+                            //   // setData,
+                            //   // setSelectedNode,
+                            //   // setgroupNameState
+                            // )
+                          }
+                        >
+                          Save This Asset
+                        </Button>
+                      )}
+                    </Box>
                   </Box>
                 </Box>
-              </Box>
-            )}
-          </Paper>
-        </Box>
-      )}
-      <ModalBox
-        open={open}
-        setOpen={setOpen}
-        setData={setData}
-        selectedNode={selectedNode}
-      />
-    </>
+              )}
+            </Paper>
+          </Box>
+        )}
+        <ModalBox
+          open={open}
+          setOpen={setOpen}
+          setData={setData}
+          selectedNode={selectedNode}
+        />
+      </>
+    </Container>
   );
 };
 
