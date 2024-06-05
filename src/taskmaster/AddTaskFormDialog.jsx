@@ -1690,8 +1690,8 @@ export default function AddTaskFormDialog(props) {
                   <h3>Task : {task ? task.taskName : ""}</h3>
 
                   <StepperPanel header="Activity">
-                    <div className="flex flex-column h-12rem">
-                      <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium">
+                    <div className="">
+                      <div className="">
                         {/* <ActivityCreation
                   setActivityDialogVisible={setActivityDialogVisible}
                   activityDialogVisible={activityDialogVisible}
