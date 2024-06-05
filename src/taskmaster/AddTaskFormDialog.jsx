@@ -144,7 +144,6 @@ export default function AddTaskFormDialog(props) {
     };
 
     let fetchTreeDataByAssetId = async () => {
-     
       let assetName = "";
 
       if (selectedNode) assetName = selectedNode.assetName + "";
@@ -159,7 +158,6 @@ export default function AddTaskFormDialog(props) {
         )
           .then((resp) => resp.json())
           .then((data) => {
-           
             setLogbooks(data);
 
             console.log("logbooks", data);
@@ -743,7 +741,9 @@ export default function AddTaskFormDialog(props) {
   const renderAssets = (row) => {
     console.log(row);
 
-    return row.assetNameList.map((assetName) => <Tag value={assetName} />);
+    return row.assetNameList.map((assetName) => (
+      <Tag rounded value={assetName} />
+    ));
   };
 
   const renderDeleteButton = (rowData) => {
@@ -1687,11 +1687,16 @@ export default function AddTaskFormDialog(props) {
                 </div>
             </StepperPanel> */}
 
-                  <h3>Task : {task ? task.taskName : ""}</h3>
+                  <Typography>Task : {task ? task.taskName : ""}</Typography>
 
                   <StepperPanel header="Activity">
+<<<<<<< HEAD
                     <div className="">
                       <div className="">
+=======
+                    <div>
+                      <div>
+>>>>>>> e045ca1feee396dd4f35b28378ad99beb02f20a2
                         {/* <ActivityCreation
                   setActivityDialogVisible={setActivityDialogVisible}
                   activityDialogVisible={activityDialogVisible}
@@ -1700,275 +1705,351 @@ export default function AddTaskFormDialog(props) {
                 /> */}
 
                         <div>
-                          <h3>Activity Name</h3>
-                          <InputText
-                            value={activityName}
-                            placeholder="Enter Activity name"
-                            onChange={(e) => {
-                              // if(task){
+                          <Grid container spacing={2}>
+                            <Grid item xs={4}>
+                              <div
+                                className="leftSide"
+                                style={{
+                                  background: "#f7f7f7",
+                                  borderRadius: "0.6rem",
 
-                              //     task.activityList.forEach(activity => {
+                                  padding: "1rem",
+                                }}
+                              >
+                                <Typography>Activity Name</Typography>
+                                <InputText
+                                  value={activityName}
+                                  placeholder="Enter Activity Name"
+                                  onChange={(e) => {
+                                    // if(task){
 
-                              //         if(e.target.value === activity.activityName){
+                                    //     task.activityList.forEach(activity => {
 
-                              //           toast.current.show({severity:'warn', summary: 'Warning', detail:'Toast already exists', life: 3000});
+                                    //         if(e.target.value === activity.activityName){
 
-                              //         }
+                                    //           toast.current.show({severity:'warn', summary: 'Warning', detail:'Toast already exists', life: 3000});
 
-                              //     });
+                                    //         }
 
-                              // }
-                              // else
-                              setActivityName(e.target.value);
-                            }}
-                          />
+                                    //     });
 
-                          <h3>Activity Identity</h3>
-                          <InputText
-                            value={activityId}
-                            placeholder="Enter Activity Identity(max 6)"
-                            onChange={(e) => setActivityId(e.target.value)}
-                            maxLength={6}
-                          />
+                                    // }
+                                    // else
+                                    setActivityName(e.target.value);
+                                  }}
+                                />
 
-                          <h3>Add Asset</h3>
-                          <Button
+                                <Typography sx={{ marginTop: "0.5rem" }}>
+                                  Activity Identity
+                                </Typography>
+                                <InputText
+                                  value={activityId}
+                                  placeholder="Enter Activity Identity(max 6)"
+                                  onChange={(e) =>
+                                    setActivityId(e.target.value)
+                                  }
+                                  maxLength={6}
+                                />
+
+                                <Button
+                                  type="button"
+                                  size="small"
+                                  rounded
+                                  icon="pi pi-plus-circle"
+                                  style={{ marginTop: "1rem" }}
+                                  label="Add Asset & Logbook"
+                                  onClick={() => setAssetDialogVisible(true)}
+                                  disabled={treeData && !treeData.id}
+                                />
+
+                                {/* <AssetDialogForNewTask
+                                    onHide={() => setAssetDialogVisible(false)}
+                                    treeData={treeData}
+                                    logbooks={logbooks}
+                                    selectedLogbook={selectedLogbook}
+                                    setSelectedLogbook={setSelectedLogbook}
+                                    setSelectedNode={setSelectedNode}
+                                    assetDialogVisible={assetDialogVisible}
+                                    setAssetDialogVisible={setAssetDialogVisible}
+                                    selectedAssets={selectedAssets}
+                                    setSelectedAssets={setSelectedAssets}
+                                    activityName={activityName}
+                                    count={count}
+                                    setCount={setCount}
+                                    assetData={assetData}
+                                    setAssetData={setAssetData}
+                                  /> */}
+
+                                <AssetDialog
+                                  onHide={() => setAssetDialogVisible(false)}
+                                  treeData={treeData}
+                                  logbooks={logbooks}
+                                  selectedLogbook={selectedLogbook}
+                                  setSelectedLogbook={setSelectedLogbook}
+                                  setSelectedNode={setSelectedNode}
+                                  assetDialogVisible={assetDialogVisible}
+                                  setAssetDialogVisible={setAssetDialogVisible}
+                                  selectedAssets={selectedAssets}
+                                  setSelectedAssets={setSelectedAssets}
+                                  activityName={activityName}
+                                  count={count}
+                                  setCount={setCount}
+                                  activityUpdated={activityUpdated}
+                                  assetData={assetData}
+                                  setAssetData={setAssetData}
+                                  selectedActivity={selectedActivity}
+                                />
+
+                                {assetData && assetData.length ? (
+                                  <div
+                                    style={{
+                                      marginTop: "1rem",
+                                      border: "1px solid #e9e7e7",
+                                    }}
+                                  >
+                                    <DataTable
+                                      value={assetData}
+                                      style={{}}
+                                      tableStyle={{ fontSize: "0.8rem" }}
+                                      stripedRows
+                                      header="Existing assets and logbook"
+                                    >
+                                      <Column
+                                        field="assetName"
+                                        header="Asset Name"
+                                      />
+                                      <Column
+                                        field="logbook"
+                                        header="Logbook"
+                                      />
+                                    </DataTable>
+                                  </div>
+                                ) : (
+                                  <></>
+                                )}
+                                <Divider
+                                  sx={{ marginTop: "1rem", opacity: "0.4" }}
+                                />
+                                <Typography
+                                  // style={{
+                                  //   position: "relative",
+                                  //   right: "12.5rem",
+                                  //   top: "3.3rem",
+                                  // }}
+                                  sx={{ marginTop: "1rem" }}
+                                >
+                                  Set Hours
+                                </Typography>
+                                <InputNumber
+                                  inputId="minmax-buttons"
+                                  value={hour}
+                                  onValueChange={(e) => setHour(e.value)}
+                                  mode="decimal"
+                                  showButtons
+                                  min={0}
+                                  max={12}
+                                />
+
+                                <Typography
+                                  // style={{
+                                  //   position: "relative",
+                                  //   right: "12.5rem",
+                                  //   top: "3.3rem",
+                                  // }}
+                                  sx={{ marginTop: "0.5rem" }}
+                                >
+                                  Set Minutes
+                                </Typography>
+                                <InputNumber
+                                  inputId="minmax-buttons"
+                                  value={minutes}
+                                  onValueChange={(e) => setMinutes(e.value)}
+                                  mode="decimal"
+                                  showButtons
+                                  min={0}
+                                  max={59}
+                                />
+
+                                <Typography sx={{ marginTop: "0.5rem" }}>
+                                  Buffer
+                                </Typography>
+                                <InputNumber
+                                  inputId="minmax-buttons"
+                                  value={buffer}
+                                  onValueChange={(e) => setBuffer(e.value)}
+                                  mode="decimal"
+                                  showButtons
+                                  min={0}
+                                  max={59}
+                                />
+
+                                <Typography sx={{ marginTop: "0.5rem" }}>
+                                  Enforce
+                                </Typography>
+
+                                <div
+                                  style={{
+                                    position: "relative",
+                                    left: "300",
+                                  }}
+                                >
+                                  <ToggleButton
+                                    checked={enforce}
+                                    onIcon="pi pi-check"
+                                    offIcon="pi pi-times"
+                                    size="small"
+                                    style={{ padding: "0.5rem" }}
+                                    onChange={(e) => setEnforce(e.value)}
+                                  />
+                                  <Divider
+                                    sx={{
+                                      marginTop: "0.5rem",
+                                      marginBottom: "0.5rem",
+                                      opacity: "0.4",
+                                    }}
+                                  />
+
+                                  {activitySelected ? (
+                                    <>
+                                      <Button
+                                        type="button"
+                                        label="Update activity"
+                                        size="small"
+                                        rounded
+                                        onClick={() => {
+                                          setActivityUpdated(!activityUpdated);
+
+                                          updateActivity();
+                                        }}
+                                        style={{}}
+                                      />
+                                      <Button
+                                        type="button"
+                                        size="small"
+                                        rounded
+                                        label="Delete Activity"
+                                        onClick={() => {
+                                          deleteActivityHandler(
+                                            selectedActivity
+                                          );
+
+                                          setSelectedActivity({});
+                                        }}
+                                        style={{}}
+                                      />
+                                    </>
+                                  ) : (
+                                    <Button
+                                      key="tr"
+                                      type="button"
+                                      size="small"
+                                      rounded
+                                      icon="pi pi-plus"
+                                      label="Add Activity"
+                                      onClick={() => {
+                                        addActivityHandler();
+
+                                        // setActivityExists(!activityExists);
+                                      }}
+                                      style={{}}
+                                    ></Button>
+                                  )}
+
+                                  <Button
+                                    type="button"
+                                    label="Reset"
+                                    size="small"
+                                    icon="pi pi-refresh"
+                                    severity="warning"
+                                    rounded
+                                    onClick={() => {
+                                      setActivitySelected(false);
+
+                                      // setAssetData([]);
+
+                                      // setSelectedActivity('');
+
+                                      setActivityName("");
+
+                                      setActivityId("");
+
+                                      setSelectedAssets([]);
+
+                                      setCount(0);
+
+                                      // let hour = Math.floor(selectedActivity.duration / 60);
+
+                                      setHour(0);
+
+                                      // let mins = selectedActivity.duration % 60;
+
+                                      setMinutes(0);
+
+                                      setBuffer(0);
+
+                                      setEnforce(false);
+                                    }}
+                                    style={{ marginLeft: "1rem" }}
+                                  />
+                                </div>
+
+                                {/* <Button
+                            key="tr"
                             type="button"
-                            label="Add Asset & Logbook"
-                            onClick={() => setAssetDialogVisible(true)}
-                            disabled={treeData && !treeData.id}
-                          />
-
-                          {/* <AssetDialogForNewTask
-                    onHide={() => setAssetDialogVisible(false)}
-                    treeData={treeData}
-                    logbooks={logbooks}
-                    selectedLogbook={selectedLogbook}
-                    setSelectedLogbook={setSelectedLogbook}
-                    setSelectedNode={setSelectedNode}
-                    assetDialogVisible={assetDialogVisible}
-                    setAssetDialogVisible={setAssetDialogVisible}
-                    selectedAssets={selectedAssets}
-                    setSelectedAssets={setSelectedAssets}
-                    activityName={activityName}
-                    count={count}
-                    setCount={setCount}
-                    assetData={assetData}
-                    setAssetData={setAssetData}
-                  /> */}
-
-                          <AssetDialog
-                            onHide={() => setAssetDialogVisible(false)}
-                            treeData={treeData}
-                            logbooks={logbooks}
-                            selectedLogbook={selectedLogbook}
-                            setSelectedLogbook={setSelectedLogbook}
-                            setSelectedNode={setSelectedNode}
-                            assetDialogVisible={assetDialogVisible}
-                            setAssetDialogVisible={setAssetDialogVisible}
-                            selectedAssets={selectedAssets}
-                            setSelectedAssets={setSelectedAssets}
-                            activityName={activityName}
-                            count={count}
-                            setCount={setCount}
-                            activityUpdated={activityUpdated}
-                            assetData={assetData}
-                            setAssetData={setAssetData}
-                            selectedActivity={selectedActivity}
-                          />
-
-                          {assetData && assetData.length ? (
-                            <div>
-                              <DataTable
-                                value={assetData}
-                                style={{
-                                  position: "relative",
-                                  top: "5rem",
-                                  left: "15rem",
-                                  minWidth: "70%",
-                                }}
-                                stripedRows
-                                header="Existing assets and logbook"
-                              >
-                                <Column field="assetName" header="Asset Name" />
-                                <Column field="logbook" header="Logbook" />
-                              </DataTable>
-                            </div>
-                          ) : (
-                            <h3>{activityName} does not have assets</h3>
-                          )}
-
-                          <h3
-                            // style={{
-                            //   position: "relative",
-                            //   right: "12.5rem",
-                            //   top: "3.3rem",
-                            // }}
+                            onClick={addActivityHandler}
+                            label="add activity"
+                            style={{ position: "relative", top: 70, right: "0rem" }}
                           >
-                            Set Hours
-                          </h3>
-                          <InputNumber
-                            inputId="minmax-buttons"
-                            value={hour}
-                            onValueChange={(e) => setHour(e.value)}
-                            mode="decimal"
-                            showButtons
-                            min={0}
-                            max={12}
-                          />
-
-                          <h3
-                            // style={{
-                            //   position: "relative",
-                            //   right: "12.5rem",
-                            //   top: "3.3rem",
-                            // }}
-                          >
-                            Set Minutes
-                          </h3>
-                          <InputNumber
-                            inputId="minmax-buttons"
-                            value={minutes}
-                            onValueChange={(e) => setMinutes(e.value)}
-                            mode="decimal"
-                            showButtons
-                            min={0}
-                            max={59}
-                          />
-
-                          <h3
-                            style={{
-                              position: "relative",
-                              right: "12.5rem",
-                              top: "3.3rem",
-                            }}
-                          >
-                            Buffer
-                          </h3>
-                          <InputNumber
-                            inputId="minmax-buttons"
-                            value={buffer}
-                            onValueChange={(e) => setBuffer(e.value)}
-                            mode="decimal"
-                            showButtons
-                            min={0}
-                            max={59}
-                          />
-
-                          <h3
-                            style={{
-                              position: "relative",
-                              right: "12.5rem",
-                              top: "3.3rem",
-                            }}
-                          >
-                            Enforce
-                          </h3>
-
-                          <div style={{ position: "relative", left: "300" }}>
-                            <ToggleButton
-                              checked={enforce}
-                              onChange={(e) => setEnforce(e.value)}
-                            />
-
-                            {activitySelected ? (
+                            <i className="pi pi-plus"></i>
+                          </Button> */}
+                              </div>
+                            </Grid>
+                            <Grid sx={{ paddingRight: "1rem" }} item xs={8}>
                               <>
-                                <Button
-                                  type="button"
-                                  label="Update activity"
-                                  onClick={() => {
-                                    setActivityUpdated(!activityUpdated);
+                                <span style={{}}>
+                                  {/* <ActivityDetails
+                                    task={task}
+                                    activityConnections={props.activityConnections}
+                                    activityNodePositions={props.activityNodePositions}
+                                  /> */}
+                                  {console.log(task)}
+                                  <ActivityDetails
+                                    task={task}
+                                    activityConnections={activityConnections}
+                                    setActivityConnections={
+                                      setActivityConnections
+                                    }
+                                    activityNodePositions={
+                                      activityNodePositions
+                                    }
+                                    setActivityNodePositions={
+                                      setActivityNodePositions
+                                    }
+                                    addConnections={addConnections}
+                                    nextButtonClicked={nextButtonClicked}
+                                    setNextButtonClicked={setNextButtonClicked}
+                                    setNodePositionChanged={
+                                      setNodePositionChanged
+                                    }
+                                    setNodePositionSaved={setNodePositionSaved}
+                                    nodeDataCreated={nodeDataCreated}
+                                    setNodeDataCreated={setNodeDataCreated}
+                                    nodesDraggable={true}
+                                    selectedActivity={selectedActivity}
+                                    setSelectedActivity={setSelectedActivity}
+                                    activitySelected={activitySelected}
+                                    setActivitySelected={setActivitySelected}
+                                    activityUpdated={activityUpdated}
+                                    setActivityUpdated={setActivityUpdated}
+                                    edgesUpdatable={true}
+                                  />
 
-                                    updateActivity();
-                                  }}
-                                  style={{
-                                    position: "relative",
-                                    top: 65,
-                                    right: "0rem",
-                                  }}
-                                />
-                                <Button
-                                  type="button"
-                                  label="Delete Activity"
-                                  onClick={() => {
-                                    deleteActivityHandler(selectedActivity);
-
-                                    setSelectedActivity({});
-                                  }}
-                                  style={{
-                                    position: "relative",
-                                    top: 65,
-                                    left: "1.5rem",
-                                  }}
-                                />
+                                  {/* {task && task.activityList && task.activityList.length ? <Typography>please click reset button to add a new task</Typography> : 
+                                 <Typography>select an activity to update</Typography>} */}
+                                </span>
                               </>
-                            ) : (
-                              <Button
-                                key="tr"
-                                type="button"
-                                label="add activity"
-                                onClick={() => {
-                                  addActivityHandler();
-
-                                  // setActivityExists(!activityExists);
-                                }}
-                                style={{
-                                  position: "relative",
-                                  top: 70,
-                                  right: "0rem",
-                                }}
-                              >
-                                <i className="pi pi-plus"></i>
-                              </Button>
-                            )}
-
-                            <Button
-                              type="button"
-                              label="reset"
-                              onClick={() => {
-                                setActivitySelected(false);
-
-                                // setAssetData([]);
-
-                                // setSelectedActivity('');
-
-                                setActivityName("");
-
-                                setActivityId("");
-
-                                setSelectedAssets([]);
-
-                                setCount(0);
-
-                                // let hour = Math.floor(selectedActivity.duration / 60);
-
-                                setHour(0);
-
-                                // let mins = selectedActivity.duration % 60;
-
-                                setMinutes(0);
-
-                                setBuffer(0);
-
-                                setEnforce(false);
-                              }}
-                              style={{
-                                position: "relative",
-                                top: 65,
-                                left: "2.5rem",
-                              }}
-                            />
-                          </div>
-
-                          {/* <Button
-                    key="tr"
-                    type="button"
-                    onClick={addActivityHandler}
-                    label="add activity"
-                    style={{ position: "relative", top: 70, right: "0rem" }}
-                  >
-                    <i className="pi pi-plus"></i>
-                  </Button> */}
+                            </Grid>
+                          </Grid>
                         </div>
 
                         {/* <AddActivityDialog
@@ -1977,47 +2058,7 @@ export default function AddTaskFormDialog(props) {
                     assetGroup={assetGroup}
                     logbooks={logbooks}
                   /> */}
-
-                        <span
-                          style={{
-                            position: "relative",
-                            bottom: "50rem",
-                            left: "28rem",
-                            height: "15rem",
-                          }}
-                        >
-                          {/* <ActivityDetails
-                    task={task}
-                    activityConnections={props.activityConnections}
-                    activityNodePositions={props.activityNodePositions}
-                  /> */}
-                          {console.log(task)}
-                          <ActivityDetails
-                            task={task}
-                            activityConnections={activityConnections}
-                            setActivityConnections={setActivityConnections}
-                            activityNodePositions={activityNodePositions}
-                            setActivityNodePositions={setActivityNodePositions}
-                            addConnections={addConnections}
-                            nextButtonClicked={nextButtonClicked}
-                            setNextButtonClicked={setNextButtonClicked}
-                            setNodePositionChanged={setNodePositionChanged}
-                            setNodePositionSaved={setNodePositionSaved}
-                            nodeDataCreated={nodeDataCreated}
-                            setNodeDataCreated={setNodeDataCreated}
-                            nodesDraggable={true}
-                            selectedActivity={selectedActivity}
-                            setSelectedActivity={setSelectedActivity}
-                            activitySelected={activitySelected}
-                            setActivitySelected={setActivitySelected}
-                            activityUpdated={activityUpdated}
-                            setActivityUpdated={setActivityUpdated}
-                            edgesUpdatable={true}
-                          />
-
-                          {/* {task && task.activityList && task.activityList.length ? <h3>please click reset button to add a new task</h3> : 
-<h3>select an activity to update</h3>} */}
-                        </span>
+                        <br />
 
                         {/* {!editButtonClicked ? (
                   <>
@@ -2172,21 +2213,33 @@ export default function AddTaskFormDialog(props) {
                 </>)} */}
                       </div>
                     </div>
-                    <div className="flex pt-4 justify-content-start">
+                    <div
+                      className="pb-2 pr-3"
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                      }}
+                    >
                       <Button
                         label="Back"
                         severity="secondary"
+                        size="small"
+                        rounded
                         icon="pi pi-arrow-left"
                         onClick={() => stepperRef.current.prevCallback()}
-                        style={{
-                          position: "relative",
-                          // bottom: "20rem",
-                          // right: "38rem",
-                        }}
+                        style={
+                          {
+                            //position: "relative",
+                            // bottom: "20rem",
+                            // right: "38rem",
+                          }
+                        }
                       />
                       {console.log(task)}
                       <Button
                         label="Next"
+                        size="small"
+                        rounded
                         icon="pi pi-arrow-right"
                         iconPos="right"
                         // disabled={!taskValid}
@@ -2251,161 +2304,170 @@ export default function AddTaskFormDialog(props) {
 
                     {/* <Grid xs={6}> */}
                     {/* <Item> */}
-                    <h3 style={{ position: "relative", right: "40rem" }}>
-                      Task Name
-                    </h3>
-                    {/* </Item> */}
+                    {/* <Typography>Task Name</Typography> */}
+                    {/*  */}
                     {/* </Grid> */}
 
-                    <Grid xs={6}>
-                      <Item>
-                        <h3>{task ? task.taskName : ""}</h3>
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        <h3>Description</h3>
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        <h3>{task ? task.description : ""}</h3>
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        <h3>Approver</h3>
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        <h3>{task ? task.reviewer : ""}</h3>
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        <h3>Groups</h3>
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        {task && task.userGroupsList
-                          ? task.userGroupsList.map((userGroup) => {
-                              return <Tag key={userGroup} value={userGroup} />;
-                            })
-                          : ""}
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        <h3>Departments</h3>
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={6}>
-                      <Item>
-                        {task && task.userDeptsList
-                          ? task.userDeptsList.map((userDept) => {
-                              return <Tag value={userDept} />;
-                            })
-                          : ""}
-                      </Item>
-                    </Grid>
-
-                    <Grid xs={12}>
-                      <h3>Activities</h3>
-
-                      <>
-                        <DataTable
-                          value={task ? task.activityList : ""}
-                          key="activityId"
+                    <Container maxWidth="lg">
+                      <Card sx={{ padding: "1rem" }}>
+                        <Grid
+                          container
+                          style={{ rowGap: "0.8rem" }}
+                          sx={{ mt: 1 }}
+                          spacing={2}
                         >
-                          <Column
-                            field="sequence"
-                            header="Order"
-                            headerStyle={{
-                              backgroundColor: "black",
-                              color: "white",
-                            }}
-                          ></Column>
-                          <Column
-                            field="activityName"
-                            header="Activity Name"
-                            headerStyle={{
-                              backgroundColor: "black",
-                              color: "white",
-                            }}
-                          ></Column>
-                          <Column
-                            field="activityAbrv"
-                            header="Activity Abrv"
-                            headerStyle={{
-                              backgroundColor: "black",
-                              color: "white",
-                            }}
-                          ></Column>
-                          <Column
-                            field="logbook"
-                            header="Logbook"
-                            headerStyle={{
-                              backgroundColor: "black",
-                              color: "white",
-                            }}
-                          ></Column>
-                          <Column
-                            field="duration"
-                            header="Duration"
-                            headerStyle={{
-                              backgroundColor: "black",
-                              color: "white",
-                            }}
-                          ></Column>
-                          <Column
-                            header="Assets"
-                            body={renderAssets}
-                            headerStyle={{
-                              backgroundColor: "black",
-                              color: "white",
-                            }}
-                          />
-                        </DataTable>
-                      </>
-                    </Grid>
-                    {/* </Grid> */}
+                          <Grid xs={6}>
+                            <Typography sx={{ ml: 7 }}>Task Name</Typography>
+                          </Grid>
+                          <Grid xs={6}>
+                            <Typography>{task ? task.taskName : ""}</Typography>
+                          </Grid>
 
-                    <Button
-                      label="Send for approval"
-                      type="button"
-                      onClick={updateTaskHandler}
-                      icon="pi pi-arrow-right"
-                      style={{
-                        position: "relative",
-                        left: "20rem",
-                        top: "2rem",
-                      }}
-                    />
-                    {/* </div> */}
-                    {/* </div> */}
-                    <div className="flex pt-4 justify-content-start">
-                      <Button
-                        label="Back"
-                        severity="secondary"
-                        icon="pi pi-arrow-left"
-                        onClick={() => stepperRef.current.prevCallback()}
+                          <Grid xs={6}>
+                            <Typography sx={{ ml: 7 }}>Description</Typography>
+                          </Grid>
+
+                          <Grid xs={6}>
+                            <Typography>
+                              {task ? task.description : ""}
+                            </Typography>
+                          </Grid>
+
+                          <Grid xs={6}>
+                            <Typography sx={{ ml: 7 }}>Approver</Typography>
+                          </Grid>
+
+                          <Grid xs={6}>
+                            <Typography>{task ? task.reviewer : ""}</Typography>
+                          </Grid>
+
+                          <Grid xs={6}>
+                            <Typography sx={{ ml: 7 }}>Groups</Typography>
+                          </Grid>
+
+                          <Grid xs={6}>
+                            {task && task.userGroupsList
+                              ? task.userGroupsList.map((userGroup) => {
+                                  return (
+                                    <Tag
+                                      rounded
+                                      key={userGroup}
+                                      value={userGroup}
+                                    />
+                                  );
+                                })
+                              : ""}
+                          </Grid>
+
+                          <Grid xs={6}>
+                            <Typography sx={{ ml: 7 }}>Departments</Typography>
+                          </Grid>
+
+                          <Grid xs={6}>
+                            {task && task.userDeptsList
+                              ? task.userDeptsList.map((userDept) => {
+                                  return <Tag rounded value={userDept} />;
+                                })
+                              : ""}
+                          </Grid>
+                        </Grid>
+                      </Card>
+                    </Container>
+
+                    <br />
+                    <Container maxWidth="lg" sx={{ paddingLeft: 0 }}>
+                      <Grid xs={12}>
+                        <Card>
+                          <Typography sx={{padding:"0.5rem 1rem",background:"#e9e7e7"}}>Activities</Typography>
+                          <DataTable
+                            value={task ? task.activityList : ""}
+                            key="activityId"
+                            tableStyle={{ fontSize: "0.8rem" }}
+                          >
+                            <Column
+                              field="sequence"
+                              header="Order"
+                              headerStyle={{
+                                backgroundColor: "black",
+                                color: "white",
+                              }}
+                            ></Column>
+                            <Column
+                              field="activityName"
+                              header="Activity Name"
+                              headerStyle={{
+                                backgroundColor: "black",
+                                color: "white",
+                              }}
+                            ></Column>
+                            <Column
+                              field="activityAbrv"
+                              header="Activity Abrv"
+                              headerStyle={{
+                                backgroundColor: "black",
+                                color: "white",
+                              }}
+                            ></Column>
+                            <Column
+                              field="logbook"
+                              header="Logbook"
+                              headerStyle={{
+                                backgroundColor: "black",
+                                color: "white",
+                              }}
+                            ></Column>
+                            <Column
+                              field="duration"
+                              header="Duration"
+                              headerStyle={{
+                                backgroundColor: "black",
+                                color: "white",
+                              }}
+                            ></Column>
+                            <Column
+                              header="Assets"
+                              body={renderAssets}
+                              headerStyle={{
+                                backgroundColor: "black",
+                                color: "white",
+                              }}
+                            />
+                          </DataTable>
+                        </Card>
+                      </Grid>
+                      {/* </Grid> */}
+                    </Container>
+                    <br />
+                    <Container maxWidth="lg">
+                      <div
                         style={{
-                          position: "relative",
-                          right: "20rem",
-                          bottom: "1rem",
+                          display: "flex",
+                          justifyContent: "space-between",
                         }}
-                      />
-                    </div>
+                      >
+                        <Button
+                          label="Back"
+                          severity="secondary"
+                          size="small"
+                          rounded
+                          icon="pi pi-arrow-left"
+                          onClick={() => stepperRef.current.prevCallback()}
+                          style={{}}
+                        />
+                        <Button
+                          label="Send For Approval"
+                          size="small"
+                          rounded
+                          type="button"
+                          onClick={updateTaskHandler}
+                          icon="pi pi-arrow-right"
+                          style={{}}
+                        />
+                        {/* </div> */}
+                        {/* </div> */}
+                      </div>
+                    </Container>
+                    <br />
                   </StepperPanel>
                 </Stepper>
               </div>
