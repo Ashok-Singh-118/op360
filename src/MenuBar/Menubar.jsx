@@ -379,7 +379,7 @@ export default function MiniDrawer({ children }) {
             const isSelected = selectedReport === itemLogbook.label;
             return(<ListItem
           >
-            
+            <Tooltip placement='right' title={itemLogbook.label}>
             <ListItemButton key={itemindex}
                  sx={{
                   minHeight: 48,
@@ -401,11 +401,11 @@ export default function MiniDrawer({ children }) {
                   <FontAwesomeIcon icon="fa-solid fa-list-check" />
                 </ListItemIcon >
                 <ListItemText
-                  primary={itemLogbook.label}
+                  primary={itemLogbook.label} 
                   sx={{ opacity: open ? 1 : 0 }}
                 />
               </ListItemButton>
-
+                  </Tooltip>
           </ListItem>)})
           }</List>
           <Divider />
