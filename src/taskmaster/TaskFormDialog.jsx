@@ -23,7 +23,7 @@ import AssetDialog from "./AssetDialog";
 import Grid from "@mui/material/Unstable_Grid2";
 import Paper from "@mui/material/Paper";
 import { styled } from "@mui/material/styles";
-import { Card } from "primereact/card";
+
 import { Tag } from "primereact/tag";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
@@ -32,6 +32,15 @@ import { Message } from "primereact/message";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Checkbox } from "primereact/checkbox";
 import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
+import {
+  Card,
+  Chip,
+  Container,
+  Divider,
+  IconButton,
+  Typography,
+} from "@mui/material";
+import HomeIcon from "@mui/icons-material/Home";
 // import { ToastContainer, toast } from 'react-toastify';
 
 export default function TaskFormDialog(props) {
@@ -1427,157 +1436,216 @@ export default function TaskFormDialog(props) {
 
   if (task && (task.status === "Published" || task.status === "Pending")) {
     return (
-      <div style={{ textAlign: "center" }}>
-        {/* <Dialog
+      <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
+        <div style={{ textAlign: "center" }}>
+          {/* <Dialog
           visible={formDialogVisible}
           onHide={props.onHide}
           style={{ height: "40rem", width: "60rem", textAlign: "center" }}
         > */}
-        <>
-          <h2>
-            {task.status} Task <br /> {task && task.taskName}
-          </h2>
-
-          <Button
-            type="button"
-            icon="pi pi-home"
-            onClick={() => navigate("/workflow/taskmaster")}
-            style={{ position: "relative", right: "35rem", bottom: "5rem" }}
-          />
-
-          <Grid container spacing={2}>
-            <Grid xs={6}>
-              <Item>
-                <h3>Task Name</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                <h3>{task ? task.taskName : ""}</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                <h3>Description</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                <h3>{task ? task.description : ""}</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                <h3>Approver</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                <h3>{task ? task.reviewer : ""}</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                <h3>Groups</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                {task && task.userGroupsList
-                  ? task.userGroupsList.map((userGroup) => {
-                      return <Tag key={userGroup} value={userGroup} />;
-                    })
-                  : ""}
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                <h3>Departments</h3>
-              </Item>
-            </Grid>
-
-            <Grid xs={6}>
-              <Item>
-                {task && task.userDeptsList
-                  ? task.userDeptsList.map((userDept) => {
-                      return <Tag value={userDept} />;
-                    })
-                  : ""}
-              </Item>
-            </Grid>
-
-            <Grid xs={12}>
-              <h3>Activities</h3>
-
-              <>
-                <DataTable
-                  value={task ? task.activityList : ""}
-                  key="activityId"
-                >
-                  <Column
-                    field="sequence"
-                    header="Order"
-                    headerStyle={{
-                      backgroundColor: "black",
-                      color: "white",
+          <>
+            <Card style={{ padding: 0 }}>
+              <Grid container spacing={2} sx={{ padding: "0.5rem 0.5rem" }}>
+                <Grid xs={12}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-start",
                     }}
-                  ></Column>
-                  <Column
-                    field="activityName"
-                    header="Activity Name"
-                    headerStyle={{
-                      backgroundColor: "black",
-                      color: "white",
-                    }}
-                  ></Column>
-                  <Column
-                    field="activityAbrv"
-                    header="Activity Abrv"
-                    headerStyle={{
-                      backgroundColor: "black",
-                      color: "white",
-                    }}
-                  ></Column>
-                  <Column
-                    field="logbook"
-                    header="Logbook"
-                    headerStyle={{
-                      backgroundColor: "black",
-                      color: "white",
-                    }}
-                  ></Column>
-                  <Column
-                    field="duration"
-                    header="Duration"
-                    headerStyle={{
-                      backgroundColor: "black",
-                      color: "white",
-                    }}
-                  ></Column>
-                  <Column
-                    header="Assets"
-                    body={renderAssets}
-                    headerStyle={{
-                      backgroundColor: "black",
-                      color: "white",
-                    }}
-                  />
-                </DataTable>
-              </>
-            </Grid>
-          </Grid>
+                  >
+                    <IconButton
+                      type="button"
+                      onClick={() => navigate("/workflow/taskmaster")}
+                    >
+                      <HomeIcon fontSize="medium" color="info" />
+                    </IconButton>
+                    <Typography
+                      sx={{
+                        fontSize: "1rem",
+                        marginLeft: "0.2rem",
+                        fontWeight: "600",
+                      }}
+                    >
+                      {task.status} Task - {task && task.taskName}
+                    </Typography>
+                  </div>
+                </Grid>
+              </Grid>
+              <Divider />
 
-          {/*<TaskForm task={task}></TaskForm>*/}
+              <Grid container spacing={2} sx={{ padding: "1rem" }}>
+                <Grid xs={6}>
+                  <Grid container spacing={2}>
+                    <Grid xs={6}>
+                      <Typography sx={{ width: "120px", textAlign: "left" }}>
+                        Task Name
+                      </Typography>
+                    </Grid>
 
-          {/* <ActivityDetails
+                    <Grid xs={6}>
+                      <Typography>{task ? task.taskName : ""}</Typography>
+                    </Grid>
+                  </Grid>
+                  <Grid container spacing={2}>
+                    <Grid xs={6}>
+                      <Typography sx={{ width: "120px", textAlign: "left" }}>
+                        Description
+                      </Typography>
+                    </Grid>
+
+                    <Grid xs={6}>
+                      <Typography>{task ? task.description : ""}</Typography>
+                    </Grid>
+                  </Grid>
+                  <Grid container spacing={2}>
+                    <Grid xs={6}>
+                      <Typography sx={{ width: "120px", textAlign: "left" }}>
+                        Approver
+                      </Typography>
+                    </Grid>
+                    <Grid xs={6}>
+                      <Chip label={task ? task.reviewer : ""} />
+                    </Grid>
+                  </Grid>
+                  <Grid container spacing={2}>
+                    <Grid xs={6}>
+                      <Typography sx={{ width: "120px", textAlign: "left" }}>
+                        Groups
+                      </Typography>
+                    </Grid>
+                    <Grid xs={6}>
+                      <div style={{ display: "grid", rowGap: "0.2rem" }}>
+                        {task && task.userGroupsList
+                          ? task.userGroupsList.map((userGroup) => {
+                              return (
+                                <Tag
+                                  rounded
+                                  
+                                  style={{ marginRight: "0.5rem" }}
+                                  key={userGroup}
+                                  value={userGroup}
+                                />
+                              );
+                            })
+                          : ""}
+                      </div>
+                    </Grid>
+                  </Grid>
+                  <Grid container spacing={2}>
+                    <Grid xs={6}>
+                      <Typography sx={{ width: "120px", textAlign: "left" }}>
+                        Departments
+                      </Typography>
+                    </Grid>
+                    <Grid xs={6}>
+                      {task && task.userDeptsList
+                        ? task.userDeptsList.map((userDept) => {
+                            return (
+                              <Tag
+                                rounded
+                                style={{ marginRight: "0.5rem" }}
+                                value={userDept}
+                              />
+                            );
+                          })
+                        : ""}
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <Grid xs={6} sx={{ border: "1px solid #e5e7eb", padding: 0 }}>
+                  <DataTable
+                    value={task ? task.activityList : ""}
+                    key="activityId"
+                    header="Activities"
+                    tableStyle={{ fontSize: "0.8rem" }}
+                  >
+                    <Column
+                      field="sequence"
+                      header="Order"
+                      headerStyle={{
+                        backgroundColor: "black",
+                        color: "white",
+                      }}
+                    ></Column>
+                    <Column
+                      field="activityName"
+                      header="Activity Name"
+                      headerStyle={{
+                        backgroundColor: "black",
+                        color: "white",
+                      }}
+                    ></Column>
+                    <Column
+                      field="activityAbrv"
+                      header="Activity Abrv"
+                      headerStyle={{
+                        backgroundColor: "black",
+                        color: "white",
+                      }}
+                    ></Column>
+                    <Column
+                      field="logbook"
+                      header="Logbook"
+                      headerStyle={{
+                        backgroundColor: "black",
+                        color: "white",
+                      }}
+                    ></Column>
+                    <Column
+                      field="duration"
+                      header="Duration"
+                      headerStyle={{
+                        backgroundColor: "black",
+                        color: "white",
+                      }}
+                    ></Column>
+                    <Column
+                      header="Assets"
+                      body={renderAssets}
+                      headerStyle={{
+                        backgroundColor: "black",
+                        color: "white",
+                      }}
+                    />
+                  </DataTable>
+                </Grid>
+              </Grid>
+              <Divider />
+              <Grid container spacing={2} sx={{ padding: "1rem" }}>
+                <Grid xs={12}>
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      height: "30rem",
+                      background: "#f3f5f7",
+                    }}
+                  >
+                    {console.log(nodes, edges)}
+                    <ReactFlow
+                      nodes={nodes}
+                      edges={edges}
+                      // onNodesChange={onNodesChange}
+                      // onEdgesChange={onEdgesChange}
+                      // onConnect={onConnect}
+                      nodesDraggable={false}
+                      edgesUpdatable={false}
+                      fitView
+                    >
+                      {/* {console.log(selectedActivity ? selectedActivity.activityName : '')} */}
+                      <Background />
+                      <Controls />
+                      <MiniMap />
+                    </ReactFlow>
+                  </div>
+                </Grid>
+              </Grid>
+            </Card>
+
+            {/*<TaskForm task={task}></TaskForm>*/}
+
+            {/* <ActivityDetails
             task={task}
             activityConnections={activityConnections}
             // setActivityConnections={setActivityConnections}
@@ -1592,35 +1660,9 @@ export default function TaskFormDialog(props) {
             nodesDraggable={false}
             edgesUpdatable={false}
           /> */}
-
-          <div
-            style={{
-              position: "relative",
-              width: "100vw",
-              height: "100vh",
-              bottom: 0,
-              left: 0,
-            }}
-          >
-            {console.log(nodes, edges)}
-            <ReactFlow
-              nodes={nodes}
-              edges={edges}
-              // onNodesChange={onNodesChange}
-              // onEdgesChange={onEdgesChange}
-              // onConnect={onConnect}
-              nodesDraggable={false}
-              edgesUpdatable={false}
-              fitView
-            >
-              {/* {console.log(selectedActivity ? selectedActivity.activityName : '')} */}
-              <Background />
-              <Controls />
-              <MiniMap />
-            </ReactFlow>
-          </div>
-        </>
-      </div>
+          </>
+        </div>
+      </Container>
     );
   } else if (
     task &&
@@ -1659,7 +1701,7 @@ export default function TaskFormDialog(props) {
                   <Toast ref={toast} />
 
                   <span>
-                    <h3>Select groups</h3>
+                    <Typography>Select groups</Typography>
                   </span>
                   {console.log(selectedGroupList)}
                   <MultiSelect
@@ -1676,7 +1718,7 @@ export default function TaskFormDialog(props) {
                   />
 
                   <span>
-                    <h3>Select depts</h3>
+                    <Typography>Select depts</Typography>
                   </span>
                   {console.log(selectedDepartmentList, depts)}
 
@@ -1697,7 +1739,7 @@ export default function TaskFormDialog(props) {
                   <br />
                   <br />
 
-                  <h3>Select Asset group</h3>
+                  <Typography>Select Asset group</Typography>
                   <Dropdown
                     options={assetGroups}
                     optionLabel="groupName"
@@ -1780,7 +1822,7 @@ export default function TaskFormDialog(props) {
                   {console.log("selected asset ", selectedNode)}
 
                   <div style={{ position: "relative", right: "30rem" }}>
-                    <h3
+                    <Typography
                       style={{
                         position: "relative",
                         right: "12.5rem",
@@ -1788,7 +1830,7 @@ export default function TaskFormDialog(props) {
                       }}
                     >
                       Activity Name
-                    </h3>
+                    </Typography>
 
                     <InputText
                       value={activityName}
@@ -1812,7 +1854,7 @@ export default function TaskFormDialog(props) {
                       }}
                     />
 
-                    <h3
+                    <Typography
                       style={{
                         position: "relative",
                         right: "12.5rem",
@@ -1820,7 +1862,7 @@ export default function TaskFormDialog(props) {
                       }}
                     >
                       Activity Identity
-                    </h3>
+                    </Typography>
                     <InputText
                       value={activityId}
                       placeholder="Enter Activity Identity(max 6)"
@@ -1828,7 +1870,7 @@ export default function TaskFormDialog(props) {
                       maxLength={6}
                     />
 
-                    <h3
+                    <Typography
                       style={{
                         position: "relative",
                         right: "12.5rem",
@@ -1836,7 +1878,7 @@ export default function TaskFormDialog(props) {
                       }}
                     >
                       Add Asset
-                    </h3>
+                    </Typography>
                     <Button
                       type="button"
                       label="Asset & Logbook"
@@ -1891,10 +1933,12 @@ export default function TaskFormDialog(props) {
                         </DataTable>
                       </div>
                     ) : (
-                      <h3>{activityName} does not have assets</h3>
+                      <Typography>
+                        {activityName} does not have assets
+                      </Typography>
                     )}
 
-                    <h3
+                    <Typography
                       style={{
                         position: "relative",
                         right: "12.5rem",
@@ -1902,7 +1946,7 @@ export default function TaskFormDialog(props) {
                       }}
                     >
                       Set Hours
-                    </h3>
+                    </Typography>
                     <InputNumber
                       inputId="minmax-buttons"
                       value={hour}
@@ -1912,7 +1956,7 @@ export default function TaskFormDialog(props) {
                       min={0}
                     />
 
-                    <h3
+                    <Typography
                       style={{
                         position: "relative",
                         right: "12.9rem",
@@ -1920,7 +1964,7 @@ export default function TaskFormDialog(props) {
                       }}
                     >
                       Set Minutes
-                    </h3>
+                    </Typography>
                     <InputNumber
                       inputId="minmax-buttons"
                       value={minutes}
@@ -1931,7 +1975,7 @@ export default function TaskFormDialog(props) {
                       max={59}
                     />
 
-                    <h3
+                    <Typography
                       style={{
                         position: "relative",
                         right: "12.5rem",
@@ -1939,7 +1983,7 @@ export default function TaskFormDialog(props) {
                       }}
                     >
                       Buffer
-                    </h3>
+                    </Typography>
                     <InputNumber
                       inputId="minmax-buttons"
                       value={buffer}
@@ -1950,7 +1994,7 @@ export default function TaskFormDialog(props) {
                       max={59}
                     />
 
-                    <h3
+                    <Typography
                       style={{
                         position: "relative",
                         right: "12rem",
@@ -1958,7 +2002,7 @@ export default function TaskFormDialog(props) {
                       }}
                     >
                       Enforce
-                    </h3>
+                    </Typography>
 
                     <div style={{ position: "relative", left: "300" }}>
                       <ToggleButton
@@ -2412,43 +2456,43 @@ export default function TaskFormDialog(props) {
                   <Grid container spacing={2}>
                     <Grid xs={6}>
                       <Item>
-                        <h3>Task Name</h3>
+                        <Typography>Task Name</Typography>
                       </Item>
                     </Grid>
 
                     <Grid xs={6}>
                       <Item>
-                        <h3>{task.taskName}</h3>
+                        <Typography>{task.taskName}</Typography>
                       </Item>
                     </Grid>
 
                     <Grid xs={6}>
                       <Item>
-                        <h3>Approver</h3>
+                        <Typography>Approver</Typography>
                       </Item>
                     </Grid>
 
                     <Grid xs={6}>
                       <Item>
-                        <h3>{task.reviewer}</h3>
+                        <Typography>{task.reviewer}</Typography>
                       </Item>
                     </Grid>
 
                     <Grid xs={6}>
                       <Item>
-                        <h3>Description</h3>
+                        <Typography>Description</Typography>
                       </Item>
                     </Grid>
 
                     <Grid xs={6}>
                       <Item>
-                        <h3>{task.description}</h3>
+                        <Typography>{task.description}</Typography>
                       </Item>
                     </Grid>
 
                     <Grid xs={6}>
                       <Item>
-                        <h3>Groups</h3>
+                        <Typography>Groups</Typography>
                       </Item>
                     </Grid>
 
@@ -2462,7 +2506,7 @@ export default function TaskFormDialog(props) {
 
                     <Grid xs={6}>
                       <Item>
-                        <h3>Departments</h3>
+                        <Typography>Departments</Typography>
                       </Item>
                     </Grid>
 
@@ -2475,7 +2519,7 @@ export default function TaskFormDialog(props) {
                     </Grid>
 
                     <Grid xs={12}>
-                      <h3>Activities</h3>
+                      <Typography>Activities</Typography>
 
                       <>
                         <DataTable value={task.activityList} key="activityId">

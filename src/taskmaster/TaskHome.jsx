@@ -6,7 +6,7 @@ import { Tag } from "primereact/tag";
 import { Knob } from "primereact/knob";
 
 import TaskFormDialog from "./TaskFormDialog";
-
+import { Ripple } from "primereact/ripple";
 import AddTaskFormDialog from "./AddTaskFormDialog";
 import { Button } from "primereact/button";
 import MyContext from "./MyContext";
@@ -15,7 +15,12 @@ import { useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
 import { Chip, Container, Divider, Fab, Grid, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-
+import { ProgressBar } from "primereact/progressbar";
+//
+import 'primereact/resources/themes/saga-blue/theme.css'; // Import a theme
+import 'primereact/resources/primereact.min.css'; // Core CSS
+import 'primeicons/primeicons.css'; // Icons
+import 'primeflex/primeflex.css'; // Flex utilities (optional)
 export default function TaskHome() {
   const [allTasks, setAllTasks] = useState([]);
   const [publishedTasks, setAllPublishedTasks] = useState([]);
@@ -547,7 +552,7 @@ export default function TaskHome() {
         }}
       >
         <Card
-          className="card1"
+          className="card1 p-ripple"
           style={allCardStyle}
           onClick={allTaskClickHandler}
         >
@@ -569,8 +574,22 @@ export default function TaskHome() {
               />
             </Grid>
           </Grid>
+          <Ripple
+            pt={{
+              root: { style: { background: "rgba(75, 175, 80, 0.3)" } },
+            }}
+          />
         </Card>
-
+        <div className="card flex justify-content-center align-items-center gap-2">
+        <div className="p-ripple p-5 border-round border-radius-10 shadow-2">
+          Green
+          <Ripple
+            pt={{
+              root: { style: { background: "rgba(75, 175, 80, 0.3)" } },
+            }}
+          />
+        </div>
+        </div>
         <Card
           className="card2"
           style={publishCardStyle}
@@ -682,6 +701,14 @@ export default function TaskHome() {
         dataKey="taskId"
         stripedRows="true"
         selectionMode="single"
+        emptyMessage={
+          <>
+            <ProgressBar
+              mode="indeterminate"
+              style={{ height: "6px" }}
+            ></ProgressBar>
+          </>
+        }
         selection={selectedTask}
         onSelectionChange={(e) => setSelectedTask(e.value)}
         onRowClick={onRowClickHandler}
@@ -732,8 +759,8 @@ export default function TaskHome() {
         size="small"
         onClick={addTaskNavigationHandler}
         sx={{
-          position: "absolute",
-          left: "90%",
+          position: "fixed",
+          left: "94%",
           top: "86%",
         }}
         color="primary"
