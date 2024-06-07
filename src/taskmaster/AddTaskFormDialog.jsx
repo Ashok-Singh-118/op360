@@ -2304,7 +2304,7 @@ export default function AddTaskFormDialog(props) {
                     {/* </Grid> */}
 
                     <Container maxWidth="lg" sx={{}}>
-                      <Card sx={{ padding: "1rem" }}>
+                      <Card>
                         <Grid
                           container
                           style={{
