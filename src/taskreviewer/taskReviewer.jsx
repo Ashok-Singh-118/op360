@@ -7,9 +7,10 @@ import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Accordion, AccordionTab } from "primereact/accordion";
 import { Toast } from "primereact/toast";
 import { InputText } from "primereact/inputtext";
-import { Grid, Paper } from "@mui/material";
+import { Container, Divider, Grid, Paper, Typography } from "@mui/material";
 import TaskDetailsDialog from "./TaskDetailsDialog";
 import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
+import { ProgressBar } from "primereact/progressbar";
 
 export default function TaskReviewer() {
   const [allTasks, setAllTasks] = useState([]);
@@ -26,8 +27,8 @@ export default function TaskReviewer() {
   const [rowToggler, setRowToggler] = useState(false);
   const [taskDialogVisible, setTaskDialogVisible] = useState(false);
   const [activityNodePositions, setActivityNodePositions] = useState([]);
-  const [nodes,setNodes] = useState([]);
-  const [edges,setEdges] = useState([]);
+  const [nodes, setNodes] = useState([]);
+  const [edges, setEdges] = useState([]);
 
   const toast = useRef(null);
 
@@ -35,15 +36,14 @@ export default function TaskReviewer() {
     //===============GET THIS VALUE FROM CONTEXT =================//
     // setApprover("somnath.deshmukh@greenwave.co.in");
 
-
     const fetchAllTasks = async () => {
       const options = {
         method: "GET",
         headers: { accept: "application/json" },
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       };
 
-      await fetch("http://localhost:8084/tasks/alltasks", options)
+      await fetch("http://localhost:8095/tasks/alltasks", options)
         .then((resp) => resp.json())
         .then((data) => {
           // setAllTasks(data);
@@ -54,7 +54,7 @@ export default function TaskReviewer() {
             data && data.payload
               ? data.payload.filter(
                   (task) =>
-                    task.reviewer === sessionStorage.getItem('username') &&
+                    task.reviewer === sessionStorage.getItem("username") &&
                     task.status === "Pending"
                 )
               : [];
@@ -71,18 +71,19 @@ export default function TaskReviewer() {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" ,
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const fetchAllActivityConnections = async () => {
       await fetch(
-        `http://localhost:8084/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`,options
+        `http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`,
+        options
       )
         .then((resp) => resp.json())
         .then((data) => {
-
           setActivityConnections(data.payload);
 
           console.log(data);
@@ -91,13 +92,9 @@ export default function TaskReviewer() {
     };
 
     if (selectedTask) fetchAllActivityConnections();
-
   }, [selectedTask]);
 
-
   useEffect(() => {
-
-
     if (selectedTask && selectedTask.activityList) {
       const initialNodes = selectedTask.activityList
         ? selectedTask.activityList.map((activity) => {
@@ -143,11 +140,7 @@ export default function TaskReviewer() {
     }
 
     console.log(edges);
-
-
-
-  },[selectedTask,activityConnections]);
-
+  }, [selectedTask, activityConnections]);
 
   const renderApproveTag = (rowData) => {
     return (
@@ -191,7 +184,6 @@ export default function TaskReviewer() {
   };
 
   const rowClickHandler = (event) => {
-
     setSelectedTask(event.data);
 
     console.log(event.data);
@@ -212,13 +204,13 @@ export default function TaskReviewer() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(task),
     };
 
     const updateTask = async () => {
-      await fetch("http://localhost:8084/tasks/updateTask", options)
+      await fetch("http://localhost:8095/tasks/updateTask", options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -231,55 +223,83 @@ export default function TaskReviewer() {
   };
 
   const tasksTable = (
-    <div>
-      <h1 style={{ textAlign: "center" }}>Review tasks</h1>
-
+    <Container
+      maxWidth="lg"
+      sx={{ padding: "0 !important", background: "white" }}
+    >
       <Toast ref={toast} />
+      <div style={{ border: " 1px solid #e5e7eb" }}>
+        <DataTable
+          value={allTasks}
+          dataKey="taskId"
+          stripedRows
+          header={<div style={{ padding: "0.5rem 0" }}>Review Tasks</div>}
+          onRowClick={rowClickHandler}
+          emptyMessage={
+            <>
+              <ProgressBar
+                mode="indeterminate"
+                style={{ height: "6px" }}
+              ></ProgressBar>
+            </>
+          }
+          tableStyle={{ fontSize: "0.8rem" }}
+          className="UserInfoTableStyle"
+          selectionMode="single"
+          // selection={selectedTask}
+          // onSelectionChange={(e) => setSelectedTask(e.value)}
+        >
+          {/* <Column body={renderAccordionForApproveOrReject}></Column> */}
 
-      <DataTable
-        value={allTasks}
-        dataKey="taskId"
-        stripedRows
-        onRowClick={rowClickHandler}
-        selectionMode="single"
-        // selection={selectedTask}
-        // onSelectionChange={(e) => setSelectedTask(e.value)}
-      >
-        {/* <Column body={renderAccordionForApproveOrReject}></Column> */}
+          <Column field="taskId" header="Task ID"></Column>
+          <Column field="taskName" header="Task Name"></Column>
+          <Column field="creationTime" header="Creation Time"></Column>
+          <Column field="creator" header="Creator"></Column>
+          <Column
+            field="hourMinutes"
+            style={{ width: "7rem" }}
+            header="Total Duration"
+          ></Column>
+          <Column field="reviewer" header="Task Reviewer"></Column>
 
-        <Column field="taskId" header="Task ID"></Column>
-        <Column field="taskName" header="Task Name"></Column>
-        <Column field="creationTime" header="Creation Time"></Column>
-        <Column field="creator" header="Creator"></Column>
-        <Column field="hourMinutes" header="Total Duration(H:M)"></Column>
-        <Column field="reviewer" header="Task Reviewer"></Column>
-
-        {/* <Column field="taskId" header='Approve' body={renderApproveTag}></Column>
+          {/* <Column field="taskId" header='Approve' body={renderApproveTag}></Column>
       <Column field="taskId" header='Reject' body={renderRejectTag}></Column> */}
-      </DataTable>
-    </div>
+        </DataTable>
+      </div>
+    </Container>
   );
 
   if (taskDialogVisible === false) return tasksTable;
   else {
     return (
-      <div>
-        <Button
-          icon="pi pi-times"
-          onClick={() => setTaskDialogVisible(false)}
-          style={{
-            position: "relative",
-            bottom: "0rem",
-            left: "85rem",
-          }}
-        />
+      <Container
+        maxWidth="lg"
+        sx={{ padding: "0 !important", background: "white" }}
+      >
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <Button
+            icon="pi pi-home"
+            rounded
+            text
+            severity="info"
+            onClick={() => setTaskDialogVisible(false)}
+          />
 
-        <TaskDetailsDialog
-          task={selectedTask}
-          visible={taskDialogVisible}
-        />
+          <Typography
+            style={{
+              textAlign: "center",
+              fontSize: "0.8rem",
+              fontWeight: "600",
+            }}
+          >
+            Task Details
+          </Typography>
+        </div>
+        <Divider />
 
-       {/* {activityConnections && <ActivityDetails
+        <TaskDetailsDialog task={selectedTask} visible={taskDialogVisible} />
+
+        {/* {activityConnections && <ActivityDetails
           task={selectedTask}
           activityConnections={activityConnections}
           setActivityConnections={setActivityConnections}
@@ -303,32 +323,31 @@ export default function TaskReviewer() {
           edgesUpdatable={false}
         /> } */}
 
-    <div
-        style={{
-          position: "relative",
-          width: "100vw",
-          height: "100vh",
-          bottom: 0,
-          left: 0,
-        }}
-      > 
-      <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          // onNodesChange={onNodesChange}
-          // onEdgesChange={onEdgesChange}
-          // onConnect={onConnect}
-          nodesDraggable={false} 
-          edgesUpdatable={false}
-          fitView
+        <div
+          style={{
+            width: "100%",
+            height: "30rem",
+            background: "#dddddd",
+            //borderRadius: "0.6rem",
+          }}
         >
-          {/* {console.log(selectedActivity ? selectedActivity.activityName : '')} */}
-          <Background />
-          <Controls />
-          <MiniMap />
-        </ReactFlow>
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            // onNodesChange={onNodesChange}
+            // onEdgesChange={onEdgesChange}
+            // onConnect={onConnect}
+            nodesDraggable={false}
+            edgesUpdatable={false}
+            fitView
+          >
+            {/* {console.log(selectedActivity ? selectedActivity.activityName : '')} */}
+            <Background />
+            <Controls />
+            <MiniMap />
+          </ReactFlow>
         </div>
-      </div>
+      </Container>
     );
   }
 }
