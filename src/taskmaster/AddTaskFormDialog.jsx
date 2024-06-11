@@ -2303,44 +2303,52 @@ export default function AddTaskFormDialog(props) {
                     {/*  */}
                     {/* </Grid> */}
 
-                    <Container maxWidth="lg">
-                      <Card sx={{ padding: "1rem" }}>
+                    <Container maxWidth="lg" sx={{}}>
+                      <Card>
                         <Grid
                           container
-                          style={{ rowGap: "0.8rem" }}
+                          style={{
+                            marginTop: "0",
+                          }}
                           sx={{ mt: 1 }}
                           spacing={2}
                         >
-                          <Grid xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography sx={{ ml: 7 }}>Task Name</Typography>
                           </Grid>
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             <Typography>{task ? task.taskName : ""}</Typography>
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             <Typography sx={{ ml: 7 }}>Description</Typography>
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             <Typography>
                               {task ? task.description : ""}
                             </Typography>
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             <Typography sx={{ ml: 7 }}>Approver</Typography>
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             <Typography>{task ? task.reviewer : ""}</Typography>
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb" , padding: "0.5rem",}} xs={6}>
                             <Typography sx={{ ml: 7 }}>Groups</Typography>
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             {task && task.userGroupsList
                               ? task.userGroupsList.map((userGroup) => {
                                   return (
@@ -2354,11 +2362,11 @@ export default function AddTaskFormDialog(props) {
                               : ""}
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             <Typography sx={{ ml: 7 }}>Departments</Typography>
                           </Grid>
 
-                          <Grid xs={6}>
+                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
                             {task && task.userDeptsList
                               ? task.userDeptsList.map((userDept) => {
                                   return <Tag rounded value={userDept} />;
@@ -2373,7 +2381,14 @@ export default function AddTaskFormDialog(props) {
                     <Container maxWidth="lg" sx={{ paddingLeft: 0 }}>
                       <Grid xs={12}>
                         <Card>
-                          <Typography sx={{padding:"0.5rem 1rem",background:"#e9e7e7"}}>Activities</Typography>
+                          <Typography
+                            sx={{
+                              padding: "0.5rem 1rem",
+                              background: "#e9e7e7",
+                            }}
+                          >
+                            Activities
+                          </Typography>
                           <DataTable
                             value={task ? task.activityList : ""}
                             key="activityId"
