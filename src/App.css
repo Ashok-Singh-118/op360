@@ -66,6 +66,10 @@ background-color: rgb(255, 0, 0) !important;
   text-align: center;
 }
 
+.HeaderStyle.p-column-filter-menu {
+  display: inline-flex;
+  margin-left: 0;
+}
 .newresetDialog.p-dialog{
   box-shadow: none !important;
   height: 21.5rem;
