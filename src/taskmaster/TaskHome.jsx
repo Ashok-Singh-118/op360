@@ -13,7 +13,15 @@ import MyContext from "./MyContext";
 import { DataTable } from "primereact/datatable";
 import { useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
-import { Chip, Container, Divider, Fab, Grid, Typography } from "@mui/material";
+import {
+  Avatar,
+  Chip,
+  Container,
+  Divider,
+  Fab,
+  Grid,
+  Typography,
+} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { ProgressBar } from "primereact/progressbar";
 //
@@ -61,6 +69,8 @@ export default function TaskHome() {
       activityConnections: activityConnections,
     },
   };
+
+  const newColors = ["#ff6f00", "#0097a7"];
 
   useEffect(() => {
     const fetchAllTasks = async () => {
@@ -425,7 +435,14 @@ export default function TaskHome() {
 
     return departments.map((department) => (
       <div style={{ marginBottom: "0.3rem" }}>
-        <Chip size="small" key={department} rounded label={department}></Chip>
+        <Chip
+          variant="outlined"
+          color="primary"
+          size="small"
+          key={department}
+          rounded
+          label={department}
+        ></Chip>
       </div>
     ));
   };
@@ -466,6 +483,59 @@ export default function TaskHome() {
     ));
   };
 
+  const cretetorInfo = (rowData) => {
+    const backgroundColor = newColors[0];
+    console.log(`checkColor ${backgroundColor}`);
+    const creatorName = rowData.creator;
+    if (creatorName === "" || creatorName === null) {
+      return "";
+    }
+
+    // const creatorNameFullNAme=(rowData.creator) ? null  : (rowData.creator).split("@",1);
+    const creatorNameParts = creatorName.charAt(0).toUpperCase();
+
+    //const creatorNameLastName = rowData.creator.split("@", 1)[0].split(".")[1];
+
+    const creationTime = rowData.creationTime;
+    console.log(
+      "cretetorInfo",
+      // creatorNameFirstName,
+      // creatorNameLastName,
+      creatorNameParts,
+      creatorName,
+      creationTime
+    );
+    return (
+      <>
+        <div
+          style={{
+            display: "flex",
+            columnGap: "1rem",
+            alignItems: "center",
+            //justifyContent: "center",
+          }}
+        >
+          <>
+            <Avatar
+              sizes=""
+              sx={{
+                bgcolor: "#0097a7",
+                fontSize: "0.95rem",
+                width: 32,
+                height: 32,
+              }}
+            >
+              {creatorNameParts}
+            </Avatar>
+          </>
+          <div style={{ display: "grid", justifyItems: "start" }}>
+            <Typography>{creatorName}</Typography>
+            <Chip size="small" label={creationTime} />
+          </div>
+        </div>
+      </>
+    );
+  };
   const navigate = useNavigate();
 
   const onRowClickHandler = (event) => {
@@ -815,6 +885,8 @@ export default function TaskHome() {
         stripedRows="true"
         header="Task Information"
         selectionMode="single"
+        paginator
+        rows={10}
         emptyMessage={
           <>
             <ProgressBar
@@ -829,32 +901,33 @@ export default function TaskHome() {
         tableStyle={{ fontSize: "0.8rem" }}
       >
         <Column field="taskName" sortable header="Task Name"></Column>
-        <Column field="creator" sortable header="Creator"></Column>
-        <Column field="creationTime" sortable header="Creation Time"></Column>
+        {/* <Column field="creator" sortable header="Creator"></Column> */}
+        <Column body={cretetorInfo} sortable header="Creator Info"></Column>
+        {/* <Column field="creationTime" sortable header="Creation Time"></Column> */}
         <Column
           field="hourMinutes"
           sortable
           header="Total Duration(H:M)"
         ></Column>
         <Column field="noOfActivites" header="Activities"></Column>
+        <Column header="Department" body={renderDepartment}></Column>
+        <Column header="Group" body={renderGroup}></Column>
         <Column field="description" header="Description"></Column>
         <Column
-          headerStyle={{
-            fontSize: "0.8rem",
-            width: "30rem",
-          }}
-          bodyStyle={{
-            fontSize: "0.8rem",
-            width: "30rem",
-          }}
+          // headerStyle={{
+          //   fontSize: "0.8rem",
+          //   width: "30rem",
+          // }}
+          // bodyStyle={{
+          //   fontSize: "0.8rem",
+          //   width: "30rem",
+          // }}
           body={renderSatus}
           sortable
           header="Status"
         ></Column>
         <Column field="assetGroup" header="Asset Group"></Column>
         <Column field="reviewer" sortable header="Reviewer"></Column>
-        <Column header="Department" body={renderDepartment}></Column>
-        <Column header="Group" body={renderGroup}></Column>
       </DataTable>
 
       {/* <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
