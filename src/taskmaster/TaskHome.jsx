@@ -328,106 +328,211 @@ export default function TaskHome() {
       height: 100,
       width: "33%",
       margin: 20,
-      backgroundColor: "white",
+      backgroundColor: "#eeeeee",
+      color: "black",
     });
 
     setPublishCardStyle({
       height: 100,
       width: "33%",
       margin: 20,
-      backgroundColor: "white",
+      backgroundColor: "#eeeeee",
+      color: "black",
     });
 
     setPendingCardStyle({
       height: 100,
       width: "33%",
       margin: 20,
-      backgroundColor: "white",
+      backgroundColor: "#eeeeee",
+      color: "black",
     });
 
     setDraftStyle({
       height: 100,
       width: "33%",
       margin: 20,
-      backgroundColor: "#white",
+      backgroundColor: "#eeeeee",
+      color: "black",
     });
 
     setRejectedCardStyle({
       height: 100,
       width: "33%",
       margin: 20,
-      backgroundColor: "white",
+      backgroundColor: "#eeeeee",
+      color: "black",
     });
   }, [allTasks]);
 
   const allTaskClickHandler = () => {
     setValues(allTasks);
 
-    setAllCardStyle({ ...allCardStyle, backgroundColor: "#f9f9f9" });
+    setAllCardStyle({
+      ...allCardStyle,
+      backgroundColor: "#1c1936",
+      color: "white",
+    });
 
-    setPublishCardStyle({ ...publishCardStyle, backgroundColor: "white" });
+    setPublishCardStyle({
+      ...publishCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPendingCardStyle({ ...pendingCardStyle, backgroundColor: "white" });
+    setPendingCardStyle({
+      ...pendingCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setDraftStyle({ ...draftStyle, backgroundColor: "white" });
+    setDraftStyle({
+      ...draftStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setRejectedCardStyle({ ...rejectedCardStyle, backgroundColor: "white" });
+    setRejectedCardStyle({
+      ...rejectedCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
   };
 
   const allPublishedClickHandler = () => {
     setValues(publishedTasks);
 
-    setAllCardStyle({ ...allCardStyle, backgroundColor: "white" });
+    setAllCardStyle({
+      ...allCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPublishCardStyle({ ...publishCardStyle, backgroundColor: "red" });
+    setPublishCardStyle({
+      ...publishCardStyle,
+      backgroundColor: "#26a03a",
+      color: "white",
+    });
 
-    setPendingCardStyle({ ...pendingCardStyle, backgroundColor: "white" });
+    setPendingCardStyle({
+      ...pendingCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setDraftStyle({ ...draftStyle, backgroundColor: "white" });
+    setDraftStyle({
+      ...draftStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setRejectedCardStyle({ ...rejectedCardStyle, backgroundColor: "white" });
+    setRejectedCardStyle({
+      ...rejectedCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
   };
 
   const allPendingClickHandler = () => {
     setValues(pendingTasks);
 
-    setAllCardStyle({ ...allCardStyle, backgroundColor: "white" });
+    setAllCardStyle({
+      ...allCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPublishCardStyle({ ...publishCardStyle, backgroundColor: "white" });
+    setPublishCardStyle({
+      ...publishCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPendingCardStyle({ ...pendingCardStyle, backgroundColor: "#f6f8ff" });
+    setPendingCardStyle({
+      ...pendingCardStyle,
+      backgroundColor: "#394e97",
+      color: "white",
+    });
 
-    setDraftStyle({ ...draftStyle, backgroundColor: "white" });
+    setDraftStyle({
+      ...draftStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setRejectedCardStyle({ ...rejectedCardStyle, backgroundColor: "white" });
+    setRejectedCardStyle({
+      ...rejectedCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
   };
 
   const allDraftClickHandler = () => {
     setValues(draftTasks);
 
-    setAllCardStyle({ ...allCardStyle, backgroundColor: "white" });
+    setAllCardStyle({
+      ...allCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPublishCardStyle({ ...publishCardStyle, backgroundColor: "white" });
+    setPublishCardStyle({
+      ...publishCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPendingCardStyle({ ...pendingCardStyle, backgroundColor: "white" });
+    setPendingCardStyle({
+      ...pendingCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setDraftStyle({ ...draftStyle, backgroundColor: "#ffffcf" });
+    setDraftStyle({
+      ...draftStyle,
+      backgroundColor: "#97800c",
+      color: "white",
+    });
 
-    setRejectedCardStyle({ ...rejectedCardStyle, backgroundColor: "white" });
+    setRejectedCardStyle({
+      ...rejectedCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
   };
 
   const allrejectedClickHandler = () => {
     setValues(rejectedTasks);
 
-    setAllCardStyle({ ...allCardStyle, backgroundColor: "white" });
+    setAllCardStyle({
+      ...allCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPublishCardStyle({ ...publishCardStyle, backgroundColor: "white" });
+    setPublishCardStyle({
+      ...publishCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setPendingCardStyle({ ...pendingCardStyle, backgroundColor: "white" });
+    setPendingCardStyle({
+      ...pendingCardStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setDraftStyle({ ...draftStyle, backgroundColor: "white" });
+    setDraftStyle({
+      ...draftStyle,
+      backgroundColor: "#eeeeee",
+      color: "black",
+    });
 
-    setRejectedCardStyle({ ...rejectedCardStyle, backgroundColor: "#ffdbdb" });
+    setRejectedCardStyle({
+      ...rejectedCardStyle,
+      backgroundColor: "#EF4444",
+      color: "white",
+    });
   };
 
   const renderDepartment = (rowData) => {
@@ -453,13 +558,14 @@ export default function TaskHome() {
       <>
         <Tag
           rounded
+          style={{ fontWeight: "600" }}
           value={allUserStatus}
           severity={
             allUserStatus === "Published"
               ? "success"
-              : "" || allUserStatus === "Pending"
+              : allUserStatus === "Pending"
               ? "info"
-              : "" || allUserStatus === "Not Ready"
+              : allUserStatus === "Not Ready" || allUserStatus === "Rejected"
               ? "danger"
               : ""
           }
@@ -512,11 +618,11 @@ export default function TaskHome() {
             display: "flex",
             columnGap: "1rem",
             alignItems: "center",
-            //justifyContent: "center",
+            justifyContent: "center",
           }}
         >
           <>
-            <Avatar
+            {/* <Avatar
               sizes=""
               sx={{
                 bgcolor: "#0097a7",
@@ -526,9 +632,9 @@ export default function TaskHome() {
               }}
             >
               {creatorNameParts}
-            </Avatar>
+            </Avatar> */}
           </>
-          <div style={{ display: "grid", justifyItems: "start" }}>
+          <div style={{ display: "grid", justifyItems: "center" }}>
             <Typography>{creatorName}</Typography>
             <Chip size="small" label={creationTime} />
           </div>
@@ -656,11 +762,12 @@ export default function TaskHome() {
           onClick={allTaskClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
+            <Grid xs={12}>
               <Typography sx={{ padding: "0.2rem 0" }}>All Tasks</Typography>
             </Grid>
             <Divider />
             <Grid
+              sx={{ background: "white" }}
               container
               direction="row"
               justifyContent="center"
@@ -701,13 +808,17 @@ export default function TaskHome() {
           onClick={allPublishedClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
+            <Grid
+              //sx={{ background: "#eeeeee" }}
+              xs={12}
+            >
               <Typography sx={{ padding: "0.2rem 0" }}>
                 Published Tasks
               </Typography>
             </Grid>
             <Divider />
             <Grid
+              sx={{ background: "white" }}
               container
               direction="row"
               justifyContent="center"
@@ -743,13 +854,14 @@ export default function TaskHome() {
           onClick={allPendingClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
+            <Grid xs={12}>
               <Typography sx={{ padding: "0.2rem 0" }}>
                 Pending Tasks
               </Typography>
             </Grid>
             <Divider />
             <Grid
+              sx={{ background: "white" }}
               container
               direction="row"
               justifyContent="center"
@@ -785,11 +897,12 @@ export default function TaskHome() {
           onClick={allDraftClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
+            <Grid xs={12}>
               <Typography sx={{ padding: "0.2rem 0" }}>Draft Tasks</Typography>
             </Grid>
             <Divider />
             <Grid
+              sx={{ background: "white" }}
               container
               direction="row"
               justifyContent="center"
@@ -825,13 +938,14 @@ export default function TaskHome() {
           onClick={allrejectedClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
+            <Grid xs={12}>
               <Typography sx={{ padding: "0.2rem 0" }}>
                 Rejected Tasks
               </Typography>
             </Grid>
             <Divider />
             <Grid
+              sx={{ background: "white" }}
               container
               direction="row"
               justifyContent="center"
@@ -875,15 +989,20 @@ export default function TaskHome() {
         
       }}/> */}
 
-      <Divider />
-      <br />
       <DataTable
+        //size="small"
         className="UserInfoTableStyle"
         showGridlines
         value={values}
         dataKey="taskId"
         stripedRows="true"
-        header="Task Information"
+        header={
+          <>
+            <h4 style={{ fontSize: "1rem", padding: "0.4rem 0", margin: 0 }}>
+              Task Information
+            </h4>
+          </>
+        }
         selectionMode="single"
         paginator
         rows={10}
@@ -900,7 +1019,15 @@ export default function TaskHome() {
         onRowClick={onRowClickHandler}
         tableStyle={{ fontSize: "0.8rem" }}
       >
-        <Column field="taskName" sortable header="Task Name"></Column>
+        <Column
+          field="taskName"
+          bodyStyle={{
+            fontSize: "0.8rem",
+            minWidth: "6rem",
+          }}
+          sortable
+          header="Task Name"
+        ></Column>
         {/* <Column field="creator" sortable header="Creator"></Column> */}
         <Column body={cretetorInfo} sortable header="Creator Info"></Column>
         {/* <Column field="creationTime" sortable header="Creation Time"></Column> */}
@@ -914,14 +1041,10 @@ export default function TaskHome() {
         <Column header="Group" body={renderGroup}></Column>
         <Column field="description" header="Description"></Column>
         <Column
-          // headerStyle={{
-          //   fontSize: "0.8rem",
-          //   width: "30rem",
-          // }}
-          // bodyStyle={{
-          //   fontSize: "0.8rem",
-          //   width: "30rem",
-          // }}
+          bodyStyle={{
+            fontSize: "0.8rem",
+            minWidth: "6rem",
+          }}
           body={renderSatus}
           sortable
           header="Status"
