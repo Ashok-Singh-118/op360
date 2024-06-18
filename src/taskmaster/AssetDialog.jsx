@@ -7,16 +7,17 @@ import { Toast } from "primereact/toast";
 import { Dropdown } from "primereact/dropdown";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import { Card, Divider, Grid, Paper, Typography } from "@mui/material";
 
 export default function AssetDialog(props) {
-  const toast = useRef(null);
-  // const [selectedAssets,setSelectedAssets] = useState([]);
-  const [selectedAsset, setSelectedAsset] = useState({});
-  // const [count,setCount] = useState(0);
-  const [extraAssets, setExtraAssets] = useState([]);
+  
+    const toast = useRef(null);
+    // const [selectedAssets,setSelectedAssets] = useState([]);
+    const [selectedAsset,setSelectedAsset] = useState({});
+    // const [count,setCount] = useState(0);
+    const [extraAssets,setExtraAssets] = useState([]);
 
-  let {
+
+    let {
     onHide,
     treeData,
     logbooks,
@@ -31,125 +32,97 @@ export default function AssetDialog(props) {
     count,
     setCount,
     assetData,
-    setAssetData,
-    selectedActivity,
+    setAssetData ,
+    selectedActivity
   } = props;
 
-  console.log("TREE DATA", treeData);
+  console.log('TREE DATA',treeData);
 
   console.log(selectedLogbook);
 
   console.log(assetData);
 
+
   useEffect(() => {
+   
     console.log(selectedLogbook);
 
     //=============UNUSED CODE==============//
-    if (selectedLogbook && selectedLogbook.lookbookname) {
-      setCount(count + 1);
+    if(selectedLogbook && selectedLogbook.lookbookname){
+      setCount(count + 1);  
       // alert('logbook already selected');
     }
     //======================================//
 
-    console.log(count);
 
-    console.log(selectedAssets);
+      console.log(count);
 
-    if (selectedAssets === null) setSelectedAssets([]);
-  }, []);
+      console.log(selectedAssets);
+
+      if(selectedAssets === null)
+        setSelectedAssets([]);
+
+  },[]);
+
 
   useEffect(() => {
-    setSelectedLogbook(
-      selectedActivity ? { lookbookname: selectedActivity.logbook } : ""
-    );
 
-    if (selectedActivity && selectedActivity.logbook) setCount(1);
-  }, [selectedActivity]);
+    setSelectedLogbook(selectedActivity ? {lookbookname : selectedActivity.logbook} : '');
+
+    if(selectedActivity && selectedActivity.logbook)
+        setCount(1);
+
+  },[selectedActivity]);
+
 
   const logbookDropdoenHandler = (event) => {
-    if (count === 0) {
-      setSelectedLogbook(event.target.value);
-    } else {
-      if (selectedLogbook.lookbookname === event.target.value.lookbookname) {
-        setSelectedLogbook(event.target.value);
-      } else {
-        toast.current.show({
-          severity: "warn",
-          summary: "Selected logbook : " + selectedLogbook.lookbookname,
-          detail: "Logbook must be same for all assets",
-          life: 3000,
-        });
+
+
+          if(count === 0){
+          
+            setSelectedLogbook(event.target.value);
+
+          }
+          else {
+          if(selectedLogbook.lookbookname === event.target.value.lookbookname){
+          
+            setSelectedLogbook(event.target.value);
+             
+          }
+          else {
+            toast.current.show({severity:'warn', summary: 'Selected logbook : '+selectedLogbook.lookbookname, detail:'Logbook must be same for all assets', life: 3000});
+
+          }
+
+        }
+
+        console.log('Prev Selected logbook',selectedLogbook,'DropDown Select',event.target.value);
+
       }
+
+useEffect(() => {
+
+    if(selectedAssets){
+
+        if(typeof setAssetData === 'function')
+        setAssetData(selectedAssets.map(asset => {
+          
+          return {assetName : asset.assetName,
+        logbook : selectedLogbook.lookbookname}
+    }));  
+
     }
 
-    console.log(
-      "Prev Selected logbook",
-      selectedLogbook,
-      "DropDown Select",
-      event.target.value
-    );
-  };
+},[selectedAssets]);
 
-  useEffect(() => {
-    if (selectedAssets) {
-      if (typeof setAssetData === "function")
-        setAssetData(
-          selectedAssets.map((asset) => {
-            return {
-              assetName: asset.assetName,
-              logbook: selectedLogbook.lookbookname,
-            };
-          })
-        );
-    }
-  }, [selectedAssets]);
 
   console.log(assetData);
 
-  return (
-    <Dialog
-      header={`Activity : ${activityName}`}
-      onHide={onHide}
-      visible={assetDialogVisible}
-      style={{ width: "50rem", height: "50rem" }}
-    >
-      <Toast ref={toast} />
-      <Divider />
 
-      <Grid container sx={{ mt: 1 }} spacing={2}>
-        <Grid item xs={12}>
-          <Paper sx={{ padding: "0.8rem" }}>
-            <Typography>Select an Asset</Typography>
-            <AssetTree
-              data={treeData}
-              setSelectedNodeFn={(node) => {
-                console.log("selected node", node);
-                setSelectedNode(node);
+  return ( 
+    <Dialog onHide={onHide} visible={assetDialogVisible} style={{ width: "50rem", height: "50rem" }}>
 
-                setSelectedAsset(node);
-
-                // Resetting the selected logbooks every time a new asset is selected
-                // setSelectedLogbook('');
-              }}
-            />
-          </Paper>
-        </Grid>
-        <Grid item xs={12}>
-          <Paper sx={{ padding: "0.8rem" }}>
-            <Typography>Select Logbook</Typography>
-            <Dropdown
-              options={logbooks}
-              name="Select Logbooks"
-              optionLabel="lookbookname"
-              value={selectedLogbook}
-              onChange={(e) => {
-                logbookDropdoenHandler(e);
-              }}
-              placeholder="Select Logbooks"
-            />
-          </Paper>
-        </Grid>
-      </Grid>
+        <Toast ref={toast} />
 
       {/* <h3>Type of Asset</h3> */}
 
@@ -184,224 +157,172 @@ export default function AssetDialog(props) {
               }}
             />  */}
 
-      {/* <h2 style={{textAlign : 'center',}}>Activity : <i>{activityName}</i></h2> */}
+            <h2 style={{textAlign : 'center',position : 'relative',bottom : '2rem',paddingTop : 30}}>Activity : <i>{activityName}</i></h2>
 
-      {/* <div>
-        <h3>Select an Asset</h3>
-        <AssetTree
-          data={treeData}
-          setSelectedNodeFn={(node) => {
-            console.log("selected node", node);
-            setSelectedNode(node);
+            <div style={{width : '20rem'}}>
+                <h3>Select an Asset</h3>
+      <AssetTree
+        data={treeData}
+        setSelectedNodeFn={(node) => {
+          console.log("selected node", node);
+          setSelectedNode(node);
 
-            setSelectedAsset(node);
+          setSelectedAsset(node);
 
-            // Resetting the selected logbooks every time a new asset is selected
-            // setSelectedLogbook('');
-          }}
-        />
-      </div> */}
-
-      {/* <div>
-        <h3>Select Logbook</h3>
-        <Dropdown
-          options={logbooks}
-          name="Select Logbooks"
-          optionLabel="lookbookname"
-          value={selectedLogbook}
-          onChange={(e) => {
-            logbookDropdoenHandler(e);
-          }}
-          placeholder="Select Logbooks"
-        />
-      </div> */}
-      <br />
-      <Button
-        type="button"
-        label="Add asset"
-        size="small"
-        rounded
-        icon="pi pi-plus"
-        disabled={Object.keys(selectedAsset).length === 0}
-        onClick={() => {
-          // setAssetDialogVisible(false);
-
-          console.log(selectedAsset);
-
-          console.log(selectedLogbook);
-
-          if (
-            count !== 0 &&
-            Object.keys(selectedLogbook).length !== 0 &&
-            logbooks
-          ) {
-            let logbookNames = logbooks.map((logbook) => logbook.lookbookname);
-
-            if (!logbookNames.includes(selectedLogbook.lookbookname)) {
-              toast.current.show({
-                severity: "info",
-                summary: "Info",
-                detail: "Please select a logbook",
-                life: 3000,
-              });
-
-              return;
-            }
-          }
-
-          if (selectedAssets)
-            setSelectedAssets(
-              selectedAssets.concat({
-                assetName: selectedAsset.assetName,
-                lookbookname: selectedLogbook,
-              })
-            );
-
-          setExtraAssets(
-            extraAssets.concat({
-              assetName: selectedAsset.assetName,
-              lookbookname: selectedLogbook.lookbookname,
-            })
-          );
-
-          setCount(count + 1);
+          // Resetting the selected logbooks every time a new asset is selected
+          // setSelectedLogbook('');
         }}
-        //style={{ position: "relative", top: "3rem", left: "7rem" }}
       />
+    </div>
 
-      {!selectedActivity && (
-        <Button
-          type="button"
-          label="Reset Form"
-          size="small"
-          outlined 
-          rounded
-          icon="pi pi-refresh"
-          style={{ marginLeft: "1rem" }}
-          severity="warning"
-          onClick={() => {
-            if (selectedActivity) {
-              if (
-                selectedActivity.assetNameList.length === 1 &&
-                selectedActivity.assetNameList[0] === ""
-              ) {
-                setAssetData([]);
-              } else {
-                setAssetData(
-                  selectedActivity.assetNameList.map((assetName) => {
-                    return {
-                      assetName: assetName,
-                      logbook: selectedActivity.logbook,
-                    };
-                  })
-                );
+        <div style={{position : 'absolute', left : '30rem',top : '10rem'}} >
+    <h3 >Select Logbook</h3>
+      <Dropdown
+        options={logbooks}
+        name='Select Logbooks'
+        optionLabel="lookbookname"
+        value={selectedLogbook}
+        onChange={(e) => {
 
-                console.log(selectedActivity);
+           logbookDropdoenHandler(e); 
 
-                setSelectedLogbook(
-                  selectedActivity
-                    ? { lookbookname: selectedActivity.logbook }
-                    : ""
-                );
+        }}
+        placeholder="Select Logbooks"
+     />
+    </div>
 
-                // setSelectedAssets([]);
+      
 
-                setCount(1);
+    <Button type='button' label='Add asset' disabled={Object.keys(selectedAsset).length === 0} onClick={() => {
 
-                setAssetData(
-                  selectedActivity && selectedActivity.assetNameList
-                    ? selectedActivity.assetNameList.map((assetName) => {
-                        return {
-                          assetName: assetName,
-                          lookbookname: selectedActivity.logbook,
-                        };
-                      })
-                    : ""
-                );
+            // setAssetDialogVisible(false);
+
+            console.log(selectedAsset); 
+
+            console.log(selectedLogbook);
+
+            if(count !== 0 && (Object.keys(selectedLogbook).length !== 0) && logbooks){ 
+               
+              let logbookNames = logbooks.map(logbook => logbook.lookbookname);
+
+               if(!logbookNames.includes(selectedLogbook.lookbookname)){
+
+                toast.current.show({severity:'info', summary: 'Info', detail:'Please select a logbook', life: 3000});
+
+                return;
+              
+              };
+
               }
 
-              setSelectedAssets();
-            } else {
-              setSelectedAssets([]);
+            if(selectedAssets)
+            setSelectedAssets(selectedAssets.concat({assetName : selectedAsset.assetName, lookbookname : selectedLogbook}));
 
-              setSelectedLogbook({});
+            setExtraAssets(extraAssets.concat({assetName : selectedAsset.assetName,lookbookname : selectedLogbook.lookbookname}));
 
-              setCount(0);
+            setCount(count + 1);
 
-              setAssetData([]);
+    }} style={{position : 'relative',top : '3rem',left : '7rem'}}/>
+
+
+    {!selectedActivity && <Button type='button' label='Reset Form' onClick={() => {
+
+
+          if(selectedActivity){
+
+            if (
+              selectedActivity.assetNameList.length === 1 &&
+              selectedActivity.assetNameList[0] === ""
+            ) {
+    
+                  setAssetData([]);
+    
+            }
+             else {
+              setAssetData(
+                selectedActivity.assetNameList.map((assetName) => {
+                  return {
+                    assetName: assetName,
+                    logbook: selectedActivity.logbook,
+                  };
+                })
+              );
+
+              console.log(selectedActivity);
+
+              setSelectedLogbook(selectedActivity ? {lookbookname : selectedActivity.logbook} : '');
+
+              // setSelectedAssets([]);
+
+              setCount(1);
+
+              setAssetData(selectedActivity && selectedActivity.assetNameList ? selectedActivity.assetNameList.map((assetName => {
+
+                return {assetName : assetName,lookbookname : selectedActivity.logbook};
+              })) : '');
+
             }
 
-            toast.current.show({
-              severity: "info",
-              summary: "Info",
-              detail: "Form Reset",
-              life: 3000,
-            });
-          }}
-          //style={{ position: "relative", top: "3rem", left: "25rem" }}
-        />
-      )}
+            setSelectedAssets()
 
-      {console.log("AssetData", assetData)}
+          }
+          else {
 
-      <DataTable
-        value={assetData}
-        style={{ top: "1rem", fontSize: "0.8rem", border: "1px solid #dfdddd" }}
-      >
-        <Column field="assetName" header="Asset Name" />
-        <Column field="logbook" header="Logbook" />
-        <Column header="Delete"
-          body={(rowData) => (
-            <Button
-              type="button"
-              //label="Delete asset"
-              size="small"
-              severity="danger"
-              //outlined 
-              rounded
-              icon="pi pi-trash"
-              onClick={(index) => {
-                const fildata = assetData.filter(
-                  (asset) => asset.assetName !== rowData.assetName
-                );
+          setSelectedAssets([]);
 
-                setAssetData(fildata);
+          setSelectedLogbook({});
 
-                if (fildata)
-                  setSelectedAssets(
-                    fildata.map((asset) => {
-                      return {
-                        assetName: asset.assetName,
-                        lookbookname: selectedLogbook,
-                      };
-                    })
-                  );
+          setCount(0);
 
-                if (fildata && fildata.length === 0) {
-                  // alert('no assets for this activity, resetting logbook');
+          setAssetData([]);
 
-                  if (toast && toast.current)
-                    toast.current.show({
-                      severity: "info",
-                      summary: "Info",
-                      detail: "No assets for this activity, resetting logbook",
-                      life: 3000,
-                    });
+          }
 
-                  setCount(0);
-                }
-              }}
-            />
-          )}
-        ></Column>
-      </DataTable>
+          toast.current.show({severity:'info', summary: 'Info', detail:'Form Reset', life: 3000});
+      
+    }} style={{position : 'relative',top : '3rem',left : '25rem'}}/>}
 
-      {console.log("ASSETS", selectedAssets)}
-      {console.log("selected logbook", selectedLogbook)}
-      {console.log("selected asset", selectedAsset)}
-      {console.log("logbooks", logbooks)}
-      {console.log("count", count)}
-      {console.log("Extra assets", extraAssets)}
+    {console.log('AssetData',assetData)}
+
+    <DataTable value={assetData} style={{position : 'relative',top : '5rem'}}>
+      
+      <Column field="assetName" header='Asset Name'/>
+      <Column field="logbook" header='Logbook'/>
+      <Column body={(rowData) => <Button type='button' label='Delete asset' onClick={(index) => {
+        
+       const fildata = assetData.filter(asset => asset.assetName !== rowData.assetName);
+
+       setAssetData(fildata); 
+
+       if(fildata)
+       setSelectedAssets(fildata.map(asset => {
+        
+          return {assetName : asset.assetName, lookbookname : selectedLogbook};
+      }));
+
+      if(fildata && fildata.length === 0){
+
+        // alert('no assets for this activity, resetting logbook');
+
+        if(toast && toast.current)
+        toast.current.show({severity:'info', summary: 'Info', detail:'No assets for this activity, resetting logbook', life: 3000});
+
+        setCount(0);
+
+      }
+
+      }}/>}></Column>
+
+    </DataTable>
+
+        {console.log('ASSETS',selectedAssets)}
+        {console.log('selected logbook',selectedLogbook)}
+        {console.log('selected asset',selectedAsset)}
+        {console.log('logbooks',logbooks)}
+        {console.log('count',count)}
+        {console.log('Extra assets',extraAssets)}
+
     </Dialog>
   );
+ 
 }

@@ -377,12 +377,9 @@ export default function MiniDrawer({ children }) {
             const selectedReport = params.get('selectedReport');  // Get the value of 'selectedReport' parameter
 
             const isSelected = selectedReport === itemLogbook.label;
-            return(<ListItem sx={{
-              borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-              background: isSelected ? "#e9eff7" : "inherit",
-            }}
+            return(<ListItem
           >
-            <Tooltip placement='right' title={itemLogbook.label}>
+            
             <ListItemButton key={itemindex}
                  sx={{
                   minHeight: 48,
@@ -404,11 +401,11 @@ export default function MiniDrawer({ children }) {
                   <FontAwesomeIcon icon="fa-solid fa-list-check" />
                 </ListItemIcon >
                 <ListItemText
-                  primary={itemLogbook.label} 
+                  primary={itemLogbook.label}
                   sx={{ opacity: open ? 1 : 0 }}
                 />
               </ListItemButton>
-                  </Tooltip>
+
           </ListItem>)})
           }</List>
           <Divider />

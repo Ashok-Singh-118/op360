@@ -6,7 +6,7 @@ import { Tag } from "primereact/tag";
 import { Knob } from "primereact/knob";
 
 import TaskFormDialog from "./TaskFormDialog";
-import { Ripple } from "primereact/ripple";
+
 import AddTaskFormDialog from "./AddTaskFormDialog";
 import { Button } from "primereact/button";
 import MyContext from "./MyContext";
@@ -15,14 +15,6 @@ import { useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
 import { Chip, Container, Divider, Fab, Grid, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import { ProgressBar } from "primereact/progressbar";
-//
-import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
-import "primereact/resources/primereact.min.css"; // Core CSS
-import "primeicons/primeicons.css"; // Icons
-import "primeflex/primeflex.css"; // Flex utilities (optional)
-import TouchRipple from "@mui/material/ButtonBase/TouchRipple";
-import { Gauge, gaugeClasses } from "@mui/x-charts";
 
 export default function TaskHome() {
   const [allTasks, setAllTasks] = useState([]);
@@ -75,7 +67,7 @@ export default function TaskHome() {
       await fetch("http://localhost:8095/tasks/alltasks", options)
         .then((resp) => resp.json())
         .then((data) => {
-          console.log("Newdata", data.payload);
+          console.log("data", data);
 
           setAllTasks(data.payload);
 
@@ -369,7 +361,7 @@ export default function TaskHome() {
 
     setAllCardStyle({ ...allCardStyle, backgroundColor: "white" });
 
-    setPublishCardStyle({ ...publishCardStyle, backgroundColor: "red" });
+    setPublishCardStyle({ ...publishCardStyle, backgroundColor: "#e6ffe6" });
 
     setPendingCardStyle({ ...pendingCardStyle, backgroundColor: "white" });
 
@@ -429,35 +421,9 @@ export default function TaskHome() {
       </div>
     ));
   };
-  const renderSatus = (rowData) => {
-    const allUserStatus = rowData.status;
-    console.log("statsuData", allUserStatus);
-    return (
-      <>
-        <Tag
-          rounded
-          value={allUserStatus}
-          severity={
-            allUserStatus === "Published"
-              ? "success"
-              : "" || allUserStatus === "Pending"
-              ? "info"
-              : "" || allUserStatus === "Not Ready"
-              ? "danger"
-              : ""
-          }
-        ></Tag>
-      </>
-    );
-    // return allUserStatus.map((status, index) => (
-    //   console.log("statusInfo",status)
-
-    //));
-  };
 
   const renderGroup = (rowData) => {
     const groups = rowData.userGroupsList;
-    console.log("groupData", groups);
 
     return groups.map((group) => (
       <div style={{ marginBottom: "0.3rem" }}>
@@ -581,211 +547,113 @@ export default function TaskHome() {
         }}
       >
         <Card
-          className="card1 p-ripple shadow-2"
+          className="card1"
           style={allCardStyle}
           onClick={allTaskClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
-              <Typography sx={{ padding: "0.2rem 0" }}>All Tasks</Typography>
-            </Grid>
-            <Divider />
             <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
+              sx={{ border: "1px solid divider", borderColor: "divider" }}
               xs={12}
             >
-              {/* <Knob
-                style={{ margin: "0.2rem 0" }}
+              <Typography>All Tasks</Typography>
+            </Grid>
+            <Divider />
+            <Grid xs={12}>
+              <Knob
                 value={allTasks ? allTasks.length : 0}
                 max={allTasks ? allTasks.length : 0}
-                valueColor="#757575"
+                valueColor="#063948"
                 size={70}
                 disabled
-              /> */}
-              <Gauge
-                width={70}
-                height={70}
-                sx={(theme) => ({
-                  [`& .${gaugeClasses.valueArc}`]: {
-                    fill: "#9e9e9e",
-                  },
-                })}
-                value={allTasks ? allTasks.length : 0}
-                valueMax={allTasks ? allTasks.length : 0}
               />
             </Grid>
           </Grid>
-          <Ripple
-            pt={{
-              root: { style: { background: "rgba(75, 175, 80, 0.3)" } },
-            }}
-          />
         </Card>
 
         <Card
-          className="card2 p-ripple shadow-2"
+          className="card2"
           style={publishCardStyle}
           onClick={allPublishedClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
-              <Typography sx={{ padding: "0.2rem 0" }}>
-                Published Tasks
-              </Typography>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Published Tasks</Typography>
             </Grid>
             <Divider />
-            <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-              xs={12}
-            >
-              {/* <Knob
-                style={{ margin: "0.2rem 0" }}
+            <Grid xs={12}>
+              <Knob
                 value={publishedTasks ? publishedTasks.length : 0}
                 max={allTasks ? allTasks.length : 0}
-                valueColor="#43a047"
+                valueColor="green"
                 size={70}
                 disabled
-              /> */}
-              <Gauge
-                width={70}
-                height={70}
-                sx={(theme) => ({
-                  [`& .${gaugeClasses.valueArc}`]: {
-                    fill: "#43a047",
-                  },
-                })}
-                value={publishedTasks ? publishedTasks.length : 0}
-                valueMax={allTasks ? allTasks.length : 0}
               />
             </Grid>
           </Grid>
         </Card>
 
         <Card
-          className="card3 p-ripple shadow-2"
+          className="card3"
           style={pendingCardStyle}
           onClick={allPendingClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
-              <Typography sx={{ padding: "0.2rem 0" }}>
-                Pending Tasks
-              </Typography>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Pending Tasks</Typography>
             </Grid>
             <Divider />
-            <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-              xs={12}
-            >
-              {/* <Knob
-                style={{ margin: "0.2rem 0" }}
+            <Grid xs={12}>
+              <Knob
                 value={pendingTasks ? pendingTasks.length : 0}
                 max={allTasks ? allTasks.length : 0}
-                valueColor="#0288d1"
+                valueColor="#13b3ec"
                 size={70}
                 disabled
-              /> */}
-              <Gauge
-                width={70}
-                height={70}
-                sx={(theme) => ({
-                  [`& .${gaugeClasses.valueArc}`]: {
-                    fill: "#0288d1",
-                  },
-                })}
-                value={pendingTasks ? pendingTasks.length : 0}
-                valueMax={allTasks ? allTasks.length : 0}
               />
             </Grid>
           </Grid>
         </Card>
 
         <Card
-          className="card4 p-ripple shadow-2"
+          className="card4"
           style={draftStyle}
           onClick={allDraftClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
-              <Typography sx={{ padding: "0.2rem 0" }}>Draft Tasks</Typography>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Draft Tasks</Typography>
             </Grid>
             <Divider />
-            <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-              xs={12}
-            >
-              {/* <Knob
-                style={{ margin: "0.2rem 0" }}
+            <Grid xs={12}>
+              <Knob
                 value={draftTasks ? draftTasks.length : 0}
                 max={allTasks ? allTasks.length : 0}
-                valueColor="#ffd600"
+                valueColor="#eaea16"
                 size={70}
                 disabled
-              /> */}
-              <Gauge
-                width={70}
-                height={70}
-                sx={(theme) => ({
-                  [`& .${gaugeClasses.valueArc}`]: {
-                    fill: "#ffd600",
-                  },
-                })}
-                value={draftTasks ? draftTasks.length : 0}
-                valueMax={allTasks ? allTasks.length : 0}
               />
             </Grid>
           </Grid>
         </Card>
 
         <Card
-          className="card5 p-ripple shadow-2"
+          className="card5"
           style={rejectedCardStyle}
           onClick={allrejectedClickHandler}
         >
           <Grid container>
-            <Grid sx={{ background: "#eeeeee" }} xs={12}>
-              <Typography sx={{ padding: "0.2rem 0" }}>
-                Rejected Tasks
-              </Typography>
+            <Grid sx={{ background: "red" }} xs={12}>
+              <Typography>Rejected Tasks</Typography>
             </Grid>
             <Divider />
-            <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-              xs={12}
-            >
-              {/* <Knob
-                style={{ margin: "0.2rem 0" }}
+            <Grid xs={12}>
+              <Knob
                 value={rejectedTasks ? rejectedTasks.length : 0}
                 max={allTasks ? allTasks.length : 0}
-                valueColor="#f44336"
+                valueColor="red"
                 size={70}
                 disabled
-              /> */}
-              <Gauge
-                width={70}
-                height={70}
-                sx={(theme) => ({
-                  [`& .${gaugeClasses.valueArc}`]: {
-                    fill: "#f44336",
-                  },
-                })}
-                value={rejectedTasks ? rejectedTasks.length : 0}
-                valueMax={allTasks ? allTasks.length : 0}
               />
             </Grid>
           </Grid>
@@ -813,16 +681,7 @@ export default function TaskHome() {
         value={values}
         dataKey="taskId"
         stripedRows="true"
-        header="Task Information"
         selectionMode="single"
-        emptyMessage={
-          <>
-            <ProgressBar
-              mode="indeterminate"
-              style={{ height: "6px" }}
-            ></ProgressBar>
-          </>
-        }
         selection={selectedTask}
         onSelectionChange={(e) => setSelectedTask(e.value)}
         onRowClick={onRowClickHandler}
@@ -838,19 +697,7 @@ export default function TaskHome() {
         ></Column>
         <Column field="noOfActivites" header="Activities"></Column>
         <Column field="description" header="Description"></Column>
-        <Column
-          headerStyle={{
-            fontSize: "0.8rem",
-            width: "30rem",
-          }}
-          bodyStyle={{
-            fontSize: "0.8rem",
-            width: "30rem",
-          }}
-          body={renderSatus}
-          sortable
-          header="Status"
-        ></Column>
+        <Column field="status" sortable header="Status"></Column>
         <Column field="assetGroup" header="Asset Group"></Column>
         <Column field="reviewer" sortable header="Reviewer"></Column>
         <Column header="Department" body={renderDepartment}></Column>
@@ -885,8 +732,8 @@ export default function TaskHome() {
         size="small"
         onClick={addTaskNavigationHandler}
         sx={{
-          position: "fixed",
-          left: "94%",
+          position: "absolute",
+          left: "90%",
           top: "86%",
         }}
         color="primary"

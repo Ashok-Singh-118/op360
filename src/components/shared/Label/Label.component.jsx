@@ -67,7 +67,7 @@ function Label({
 
   return (
     <>
-      <Typography title={elem.aliasId}>
+      <Typography title={elem.aliasId} variant="h6">
         {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
         {elem.value ? elem.value : elem.aliasId}
       </Typography>
