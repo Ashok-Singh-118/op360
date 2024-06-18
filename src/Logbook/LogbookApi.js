@@ -190,18 +190,3 @@ export const SaveTransaction = async (requestBody) => {
     return null;
   }
 };
-
-export const getRestData = async (url) => {
-  console.log("getRestData", url);
-  try {
-    const response = await axios.get(url, {
-      headers: {
-        Authorization: "Basic " + encoded,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching Rest Data", error);
-    return null;
-  }
-};

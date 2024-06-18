@@ -47,19 +47,13 @@ function LabelApi({
 
   useInterval(
     async () => {
-      // let sql = await findSQL(cellObj.cell.depSql, cellObj.cell, gridDataTest);
-      // let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-      // const api = await findSQL(
-      //   cellObj.cell.apiUrl,
-      //   cellObj.cell,
-      //   gridDataTest
-      // );
+      //   let sql = await findSQL(cellObj.cell.depSql, cellObj.cell, gridDataTest);
+      //   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+      //   const api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
       const restData = await getRestData(
         "http://localhost:8080/api/randomdata"
       );
-      // const restData = await getRestData(api);
-      // console.log("rest", restData);
-      // console.log("api label ", api);
+      console.log("rest", restData);
       setGridDataTest((prevArray) => {
         return prevArray.map((item) => ({
           ...item,

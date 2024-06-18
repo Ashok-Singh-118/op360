@@ -48,16 +48,6 @@ function LogbookView() {
     if (selectedFormName && selectedVersion) {
       setOpenLogbook(true);
       // navigate("/LogbookForm");
-      navigate("/workflow/logbookform", {
-        state: {
-          jobId: jobId,
-          activityId: activityId,
-          userId: userId,
-          formName: selectedFormName,
-          versionNumber: selectedVersion,
-          transactionData: data[data.length - 1],
-        },
-      });
     }
   };
 
