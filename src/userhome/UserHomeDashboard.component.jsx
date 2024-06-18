@@ -96,7 +96,7 @@ export default function UserHomeDashboard() {
 
           setTransactions(data.payload);
 
-          console.log("transactions", transactions);
+          console.log("transactions",transactions);
         })
         .catch((e) => {
           navigate("/");
@@ -210,9 +210,6 @@ export default function UserHomeDashboard() {
               detail: "Password updated successfully",
               life: 3000,
             });
-            setTimeout(() => {
-              window.location.href = "/"; // Redirect to the login page
-            }, 1000);
           } else {
             toast.current.show({
               severity: "error",
