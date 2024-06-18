@@ -27,13 +27,13 @@ export default function UserDashboard(props) {
   const [selectedDepartment, setSelectedDepartment] = useState();
   const [allOp360Pages, setAllOp360Pages] = useState(props.allOp360Pages);
   const [allG360Pages, setAllG360Pages] = useState(props.allG360Pages);
-// <<<<<<< HEAD
+  // <<<<<<< HEAD
 
   // const [checkedG360List,setCheckedG360List] = useState([]);
 
   // const [checkedOp360List,setCheckedOp360List] = useState([]);
-// =======
-// >>>>>>> 5a2a7b9578fdc789efcddc0a31513cea4968f614
+  // =======
+  // >>>>>>> 5a2a7b9578fdc789efcddc0a31513cea4968f614
 
   const [statusBackgroundColor, setStatusBackGroundColor] = useState(
     user.active === true ? "green" : "red"
@@ -158,7 +158,6 @@ export default function UserDashboard(props) {
     },
 
     validate: (data) => {
-
       let errors = {};
 
       // if (data.g360AllottedPageList) {
@@ -179,19 +178,21 @@ export default function UserDashboard(props) {
       //   });
       // }
 
-      if(data && ((data.workFlowHomePage && !data.workFlowHomePage.length) || (data.g360HomePage && !data.g360HomePage.length))){
-
+      if (
+        data &&
+        ((data.workFlowHomePage && !data.workFlowHomePage.length) ||
+          (data.g360HomePage && !data.g360HomePage.length))
+      ) {
         errors.value = "Select at least one home page";
 
         toast.current.show({
-              severity: "error",
-              summary: "Error",
-              detail: errors.value,
-              life: 3000,
-            });
-
+          severity: "error",
+          summary: "Error",
+          detail: errors.value,
+          life: 3000,
+        });
       }
-     
+
       return errors;
     },
 

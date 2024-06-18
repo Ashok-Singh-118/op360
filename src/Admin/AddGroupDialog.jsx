@@ -19,8 +19,8 @@ export default function AddGroupDialog(props) {
   const toast = useRef(null);
 
   let [checked, setChecked] = useState(false);
-  const [editButtonClicked,setEditButtonClicked] = useState(false);
-  const [selectedGroup,setSelectedGroup] = useState({});
+  const [editButtonClicked, setEditButtonClicked] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState({});
 
   const formik = useFormik({
     initialValues: {
@@ -127,11 +127,7 @@ export default function AddGroupDialog(props) {
 
   // }
 
-  const rendergroupName = (rowData) => {
-
-
-
-  }
+  const rendergroupName = (rowData) => {};
 
   return (
     <Dialog
@@ -157,212 +153,241 @@ export default function AddGroupDialog(props) {
         <form onSubmit={formik.handleSubmit}>
           <Toast ref={toast} />
 
-          <Card sx={{ boxShadow: 1, padding: "0.5rem 1rem" }}>
+          <Card sx={{ boxShadow: 1, padding: "0.5rem 0.5rem" }}>
             <Grid container style={{ rowGap: "0.6rem" }}>
               <Grid xs={6}>
                 <Typography
                   style={{ textAlign: "left", fontWeight: "lighter" }}
                 >
-                  Email
-                </Typography>{" "}
+                  Group Id
+                </Typography>
               </Grid>
               <Grid xs={6}>
-                <Typography>;;</Typography>
+                <Typography>
+                  <InputText
+                    id="groupId"
+                    name="groupId"
+                    value={formik.values.groupId}
+                    className="p-inputtext-sm"
+                    placeholder="Enter Group ID"
+                    onChange={(event) => {
+                      formik.setFieldValue("groupId", event.target.value);
+
+                      // console.log(formik.initialValues.value);
+
+                      console.log(formik.values);
+                    }}
+                    required="true"
+                    // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                  />
+                </Typography>
+              </Grid>
+              <Grid xs={6}>
+                <Typography
+                  style={{ textAlign: "left", fontWeight: "lighter" }}
+                >
+                  Group Name
+                </Typography>
+              </Grid>
+              <Grid xs={6}>
+                <InputText
+                  id="groupName"
+                  name="groupname"
+                  className="p-inputtext-sm"
+                  value={formik.values.groupName}
+                  placeholder="Enter Group Name"
+                  onChange={(event) => {
+                    formik.setFieldValue("groupName", event.target.value);
+
+                    // console.log(formik.initialValues.value);
+
+                    console.log(formik.values);
+                  }}
+                  required="true"
+                  // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                />
+              </Grid>
+              <Grid xs={6}>
+                <Typography
+                  style={{ textAlign: "left", fontWeight: "lighter" }}
+                >
+                  Phone Number
+                </Typography>
+              </Grid>
+              <Grid xs={6}>
+                <InputText
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  className="p-inputtext-sm"
+                  value={formik.values.phoneNumber}
+                  // style={{ position: "relative", left: 125, top: 95, height: 35 }}
+                  // keyfilter={/^\d{10}$/}
+                  onChange={(event) => {
+                    formik.setFieldValue("phoneNumber", event.target.value);
+
+                    console.log(formik.values);
+                  }}
+                  placeholder="Enter Phone Number"
+                  // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+                />
+              </Grid>
+              <Grid xs={6}>
+                <Typography
+                  style={{ textAlign: "left", fontWeight: "lighter" }}
+                >
+                  Group Active
+                </Typography>
+              </Grid>
+              <Grid xs={6}>
+                <ToggleButton
+                  onLabel="Active"
+                  offLabel="Inactive"
+                  onIcon="pi pi-check"
+                  offIcon="pi pi-times"
+                  checked={checked}
+                  onChange={checkHandler}
+                  //className="w-9rem"
+                  //style={{ position: "relative", top: 120, right: 200 }}
+                />
+              </Grid>
+              <Grid xs={12}>
+                <Button
+                  size="small"
+                  icon="pi pi-plus"
+                  type="submit"
+                  label="Add Group"
+                  //style={{ position: "relative", top: 130 }}
+                />
               </Grid>
             </Grid>
           </Card>
-
-          <label htmlFor="groupId" style={{ position: "relative", left: 0 }}>
-            Group Id
-          </label>
-
-          <InputText
-            id="groupId"
-            name="groupId"
-            value={formik.values.groupId}
-            style={{ position: "relative", left: 60, height: 35 }}
-            placeholder="enter group ID"
-            onChange={(event) => {
-              formik.setFieldValue("groupId", event.target.value);
-
-              // console.log(formik.initialValues.value);
-
-              console.log(formik.values);
-            }}
-            required="true"
-            // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-          />
-
-          <label
-            htmlFor="groupName"
-            style={{ position: "relative", right: 310, top: 65 }}
-          >
-            Group Name
-          </label>
-
-          <InputText
-            id="groupName"
-            name="groupname"
-            value={formik.values.groupName}
-            style={{ position: "relative", right: 280, top: 65, height: 35 }}
-            placeholder="enter group name"
-            onChange={(event) => {
-              formik.setFieldValue("groupName", event.target.value);
-
-              // console.log(formik.initialValues.value);
-
-              console.log(formik.values);
-            }}
-            required="true"
-            // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-          />
-
-          <label
-            htmlFor="groupName"
-            style={{ position: "relative", right: 650, top: 130 }}
-          >
-            Phone Number
-          </label>
-
-          <InputText
-            id="phoneNumber"
-            name="phoneNumber"
-            value={formik.values.phoneNumber}
-            style={{ position: "relative", left: 125, top: 95, height: 35 }}
-            // keyfilter={/^\d{10}$/}
-            onChange={(event) => {
-              formik.setFieldValue("phoneNumber", event.target.value);
-
-              console.log(formik.values);
-            }}
-            placeholder="enter phone number"
-            // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-          />
-
-          <label
-            htmlFor="groupName"
-            style={{ position: "relative", top: 160, right: 245 }}
-          >
-            Group Active
-          </label>
-
-          <div className="card flex justify-content-center">
-            <ToggleButton
-              onLabel="Active"
-              offLabel="Inactive"
-              onIcon="pi pi-check"
-              offIcon="pi pi-times"
-              checked={checked}
-              onChange={checkHandler}
-              className="w-9rem"
-              style={{ position: "relative", top: 120, right: 200 }}
-            />
-          </div>
-
-          <Button
-            type="submit"
-            label="Add Group"
-            style={{ position: "relative", top: 130 }}
-          />
         </form>
       </Formik>
-      { !editButtonClicked ?             
-      <Card sx={{ boxShadow: 1, padding: "0.5rem 1rem", marginTop: "1rem" }}>
-        <DataTable
-          value={props.groups}
-          //tableStyle={{ minWidth: "50rem", position: "absolute" }}
-          onRowClick={(event) => setSelectedGroup(event.data)}
-        >
-          <Column field="groupId" header="Group Id"></Column>
-          <Column header="Group Name" body={rendergroupName}></Column>
-          <Column field="phoneNumber" header="Phone Number"></Column>
-          <Column header="Active" body={renderActiveCheckBox}></Column>
-          <Column body={() => <Tag value='' icon='pi pi-pencil' onClick={() => setEditButtonClicked(!editButtonClicked)}/>}></Column>
-        </DataTable>
-      </Card>
-       
-      : 
+      {!editButtonClicked ? (
+        <Card sx={{ boxShadow: 1, padding: "0.5rem 1rem", marginTop: "1rem" }}>
+          <DataTable
+            value={props.groups}
+            //tableStyle={{ minWidth: "50rem", position: "absolute" }}
+            onRowClick={(event) => setSelectedGroup(event.data)}
+          >
+            <Column field="groupId" header="Group Id"></Column>
+            <Column header="Group Name" body={rendergroupName}></Column>
+            <Column field="phoneNumber" header="Phone Number"></Column>
+            <Column header="Active" body={renderActiveCheckBox}></Column>
+            <Column
+              body={() => (
+                <Tag
+                  value=""
+                  icon="pi pi-pencil"
+                  onClick={() => setEditButtonClicked(!editButtonClicked)}
+                />
+              )}
+            ></Column>
+          </DataTable>
+        </Card>
+      ) : (
+        <Card sx={{ boxShadow: 1, padding: "0.5rem 1rem", marginTop: "1rem" }}>
+          <DataTable
+            value={props.groups}
+            //tableStyle={{ minWidth: "50rem", position: "absolute" }}
+          >
+            <Column field="groupId" header="Group Id"></Column>
+            <Column
+              header="Group Name"
+              body={(rowData) => (
+                <InputText
+                  defaultValue={rowData.groupName}
+                  onChange={(e) => {
+                    let group = { ...selectedGroup };
 
-      <Card sx={{ boxShadow: 1, padding: "0.5rem 1rem", marginTop: "1rem" }}>
-      <DataTable
-        value={props.groups}
-        //tableStyle={{ minWidth: "50rem", position: "absolute" }}
-      >
-        <Column field="groupId" header="Group Id"></Column>
-        <Column header="Group Name" body={(rowData) => <InputText defaultValue={rowData.groupName} onChange={(e) => {
-          
-            let group = {...selectedGroup};
+                    group = { ...group, groupName: e.target.value };
 
-            group = {...group,groupName : e.target.value};
+                    console.log(group);
 
-            console.log(group);
+                    setSelectedGroup(group);
+                  }}
+                />
+              )}
+            ></Column>
+            <Column
+              field="phoneNumber"
+              header="Phone Number"
+              body={(rowData) => (
+                <InputText
+                  type="phone"
+                  defaultValue={rowData.phoneNumber}
+                  onChange={(e) => {
+                    let group = { ...selectedGroup };
 
-            setSelectedGroup(group);
+                    group = { ...group, phoneNumber: e.target.value };
 
-        }}/>
-        }></Column>
-        <Column field="phoneNumber" header="Phone Number" body={(rowData) => <InputText type="phone" defaultValue={rowData.phoneNumber}
-        onChange={(e) => {
+                    console.log(group);
 
-            let group = {...selectedGroup};
+                    setSelectedGroup(group);
+                  }}
+                />
+              )}
+            ></Column>
+            <Column
+              header="Active"
+              body={(rowData) => (
+                <Checkbox
+                  defaultChecked={rowData.active}
+                  checked={checked}
+                  onChange={(e) => {
+                    let group = { ...selectedGroup };
 
-            group = {...group,phoneNumber : e.target.value};
+                    group = { ...group, active: e.checked };
 
-            console.log(group);
+                    setSelectedGroup(group);
+                  }}
+                />
+              )}
+            ></Column>
+            {/* <Column body={renderEditButton}></Column> */}
+            <Column
+              body={() => (
+                <Tag
+                  value="Update"
+                  onClick={() => {
+                    setEditButtonClicked(!editButtonClicked);
 
-            setSelectedGroup(group);
+                    console.log(selectedGroup);
 
-        }}/>
-        }></Column>
-        <Column header="Active" body={(rowData) => <Checkbox defaultChecked={rowData.active} checked={checked}
-        onChange={(e) => {
+                    if (!selectedGroup.groupId) {
+                      // errors.value = "group id is required.";
+                      toast.current.show({
+                        severity: "error",
+                        summary: "Error",
+                        detail: "group id is required.",
+                        life: 3000,
+                      });
 
-          let group = {...selectedGroup};
+                      return;
+                    } else if (!selectedGroup.groupName) {
+                      // errors.value = "group name is required";
 
-          group = {...group,active : e.checked};
+                      toast.current.show({
+                        severity: "error",
+                        summary: "Error",
+                        detail: "group name is required",
+                        life: 3000,
+                      });
 
-          setSelectedGroup(group);
+                      return;
+                    }
 
-        }}/>}></Column>
-        {/* <Column body={renderEditButton}></Column> */}
-        <Column body={() => <Tag value="Update" onClick={() => {
-
-          setEditButtonClicked(!editButtonClicked);
-
-          console.log(selectedGroup);
-    
-          if (!selectedGroup.groupId) {
-            // errors.value = "group id is required.";
-            toast.current.show({
-              severity: "error",
-              summary: "Error",
-              detail: "group id is required.",
-              life: 3000,
-            });
-
-            return;
-          }
-           else if (!selectedGroup.groupName) {
-            // errors.value = "group name is required";
-         
-            toast.current.show({
-              severity: "error",
-              summary: "Error",
-              detail: "group name is required",
-              life: 3000,
-            });
-
-            return;
-
-          }
-
-          props.groupAddedController(selectedGroup);
-
-        }}/>}></Column>
-      </DataTable>
-    </Card>
-  }
+                    props.groupAddedController(selectedGroup);
+                  }}
+                />
+              )}
+            ></Column>
+          </DataTable>
+        </Card>
+      )}
     </Dialog>
   );
-  {console.log(selectedGroup)}
+  {
+    console.log(selectedGroup);
+  }
 }

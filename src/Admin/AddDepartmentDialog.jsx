@@ -1,3 +1,4 @@
+import { Divider, Grid, Typography } from "@mui/material";
 import { Form, Formik, useFormik } from "formik";
 import { Button } from "primereact/button";
 import { Column } from "primereact/column";
@@ -88,41 +89,82 @@ export default function AddDepartmentDialog(props) {
         width: 1000,
         right: 10,
       }}
+      header={
+        <>
+          <Typography sx={{ fontSize: "1rem" }} fontWeight={600}>
+            Add New Department
+          </Typography>
+        </>
+      }
     >
-      <h1 style={{ textAlign: "center", position: "relative", bottom: 25 }}>
-        Add New Department
-      </h1>
-
       <Formik>
         <Form onSubmit={formik.handleSubmit}>
           <Toast ref={toast} />
+          <Grid
+            container
+            //rowSpacing={3}
+            //columnSpacing={3}
 
-          <label htmlFor="groupId" style={{ position: "relative", left: 0 }}>
-            Department Name
-          </label>
+            style={{ marginTop: "1rem" }}
+          >
+            <Grid
+              sx={{
+                border: "1px solid #f3f3f3",
+                padding: "0.5rem",
+                display: "grid",
+                justifyItems: "center",
+                alignItems: "center",
+              }}
+              xs={6}
+            >
+              <Typography style={{ textAlign: "left", fontWeight: "lighter" }}>
+                Department Name
+              </Typography>
+            </Grid>
+            <Grid
+              sx={{
+                border: "1px solid #f3f3f3",
+                padding: "0.5rem",
+                display: "grid",
+                justifyItems: "center",
+                alignItems: "center",
+              }}
+              xs={6}
+            >
+              <InputText
+                className="p-inputtext-sm"
+                id="deptName"
+                name="deptName"
+                value={formik.values.deptName}
+                placeholder="Enter Department Name"
+                onChange={(event) => {
+                  formik.setFieldValue("deptName", event.target.value);
+                  // console.log(formik.initialValues.value);
+                  console.log(formik.values);
+                }}
+                required="true"
+                // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
+              />
+            </Grid>
+            <Grid
+              sx={{
+                display: "grid",
+                justifyItems: "center",
 
-          <InputText
-            id="deptName"
-            name="deptName"
-            value={formik.values.deptName}
-            style={{ position: "relative", left: 60, height: 35 }}
-            placeholder="enter dept name"
-            onChange={(event) => {
-              formik.setFieldValue("deptName", event.target.value);
-
-              // console.log(formik.initialValues.value);
-
-              console.log(formik.values);
-            }}
-            required="true"
-            // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
-          />
-
-          <Button
-            type="submit"
-            label="Add Department"
-            style={{ position: "relative", top: 100, right: 182 }}
-          />
+                border: "1px solid #f3f3f3",
+                padding: "0.5rem",
+              }}
+              xs={12}
+            >
+              <Button
+                rounded
+                size="small"
+                icon="pi pi-plus"
+                type="submit"
+                label="Add Department"
+              />
+            </Grid>
+          </Grid>
         </Form>
       </Formik>
 
@@ -137,8 +179,11 @@ export default function AddDepartmentDialog(props) {
         //     }) : ''
 
         <DataTable
+          header="Department Information"
           value={deptsForTable}
           stripedRows
+          size="small"
+          style={{ top: "2rem", border: "1px solid #f3f3f3" }}
           onRowClick={(e) => {
             setSelectedDepartment(e.data);
 
@@ -157,13 +202,13 @@ export default function AddDepartmentDialog(props) {
               });
             }
           }}
-          style={{ position: "relative", top: "10rem" }}
         >
           <Toast ref={toast} />
           <Column field="deptName" style={{ textAlign: "center" }} />
           <Column
             body={() => (
               <Tag
+              style={{background:"white",color:"blue",cursor:"pointer"}}
                 icon="pi pi-pencil"
                 onClick={() => setDeptClicked(!deptClicked)}
               />
@@ -182,12 +227,18 @@ export default function AddDepartmentDialog(props) {
         //     </div>
         // }) : ''
 
-        <DataTable value={deptsForTable}>
+        <DataTable
+          value={deptsForTable}
+          size="small"
+          header="Department Information"
+          style={{ top: "2rem", border: "1px solid #f3f3f3" }}
+        >
           <Column
             field="deptName"
             style={{ textAlign: "center" }}
             body={(rowData) => (
               <InputText
+                className="p-inputtext-sm"
                 defaultValue={rowData.deptName}
                 onChange={(e) => {
                   let dept = { ...selectedDepartment };
@@ -205,6 +256,7 @@ export default function AddDepartmentDialog(props) {
             body={() => (
               <Tag
                 icon="pi pi-check"
+                style={{background:"white",color:"blue",cursor:"pointer",fontSize:"1rem"}}
                 onClick={() => {
                   setDeptClicked(!deptClicked);
 
