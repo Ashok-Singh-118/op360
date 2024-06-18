@@ -11,6 +11,7 @@ import {
 } from "./LogbookReportsApi";
 import { extendTokenExpiration } from "../helper/AuthService";
 import axios from "axios";
+import { Typography } from "@mui/material";
 
 export default function ReportView() {
   // const creator = "info@greenwave.co.in";
@@ -187,7 +188,7 @@ export default function ReportView() {
           />
         </div>
       </div>
-      {allLogbookReports.length > 0 && (
+      {allLogbookReports.length > 0 ? (
         <DataTable value={allLogbookReports}>
           {Object.keys(allLogbookReports[0]).map((columnName, index) => (
             <Column
@@ -202,6 +203,10 @@ export default function ReportView() {
             />
           ))}
         </DataTable>
+      ) : (
+        <Typography variant="h3" color={"red"}>
+          No Data Present
+        </Typography>
       )}
     </div>
   );
