@@ -29,9 +29,8 @@ export default function UserHomeDashboard() {
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
 
-
   const handleChange = (event, newValue) => {
-    // setValue(newValue);
+    setValue(newValue);
   };
 
   const navigate = useNavigate();
@@ -97,7 +96,7 @@ export default function UserHomeDashboard() {
 
           setTransactions(data.payload);
 
-          console.log(transactions);
+          console.log("transactions",transactions);
         })
         .catch((e) => {
           navigate("/");
@@ -164,9 +163,7 @@ export default function UserHomeDashboard() {
   //   changePassword();
   // };
 
-
   const passwordUpdateHandler = () => {
-
     const options = {
       method: "GET",
       headers: {
@@ -174,24 +171,77 @@ export default function UserHomeDashboard() {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
+    const oldPassword = document.getElementById("oldPassword").value; // Ensure you have an input with id 'oldPassword'
+    const newPassword = document.getElementById("newPassword").value; // Ensure you have an input with id 'newPassword'
+    if (!oldPassword) {
+      toast.current.show({
+        severity: "error",
+        summary: "Error",
+        detail: "Old password is required",
+        life: 3000,
+      });
+      return; // Stop execution if oldPassword is invalid
+    }
 
+    if (!newPassword) {
+      toast.current.show({
+        severity: "error",
+        summary: "Error",
+        detail: "New password is required",
+        life: 3000,
+      });
+      return; // Stop execution if newPassword is invalid
+    }
 
-      const update = async () => {
+    console.log("userinfo", userId, oldPassword, newPassword);
 
-          await fetch(`http://localhost:8082/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,options)
-          .then(resp => resp.json())
-          .then(data => {
-
-              console.log('=====Change=====',data);
-
+    const update = async () => {
+      await fetch(
+        `http://localhost:8082/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log("=====Change=====", data);
+          if (data.status_code == 200) {
+            toast.current.show({
+              severity: "success",
+              summary: "Success",
+              detail: "Password updated successfully",
+              life: 3000,
+            });
+          } else {
+            toast.current.show({
+              severity: "error",
+              summary: "Error",
+              detail: "Failed to update password. Please try again",
+              life: 3000,
+            });
+          }
+        })
+        .catch((error) => {
+          console.error("Error updating password:", error);
+          toast.current.show({
+            severity: "error",
+            summary: "Error",
+            detail: "Failed to update password",
+            life: 3000,
           });
+        });
+    };
 
-      }
+    update();
+  };
+  const handlePasswordChange = (e) => {
+    const pswrd = e.target.value;
+    console.log("Current input value:", pswrd);
+    setOldPassword(pswrd);
+    console.log("oldpassword", oldPassword);
+  };
 
-      update();
-
-  }
-
+  useEffect(() => {
+    console.log("Updated", newPassword); // Log after state has been updated
+  }, [newPassword]);
 
   const renderChangePassword = () => {
     return (
@@ -277,32 +327,35 @@ export default function UserHomeDashboard() {
           <Button label="Confirm" onClick={passwordSubmitHandler}></Button>
         </div> */}
 
-        <div className="card">
-          <div className="flex flex-wrap align-items-center mb-3 gap-2">
+        <div
+          className="card"
+          style={{ display: "grid", justifyItems: "center" }}
+        >
+          <div className="flex flex-wrap align-items-center mb-3 mt-3 gap-2">
             <label htmlFor="old password" className="p-sr-only">
               Old Password
             </label>
             <InputText
-              id="old password"
+              required
+              id="oldPassword"
               placeholder="Old Password"
-              className="p-invalid mr-2"
+              className="p-invalid mr-2 p-inputtext-sm"
+              toggleMask
               value={oldPassword}
+              //onChange={handlePasswordChange}
               onChange={(e) => {
-
                 let pswrd = e.target.value;
-                 
+                console.log(pswrd);
+
                 setOldPassword(pswrd);
 
                 // oldPassword = pswrd;
-
-                console.log(oldPassword);
-
               }}
             />
 
-            {oldPassword ? null : (
-              <Message severity="error" text="Old password is required"/>
-            )}
+            {/* {oldPassword ? null : (
+              <Message severity="error" text="Old password is required" />
+            )} */}
           </div>
 
           <div className="flex flex-wrap align-items-center mb-3 gap-2">
@@ -310,24 +363,22 @@ export default function UserHomeDashboard() {
               New Password
             </label>
             <InputText
-              id="new password"
+              id="newPassword"
               placeholder="New Password"
-              className="p-invalid mr-2"
+              required
+              className="p-invalid mr-2 p-inputtext-sm"
               onChange={(e) => {
-
-                let pswrd = e.target.value;
-
+                let pswrd = e.target.value.trim();
                 setNewPassword(pswrd);
 
                 console.log(newPassword);
-
               }}
               value={newPassword}
             />
 
-            {newPassword ? null : (
+            {/* {newPassword ? null : (
               <Message severity="error" text="New password is required" />
-            )}
+            )} */}
           </div>
 
           <div className="flex flex-wrap align-items-center mb-3 gap-2">
@@ -337,24 +388,23 @@ export default function UserHomeDashboard() {
             <InputText
               id="confirm password"
               placeholder="confirm Password"
-              className="p-invalid mr-2"  
+              className="p-invalid mr-2 p-inputtext-sm"
               onChange={(e) => {
-                
-                let pswrd = e.target.value;
+                let pswrd = e.target.value.trim();
 
                 setConfirmPassword(pswrd);
+                //setConfirmPassword(pswrd);
 
                 // confirmPassword = pswrd;
 
                 console.log(confirmPassword);
-
               }}
               value={confirmPassword}
             />
 
-            {confirmPassword ? null : (
+            {/* {confirmPassword ? null : (
               <Message severity="error" text="Confirm password is required" />
-            )}
+            )} */}
           </div>
 
           <div className="flex flex-wrap align-items-center mb-3 gap-2">
@@ -363,14 +413,19 @@ export default function UserHomeDashboard() {
             </label>
             <Button
               id="bt"
+              rounded
+              size="small"
+              icon="pi pi-lock"
+              severity="success"
               placeholder="Confirm Password"
-              className="p-invalid mr-2"  
+              label="Change Password"
+              className="p-invalid mr-2"
               onClick={passwordUpdateHandler}
             />
 
-            {newPassword !== confirmPassword ? null : (
+            {/* {newPassword !== confirmPassword ? null : (
               <Message severity="error" text="Passwords must match" />
-            )}
+            )} */}
           </div>
         </div>
       </div>
@@ -379,6 +434,7 @@ export default function UserHomeDashboard() {
 
   return (
     <>
+      <Toast ref={toast} />
       <Container maxWidth="lg">
         <Card sx={{ padding: "0.8rem" }}>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
