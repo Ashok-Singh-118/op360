@@ -2,7 +2,6 @@ import axios from "axios";
 
 const baseUrl = "http://localhost:8079";
 
-let numberOfReportDate = null;
 export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   // try {
   //   await fetch(
@@ -68,8 +67,6 @@ export const allLogbookReportsApi = async (creator) => {
       }
     );
     console.log("data.payload : ", response.data.payload);
-    //let numberOfReportDate = response.data.payload;
-    //console.log("number", numberOfReport.length);
     return response.data.payload;
     // await fetch(
     //   `${baseUrl}/logbookreport/distinctreportnames?creator=${creator}`,

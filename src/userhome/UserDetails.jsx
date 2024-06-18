@@ -15,7 +15,7 @@ export default function UserDetails(props) {
 
     // setTransactions(props.transactions);
 
-    console.log("logsINfo",props.transactions);
+    console.log(props.transactions);
   }, [props]);
 
   return (
@@ -228,7 +228,7 @@ export default function UserDetails(props) {
             {user ? user.lastLogIn : "NA"}
           </Typography>
         </Grid>
-        {/* <Grid
+        <Grid
           sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
           item
           xs={3}
@@ -245,7 +245,7 @@ export default function UserDetails(props) {
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.lastLogIn : "NA"}
           </Typography>
-        </Grid> */}
+        </Grid>
         <Grid
           sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
           item
@@ -280,11 +280,6 @@ export default function UserDetails(props) {
         >
           <LogButton
             trData={props.transactions}
-            label="Logs"
-            size="small"
-            icon="pi pi-history"
-            text
-            raised
             onClickHandler={() => setLogDialogVisibile(true)}
             onHideHandler={() => setLogDialogVisibile(false)}
             visible={logDialogVisibile}

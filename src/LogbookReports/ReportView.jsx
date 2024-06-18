@@ -11,7 +11,7 @@ import {
 } from "./LogbookReportsApi";
 import { extendTokenExpiration } from "../helper/AuthService";
 import axios from "axios";
-import { Chip, Container, Divider, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 
 export default function ReportView() {
   // const creator = "info@greenwave.co.in";
@@ -116,39 +116,19 @@ export default function ReportView() {
   };
 
   return (
-    <Container
-      maxWidth="lg"
-      sx={{ padding: "0 !important", background: "white" }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0.3rem 1rem",
-        }}
-      >
-        <Typography sx={{ padding: "0.8rem 1rem", fontWeight: "600" }}>
-          Logbook Report View
-        </Typography>
-        <Chip color="default" label={reportName} />
-        {/* <h3>{reportName}</h3> */}
-      </div>
-      <Divider />
+    <div>
+      <h3>Logbook Report View</h3>
       <div
         style={{
           display: "flex",
           justifyContent: "space-evenly",
           alignItems: "center",
-          padding: "1rem 0rem",
         }}
       >
-        <div
-          style={{ display: "flex", alignItems: "center", columnGap: "0.5rem" }}
-        >
+        <div>
           <label htmlFor="reportViewName" className="font-bold block mb-2">
-            {/* <h3>Select Report Name : </h3> */}
-            {/* <h3>{reportName}</h3> */}
+            <h3>Select Report Name : </h3>
+            <h3>{reportName}</h3>
           </label>
           {/* <Dropdown
             id="reportViewName"
@@ -162,11 +142,9 @@ export default function ReportView() {
             placeholder="Select Report Name"
           /> */}
         </div>
-        <div
-          style={{ display: "flex", alignItems: "center", columnGap: "0.5rem" }}
-        >
-          <label htmlFor="fromDate" className="font-bold block">
-            <Typography>From Date : </Typography>
+        <div>
+          <label htmlFor="fromDate" className="font-bold block mb-2">
+            <h3>From Date : </h3>
           </label>
           <Calendar
             placeholder="From Date"
@@ -182,11 +160,9 @@ export default function ReportView() {
             dateFormat="dd-mm-yy"
           />
         </div>
-        <div
-          style={{ display: "flex", alignItems: "center", columnGap: "0.5rem" }}
-        >
-          <label htmlFor="toDate" className="font-bold block">
-            <Typography>To Date : </Typography>
+        <div>
+          <label htmlFor="toDate" className="font-bold block mb-2">
+            <h3>To Date : </h3>
           </label>
           <Calendar
             placeholder="To Date"
@@ -204,9 +180,7 @@ export default function ReportView() {
         </div>
         <div className="flex justify-center">
           <Button
-            label="Submit"
-            icon="pi pi-check"
-            size="small"
+            label="OK"
             className="p-button-raised p-button-rounded"
             onClick={() => {
               getLogbookReports();
@@ -214,13 +188,8 @@ export default function ReportView() {
           />
         </div>
       </div>
-      {allLogbookReports.length > 0 && (
-        <DataTable
-          value={allLogbookReports}
-          showGridlines
-          tableStyle={{ fontSize: "0.8rem" }}
-          className="UserInfoTableStyle HeaderStyle"
-        >
+      {allLogbookReports.length > 0 ? (
+        <DataTable value={allLogbookReports}>
           {Object.keys(allLogbookReports[0]).map((columnName, index) => (
             <Column
               key={index}
@@ -234,7 +203,11 @@ export default function ReportView() {
             />
           ))}
         </DataTable>
+      ) : (
+        <Typography variant="h3" color={"red"}>
+          No Data Present
+        </Typography>
       )}
-    </Container>
+    </div>
   );
 }

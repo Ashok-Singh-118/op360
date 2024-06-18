@@ -449,7 +449,7 @@ export default function Dashboard() {
       >
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
           <div className="spinner-container">
-            <ProgressSpinner o style={{ width: "175px", height: "175px" }} />
+            <ProgressSpinner style={{ width: "175px", height: "175px" }} />
           </div>
         ) : (
           <>

@@ -1,4 +1,4 @@
-import { Container, Grid, Paper, TextField } from "@mui/material";
+import { Grid, Paper, TextField } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
 import Image from "../../components/shared/Image/Image.component";
@@ -75,25 +75,24 @@ export default function LogbookReportViewComponent({ gridData }) {
   return (
     // <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
     <div>
-      
-        <Grid style={containerStyle}>
-          {cellData.map((item, index) =>
-            item.cellData.map((elem, ind) => (
-              <Paper
-                key={elem.cellId}
-                style={{
-                  padding: "1rem",
-                  fontSize: "0.8rem",
-                  gridColumn: `span ${elem.colsSpan}`,
-                  gridRow: `span ${elem.rowSpan}`,
-                  ...convertCssStringToMuiStyles(elem.cellCss),
-                }}
-              >
-                {renderContent(elem)}
-              </Paper>
-            ))
-          )}
-          {/* <Paper
+      <Grid style={containerStyle}>
+        {cellData.map((item, index) =>
+          item.cellData.map((elem, ind) => (
+            <Paper
+              key={elem.cellId}
+              style={{
+                padding: "1rem",
+                fontSize: "0.8rem",
+                gridColumn: `span ${elem.colsSpan}`,
+                gridRow: `span ${elem.rowSpan}`,
+                ...convertCssStringToMuiStyles(elem.cellCss),
+              }}
+            >
+              {renderContent(elem)}
+            </Paper>
+          ))
+        )}
+        {/* <Paper
           key="footer"
           style={{
             padding: "1rem",
@@ -105,8 +104,7 @@ export default function LogbookReportViewComponent({ gridData }) {
         >
           Footer
         </Paper> */}
-        </Grid>
-      
+      </Grid>
     </div>
   );
 }

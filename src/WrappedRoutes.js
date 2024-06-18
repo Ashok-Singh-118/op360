@@ -25,7 +25,6 @@ import SelfJobCreation from "./SelfJobCreation/SelfJobCreation";
 import LogbookReportView from "./Logbook/View/LogbookReportView";
 import LView from "./Logbook/View/LView";
 import Menubar from "./MenuBar/Menubar";
-import BlankPage from "./test/BlankPage";
 import Login from "./Login/Login";
 // import "font-awesome/css/font-awesome.min.css";
 
@@ -57,51 +56,45 @@ export default function WrappedRoutes() {
       {!isNotFound && (
         <Menubar>
           <>
-            <Routes>
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/userprofile" element={<UserHomeDashboard />} />
-              <Route path="/taskmaster" element={<TaskHome />} />
-              <Route path="/taskreview" element={<TaskReviewer />} />
-              {/* <Route path="/login" element={<Login />} /> */}
-              <Route path="/logbook" element={<LogBookSelection />} />
-              <Route path="/logbookarchive" element={<LogbookView />} />
-              <Route path="/assetCreation" element={<AssetMaster />} />
-              <Route path="/assetmaster" element={<LogbookAsset />} />
+          <Routes>
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/userprofile" element={<UserHomeDashboard />} />
+            <Route path="/taskmaster" element={<TaskHome />} />
+            <Route path="/taskreview" element={<TaskReviewer />} />
+            {/* <Route path="/login" element={<Login />} /> */}
+            <Route path="/logbook" element={<LogBookSelection />} />
+            <Route path="/logbookarchive" element={<LogbookView />} />
+            <Route path="/assetCreation" element={<AssetMaster />} />
+            <Route path="/assetmaster" element={<LogbookAsset />} />
 
-              <Route path="/jobassign" element={<JobAssign />} />
-              <Route path="/addhocjob" element={<OnDemandjobAssignHome />} />
-              <Route path="/edittask" element={<TaskFormDialog />} />
-              <Route path="/addtask" element={<AddTaskFormDialog />} />
-              <Route
-                path="/configurelogbookreport"
-                element={<ReportConfigurator />}
-              />
-              {/*?*/}
-              <Route path="/reportview" element={<ReportView />} />
-              {/*?*/}
-              <Route
-                path="/logbookreportviewwithpagenavigation"
-                element={<LogbookReportViewWithPageNavigation />}
-              />
-              <Route path="/performer" element={<JobPerformer />} />
-              <Route path="/activityreviewer" element={<ActivityReviewer />} />
-              <Route path="/selfjob" element={<SelfJobCreation />} />
-              <Route path="/jobreviewer" element={<JobReviewer />} />
-              <Route
-                path="/logbookreportview"
-                element={<LogbookReportView />}
-              />
-              <Route path="/logbookform" element={<LogbookForm />} />
-              <Route path="/lView" element={<LView />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route
-                path="/*"
-                element={
-                  <CustomNotFound setIsNotFoundComonent={setIsNotFound} />
-                }
-              />
-              <Route path="/workflow/#" element={<BlankPage />} />
-            </Routes>
+            <Route path="/jobassign" element={<JobAssign />} />
+            <Route path="/addhocjob" element={<OnDemandjobAssignHome />} />
+            <Route path="/edittask" element={<TaskFormDialog />} />
+            <Route path="/addtask" element={<AddTaskFormDialog />} />
+            <Route
+              path="/configurelogbookreport"
+              element={<ReportConfigurator />}
+            />
+            {/*?*/}
+            <Route path="/reportview" element={<ReportView />} />
+            {/*?*/}
+            <Route
+              path="/logbookreportviewwithpagenavigation"
+              element={<LogbookReportViewWithPageNavigation />}
+            />
+            <Route path="/performer" element={<JobPerformer />} />
+            <Route path="/activityreviewer" element={<ActivityReviewer />} />
+            <Route path="/selfjob" element={<SelfJobCreation />} />
+            <Route path="/jobreviewer" element={<JobReviewer />} />
+            <Route path="/logbookreportview" element={<LogbookReportView />} />
+            <Route path="/logbookform" element={<LogbookForm />} />
+            <Route path="/lView" element={<LView />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route
+              path="/*"
+              element={<CustomNotFound setIsNotFoundComonent={setIsNotFound} />}
+            />
+          </Routes>
           </>
         </Menubar>
       )}

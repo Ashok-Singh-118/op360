@@ -348,8 +348,9 @@ export default function EventModal({
         setSeverityText('Performer or Asset unavailable !')
         setSeverityType('error')
         setSnackbarOpen(true)
-        // setEventJobDetails(eventJobDetails)
+         setEventJobDetails(eventJobDetails) //! if not works then json.parse() 
         setIsLoading(false)
+        
         return;
       }
       setEventJobDetails()
