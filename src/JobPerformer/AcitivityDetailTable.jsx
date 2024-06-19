@@ -384,7 +384,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' &&
+                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
                   <Button component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
@@ -475,7 +475,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' &&
+                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
                   <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
@@ -565,7 +565,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' &&
+                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
                   <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
