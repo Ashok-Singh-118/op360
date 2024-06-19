@@ -366,7 +366,7 @@ const handleCloseModal = () => {
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
-              <BoldTableCell>Start</BoldTableCell>
+              <BoldTableCell>Action</BoldTableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -455,7 +455,7 @@ const handleCloseModal = () => {
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
-              <BoldTableCell>Start</BoldTableCell>
+              <BoldTableCell>Action</BoldTableCell>
               
             </TableRow>
           </TableHead>
@@ -545,7 +545,7 @@ const handleCloseModal = () => {
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
-              <BoldTableCell>Start</BoldTableCell>
+              <BoldTableCell>Action</BoldTableCell>
               
             </TableRow>
           </TableHead>
