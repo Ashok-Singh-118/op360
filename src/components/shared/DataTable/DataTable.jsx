@@ -1,12 +1,28 @@
-import React from "react";
+import React, { useState } from "react";
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
-import { Box, Typography } from "@mui/material";
+import { Box, Popover, Typography } from "@mui/material";
 
 const DataTable = ({ property }) => {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
+
+  const handlePopoverOpen = (event) => {
+    // const field = event.currentTarget.dataset.field;
+    // const id = event.currentTarget.parentElement.dataset.id;
+    // const row = data.rows.find((r) => r.id === id);
+    // setValue(row[field]);
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handlePopoverClose = () => {
+    setAnchorEl(null);
+  };
+
   return (
     <Box>
       <Box m="10px">
         <Typography
+          variant="h3"
           color="Black"
           fontWeight="bold"
           fontSize="0.9rem"
@@ -57,8 +73,33 @@ const DataTable = ({ property }) => {
           // slots={{
           //   toolbar: GridToolbar,
           // }}
+          // slotProps={{
+          //   cell: {
+          //     onMouseEnter: handlePopoverOpen,
+          //     onMouseLeave: handlePopoverClose,
+          //   },
+          // }}
           onCellClick={property.handleOnCellClick}
         ></DataGrid>
+        <Popover
+          sx={{
+            pointerEvents: "none",
+          }}
+          open={open}
+          anchorEl={anchorEl}
+          anchorOrigin={{
+            vertical: "bottom",
+            horizontal: "left",
+          }}
+          transformOrigin={{
+            vertical: "top",
+            horizontal: "left",
+          }}
+          onClose={handlePopoverClose}
+          disableRestoreFocus
+        >
+          <Typography sx={{ p: 1 }}>"Hello How are you?"</Typography>
+        </Popover>
       </Box>
     </Box>
   );
