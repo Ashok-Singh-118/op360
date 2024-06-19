@@ -19,7 +19,7 @@ import { styled } from '@mui/material/styles';
 import  axios  from 'axios'
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled}) {
+export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled}) {
   const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
   const [fileUrl, setFileUrl] = useState(null);
@@ -88,6 +88,7 @@ const handleFilterChange=(event)=>{
   }
 
 const handleFileUpload = (event,rowData) => {
+  setUploadFileDisabled([...uploadFileDisabled,rowData])
     const file = event.target.files[event.target.files.length - 1];
   if (file) {
     const reader = new FileReader();
@@ -384,7 +385,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary">
+                  <Button component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
@@ -475,7 +476,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary">
+                  <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
@@ -565,7 +566,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary">
+                  <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />

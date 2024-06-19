@@ -76,6 +76,7 @@ const JobPerformer = () => {
   const [filter, setFilter] = useState("");
   const [showpipispinner,setShowpipispinner]=useState(true)
   const [isDisabledButton,setDisabledButton]=useState([])
+  const [uploadFileDisabled,setUploadFileDisabled]=useState([])
    //const performer='ashok.singh@greenwave.co.in'
   const performer = sessionStorage.getItem("username");
   const setInitialStates = () => {
@@ -139,8 +140,6 @@ const JobPerformer = () => {
 
   const fetchData = async () => {
     try {
-      const username = "user123";
-      const password = "pass123";
       const responseUserGroup = await axios.get(
         `http://localhost:8082/usermodule/userbyuserid?userId=${performer}`,
         {
@@ -155,7 +154,6 @@ const JobPerformer = () => {
       let dept = responsedata.payload.department;
       let groups = responsedata.payload.group;
       let userlist = performer.concat(",", dept.trim(), ",", groups.join(","));
-      const credentials = btoa(`${username}:${password}`);
       const response = await axios.get(
         `http://localhost:8099/jobperform/joblistperformerlist/${userlist}`,
         {
@@ -314,6 +312,7 @@ const JobPerformer = () => {
     await fetchData()
     setShowpipispinner(false)
     setDisabledButton([])
+    setUploadFileDisabled([])
   }
   useEffect(() => {
     handleUseeffectFunctions();
@@ -646,6 +645,8 @@ const JobPerformer = () => {
                                   setActivityDetails={setCurrentActivityDetails}
                                   jobDetails={jobData}
                                   isDisabled={isDisabledButton} setDisabled={setDisabledButton}
+                                  uploadFileDisabled={uploadFileDisabled}
+                                  setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
                               <TabPanel value="2">
@@ -656,7 +657,9 @@ const JobPerformer = () => {
                                   setActivityDetails={setPendingActivityDetails}
                                   jobDetails={jobData}
                                   isDisabled={isDisabledButton} setDisabled={setDisabledButton}
-                                
+                                  uploadFileDisabled={uploadFileDisabled}
+                                  setUploadFileDisabled={setUploadFileDisabled}
+                               
                                 />
                               </TabPanel>
                               <TabPanel value="3">
@@ -669,7 +672,9 @@ const JobPerformer = () => {
                                   }
                                   jobDetails={jobData}
                                   isDisabled={isDisabledButton} setDisabled={setDisabledButton}
-                                
+                                  uploadFileDisabled={uploadFileDisabled}
+                                  setUploadFileDisabled={setUploadFileDisabled}
+                               
                                 />
                               </TabPanel>
                             </TabContext>
@@ -685,6 +690,9 @@ const JobPerformer = () => {
                               activityDetails={dateBasedRows}
                               setActivityDetails={setDateBasedRows}
                               jobDetails={jobData}
+                              uploadFileDisabled={uploadFileDisabled}
+                              setUploadFileDisabled={setUploadFileDisabled}
+                           
                             />
                           </Box>
                         )}
