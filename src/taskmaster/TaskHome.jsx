@@ -92,8 +92,8 @@ export default function TaskHome() {
           console.log(data.payload);
 
           setValues(data.payload);
-        });
-      // .catch((e) => navigate("/"));
+        })
+      .catch((e) => navigate("/"));
     };
 
     fetchAllTasks();
@@ -137,7 +137,8 @@ export default function TaskHome() {
           }
 
           // console.log(rows);
-        });
+        })
+        .catch(e => navigate('/'));
     };
 
     fetchData();
@@ -162,7 +163,8 @@ export default function TaskHome() {
           if (data) setAllGroups(data.payload);
 
           console.log("userGroups", allGroups);
-        });
+        })
+        .catch(e => navigate('/'));
     };
 
     fetchAllGroups();
@@ -189,7 +191,8 @@ export default function TaskHome() {
 
             console.log("user dept", allDepts);
           }
-        });
+        })
+        .catch(e => navigate('/'));
     };
 
     fetchAllDepts();
@@ -211,7 +214,8 @@ export default function TaskHome() {
           setAllAssetGroups(data);
 
           console.log(data);
-        });
+        })
+        .catch(e => navigate('/'));
     };
 
     fetchAllAssetGroups();
@@ -242,7 +246,8 @@ export default function TaskHome() {
           console.log(data.payload);
 
           if (options && options.state) options.state.edges = data.payload;
-        });
+        })
+        .catch(e => navigate('/'));
     };
 
     fetchAllActivityConnections();
@@ -269,7 +274,8 @@ export default function TaskHome() {
             setActivityNodePositions(data.payload);
 
             console.log(data.payload);
-          });
+          })
+          .catch(e => navigate('/'));
     };
 
     fetchAllNodePositions();
@@ -289,7 +295,8 @@ export default function TaskHome() {
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
-        });
+        })
+        .catch(e => navigate('/'));
     };
 
     updateTask();
@@ -313,7 +320,8 @@ export default function TaskHome() {
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
-        });
+        })
+        .catch(e => navigate('/'));
     };
 
     addTask();
@@ -708,7 +716,8 @@ export default function TaskHome() {
               console.log(data.payload);
 
               console.log(activityConnections);
-            });
+            })
+            .catch(e => navigate('/'));
         }
       };
 
