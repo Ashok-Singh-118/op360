@@ -67,7 +67,7 @@ const [hours, minutes, seconds] = timePart.split(":").map(Number);
 
 function handleLinkClick(row)  {
     
-  navigate("/LogbookForm",  {
+  navigate("/workflow/LogbookForm",  {
     state:{
       jobId: row.jobId,
       activityId: row.activityId,
@@ -248,36 +248,29 @@ const handleFileUpload = (event,rowData) => {
      const byteArray = new Uint8Array(byteNumbers);
      // Check for Excel (XLS, XLSX) signature bytess
      if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-      console.log("ZIP");
       downloadFile(byteArray, 'archive.zip', 'application/zip');
   }
      // Check for PNG signature bytes
      else if (checkSignature(byteArray, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
-         console.log("PNG");
          downloadFile(byteArray, 'image.png', 'image/png');
      }
      // Check for JPEG signature bytes
      else if (checkSignature(byteArray, [0xFF, 0xD8, 0xFF])) {
-         console.log("JPEG");
          downloadFile(byteArray, 'image.jpg', 'image/jpeg');
      }
      // Check for PDF signature bytes
      else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-         console.log("PDF");
          downloadFile(byteArray, 'document.pdf', 'application/pdf');
      }
      else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-       console.log("Excel");
        downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
    }
      // Check for Word (DOC, DOCX) signature bytes
      else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-         console.log("Word");
          downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
      }
      
      else {
-         console.log("Unknown");
          downloadFile(byteArray, 'file', 'application/octet-stream');
      }
 };
@@ -381,7 +374,7 @@ const handleCloseModal = () => {
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip>
                 </TableCell>
                 <TableCell>{row.logbook}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' ?
+                <TableCell>{row.activityStatus === 'Started' &&  row.logbook!==null?
                   <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
                   <Typography>{row.activityName}</Typography>
                 }</TableCell>
