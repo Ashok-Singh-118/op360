@@ -84,7 +84,7 @@ const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInter
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <MobileDateTimePicker
             //   defaultValue={dayjs(elem.date) || null}
-            label="From Date"
+            // label="From Date"
             value={repeatJobDate}
             onChange={(newValue) => setRepeatJobDate(newValue)}
             // renderInput={(params) => <TextField {...params} />}

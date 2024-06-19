@@ -88,6 +88,8 @@ export default function EventModal({
   //   };
 
   const [isLoading,setIsLoading]=useState(false)
+  const [eventFromDateChange,setEventFromDateChange]=useState(null)
+ const [copyPrevEventJobDetails,setCopyPrevEventJobDetails]=useState({})
 
   const[confirmationDialog,setConfirmationDialog]=useState(false)
 
@@ -239,207 +241,230 @@ export default function EventModal({
   
 
 
-  //   const handleFromDateChange = (newvalue) => {
-  //     console.log('handleFromDateChange() called ');
-  //     setIsLoading(true)
-  //     let copyEventJob = { ...eventJobDetails };
-  //     let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
-  //     console.log("Minute Difference : ", differenceInMinutes);
-  //     console.log("Current Job Object Time : ", dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss"));
-  //     console.log("Event Job Details : ", eventJobDetails);
+    const handleFromDateChange = async(newvalue) => {
+      console.log('handleFromDateChange() called ');
+      console.log('The changed datetime() is : ',newvalue)
+      setIsLoading(true)
+      // const copyPrevEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
+      let copyEventJob = { ...eventJobDetails };
+      let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
+      console.log("Minute Difference : ", differenceInMinutes);
+      console.log("Current Job Object Time : ", dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss"));
+      console.log("Event Job Details : ", eventJobDetails);
 
 
 
-  //     //* Check for the Asset or the Performer is available or not 
-  //     const performerOrAssetAvailable=[];
+      //* Check for the Asset or the Performer is available or not 
+      const performerOrAssetAvailable=[];
 
   
       
-  //     let newStartDate = dayjs(newvalue);
-  //     copyEventJob.scheduledJobStartTime = newStartDate;
-  //     copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
-  //     console.log("New Event Job : ", copyEventJob);
-  //     const newList = copyEventJob?.task?.activityList?.map(async (obj) => {
-  //       // Apply the function constructor to create a new Activity object
-  //       const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-  //       const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-  //       newStartDate=newStartDate.add(obj.duration,'minute');
-  //       //const duration = endTime.diff(startTime, 'millisecond');
-  //       console.log('Current Performer : ',obj.performer)
+      let newStartDate = dayjs(newvalue);
+      copyEventJob.scheduledJobStartTime = newStartDate;
+      copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
+      console.log("New Event Job : ", copyEventJob);
+      let newList=null
+      try{
+       newList =await Promise.all( copyEventJob?.task?.activityList?.map(async (obj) => {
+        // Apply the function constructor to create a new Activity object
+        const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        newStartDate=newStartDate.add(obj.duration,'minute');
+        //const duration = endTime.diff(startTime, 'millisecond');
+        console.log('Current Performer : ',obj.performer)
 
-  //         //* Check for the Asset or the Performer is available or not
-  //       const performerAvailabilityList = await getPerformerAvailability(newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.performer);
-  //       console.log('Performer Available ? ',performerAvailabilityList.length===0)
+          //* Check for the Asset or the Performer is available or not
+        const performerAvailabilityList = await getPerformerAvailability(newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.performer);
+        console.log('Performer Available ? ',performerAvailabilityList.length===0)
 
-  //       let assetAvailabilityList=[];
-  //       if(obj.assetId)
-  //         {
-  //        assetAvailabilityList= await getAssetAvailability(
-  //         newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.assetId
-  //       );
-  //     }
+        let assetAvailabilityList=[];
+        if(obj.assetId)
+          {
+         assetAvailabilityList= await getAssetAvailability(
+          newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"), newStartDate.add(obj.duration,'minute').format("YYYY-MM-DD HH:mm:ss.SSS"), obj.assetId
+        );
+      }
 
 
-  //       if(performerAvailabilityList?.length>0)
-  //         performerOrAssetAvailable.push(false)
+        if(performerAvailabilityList?.length>0)
+          performerOrAssetAvailable.push(false)
 
-  //       if((obj.assetId ?? '') && assetAvailabilityList?.length > 0)
-  //         performerOrAssetAvailable.push(false)
+        if(obj.assetId && obj.assetId.length>0&&  assetAvailabilityList?.length > 0)
+          performerOrAssetAvailable.push(false)
           
         
-  //       return createActivity(
-  //         obj.taskId || null,
-  //         obj.taskName || null,
-  //         obj.jobId || null,
-  //         obj.activityId || null,
-  //         obj.activityName || null,
-  //         obj.sequence || null,
-  //         obj.logbook || null,
-  //         obj.duration || null,
-  //         obj.xPos || null,
-  //         obj.yPos || null,
-  //         obj.performer || "",
-  //         obj.approver || "",
-  //         // obj.scheduledActivityStartTime || null,
-  //         // obj.scheduledActivityEndTime || null,        
-  //         startTime,
-  //         endTime,
-  //         obj.actualActivityStartTime || null,
-  //         obj.actualActivityEndTime || null,
-  //         obj.notBelongToPerformer || false,
-  //         obj.notBelongToApprover || false,
-  //         obj.actvityStatus || "Not Started",
-  //         obj.isActvityBtnDisableOnCompletion || false,
-  //         obj.isActvityBtnDisbleForActvtOrder || false,
-  //         obj.actAbrv || null,
-  //         obj.available || true,
-  //         obj.performerAvlReasons || [],
-  //         obj.assetAvailable || true,
-  //         obj.assetAvlReasons || [],
-  //         obj.actualActvtyStrt || null,
-  //         obj.actualActvtEnd || null,
-  //         obj.reviewerActivityStartTime || null,
-  //         obj.reviewerActivityStopTime || null,
-  //         obj.remarks || null,
-  //         obj.assetId || "",
-  //         obj.assetName || "",
-  //         obj.assetIDList || [],
-  //         obj.assetNameList || [],
-  //         obj.groupOrDept || false,
-  //         obj.groupOrDeptName || null,
-  //         obj.performerType || null,
-  //         obj.getGroupOrDeptWisePerformer || null,
-  //         obj.completedActivity || 0,
-  //         obj.pendingActivity || 0,
-  //         obj.rejectedActivity || 0,
-  //         obj.date || null,
-  //         obj.actvtCount || 0,
-  //         obj.actFile || null,
-  //         obj.buffer || 0,
-  //         obj.delayDueToBuffer || null,
-  //         obj.enforce || false,
-  //         obj.selectedAssetList || null,
-  //         obj.selectedAssetIdsList || null
-  //       );
-  //   });
+        return createActivity(
+          obj.taskId || null,
+          obj.taskName || null,
+          obj.jobId || null,
+          obj.activityId || null,
+          obj.activityName || null,
+          obj.sequence || null,
+          obj.logbook || null,
+          obj.duration || null,
+          obj.xPos || null,
+          obj.yPos || null,
+          obj.performer || "",
+          obj.approver || "",
+          // obj.scheduledActivityStartTime || null,
+          // obj.scheduledActivityEndTime || null,        
+          startTime,
+          endTime,
+          obj.actualActivityStartTime || null,
+          obj.actualActivityEndTime || null,
+          obj.notBelongToPerformer || false,
+          obj.notBelongToApprover || false,
+          obj.actvityStatus || "Not Started",
+          obj.isActvityBtnDisableOnCompletion || false,
+          obj.isActvityBtnDisbleForActvtOrder || false,
+          obj.actAbrv || null,
+          obj.available || true,
+          obj.performerAvlReasons || [],
+          obj.assetAvailable || true,
+          obj.assetAvlReasons || [],
+          obj.actualActvtyStrt || null,
+          obj.actualActvtEnd || null,
+          obj.reviewerActivityStartTime || null,
+          obj.reviewerActivityStopTime || null,
+          obj.remarks || null,
+          obj.assetId || "",
+          obj.assetName || "",
+          obj.assetIDList || [],
+          obj.assetNameList || [],
+          obj.groupOrDept || false,
+          obj.groupOrDeptName || null,
+          obj.performerType || null,
+          obj.getGroupOrDeptWisePerformer || null,
+          obj.completedActivity || 0,
+          obj.pendingActivity || 0,
+          obj.rejectedActivity || 0,
+          obj.date || null,
+          obj.actvtCount || 0,
+          obj.actFile || null,
+          obj.buffer || 0,
+          obj.delayDueToBuffer || null,
+          obj.enforce || false,
+          obj.selectedAssetList || null,
+          obj.selectedAssetIdsList || null
+        );
+    }));
+  }catch(e)
+  {
+    console.error('Error Occurred while checking availability : ',e)
+    setSeverityText('Error!')
+    setSeverityType('error')
+    setSnackbarOpen(true)
+    return;
+  }
 
-  //   if(performerOrAssetAvailable.includes(false))
-  //     {
-  //       setSeverityText('Performer or Asset unavailable !')
-  //       setSeverityType('error')
-  //       setSnackbarOpen(true)
-  //        setEventJobDetails(eventJobDetails) //! if not works then json.parse() 
-  //       setIsLoading(false)
+    if(performerOrAssetAvailable.includes(false))
+      {
+        console.log('Resetting ... Performer or Asset unavailable')
+        setSeverityText('Performer or Asset unavailable !')
+        setSeverityType('error')
+        setSnackbarOpen(true)
+        console.log('Iso String ',dayjs(copyPrevEventJobDetails.scheduledJobStartTime).toISOString())
+        // copyPrevEventJobDetails.scheduledJobStartTime='2024-06-21T09:57:02.000Z'//'2023-03-02T00:00:00.000Z' // 2024-06-21T09:57:02.000Z
         
-  //       return;
-  //     }
-  //     setEventJobDetails()
-  //   copyEventJob.task.activityList=newList
-  //   console.log("Json after datetime change : ",copyEventJob)
-  //   setIsLoading(false)
-  //     setEventJobDetails(copyEventJob);
-  // }
+         copyPrevEventJobDetails.scheduledJobStartTime=dayjs(copyPrevEventJobDetails.scheduledJobStartTime).second(0).millisecond(0).toISOString()
+         copyPrevEventJobDetails.scheduledJobEndTime=dayjs(copyPrevEventJobDetails.scheduledJobEndTime).second(0).millisecond(0).toISOString()
+         console.log('Reset Object ',copyPrevEventJobDetails)
+         setEventJobDetails(copyPrevEventJobDetails) 
+        setIsLoading(false)
+        
+        return;
+      }
+      // setEventJobDetails()
+      console.log(' Performer or Asset available changing')
+    copyEventJob.task.activityList=newList
+    console.log("Json after datetime change : ",copyEventJob)
+    setIsLoading(false)
+      setEventJobDetails(copyEventJob);
+  }
 
-  const handleFromDateChange = (newvalue) => {
-    console.log('handleFromDateChange() called ');
-    let copyEventJob = { ...eventJobDetails };
-    let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
-    console.log("Minute Difference : ", differenceInMinutes);
-    console.log("Current Job Object Time : ", dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss"));
-    console.log("Event Job Details : ", eventJobDetails);
+//   const handleFromDateChange = (newvalue) => {
+//     console.log('handleFromDateChange() called ');
+//     let copyEventJob = { ...eventJobDetails };
+//     let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
+//     console.log("Minute Difference : ", differenceInMinutes);
+//     console.log("Current Job Object Time : ", dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss"));
+//     console.log("Event Job Details : ", eventJobDetails);
 
     
-    let newStartDate = dayjs(newvalue);
-    copyEventJob.scheduledJobStartTime = newStartDate;
-    copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
+//     let newStartDate = dayjs(newvalue);
+//     copyEventJob.scheduledJobStartTime = newStartDate;
+//     copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
 
-    console.log("New Event Job : ", copyEventJob);
-    const newList = copyEventJob.task.activityList.map(obj => {
-      // Apply the function constructor to create a new Activity object
-      const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      newStartDate=newStartDate.add(obj.duration,'minute');
-      //const duration = endTime.diff(startTime, 'millisecond');
-      return createActivity(
-        obj.taskId || null,
-        obj.taskName || null,
-        obj.jobId || null,
-        obj.activityId || null,
-        obj.activityName || null,
-        obj.sequence || null,
-        obj.logbook || null,
-        obj.duration || null,
-        obj.xPos || null,
-        obj.yPos || null,
-        obj.performer || "",
-        obj.approver || "",
-        // obj.scheduledActivityStartTime || null,
-        // obj.scheduledActivityEndTime || null,        
-        startTime,
-        endTime,
-        obj.actualActivityStartTime || null,
-        obj.actualActivityEndTime || null,
-        obj.notBelongToPerformer || false,
-        obj.notBelongToApprover || false,
-        obj.actvityStatus || "Not Started",
-        obj.isActvityBtnDisableOnCompletion || false,
-        obj.isActvityBtnDisbleForActvtOrder || false,
-        obj.actAbrv || null,
-        obj.available || true,
-        obj.performerAvlReasons || [],
-        obj.assetAvailable || true,
-        obj.assetAvlReasons || [],
-        obj.actualActvtyStrt || null,
-        obj.actualActvtEnd || null,
-        obj.reviewerActivityStartTime || null,
-        obj.reviewerActivityStopTime || null,
-        obj.remarks || null,
-        obj.assetId || "",
-        obj.assetName || "",
-        obj.assetIDList || [],
-        obj.assetNameList || [],
-        obj.groupOrDept || false,
-        obj.groupOrDeptName || null,
-        obj.performerType || null,
-        obj.getGroupOrDeptWisePerformer || null,
-        obj.completedActivity || 0,
-        obj.pendingActivity || 0,
-        obj.rejectedActivity || 0,
-        obj.date || null,
-        obj.actvtCount || 0,
-        obj.actFile || null,
-        obj.buffer || 0,
-        obj.delayDueToBuffer || null,
-        obj.enforce || false,
-        obj.selectedAssetList || null,
-        obj.selectedAssetIdsList || null
-      );
-  });
+//     console.log("New Event Job : ", copyEventJob);
+//   //   const newList = copyEventJob.task.activityList.map(obj => {
+//   //     // Apply the function constructor to create a new Activity object
+//   //     const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//   //     const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//   //     newStartDate=newStartDate.add(obj.duration,'minute');
+//   //     //const duration = endTime.diff(startTime, 'millisecond');
+//   //     return createActivity(
+//   //       obj.taskId || null,
+//   //       obj.taskName || null,
+//   //       obj.jobId || null,
+//   //       obj.activityId || null,
+//   //       obj.activityName || null,
+//   //       obj.sequence || null,
+//   //       obj.logbook || null,
+//   //       obj.duration || null,
+//   //       obj.xPos || null,
+//   //       obj.yPos || null,
+//   //       obj.performer || "",
+//   //       obj.approver || "",
+//   //       // obj.scheduledActivityStartTime || null,
+//   //       // obj.scheduledActivityEndTime || null,        
+//   //       startTime,
+//   //       endTime,
+//   //       obj.actualActivityStartTime || null,
+//   //       obj.actualActivityEndTime || null,
+//   //       obj.notBelongToPerformer || false,
+//   //       obj.notBelongToApprover || false,
+//   //       obj.actvityStatus || "Not Started",
+//   //       obj.isActvityBtnDisableOnCompletion || false,
+//   //       obj.isActvityBtnDisbleForActvtOrder || false,
+//   //       obj.actAbrv || null,
+//   //       obj.available || true,
+//   //       obj.performerAvlReasons || [],
+//   //       obj.assetAvailable || true,
+//   //       obj.assetAvlReasons || [],
+//   //       obj.actualActvtyStrt || null,
+//   //       obj.actualActvtEnd || null,
+//   //       obj.reviewerActivityStartTime || null,
+//   //       obj.reviewerActivityStopTime || null,
+//   //       obj.remarks || null,
+//   //       obj.assetId || "",
+//   //       obj.assetName || "",
+//   //       obj.assetIDList || [],
+//   //       obj.assetNameList || [],
+//   //       obj.groupOrDept || false,
+//   //       obj.groupOrDeptName || null,
+//   //       obj.performerType || null,
+//   //       obj.getGroupOrDeptWisePerformer || null,
+//   //       obj.completedActivity || 0,
+//   //       obj.pendingActivity || 0,
+//   //       obj.rejectedActivity || 0,
+//   //       obj.date || null,
+//   //       obj.actvtCount || 0,
+//   //       obj.actFile || null,
+//   //       obj.buffer || 0,
+//   //       obj.delayDueToBuffer || null,
+//   //       obj.enforce || false,
+//   //       obj.selectedAssetList || null,
+//   //       obj.selectedAssetIdsList || null
+//   //     );
+//   // });
 
-  copyEventJob.task.activityList=newList
-  console.log("Json after datetime change : ",copyEventJob)
-    setEventJobDetails(copyEventJob);
-}
+//   // copyEventJob.task.activityList=newList
+//   console.log("Json after datetime change : ",copyEventJob)
+//   copyEventJob.scheduledJobStartTime=dayjs()
+//   setEventJobDetails(copyEventJob);
+//   copyEventJob.scheduledJobStartTime=dayjs('2023-03-02T00:00:00.000Z')
+//     setEventJobDetails(copyEventJob);
+// }
 
 
   
@@ -451,6 +476,8 @@ export default function EventModal({
       // fetchDataForAssetGroup();
       getAllApprover();
       fetchTagList();
+      const parsedEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
+      setCopyPrevEventJobDetails(parsedEventJobDetails)
       // fetchAllUserData();
       
     }, []);
@@ -665,7 +692,8 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
             value={dayjs(eventJobDetails.scheduledJobStartTime)}
-             onChange={(newValue) => handleFromDateChange(newValue)}
+            onChange={(newValue)=>setEventFromDateChange(newValue)}
+             onClose={() => handleFromDateChange(eventFromDateChange)}
             // renderInput={(params) => <TextField {...params} />}
             //   disabled={!elem.editable || elem.disabled}
             
@@ -674,6 +702,7 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
            // minDate={dayjs()}
           />
         </LocalizationProvider>
+        <div>{eventJobDetails.scheduledJobStartTime}</div>
       </Grid>
 
       <Grid item xs={6}>
