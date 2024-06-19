@@ -219,7 +219,8 @@ const JobAssign = () => {
   const fetchAllCalendarEvents = async () => {
     console.log("fetchAllCalendarEvents() called");
     // let userId='info@greenwave.co.in'
-    let userId = sessionStorage.getItem("username");
+    const userId = sessionStorage.getItem("username");
+    console.log('Current Session UserId : ',userId)
     let eventsList = await getAllCalendarAssignedEvents(userId);
     console.log("eventsList", eventsList);
     if (eventsList) {
@@ -1440,14 +1441,14 @@ const JobAssign = () => {
                       return (
                         <Step key={label}>
                           <StepLabel {...labelProps}>{label}</StepLabel>
-                          <div>
+                          {/* <div>
                             {activeStep > index && (
                               <CheckCircleRoundedIcon
                                 fontSize="medium"
                                 sx={{ color: "#1A5D1A" }}
                               />
                             )}
-                          </div>
+                          </div> */}
 
                           <div>
                             {isLoading && activeStep === index && (
