@@ -109,8 +109,9 @@ export default function AddTaskFormDialog(props) {
 
   useEffect(() => {
     console.log(location);
-
-    setUsers(location.state.users);
+    // console.log('Current Reviewers : ',location.state.users)
+    
+    setUsers(location.state.users.sort());
 
     setGroups(location.state.groups);
 
@@ -1595,6 +1596,7 @@ export default function AddTaskFormDialog(props) {
 
                               console.log(e.value);
                             }}
+                            filter
                           />
                         </Grid>
                         <Grid xs={3}>
@@ -1608,6 +1610,7 @@ export default function AddTaskFormDialog(props) {
                             value={assetGroup}
                             onChange={(e) => setAssetGroup(e.value)}
                             placeholder="Select Asset Group"
+                            filter  
                           />
                         </Grid>
                       </Grid>
