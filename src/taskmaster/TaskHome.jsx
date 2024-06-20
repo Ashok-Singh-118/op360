@@ -59,6 +59,7 @@ export default function TaskHome() {
   const [taskName, setTaskName] = useState("");
   const [taskId, setTaskId] = useState("");
   const [edges, setEdges] = useState([]);
+  const [dataLoading, setDataLoading] = useState(false);
 
   let options = {
     state: {
@@ -92,10 +93,11 @@ export default function TaskHome() {
           console.log(data.payload);
 
           setValues(data.payload);
+          setDataLoading(false);
         });
       // .catch((e) => navigate("/"));
     };
-
+    setDataLoading(true);
     fetchAllTasks();
   }, [taskUpdated]);
 
@@ -138,7 +140,7 @@ export default function TaskHome() {
 
           // console.log(rows);
         });
-        // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     fetchData();
@@ -164,7 +166,7 @@ export default function TaskHome() {
 
           console.log("userGroups", allGroups);
         });
-        // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     fetchAllGroups();
@@ -192,7 +194,7 @@ export default function TaskHome() {
             console.log("user dept", allDepts);
           }
         });
-        // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     fetchAllDepts();
@@ -215,7 +217,7 @@ export default function TaskHome() {
 
           console.log(data);
         });
-        // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     fetchAllAssetGroups();
@@ -247,7 +249,7 @@ export default function TaskHome() {
 
           if (options && options.state) options.state.edges = data.payload;
         });
-        // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     fetchAllActivityConnections();
@@ -275,7 +277,7 @@ export default function TaskHome() {
 
             console.log(data.payload);
           });
-          // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     fetchAllNodePositions();
@@ -296,7 +298,7 @@ export default function TaskHome() {
         .then((data) => {
           console.log(data);
         });
-        // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     updateTask();
@@ -321,7 +323,7 @@ export default function TaskHome() {
         .then((data) => {
           console.log(data);
         });
-        // .catch(e => navigate('/'));
+      // .catch(e => navigate('/'));
     };
 
     addTask();
@@ -717,7 +719,7 @@ export default function TaskHome() {
 
               console.log(activityConnections);
             });
-            // .catch(e => navigate('/'));
+          // .catch(e => navigate('/'));
         }
       };
 
@@ -1016,13 +1018,18 @@ export default function TaskHome() {
         paginator
         rows={10}
         emptyMessage={
-          <>
+          dataLoading ? (
             <ProgressBar
               mode="indeterminate"
               style={{ height: "6px" }}
             ></ProgressBar>
-          </>
+          ) : (
+            "No Data Available "
+          )
         }
+        // loading
+        //   </>
+
         selection={selectedTask}
         onSelectionChange={(e) => setSelectedTask(e.value)}
         onRowClick={onRowClickHandler}
