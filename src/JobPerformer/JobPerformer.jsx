@@ -63,6 +63,7 @@ const JobPerformer = () => {
   const [currentActivityDetails, setCurrentActivityDetails] = useState([]);
   const [pendingActivityDetails, setPendingActivityDetails] = useState([]);
   const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]);
+  const [allActivityDetails,setAllActivityDetails]=useState([])
   const [upcomingActivityCount, setUpcomingActivityCount] = useState(0);
   const [approvedActivityCount, setApprovedActivityCount] = useState(0);
   const [rejectedActivityCount, setRejectedActivityCount] = useState(0);
@@ -77,6 +78,7 @@ const JobPerformer = () => {
   const [showpipispinner,setShowpipispinner]=useState(true)
   const [isDisabledButton,setDisabledButton]=useState([])
   const [uploadFileDisabled,setUploadFileDisabled]=useState([])
+  
    //const performer='ashok.singh@greenwave.co.in'
   const performer = sessionStorage.getItem("username");
   const setInitialStates = () => {
@@ -113,7 +115,7 @@ const JobPerformer = () => {
     });
 
     if (match) {
-      let matchingObjects = upcomingActivityDetails.filter((activity) => {
+      let matchingObjects = allActivityDetails.filter((activity) => {
         const scheduledStartDateTime =
           activity.scheduledStartTime.split(",")[0];
         const scheduledStartDate = scheduledStartDateTime.split("-");
@@ -137,6 +139,26 @@ const JobPerformer = () => {
       setSelectedDate(obj.dateStr);
     }
   };
+  const handleSetDateBasedRows=()=>{
+    let matchingObjects = allActivityDetails.filter((activity) => {
+      const scheduledStartDateTime =
+        activity.scheduledStartTime.split(",")[0];
+      const scheduledStartDate = scheduledStartDateTime.split("-");
+      
+      
+      // Check if the date components match
+      const yearMatches =
+        Number(scheduledStartDate[2]) === Number(selectedDate.split("-")[0]);
+      const monthMatches =
+        Number(scheduledStartDate[1]) === Number(selectedDate.split("-")[1]);
+      const dayMatches =
+        Number(scheduledStartDate[0]) === Number(selectedDate.split("-")[2]);
+
+      return yearMatches && monthMatches && dayMatches;
+    });
+    if(matchingObjects)
+      setDateBasedRows(matchingObjects)
+  }
 
   const fetchData = async () => {
     try {
@@ -201,6 +223,7 @@ const JobPerformer = () => {
       let upcomingActivity = [];
       let pendingActivity = [];
       let currentActivity = [];
+      let allActivities=[]
       let calenderDetails = [];
       let approvedCount = 0;
       let rejectedCount = 0;
@@ -246,6 +269,8 @@ const JobPerformer = () => {
             performer: activity.performer,
             attachmentData: activity.activityFileData,
           };
+          allActivities=[...allActivities,jobDetail]
+          setAllActivityDetails(allActivities)
           const currentDate = new Date();
 
           const scheduledStart = new Date(scheduledStartTime);
@@ -268,16 +293,17 @@ const JobPerformer = () => {
             scheduledStart.getTime() < twelveHoursLater.getTime()
           ) {
             currentActivity = [...currentActivity, jobDetail];
-            calenderDetails = [
-              ...calenderDetails,
-              {
-                title: activityName,
-                date: getFormattedDate(
-                  activity.scheduledActivityStartTime
-                ).toString(),
-              },
-            ];
+            
           }
+          calenderDetails = [
+            ...calenderDetails,
+            {
+              title: activityName,
+              date: getFormattedDate(
+                activity.scheduledActivityStartTime
+              ).toString(),
+            },
+          ];
           if (scheduledStart > twelveHoursLater) {
             upcomingActivity = [...upcomingActivity, jobDetail];
             const sevenDaysDate =
@@ -306,6 +332,7 @@ const JobPerformer = () => {
       setApprovedActivityCount(approvedCount);
       setRejectedActivityCount(rejectedCount);
       setUpcomingActivityCount(upcomingCount);
+      handleSetDateBasedRows()
     } catch (error) {}
   };
   const handleUseeffectFunctions=async()=>{
@@ -317,6 +344,9 @@ const JobPerformer = () => {
   useEffect(() => {
     handleUseeffectFunctions();
   }, []);
+  useEffect(()=>{
+    console.log("All activity Details:",allActivityDetails)
+  },[allActivityDetails])
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -690,6 +720,8 @@ const JobPerformer = () => {
                               activityDetails={dateBasedRows}
                               setActivityDetails={setDateBasedRows}
                               jobDetails={jobData}
+                              isDisabled={isDisabledButton}
+                              setDisabled={setDisabledButton}
                               uploadFileDisabled={uploadFileDisabled}
                               setUploadFileDisabled={setUploadFileDisabled}
                            
