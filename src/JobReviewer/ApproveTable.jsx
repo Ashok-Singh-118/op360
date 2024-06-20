@@ -73,7 +73,7 @@ export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDis
     //   versionNumber: null,
     //   transactionData:null,//for the first time the transaction data is null
     // })
-    navigate("/LogbookForm",  {
+    navigate("/workflow/LogbookForm",  {
       state:{
         jobId: row.jobID,
         activityId: activity.activityId,
