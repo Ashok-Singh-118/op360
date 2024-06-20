@@ -29,6 +29,7 @@ export default function TaskReviewer() {
   const [activityNodePositions, setActivityNodePositions] = useState([]);
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
+  const [dataLoading, setDataLoading] = useState(false);
 
   const toast = useRef(null);
 
@@ -62,9 +63,10 @@ export default function TaskReviewer() {
           console.log(filteredTask);
 
           setAllTasks(filteredTask);
+          setDataLoading(false);
         });
     };
-
+    setDataLoading(true);
     fetchAllTasks();
   }, []);
 
@@ -236,12 +238,14 @@ export default function TaskReviewer() {
           header={<div style={{ padding: "0.5rem 0" }}>Review Tasks</div>}
           onRowClick={rowClickHandler}
           emptyMessage={
-            <>
+            dataLoading ? (
               <ProgressBar
                 mode="indeterminate"
                 style={{ height: "6px" }}
               ></ProgressBar>
-            </>
+            ) : (
+              "No Data Available"
+            )
           }
           tableStyle={{ fontSize: "0.8rem" }}
           className="UserInfoTableStyle"
