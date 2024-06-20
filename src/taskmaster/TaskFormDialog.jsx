@@ -94,7 +94,7 @@ export default function TaskFormDialog(props) {
   const [resetForm, setResetForm] = useState(false);
   const [assetData, setAssetData] = useState([]);
   const [activityUpdated, setActivityUpdated] = useState(false);
-  const [allActivitiesConnected, setAllActivitiesConnected] = useState(true);
+  const [allActivitiesConnected, setAllActivitiesConnected] = useState(false);
   const [disconnectedNode, setDisconnectedNode] = useState({});
   const [edges, setEdges] = useState([]);
   const [nodes, setNodes] = useState([]);
