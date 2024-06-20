@@ -777,8 +777,9 @@ const JobAssign = () => {
           setValidationForActivityDetails(true);
           return;
         } else if (assetAvailable || performerAvailable) {
+          setSeverityType("error");
           setSeverityText("Asset or Performer Not Available !");
-          setSeverityType("Error");
+          
           setSnackbarOpen(true);
           return;
         } else {
