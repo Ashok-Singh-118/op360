@@ -333,6 +333,7 @@ const JobPerformer = () => {
       setRejectedActivityCount(rejectedCount);
       setUpcomingActivityCount(upcomingCount);
       handleSetDateBasedRows()
+      //changed
     } catch (error) {}
   };
   const handleUseeffectFunctions=async()=>{
