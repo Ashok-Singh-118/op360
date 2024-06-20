@@ -35,16 +35,18 @@ import "react-toastify/dist/ReactToastify.css";
 // import DemoMenu from "./MenuBar/demoMenu";
 import Dashboard from "./Dashboard/FilterSidebar";
 import WrappedRoutes from "./WrappedRoutes";
+import AdminRoutes from "./AdminRoutes";
 
 function App() {
   return (
     <div>
       <Router>
-          <Routes>
-            <Route path="/workflow/*" element={<WrappedRoutes/>}/>
-            <Route path="/" element={<Login />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+        <Routes>
+          <Route path="/workflow/*" element={<WrappedRoutes />} />
+          <Route path="/admin/*" element={<AdminRoutes />} />
+          <Route path="/" element={<Login />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </Router>
     </div>
   );
