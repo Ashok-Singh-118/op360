@@ -19,7 +19,7 @@ import {
 
 import GoogleIcon from "@mui/icons-material/Google";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import loginImage from "../Image/login.jpg";
+import loginImage from "../Image/bg-login.png";
 import Operations360logo from "../Image/logo.png";
 import bgimage from "../Image/bgimage.jpg";
 import { useState } from "react";
@@ -96,24 +96,32 @@ function Login() {
       <div
         className="minContainer"
         style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          backgroundImage: `url(${bgimage})`,
+          // position: "absolute",
+          // top: "50%",
+          // left: "50%",
+          // transform: "translate(-50%, -50%)",
+          // backgroundImage: `url(${bgimage})`,
           backgroundSize: "cover",
-          backgroundPosition: "center",
-          width: "100%",
-          height: "100%",
+
+          //filter: "blur(1.5rem)",
+          // backgroundPosition: "center",
+          // background: "green",
+          width: "100vw",
+          height: "100vh",
         }}
       >
-        <Grid
-          container
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            marginTop: "9%",
+        <div
+          //container
+          style={{
+            // display: "flex",
+            // justifyContent: "center",
+            // alignItems: "center",
+            // marginTop: "9%",
+            //background: "red",
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
           }}
         >
           <Grid
@@ -121,17 +129,17 @@ function Login() {
             sx={{
               //   display: "flex",
               //   justifyContent: "center",
-              background: "rgba(255, 255, 255, 0.7)",
-              boxShadow: 2,
-              width: "50rem",
+              background: "white",
+              boxShadow: 6,
+              width: "55rem",
             }}
-            xs={8}
+            xs={12}
           >
-            <Grid container xs={12} sx={{ boxShadow: 2 }} spacing={0}>
-              <Grid sx={{}} xs={5.8}>
+            <Grid container xs={12} spacing={0}>
+              <Grid sx={{}} xs={6}>
                 <Card sx={{ boxShadow: 0, p: 3 }} Content>
                   <Grid container>
-                    <Grid sx={{ mb: 0.5 }} xs={12}>
+                    <Grid sx={{ mb: 0.5, mt: 2 }} xs={12}>
                       <img
                         style={{ width: "40px", height: "40px" }}
                         src={Operations360logo}
@@ -206,18 +214,23 @@ function Login() {
                 </Card>
               </Grid>
 
-              <Divider orientation="vertical"></Divider>
+              {/* <Divider orientation="vertical"></Divider> */}
 
-              <Grid
-                sx={{
-                  backgroundImage: `url(${loginImage})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  marginLeft: "1rem",
-                  // backgroundColor: "red",
-                }}
-                xs={5.9}
-              >
+              <Grid xs={6}>
+                <div
+                  style={{
+                    backgroundImage: `url(${loginImage})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    borderLeft: "1px solid #d6d6d6",
+                    padding: "1rem",
+                    //marginLeft: "1rem",
+                    // backgroundColor: "red",
+                  }}
+                ></div>
                 {/* <img
                   style={{ width: "20rem", height: "20rem" }}
                   src={loginImage}
@@ -227,7 +240,7 @@ function Login() {
               </Grid>
             </Grid>
           </Grid>
-        </Grid>
+        </div>
       </div>
       <Snackbar
         open={open}
