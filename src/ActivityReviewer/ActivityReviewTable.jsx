@@ -40,7 +40,16 @@ export default function ActivityReviewTable({ rows,filter, setFilter,isDisabled,
   const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
   const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
   const navigate=useNavigate()
-  console.log("Rows:::"+JSON.stringify(rows))
+  
+  
+  const convertToDate=(date)=>{
+    console.log("Convert to date:",date)
+    const dateParts = date.split(/[T\-:]/);
+          let formattedDate = dateParts[0]+"-"+dateParts[1]+"-"+dateParts[2]+", "+dateParts[3]+":"+dateParts[4]
+            
+          console.log("Formatted Date",formattedDate)
+          return formattedDate;
+  }
 
 const handleFilterChange=(event)=>{
   console.log("Filter::"+event.target.value)
@@ -349,8 +358,8 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                 </TableCell>
                 <TableCell align="left">{row.jobID}</TableCell>
                 <TableCell align="right">{row.task.taskName}</TableCell>
-                <TableCell align="right">{row.scheduledJobStartTime}</TableCell>
-                <TableCell align="right">{row.scheduledJobEndTime}</TableCell>
+                <TableCell align="right">{convertToDate(row.scheduledJobStartTime)}</TableCell>
+                <TableCell align="right">{convertToDate(row.scheduledJobEndTime)}</TableCell>
                 <TableCell align="right">{row.priority}</TableCell>
                 <TableCell align="right">{row.jobStatus}</TableCell>
               </TableRow>
@@ -384,10 +393,10 @@ const downloadFile = (byteArray, fileName, mimeType) => {
                                 
                                 <Typography>{activity.logbook}</Typography>
                               }</TableCell>
-                              <TableCell>{activity.scheduledActivityStartTime}</TableCell>
-                              <TableCell>{activity.scheduledActivityEndTime}</TableCell>
-                              <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
-                              <TableCell>{activity.actualActivityEndTime===null?'-':activity.actualActivityEndTime}</TableCell>
+                              <TableCell>{convertToDate(activity.scheduledActivityStartTime)}</TableCell>
+                              <TableCell>{convertToDate(activity.scheduledActivityEndTime)}</TableCell>
+                              <TableCell>{activity.actualActivityStartTime===null?'-':convertToDate(activity.actualActivityStartTime)}</TableCell>
+                              <TableCell>{activity.actualActivityEndTime===null?'-':convertToDate(activity.actualActivityEndTime)}</TableCell>
                               <TableCell>{activity.actvityStatus}</TableCell>
                               <TableCell>{(activity.actvityStatus==='Review Started')&& (activity.activityFileData!==null)&& (activity.activityFileData!==undefined)&&
                               (<Button
