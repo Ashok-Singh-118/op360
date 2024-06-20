@@ -526,6 +526,7 @@ export default function TaskFormDialog(props) {
     if (validation && validation.error === "ERROR") {
       // alert(validation.message);
 
+      if(toast && toast.current)
       toast.current.show({
         severity: "error",
         summary: "Error",
@@ -553,7 +554,7 @@ export default function TaskFormDialog(props) {
           console.log(data);
 
           if (data.status_code === 200) {
-            navigate("/taskHome");
+            navigate("/workflow/taskmaster");
           }
         });
     };
@@ -2529,7 +2530,9 @@ export default function TaskFormDialog(props) {
 
                             setTimeout(() => {
                               // if(Object.keys(disconnectedNode) && !Object.keys(disconnectedNode).length)
+                              if(stepperRef && stepperRef.current)
                               stepperRef.current.nextCallback();
+                            
                             }, 1500);
                             // }
                           }}
@@ -2708,6 +2711,8 @@ export default function TaskFormDialog(props) {
                               console.log(task);
 
                               if (updateTaskHandler(task) === "ERROR") {
+
+                                if(toast && toast.current)
                                 toast.current.show({
                                   severity: "error",
                                   summary: "Error",
@@ -2715,8 +2720,15 @@ export default function TaskFormDialog(props) {
                                   life: 3000,
                                 });
 
+                                navigate("/workflow/taskmaster");
+
+
                                 return;
                               }
+
+                              alert('clicked');
+
+                               navigate("/workflow/taskmaster");
                             }}
                           />
                         </div>
