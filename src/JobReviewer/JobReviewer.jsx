@@ -58,6 +58,8 @@ const JobReviewer = () => {
         ...job,
         reviewStarted: isReviewStarted(job),
       }));
+      console.log("Job Details:",jobDetails)
+      
       let pendingCountUpdate = 0;
       let approvedCountUpdate = 0;
       let rejectedCountUpdate = 0;
@@ -93,8 +95,10 @@ const JobReviewer = () => {
     const check = row.task.activityList.every((activity) => {
       return activity.actvityStatus === "Completed";
     });
-
-    return check; // Return the result
+    const checkSelfJob=row.task.activityList.every((activity) => {
+      return activity.performer === row.approver;
+    })
+    return check || checkSelfJob; // Return the result
   };
   const handleUseeffectFunctions=async()=>{
     await fetchData()

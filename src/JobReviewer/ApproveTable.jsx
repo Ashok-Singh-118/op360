@@ -55,6 +55,15 @@ export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDis
   });
   
   
+  const convertToDate=(date)=>{
+    console.log("Convert to date:",date)
+    const dateParts = date.split(/[T\-:]/);
+          let formattedDate = dateParts[0]+"-"+dateParts[1]+"-"+dateParts[2]+","+dateParts[3]+":"+dateParts[4]
+            
+          console.log("Formatted Date",formattedDate)
+          return formattedDate;
+  }
+
   function handleLinkClick(row,activity) {
     // console.log("handleClick Reviewer",{
     //   jobId: "row.jobID",
@@ -64,7 +73,7 @@ export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDis
     //   versionNumber: null,
     //   transactionData:null,//for the first time the transaction data is null
     // })
-    navigate("/LogbookForm",  {
+    navigate("/workflow/LogbookForm",  {
       state:{
         jobId: row.jobID,
         activityId: activity.activityId,
@@ -266,8 +275,8 @@ const handleFilterChange=(event)=>{
                 </TableCell>
                 <TableCell align="left">{row.groupId}</TableCell>
                 
-                <TableCell align="right">{row.scheduledJobStartTime}</TableCell>
-                <TableCell align="right">{row.scheduledJobEndTime}</TableCell>
+                <TableCell align="right">{convertToDate(row.scheduledJobStartTime)}</TableCell>
+                <TableCell align="right">{convertToDate(row.scheduledJobEndTime)}</TableCell>
                 <TableCell align="right">{row.priority}</TableCell>
                 <TableCell align="right">{row.jobStatus}</TableCell>
                 <TableCell align="right">
@@ -350,10 +359,10 @@ const handleFilterChange=(event)=>{
                 {activity.logbook}
               </span>
             )}</TableCell>
-                              <TableCell>{activity.scheduledActivityStartTime}</TableCell>
-                              <TableCell>{activity.scheduledActivityEndTime}</TableCell>
-                              <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
-                              <TableCell>{activity.actualActivityEndTime===null?'-':activity.actualActivityEndTime}</TableCell>
+                              <TableCell>{convertToDate(activity.scheduledActivityStartTime)}</TableCell>
+                              <TableCell>{convertToDate(activity.scheduledActivityEndTime)}</TableCell>
+                              <TableCell>{activity.actualActivityStartTime===null?'-':convertToDate(activity.actualActivityStartTime)}</TableCell>
+                              <TableCell>{activity.actualActivityEndTime===null?'-':convertToDate(activity.actualActivityEndTime)}</TableCell>
                               <TableCell>{activity.actvityStatus}</TableCell>
                               
                             </TableRow>

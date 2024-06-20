@@ -19,7 +19,7 @@ import { styled } from '@mui/material/styles';
 import  axios  from 'axios'
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled}) {
+export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled}) {
   const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
   const [fileUrl, setFileUrl] = useState(null);
@@ -67,7 +67,7 @@ const [hours, minutes, seconds] = timePart.split(":").map(Number);
 
 function handleLinkClick(row)  {
     
-  navigate("/LogbookForm",  {
+  navigate("/workflow/LogbookForm",  {
     state:{
       jobId: row.jobId,
       activityId: row.activityId,
@@ -88,6 +88,7 @@ const handleFilterChange=(event)=>{
   }
 
 const handleFileUpload = (event,rowData) => {
+  setUploadFileDisabled([...uploadFileDisabled,rowData])
     const file = event.target.files[event.target.files.length - 1];
   if (file) {
     const reader = new FileReader();
@@ -248,36 +249,29 @@ const handleFileUpload = (event,rowData) => {
      const byteArray = new Uint8Array(byteNumbers);
      // Check for Excel (XLS, XLSX) signature bytess
      if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-      console.log("ZIP");
       downloadFile(byteArray, 'archive.zip', 'application/zip');
   }
      // Check for PNG signature bytes
      else if (checkSignature(byteArray, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
-         console.log("PNG");
          downloadFile(byteArray, 'image.png', 'image/png');
      }
      // Check for JPEG signature bytes
      else if (checkSignature(byteArray, [0xFF, 0xD8, 0xFF])) {
-         console.log("JPEG");
          downloadFile(byteArray, 'image.jpg', 'image/jpeg');
      }
      // Check for PDF signature bytes
      else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-         console.log("PDF");
          downloadFile(byteArray, 'document.pdf', 'application/pdf');
      }
      else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-       console.log("Excel");
        downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
    }
      // Check for Word (DOC, DOCX) signature bytes
      else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-         console.log("Word");
          downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
      }
      
      else {
-         console.log("Unknown");
          downloadFile(byteArray, 'file', 'application/octet-stream');
      }
 };
@@ -372,7 +366,7 @@ const handleCloseModal = () => {
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
-              <BoldTableCell>Start</BoldTableCell>
+              <BoldTableCell>Action</BoldTableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -380,18 +374,19 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip>
                 </TableCell>
-                <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
-                  <Typography>{row.activityName}</Typography>
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
+                  
+                  <Typography>{row.logbook}</Typography>
                 }</TableCell>
+                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary">
+                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
+                  <Button component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
@@ -461,7 +456,7 @@ const handleCloseModal = () => {
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
-              <BoldTableCell>Start</BoldTableCell>
+              <BoldTableCell>Action</BoldTableCell>
               
             </TableRow>
           </TableHead>
@@ -470,19 +465,19 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
                 
-                <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
                   
-                  <Typography>{row.activityName}</Typography>
+                  <Typography>{row.logbook}</Typography>
                 }</TableCell>
+                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary">
+                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
+                  <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
@@ -500,7 +495,7 @@ const handleCloseModal = () => {
               }
                 </TableCell>
                 <TableCell>
-                
+                {console.log(isDisabled)}
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
@@ -551,7 +546,7 @@ const handleCloseModal = () => {
               <BoldTableCell>Activity End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
-              <BoldTableCell>Start</BoldTableCell>
+              <BoldTableCell>Action</BoldTableCell>
               
             </TableRow>
           </TableHead>
@@ -560,19 +555,19 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
                 
-                <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
                   
-                  <Typography>{row.activityName}</Typography>
+                  <Typography>{row.logbook}</Typography>
                 }</TableCell>
+                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary">
+                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
+                  <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />

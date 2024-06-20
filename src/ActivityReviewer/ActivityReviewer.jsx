@@ -125,32 +125,7 @@ export default function ActivityReviewer() {
             </Paper>
           </Container>
         </Grid>
-        <Grid item xs={12} mt={3}>
-          <Container maxWidth="lg">
-            <Paper
-              elevation={4}
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                height: "10vh",
-              }}
-            >
-              <Typography
-                variant="body1"
-                fontWeight="bold"
-                sx={{ fontFamily: "Arial, sans-serif" }}
-              >
-                Self Jobs To Review
-              </Typography>
-            </Paper>
-            <Paper elevation={4}>
-              <SelfJobTable filter={filter} setFilter={setFilter} rows={jobs}
-              isDisabled={isDisabled}
-              setDisabled={setDisabled} />
-            </Paper>
-          </Container>
-        </Grid>
+        
       </Grid>
     </Grid>
     }
