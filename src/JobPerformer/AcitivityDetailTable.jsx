@@ -374,11 +374,12 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip>
                 </TableCell>
-                <TableCell>{row.logbook}</TableCell>
-                <TableCell>{row.activityStatus === 'Started' &&  row.logbook!==null?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
-                  <Typography>{row.activityName}</Typography>
+                <TableCell>{row.activityStatus === 'Started' ?
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
+                  
+                  <Typography>{row.logbook}</Typography>
                 }</TableCell>
+                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
@@ -464,12 +465,12 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
                 
-                <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
                   
-                  <Typography>{row.activityName}</Typography>
+                  <Typography>{row.logbook}</Typography>
                 }</TableCell>
+                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
@@ -554,12 +555,12 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
                 
-                <TableCell>{row.logbook}</TableCell>
                 <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.activityName}</Button> :
+                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
                   
-                  <Typography>{row.activityName}</Typography>
+                  <Typography>{row.logbook}</Typography>
                 }</TableCell>
+                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
