@@ -214,6 +214,8 @@ export default function ActivityDetails(props) {
     [setEdges]
   );
 
+  
+
   console.log(edges);
   console.log(nodes);
 

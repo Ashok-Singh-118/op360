@@ -1496,6 +1496,15 @@ export default function AddTaskFormDialog(props) {
     setSelectedActivity(act);
   }, [activitySelected]);
 
+
+  useEffect(() => {
+
+    console.log(activityConnections);
+
+    checkAllconnections(activityConnections);
+    
+  }, [activityConnections]);
+
   return (
     <>
       {/* <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} > */}
@@ -2240,7 +2249,8 @@ export default function AddTaskFormDialog(props) {
                         rounded
                         icon="pi pi-arrow-right"
                         iconPos="right"
-                        // disabled={!taskValid}
+                        disabled={!allActivitiesConnected}
+                        style={{backgroundColor : 'red'}}
                         onClick={() => {
                           setNextButtonClicked(!nextButtonClicked);
 
