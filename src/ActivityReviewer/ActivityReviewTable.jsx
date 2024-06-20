@@ -43,9 +43,8 @@ export default function ActivityReviewTable({ rows,filter, setFilter,isDisabled,
   
   
   const convertToDate=(date)=>{
-    console.log("Convert to date:",date)
     const dateParts = date.split(/[T\-:]/);
-          let formattedDate = dateParts[0]+"-"+dateParts[1]+"-"+dateParts[2]+", "+dateParts[3]+":"+dateParts[4]
+          let formattedDate = dateParts[0]+"-"+dateParts[1]+"-"+dateParts[2]+","+dateParts[3]+":"+dateParts[4]
             
           console.log("Formatted Date",formattedDate)
           return formattedDate;
