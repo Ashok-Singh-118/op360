@@ -357,6 +357,8 @@ export default function Admin() {
     //=====================TAKE USER INFO FROM SESSION=====================//
     data.createdBy = sessionStorage.getItem("username");
 
+    // data.tenantId = sessionStorage.getItem("tenantId");
+
     // data.createdBy = "info@greenwave.co.in";
 
     let createdOn = new Date();

@@ -157,6 +157,8 @@ export default function AddUserDialog(props) {
 
       console.log(data);  
 
+      
+
       //  if(data.g360AllottedPageList.length === 0 && data.workflowAllottedPageList.length === 0){
 
       //   formik.setFieldError('homePageNull','Select at least one page');
