@@ -23,6 +23,7 @@ export const login = async (username, password) => {
       const res = await response.json();
       console.log("token : ", res);
       await sessionStorage.setItem("token", res.token);
+      await sessionStorage.setItem("tenantId", res.tenantId);
       await sessionStorage.setItem("username", username);
       // sessionStorage.setItem("expire", res.expire);
       return true;

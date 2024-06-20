@@ -253,6 +253,7 @@ const JobPerformer = () => {
             scheduledStartTime: getFormattedDateTime(scheduledStartTime),
             scheduledEndTime: getFormattedDateTime(scheduledEndTime),
             activityName: activityName,
+            approver:item.approver,
             activityId: activityId,
             performerType: activity.performerType,
             logbook: logbook,
@@ -333,6 +334,7 @@ const JobPerformer = () => {
       setRejectedActivityCount(rejectedCount);
       setUpcomingActivityCount(upcomingCount);
       handleSetDateBasedRows()
+      //changed
     } catch (error) {}
   };
   const handleUseeffectFunctions=async()=>{
