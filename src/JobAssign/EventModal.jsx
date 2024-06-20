@@ -88,6 +88,8 @@ export default function EventModal({
   //   };
 
   const [isLoading,setIsLoading]=useState(false)
+  const [eventFromDateChange,setEventFromDateChange]=useState(null)
+ const [copyPrevEventJobDetails,setCopyPrevEventJobDetails]=useState({})
 
   const[confirmationDialog,setConfirmationDialog]=useState(false)
 
@@ -104,7 +106,7 @@ export default function EventModal({
       if (userList) {
         let approverList=[];
         userList.forEach(user=>{if(
-          user.allotedPages.includes("JobReviewer"))
+          user.allotedPages.includes("Job Reviewer"))
           approverList.push(user.userId
             )})
        
@@ -238,10 +240,12 @@ export default function EventModal({
   }
   
 
-
-    const handleFromDateChange = (newvalue) => {
+//!for the first time its only  working 
+    const handleFromDateChange = async(newvalue) => {
       console.log('handleFromDateChange() called ');
+      console.log('The changed datetime() is : ',newvalue)
       setIsLoading(true)
+      // const copyPrevEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
       let copyEventJob = { ...eventJobDetails };
       let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
       console.log("Minute Difference : ", differenceInMinutes);
@@ -259,7 +263,9 @@ export default function EventModal({
       copyEventJob.scheduledJobStartTime = newStartDate;
       copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
       console.log("New Event Job : ", copyEventJob);
-      const newList = copyEventJob?.task?.activityList?.map(async (obj) => {
+      let newList=null
+      try{
+       newList =await Promise.all( copyEventJob?.task?.activityList?.map(async (obj) => {
         // Apply the function constructor to create a new Activity object
         const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
@@ -283,7 +289,7 @@ export default function EventModal({
         if(performerAvailabilityList?.length>0)
           performerOrAssetAvailable.push(false)
 
-        if((obj.assetId ?? '') && assetAvailabilityList?.length > 0)
+        if(obj.assetId && obj.assetId.length>0&&  assetAvailabilityList?.length > 0)
           performerOrAssetAvailable.push(false)
           
         
@@ -341,24 +347,137 @@ export default function EventModal({
           obj.selectedAssetList || null,
           obj.selectedAssetIdsList || null
         );
-    });
+    }));
+  }catch(e)
+  {
+    console.error('Error Occurred while checking availability : ',e)
+    setSeverityText('Error!')
+    setSeverityType('error')
+    setSnackbarOpen(true)
+    return;
+  }
 
     if(performerOrAssetAvailable.includes(false))
       {
+        console.log('Resetting ... Performer or Asset unavailable')
         setSeverityText('Performer or Asset unavailable !')
         setSeverityType('error')
         setSnackbarOpen(true)
-         setEventJobDetails(eventJobDetails) //! if not works then json.parse() 
+        console.log('Iso String ',dayjs(copyPrevEventJobDetails.scheduledJobStartTime).toISOString())
+        // copyPrevEventJobDetails.scheduledJobStartTime='2024-06-21T09:57:02.000Z'//'2023-03-02T00:00:00.000Z' // 2024-06-21T09:57:02.000Z
+        const parsedEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
+        
+        parsedEventJobDetails.scheduledJobStartTime=dayjs(parsedEventJobDetails.scheduledJobStartTime).second(0).millisecond(0).toISOString()
+        parsedEventJobDetails.scheduledJobEndTime=dayjs(parsedEventJobDetails.scheduledJobEndTime).second(0).millisecond(0).toISOString()
+         console.log('Reset Object ',parsedEventJobDetails)
+         setEventJobDetails(parsedEventJobDetails) 
+         setEventFromDateChange(dayjs(parsedEventJobDetails.scheduledJobStartTime).second(0).millisecond(0).toISOString())
         setIsLoading(false)
         
         return;
       }
-      setEventJobDetails()
+      // setEventJobDetails()
+      console.log(' Performer or Asset available changing')
     copyEventJob.task.activityList=newList
     console.log("Json after datetime change : ",copyEventJob)
     setIsLoading(false)
       setEventJobDetails(copyEventJob);
+      copyEventJob.scheduledJobStartTime=dayjs(copyEventJob.scheduledJobStartTime).second(0).millisecond(0).toISOString()
+      copyEventJob.scheduledJobEndTime=dayjs(copyEventJob.scheduledJobEndTime).second(0).millisecond(0).toISOString()
+       console.log('New Job Object ',copyEventJob)
+       setEventJobDetails(copyEventJob) 
+       setEventFromDateChange(dayjs(copyEventJob.scheduledJobStartTime).second(0).millisecond(0).toISOString())
+      setIsLoading(false)
+      // setEventFromDateChange(newvalue)
   }
+
+
+
+//   const handleFromDateChange = (newvalue) => {
+//     console.log('handleFromDateChange() called ');
+//     let copyEventJob = { ...eventJobDetails };
+//     let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(copyEventJob.scheduledJobStartTime, 'minute');
+//     console.log("Minute Difference : ", differenceInMinutes);
+//     console.log("Current Job Object Time : ", dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss"));
+//     console.log("Event Job Details : ", eventJobDetails);
+
+    
+//     let newStartDate = dayjs(newvalue);
+//     copyEventJob.scheduledJobStartTime = newStartDate;
+//     copyEventJob.scheduledJobEndTime = newStartDate.add(differenceInMinutes, 'minute');
+
+//     console.log("New Event Job : ", copyEventJob);
+//   //   const newList = copyEventJob.task.activityList.map(obj => {
+//   //     // Apply the function constructor to create a new Activity object
+//   //     const startTime = newStartDate.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//   //     const endTime = newStartDate.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//   //     newStartDate=newStartDate.add(obj.duration,'minute');
+//   //     //const duration = endTime.diff(startTime, 'millisecond');
+//   //     return createActivity(
+//   //       obj.taskId || null,
+//   //       obj.taskName || null,
+//   //       obj.jobId || null,
+//   //       obj.activityId || null,
+//   //       obj.activityName || null,
+//   //       obj.sequence || null,
+//   //       obj.logbook || null,
+//   //       obj.duration || null,
+//   //       obj.xPos || null,
+//   //       obj.yPos || null,
+//   //       obj.performer || "",
+//   //       obj.approver || "",
+//   //       // obj.scheduledActivityStartTime || null,
+//   //       // obj.scheduledActivityEndTime || null,        
+//   //       startTime,
+//   //       endTime,
+//   //       obj.actualActivityStartTime || null,
+//   //       obj.actualActivityEndTime || null,
+//   //       obj.notBelongToPerformer || false,
+//   //       obj.notBelongToApprover || false,
+//   //       obj.actvityStatus || "Not Started",
+//   //       obj.isActvityBtnDisableOnCompletion || false,
+//   //       obj.isActvityBtnDisbleForActvtOrder || false,
+//   //       obj.actAbrv || null,
+//   //       obj.available || true,
+//   //       obj.performerAvlReasons || [],
+//   //       obj.assetAvailable || true,
+//   //       obj.assetAvlReasons || [],
+//   //       obj.actualActvtyStrt || null,
+//   //       obj.actualActvtEnd || null,
+//   //       obj.reviewerActivityStartTime || null,
+//   //       obj.reviewerActivityStopTime || null,
+//   //       obj.remarks || null,
+//   //       obj.assetId || "",
+//   //       obj.assetName || "",
+//   //       obj.assetIDList || [],
+//   //       obj.assetNameList || [],
+//   //       obj.groupOrDept || false,
+//   //       obj.groupOrDeptName || null,
+//   //       obj.performerType || null,
+//   //       obj.getGroupOrDeptWisePerformer || null,
+//   //       obj.completedActivity || 0,
+//   //       obj.pendingActivity || 0,
+//   //       obj.rejectedActivity || 0,
+//   //       obj.date || null,
+//   //       obj.actvtCount || 0,
+//   //       obj.actFile || null,
+//   //       obj.buffer || 0,
+//   //       obj.delayDueToBuffer || null,
+//   //       obj.enforce || false,
+//   //       obj.selectedAssetList || null,
+//   //       obj.selectedAssetIdsList || null
+//   //     );
+//   // });
+
+//   // copyEventJob.task.activityList=newList
+//   console.log("Json after datetime change : ",copyEventJob)
+//   copyEventJob.scheduledJobStartTime=dayjs()
+//   setEventJobDetails(copyEventJob);
+//   copyEventJob.scheduledJobStartTime=dayjs('2023-03-02T00:00:00.000Z')
+//     setEventJobDetails(copyEventJob);
+// }
+
+
   
 
 
@@ -368,6 +487,9 @@ export default function EventModal({
       // fetchDataForAssetGroup();
       getAllApprover();
       fetchTagList();
+      const parsedEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
+      setCopyPrevEventJobDetails(parsedEventJobDetails)
+      setEventFromDateChange(parsedEventJobDetails.scheduledJobStartTime)
       // fetchAllUserData();
       
     }, []);
@@ -581,8 +703,9 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
           
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
-            value={dayjs(eventJobDetails.scheduledJobStartTime)}
-             onChange={(newValue) => handleFromDateChange(newValue)}
+            value={dayjs(eventFromDateChange)}
+            onChange={(newValue)=>setEventFromDateChange(newValue)}
+             onClose={() => handleFromDateChange(eventFromDateChange)}
             // renderInput={(params) => <TextField {...params} />}
             //   disabled={!elem.editable || elem.disabled}
             
@@ -591,6 +714,7 @@ defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be late
            // minDate={dayjs()}
           />
         </LocalizationProvider>
+        {/* <div>{eventJobDetails.scheduledJobStartTime}</div> */}
       </Grid>
 
       <Grid item xs={6}>
