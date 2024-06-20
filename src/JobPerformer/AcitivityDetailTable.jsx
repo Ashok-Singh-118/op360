@@ -168,7 +168,7 @@ const handleFileUpload = (event,rowData) => {
                         ...activity, 
                         actualActivityStartTime: (startTime), 
                         actualActivityEndTime: (stopTime),
-                        actvityStatus: data.activityStatus==='Not Started'?'Started':'Sent For Approval',
+                        actvityStatus: data.activityStatus==='Not Started'?'Started':data.performer===data.approver?'Completed':'Sent For Approval',
                         activityFileData:fileContent!=null?Array.from(fileContent):activity.activityFileData
                     };
                 }else return null

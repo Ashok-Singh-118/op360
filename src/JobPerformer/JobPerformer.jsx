@@ -253,6 +253,7 @@ const JobPerformer = () => {
             scheduledStartTime: getFormattedDateTime(scheduledStartTime),
             scheduledEndTime: getFormattedDateTime(scheduledEndTime),
             activityName: activityName,
+            approver:item.approver,
             activityId: activityId,
             performerType: activity.performerType,
             logbook: logbook,
