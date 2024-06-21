@@ -101,6 +101,8 @@ export default function AddTaskFormDialog(props) {
   const [activityUpdated, setActivityUpdated] = useState(false);
   const [allActivitiesConnected, setAllActivitiesConnected] = useState(true);
   const [taskValid, setTaskValid] = useState(false);
+  const [edges, setEdges] = useState([]);
+
 
   const stepperRef = useRef(null);
   const dataRef = useRef(null);
@@ -896,6 +898,54 @@ export default function AddTaskFormDialog(props) {
 
     addActivity();
   };
+
+
+
+  useEffect(() => {
+    // const options = {
+    //   method: "GET",
+    //   headers: { "Content-Type": "application/json" },
+    // };
+
+    const fetchAllActivityConnections = async () => {
+      await fetch(
+        "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
+          location.state.task.taskId
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          setActivityConnections(data.payload);
+
+          console.log(data);
+
+          console.log(data.payload);
+
+          const edges =
+            data && data.payload
+              ? data.payload.map((activityConnection) => {
+                  return {
+                    id:
+                      "e" +
+                      activityConnection.sourceId +
+                      "-" +
+                      activityConnection.targetId,
+                    source: activityConnection.sourceId,
+                    target: activityConnection.targetId,
+                  };
+                })
+              : [];
+
+          if (edges && edges.length) {
+            setEdges(edges);
+          }
+
+          console.log(edges);
+        });
+    };
+
+    fetchAllActivityConnections();
+  }, [task, taskUpdated]);
+
 
   useEffect(() => {
     console.log(activityConnections);
