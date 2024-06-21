@@ -27,9 +27,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
-import HorizontalGraph from "./HorizontalGraph";
 import axios from "axios";
-import Menubar from "../MenuBar/Menubar";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -81,6 +79,7 @@ const JobPerformer = () => {
   
    //const performer='ashok.singh@greenwave.co.in'
   const performer = sessionStorage.getItem("username");
+  const tenantid=sessionStorage.getItem("tenantId")
   const setInitialStates = () => {
     //setshowCalendar(true);
     //setTabvalue("1");
@@ -177,7 +176,7 @@ const JobPerformer = () => {
       let groups = responsedata.payload.group;
       let userlist = performer.concat(",", dept.trim(), ",", groups.join(","));
       const response = await axios.get(
-        `http://localhost:8099/jobperform/joblistperformerlist/${userlist}`,
+        `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
         {
           headers: {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -232,7 +231,7 @@ const JobPerformer = () => {
       let minorActivityCount = 0;
       let criticalActivityCount = 0;
       data.forEach((item) => {
-        const jobname = item.task.taskName;
+        const jobname = item.jobName;
         const jobid = item.jobID;
         item.task.activityList.forEach((activity) => {
           const activityName = activity.activityName;
