@@ -499,7 +499,7 @@ const handleAssetChange = async(event, row, index) => {
       if (assetAvailableReasons.length > 0) {
         updatedObject.assetAvailable = false;
       } else {
-        updatedObject.available = true;
+        updatedObject.assetAvailable = true;
       }
     }
   }

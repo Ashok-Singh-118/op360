@@ -20,6 +20,7 @@ export default function AssetDialog(props) {
     onHide,
     treeData,
     logbooks,
+    setLogbooks,
     selectedLogbook,
     setSelectedLogbook,
     setSelectedNode,
@@ -91,7 +92,9 @@ export default function AssetDialog(props) {
   };
 
   useEffect(() => {
+     setLogbooks([])
     if (selectedAssets) {
+    //  console.log('Entered while selecting a node ! ')
       if (typeof setAssetData === "function")
         setAssetData(
           selectedAssets.map((asset) => {
@@ -124,6 +127,8 @@ export default function AssetDialog(props) {
               data={treeData}
               setSelectedNodeFn={(node) => {
                 console.log("selected node", node);
+                setLogbooks([])
+                setSelectedNode(null);
                 setSelectedNode(node);
 
                 setSelectedAsset(node);
