@@ -92,7 +92,11 @@ export default function AssetDialog(props) {
   };
 
   useEffect(() => {
-     setLogbooks([])
+     
+    if(typeof setLogbooks === 'function')
+    setLogbooks([]);
+
+
     if (selectedAssets) {
     //  console.log('Entered while selecting a node ! ')
       if (typeof setAssetData === "function")
