@@ -1366,9 +1366,11 @@ export default function TaskFormDialog(props) {
   };
 
   useEffect(() => {
+
     console.log(activityConnections);
 
     checkAllconnections(activityConnections);
+
   }, [activityConnections]);
 
   useEffect(() => {
@@ -2499,7 +2501,7 @@ export default function TaskFormDialog(props) {
                           iconPos="right"
                           size="small"
                           rounded
-                          disabled={!allActivitiesConnected}
+                          disabled={!allActivitiesConnected || (activityConnections && activityConnections.length === 0)}
                           onClick={() => {
                             console.log(activityConnections);
 
@@ -2532,7 +2534,7 @@ export default function TaskFormDialog(props) {
                               // if(Object.keys(disconnectedNode) && !Object.keys(disconnectedNode).length)
                               if(stepperRef && stepperRef.current)
                               stepperRef.current.nextCallback();
-                            
+
                             }, 1500);
                             // }
                           }}
