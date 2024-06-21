@@ -15,6 +15,7 @@ import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Button } from "primereact/button";
 import { useRef } from "react";
 import { Toast } from "primereact/toast";
+import { useNavigate } from "react-router-dom";
 
 export default function TaskDetailsDialog(props) {
   const { task, visible, onHide } = props;
@@ -27,6 +28,8 @@ export default function TaskDetailsDialog(props) {
     textAlign: "center",
     color: theme.palette.text.secondary,
   }));
+
+  const navigate = useNavigate();
 
   const updateTaskStatus = (task) => {
     const options = {
@@ -239,6 +242,8 @@ export default function TaskDetailsDialog(props) {
               task.status = "Published";
 
               updateTaskStatus(task);
+
+              navigate('/workflow/taskmaster');
             }}
           />
 
@@ -253,6 +258,8 @@ export default function TaskDetailsDialog(props) {
               task.status = "Rejected";
 
               updateTaskStatus(task);
+
+              navigate('/workflow/taskmaster');
             }}
           />
         </Grid>
