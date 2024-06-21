@@ -25,6 +25,7 @@ import bgimage from "../Image/bgimage.jpg";
 import { useState } from "react";
 import { login } from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -204,11 +205,12 @@ function Login() {
                     </Button>
                   </form>
                   <Box sx={{ textAlign: "center" }}>
-                    <IconButton color="primary">
-                      <GoogleIcon />
-                    </IconButton>
-                    <IconButton color="primary">
-                      <GitHubIcon />
+                    <IconButton
+                      target="_blank"
+                      href="https://greenwave.co.in/"
+                      color="primary"
+                    >
+                      <FontAwesomeIcon icon="fa-solid fa-globe" />
                     </IconButton>
                   </Box>
                 </Card>

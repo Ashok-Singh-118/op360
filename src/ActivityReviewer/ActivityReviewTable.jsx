@@ -1,77 +1,96 @@
-import React, { useState } from 'react';
-import Paper from '@mui/material/Paper';
-import TableContainer from '@mui/material/TableContainer';
-import Table from '@mui/material/Table';
-import TableHead from '@mui/material/TableHead';
-import TableBody from '@mui/material/TableBody';
-import TableRow from '@mui/material/TableRow';
-import TableCell from '@mui/material/TableCell';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-import {Button, TextField,InputAdornment } from "@mui/material";
-import Collapse from '@mui/material/Collapse';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import  axios  from 'axios'
-import ConfirmationDialog from './ConfirmationDialog';
-import SearchIcon from '@mui/icons-material/Search';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import Paper from "@mui/material/Paper";
+import TableContainer from "@mui/material/TableContainer";
+import Table from "@mui/material/Table";
+import TableHead from "@mui/material/TableHead";
+import TableBody from "@mui/material/TableBody";
+import TableRow from "@mui/material/TableRow";
+import TableCell from "@mui/material/TableCell";
+import IconButton from "@mui/material/IconButton";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import { Button, TextField, InputAdornment, Chip } from "@mui/material";
+import Collapse from "@mui/material/Collapse";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import axios from "axios";
+import ConfirmationDialog from "./ConfirmationDialog";
+import SearchIcon from "@mui/icons-material/Search";
+import { useNavigate } from "react-router-dom";
+import { Tag } from "primereact/tag";
 
 const styles = {
   typography: {
-    fontSize: '0.9rem',
-    color: 'white',
+    fontSize: "0.9rem",
+    color: "white",
     fontWeight: 400,
   },
   jobHead: {
-    backgroundColor: '#263238',
+    backgroundColor: "#263238",
   },
   activityHead: {
-    backgroundColor: '#546e7a',
+    backgroundColor: "#546e7a",
   },
 };
 
-export default function ActivityReviewTable({ rows,filter, setFilter,isDisabled,setDisabled }) {
+export default function ActivityReviewTable({
+  rows,
+  filter,
+  setFilter,
+  isDisabled,
+  setDisabled,
+}) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
-  const [remarks,setRemarks]=useState(null)
-  const [openDialog,setOpenDialog]=useState(false)
-  const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
-  const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
-  const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
-  const navigate=useNavigate()
-  
-  
-  const convertToDate=(date)=>{
-    const dateParts = date.split(/[T\-:]/);
-          let formattedDate = dateParts[0]+"-"+dateParts[1]+"-"+dateParts[2]+","+dateParts[3]+":"+dateParts[4]
-            
-          console.log("Formatted Date",formattedDate)
-          return formattedDate;
-  }
+  const [remarks, setRemarks] = useState(null);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
+  const [activityHandleConfirm, setActivityHandleConfirm] = useState(null);
+  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
+  const navigate = useNavigate();
 
-const handleFilterChange=(event)=>{
-  console.log("Filter::"+event.target.value)
-  setFilter(event.target.value.trim())
-  
-}
+  const convertToDate = (date) => {
+    const dateParts = date.split(/[T\-:]/);
+    let formattedDate =
+      dateParts[0] +
+      "-" +
+      dateParts[1] +
+      "-" +
+      dateParts[2] +
+      "," +
+      dateParts[3] +
+      ":" +
+      dateParts[4];
+
+    console.log("Formatted Date", formattedDate);
+    return formattedDate;
+  };
+
+  const handleFilterChange = (event) => {
+    console.log("Filter::" + event.target.value);
+    setFilter(event.target.value.trim());
+  };
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
-      return Object.values(row).some((value) =>
-        typeof value === 'string' && value.toLowerCase().includes(filter.toLowerCase())
+      return Object.values(row).some(
+        (value) =>
+          typeof value === "string" &&
+          value.toLowerCase().includes(filter.toLowerCase())
       );
     }
-    
   });
-  const handleConfirm=()=>{
-    handleApproveReject(jobHandleConfirm,activityHandleConfirm,valueHandleConfirm)
-    setOpenDialog(false)
-    setJobHandleConfirm(null)
-    setActivityHandleConfirm(null)
-    setValueHandleConfirm(null)
-  }
+  const handleConfirm = () => {
+    handleApproveReject(
+      jobHandleConfirm,
+      activityHandleConfirm,
+      valueHandleConfirm
+    );
+    setOpenDialog(false);
+    setJobHandleConfirm(null);
+    setActivityHandleConfirm(null);
+    setValueHandleConfirm(null);
+  };
 
-  function handleLinkClick(row,activity) {
+  function handleLinkClick(row, activity) {
     // console.log("handleClick Reviewer",{
     //   jobId: "row.jobID",
     //   activityId: "activity.activityId",
@@ -80,179 +99,195 @@ const handleFilterChange=(event)=>{
     //   versionNumber: null,
     //   transactionData:null,//for the first time the transaction data is null
     // })
-    navigate("/workflow/LogbookForm",  {
-      state:{
+    navigate("/workflow/LogbookForm", {
+      state: {
         jobId: row.jobID,
         activityId: activity.activityId,
-        userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
+        userId: sessionStorage.getItem("username"), //Later on it will be changed dynamically
         formName: activity.logbook,
         versionNumber: 1,
-        transactionData:null,//for the first time the transaction data is null
-      }
-  
+        transactionData: null, //for the first time the transaction data is null
+      },
     });
-  
-    // navigate({pathname:"/LogbookForm", 
+
+    // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
     // });
   }
-  const handleDialogOpen=(job,activity,value)=>{
-    setOpenDialog(true)
-    setJobHandleConfirm(job)
-    setActivityHandleConfirm(activity)
-    setValueHandleConfirm(value)
-  }
+  const handleDialogOpen = (job, activity, value) => {
+    setOpenDialog(true);
+    setJobHandleConfirm(job);
+    setActivityHandleConfirm(activity);
+    setValueHandleConfirm(value);
+  };
   const handleRowClick = (index) => {
     const newOpenRows = [...openRows];
     newOpenRows[index] = !newOpenRows[index];
     setOpenRows(newOpenRows);
   };
-  const handleRemarksChange=(event)=>{
-    event.preventDefault()
-    setRemarks(event.target.value)
-
-  }
-  const handleReview=(job,activity)=>{
-    setDisabled([...isDisabled,activity])
+  const handleRemarksChange = (event) => {
+    event.preventDefault();
+    setRemarks(event.target.value);
+  };
+  const handleReview = (job, activity) => {
+    setDisabled([...isDisabled, activity]);
     var options = {
-      timeZone: 'Asia/Kolkata',
+      timeZone: "Asia/Kolkata",
       hour12: false, // Use 24-hour format
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
     };
     var options = {
-            timeZone: 'Asia/Kolkata',
-            hour12: false, // Use 24-hour format
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          };
-        const currentDate=new Date().toLocaleString('en-IN', options).replace(/\//g, '-')
-    let updatedActivity={
+      timeZone: "Asia/Kolkata",
+      hour12: false, // Use 24-hour format
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    };
+    const currentDate = new Date()
+      .toLocaleString("en-IN", options)
+      .replace(/\//g, "-");
+    let updatedActivity = {
       ...activity,
-      reviewerActivityStartTime:new Date(),
-      actvityStatus:'Review Started'
+      reviewerActivityStartTime: new Date(),
+      actvityStatus: "Review Started",
       //reviewerActivityStopTime:currentDate
-    }
+    };
     const updatedJob = {
       ...job,
       task: {
         ...job.task,
-        activityList: [{...updatedActivity}]
-      }
-    };//console.log("Job====>"+JSON.stringify(updatedJob))
+        activityList: [{ ...updatedActivity }],
+      },
+    }; //console.log("Job====>"+JSON.stringify(updatedJob))
     //console.log("Date==="+new Date())
-    submitToDb(updatedJob)
-    setRemarks(null)
-  }
+    submitToDb(updatedJob);
+    setRemarks(null);
+  };
 
-  const handleApproveReject=(job,activity,approveOrRejectValue)=>{
-    setDisabled([...isDisabled,activity])
+  const handleApproveReject = (job, activity, approveOrRejectValue) => {
+    setDisabled([...isDisabled, activity]);
     var options = {
-      timeZone: 'Asia/Kolkata',
+      timeZone: "Asia/Kolkata",
       hour12: false, // Use 24-hour format
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
     };
     var options = {
-            timeZone: 'Asia/Kolkata',
-            hour12: false, // Use 24-hour format
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          };
-        const currentDate=new Date().toLocaleString('en-IN', options).replace(/\//g, '-')
-    let updatedActivity={
+      timeZone: "Asia/Kolkata",
+      hour12: false, // Use 24-hour format
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    };
+    const currentDate = new Date()
+      .toLocaleString("en-IN", options)
+      .replace(/\//g, "-");
+    let updatedActivity = {
       ...activity,
       //reviewerActivityStartTime:currentDate,
-      reviewerActivityStopTime:new Date(),
-      actvityStatus:approveOrRejectValue,
-      remarks:remarks!=null?remarks:activity.remarks,
-      actualActivityStartTime:approveOrRejectValue==='Rejected'?null:activity.actualActivityStartTime,
-      actualActivityEndTime:approveOrRejectValue==='Rejected'?null:activity.actualActivityEndTime
-    }
+      reviewerActivityStopTime: new Date(),
+      actvityStatus: approveOrRejectValue,
+      remarks: remarks != null ? remarks : activity.remarks,
+      actualActivityStartTime:
+        approveOrRejectValue === "Rejected"
+          ? null
+          : activity.actualActivityStartTime,
+      actualActivityEndTime:
+        approveOrRejectValue === "Rejected"
+          ? null
+          : activity.actualActivityEndTime,
+    };
     const updatedJob = {
       ...job,
       task: {
         ...job.task,
-        activityList: [{...updatedActivity}]
-      }
+        activityList: [{ ...updatedActivity }],
+      },
     };
-    const isSaved=submitToDb(updatedJob)
-    if(isSaved===false)
-      return
-    
-  }
+    const isSaved = submitToDb(updatedJob);
+    if (isSaved === false) return;
+  };
   const handleDownloadBlob = (file) => {
-    console.log("File Download method invoked"+file);
-    if(file===undefined)
-     return
+    console.log("File Download method invoked" + file);
+    if (file === undefined) return;
     // Decode the Base64 string
     const byteCharacters = atob(file);
 
     // Convert to byte array
     const byteNumbers = new Array(byteCharacters.length);
     for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
     }
     const byteArray = new Uint8Array(byteNumbers);
 
     // Check for PNG signature bytes
-    if (checkSignature(byteArray, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
-        console.log("PNG");
-        downloadFile(byteArray, 'image.png', 'image/png');
+    if (
+      checkSignature(
+        byteArray,
+        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+      )
+    ) {
+      console.log("PNG");
+      downloadFile(byteArray, "image.png", "image/png");
     }
     // Check for JPEG signature bytes
-    else if (checkSignature(byteArray, [0xFF, 0xD8, 0xFF])) {
-        console.log("JPEG");
-        downloadFile(byteArray, 'image.jpg', 'image/jpeg');
+    else if (checkSignature(byteArray, [0xff, 0xd8, 0xff])) {
+      console.log("JPEG");
+      downloadFile(byteArray, "image.jpg", "image/jpeg");
     }
     // Check for PDF signature bytes
     else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-        console.log("PDF");
-        downloadFile(byteArray, 'document.pdf', 'application/pdf');
-    }
-    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
+      console.log("PDF");
+      downloadFile(byteArray, "document.pdf", "application/pdf");
+    } else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
       console.log("Excel");
-      downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  }
+      downloadFile(
+        byteArray,
+        "spreadsheet.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      );
+    }
     // Check for Word (DOC, DOCX) signature bytes
-    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-        console.log("Word");
-        downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
+      console.log("Word");
+      downloadFile(
+        byteArray,
+        "document.docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      );
     }
     // Check for Excel (XLS, XLSX) signature bytes
-    
     else {
-        console.log("Unknown");
-        downloadFile(byteArray, 'file', 'application/octet-stream');
+      console.log("Unknown");
+      downloadFile(byteArray, "file", "application/octet-stream");
     }
-};
+  };
 
-const checkSignature = (byteArray, signature) => {
+  const checkSignature = (byteArray, signature) => {
     for (let i = 0; i < signature.length; i++) {
-        if (byteArray[i] !== signature[i]) {
-            return false;
-        }
+      if (byteArray[i] !== signature[i]) {
+        return false;
+      }
     }
     return true;
-};
+  };
 
-const downloadFile = (byteArray, fileName, mimeType) => {
+  const downloadFile = (byteArray, fileName, mimeType) => {
     // Create Blob from byte array
     const blob = new Blob([byteArray], { type: mimeType });
 
@@ -260,9 +295,9 @@ const downloadFile = (byteArray, fileName, mimeType) => {
     const url = URL.createObjectURL(blob);
 
     // Create a link element
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
-    link.setAttribute('download', fileName); // Set the download attribute with the desired file name
+    link.setAttribute("download", fileName); // Set the download attribute with the desired file name
 
     // Append the link to the body
     document.body.appendChild(link);
@@ -273,183 +308,384 @@ const downloadFile = (byteArray, fileName, mimeType) => {
     // Clean up
     URL.revokeObjectURL(url);
     document.body.removeChild(link);
-};
+  };
 
-// Example usage:
-// handleDownloadBlob(base64Data, 'filename.pdf');
+  // Example usage:
+  // handleDownloadBlob(base64Data, 'filename.pdf');
 
+  const submitToDb = async (job) => {
+    try {
+      const response = await axios.put(
+        `http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`,
+        job,
+        {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
 
-  const submitToDb=async(job)=>{
-    try{
-      const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
-          "Content-Type": "application/json"
-        },
-            
-        
-      });
-      if(response.ok)
-          return true
-    }catch{
-        return false
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.ok) return true;
+    } catch {
+      return false;
     }
-    return false
-}
+    return false;
+  };
   return (
     <Box>
-      <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0.5rem 1rem",
+        }}
+      >
+        <Typography fontWeight="bold">Activities To Review</Typography>
         <TextField
+          size="small"
           id="search1"
           label="Search"
-           value={filter}
+          value={filter}
+          placeholder="Enter Job Id"
           onChange={handleFilterChange}
-           InputProps={{
-             endAdornment: (
-               <InputAdornment position="end">
-                 <IconButton>
-                   <SearchIcon />
-                 </IconButton>
-               </InputAdornment>
-             ),
-           }}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton>
+                  <SearchIcon />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
         />
-        </Box>
-    
-    <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
-      <Table aria-label="collapsible table" stickyHeader>
-        <TableHead>
-          <TableRow>
-            <TableCell align="left" sx={styles.jobHead}></TableCell>
-            <TableCell align="left" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Job ID</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Job Name</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Schedule Start Time</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Schedule Stop Time</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Priority</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Status</Typography>
-            </TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {filteredRows.map((row, index) => (
-            <React.Fragment key={index}>
-              <TableRow sx={{ '& > *': { borderBottom: 'unset' } }}>
-                <TableCell>
-                  <IconButton
-                    aria-label="expand row"
-                    size="small"
-                    onClick={() => handleRowClick(index)}
-                  >
-                    {openRows[index] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-                  </IconButton>
-                </TableCell>
-                <TableCell align="left">{row.jobID}</TableCell>
-                <TableCell align="right">{row.task.taskName}</TableCell>
-                <TableCell align="right">{convertToDate(row.scheduledJobStartTime)}</TableCell>
-                <TableCell align="right">{convertToDate(row.scheduledJobEndTime)}</TableCell>
-                <TableCell align="right">{row.priority}</TableCell>
-                <TableCell align="right">{row.jobStatus}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell sx={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12}>
-                  <Collapse in={openRows[index]} timeout="auto" unmountOnExit>
-                    <Box sx={{ margin: 1 }}>
-                      <Table size="small" aria-label="purchases">
-                        <TableHead>
-                          <TableRow>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Order</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Activity Name</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Log book</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Start Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Stop Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Start Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Stop Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Status</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Attachment</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Remarks</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Action</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {row.task.activityList.map((activity, activityIndex) => (
-                            <TableRow key={activityIndex}>
-                              <TableCell>{activity.sequence}</TableCell>
-                              <TableCell>{activity.activityName}</TableCell>
-                              <TableCell>{activity.activityStatus !== 'Not Started' ?
-                                <Button onClick={()=>{handleLinkClick(row,activity)}}>{activity.logbook}</Button> :
-                                
-                                <Typography>{activity.logbook}</Typography>
-                              }</TableCell>
-                              <TableCell>{convertToDate(activity.scheduledActivityStartTime)}</TableCell>
-                              <TableCell>{convertToDate(activity.scheduledActivityEndTime)}</TableCell>
-                              <TableCell>{activity.actualActivityStartTime===null?'-':convertToDate(activity.actualActivityStartTime)}</TableCell>
-                              <TableCell>{activity.actualActivityEndTime===null?'-':convertToDate(activity.actualActivityEndTime)}</TableCell>
-                              <TableCell>{activity.actvityStatus}</TableCell>
-                              <TableCell>{(activity.actvityStatus==='Review Started')&& (activity.activityFileData!==null)&& (activity.activityFileData!==undefined)&&
-                              (<Button
-                                  variant="contained"
-                                  onClick={() => handleDownloadBlob(activity.activityFileData)}
-                                  //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                                >Download File
-                                </Button>
-                                )}</TableCell>
-                              <TableCell>
-                              {(activity.actvityStatus==='Review Started')?
-                              (<TextField id="remarks" label="Remarks" variant="outlined" onChange={handleRemarksChange}></TextField>):
-                              (<Typography>{activity.remarks}</Typography>)}</TableCell>
-                              <TableCell>
-                              {(activity.actvityStatus==='Sent For Approval')&&
-                                <Button
-                                  variant="contained"
-                                  onClick={() => handleReview(row,activity)}
-                                  disabled={isDisabled.includes(activity)}  
+      </Box>
 
-                                  >Start Review
-                                </Button>
-                                }
-                                {(activity.actvityStatus==='Review Started')&&
-                                <Box sx={{display:'flex',flexDirection:'row'}}>
-                                <Button
-                                  variant="contained" color="success"
-                                  onClick={() => handleDialogOpen(row,activity,'Completed')}
-                                  disabled={isDisabled.includes(activity)}  
-                                  >Approve
-                                </Button>&nbsp;&nbsp;
-                                <Button
-                                variant="contained" color="error"
-                                onClick={() => handleDialogOpen(row,activity,'Rejected')}
-                                disabled={isDisabled.includes(activity)}  
-                                >Reject
-                              </Button></Box>
-                                }
+      <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
+        <Table aria-label="collapsible table" stickyHeader>
+          <TableHead>
+            <TableRow>
+              <TableCell align="left" sx={styles.jobHead}></TableCell>
+              <TableCell align="left" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Job ID
+                </Typography>
+              </TableCell>
+              <TableCell align="right" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Job Name
+                </Typography>
+              </TableCell>
+              <TableCell align="right" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Schedule Start Time
+                </Typography>
+              </TableCell>
+              <TableCell align="right" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Schedule Stop Time
+                </Typography>
+              </TableCell>
+              <TableCell align="right" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Priority
+                </Typography>
+              </TableCell>
+              <TableCell align="right" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Status
+                </Typography>
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {filteredRows.map((row, index) => (
+              <React.Fragment key={index}>
+                <TableRow sx={{ "& > *": { borderBottom: "unset" } }}>
+                  <TableCell>
+                    <IconButton
+                      aria-label="expand row"
+                      size="small"
+                      onClick={() => handleRowClick(index)}
+                    >
+                      {openRows[index] ? (
+                        <KeyboardArrowUpIcon />
+                      ) : (
+                        <KeyboardArrowDownIcon />
+                      )}
+                    </IconButton>
+                  </TableCell>
+                  <TableCell align="left">{row.jobID}</TableCell>
+                  <TableCell align="right">{row.task.taskName}</TableCell>
+                  <TableCell align="right">
+                    {convertToDate(row.scheduledJobStartTime)}
+                  </TableCell>
+                  <TableCell align="right">
+                    {convertToDate(row.scheduledJobEndTime)}
+                  </TableCell>
+                  <TableCell align="right">{<Tag security={(row.priority=="Normal") ? "danger" : "warning"} rounded value={row.priority}/>}</TableCell>
+                  <TableCell align="right">{row.jobStatus}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell
+                    sx={{ paddingBottom: 0, paddingTop: 0 }}
+                    colSpan={12}
+                  >
+                    <Collapse in={openRows[index]} timeout="auto" unmountOnExit>
+                      <Box sx={{ margin: 1 }}>
+                        <Table size="small" aria-label="purchases">
+                          <TableHead>
+                            <TableRow>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Order
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Activity Name
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Log book
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Schedule Start Time
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Schedule Stop Time
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Actual Start Time
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Actual Stop Time
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Status
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Attachment
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Remarks
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  ...styles.activityHead,
+                                  ...styles.typography,
+                                }}
+                              >
+                                Action
                               </TableCell>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </Box>
-                  </Collapse>
-                </TableCell>
-              </TableRow>
-            </React.Fragment>
-          ))}
-        </TableBody>
-      </Table>
-      <ConfirmationDialog setOpen={setOpenDialog} open={openDialog} handleConfirm={handleConfirm}/>
-    
-    </TableContainer>
-  </Box>
+                          </TableHead>
+                          <TableBody>
+                            {row.task.activityList.map(
+                              (activity, activityIndex) => (
+                                <TableRow key={activityIndex}>
+                                  <TableCell>{activity.sequence}</TableCell>
+                                  <TableCell>{activity.activityName}</TableCell>
+                                  <TableCell>
+                                    {activity.activityStatus !==
+                                    "Not Started" ? (
+                                      <Button
+                                        onClick={() => {
+                                          handleLinkClick(row, activity);
+                                        }}
+                                      >
+                                        {activity.logbook}
+                                      </Button>
+                                    ) : (
+                                      <Typography>
+                                        {activity.logbook}
+                                      </Typography>
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {convertToDate(
+                                      activity.scheduledActivityStartTime
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {convertToDate(
+                                      activity.scheduledActivityEndTime
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {activity.actualActivityStartTime === null
+                                      ? "-"
+                                      : convertToDate(
+                                          activity.actualActivityStartTime
+                                        )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {activity.actualActivityEndTime === null
+                                      ? "-"
+                                      : convertToDate(
+                                          activity.actualActivityEndTime
+                                        )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {activity.actvityStatus}
+                                  </TableCell>
+                                  <TableCell>
+                                    {activity.actvityStatus ===
+                                      "Review Started" &&
+                                      activity.activityFileData !== null &&
+                                      activity.activityFileData !==
+                                        undefined && (
+                                        <Button
+                                          variant="contained"
+                                          onClick={() =>
+                                            handleDownloadBlob(
+                                              activity.activityFileData
+                                            )
+                                          }
+                                          //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                                        >
+                                          Download File
+                                        </Button>
+                                      )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {activity.actvityStatus ===
+                                    "Review Started" ? (
+                                      <TextField
+                                        id="remarks"
+                                        label="Remarks"
+                                        variant="outlined"
+                                        onChange={handleRemarksChange}
+                                      ></TextField>
+                                    ) : (
+                                      <Typography>
+                                        {activity.remarks}
+                                      </Typography>
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {activity.actvityStatus ===
+                                      "Sent For Approval" && (
+                                      <Button
+                                        variant="contained"
+                                        onClick={() =>
+                                          handleReview(row, activity)
+                                        }
+                                        disabled={isDisabled.includes(activity)}
+                                      >
+                                        Start Review
+                                      </Button>
+                                    )}
+                                    {activity.actvityStatus ===
+                                      "Review Started" && (
+                                      <Box
+                                        sx={{
+                                          display: "flex",
+                                          flexDirection: "row",
+                                        }}
+                                      >
+                                        <Button
+                                          variant="contained"
+                                          color="success"
+                                          onClick={() =>
+                                            handleDialogOpen(
+                                              row,
+                                              activity,
+                                              "Completed"
+                                            )
+                                          }
+                                          disabled={isDisabled.includes(
+                                            activity
+                                          )}
+                                        >
+                                          Approve
+                                        </Button>
+                                        &nbsp;&nbsp;
+                                        <Button
+                                          variant="contained"
+                                          color="error"
+                                          onClick={() =>
+                                            handleDialogOpen(
+                                              row,
+                                              activity,
+                                              "Rejected"
+                                            )
+                                          }
+                                          disabled={isDisabled.includes(
+                                            activity
+                                          )}
+                                        >
+                                          Reject
+                                        </Button>
+                                      </Box>
+                                    )}
+                                  </TableCell>
+                                </TableRow>
+                              )
+                            )}
+                          </TableBody>
+                        </Table>
+                      </Box>
+                    </Collapse>
+                  </TableCell>
+                </TableRow>
+              </React.Fragment>
+            ))}
+          </TableBody>
+        </Table>
+        <ConfirmationDialog
+          setOpen={setOpenDialog}
+          open={openDialog}
+          handleConfirm={handleConfirm}
+        />
+      </TableContainer>
+    </Box>
   );
 }
