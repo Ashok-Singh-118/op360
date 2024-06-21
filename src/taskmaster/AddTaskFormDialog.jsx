@@ -150,7 +150,7 @@ export default function AddTaskFormDialog(props) {
       if (selectedNode) assetName = selectedNode.assetName + "";
 
       console.log(assetName);
-
+      setLogbooks([])
       if (selectedNode)
         await fetch(
           "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
@@ -1505,6 +1505,43 @@ export default function AddTaskFormDialog(props) {
     
   }, [activityConnections]);
 
+  const getAllTask=async()=>
+    {
+      const options = {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      };
+      try
+      {
+     const response= await fetch("http://localhost:8095/tasks/alltasks", options)
+      if(response.ok)
+        {
+          const data= await response.json()
+          console.log('Data received : ',data)
+         return data.payload;
+        }
+        return null;
+      }
+      catch(e)
+      {
+        console.log('Error occurred while fetching task : ',e)
+      }
+    //   .then((resp) => resp.json())
+    //   .then((data) => {
+    //     console.log("Newdata", data.payload);
+
+    //     setAllTasks(data.payload);
+
+    //     console.log(data.payload);
+
+    //     setValues(data.payload);
+    //   })
+    //  .catch((e) => console.log('Error Occurred : ',e));
+    }
+
   return (
     <>
       {/* <Dialog visible={props.visible} onHide={props.onHide} style={{position : 'absolute',height : '100rem',width : '60rem',textAlign : 'center'}} > */}
@@ -1636,10 +1673,53 @@ export default function AddTaskFormDialog(props) {
                       <div className="flex py-4">
                         <Button
                           size="small"
-                          label="Save Task as Draft & Proceed"
+                          label="Save as Draft & Proceed"
                           icon="pi pi-arrow-right"
                           iconPos="right"
-                          onClick={() => {
+                          // onClick={() => {
+                          //   let resp = taskDraftHandler();
+                          //   if (resp === "ERROR") return;
+                          //   if (task && dataRef) dataRef.current = task;
+                          //   console.log(dataRef.current);
+                          //   stepperRef.current.nextCallback();
+                          // }}
+                          // onClick={async() => {
+                          //   const allTaskDetails= await getAllTask()
+                          //   console.log('All Task Details : ',allTaskDetails)  
+                          //   if(allTaskDetails)
+                          //     {
+                          //   const isTaskAlreadyExist=allTaskDetails.find(task=>task.taskName.trim().toLowerCase()===taskName.toLowerCase())
+                          //   if(isTaskAlreadyExist)
+                          //     {
+                          //   toast.current.show({
+                          //     severity: "error",
+                          //     summary: "Error",
+                          //     detail: "TaskName already exists !",
+                          //     life: 3000,
+                          //   });
+                          //   return;
+                          // }
+                          //     }
+                          //     }
+                          //   }
+
+                          onClick={async() => {
+                            const allTaskDetails= await getAllTask()
+                            console.log('All Task Details : ',allTaskDetails)  
+                            if(allTaskDetails)
+                              {
+                            const isTaskAlreadyExist=allTaskDetails.find(task=>task.taskName.trim().toLowerCase()===taskName.toLowerCase())
+                            if(isTaskAlreadyExist)
+                              {
+                            toast.current.show({
+                              severity: "error",
+                              summary: "Error",
+                              detail: "TaskName already exists !",
+                              life: 3000,
+                            });
+                            return;
+                          }
+                              }
                             let resp = taskDraftHandler();
                             if (resp === "ERROR") return;
                             if (task && dataRef) dataRef.current = task;
@@ -1792,6 +1872,7 @@ export default function AddTaskFormDialog(props) {
                                   treeData={treeData}
                                   logbooks={logbooks}
                                   selectedLogbook={selectedLogbook}
+                                  setLogbooks={setLogbooks}
                                   setSelectedLogbook={setSelectedLogbook}
                                   setSelectedNode={setSelectedNode}
                                   assetDialogVisible={assetDialogVisible}

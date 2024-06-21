@@ -66,8 +66,8 @@ export default function TaskFormDialog(props) {
   const [selectedAssetGroup, setSelectedAssetGroup] = useState({});
   const [selectedLogbooks, setSelectedLogbooks] = useState([]);
   const [activity, setActivity] = useState({});
-  const [hour, setHour] = useState(0);
-  const [minutes, setMinutes] = useState(0);
+  const [hour, setHour] = useState();
+  const [minutes, setMinutes] = useState();
   const [activityName, setActivityName] = useState("");
   const [activityId, setActivityId] = useState("");
   const [buffer, setBuffer] = useState("");
@@ -152,6 +152,36 @@ export default function TaskFormDialog(props) {
   //   setSelectedDepartmentList([]);
   //   setAssetGroup({});
   // };
+
+  
+  const resetFields=()=>
+    {
+      setActivitySelected(false);
+
+      // setAssetData([]);
+
+      // setSelectedActivity('');
+
+      setActivityName("");
+
+      setActivityId("");
+
+      setSelectedAssets([]);
+
+      setCount(0);
+
+      // let hour = Math.floor(selectedActivity.duration / 60);
+
+      setHour(0);
+
+      // let mins = selectedActivity.duration % 60;
+
+      setMinutes(1);
+
+      setBuffer(0);
+
+      setEnforce(false);
+    }
 
   useEffect(() => {
     const options = {
@@ -1736,7 +1766,7 @@ export default function TaskFormDialog(props) {
                             }}
                           >
                             <Typography sx={{ width: "150px" }}>
-                              Select Groups
+                            Applicable Groups
                             </Typography>
                             {console.log(selectedGroupList)}
                             <MultiSelect
@@ -1763,7 +1793,7 @@ export default function TaskFormDialog(props) {
                             }}
                           >
                             <Typography sx={{ width: "150px" }}>
-                              Select Departments
+                            Applicable Departments
                             </Typography>
 
                             {console.log(selectedDepartmentList, depts)}
@@ -1944,8 +1974,12 @@ export default function TaskFormDialog(props) {
 
                                     <AssetDialog
                                       onHide={() =>
+                                        {
                                         setAssetDialogVisible(false)
+                                        setLogbooks([])
+                                        }
                                       }
+
                                       treeData={treeData}
                                       logbooks={logbooks}
                                       selectedLogbook={selectedLogbook}
@@ -2003,7 +2037,14 @@ export default function TaskFormDialog(props) {
                                     <InputNumber
                                       inputId="minmax-buttons"
                                       value={hour}
-                                      onValueChange={(e) => setHour(e.value)}
+                                      // onValueChange={(e) => setHour(e.value)}
+                                      onValueChange={(e) =>{
+                                        if(e.value===0)
+                                          {
+                                              setMinutes(1)
+                                          }
+                                        setHour(e.value)}
+                                      }
                                       mode="decimal"
                                       showButtons
                                       min={0}
@@ -2018,7 +2059,7 @@ export default function TaskFormDialog(props) {
                                       onValueChange={(e) => setMinutes(e.value)}
                                       mode="decimal"
                                       showButtons
-                                      min={0}
+                                      min={hour === 0 ? 1 : 0}
                                       max={59}
                                     />
 
@@ -2095,6 +2136,7 @@ export default function TaskFormDialog(props) {
                                           addActivityHandler();
 
                                           setActivityExists(!activityExists);
+                                          resetFields();
                                         }}
                                       ></Button>
                                     )}
@@ -2108,31 +2150,32 @@ export default function TaskFormDialog(props) {
                                       rounded
                                       style={{ marginLeft: "1rem" }}
                                       onClick={() => {
-                                        setActivitySelected(false);
+                                        resetFields();
+                                        // setActivitySelected(false);
 
-                                        // setAssetData([]);
+                                        // // setAssetData([]);
 
-                                        // setSelectedActivity('');
+                                        // // setSelectedActivity('');
 
-                                        setActivityName("");
+                                        // setActivityName("");
 
-                                        setActivityId("");
+                                        // setActivityId("");
 
-                                        setSelectedAssets([]);
+                                        // setSelectedAssets([]);
 
-                                        setCount(0);
+                                        // setCount(0);
 
-                                        // let hour = Math.floor(selectedActivity.duration / 60);
+                                        // // let hour = Math.floor(selectedActivity.duration / 60);
 
-                                        setHour(0);
+                                        // setHour(0);
 
-                                        // let mins = selectedActivity.duration % 60;
+                                        // // let mins = selectedActivity.duration % 60;
 
-                                        setMinutes(0);
+                                        // setMinutes(0);
 
-                                        setBuffer(0);
+                                        // setBuffer(0);
 
-                                        setEnforce(false);
+                                        // setEnforce(false);
                                       }}
                                     />
                                   </div>
@@ -2630,7 +2673,7 @@ export default function TaskFormDialog(props) {
                                 >
                                   <Column
                                     field="sequence"
-                                    header="Order"
+                                    header="Sequence"
                                     headerStyle={{
                                       backgroundColor: "black",
                                       color: "white",
@@ -2638,7 +2681,7 @@ export default function TaskFormDialog(props) {
                                   ></Column>
                                   <Column
                                     field="activityName"
-                                    header="Activity Name"
+                                   header="Name"
                                     headerStyle={{
                                       backgroundColor: "black",
                                       color: "white",
@@ -2646,7 +2689,7 @@ export default function TaskFormDialog(props) {
                                   ></Column>
                                   <Column
                                     field="activityAbrv"
-                                    header="Activity Abrv"
+                                      header="Activity Identifier"
                                     headerStyle={{
                                       backgroundColor: "black",
                                       color: "white",
@@ -2662,7 +2705,7 @@ export default function TaskFormDialog(props) {
                                   ></Column>
                                   <Column
                                     field="duration"
-                                    header="Duration"
+                                    header="Duration(minutes)"
                                     headerStyle={{
                                       backgroundColor: "black",
                                       color: "white",
