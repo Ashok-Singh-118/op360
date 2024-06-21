@@ -109,6 +109,7 @@ export default function MiniDrawer({ children }) {
   const [menuJson, SetMenuJson] = React.useState([]);
   const [openedChild, setOpenedChild] = React.useState([]);
   const userid = sessionStorage.getItem("username");
+  const tenantId = sessionStorage.getItem("tenantId");
   const [menuShow, setMenuShow] = React.useState(true);
   const [newCurrentUser, setnewCurrentUser] = React.useState("");
   const [logbookReports, setLogbookReports] = React.useState(null);
@@ -151,7 +152,7 @@ export default function MiniDrawer({ children }) {
   }, [openedChild]);
   const fetchData = async (role) => {
     try {
-      const response = await axios.get(`http://localhost:8086/menu/${userid}`, {
+      const response = await axios.get(`http://localhost:8086/menu/${userid}/${tenantId}`, {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
           "Content-Type": "application/json",
