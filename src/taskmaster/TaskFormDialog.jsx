@@ -188,7 +188,7 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        // 'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
@@ -213,7 +213,7 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        // 'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
@@ -406,7 +406,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        // 'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -557,7 +557,7 @@ export default function TaskFormDialog(props) {
     const validation = validateTask(data);
 
     if (validation && validation.error === "ERROR") {
-      // alert(validation.message);
+      alert(validation.message);
 
       if(toast && toast.current)
       toast.current.show({
@@ -574,7 +574,6 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -617,9 +616,9 @@ export default function TaskFormDialog(props) {
         };
       }
 
-      if (!task.assetGroup) {
-        return { error: "ERROR", message: "task should have an asset group" };
-      }
+      // if (!task.assetGroup) {
+      //   return { error: "ERROR", message: "task should have an asset group" };
+      // }
 
       if (task && task.activityList && !task.activityList.length) {
         return {
@@ -635,7 +634,7 @@ export default function TaskFormDialog(props) {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -661,7 +660,7 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
@@ -701,7 +700,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(connections),
       };
@@ -739,7 +738,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(nodes),
       };
@@ -779,7 +778,7 @@ export default function TaskFormDialog(props) {
     const options = {
       method: "GET",
       headers: { "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`
+        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`
        },
 
     };
@@ -787,7 +786,7 @@ export default function TaskFormDialog(props) {
     const fetchAllActivityConnections = async () => {
       await fetch(
         "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          location.state.task.taskId
+          location.state.task.taskId,options
       )
         .then((resp) => resp.json())
         .then((data) => {
@@ -827,7 +826,7 @@ export default function TaskFormDialog(props) {
     const options = {
       method: "GET",
       headers: { "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
        },
     };
 
@@ -2775,7 +2774,7 @@ export default function TaskFormDialog(props) {
 
                               task.status = "Pending";
 
-                              console.log(task);
+                              console.log('Task================',task);
 
                               if (updateTaskHandler(task) === "ERROR") {
 
@@ -2787,8 +2786,11 @@ export default function TaskFormDialog(props) {
                                   life: 3000,
                                 });
 
-                                navigate("/workflow/taskmaster");
+                                console.log('Task================',task);
 
+                                alert('error');
+
+                                navigate("/workflow/taskmaster");
 
                                 return;
                               }
