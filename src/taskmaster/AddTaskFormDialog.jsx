@@ -263,6 +263,7 @@ export default function AddTaskFormDialog(props) {
       status: "Not Ready",
       creator: sessionStorage.getItem("username"), // Assign the creator property from context
       creationTime: creationTime,
+      tenantId : sessionStorage.getItem("tenanid")
     };
 
     setTask(task);
@@ -370,6 +371,7 @@ export default function AddTaskFormDialog(props) {
             // toast.current.show({severity:'success', summary: 'Success', detail:'Task saved', life: 3000});
 
             //alert("task added");
+            if(toast && toast.current)
             toast.current.show({
               severity: "success",
               //summary: "success",
