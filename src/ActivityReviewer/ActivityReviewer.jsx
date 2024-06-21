@@ -44,8 +44,8 @@ export default function ActivityReviewer() {
   // const reviewer='info@greenwave.co.in'
   const reviewer = sessionStorage.getItem("username");
   const [filter, setFilter] = useState("");
-  const [showpipispinner,setShowpipispinner]=useState(true)
-  const [isDisabled,setDisabled]=useState([])
+  const [showpipispinner, setShowpipispinner] = useState(true);
+  const [isDisabled, setDisabled] = useState([]);
 
   const fetchData = async () => {
     try {
@@ -60,22 +60,23 @@ export default function ActivityReviewer() {
         {
           headers: {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
+
             "Content-Type": "application/json",
           },
         }
       );
       const data = response.data;
       setJobs(data);
+      console.log("reviewer",data.map((item)=>(item.priority)))
     } catch {}
   };
-  const handleUseeffectFunctions=async()=>{
+  const handleUseeffectFunctions = async () => {
     await fetchData();
-    setShowpipispinner(false)
-    setDisabled([])
-  }
+    setShowpipispinner(false);
+    setDisabled([]);
+  };
   React.useEffect(() => {
-    handleUseeffectFunctions()
+    handleUseeffectFunctions();
   }, []);
   React.useEffect(() => {
     const interval = setInterval(() => {
@@ -83,52 +84,56 @@ export default function ActivityReviewer() {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
-  
+
   return (
     <div>
-      {showpipispinner &&
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
-              <i className="pi pi-spin pi-spinner"  style={{ fontSize: '40px' }} />
-              </div>
-              
-            }
-            {!showpipispinner &&
-    <Grid container>
-      <Grid container spacing={5}>
-        <Grid item xs={12} mt={3}>
-          <Container maxWidth="lg">
-            <Paper
-              elevation={4}
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                height: "10vh",
-                alignItems: "center",
-              }}
-            >
-              <Typography
+      {showpipispinner && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          <i className="pi pi-spin pi-spinner" style={{ fontSize: "40px" }} />
+        </div>
+      )}
+      {!showpipispinner && (
+        <Grid container sx={{ padding: "0 !important" }}>
+          <Grid container spacing={5}>
+            <Grid item xs={12} mt={2}>
+              <Container maxWidth="lg">
+                <Paper
+                  elevation={4}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    //height: "10vh",
+                    alignItems: "center",
+                  }}
+                >
+                  {/* <Typography
                 variant="body1"
                 fontWeight="bold"
                 sx={{ fontFamily: "Arial, sans-serif" }}
               >
                 Activities To Review
-              </Typography>
-            </Paper>
-            <Paper elevation={4}>
-              <ActivityReviewTable
-                filter={filter}
-                setFilter={setFilter}
-                rows={jobs}
-                isDisabled={isDisabled}
-                setDisabled={setDisabled}
-              />
-            </Paper>
-          </Container>
+              </Typography> */}
+                </Paper>
+                <Paper elevation={4}>
+                  <ActivityReviewTable
+                    filter={filter}
+                    setFilter={setFilter}
+                    rows={jobs}
+                    isDisabled={isDisabled}
+                    setDisabled={setDisabled}
+                  />
+                </Paper>
+              </Container>
+            </Grid>
+          </Grid>
         </Grid>
-        
-      </Grid>
-    </Grid>
-    }
+      )}
     </div>
   );
 }
