@@ -263,7 +263,7 @@ export default function AddTaskFormDialog(props) {
       status: "Not Ready",
       creator: sessionStorage.getItem("username"), // Assign the creator property from context
       creationTime: creationTime,
-      tenantId : sessionStorage.getItem("tenanid")
+      tenantId : sessionStorage.getItem("tenanId")
     };
 
     setTask(task);

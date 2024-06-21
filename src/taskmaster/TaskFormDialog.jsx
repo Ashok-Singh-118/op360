@@ -188,7 +188,7 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
@@ -213,7 +213,7 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
@@ -406,6 +406,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -509,6 +510,8 @@ export default function TaskFormDialog(props) {
     //     return activity;
     // });
 
+    data.tenantId = sessionStorage.getItem("tenantId");
+
     console.log(data.activityList, "---------------", activities);
 
     if (data && data.activityList) {
@@ -571,6 +574,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -631,6 +635,7 @@ export default function TaskFormDialog(props) {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -651,10 +656,20 @@ export default function TaskFormDialog(props) {
   };
 
   useEffect(() => {
+
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    };
+
+
     const fetchTask = async () => {
       if (task && task.taskId)
         await fetch(
-          "http://localhost:8095/tasks/getTaskByTaskId?taskId=" + task.taskId
+          "http://localhost:8095/tasks/getTaskByTaskId?taskId=" + task.taskId,options
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -686,6 +701,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(connections),
       };
@@ -723,6 +739,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(nodes),
       };
@@ -759,10 +776,13 @@ export default function TaskFormDialog(props) {
   // console.log(nodePositionsSaved);
 
   useEffect(() => {
-    // const options = {
-    //   method: "GET",
-    //   headers: { "Content-Type": "application/json" },
-    // };
+    const options = {
+      method: "GET",
+      headers: { "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`
+       },
+
+    };
 
     const fetchAllActivityConnections = async () => {
       await fetch(
@@ -806,7 +826,9 @@ export default function TaskFormDialog(props) {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+       },
     };
 
     const fetchAllNodePositions = async () => {
