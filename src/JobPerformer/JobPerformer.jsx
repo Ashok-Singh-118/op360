@@ -162,12 +162,12 @@ const JobPerformer = () => {
 
   const fetchData = async () => {
     try {
-      const responseUserGroup=await getuserbyuseridandtenantid(performer,tenantid)
+      const responseUserGroup=await getuserbyuseridandtenantid()
       const responsedata = responseUserGroup.data;
       let dept = responsedata.payload.department;
       let groups = responsedata.payload.group;
       let userlist = performer.concat(",", dept.trim(), ",", groups.join(","));
-      const response=await fetchJobs(tenantid,userlist)
+      const response=await fetchJobs(userlist)
 
       let data = response.data;
       setJobData(data);

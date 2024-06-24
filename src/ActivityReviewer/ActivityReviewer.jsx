@@ -18,6 +18,7 @@ import { Grid, Container, Skeleton, TextField } from "@mui/material";
 import ActivityReviewTable from "./ActivityReviewTable";
 import SelfJobTable from "./SelfJobTable";
 import axios from "axios";
+import { getActivitiesToReview } from "./ActivityReviewerAPI";
 
 /*
 Row.propTypes = {
@@ -43,28 +44,15 @@ export default function ActivityReviewer() {
   const [jobs, setJobs] = useState([]);
   // const reviewer='info@greenwave.co.in'
   const reviewer = sessionStorage.getItem("username");
+  const tenantId = sessionStorage.getItem("tenantId");
   const [filter, setFilter] = useState("");
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);
 
   const fetchData = async () => {
     try {
-      const username = "user123";
-      const password = "pass123";
-
-      // Encode the username and password in base64
-      const credentials = btoa(`${username}:${password}`);
-
-      const response = await axios.get(
-        `http://localhost:8099/jobs/jobreview/${reviewer}`,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      
+      const response=await getActivitiesToReview(reviewer,tenantId)
       const data = response.data;
       setJobs(data);
       console.log("reviewer",data.map((item)=>(item.priority)))
