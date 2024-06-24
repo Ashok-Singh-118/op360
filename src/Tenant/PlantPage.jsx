@@ -37,6 +37,11 @@ import dayjs from "dayjs";
 // import { tokens } from "../../theme";
 import { useLocation, useNavigate } from "react-router-dom";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
+import {
+  deletePlantByPlantIdApi,
+  fetchPlantDataApi,
+  postPlantDataApi,
+} from "./TenantApi";
 // import PlantProjectComponent from "./PlantProjectComponent";
 
 export default function PlantPage() {
@@ -196,21 +201,8 @@ export default function PlantPage() {
   const fetchPlantData = async () => {
     console.log("filteredPlantList : ", `http://${UserGroup}/plants/`);
     try {
-      const response = await fetch(`http://${UserGroup}/plants/`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-      });
-      if (response.status === 403) {
-        // navigate("/Plant/home");
-        return;
-      }
-
-      const data = await response.json();
+      const data = await fetchPlantDataApi();
       console.log("plantDetails : ", data);
-
       const filteredPlantList = data.filter((plant) => plant.plantID !== "NA");
       console.log("filteredPlantList : ", filteredPlantList);
       setPlantList(filteredPlantList);
@@ -224,23 +216,17 @@ export default function PlantPage() {
   async function deletePlantByplantId(e) {
     console.log("plantId : ", e);
     try {
-      const response = await fetch(
-        `http://${DB_IP}/plants/plant?plantId=${e}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      const data = await response.ok;
-      console.log("e : ", e);
-      console.log("data : ", data);
-      setPlantList((prevList) => prevList.filter((item) => item.plantID !== e));
-      setFilteredPlantRows((prevList) =>
-        prevList.filter((item) => item.plantID !== e)
-      );
+      const data = await deletePlantByPlantIdApi(e);
+      if (data) {
+        console.log("e : ", e);
+        console.log("data : ", data);
+        setPlantList((prevList) =>
+          prevList.filter((item) => item.plantID !== e)
+        );
+        setFilteredPlantRows((prevList) =>
+          prevList.filter((item) => item.plantID !== e)
+        );
+      }
 
       // if (data) {
       //   navigate("/Plant/home");
@@ -297,16 +283,7 @@ export default function PlantPage() {
     }
 
     try {
-      console.log("JSON.stringify(newPlant) : ", JSON.stringify(newPlant));
-      const response = await fetch(`http://${DB_IP}/plants/plant`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newPlant),
-      });
-
+      const response = await postPlantDataApi(newPlant);
       if (response.ok) {
         const text = await response.text();
         handleClickSnackbar();
