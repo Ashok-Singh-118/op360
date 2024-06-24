@@ -28,6 +28,7 @@ import listPlugin from "@fullcalendar/list";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
 import axios from "axios";
+import { fetchJobs, getuserbyuseridandtenantid } from "./JobPerformerAPI";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -161,29 +162,12 @@ const JobPerformer = () => {
 
   const fetchData = async () => {
     try {
-      const responseUserGroup = await axios.get(
-        `http://localhost:8082/usermodule/userbyuseridandtenantid?userId=${performer}&tenantId=${tenantid}`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
-          },
-        }
-      );
+      const responseUserGroup=await getuserbyuseridandtenantid(performer,tenantid)
       const responsedata = responseUserGroup.data;
       let dept = responsedata.payload.department;
       let groups = responsedata.payload.group;
       let userlist = performer.concat(",", dept.trim(), ",", groups.join(","));
-      const response = await axios.get(
-        `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response=await fetchJobs(tenantid,userlist)
 
       let data = response.data;
       setJobData(data);
@@ -668,6 +652,8 @@ const JobPerformer = () => {
                               <TabPanel value="1">
                                 <AcitivityDetailTable
                                   filter={filter}
+                                  tenantId={tenantid}
+                            
                                   setFilter={setFilter}
                                   activityDetails={currentActivityDetails}
                                   setActivityDetails={setCurrentActivityDetails}
@@ -680,6 +666,8 @@ const JobPerformer = () => {
                               <TabPanel value="2">
                                 <AcitivityDetailTable
                                   filter={filter}
+                                  tenantId={tenantid}
+                            
                                   setFilter={setFilter}
                                   activityDetails={pendingActivityDetails}
                                   setActivityDetails={setPendingActivityDetails}
@@ -692,6 +680,8 @@ const JobPerformer = () => {
                               </TabPanel>
                               <TabPanel value="3">
                                 <AcitivityDetailTable
+                                tenantId={tenantid}
+                            
                                   filter={filter}
                                   setFilter={setFilter}
                                   activityDetails={upcomingActivityDetails}
@@ -712,7 +702,7 @@ const JobPerformer = () => {
                             <Grid>
                               <Typography>{selectedDate}</Typography>
                             </Grid>
-                            <AcitivityDetailTable
+                            <AcitivityDetailTable 
                             tenantId={tenantid}
                               filter={filter}
                               setFilter={setFilter}

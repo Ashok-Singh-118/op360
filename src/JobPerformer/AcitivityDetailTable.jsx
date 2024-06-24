@@ -17,6 +17,7 @@ import { Typography } from "@mui/material";
 import { styled } from '@mui/material/styles';
 
 import  axios  from 'axios'
+import { updateJobAndActivity } from "./JobPerformerAPI";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({ tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled}) {
@@ -106,7 +107,6 @@ const handleFileUpload = (event,rowData) => {
     };
     reader.readAsDataURL(file);
   }
-  console.log("Row data,",rowData)
   const data=rowData
   let foundJob=null
       jobDetails.forEach(job => {
@@ -130,7 +130,7 @@ const handleFileUpload = (event,rowData) => {
             }
         }
       })
-      submitToDb(foundJob)
+      updateJobAndActivity(tenantId,foundJob)
   }
 
   const convertToDate=(date)=>{
@@ -183,45 +183,9 @@ const handleFileUpload = (event,rowData) => {
         }
     });
     setFileContent(null)
-    submitToDb(foundJob)
+    updateJobAndActivity(tenantId,foundJob)
   };
-  const updateJobStatus=async(jobid)=>{
-    try{
-      const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/updateJobStatus/${jobid}`,
-        {
-           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
-        }
-      );
-      console.log("Updated job status:",response)
-        if(response.ok)
-            return true
-      }catch{
-          return false
-      }
-      return false
-  }
-  const submitToDb=async(job)=>{
-      try{
-        console.log("Submit to db called")
-      const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
-          },
-              
-          
-        });
-        if(response.ok){
-          updateJobStatus(job.jobID)
-          return true
-        }
-      }catch{
-          return false
-      }
-      return false
-  }
+  
   const PaddedPaper = styled(Paper)(({ theme }) => ({
     
     padding: theme.spacing(2),
@@ -236,7 +200,6 @@ const handleFileUpload = (event,rowData) => {
   Mime type signature:
   */
   const handleDownloadFileClick = (file) => {
-    console.log("Download File method invoked",file);
     if(file===undefined)
       return
      // Decode the Base64 string
@@ -390,7 +353,7 @@ const handleCloseModal = () => {
                   <Button component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
                     Upload File
                     <input type="file" style={{ display: "none" }}
-                      onChange={(e) => handleFileUpload(e, row)} />
+                      onChange={(e) =>{ handleFileUpload(e, row)}} />
                   </Button> 
                 }&nbsp;&nbsp;
                 {row.attachmentData && 
@@ -496,7 +459,7 @@ const handleCloseModal = () => {
               }
                 </TableCell>
                 <TableCell>
-                {console.log(isDisabled)}
+                
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
