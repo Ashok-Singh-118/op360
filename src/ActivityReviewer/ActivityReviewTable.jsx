@@ -18,6 +18,7 @@ import ConfirmationDialog from "./ConfirmationDialog";
 import SearchIcon from "@mui/icons-material/Search";
 import { useNavigate } from "react-router-dom";
 import { Tag } from "primereact/tag";
+import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 
 const styles = {
   typography: {
@@ -61,7 +62,6 @@ export default function ActivityReviewTable({
       ":" +
       dateParts[4];
 
-    console.log("Formatted Date", formattedDate);
     return formattedDate;
   };
 
@@ -168,7 +168,7 @@ export default function ActivityReviewTable({
       },
     }; //console.log("Job====>"+JSON.stringify(updatedJob))
     //console.log("Date==="+new Date())
-    submitToDb(updatedJob);
+    updateJobAndActivity(updatedJob);
     setRemarks(null);
   };
 
@@ -219,7 +219,7 @@ export default function ActivityReviewTable({
         activityList: [{ ...updatedActivity }],
       },
     };
-    const isSaved = submitToDb(updatedJob);
+    const isSaved = updateJobAndActivity(updatedJob);
     if (isSaved === false) return;
   };
   const handleDownloadBlob = (file) => {
@@ -313,25 +313,6 @@ export default function ActivityReviewTable({
   // Example usage:
   // handleDownloadBlob(base64Data, 'filename.pdf');
 
-  const submitToDb = async (job) => {
-    try {
-      const response = await axios.put(
-        `http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`,
-        job,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      if (response.ok) return true;
-    } catch {
-      return false;
-    }
-    return false;
-  };
   return (
     <Box>
       <Box
