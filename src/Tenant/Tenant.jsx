@@ -18,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
+import { fetchPlantDataApi, userSignUpApi } from "./TenantApi";
 
 const Tenant = () => {
   const [formData, setFormData] = useState({
@@ -77,19 +78,7 @@ const Tenant = () => {
 
   const fetchPlantData = async () => {
     try {
-      const response = await fetch(`http://${UserGroup}/plants/`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-      });
-      if (response.status === 403) {
-        // navigate("/admin/home");
-        console.error("error occored !");
-        return;
-      }
-      const data = await response.json();
+      const data = await fetchPlantDataApi();
       console.log("plantDetails : ", data);
       const filteredPlantList = data.filter(
         (plant) => plant.plantName !== "NA"
@@ -151,16 +140,7 @@ const Tenant = () => {
       return;
     }
     try {
-      console.log("fetch", `https://${UserGroup}/users/user/signup`);
-      console.log("formData : ", formData);
-      const response = await fetch(`http://${UserGroup}/users/user/signup`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await userSignUpApi(formData);
       if (!response.ok) {
         throw new Error("Failed to submit the form");
       }
