@@ -369,7 +369,10 @@ const JobAssign = () => {
       //   setSnackbarOpen(false)
       // }
       setFromdate(dayjs(dateselected.startStr));
-
+      // if(dateselected.startStr===dayjs().)
+      console.log('Is Current Date ? ',dayjs().format('YYYY-MM-DD')===dateselected.startStr)
+      if(dayjs().format('YYYY-MM-DD')===dateselected.startStr)
+        setFromdate(dayjs());
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
       //   title,
@@ -495,7 +498,7 @@ const JobAssign = () => {
 
   function createJobDetails(
     task,
-    //jobName,
+    jobName,
     jobID,
     instrument,
     assigner,
@@ -511,7 +514,7 @@ const JobAssign = () => {
   ) {
     return {
       task: task || null,
-      // jobName:jobName||null, //This will be populated with the JobName
+      jobName:jobName||null, //This will be populated with the JobName
       jobID: jobID || null,
       instrument: instrument || null,
       assigner: assigner || null,
@@ -541,7 +544,7 @@ const JobAssign = () => {
   ) {
     return {
       creationTime: creationTime || null,
-      taskName: taskName || null, //This will be the taskname that will be selected by the user in Select Task
+      taskName: taskName || null, 
       taskId: taskId || null,
       status: status || null,
       reviewer: reviewer || null,
@@ -646,7 +649,8 @@ const JobAssign = () => {
     let currentTaskObj = createTask(
       null,
       //currentAssetForSelectedTask.taskName,
-      currentJobName,
+      // currentJobName,
+      null,
       currentAssetForSelectedTask.taskId,
       null,
       null,
@@ -659,6 +663,7 @@ const JobAssign = () => {
 
     let finalJob = createJobDetails(
       currentTaskObj,
+      currentJobName,
       "J" + dayjs().format("YYYYMMDDTHHmmssSSS"),
       null,
       // "info@greenwave.co.in", //This wiil further be changed dynamically

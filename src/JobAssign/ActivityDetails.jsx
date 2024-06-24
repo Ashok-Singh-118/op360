@@ -233,7 +233,8 @@ const handleSnackBarClose = (event, reason) => {
       //const duration = endTime.diff(startTime, 'millisecond');
       return createActivity(
         obj.taskId || null,
-        obj.taskName || null,
+        // obj.taskName || null,
+        null,
         obj.jobId || null,
         obj.activityId || null,
         obj.activityName || null,
