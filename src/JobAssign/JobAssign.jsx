@@ -43,7 +43,7 @@ import {
   getAllCalendarAssignedEvents,
   getAllDepartmentMap,
   getOnEventClickJob,
-  saveJobDetails,
+  
 } from "./JobAssignAPI";
 import LinearProgress from "@mui/material/LinearProgress";
 import MuiAlert from "@mui/material/Alert";
@@ -56,6 +56,7 @@ import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker";
 import CircularProgress from "@mui/material/CircularProgress";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { RotatingLines } from "react-loader-spinner";
+import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
 // function _handleSubmit(values, actions, activeStep, setActiveStep) {
@@ -990,8 +991,8 @@ const JobAssign = () => {
     const pushedData = await Promise.all(
       finalRepeatableJobsArray.map(async (data) => {
         try {
-          const success = await saveJobDetails(data);
-          if (success) {
+          const success = await updateJobAndActivity(data);
+          if (success.status===200) {
             console.log("Job Saved Successfully");
             return data;
           }
@@ -1112,10 +1113,11 @@ const JobAssign = () => {
     //   allDay: calendarEv.allDay,
     // });
     console.log("Single Post Final Job => ", finalJob);
-    const success = await saveJobDetails(finalJob);
+    // const success = await saveJobDetails(finalJob);
+    const success = await updateJobAndActivity(finalJob);
 
     //const success=true
-    if (success) {
+    if (success.status===200) {
       console.log("Data has been posted successfully !");
       setSeverityText("Data saved successfully ! ");
       setSeverityType("success");

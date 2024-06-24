@@ -27,7 +27,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability, saveJobDetails } from "./JobAssignAPI";
+import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
 import Fab from '@mui/material/Fab';
 import AddIcon from '@mui/icons-material/Add';
 import UpgradeIcon from '@mui/icons-material/Upgrade';
@@ -40,6 +40,7 @@ Typography,
 } from "@mui/material";
 import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
 import { RotatingLines } from 'react-loader-spinner'
+import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -135,8 +136,8 @@ export default function EventModal({
       copyEventJob.scheduledJobStartTime=dayjs(eventJobDetails.scheduledJobStartTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
       copyEventJob.scheduledJobEndTime=dayjs(eventJobDetails.scheduledJobEndTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
       console.log('Job Details sent for Update => ',copyEventJob)
-      const success=await saveJobDetails(copyEventJob)
-      if(success)
+      const success=await updateJobAndActivity(copyEventJob)
+      if(success.status===200)
       {
         setEventModalClick(false)
         setSeverityText("Data Updated successfully ! ")
