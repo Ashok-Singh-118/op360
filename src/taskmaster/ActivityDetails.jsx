@@ -49,6 +49,8 @@ export default function ActivityDetails(props) {
     activityUpdated,
     setActivityUpdated,
     edgesUpdatable,
+    connections,
+    setConnections
   } = props;
 
   console.log(task);
