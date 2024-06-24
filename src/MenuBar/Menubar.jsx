@@ -129,14 +129,16 @@ export default function MiniDrawer({ children }) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
+        
       };
 
       await fetch(
-        `http://localhost:8082/usermodule/userbyuserid?userId= ${userid}&tenantId=${tenantId}`,
+        `http://localhost:8082/usermodule/userbyuserid?userId=${userid}&tenantId=${tenantId}`,
         options
       )
         .then((resp) => resp.json())
         .then((data) => {
+          console.log("Data:",data)
           const currentUserName = data.payload.userName;
           console.log("currentUserName", data.payload.userName);
           setnewCurrentUser(currentUserName);
