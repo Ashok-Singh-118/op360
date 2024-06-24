@@ -70,8 +70,8 @@ const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInter
           InputProps={{
             inputProps: {
               max: "9999999999999",
-              min: "0",
-            },
+              min: repeatHour === '0' ? '1' : '0',
+            }
           }}
         />
       </Grid>

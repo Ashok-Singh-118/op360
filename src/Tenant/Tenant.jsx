@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Autocomplete,
-  Avatar,
   Box,
+  Button,
   Card,
   Container,
   FormControl,
@@ -18,11 +18,12 @@ import {
   Typography,
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-// import { Typography } from "primereact/typography";
+import { fetchPlantDataApi, userSignUpApi } from "./TenantApi";
 
 const Tenant = () => {
   const [formData, setFormData] = useState({
-    name: "",
+    tenantId: "",
+    adminName: "",
     designation: "",
     email: "",
     password: "",
@@ -30,17 +31,21 @@ const Tenant = () => {
     phoneNumber: "",
     accountOwnerCustomer: "",
     accountOwnerGW: "",
-    role: "",
     homepage: "",
     plantName: "",
     plantID: "",
     address: "",
     division: "",
+    packageName: "",
+    customerName: "",
   });
   const [formErrors, setFormErrors] = useState({});
   const [pass, setPass] = useState("");
   const [cnfpass, setCnfpass] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [plantList, setPlantList] = useState([]);
+
+  const UserGroup = "localhost:8086";
 
   const capitalizeWords = (str) =>
     str.replace(/\b\w/g, (char) => char.toUpperCase());
@@ -49,69 +54,170 @@ const Tenant = () => {
   const removeSpaceAndLowerCase = (str) =>
     str.toLowerCase().replace(/\s+/g, "");
   const removeAllExceptNumber = (str) => str.replace(/[^0-9]/g, "");
+  const removeAllExceptNumberAndString = (str) =>
+    str.replace(/[^0-9a-zA-Z]/g, "");
   const isValidEmail = (email) => /\S+@\S+\.\S+/.test(email);
   const validatePassword = (password) =>
     /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{6,}$/.test(password);
 
-  const roleList = ["Admin", "User", "Viewer"];
   const homePageNames = ["/home", "/dashboard", "/reports"];
   const allCustomerAccountEmailList = [
     "customer1@example.com",
     "customer2@example.com",
   ];
   const allGWAccountEmailList = ["gw1@example.com", "gw2@example.com"];
-  const plantList = [
-    { plantName: "Plant1", plantID: "1" },
-    { plantName: "Plant2", plantID: "2" },
-  ];
+  // const plantList = [
+  //   { plantName: "Plant1", plantID: "1" },
+  //   { plantName: "Plant2", plantID: "2" },
+  // ];
+  const packageNameList = ["Silver", "Bronze", "Gold"];
 
-  const handleAutocompleteChange = (e) => {
-    setFormData({
-      ...formData,
-      plantName: e.value,
-      plantID:
-        plantList.find((plant) => plant.plantName === e.value)?.plantID || "",
-    });
+  useEffect(() => {
+    fetchPlantData();
+  }, []);
+
+  const fetchPlantData = async () => {
+    try {
+      const data = await fetchPlantDataApi();
+      console.log("plantDetails : ", data);
+      const filteredPlantList = data.filter(
+        (plant) => plant.plantName !== "NA"
+      );
+      console.log("filteredPlantList : ", filteredPlantList);
+      setPlantList(filteredPlantList);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  // const handleAutocompleteChange = (e) => {
+  //   setFormData({
+  //     ...formData,
+  //     plantName: e.value,
+  //     plantID:
+  //       plantList.find((plant) => plant.plantName === e.value)?.plantID || "",
+  //   });
+  // };
+
+  const handleAutocompleteChange = (e, newValue) => {
+    if (newValue) {
+      const selectedPlant = plantList.find(
+        (plant) => plant.plantName === newValue
+      );
+      console.log("selectedPlant : ", selectedPlant);
+      setFormData({
+        ...formData,
+        plantID: selectedPlant ? selectedPlant.plantID : "",
+        plantName: newValue,
+        address: selectedPlant ? selectedPlant.address : "",
+        customerName: selectedPlant ? selectedPlant.customerName : "",
+        division: selectedPlant ? selectedPlant.division : "",
+      });
+    } else {
+      setFormData({
+        ...formData,
+        plantID: "",
+        plantName: "",
+        address: "",
+        customerName: "",
+        division: "",
+      });
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (
+      !formData.tenantId ||
+      !formData.adminName ||
+      !formData.email ||
+      !formData.password
+    ) {
+      setFormErrors({
+        ...formErrors,
+        submitError: "Please fill all required fields.",
+      });
+      return;
+    }
+    try {
+      const response = await userSignUpApi(formData);
+      if (!response.ok) {
+        throw new Error("Failed to submit the form");
+      }
+      const result = await response.json();
+      console.log("Form submitted successfully:", result);
+    } catch (error) {
+      console.error("Error submitting the form:", error);
+    }
   };
 
   return (
     <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
-      <Card title="User Registration Page">
-        {/* <Avatar>{convertToInitials(formData.name)}</Avatar> */}
+      <Card title="Tenant Creation Page">
         <br></br>
         <Typography component="h1" variant="h5">
-          User Registration Page
+          Tenant Creation Page
         </Typography>
-        <form>
+        <form onSubmit={handleSubmit}>
           <Box noValidate sx={{ mt: 3 }}>
             <Grid container spacing={2}>
               <Grid item xs={6}>
                 <TextField
-                  name="name"
+                  name="tenantId"
                   required
                   fullWidth
-                  id="name"
-                  label="Name"
+                  id="tenantId"
+                  label="Tenant ID"
                   autoFocus
-                  value={formData.name}
+                  value={formData.tenantId}
                   onBlur={(e) => {
                     setFormData({
                       ...formData,
-                      name: capitalizeWords(e.target.value.trim()),
+                      tenantId: e.target.value.trim(),
                     });
                   }}
                   onChange={(e) => {
                     setFormData({
                       ...formData,
-                      name: removeAllSpecialChar(e.target.value),
+                      tenantId: removeAllExceptNumberAndString(e.target.value),
                     });
                     setFormErrors({
                       ...formErrors,
-                      name: e.target.value.trim() === "",
+                      tenantId: e.target.value.trim() === "",
                     });
                   }}
-                  error={formErrors.name}
-                  helperText={formErrors.name && "Name must be filled"}
+                  error={formErrors.tenantId}
+                  helperText={formErrors.tenantId && "Tenant ID must be filled"}
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  name="adminName"
+                  required
+                  fullWidth
+                  id="adminName"
+                  label="Admin Name"
+                  value={formData.adminName}
+                  onBlur={(e) => {
+                    setFormData({
+                      ...formData,
+                      adminName: capitalizeWords(e.target.value.trim()),
+                    });
+                  }}
+                  onChange={(e) => {
+                    setFormData({
+                      ...formData,
+                      adminName: removeAllSpecialChar(e.target.value),
+                    });
+                    setFormErrors({
+                      ...formErrors,
+                      adminName: e.target.value.trim() === "",
+                    });
+                  }}
+                  error={formErrors.adminName}
+                  helperText={
+                    formErrors.adminName && "Admin Name must be filled"
+                  }
                 />
               </Grid>
               <Grid item xs={6}>
@@ -158,7 +264,7 @@ const Tenant = () => {
                   type="email"
                   label="Email Address"
                   name="email"
-                  autoComplete="email"
+                  // autoComplete="email"
                   value={formData.email}
                   onBlur={(e) => {
                     setFormData({
@@ -210,7 +316,7 @@ const Tenant = () => {
                   <InputLabel htmlFor="password">Password</InputLabel>
                   <OutlinedInput
                     label="Password"
-                    autoComplete="password"
+                    // autoComplete="password"
                     name="password"
                     required
                     fullWidth
@@ -240,8 +346,7 @@ const Tenant = () => {
                       <InputAdornment position="end">
                         <IconButton
                           aria-label="toggle password visibility"
-                          //   onClick={handleClickShowPassword}
-                          //   onMouseDown={handleMouseDownPassword}
+                          onClick={() => setShowPassword(!showPassword)}
                           edge="end"
                         >
                           {showPassword ? <VisibilityOff /> : <Visibility />}
@@ -272,7 +377,6 @@ const Tenant = () => {
                   type="password"
                   id="confirmPassword"
                   value={cnfpass}
-                  //   onBlur={(e) => confirmPassword(e.target.value)}
                   onChange={(e) => {
                     const confirmPass = e.target.value;
                     setCnfpass(confirmPass);
@@ -299,7 +403,7 @@ const Tenant = () => {
                   name="phoneNumber"
                   label="Phone Number"
                   id="phoneNumber"
-                  autoComplete="phoneNumber"
+                  // autoComplete="phoneNumber"
                   value={formData.phoneNumber}
                   onBlur={(e) => {
                     setFormData({
@@ -469,47 +573,6 @@ const Tenant = () => {
                 </FormControl>
               </Grid>
               <Grid item xs={6}>
-                <FormControl fullWidth error={formErrors.role}>
-                  <InputLabel id="role-label">Role</InputLabel>
-                  <Select
-                    labelId="role-label"
-                    label="Role"
-                    id="role"
-                    value={formData.role}
-                    onChange={(e) => {
-                      const selectedRole = e.target.value;
-                      setFormData({
-                        ...formData,
-                        role: selectedRole,
-                      });
-                      if (selectedRole !== "") {
-                        setFormErrors({
-                          ...formErrors,
-                          role: false,
-                        });
-                      } else {
-                        setFormErrors({
-                          ...formErrors,
-                          role: true,
-                        });
-                      }
-                    }}
-                  >
-                    <MenuItem value="">
-                      <h5>Select Role</h5>
-                    </MenuItem>
-                    {roleList.map((role) => (
-                      <MenuItem key={role} value={role}>
-                        {role}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  {formErrors.role && (
-                    <FormHelperText>Role must be filled</FormHelperText>
-                  )}
-                </FormControl>
-              </Grid>
-              <Grid item xs={6}>
                 <FormControl fullWidth error={formErrors.homepage}>
                   <InputLabel id="homepage-label">Homepage</InputLabel>
                   <Select
@@ -539,11 +602,11 @@ const Tenant = () => {
                     <MenuItem value="">
                       <h5>Select Homepage</h5>
                     </MenuItem>
-                    {/* {homePageNames.map((page) => (
-                      <MenuItem key={page} value={removeLeadingSlash(page)}>
-                        {removeLeadingSlash(page)}
+                    {homePageNames.map((page) => (
+                      <MenuItem key={page} value={page}>
+                        {page}
                       </MenuItem>
-                    ))} */}
+                    ))}
                   </Select>
                   {formErrors.homepage && (
                     <FormHelperText>Homepage must be filled</FormHelperText>
@@ -623,7 +686,73 @@ const Tenant = () => {
                   helperText={formErrors.division && "Division must be filled"}
                 />
               </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  inputProps={{
+                    readOnly: true,
+                  }}
+                  required
+                  fullWidth
+                  name="customer"
+                  label="Customer"
+                  id="customer"
+                  autoComplete="customer"
+                  value={formData.customerName}
+                  error={formErrors.customerName}
+                  helperText={
+                    formErrors.customerName && "Customer Name must be filled"
+                  }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <FormControl fullWidth error={formErrors.packageName}>
+                  <InputLabel id="packageName-label">packageName</InputLabel>
+                  <Select
+                    labelId="packageName-label"
+                    label="Package Name"
+                    id="packageName"
+                    value={formData.packageName}
+                    onChange={(e) => {
+                      const selectedpackageName = e.target.value;
+                      setFormData({
+                        ...formData,
+                        packageName: selectedpackageName,
+                      });
+                      if (selectedpackageName !== "") {
+                        setFormErrors({
+                          ...formErrors,
+                          packageName: false,
+                        });
+                      } else {
+                        setFormErrors({
+                          ...formErrors,
+                          packageName: true,
+                        });
+                      }
+                    }}
+                  >
+                    <MenuItem value="">
+                      <h5>Select packageName</h5>
+                    </MenuItem>
+                    {packageNameList.map((pkg) => (
+                      <MenuItem key={pkg} value={pkg}>
+                        {pkg}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  {formErrors.packageName && (
+                    <FormHelperText>
+                      packageName must be selected
+                    </FormHelperText>
+                  )}
+                </FormControl>
+              </Grid>
             </Grid>
+            <Box sx={{ mt: 2 }}>
+              <Button type="submit" fullWidth variant="contained">
+                Submit
+              </Button>
+            </Box>
           </Box>
         </form>
       </Card>

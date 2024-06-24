@@ -102,7 +102,7 @@ export default function AddTaskFormDialog(props) {
   const [allActivitiesConnected, setAllActivitiesConnected] = useState(true);
   const [taskValid, setTaskValid] = useState(false);
   const [edges, setEdges] = useState([]);
-
+  const [connections,setConnections] = useState([]);
 
   const stepperRef = useRef(null);
   const dataRef = useRef(null);
@@ -1450,6 +1450,7 @@ export default function AddTaskFormDialog(props) {
   };
 
   const checkAllconnections = (connections) => {
+
     if (connections && connections.length) {
       let sourceList = connections.map((edgesData) => edgesData.sourceId);
 
@@ -1474,13 +1475,13 @@ export default function AddTaskFormDialog(props) {
 
             alert("all activities should be connected");
 
-            if (toast && toast.current)
-              toast.current.show({
-                severity: "error",
-                summary: "Error",
-                detail: "all activities should be connected",
-                life: 3000,
-              });
+            // if (toast && toast.current)
+            //   toast.current.show({
+            //     severity: "error",
+            //     summary: "Error",
+            //     detail: "all activities should be connected",
+            //     life: 3000,
+            //   });
 
             return;
           } else {
@@ -2182,6 +2183,8 @@ export default function AddTaskFormDialog(props) {
                                     activityUpdated={activityUpdated}
                                     setActivityUpdated={setActivityUpdated}
                                     edgesUpdatable={true}
+                                    connections={connections}
+                                    setConnections={setConnections}
                                   />
 
                                   {/* {task && task.activityList && task.activityList.length ? <Typography>please click reset button to add a new task</Typography> : 
@@ -2402,13 +2405,14 @@ export default function AddTaskFormDialog(props) {
 
                             return;
                           } else if (!allActivitiesConnected) {
-                            if (toast && toast.current)
-                              toast.current.show({
-                                severity: "error",
-                                summary: "Error",
-                                detail: "all activities should be connected",
-                                life: 3000,
-                              });
+                           
+                            // if (toast && toast.current)
+                            //   toast.current.show({
+                            //     severity: "error",
+                            //     summary: "Error",
+                            //     detail: "all activities should be connected",
+                            //     life: 3000,
+                            //   });
 
                             return;
                           } else if (!task) {

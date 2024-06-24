@@ -13,6 +13,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { useEffect, useState } from "react";
 import { Container } from "@mui/material";
 import Tenant from "./Tenant/Tenant";
+import PlantPage from "./Tenant/PlantPage";
 
 export default function AdminRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -34,6 +35,7 @@ export default function AdminRoutes() {
           <>
             <Routes>
               <Route path="/tenant" element={<Tenant />} />
+              <Route path="/plant" element={<PlantPage />} />
               <Route
                 path="/*"
                 element={
