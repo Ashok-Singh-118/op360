@@ -162,7 +162,7 @@ const JobPerformer = () => {
   const fetchData = async () => {
     try {
       const responseUserGroup = await axios.get(
-        `http://localhost:8082/usermodule/userbyuserid?userId=${performer}`,
+        `http://localhost:8082/usermodule/userbyuserid?userId=${performer}&tenantId=${tenantid}`,
         {
           headers: {
             "Content-Type": "application/json",
@@ -345,10 +345,7 @@ const JobPerformer = () => {
   useEffect(() => {
     handleUseeffectFunctions();
   }, []);
-  useEffect(()=>{
-    console.log("All activity Details:",allActivityDetails)
-  },[allActivityDetails])
-
+ 
   useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -716,6 +713,7 @@ const JobPerformer = () => {
                               <Typography>{selectedDate}</Typography>
                             </Grid>
                             <AcitivityDetailTable
+                            tenantId={tenantid}
                               filter={filter}
                               setFilter={setFilter}
                               activityDetails={dateBasedRows}

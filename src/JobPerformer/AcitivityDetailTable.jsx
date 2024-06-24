@@ -19,7 +19,7 @@ import { styled } from '@mui/material/styles';
 import  axios  from 'axios'
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled}) {
+export default function ActivityDetailTable({ tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled}) {
   const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
   const [fileUrl, setFileUrl] = useState(null);
@@ -187,12 +187,13 @@ const handleFileUpload = (event,rowData) => {
   };
   const updateJobStatus=async(jobid)=>{
     try{
-      const response = await axios.put(`http://localhost:8084/tasks/updateJobStatus/${jobid}`,
+      const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/updateJobStatus/${jobid}`,
         {
            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
             
         }
       );
+      console.log("Updated job status:",response)
         if(response.ok)
             return true
       }catch{
@@ -203,7 +204,7 @@ const handleFileUpload = (event,rowData) => {
   const submitToDb=async(job)=>{
       try{
         console.log("Submit to db called")
-      const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
+      const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,

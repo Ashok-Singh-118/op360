@@ -132,7 +132,7 @@ export default function MiniDrawer({ children }) {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/userbyuserid?userId=" + userid,
+        `http://localhost:8082/usermodule/userbyuserid?userId= ${userid}&tenantId=${tenantId}`,
         options
       )
         .then((resp) => resp.json())
