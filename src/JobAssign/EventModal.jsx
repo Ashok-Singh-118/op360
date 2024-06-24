@@ -604,11 +604,11 @@ export default function EventModal({
         <InputLabel htmlFor="taskSelect">Task</InputLabel>
         <Select
           fullWidth
-          value={eventJobDetails.task.taskName}
+          value={eventJobDetails&&eventJobDetails.task.taskName}//!will change this
         // this is the taskname inside the task object
         >
-            <MenuItem key={eventJobDetails&&eventJobDetails.task.taskName} value={eventJobDetails&&eventJobDetails.task.taskName}>
-                {eventJobDetails&&eventJobDetails.task.activityList[0].taskName}
+            <MenuItem key={eventJobDetails&&eventJobDetails.task.taskName}value={eventJobDetails&&eventJobDetails.task.taskName}>
+            {eventJobDetails&&eventJobDetails.task.taskName}
                 {/* This will be jobname later i.e eventJobDetails.jobName */}
               </MenuItem>
 
@@ -619,7 +619,7 @@ export default function EventModal({
 
 <Grid item xs={12} >
 <TextField id="outlined-basic" label="JobName" variant="outlined" fullWidth disabled
-defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be later converted to Jobname 
+defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later converted to Jobname 
 //onChange={(e)=>{setCurrentJobName(e.target.value)}}
 //error={validationForJobDetailsForModal&&currentJobName===''}
 />

@@ -233,11 +233,11 @@ const JobAssign = () => {
 
         return {
           id: event.jobId,
-          title: event.taskname,
+          title: event.jobname,
           start: start,
           // end: end,
           eventEndTime: end,
-          description: `Priority: ${event.priority} Job ID: ${event.jobId} TaskName: ${event.taskname}`,
+          description: `Priority: ${event.priority} Job ID: ${event.jobId} JobName: ${event.jobname}`,
         };
       });
       console.log("Current Set Events : ", calendarEvents);
@@ -368,7 +368,7 @@ const JobAssign = () => {
       //   setFromdate(dayjs(dateselected.start));
       //   setSnackbarOpen(false)
       // }
-      setFromdate(dayjs());
+      setFromdate(dayjs(dateselected.startStr));
 
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
