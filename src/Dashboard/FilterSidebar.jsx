@@ -24,6 +24,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 import { object } from "yup";
+import TimelineContainer from "./TimelineContainer";
 
 export default function Dashboard() {
   const [visible, setVisible] = useState(false);
@@ -49,7 +50,8 @@ export default function Dashboard() {
   const [isTimelineClick, setIsTimelineClick] = useState(false);
 
   const [containerSize, setContainerSize] = useState("xl");
-
+  const tenantId = sessionStorage.getItem("tenantId");
+  // console.log("tenantId : ", tenantId);
   useEffect(() => {
     setLoading(true);
     fetchLogbooksAndAssets(fromDate, toDate, groupBy)
@@ -466,6 +468,26 @@ export default function Dashboard() {
                 {assetOrUserData && (
                   <div>
                     <ManufacturingTablesContainer
+                      manufacturingData={assetOrUserData}
+                      groupBy={groupBy}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+            {isTimelineClick && (
+              <>
+                {taskOrTagData && (
+                  <div>
+                    <TimelineContainer
+                      manufacturingData={taskOrTagData}
+                      groupBy={groupBy}
+                    />
+                  </div>
+                )}
+                {assetOrUserData && (
+                  <div>
+                    <TimelineContainer
                       manufacturingData={assetOrUserData}
                       groupBy={groupBy}
                     />
