@@ -162,7 +162,7 @@ const JobPerformer = () => {
   const fetchData = async () => {
     try {
       const responseUserGroup = await axios.get(
-        `http://localhost:8082/usermodule/userbyuserid?userId=${performer}&tenantId=${tenantid}`,
+        `http://localhost:8082/usermodule/userbyuseridandtenantid?userId=${performer}&tenantId=${tenantid}`,
         {
           headers: {
             "Content-Type": "application/json",
