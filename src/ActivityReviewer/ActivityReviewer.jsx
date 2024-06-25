@@ -19,6 +19,7 @@ import ActivityReviewTable from "./ActivityReviewTable";
 import SelfJobTable from "./SelfJobTable";
 import axios from "axios";
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
+import { decryptTokenId } from "../helper/AuthService";
 
 /*
 Row.propTypes = {
@@ -43,8 +44,8 @@ Row.propTypes = {
 export default function ActivityReviewer() {
   const [jobs, setJobs] = useState([]);
   // const reviewer='info@greenwave.co.in'
-  const reviewer = sessionStorage.getItem("username");
-  const tenantId = sessionStorage.getItem("tenantId");
+  const user = sessionStorage.getItem("username");
+  const reviewer=decryptTokenId(user)
   const [filter, setFilter] = useState("");
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);

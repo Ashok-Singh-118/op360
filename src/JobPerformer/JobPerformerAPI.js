@@ -2,6 +2,7 @@ import axios from 'axios'
 import { decryptTokenId } from '../helper/AuthService'
 const tenant=sessionStorage.getItem("tenantId")
 const user=sessionStorage.getItem("username")
+console.log("Inside Job perform file")
  const tenantid=tenant?decryptTokenId(tenant):null
  const performer=tenant?decryptTokenId(user):null
 export async function getuserbyuseridandtenantid(){
