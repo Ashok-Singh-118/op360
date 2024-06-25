@@ -1,5 +1,26 @@
+import AES from "crypto-js/aes";
+import Utf8 from "crypto-js/enc-utf8";
+
 // const DB_IP = process.env.REACT_APP_SERVERIP;
+
 const AUTH_API = "localhost:8097";
+const secretKey =
+  "a8F4m9Jk1Tz2Xy7L6R5Pk3D8Ws0Nv4Gh2Uz9Bk6Qw5Ty1Vz8Jk4Mn2Qw3Er5Tg7";
+
+// const AesEncryption = require("aes-encryption");
+// const aes = new AesEncryption();
+// aes.setSecretKey(
+//   "a8F4m9Jk1Tz2Xy7L6R5Pk3D8Ws0Nv4Gh2Uz9Bk6Qw5Ty1Vz8Jk4Mn2Qw3Er5Tg7"
+// );
+// // Note: secretKey must be 64 length of only valid HEX characters, 0-9, A, B, C, D, E and F
+// const encrypted = aes.encrypt("some-plain-text");
+
+export const decryptTokenId = async (encryptedTokenId) => {
+  const decryptedBytes = AES.decrypt(encryptedTokenId, secretKey);
+  const decrypted = decryptedBytes.toString(Utf8);
+  console.log("Decrypted tenantid:", decrypted);
+  return decrypted;
+};
 
 export const login = async (username, password) => {
   // if (localStorage.getItem("token") !== null) {
@@ -22,10 +43,17 @@ export const login = async (username, password) => {
     if (response.ok) {
       const res = await response.json();
       console.log("token : ", res);
+
+      const encryptedTenantId = AES.encrypt(res.tenantId, secretKey).toString();
+      console.log("Encrypted tenantid : ", encryptedTenantId);
+
+      const encryptedUserName = AES.encrypt(username, secretKey).toString();
+      console.log("Encrypted tenantid : ", encryptedUserName);
+
       await sessionStorage.setItem("token", res.token);
-      await sessionStorage.setItem("tenantId", res.tenantId);
-      await sessionStorage.setItem("username", username);
-      // sessionStorage.setItem("expire", res.expire);
+      await sessionStorage.setItem("tenantId", encryptedTenantId);
+      await sessionStorage.setItem("username", encryptedUserName);
+
       return true;
     } else {
       const errorResponse = await response.json();

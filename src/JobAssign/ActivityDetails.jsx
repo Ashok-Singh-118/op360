@@ -233,7 +233,8 @@ const handleSnackBarClose = (event, reason) => {
       //const duration = endTime.diff(startTime, 'millisecond');
       return createActivity(
         obj.taskId || null,
-        obj.taskName || null,
+        // obj.taskName || null,
+        null,
         obj.jobId || null,
         obj.activityId || null,
         obj.activityName || null,
@@ -443,6 +444,10 @@ const handleSnackBarClose = (event, reason) => {
         updatedObject.available = true;
       }
     }
+    else
+    {
+      updatedObject.available = false;
+    }
     updatedList[index] = updatedObject;
     setCurrentActivityDetailsObject(updatedList);
     setUserEditedActivityDetails(true);
@@ -502,6 +507,10 @@ const handleAssetChange = async(event, row, index) => {
         updatedObject.assetAvailable = true;
       }
     }
+    else
+    {
+      updatedObject.assetAvailable = false;
+    }
   }
   updatedList[index] = updatedObject;
   setCurrentActivityDetailsObject(updatedList);
@@ -544,6 +553,10 @@ const handleCopyToAllPerformers=async(event)=>
           } else {
             data.available = true;
           }
+        }
+        else
+        {
+          data.available = false;
         }
         data.performer = currentperformer;
         data.approver = currentapprover;

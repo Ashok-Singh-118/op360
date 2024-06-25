@@ -43,7 +43,7 @@ import {
   getAllCalendarAssignedEvents,
   getAllDepartmentMap,
   getOnEventClickJob,
-  saveJobDetails,
+  
 } from "./JobAssignAPI";
 import LinearProgress from "@mui/material/LinearProgress";
 import MuiAlert from "@mui/material/Alert";
@@ -56,6 +56,7 @@ import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker";
 import CircularProgress from "@mui/material/CircularProgress";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { RotatingLines } from "react-loader-spinner";
+import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
 // function _handleSubmit(values, actions, activeStep, setActiveStep) {
@@ -233,11 +234,11 @@ const JobAssign = () => {
 
         return {
           id: event.jobId,
-          title: event.taskname,
+          title: event.jobname,
           start: start,
           // end: end,
           eventEndTime: end,
-          description: `Priority: ${event.priority} Job ID: ${event.jobId} TaskName: ${event.taskname}`,
+          description: `Priority: ${event.priority} Job ID: ${event.jobId} JobName: ${event.jobname}`,
         };
       });
       console.log("Current Set Events : ", calendarEvents);
@@ -368,8 +369,11 @@ const JobAssign = () => {
       //   setFromdate(dayjs(dateselected.start));
       //   setSnackbarOpen(false)
       // }
-      setFromdate(dayjs());
-
+      setFromdate(dayjs(dateselected.startStr));
+      // if(dateselected.startStr===dayjs().)
+      console.log('Is Current Date ? ',dayjs().format('YYYY-MM-DD')===dateselected.startStr)
+      if(dayjs().format('YYYY-MM-DD')===dateselected.startStr)
+        setFromdate(dayjs());
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
       //   title,
@@ -495,7 +499,7 @@ const JobAssign = () => {
 
   function createJobDetails(
     task,
-    //jobName,
+    jobName,
     jobID,
     instrument,
     assigner,
@@ -511,7 +515,7 @@ const JobAssign = () => {
   ) {
     return {
       task: task || null,
-      // jobName:jobName||null, //This will be populated with the JobName
+      jobName:jobName||null, //This will be populated with the JobName
       jobID: jobID || null,
       instrument: instrument || null,
       assigner: assigner || null,
@@ -541,7 +545,7 @@ const JobAssign = () => {
   ) {
     return {
       creationTime: creationTime || null,
-      taskName: taskName || null, //This will be the taskname that will be selected by the user in Select Task
+      taskName: taskName || null, 
       taskId: taskId || null,
       status: status || null,
       reviewer: reviewer || null,
@@ -646,7 +650,8 @@ const JobAssign = () => {
     let currentTaskObj = createTask(
       null,
       //currentAssetForSelectedTask.taskName,
-      currentJobName,
+      // currentJobName,
+      null,
       currentAssetForSelectedTask.taskId,
       null,
       null,
@@ -659,6 +664,7 @@ const JobAssign = () => {
 
     let finalJob = createJobDetails(
       currentTaskObj,
+      currentJobName,
       "J" + dayjs().format("YYYYMMDDTHHmmssSSS"),
       null,
       // "info@greenwave.co.in", //This wiil further be changed dynamically
@@ -985,8 +991,8 @@ const JobAssign = () => {
     const pushedData = await Promise.all(
       finalRepeatableJobsArray.map(async (data) => {
         try {
-          const success = await saveJobDetails(data);
-          if (success) {
+          const success = await updateJobAndActivity(data);
+          if (success.status===200) {
             console.log("Job Saved Successfully");
             return data;
           }
@@ -1107,10 +1113,11 @@ const JobAssign = () => {
     //   allDay: calendarEv.allDay,
     // });
     console.log("Single Post Final Job => ", finalJob);
-    const success = await saveJobDetails(finalJob);
+    // const success = await saveJobDetails(finalJob);
+    const success = await updateJobAndActivity(finalJob);
 
     //const success=true
-    if (success) {
+    if (success.status===200) {
       console.log("Data has been posted successfully !");
       setSeverityText("Data saved successfully ! ");
       setSeverityType("success");

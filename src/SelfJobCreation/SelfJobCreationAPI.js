@@ -5,9 +5,20 @@ import axios from "axios";
 // const password = "pass123";
 // const encoded = btoa(username + ":" + password);
 
+const getTenantID=()=>
+  {
+    return sessionStorage.getItem("tenantId");
+  }
+
+
+  /*JOB API SERVER API */
+  const JOB_API='http://localhost:8099'
+
+const tenantId=getTenantID();
+
 export const getAssetLogbooks = async (assetId) => {
     try {
-      const response = await axios.get(`http://localhost:8099/selfJob/assetlogbooks/${assetId}`, {
+      const response = await axios.get(`${JOB_API}/selfJob/assetlogbooks/${assetId}/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -27,7 +38,7 @@ export const getAssetLogbooks = async (assetId) => {
 
   export const getpendingJobDetails = async (assetId) => {
     try {
-      const response = await axios.get(`http://localhost:8099/selfJob/pendingJobs/${assetId}`, {
+      const response = await axios.get(`${JOB_API}/selfJob/pendingJobs/${assetId}/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -44,17 +55,18 @@ export const getAssetLogbooks = async (assetId) => {
     }
   };
 
-  export const getAllActiveForms = async (userId) => {
+  export const getAllActiveForms = async (userId) => {//! Logbook API need to be changed
     try {
       console.log('UserId : ',userId)
-      const response = await axios.get(`http://localhost:8079/logbookreport/getLogbooksByUserId`, {
+      const response = await axios.get(`http://localhost:8079/logbookreport/getLogbooksByUserId/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
         params:
         {
-            userId:userId
+            userId:userId,
+            tenantId:tenantId
         }
       });
       if(response.data)
@@ -70,7 +82,7 @@ export const getAssetLogbooks = async (assetId) => {
 
   export const updateJobTime = async (assetDetails) => {
     try {
-      const response = await axios.put(`http://localhost:8099/selfJob/updateJob`, 
+      const response = await axios.put(`${JOB_API}/selfJob/updateJob/${tenantId}`, 
       assetDetails,
       {
         headers: {
@@ -92,7 +104,7 @@ export const getAssetLogbooks = async (assetId) => {
 
   export const createNewAutoJob = async (autojob) => {
     try {
-      const response = await axios.post(`http://localhost:8099/selfJob`, 
+      const response = await axios.post(`${JOB_API}/selfJob/${tenantId}`, 
       autojob,
       {
         headers: {

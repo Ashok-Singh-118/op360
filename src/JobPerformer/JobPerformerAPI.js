@@ -1,0 +1,70 @@
+import axios from 'axios'
+const tenantid=sessionStorage.getItem("tenantId")
+export async function getuserbyuseridandtenantid(){
+    try{
+      const performer=sessionStorage.getItem("username")
+      const responseUserGroup = await axios.get(
+        `http://localhost:8082/usermodule/userbyuseridandtenantid?userId=${performer}&tenantId=${tenantid}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
+          },
+        }
+      );
+      return responseUserGroup
+    }
+    catch(error)
+    {
+        console.log("Error in getuserbyuseridandtenantid",error)
+        
+    }
+}
+export async function fetchJobs(userlist)
+{
+    try{
+    const response = await axios.get(
+        `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
+        {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      return response
+    }
+    catch(error){
+        console.log("Error in fetchJobs:",fetchJobs)
+    }
+}
+export async function updateJobAndActivity(job){
+  try{
+        const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
+            headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            
+            },
+
+        })
+        return response;
+    }catch(error){
+        console.log("Error in updateJobandActivity:",error)
+    }
+    const updateJobStatus=async(jobid)=>{
+        try{
+          const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/updateJobStatus/${jobid}`,
+            {
+               Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+                
+            }
+          );
+          return response
+          }catch(error){
+              console.log("Error in updateJobStatus()",error)
+          }
+         
+      }
+}

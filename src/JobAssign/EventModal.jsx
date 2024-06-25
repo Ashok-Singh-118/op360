@@ -27,7 +27,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability, saveJobDetails } from "./JobAssignAPI";
+import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
 import Fab from '@mui/material/Fab';
 import AddIcon from '@mui/icons-material/Add';
 import UpgradeIcon from '@mui/icons-material/Upgrade';
@@ -40,6 +40,7 @@ Typography,
 } from "@mui/material";
 import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
 import { RotatingLines } from 'react-loader-spinner'
+import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -135,8 +136,8 @@ export default function EventModal({
       copyEventJob.scheduledJobStartTime=dayjs(eventJobDetails.scheduledJobStartTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
       copyEventJob.scheduledJobEndTime=dayjs(eventJobDetails.scheduledJobEndTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
       console.log('Job Details sent for Update => ',copyEventJob)
-      const success=await saveJobDetails(copyEventJob)
-      if(success)
+      const success=await updateJobAndActivity(copyEventJob)
+      if(success.status===200)
       {
         setEventModalClick(false)
         setSeverityText("Data Updated successfully ! ")
@@ -240,10 +241,58 @@ export default function EventModal({
   }
   
 
-//!for the first time its only  working 
+
     const handleFromDateChange = async(newvalue) => {
       console.log('handleFromDateChange() called ');
       console.log('The changed datetime() is : ',newvalue)
+
+
+      const currentTime = dayjs();
+      const selectedTime = dayjs(newvalue);
+  
+      const currentYear = currentTime.year();
+      const currentMonth = currentTime.month() + 1; //index starts from 0 for month count
+      const currentDay = currentTime.date();
+      const currentHour = currentTime.hour();
+      const currentMinute = currentTime.minute();
+  
+      const selectedYear = selectedTime.year();
+      const selectedMonth = selectedTime.month() + 1;
+      const selectedDay = selectedTime.date();
+      const selectedHour = selectedTime.hour();
+      const selectedMinute = selectedTime.minute();
+
+      if (
+        selectedYear < currentYear ||
+        (selectedYear === currentYear &&
+          (selectedMonth < currentMonth ||
+            (selectedMonth === currentMonth &&
+              (selectedDay < currentDay ||
+                (selectedDay === currentDay &&
+                  (selectedHour < currentHour ||
+                    (selectedHour === currentHour &&
+                      selectedMinute < currentMinute)))))))
+      ) {
+        console.log("Past Time selected !");
+        setSeverityText("Past time cannot be selected");
+        setSeverityType("error");
+        setSnackbarOpen(true);
+        const parsedEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
+        
+        parsedEventJobDetails.scheduledJobStartTime=dayjs(parsedEventJobDetails.scheduledJobStartTime).second(0).millisecond(0).toISOString()
+        parsedEventJobDetails.scheduledJobEndTime=dayjs(parsedEventJobDetails.scheduledJobEndTime).second(0).millisecond(0).toISOString()
+         console.log('Reset Object ',parsedEventJobDetails)
+         setEventJobDetails(parsedEventJobDetails) 
+         setEventFromDateChange(dayjs(parsedEventJobDetails.scheduledJobStartTime).second(0).millisecond(0).toISOString())
+        setIsLoading(false)
+        // setFromDate(dayjs());
+        return;
+      }
+
+
+
+
+
       setIsLoading(true)
       // const copyPrevEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
       let copyEventJob = { ...eventJobDetails };
@@ -295,7 +344,8 @@ export default function EventModal({
         
         return createActivity(
           obj.taskId || null,
-          obj.taskName || null,
+          // obj.taskName || null,
+          null,
           obj.jobId || null,
           obj.activityId || null,
           obj.activityName || null,
@@ -488,7 +538,7 @@ export default function EventModal({
       getAllApprover();
       fetchTagList();
       const parsedEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
-      setCopyPrevEventJobDetails(parsedEventJobDetails)
+      // setCopyPrevEventJobDetails(parsedEventJobDetails)
       setEventFromDateChange(parsedEventJobDetails.scheduledJobStartTime)
       // fetchAllUserData();
       
@@ -604,11 +654,11 @@ export default function EventModal({
         <InputLabel htmlFor="taskSelect">Task</InputLabel>
         <Select
           fullWidth
-          value={eventJobDetails.task.taskName}
+          value={eventJobDetails&&eventJobDetails.task.taskName}//!will change this
         // this is the taskname inside the task object
         >
-            <MenuItem key={eventJobDetails&&eventJobDetails.task.taskName} value={eventJobDetails&&eventJobDetails.task.taskName}>
-                {eventJobDetails&&eventJobDetails.task.activityList[0].taskName}
+            <MenuItem key={eventJobDetails&&eventJobDetails.task.taskName}value={eventJobDetails&&eventJobDetails.task.taskName}>
+            {eventJobDetails&&eventJobDetails.task.taskName}
                 {/* This will be jobname later i.e eventJobDetails.jobName */}
               </MenuItem>
 
@@ -619,7 +669,7 @@ export default function EventModal({
 
 <Grid item xs={12} >
 <TextField id="outlined-basic" label="JobName" variant="outlined" fullWidth disabled
-defaultValue={eventJobDetails&&eventJobDetails.task.taskName}//This will be later converted to Jobname 
+defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later converted to Jobname 
 //onChange={(e)=>{setCurrentJobName(e.target.value)}}
 //error={validationForJobDetailsForModal&&currentJobName===''}
 />

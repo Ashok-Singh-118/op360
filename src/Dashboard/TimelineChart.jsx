@@ -16,12 +16,13 @@ const transformData = (data) => {
 
   data.forEach((job) => {
     job.actvityList.forEach((activity) => {
-      chartData.push([
-        job.jobId,
-        activity.activityName,
-        new Date(activity.scheduledActivityStartTime),
-        new Date(activity.scheduledActivityEndTime),
-      ]);
+      const startTime = new Date(activity.actualActivityStartTime);
+      const endTime = new Date(activity.actualActivityEndTime);
+
+      // Check if both startTime and endTime are in the year 2000 or later
+      if (startTime.getFullYear() >= 2000 && endTime.getFullYear() >= 2000) {
+        chartData.push([job.jobId, activity.activityName, startTime, endTime]);
+      }
     });
   });
 
@@ -36,12 +37,14 @@ const TimelineChart = ({ key, jsonData, header, groupBy }) => {
   const options = {
     timeline: {
       showRowLabels: true,
-      colorByRowLabel: true,
+      colorByRowData: true,
       ShowChartTwoTone: true,
+      showBarLabels: true,
     },
     hAxis: {
-      format: "MMM dd, yyyy HH:mm:ss", // Display the date and time format
+      format: "MMM dd, yyyy HH:mm:ss",
     },
+    //avoidOverlappingGridLines: false,
   };
 
   return (
@@ -52,7 +55,7 @@ const TimelineChart = ({ key, jsonData, header, groupBy }) => {
           data={data}
           options={options}
           // width="100%"
-          height="300px"
+          // height="500px"
           legendToggle
           aria-label="Project Timeline Chart"
         />
