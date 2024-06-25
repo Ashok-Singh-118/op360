@@ -39,6 +39,7 @@ const JobReviewer = () => {
   const reviewer=decryptTokenId(user)
   const [showpipispinner,setShowpipispinner]=useState(true)
   const [isDisabled,setDisabled]=useState([])
+  const [renderTrigger,setRenderTrigger]=useState(0)
 
   const fetchData = async () => {
     try {
@@ -85,13 +86,17 @@ const JobReviewer = () => {
   const handleUseeffectFunctions=async()=>{
     await fetchData()
     setShowpipispinner(false)
-    setDisabled([])
   }
 
   React.useEffect(() => {
 
     handleUseeffectFunctions();
   }, []);
+  useEffect(()=>{
+    handleUseeffectFunctions();
+
+    setDisabled([])
+  },[renderTrigger])
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -203,6 +208,8 @@ const JobReviewer = () => {
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
                     <ApprovedTable
+                    renderTrigger={renderTrigger}
+                    setRenderTrigger={setRenderTrigger}
                       filter={filter}
                       setFilter={setFilter}
                       rows={jobs}

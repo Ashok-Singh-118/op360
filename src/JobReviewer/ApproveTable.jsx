@@ -36,7 +36,7 @@ const styles = {
   },
 };
 
-export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDisabled}) {
+export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDisabled,renderTrigger,setRenderTrigger}) {
   ////console.log("ROWS:::"+JSON.stringify(rows))
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
@@ -183,6 +183,7 @@ const handleFilterChange=(event)=>{
   }
 
   const handleApproveReject=(job,approveOrRejectValue)=>{
+
     const updatedJob = {
       ...job,
       
@@ -190,6 +191,7 @@ const handleFilterChange=(event)=>{
     };
     
     updateJobAndActivity(updatedJob)
+    setRenderTrigger(renderTrigger+1)
   }
 
   

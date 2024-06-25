@@ -20,7 +20,7 @@ import  axios  from 'axios'
 import { updateJobAndActivity } from "./JobPerformerAPI";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled}) {
+export default function ActivityDetailTable({ tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled,renderTrigger,setRenderTrigger}) {
   const [tableType,setTableType]=useState(null) 
   const [fileContent,setFileContent]=useState(null)
   const [fileUrl, setFileUrl] = useState(null);
@@ -88,8 +88,9 @@ const handleFilterChange=(event)=>{
   setFilter(event.target.value)
   }
 
-const handleFileUpload = (event,rowData) => {
+const handleFileUpload = async(event,rowData) => {
   setUploadFileDisabled([...uploadFileDisabled,rowData])
+  console.log("Handle file upload")
     const file = event.target.files[event.target.files.length - 1];
   if (file) {
     const reader = new FileReader();
@@ -130,7 +131,9 @@ const handleFileUpload = (event,rowData) => {
             }
         }
       })
-      updateJobAndActivity(tenantId,foundJob)
+      await updateJobAndActivity(foundJob)
+      setRenderTrigger(renderTrigger+1)
+  
   }
 
   const convertToDate=(date)=>{
@@ -146,7 +149,7 @@ const handleFileUpload = (event,rowData) => {
           return scheduledDate;
   }
   
-  const handleStartButtonClick = (data) => {
+  const handleStartButtonClick = async(data) => {
     setDisabled([...isDisabled,data])
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
@@ -183,7 +186,8 @@ const handleFileUpload = (event,rowData) => {
         }
     });
     setFileContent(null)
-    updateJobAndActivity(tenantId,foundJob)
+    await updateJobAndActivity(foundJob)
+    setRenderTrigger(renderTrigger+1)
   };
   
   const PaddedPaper = styled(Paper)(({ theme }) => ({

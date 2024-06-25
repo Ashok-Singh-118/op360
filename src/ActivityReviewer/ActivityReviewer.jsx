@@ -49,6 +49,7 @@ export default function ActivityReviewer() {
   const [filter, setFilter] = useState("");
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);
+  const [renderTrigger,setRenderTrigger]=useState(0)
 
   const fetchData = async () => {
     try {
@@ -62,11 +63,18 @@ export default function ActivityReviewer() {
   const handleUseeffectFunctions = async () => {
     await fetchData();
     setShowpipispinner(false);
-    setDisabled([]);
+    
   };
+  const handleRenderUseEffectOnStateChange=async()=>{
+    await handleUseeffectFunctions();
+    setDisabled([])
+  }
   React.useEffect(() => {
     handleUseeffectFunctions();
   }, []);
+  React.useEffect(() => {
+    handleRenderUseEffectOnStateChange();
+  }, [renderTrigger]);
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -111,6 +119,8 @@ export default function ActivityReviewer() {
                 </Paper>
                 <Paper elevation={4}>
                   <ActivityReviewTable
+                  renderTrigger={renderTrigger}
+                  setRenderTrigger={setRenderTrigger}
                     filter={filter}
                     setFilter={setFilter}
                     rows={jobs}
