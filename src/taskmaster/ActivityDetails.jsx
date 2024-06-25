@@ -340,13 +340,14 @@ export default function ActivityDetails(props) {
           );
 
           if (source && source.length) source = source[0];
-        }
+        
 
         target = task.activityList.filter(
           (activity) => activity.activityId === edge.target
         );
 
         if (target && target.length) target = target[0];
+      }
 
         return {
           taskId: task.taskId,
@@ -363,6 +364,14 @@ export default function ActivityDetails(props) {
         setActivityConnections(edgesData);
     }
   }, [edges]);
+
+
+  useEffect(() => {
+
+    if (typeof setConnections === "function")
+    setConnections(edges);
+
+  },[edges]);
 
   return (
     <>

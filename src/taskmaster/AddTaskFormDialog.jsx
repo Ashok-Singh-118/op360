@@ -99,10 +99,10 @@ export default function AddTaskFormDialog(props) {
   const [activitySelected, setActivitySelected] = useState(false);
   const [assetData, setAssetData] = useState([]);
   const [activityUpdated, setActivityUpdated] = useState(false);
-  const [allActivitiesConnected, setAllActivitiesConnected] = useState(true);
+  const [allActivitiesConnected, setAllActivitiesConnected] = useState(false);
   const [taskValid, setTaskValid] = useState(false);
   const [edges, setEdges] = useState([]);
-  const [connections,setConnections] = useState([]);
+  const [connections, setConnections] = useState([]);
 
   const stepperRef = useRef(null);
   const dataRef = useRef(null);
@@ -112,7 +112,7 @@ export default function AddTaskFormDialog(props) {
   useEffect(() => {
     console.log(location);
     // console.log('Current Reviewers : ',location.state.users)
-    
+
     setUsers(location.state.users.sort());
 
     setGroups(location.state.groups);
@@ -152,7 +152,7 @@ export default function AddTaskFormDialog(props) {
       if (selectedNode) assetName = selectedNode.assetName + "";
 
       console.log(assetName);
-      setLogbooks([])
+      setLogbooks([]);
       if (selectedNode)
         await fetch(
           "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
@@ -263,7 +263,7 @@ export default function AddTaskFormDialog(props) {
       status: "Not Ready",
       creator: sessionStorage.getItem("username"), // Assign the creator property from context
       creationTime: creationTime,
-      tenantId : sessionStorage.getItem("tenantId")
+      tenantId: sessionStorage.getItem("tenantId"),
     };
 
     setTask(task);
@@ -371,13 +371,13 @@ export default function AddTaskFormDialog(props) {
             // toast.current.show({severity:'success', summary: 'Success', detail:'Task saved', life: 3000});
 
             //alert("task added");
-            if(toast && toast.current)
-            toast.current.show({
-              severity: "success",
-              //summary: "success",
-              detail: "Task added",
-              life: 3000,
-            });
+            if (toast && toast.current)
+              toast.current.show({
+                severity: "success",
+                //summary: "success",
+                detail: "Task added",
+                life: 3000,
+              });
 
             setTaskAdded(!taskAdded);
 
@@ -901,8 +901,6 @@ export default function AddTaskFormDialog(props) {
     addActivity();
   };
 
-
-
   useEffect(() => {
     // const options = {
     //   method: "GET",
@@ -912,7 +910,7 @@ export default function AddTaskFormDialog(props) {
     const fetchAllActivityConnections = async () => {
       await fetch(
         "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          location.state.task.taskId
+          task.taskId
       )
         .then((resp) => resp.json())
         .then((data) => {
@@ -945,9 +943,8 @@ export default function AddTaskFormDialog(props) {
         });
     };
 
-    fetchAllActivityConnections();
+    if (task && task.taskId) fetchAllActivityConnections();
   }, [task, taskUpdated]);
-
 
   useEffect(() => {
     console.log(activityConnections);
@@ -1449,8 +1446,38 @@ export default function AddTaskFormDialog(props) {
     addActivity();
   };
 
-  const checkAllconnections = (connections) => {
+  // useEffect(() => {
 
+  //   console.log(connections);
+
+  //   checkAllconnections(connections);
+
+  // },[connections]);
+
+  useEffect(() => {
+    console.log(activityConnections);
+
+    if (task && task.activityList && task.activityList.length === 1) {
+      setAllActivitiesConnected(true);
+
+      return;
+
+    } else if (
+      task &&
+      task.activityList &&
+      task.activityList.length > 1 &&
+      activityConnections &&
+      activityConnections.length === 0
+    ) {
+      setAllActivitiesConnected(false);
+
+      return;
+    }
+
+    checkAllconnections(activityConnections);
+  }, [task,<ActivityDetails/>]);
+
+  const checkAllconnections = (connections) => {
     if (connections && connections.length) {
       let sourceList = connections.map((edgesData) => edgesData.sourceId);
 
@@ -1549,39 +1576,28 @@ export default function AddTaskFormDialog(props) {
     setSelectedActivity(act);
   }, [activitySelected]);
 
-
-  useEffect(() => {
-
-    console.log(activityConnections);
-
-    checkAllconnections(activityConnections);
-    
-  }, [activityConnections]);
-
-  const getAllTask=async()=>
-    {
-      const options = {
-        method: "GET",
-        headers: {
-          accept: "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
-      try
-      {
-     const response= await fetch("http://localhost:8095/tasks/alltasks", options)
-      if(response.ok)
-        {
-          const data= await response.json()
-          console.log('Data received : ',data)
-         return data.payload;
-        }
-        return null;
+  const getAllTask = async () => {
+    const options = {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    };
+    try {
+      const response = await fetch(
+        "http://localhost:8095/tasks/alltasks",
+        options
+      );
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Data received : ", data);
+        return data.payload;
       }
-      catch(e)
-      {
-        console.log('Error occurred while fetching task : ',e)
-      }
+      return null;
+    } catch (e) {
+      console.log("Error occurred while fetching task : ", e);
+    }
     //   .then((resp) => resp.json())
     //   .then((data) => {
     //     console.log("Newdata", data.payload);
@@ -1593,7 +1609,7 @@ export default function AddTaskFormDialog(props) {
     //     setValues(data.payload);
     //   })
     //  .catch((e) => console.log('Error Occurred : ',e));
-    }
+  };
 
   return (
     <>
@@ -1709,7 +1725,7 @@ export default function AddTaskFormDialog(props) {
                             value={assetGroup}
                             onChange={(e) => setAssetGroup(e.value)}
                             placeholder="Select Asset Group"
-                            filter  
+                            filter
                           />
                         </Grid>
                       </Grid>
@@ -1738,7 +1754,7 @@ export default function AddTaskFormDialog(props) {
                           // }}
                           // onClick={async() => {
                           //   const allTaskDetails= await getAllTask()
-                          //   console.log('All Task Details : ',allTaskDetails)  
+                          //   console.log('All Task Details : ',allTaskDetails)
                           //   if(allTaskDetails)
                           //     {
                           //   const isTaskAlreadyExist=allTaskDetails.find(task=>task.taskName.trim().toLowerCase()===taskName.toLowerCase())
@@ -1756,23 +1772,25 @@ export default function AddTaskFormDialog(props) {
                           //     }
                           //   }
 
-                          onClick={async() => {
-                            const allTaskDetails= await getAllTask()
-                            console.log('All Task Details : ',allTaskDetails)  
-                            if(allTaskDetails)
-                              {
-                            const isTaskAlreadyExist=allTaskDetails.find(task=>task.taskName.trim().toLowerCase()===taskName.toLowerCase())
-                            if(isTaskAlreadyExist)
-                              {
-                            toast.current.show({
-                              severity: "error",
-                              summary: "Error",
-                              detail: "TaskName already exists !",
-                              life: 3000,
-                            });
-                            return;
-                          }
+                          onClick={async () => {
+                            const allTaskDetails = await getAllTask();
+                            console.log("All Task Details : ", allTaskDetails);
+                            if (allTaskDetails) {
+                              const isTaskAlreadyExist = allTaskDetails.find(
+                                (task) =>
+                                  task.taskName.trim().toLowerCase() ===
+                                  taskName.toLowerCase()
+                              );
+                              if (isTaskAlreadyExist) {
+                                toast.current.show({
+                                  severity: "error",
+                                  summary: "Error",
+                                  detail: "TaskName already exists !",
+                                  life: 3000,
+                                });
+                                return;
                               }
+                            }
                             let resp = taskDraftHandler();
                             if (resp === "ERROR") return;
                             if (task && dataRef) dataRef.current = task;
@@ -2183,7 +2201,6 @@ export default function AddTaskFormDialog(props) {
                                     activityUpdated={activityUpdated}
                                     setActivityUpdated={setActivityUpdated}
                                     edgesUpdatable={true}
-                                    connections={connections}
                                     setConnections={setConnections}
                                   />
 
@@ -2386,10 +2403,9 @@ export default function AddTaskFormDialog(props) {
                         icon="pi pi-arrow-right"
                         iconPos="right"
                         disabled={!allActivitiesConnected}
-                        style={{backgroundColor : 'red'}}
+                        // style={{backgroundColor : 'red'}}
                         onClick={() => {
                           setNextButtonClicked(!nextButtonClicked);
-
                           if (
                             task &&
                             task.activityList &&
@@ -2405,7 +2421,6 @@ export default function AddTaskFormDialog(props) {
 
                             return;
                           } else if (!allActivitiesConnected) {
-                           
                             // if (toast && toast.current)
                             //   toast.current.show({
                             //     severity: "error",
@@ -2472,33 +2487,75 @@ export default function AddTaskFormDialog(props) {
                           >
                             <Typography sx={{ ml: 7 }}>Task Name</Typography>
                           </Grid>
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography>{task ? task.taskName : ""}</Typography>
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography sx={{ ml: 7 }}>Description</Typography>
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography>
                               {task ? task.description : ""}
                             </Typography>
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography sx={{ ml: 7 }}>Approver</Typography>
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography>{task ? task.reviewer : ""}</Typography>
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb" , padding: "0.5rem",}} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography sx={{ ml: 7 }}>Groups</Typography>
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             {task && task.userGroupsList
                               ? task.userGroupsList.map((userGroup) => {
                                   return (
@@ -2512,11 +2569,23 @@ export default function AddTaskFormDialog(props) {
                               : ""}
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             <Typography sx={{ ml: 7 }}>Departments</Typography>
                           </Grid>
 
-                          <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
                             {task && task.userDeptsList
                               ? task.userDeptsList.map((userDept) => {
                                   return <Tag rounded value={userDept} />;
