@@ -1,10 +1,14 @@
 import axios from 'axios'
-const tenantid=sessionStorage.getItem("tenantId")
+import { decryptTokenId } from '../helper/AuthService'
+const tenant=sessionStorage.getItem("tenantId")
+const user=sessionStorage.getItem("username")
+const tenantid=decryptTokenId(tenant)
+const performer=decryptTokenId(user)
 export async function getuserbyuseridandtenantid(){
     try{
-      const performer=sessionStorage.getItem("username")
+      // const performer=sessionStorage.getItem("username")
       const responseUserGroup = await axios.get(
-        `http://localhost:8082/usermodule/userbyuseridandtenantid?userId=${performer}&tenantId=${tenantid}`,
+        `http://localhost:8082/usermodule/userbyuseridandtenantid/${performer}/${tenantid}`,
         {
           headers: {
             "Content-Type": "application/json",
