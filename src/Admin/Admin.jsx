@@ -39,6 +39,9 @@ import AddIcon from "@mui/icons-material/Add";
 import { Skeleton } from "primereact/skeleton";
 import EllipsisText from "../Dashboard/EllipsisText";
 
+import { decryptTokenId } from "../helper/AuthService";
+
+
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
 //     backgroundColor: theme.palette.common.black,
@@ -98,7 +101,7 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
         },
       };
 
@@ -129,7 +132,7 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
         },
       };
 
@@ -153,7 +156,7 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
         },
       };
 
@@ -178,7 +181,7 @@ export default function Admin() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
       },
     };
 

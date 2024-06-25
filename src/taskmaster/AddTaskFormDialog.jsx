@@ -155,8 +155,8 @@ export default function AddTaskFormDialog(props) {
       setLogbooks([]);
       if (selectedNode)
         await fetch(
-          "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
-            selectedNode.id,
+          "http://localhost:8088/api/assetGroups/" +
+            selectedNode.id+"/"+sessionStorage.getItem("tenantId"),
           options
         )
           .then((resp) => resp.json())

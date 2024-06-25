@@ -210,7 +210,7 @@ export default function TaskHome() {
     };
 
     const fetchAllAssetGroups = async () => {
-      await fetch("http://localhost:8088/api/assetgroups", options)
+      await fetch("http://localhost:8088/api/assetgroups"+sessionStorage.getItem("tenantId"), options)
         .then((resp) => resp.json())
         .then((data) => {
           setAllAssetGroups(data);

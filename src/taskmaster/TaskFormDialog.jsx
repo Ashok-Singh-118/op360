@@ -220,8 +220,8 @@ export default function TaskFormDialog(props) {
     const fetchLogbooks = async () => {
       if (selectedNode) {
         await fetch(
-          "http://localhost:8088/api/logbooks/nodeId?nodeName=" +
-            selectedNode.id,
+          "http://localhost:8088/getLogboooksByAssetId?assetId="
+           + selectedNode.id,
           options
         )
           .then((resp) => resp.json())
