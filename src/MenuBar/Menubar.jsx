@@ -22,7 +22,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Avatar, Button, Collapse, Tooltip } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import axios from "axios";
-import { logout } from "../helper/AuthService";
+import { decryptTokenId, logout } from "../helper/AuthService";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { fas } from "@fortawesome/free-solid-svg-icons";
@@ -108,8 +108,11 @@ export default function MiniDrawer({ children }) {
   const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
   const [openedChild, setOpenedChild] = React.useState([]);
-  const userid = sessionStorage.getItem("username");
-  const tenantId = sessionStorage.getItem("tenantId");
+  const user = sessionStorage.getItem("username");
+  const tenant = sessionStorage.getItem("tenantId");
+  const tenantId=decryptTokenId(tenant)
+  const userid=decryptTokenId(user)
+  console.log(`Tenant id and user in menubar:${tenantId},${userid}`)
   const [menuShow, setMenuShow] = React.useState(true);
   const [newCurrentUser, setnewCurrentUser] = React.useState("");
   const [logbookReports, setLogbookReports] = React.useState(null);
@@ -131,7 +134,7 @@ export default function MiniDrawer({ children }) {
         },
         
       };
-
+     
       await fetch(
         `http://localhost:8082/usermodule/userbyuseridandtenantid/${userid}/${tenantId}`,
         options
