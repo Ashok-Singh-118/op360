@@ -16,6 +16,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+
+import { getSelectedOptionTask } from "../userhome/UserGroupAPI";
 import { getAssetGroupsList } from "../Logbook Asset/LogbookAssetApi";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -26,7 +28,7 @@ import {
   getAllAssetGroups,
   getAllGroupId,
   getAllUserGroupsData,
-  getSelectedOptionTask,
+  
 } from "./JobAssignAPI";
 import { List } from "@mui/icons-material";
 import ListSubheader from "@mui/material/ListSubheader";
@@ -480,7 +482,7 @@ const JobDetailForModal = ({
     setIsLoading(true)
 
     const selected_asset = event.target.value;
-    let allAssetGroup_data = await getSelectedOptionTask(event.target.value); //This particular API is returning all assets so need to filter
+    let allAssetGroup_data =await getSelectedOptionTask(event.target.value) //This particular API is returning all assets so need to filter
     console.log("Asset Data from DB :  ", allAssetGroup_data);
 
     if (event?.target?.value?.toLowerCase() === "all") {

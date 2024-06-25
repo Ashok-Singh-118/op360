@@ -52,10 +52,10 @@ export default function ActivityReviewer() {
   const fetchData = async () => {
     try {
       
-      const response=await getActivitiesToReview(reviewer,tenantId)
+      const response=await getActivitiesToReview(reviewer)
       const data = response.data;
       setJobs(data);
-      console.log("reviewer",data.map((item)=>(item.priority)))
+      
     } catch {}
   };
   const handleUseeffectFunctions = async () => {

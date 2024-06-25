@@ -3,9 +3,19 @@ import axios from "axios";
 // const username = "user123";
 // const password = "pass123";
 // const encoded = btoa(username + ":" + password);
-const tenantId=sessionStorage.getItem("tenantId")
+const getTenantID=()=>
+  {
+    return sessionStorage.getItem("tenantId");
+  }
 
-export const getAllAssetGroups = async () => {
+const tenantId=getTenantID();
+
+ const JOB_API='http://localhost:8099'
+
+//  tenantId=async()= await sessionStorage.getItem("tenantId")
+//  tenantId=async()= await sessionStorage.getItem("tenantId")
+
+export const getAllAssetGroups = async () => {//!need to import later on
   try {
     const response = await axios.get(`http://localhost:8088/api/assetgroups/${tenantId}`, {
       headers: {
@@ -24,31 +34,31 @@ export const getAllAssetGroups = async () => {
   }
 };
 
-export const getSelectedOptionTask = async (selected_asset) => {
-  try {
-    console.log("getSelectedOptionTask() called ", selected_asset);
+// export const getSelectedOptionTask = async (selected_asset) => {
+//   try {
+//     console.log("getSelectedOptionTask() called ", selected_asset);
 
-    const response = await axios.get(
-      `http://localhost:8086/usergroup/jobAssetGroup/${selected_asset}/${tenantId} `,
-      {
-        headers: {
-          // ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`
-        },
-      }
-    );
-    //console.log("Current Response for Task Dropdown : ",response)
-    //The current response is giving all the groups information not to the selected option so i am filtering the data and returning that response
-    console.log("Response Data : ",response.data," Selected Option : ",selected_asset)
-    // let selectedOptionData=response.data.filter((element)=>element.assetGroup===selected_asset)
-    // console.log("Final Selected Option Data : ",selectedOptionData)
-    // return selectedOptionData;
-    return response.data;
-  } catch (error) {
-    console.error("Error for fetching the task dropdown value : ", error);
-    // return null;
-  }
-};
+//     const response = await axios.get(
+//       `http://localhost:8086/usergroup/jobAssetGroup/${selected_asset}/${tenantId} `,
+//       {
+//         headers: {
+//           // ////Authorization: "Basic " + encoded,
+//           Authorization: `Bearer ${sessionStorage.getItem("token")}`
+//         },
+//       }
+//     );
+//     //console.log("Current Response for Task Dropdown : ",response)
+//     //The current response is giving all the groups information not to the selected option so i am filtering the data and returning that response
+//     console.log("Response Data : ",response.data," Selected Option : ",selected_asset)
+//     // let selectedOptionData=response.data.filter((element)=>element.assetGroup===selected_asset)
+//     // console.log("Final Selected Option Data : ",selectedOptionData)
+//     // return selectedOptionData;
+//     return response.data;
+//   } catch (error) {
+//     console.error("Error for fetching the task dropdown value : ", error);
+//     // return null;
+//   }
+// };
 
 
 export const getAllUserGroupsData = async () => {
@@ -56,13 +66,13 @@ export const getAllUserGroupsData = async () => {
     console.log("getAllUserGroupsData() called ");
 
     const response = await axios.get(
-      `http://localhost:8082/usermodule/getallgroupnamesbytenantid`,
+      `http://localhost:8082/usermodule/getallgroupnamesbytenantid/${tenantId}`,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
-        params: { tenantId:tenantId }
+        // params: { tenantId:tenantId }
       }
     );
     console.log("Current Response for All UserGroups : ",response)
@@ -104,7 +114,7 @@ export const fetchAllUsers = async () => {
 
 export const getAllGroupId= async () => {
   try {
-    const response = await axios.get(`http://localhost:8099/jobassign/tags/${tenantId}`, {
+    const response = await axios.get(`${JOB_API}/jobassign/tags/${tenantId}`, {
       headers: {
         ////Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -125,7 +135,7 @@ export const getPerformerAvailability = async (start, stop, userId) => {
   try {
     console.log('getPerformerAvailability()')
     const response = await fetch(
-      `http://localhost:8099/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${userId}`,
+      `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${userId}`,
       {
         method: "GET",
         headers: {
@@ -154,7 +164,7 @@ export const getAssetAvailability = async (start, stop, assetId) => {
   try {
     console.log('getPerformerAvailability()')
     const response = await fetch(
-      `http://localhost:8099/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${assetId}`,
+      `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${assetId}`,
       {
         method: "GET",
         headers: {
@@ -182,34 +192,34 @@ export const getAssetAvailability = async (start, stop, assetId) => {
 
 
 
-export const saveJobDetails = async (job) => {
-  console.log("Job Details : ",job)
-  try {
-    const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/${job.task.taskId}/${job.jobID}/activities/activity`, 
-      job,
-      {
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json"
-        },
-      }
-    );
+// export const saveJobDetails = async (job) => {
+//   console.log("Job Details : ",job)
+//   try {
+//     const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/${job.task.taskId}/${job.jobID}/activities/activity`, 
+//       job,
+//       {
+//         headers: {
+//           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+//           "Content-Type": "application/json"
+//         },
+//       }
+//     );
 
-    if (response.status === 200) {
-      return true;
-    } else {
-      return false;
-    }
-  } catch (error) {
-    console.error("Error occurred while saving job details:", error);
-    return false;
-  }
-};
+//     if (response.status === 200) {
+//       return true;
+//     } else {
+//       return false;
+//     }
+//   } catch (error) {
+//     console.error("Error occurred while saving job details:", error);
+//     return false;
+//   }
+// };
 
 
 export const getAllDepartmentMap = async () => {
   try {
-    const response = await axios.get(`http://localhost:8099/jobassign/deptcredentials/${tenantId}`, {
+    const response = await axios.get(`${JOB_API}/jobassign/deptcredentials/${tenantId}`, {
       headers: {
         ////Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -229,7 +239,7 @@ export const getAllDepartmentMap = async () => {
 
 export const getAllCalendarAssignedEvents = async (userId) => {
   try {
-    const response = await axios.get(`http://localhost:8099/jobassign/events/${tenantId}?userId=${userId}`, {
+    const response = await axios.get(`${JOB_API}/jobassign/events/${tenantId}?userId=${userId}`, {
       headers: {
         //Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -249,7 +259,7 @@ export const getAllCalendarAssignedEvents = async (userId) => {
 export const getOnEventClickJob = async (start,stop,jobname) => {//taskname will later be converted to jobname
   try {
     console.log('getOnEventClickJob() called ')
-    const response = await axios.get(`http://localhost:8099/jobassign/jobdetails/${tenantId}`, {
+    const response = await axios.get(`${JOB_API}/jobassign/jobdetails/${tenantId}`, {
       headers: {
         //Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -271,7 +281,7 @@ export const getOnEventClickJob = async (start,stop,jobname) => {//taskname will
 export const deleteJobDetails = async (job) => {
   console.log("Job Details to Detete: ",job)
   try {
-    const response = await axios.delete(`http://localhost:8099/jobassign/deletejobs/${tenantId}`, 
+    const response = await axios.delete(`${JOB_API}/jobassign/deletejobs/${tenantId}`, 
     
       {
         headers: {

@@ -27,7 +27,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability, saveJobDetails } from "./JobAssignAPI";
+import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
 import Fab from '@mui/material/Fab';
 import AddIcon from '@mui/icons-material/Add';
 import UpgradeIcon from '@mui/icons-material/Upgrade';
@@ -40,6 +40,7 @@ Typography,
 } from "@mui/material";
 import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
 import { RotatingLines } from 'react-loader-spinner'
+import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -135,8 +136,8 @@ export default function EventModal({
       copyEventJob.scheduledJobStartTime=dayjs(eventJobDetails.scheduledJobStartTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
       copyEventJob.scheduledJobEndTime=dayjs(eventJobDetails.scheduledJobEndTime).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
       console.log('Job Details sent for Update => ',copyEventJob)
-      const success=await saveJobDetails(copyEventJob)
-      if(success)
+      const success=await updateJobAndActivity(copyEventJob)
+      if(success.status===200)
       {
         setEventModalClick(false)
         setSeverityText("Data Updated successfully ! ")
@@ -240,10 +241,58 @@ export default function EventModal({
   }
   
 
-//!for the first time its only  working 
+
     const handleFromDateChange = async(newvalue) => {
       console.log('handleFromDateChange() called ');
       console.log('The changed datetime() is : ',newvalue)
+
+
+      const currentTime = dayjs();
+      const selectedTime = dayjs(newvalue);
+  
+      const currentYear = currentTime.year();
+      const currentMonth = currentTime.month() + 1; //index starts from 0 for month count
+      const currentDay = currentTime.date();
+      const currentHour = currentTime.hour();
+      const currentMinute = currentTime.minute();
+  
+      const selectedYear = selectedTime.year();
+      const selectedMonth = selectedTime.month() + 1;
+      const selectedDay = selectedTime.date();
+      const selectedHour = selectedTime.hour();
+      const selectedMinute = selectedTime.minute();
+
+      if (
+        selectedYear < currentYear ||
+        (selectedYear === currentYear &&
+          (selectedMonth < currentMonth ||
+            (selectedMonth === currentMonth &&
+              (selectedDay < currentDay ||
+                (selectedDay === currentDay &&
+                  (selectedHour < currentHour ||
+                    (selectedHour === currentHour &&
+                      selectedMinute < currentMinute)))))))
+      ) {
+        console.log("Past Time selected !");
+        setSeverityText("Past time cannot be selected");
+        setSeverityType("error");
+        setSnackbarOpen(true);
+        const parsedEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
+        
+        parsedEventJobDetails.scheduledJobStartTime=dayjs(parsedEventJobDetails.scheduledJobStartTime).second(0).millisecond(0).toISOString()
+        parsedEventJobDetails.scheduledJobEndTime=dayjs(parsedEventJobDetails.scheduledJobEndTime).second(0).millisecond(0).toISOString()
+         console.log('Reset Object ',parsedEventJobDetails)
+         setEventJobDetails(parsedEventJobDetails) 
+         setEventFromDateChange(dayjs(parsedEventJobDetails.scheduledJobStartTime).second(0).millisecond(0).toISOString())
+        setIsLoading(false)
+        // setFromDate(dayjs());
+        return;
+      }
+
+
+
+
+
       setIsLoading(true)
       // const copyPrevEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
       let copyEventJob = { ...eventJobDetails };
