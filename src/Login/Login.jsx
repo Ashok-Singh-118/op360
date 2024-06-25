@@ -16,7 +16,6 @@ import {
   Snackbar,
   Slide,
 } from "@mui/material";
-
 import GoogleIcon from "@mui/icons-material/Google";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import loginImage from "../Image/bg-login.png";
