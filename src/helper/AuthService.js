@@ -44,15 +44,15 @@ export const login = async (username, password) => {
       const res = await response.json();
       console.log("token : ", res);
 
-      const plaintext = res.tenantId;
-      const encrypted = AES.encrypt(plaintext, secretKey).toString();
-      console.log("Encrypted tenantid : ", encrypted);
+      const encryptedTenantId = AES.encrypt(res.tenantId, secretKey).toString();
+      console.log("Encrypted tenantid : ", encryptedTenantId);
+
+      const encryptedUserName = AES.encrypt(username, secretKey).toString();
+      console.log("Encrypted tenantid : ", encryptedUserName);
 
       await sessionStorage.setItem("token", res.token);
-      await sessionStorage.setItem("tenantId", encrypted);
-      await sessionStorage.setItem("username", username);
-
-      console.log("decryptTokenId : ", await decryptTokenId(encrypted));
+      await sessionStorage.setItem("tenantId", encryptedTenantId);
+      await sessionStorage.setItem("username", encryptedUserName);
 
       return true;
     } else {
