@@ -538,7 +538,7 @@ export default function EventModal({
       getAllApprover();
       fetchTagList();
       const parsedEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
-      setCopyPrevEventJobDetails(parsedEventJobDetails)
+      // setCopyPrevEventJobDetails(parsedEventJobDetails)
       setEventFromDateChange(parsedEventJobDetails.scheduledJobStartTime)
       // fetchAllUserData();
       
