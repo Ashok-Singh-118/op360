@@ -15,7 +15,7 @@ const secretKey =
 // // Note: secretKey must be 64 length of only valid HEX characters, 0-9, A, B, C, D, E and F
 // const encrypted = aes.encrypt("some-plain-text");
 
-export const decryptTokenId = async (encryptedTokenId) => {
+export const decryptTokenId = (encryptedTokenId) => {
   const decryptedBytes = AES.decrypt(encryptedTokenId, secretKey);
   const decrypted = decryptedBytes.toString(Utf8);
   console.log("Decrypted tenantid:", decrypted);
@@ -48,7 +48,10 @@ export const login = async (username, password) => {
       console.log("Encrypted tenantid : ", encryptedTenantId);
 
       const encryptedUserName = AES.encrypt(username, secretKey).toString();
-      console.log("Encrypted tenantid : ", encryptedUserName);
+      console.log("Encrypted username : ", encryptedUserName);
+
+      console.log("decrypted tenentid : ", decryptTokenId(encryptedTenantId));
+      console.log("decrypted username : ", decryptTokenId(encryptedUserName));
 
       await sessionStorage.setItem("token", res.token);
       await sessionStorage.setItem("tenantId", encryptedTenantId);
