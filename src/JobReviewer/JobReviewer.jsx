@@ -17,6 +17,7 @@ import ApprovedTable from "./ApproveTable";
 import axios from "axios";
 import Chart from "./Chart";
 import { useNavigate } from "react-router-dom";
+import { fetchApprovedJobsCount, fetchJobsToReview } from "./JobReviewerAPI";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -38,27 +39,12 @@ const JobReviewer = () => {
 
   const fetchData = async () => {
     try {
-      const username = "user123";
-      const password = "pass123";
-
-      // Encode the username and password in base64
-      const credentials = btoa(`${username}:${password}`);
-
-      const response = await axios.get(
-        `http://localhost:8099/jobs/jobreview/${reviewer}`,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response=await fetchJobsToReview(reviewer)
       const data = response.data;
       let jobDetails = data.map((job) => ({
         ...job,
         reviewStarted: isReviewStarted(job),
       }));
-      console.log("Job Details:",jobDetails)
       
       let pendingCountUpdate = 0;
       let approvedCountUpdate = 0;
@@ -76,20 +62,13 @@ const JobReviewer = () => {
       setRejectedCount(rejectedCountUpdate);
       setJobs(jobDetails);
 
-      const responseApprovedCount = await axios.get(
-        `http://localhost:8084/tasks/getCompletedJobCount/${reviewer}`,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const responseApprovedCount = await fetchApprovedJobsCount(reviewer)
       let approvedJobCount = responseApprovedCount.data;
       console.log("ApprovedJob count:", approvedJobCount);
       setApprovedCount(approvedJobCount);
-    } catch {}
+    } catch(error) {
+      console.log("Error in fetchData",error)
+    }
   };
   const isReviewStarted = (row) => {
     const check = row.task.activityList.every((activity) => {

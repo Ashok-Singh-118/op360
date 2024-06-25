@@ -20,6 +20,7 @@ import { Link, json, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from './ConfirmationDialog';
 import Timeline from './Timeline';
 import CustomTimeline from './Timeline';
+import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
 
 const styles = {
   typography: {
@@ -178,7 +179,7 @@ const handleFilterChange=(event)=>{
       reviewerIntimationTime:new Date(),
       jobStatus:'Review Started'
     };
-    submitToDb(updatedJob)
+    updateJobAndActivity(updatedJob)
   }
 
   const handleApproveReject=(job,approveOrRejectValue)=>{
@@ -188,27 +189,10 @@ const handleFilterChange=(event)=>{
       jobStatus:approveOrRejectValue
     };
     
-    submitToDb(updatedJob)
+    updateJobAndActivity(updatedJob)
   }
 
-  const submitToDb=async(job)=>{
-    try{
-      const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
-          "Content-Type": "application/json"
-        },
-            
-        
-      });
-      if(response.ok)
-          return true
-    }catch{
-        return false
-    }
-    return false
-}
+  
   return (
     <Box>
       <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
@@ -271,7 +255,7 @@ const handleFilterChange=(event)=>{
                   </IconButton>
                 </TableCell>
                 <TableCell align="right">
-                  <Tooltip title={row.jobID}><Typography>{row.task.taskName}</Typography></Tooltip>
+                  <Tooltip title={row.jobID}><Typography>{row.jobName}</Typography></Tooltip>
                 </TableCell>
                 <TableCell align="left">{row.groupId}</TableCell>
                 

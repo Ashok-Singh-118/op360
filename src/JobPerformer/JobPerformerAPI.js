@@ -1,9 +1,9 @@
 import axios from 'axios'
+const tenantid=sessionStorage.getItem("tenantId")
 export async function getuserbyuseridandtenantid(){
     try{
       const performer=sessionStorage.getItem("username")
-      const tenantid=sessionStorage.getItem("tenantId")
-    const responseUserGroup = await axios.get(
+      const responseUserGroup = await axios.get(
         `http://localhost:8082/usermodule/userbyuseridandtenantid?userId=${performer}&tenantId=${tenantid}`,
         {
           headers: {
@@ -23,7 +23,6 @@ export async function getuserbyuseridandtenantid(){
 }
 export async function fetchJobs(userlist)
 {
- const tenantid=sessionStorage.getItem("tenantId")
     try{
     const response = await axios.get(
         `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
@@ -41,9 +40,8 @@ export async function fetchJobs(userlist)
     }
 }
 export async function updateJobAndActivity(job){
-  const tenantId=sessionStorage.getItem("tenantId")  
   try{
-        const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
+        const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
             headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -57,7 +55,7 @@ export async function updateJobAndActivity(job){
     }
     const updateJobStatus=async(jobid)=>{
         try{
-          const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/updateJobStatus/${jobid}`,
+          const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/updateJobStatus/${jobid}`,
             {
                Authorization: `Bearer ${sessionStorage.getItem("token")}`,
                 
