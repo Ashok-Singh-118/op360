@@ -1,5 +1,7 @@
 import axios from 'axios'
-const tenantId= sessionStorage.getItem("tenantId")
+import { decryptTokenId } from '../helper/AuthService';
+const tenant=sessionStorage.getItem("tenantId")
+const tenantId=tenant?decryptTokenId(tenant):null
         
 export async function fetchJobsToReview(reviewer){
     try{
