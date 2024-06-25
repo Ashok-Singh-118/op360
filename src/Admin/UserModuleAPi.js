@@ -1,4 +1,6 @@
 import axios from "axios";
+import { decryptTokenId } from "../helper/AuthService";
+
 
 
 export const getAllUserGroupsData = async () => {
@@ -6,7 +8,7 @@ export const getAllUserGroupsData = async () => {
       console.log("getAllUserGroupsData() called ");
   
       const response = await axios.get(
-        `http://localhost:8082/usermodule/getalldeptartmentsbytenantid/${sessionStorage.getItem("tenantId")}`,
+        `http://localhost:8082/usermodule/getalldeptartmentsbytenantid/${decryptTokenId(sessionStorage.getItem("tenantId"))}`,
         {
           headers: {
             ////Authorization: "Basic " + encoded,
