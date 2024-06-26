@@ -133,6 +133,7 @@ export default function ActivityReviewTable({
     setRemarks(event.target.value);
   };
   const handleReview = (job, activity) => {
+    console.log("Handle review")
     setDisabled([...isDisabled, activity]);
     var options = {
       timeZone: "Asia/Kolkata",
@@ -176,6 +177,7 @@ export default function ActivityReviewTable({
   };
 
   const handleApproveReject = (job, activity, approveOrRejectValue) => {
+    console.log("Handle approve or reject")
     setDisabled([...isDisabled, activity]);
     var options = {
       timeZone: "Asia/Kolkata",

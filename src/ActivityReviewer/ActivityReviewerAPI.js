@@ -5,7 +5,7 @@ const tenantId=tenant?decryptTokenId(tenant):null
 export async function getActivitiesToReview(reviewer) {
     try{
     const response = await axios.get(
-        `http://localhost:8099/jobs/jobreview/${reviewer}/${tenantId}`,
+        `http://localhost:8099/jobs/activityreview/${reviewer}/${tenantId}`,
         {
           headers: {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,
