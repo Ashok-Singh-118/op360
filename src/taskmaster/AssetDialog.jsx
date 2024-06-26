@@ -42,6 +42,11 @@ export default function AssetDialog(props) {
 
   console.log(assetData);
 
+  console.log(logbooks);
+
+  if(logbooks.includes(null))
+    logbooks = logbooks.filter(logbook => logbook != null);
+
   useEffect(() => {
     console.log(selectedLogbook);
 
@@ -149,7 +154,7 @@ export default function AssetDialog(props) {
             <Dropdown
               options={logbooks}
               name="Select Logbooks"
-              optionLabel="lookbookname"
+              // optionLabel="lookbookname"
               value={selectedLogbook}
               onChange={(e) => {
                 logbookDropdoenHandler(e);

@@ -78,9 +78,11 @@ const JobPerformer = () => {
   const [showpipispinner,setShowpipispinner]=useState(true)
   const [isDisabledButton,setDisabledButton]=useState([])
   const [uploadFileDisabled,setUploadFileDisabled]=useState([])
+  
   //State to call use effect on change
   const [renderTrigger,setRenderTrigger]=useState(0)
-   //const performer='ashok.singh@greenwave.co.in'
+  
+  //const performer='ashok.singh@greenwave.co.in'
   const user = sessionStorage.getItem("username");
   const performer=decryptTokenId(user)
   // const tenantid=sessionStorage.getItem("tenantId")
@@ -326,13 +328,20 @@ const JobPerformer = () => {
   const handleUseeffectFunctions=async()=>{
     await fetchData()
     setShowpipispinner(false)
-    setDisabledButton([])
-    setUploadFileDisabled([])
+    
   }
   useEffect(() => {
     handleUseeffectFunctions();
   }, []);
  
+  useEffect(() => {
+    handleCallUseEffectOnValueChange()
+  }, [renderTrigger]);
+ const handleCallUseEffectOnValueChange=async()=>{
+  await handleUseeffectFunctions();
+  setDisabledButton([])
+  setUploadFileDisabled([])
+  }
   useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -655,7 +664,8 @@ const JobPerformer = () => {
                               <TabPanel value="1">
                                 <AcitivityDetailTable
                                   filter={filter}
-                                  
+                                  renderTrigger={renderTrigger}
+                                  setRenderTrigger={setRenderTrigger}
                                   setFilter={setFilter}
                                   activityDetails={currentActivityDetails}
                                   setActivityDetails={setCurrentActivityDetails}
@@ -668,7 +678,8 @@ const JobPerformer = () => {
                               <TabPanel value="2">
                                 <AcitivityDetailTable
                                   filter={filter}
-                                  
+                                  setRenderTrigger={setRenderTrigger}
+                                  renderTrigger={renderTrigger}
                                   setFilter={setFilter}
                                   activityDetails={pendingActivityDetails}
                                   setActivityDetails={setPendingActivityDetails}
@@ -681,8 +692,9 @@ const JobPerformer = () => {
                               </TabPanel>
                               <TabPanel value="3">
                                 <AcitivityDetailTable
-                                
-                                  filter={filter}
+                                  setRenderTrigger={setRenderTrigger}
+                                  renderTrigger={renderTrigger}
+                                filter={filter}
                                   setFilter={setFilter}
                                   activityDetails={upcomingActivityDetails}
                                   setActivityDetails={
@@ -703,6 +715,8 @@ const JobPerformer = () => {
                               <Typography>{selectedDate}</Typography>
                             </Grid>
                             <AcitivityDetailTable 
+                              setRenderTrigger={setRenderTrigger}
+                              renderTrigger={renderTrigger}
                               filter={filter}
                               setFilter={setFilter}
                               activityDetails={dateBasedRows}

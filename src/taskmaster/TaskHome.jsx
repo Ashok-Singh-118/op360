@@ -31,6 +31,7 @@ import "primeicons/primeicons.css"; // Icons
 import "primeflex/primeflex.css"; // Flex utilities (optional)
 import TouchRipple from "@mui/material/ButtonBase/TouchRipple";
 import { Gauge, gaugeClasses } from "@mui/x-charts";
+import { decryptTokenId } from "../helper/AuthService";
 
 export default function TaskHome() {
   const [allTasks, setAllTasks] = useState([]);
@@ -210,7 +211,7 @@ export default function TaskHome() {
     };
 
     const fetchAllAssetGroups = async () => {
-      await fetch("http://localhost:8088/api/assetgroups"+sessionStorage.getItem("tenantId"), options)
+      await fetch("http://localhost:8088/api/assetgroups/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
           setAllAssetGroups(data);

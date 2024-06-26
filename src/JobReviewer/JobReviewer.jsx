@@ -18,6 +18,8 @@ import axios from "axios";
 import Chart from "./Chart";
 import { useNavigate } from "react-router-dom";
 import { fetchApprovedJobsCount, fetchJobsToReview } from "./JobReviewerAPI";
+import { decrypt } from "crypto-js/aes";
+import { decryptTokenId } from "../helper/AuthService";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -33,9 +35,11 @@ const JobReviewer = () => {
   const [filter, setFilter] = useState("");
   const navigate = useNavigate();
   // const reviewer='info@greenwave.co.in'
-  const reviewer = sessionStorage.getItem("username");
+  const user = sessionStorage.getItem("username");
+  const reviewer=decryptTokenId(user)
   const [showpipispinner,setShowpipispinner]=useState(true)
   const [isDisabled,setDisabled]=useState([])
+  const [renderTrigger,setRenderTrigger]=useState(0)
 
   const fetchData = async () => {
     try {
@@ -82,13 +86,17 @@ const JobReviewer = () => {
   const handleUseeffectFunctions=async()=>{
     await fetchData()
     setShowpipispinner(false)
-    setDisabled([])
   }
 
   React.useEffect(() => {
 
     handleUseeffectFunctions();
   }, []);
+  useEffect(()=>{
+    handleUseeffectFunctions();
+
+    setDisabled([])
+  },[renderTrigger])
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -200,6 +208,8 @@ const JobReviewer = () => {
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
                     <ApprovedTable
+                    renderTrigger={renderTrigger}
+                    setRenderTrigger={setRenderTrigger}
                       filter={filter}
                       setFilter={setFilter}
                       rows={jobs}

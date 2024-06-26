@@ -19,6 +19,7 @@ import ActivityReviewTable from "./ActivityReviewTable";
 import SelfJobTable from "./SelfJobTable";
 import axios from "axios";
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
+import { decryptTokenId } from "../helper/AuthService";
 
 /*
 Row.propTypes = {
@@ -43,11 +44,12 @@ Row.propTypes = {
 export default function ActivityReviewer() {
   const [jobs, setJobs] = useState([]);
   // const reviewer='info@greenwave.co.in'
-  const reviewer = sessionStorage.getItem("username");
-  const tenantId = sessionStorage.getItem("tenantId");
+  const user = sessionStorage.getItem("username");
+  const reviewer=decryptTokenId(user)
   const [filter, setFilter] = useState("");
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);
+  const [renderTrigger,setRenderTrigger]=useState(0)
 
   const fetchData = async () => {
     try {
@@ -61,11 +63,18 @@ export default function ActivityReviewer() {
   const handleUseeffectFunctions = async () => {
     await fetchData();
     setShowpipispinner(false);
-    setDisabled([]);
+    
   };
+  const handleRenderUseEffectOnStateChange=async()=>{
+    await handleUseeffectFunctions();
+    setDisabled([])
+  }
   React.useEffect(() => {
     handleUseeffectFunctions();
   }, []);
+  React.useEffect(() => {
+    handleRenderUseEffectOnStateChange();
+  }, [renderTrigger]);
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -110,6 +119,8 @@ export default function ActivityReviewer() {
                 </Paper>
                 <Paper elevation={4}>
                   <ActivityReviewTable
+                  renderTrigger={renderTrigger}
+                  setRenderTrigger={setRenderTrigger}
                     filter={filter}
                     setFilter={setFilter}
                     rows={jobs}

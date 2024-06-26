@@ -44,6 +44,7 @@ import { Toast } from "primereact/toast";
 // import { Splitter, SplitterPanel } from "primereact/splitter";
 // import { Container, Row, Col } from "react-bootstrap";
 import HomeIcon from "@mui/icons-material/Home";
+import { decryptTokenId } from "../helper/AuthService";
 
 export default function AddTaskFormDialog(props) {
   const [activeIndex, setActiveIndex] = useState(1);
@@ -155,15 +156,22 @@ export default function AddTaskFormDialog(props) {
       setLogbooks([]);
       if (selectedNode)
         await fetch(
-          "http://localhost:8088/api/assetGroups/" +
-            selectedNode.id+"/"+sessionStorage.getItem("tenantId"),
+          "http://localhost:8088/api/logbookbyasset/" +
+            selectedNode.id+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())
           .then((data) => {
-            setLogbooks(data);
 
-            console.log("logbooks", data);
+            let logbooks = [];
+
+            if(data)
+             logbooks =  data.map((ele) => ele.LogbookName);
+
+            // if(logbooks && logbooks.length)
+            setLogbooks(logbooks);
+
+            console.log("logbooks", logbooks);
 
             // if(data &&  data.logbooksList && data.logbooksList.length === 0)
             // toast.current.show({severity:'error', summary: 'Error', detail:'No logbooks found for this asset', life: 3000});
@@ -185,7 +193,7 @@ export default function AddTaskFormDialog(props) {
     const fetchAssetTreeByAssetGroup = async () => {
       if (assetGroup)
         await fetch(
-          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId,
+          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())

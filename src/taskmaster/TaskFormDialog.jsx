@@ -41,6 +41,7 @@ import {
   Typography,
 } from "@mui/material";
 import HomeIcon from "@mui/icons-material/Home";
+import { decryptTokenId } from "../helper/AuthService";
 // import { ToastContainer, toast } from 'react-toastify';
 
 export default function TaskFormDialog(props) {
@@ -194,7 +195,7 @@ export default function TaskFormDialog(props) {
 
     const fetchAssetTree = async () => {
       await fetch(
-        "http://localhost:8088/api/assetGroups/" + assetGroup.groupId,
+        "http://localhost:8088/api/assetGroups/" + assetGroup.groupId+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -221,7 +222,7 @@ export default function TaskFormDialog(props) {
       if (selectedNode) {
         await fetch(
           "http://localhost:8088/getLogboooksByAssetId?assetId="
-           + selectedNode.id,
+           + selectedNode.id+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())

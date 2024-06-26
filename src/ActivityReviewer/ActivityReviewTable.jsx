@@ -19,6 +19,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import { useNavigate } from "react-router-dom";
 import { Tag } from "primereact/tag";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import { render } from "@testing-library/react";
 
 const styles = {
   typography: {
@@ -40,6 +41,8 @@ export default function ActivityReviewTable({
   setFilter,
   isDisabled,
   setDisabled,
+  renderTrigger,
+  setRenderTrigger
 }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks, setRemarks] = useState(null);
@@ -219,8 +222,8 @@ export default function ActivityReviewTable({
         activityList: [{ ...updatedActivity }],
       },
     };
-    const isSaved = updateJobAndActivity(updatedJob);
-    if (isSaved === false) return;
+    updateJobAndActivity(updatedJob);
+    setRenderTrigger(renderTrigger+1)
   };
   const handleDownloadBlob = (file) => {
     console.log("File Download method invoked" + file);
@@ -398,7 +401,7 @@ export default function ActivityReviewTable({
                     </IconButton>
                   </TableCell>
                   <TableCell align="left">{row.jobID}</TableCell>
-                  <TableCell align="right">{row.task.taskName}</TableCell>
+                  <TableCell align="right">{row.jobName}</TableCell>
                   <TableCell align="right">
                     {convertToDate(row.scheduledJobStartTime)}
                   </TableCell>

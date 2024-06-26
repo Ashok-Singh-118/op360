@@ -2,8 +2,9 @@ import axios from 'axios'
 import { decryptTokenId } from '../helper/AuthService'
 const tenant=sessionStorage.getItem("tenantId")
 const user=sessionStorage.getItem("username")
-const tenantid=decryptTokenId(tenant)
-const performer=decryptTokenId(user)
+console.log("Inside Job perform file")
+ const tenantid=tenant?decryptTokenId(tenant):null
+ const performer=tenant?decryptTokenId(user):null
 export async function getuserbyuseridandtenantid(){
     try{
       // const performer=sessionStorage.getItem("username")
@@ -45,6 +46,7 @@ export async function fetchJobs(userlist)
 }
 export async function updateJobAndActivity(job){
   try{
+    console.log(`Update::::${tenantid}/${job.task.taskId}/${job.jobID}`)
         const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
             headers: {
             "Content-Type": "application/json",
