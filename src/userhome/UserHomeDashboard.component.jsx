@@ -14,6 +14,7 @@ import { Password } from "primereact/password";
 import { Toast } from "primereact/toast";
 import { Message } from "primereact/message";
 import { useNavigate } from "react-router-dom";
+import { decryptTokenId } from "../helper/AuthService";
 
 export default function UserHomeDashboard() {
   const [currentUser, setCurrentUser] = useState({});
@@ -40,7 +41,15 @@ export default function UserHomeDashboard() {
 
     //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
 
-    if (sessionStorage) setUserId(sessionStorage.getItem("username"));
+    let userID = '';
+
+    if (sessionStorage) {
+
+      userID = decryptTokenId(sessionStorage.getItem("username"));
+
+      setUserId(userID);
+
+    }
 
     const fetchUserDetailsByUserId = async () => {
       const options = {
@@ -52,7 +61,7 @@ export default function UserHomeDashboard() {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/userbyuserid?userId=" + userId,
+        "http://localhost:8082/usermodule/usermodule/userbyuseridandtenantid/"+userID+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
