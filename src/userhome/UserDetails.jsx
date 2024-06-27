@@ -108,7 +108,7 @@ export default function UserDetails(props) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user.allotedPages
+            {user && user.allotedPages
               ? user.allotedPages.map((page) => (
                   <Chip
                     rounded
