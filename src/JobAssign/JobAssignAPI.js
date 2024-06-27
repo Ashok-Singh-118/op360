@@ -1,14 +1,18 @@
 import axios from "axios";
+import { decryptTokenId } from '../helper/AuthService'
 
 // const username = "user123";
 // const password = "pass123";
 // const encoded = btoa(username + ":" + password);
 const getTenantID=()=>
   {
-    return sessionStorage.getItem("tenantId");
+    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const tenant= decryptTokenId(encryptedTenant)
+    console.log('Current Tenant ID : ',tenant)
+    return tenant;
   }
 
-const tenantId=getTenantID();
+// const tenantId=getTenantID();
 
  const JOB_API='http://localhost:8099'
 
@@ -17,6 +21,8 @@ const tenantId=getTenantID();
 
 export const getAllAssetGroups = async () => {//!need to import later on
   try {
+    const tenantId=getTenantID();
+
     const response = await axios.get(`http://localhost:8088/api/assetgroups/${tenantId}`, {
       headers: {
         // //Authorization: "Basic " + encoded,
@@ -64,6 +70,7 @@ export const getAllAssetGroups = async () => {//!need to import later on
 export const getAllUserGroupsData = async () => {
   try {
     console.log("getAllUserGroupsData() called ");
+    const tenantId=getTenantID();
 
     const response = await axios.get(
       `http://localhost:8082/usermodule/getallgroupnamesbytenantid/${tenantId}`,
@@ -114,6 +121,7 @@ export const fetchAllUsers = async () => {
 
 export const getAllGroupId= async () => {
   try {
+    const tenantId=getTenantID();
     const response = await axios.get(`${JOB_API}/jobassign/tags/${tenantId}`, {
       headers: {
         ////Authorization: "Basic " + encoded,
@@ -133,6 +141,7 @@ export const getAllGroupId= async () => {
 
 export const getPerformerAvailability = async (start, stop, userId) => {
   try {
+    const tenantId=getTenantID();
     console.log('getPerformerAvailability()')
     const response = await fetch(
       `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${userId}`,
@@ -163,6 +172,7 @@ export const getPerformerAvailability = async (start, stop, userId) => {
 export const getAssetAvailability = async (start, stop, assetId) => {
   try {
     console.log('getPerformerAvailability()')
+    const tenantId=getTenantID();
     const response = await fetch(
       `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${assetId}`,
       {
@@ -219,6 +229,7 @@ export const getAssetAvailability = async (start, stop, assetId) => {
 
 export const getAllDepartmentMap = async () => {
   try {
+    const tenantId=getTenantID();
     const response = await axios.get(`${JOB_API}/jobassign/deptcredentials/${tenantId}`, {
       headers: {
         ////Authorization: "Basic " + encoded,
@@ -239,6 +250,7 @@ export const getAllDepartmentMap = async () => {
 
 export const getAllCalendarAssignedEvents = async (userId) => {
   try {
+    const tenantId=getTenantID();
     const response = await axios.get(`${JOB_API}/jobassign/events/${tenantId}?userId=${userId}`, {
       headers: {
         //Authorization: "Basic " + encoded,
@@ -259,6 +271,7 @@ export const getAllCalendarAssignedEvents = async (userId) => {
 export const getOnEventClickJob = async (start,stop,jobname) => {//taskname will later be converted to jobname
   try {
     console.log('getOnEventClickJob() called ')
+    const tenantId=getTenantID();
     const response = await axios.get(`${JOB_API}/jobassign/jobdetails/${tenantId}`, {
       headers: {
         //Authorization: "Basic " + encoded,
@@ -281,6 +294,7 @@ export const getOnEventClickJob = async (start,stop,jobname) => {//taskname will
 export const deleteJobDetails = async (job) => {
   console.log("Job Details to Detete: ",job)
   try {
+    const tenantId=getTenantID();
     const response = await axios.delete(`${JOB_API}/jobassign/deletejobs/${tenantId}`, 
     
       {

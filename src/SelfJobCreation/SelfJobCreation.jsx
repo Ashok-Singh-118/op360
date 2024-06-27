@@ -46,6 +46,7 @@ import { useNavigate } from "react-router-dom";
 import SelectAssetModal from "./SelectAssetModal";
 import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
+import { decryptTokenId } from "../helper/AuthService";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -111,6 +112,8 @@ export default function SelfJobCreation() {
   const [assetGroupList, setAssetGroupList] = useState([]);
   const [selectedNode, setSelectedNode] = useState({});
 
+
+
   function formConstructor(formName, formId) {
     return {
       formName: formName,
@@ -149,7 +152,8 @@ export default function SelfJobCreation() {
   const fetchAllActiveForms = async () => {
     console.log("fetchAllActiveForms() called");
     // const userId='info@greenwave.co.in'
-    const userId = sessionStorage.getItem("username");
+    let userId = sessionStorage.getItem("username");
+    userId=decryptTokenId(userId)
     console.log("Current UserId : ", userId);
     const formList = await getAllActiveForms(userId);
     let map = new Map();
@@ -284,7 +288,7 @@ export default function SelfJobCreation() {
     }
 
     // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it wil change dynamically
-    setCurrentLogbookApprover(sessionStorage.getItem("username"));
+    setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem("username")));
   }
 
   const handleSelfApproverChange = (event) => {
@@ -293,7 +297,7 @@ export default function SelfJobCreation() {
     setBooleanSelfApproved(event.target.checked);
     if (checked) {
       // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
-      setCurrentLogbookApprover(sessionStorage.getItem("username"));
+      setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem("username")));
     } else {
       setCurrentLogbookApprover("");
     }
@@ -352,14 +356,14 @@ export default function SelfJobCreation() {
       generateJobId,
       generateActivityId,
       // "info@greenwave.co.in", //Later on it will be changed dynamically ....
-      sessionStorage.getItem("username"),
+      decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
       currentAssetInfo.nodeName,
       currentAssetInfo.aliasName,
       currentLogbookInfo.FormId,
       currentLogbookInfo.FormName,
       currentLogbookInfo.VersionNumber,
       // "info@greenwave.co.in",
-      sessionStorage.getItem("username"),
+      decryptTokenId(sessionStorage.getItem("username")),
       currentLogbookApprover,
       "Started"
     );
@@ -372,7 +376,7 @@ export default function SelfJobCreation() {
           jobId: generateJobId,
           activityId: generateActivityId,
           // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-          userId: sessionStorage.getItem("username"),
+          userId: decryptTokenId(sessionStorage.getItem("username")),
           formName: currentLogbookInfo.FormName,
           versionNumber: currentLogbookInfo.VersionNumber,
           transactionData: null, //for the first time the transaction data is null

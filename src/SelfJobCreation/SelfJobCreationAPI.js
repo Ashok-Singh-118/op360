@@ -1,5 +1,6 @@
 
 import axios from "axios";
+import { decryptTokenId } from '../helper/AuthService'
 
 // const username = "user123";
 // const password = "pass123";
@@ -7,17 +8,22 @@ import axios from "axios";
 
 const getTenantID=()=>
   {
-    return sessionStorage.getItem("tenantId");
+    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const tenant= decryptTokenId(encryptedTenant)
+    console.log('Current Tenant ID : ',tenant)
+    return tenant;
   }
+
 
 
   /*JOB API SERVER API */
   const JOB_API='http://localhost:8099'
 
-const tenantId=getTenantID();
+// const tenantId=getTenantID();
 
 export const getAssetLogbooks = async (assetId) => {
     try {
+      const tenantId=getTenantID();
       const response = await axios.get(`${JOB_API}/selfJob/assetlogbooks/${assetId}/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
@@ -38,6 +44,7 @@ export const getAssetLogbooks = async (assetId) => {
 
   export const getpendingJobDetails = async (assetId) => {
     try {
+      const tenantId=getTenantID();
       const response = await axios.get(`${JOB_API}/selfJob/pendingJobs/${assetId}/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
@@ -58,6 +65,7 @@ export const getAssetLogbooks = async (assetId) => {
   export const getAllActiveForms = async (userId) => {//! Logbook API need to be changed
     try {
       console.log('UserId : ',userId)
+      const tenantId=getTenantID();
       const response = await axios.get(`http://localhost:8079/logbookreport/getLogbooksByUserId/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
@@ -82,6 +90,7 @@ export const getAssetLogbooks = async (assetId) => {
 
   export const updateJobTime = async (assetDetails) => {
     try {
+      const tenantId=getTenantID();
       const response = await axios.put(`${JOB_API}/selfJob/updateJob/${tenantId}`, 
       assetDetails,
       {
@@ -104,6 +113,7 @@ export const getAssetLogbooks = async (assetId) => {
 
   export const createNewAutoJob = async (autojob) => {
     try {
+      const tenantId=getTenantID();
       const response = await axios.post(`${JOB_API}/selfJob/${tenantId}`, 
       autojob,
       {

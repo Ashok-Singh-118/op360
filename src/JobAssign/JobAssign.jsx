@@ -57,6 +57,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { RotatingLines } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import { decryptTokenId } from "../helper/AuthService";
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
 // function _handleSubmit(values, actions, activeStep, setActiveStep) {
@@ -220,7 +221,8 @@ const JobAssign = () => {
   const fetchAllCalendarEvents = async () => {
     console.log("fetchAllCalendarEvents() called");
     // let userId='info@greenwave.co.in'
-    const userId = sessionStorage.getItem("username");
+    let userId = sessionStorage.getItem("username");
+    userId= decryptTokenId( sessionStorage.getItem("username"));
     console.log('Current Session UserId : ',userId)
     let eventsList = await getAllCalendarAssignedEvents(userId);
     console.log("eventsList", eventsList);
@@ -668,7 +670,7 @@ const JobAssign = () => {
       "J" + dayjs().format("YYYYMMDDTHHmmssSSS"),
       null,
       // "info@greenwave.co.in", //This wiil further be changed dynamically
-      sessionStorage.getItem("username"),
+      decryptTokenId(sessionStorage.getItem("username")),
       approver,
       fromdate.format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
       todate.format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
