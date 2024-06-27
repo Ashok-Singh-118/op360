@@ -79,7 +79,7 @@ export default function AddGroupDialog(props) {
   });
 
   const checkHandler = (event) => {
-    setChecked(true ? false : true);
+    setChecked(!checked);
 
     console.log(event);
 
@@ -91,7 +91,7 @@ export default function AddGroupDialog(props) {
       <Checkbox
         onChange={(e) => setChecked(e.checked)}
         checked={groupData.active}
-        disabled
+        // disabled
       ></Checkbox>
     );
   };
@@ -271,7 +271,8 @@ export default function AddGroupDialog(props) {
             onRowClick={(event) => setSelectedGroup(event.data)}
           >
             <Column field="groupId" header="Group Id"></Column>
-            <Column header="Group Name" body={rendergroupName}></Column>
+            {/* <Column header="Group Name" body={rendergroupName}></Column> */}
+            <Column header="Group Name" field="groupName"></Column>
             <Column field="phoneNumber" header="Phone Number"></Column>
             <Column header="Active" body={renderActiveCheckBox}></Column>
             <Column
@@ -388,6 +389,6 @@ export default function AddGroupDialog(props) {
     </Dialog>
   );
   {
-    console.log(selectedGroup);
+    // console.log(selectedGroup);
   }
 }

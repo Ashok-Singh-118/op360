@@ -101,7 +101,7 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
         },
       };
 
@@ -132,7 +132,7 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
         },
       };
 
@@ -156,7 +156,7 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
         },
       };
 
@@ -181,7 +181,7 @@ export default function Admin() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`,
+        Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
       },
     };
 
@@ -255,7 +255,10 @@ export default function Admin() {
   }, []);
 
   const groupAddedController = (data) => {
+   
     console.log(data.groupName);
+
+    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
     // data.phoneNumber = Number.parseInt(data.phoneNumber);
 
@@ -264,7 +267,7 @@ export default function Admin() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -296,7 +299,7 @@ export default function Admin() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
 
@@ -304,7 +307,7 @@ export default function Admin() {
         "http://localhost:8082/usermodule/adddept?departmentId=" +
           data.deptName +
           "&departmentName=" +
-          data.deptName,
+          data.deptName+'&tenantId='+decryptTokenId(sessionStorage.getItem('tenantId')),
         options
       )
         .then((resp) => resp.json())
