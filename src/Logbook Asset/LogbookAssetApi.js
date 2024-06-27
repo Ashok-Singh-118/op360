@@ -3,10 +3,26 @@ import axios from "axios";
 const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
+const tenantId = `${sessionStorage.getItem("tenantId")}`;
+
+const API_SERVER_1 = "http://localhost:8088";
+const GET_ASSET_GROUPS_LIST = API_SERVER_1 + "/api/assetgroups/" + tenantId;
+const GET_ASSET_GROUP_TREE = API_SERVER_1 + "/api/assetGroups/";
+const POST_DATA =
+  API_SERVER_1 +
+  `/api/assetgroup/${sessionStorage.getItem("username")}/` +
+  tenantId;
+// "/assetgroup/{createdBy}/{tenantId}"
+const DELETE_ASSET_GROUP = API_SERVER_1 + "/api/assetgroup/";
+
+const API_SERVER_2 = "http://localhost:8082";
+const GET_ALL_DEPARTMENTS =
+  API_SERVER_2 + "/usermodule/getalldeptartmentsbytenantid/";
+const GET_ALL_GROUP = API_SERVER_2 + "/usermodule/getallgroupnamesbytenantid/";
 
 export const getAssetGroupsList = async () => {
   try {
-    const response = await axios.get("http://localhost:8088/api/assetgroups", {
+    const response = await axios.get(GET_ASSET_GROUPS_LIST, {
       headers: {
         // Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -21,15 +37,12 @@ export const getAssetGroupsList = async () => {
 
 export const getAllDepartments = async () => {
   try {
-    const response = await axios.get(
-      "http://localhost:8082/usermodule/getalldeptartments",
-      {
-        headers: {
-          // Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      }
-    );
+    const response = await axios.get(GET_ALL_DEPARTMENTS + tenantId, {
+      headers: {
+        // Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
     return response.data.payload;
   } catch (error) {
     console.error("Error fetching department list:", error);
@@ -39,15 +52,12 @@ export const getAllDepartments = async () => {
 
 export const getAllGroup = async () => {
   try {
-    const response = await axios.get(
-      "http://localhost:8082/usermodule/getallgroupdetails",
-      {
-        headers: {
-          // Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      }
-    );
+    const response = await axios.get(GET_ALL_GROUP + tenantId, {
+      headers: {
+        // Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
     return response.data.payload;
   } catch (error) {
     console.error("Error fetching group list:", error);
@@ -58,7 +68,9 @@ export const getAllGroup = async () => {
 export const getAssetGroupTree = async (assetGroupId) => {
   try {
     const response = await axios.get(
-      `http://localhost:8088/api/assetGroups/${assetGroupId}`,
+      GET_ASSET_GROUP_TREE + `${assetGroupId}/` + tenantId,
+      // `http://localhost:8088/api/assetGroups/${assetGroupId}&tenantId=` +
+      //   tenantId,
       {
         headers: {
           // Authorization: "Basic " + encoded,
@@ -84,9 +96,10 @@ export const handlePostData = async (dataLocal) => {
     //   },
     //   body: JSON.stringify(dataLocal),
     // });
-
+    console.log("dataLocal : ", dataLocal);
+    console.log("URL : ", POST_DATA);
     const response = await axios.post(
-      "http://localhost:8088/api/abc?createdby=qwerty",
+      POST_DATA,
       // "http://192.168.7.28:8081/logbook/forminfo/getresultforquery",
       // JSON.stringify(body),
       dataLocal,
@@ -108,7 +121,7 @@ export const handlePostData = async (dataLocal) => {
 export const deleteAnAssetGroup = async (assetgroup) => {
   try {
     const response = await axios.delete(
-      `http://localhost:8088/api/assetgroup/${assetgroup}`,
+      DELETE_ASSET_GROUP + `${assetgroup}/` + tenantId,
       {
         headers: {
           // Authorization: "Basic " + encoded,
