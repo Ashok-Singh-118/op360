@@ -960,7 +960,7 @@ const AssetMaster = () => {
                       >
                         View Item
                       </Button> */}
-                      <IconButton
+                      <Button
                         className="button"
                         variant="contained"
                         color="secondary"
@@ -978,7 +978,7 @@ const AssetMaster = () => {
                         {!editAsset
                           ? "Update This Asset"
                           : "Preview this Asset"}
-                      </IconButton>
+                      </Button>
                       {editAsset && (
                         <Button
                           className="button"

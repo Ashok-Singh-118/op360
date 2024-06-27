@@ -110,9 +110,9 @@ export default function MiniDrawer({ children }) {
   const [openedChild, setOpenedChild] = React.useState([]);
   const user = sessionStorage.getItem("username");
   const tenant = sessionStorage.getItem("tenantId");
-  const tenantId=decryptTokenId(tenant)
-  const userid=decryptTokenId(user)
-  console.log(`Tenant id and user in menubar:${tenantId},${userid}`)
+  const tenantId = decryptTokenId(tenant);
+  const userid = decryptTokenId(user);
+  console.log(`Tenant id and user in menubar:${tenantId},${userid}`);
   const [menuShow, setMenuShow] = React.useState(true);
   const [newCurrentUser, setnewCurrentUser] = React.useState("");
   const [logbookReports, setLogbookReports] = React.useState(null);
@@ -132,16 +132,15 @@ export default function MiniDrawer({ children }) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
-        
       };
-     
+
       await fetch(
         `http://localhost:8082/usermodule/userbyuseridandtenantid/${userid}/${tenantId}`,
         options
       )
         .then((resp) => resp.json())
         .then((data) => {
-          console.log("Data:",data)
+          console.log("Data:", data);
           const currentUserName = data.payload.userName;
           console.log("currentUserName", data.payload.userName);
           setnewCurrentUser(currentUserName);
@@ -157,12 +156,15 @@ export default function MiniDrawer({ children }) {
   }, [openedChild]);
   const fetchData = async (role) => {
     try {
-      const response = await axios.get(`http://localhost:8086/menu/${userid}/${tenantId}`, {
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await axios.get(
+        `http://localhost:8086/menu/${userid}/${tenantId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
       // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
       //   method: "GET",
       //   headers: {

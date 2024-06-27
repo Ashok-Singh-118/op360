@@ -1,16 +1,17 @@
 import axios from "axios";
+import { decryptTokenId } from "../helper/AuthService";
 
 const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
-const tenantId = `${sessionStorage.getItem("tenantId")}`;
+const tenantId = `${decryptTokenId(sessionStorage.getItem("tenantId"))}`;
 
 const API_SERVER_1 = "http://localhost:8088";
 const GET_ASSET_GROUPS_LIST = API_SERVER_1 + "/api/assetgroups/" + tenantId;
 const GET_ASSET_GROUP_TREE = API_SERVER_1 + "/api/assetGroups/";
 const POST_DATA =
   API_SERVER_1 +
-  `/api/assetgroup/${sessionStorage.getItem("username")}/` +
+  `/api/assetgroup/${decryptTokenId(sessionStorage.getItem("username"))}/` +
   tenantId;
 // "/assetgroup/{createdBy}/{tenantId}"
 const DELETE_ASSET_GROUP = API_SERVER_1 + "/api/assetgroup/";
