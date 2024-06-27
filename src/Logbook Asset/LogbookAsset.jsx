@@ -1,6 +1,8 @@
 import React, { useEffect } from "react";
 import {
   deleteAnAssetGroup,
+  getAllDepartments,
+  getAllGroup,
   getAssetGroupTree,
   getAssetGroupsList,
   handlePostData,
@@ -17,6 +19,7 @@ import {
   Container,
   Fab,
   FormControl,
+  Grid,
   InputLabel,
   ListItemText,
   MenuItem,
@@ -39,6 +42,7 @@ import QRCode from "react-qr-code";
 import { useTheme } from "@mui/material/styles";
 import { getAllFormInfo } from "../Logbook/LogbookApi";
 import ModalBox from "./ModalBox.component";
+import ControlPointIcon from "@mui/icons-material/ControlPoint";
 
 const handleAddAsset = (navigate) => {
   navigate("/workflow/assetCreation");
@@ -48,7 +52,7 @@ const handleDelete = async (event, row, setAssetGroupList, assetGroupList) => {
   //   setAssetGroupList((prevAssetGroupList) => {
   //     prevAssetGroupList.filter((item) => item.id !== row.id);
   //   });
-  // deleteAnAssetGroup(row.groupId);
+  deleteAnAssetGroup(row.groupId);
   setAssetGroupList(assetGroupList.filter((item) => item.id !== row.id));
 };
 
@@ -117,6 +121,61 @@ const handleLogBook = (event, setLogbook, logbook) => {
   );
 };
 
+const handleGroups = async (
+  event,
+  setGroups,
+  setLogbookList,
+  setLogbook,
+  groups
+) => {
+  const {
+    target: { value },
+  } = event;
+
+  // let data = await getAllFormInfo();
+  // const set = new Set();
+  // data.forEach((form) => {
+  //   groups.forEach((grp) => {
+  //     if (form.userGroup.trim() === grp) {
+  //       set.add(grp);
+  //     }
+  //   });
+  // });
+
+  // data.forEach((form) => {
+  //   console.log("form", form.userGroup);
+  // });
+
+  setGroups(
+    // On autofill we get a stringified value.
+    typeof value === "string" ? value.split(",") : value
+  );
+};
+
+const handleDepartmentFilter = async (
+  e,
+  setDepartment,
+  setLogbookList,
+  setLogbook
+) => {
+  let data = await getAllFormInfo();
+  const val = e.target.value;
+  // const res = data.filter((a) => a.department.trim() === val);
+  const set = new Set();
+  data.forEach((form) => {
+    // console.log("form", form.department);
+    if (form.department.trim() === val) {
+      set.add(form.formName);
+    }
+  });
+  if (set) {
+    setLogbook([...set]);
+    setLogbookList([...set]);
+  }
+  console.log("logbook based on department", set);
+  setDepartment(val);
+};
+
 const LogbookAsset = () => {
   const navigate = useNavigate();
   const theme = useTheme();
@@ -133,82 +192,86 @@ const LogbookAsset = () => {
   const [description, setDescription] = useState("");
   const [unit, setUnit] = useState("");
   const [capacity, setCapacity] = useState("");
+  const [department, setDepartment] = useState("");
+  const [departmentList, setDepartmentList] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [groupList, setGroupList] = useState([]);
   const [logbookList, setLogbookList] = useState([]);
   const [logbookIdListMap, setLogbookIdListMap] = useState(null);
   const [logbook, setLogbook] = useState([]);
   const [open, setOpen] = useState(false);
 
   const [data, setData] = useState({
-    id: "M20240318192438726",
-    name: "M20240318192438726 (Hello)",
-    node_level: 0,
-    children: [
-      {
-        id: "A20240318192445171",
-        name: "A20240318192445171 (Asset-1)",
-        node_level: 1,
-        assetName: "Asset-1",
-        category: "Cat-1",
-        icon: "",
-        users: "Software  ",
-        logbook: [
-          "Fiama Fresh with essential oil ",
-          "Fiama Fresh Essential Oil Demo",
-          "Fiama L&J Smooth Skin SG Bulk",
-        ],
-        location: "India",
-        manufacturer: "ITC",
-        model: "M-1234",
-        serialno: "S-1234",
-        description: "Desc",
-        unit: "Length",
-        capacity: "90KM",
-        children: [
-          {
-            id: "A20240318192546244",
-            name: "A20240318192546244 (Sub Asset - 1)",
-            node_level: 2,
-            assetName: "Sub Asset - 1",
-            category: "Sub Cat - 1",
-            icon: "",
-            users: "Software  ",
-            logbook: [
-              "Fiama Fresh with essential oil ",
-              "Fiama L&J Smooth Skin SG Bulk",
-            ],
-            location: "GHY",
-            manufacturer: "ITC",
-            model: "M-12",
-            serialno: "S-13",
-            description: "HIGH",
-            unit: "Litre",
-            capacity: "100L",
-            children: [],
-          },
-        ],
-      },
-      {
-        id: "A20240318192652332",
-        name: "A20240318192652332 (Asset - 2)",
-        node_level: 1,
-        assetName: "Asset - 2",
-        category: "Cat - 2",
-        icon: "",
-        users: "Software  ",
-        logbook: [
-          "Fiama Fresh Essential Oil Demo",
-          "Fiama L&J Smooth Skin SG Bulk",
-        ],
-        location: "KOL",
-        manufacturer: "KCG",
-        model: "M-123456",
-        serialno: "S-123456",
-        description: "asdf",
-        unit: "Length",
-        capacity: "20Km",
-        children: [],
-      },
-    ],
+    // id: "M20240318192438726",
+    // name: "M20240318192438726 (Hello)",
+    // node_level: 0,
+    // children: [
+    //   {
+    //     id: "A20240318192445171",
+    //     name: "A20240318192445171 (Asset-1)",
+    //     node_level: 1,
+    //     assetName: "Asset-1",
+    //     category: "Cat-1",
+    //     icon: "",
+    //     users: "Software  ",
+    //     logbook: [
+    //       "Fiama Fresh with essential oil ",
+    //       "Fiama Fresh Essential Oil Demo",
+    //       "Fiama L&J Smooth Skin SG Bulk",
+    //     ],
+    //     location: "India",
+    //     manufacturer: "ITC",
+    //     model: "M-1234",
+    //     serialno: "S-1234",
+    //     description: "Desc",
+    //     unit: "Length",
+    //     capacity: "90KM",
+    //     children: [
+    //       {
+    //         id: "A20240318192546244",
+    //         name: "A20240318192546244 (Sub Asset - 1)",
+    //         node_level: 2,
+    //         assetName: "Sub Asset - 1",
+    //         category: "Sub Cat - 1",
+    //         icon: "",
+    //         users: "Software  ",
+    //         logbook: [
+    //           "Fiama Fresh with essential oil ",
+    //           "Fiama L&J Smooth Skin SG Bulk",
+    //         ],
+    //         location: "GHY",
+    //         manufacturer: "ITC",
+    //         model: "M-12",
+    //         serialno: "S-13",
+    //         description: "HIGH",
+    //         unit: "Litre",
+    //         capacity: "100L",
+    //         children: [],
+    //       },
+    //     ],
+    //   },
+    //   {
+    //     id: "A20240318192652332",
+    //     name: "A20240318192652332 (Asset - 2)",
+    //     node_level: 1,
+    //     assetName: "Asset - 2",
+    //     category: "Cat - 2",
+    //     icon: "",
+    //     users: "Software  ",
+    //     logbook: [
+    //       "Fiama Fresh Essential Oil Demo",
+    //       "Fiama L&J Smooth Skin SG Bulk",
+    //     ],
+    //     location: "KOL",
+    //     manufacturer: "KCG",
+    //     model: "M-123456",
+    //     serialno: "S-123456",
+    //     description: "asdf",
+    //     unit: "Length",
+    //     capacity: "20Km",
+    //     children: [],
+    //   },
+    // ],
   });
 
   const columns = [
@@ -277,6 +340,17 @@ const LogbookAsset = () => {
     fetchLogBookList();
   }, []);
 
+  useEffect(() => {
+    async function fetchGroupList() {
+      let getAllGrp = await getAllGroup();
+      setGroupList(getAllGrp);
+      let getAllDepartment = await getAllDepartments();
+      console.log("getAllDepartment", getAllDepartment);
+      setDepartmentList(getAllDepartment);
+    }
+    fetchGroupList();
+  }, []);
+
   const property = {
     assetGroupList: assetGroupList,
     columns: columns,
@@ -305,6 +379,7 @@ const LogbookAsset = () => {
       return prevData;
     });
     setSelectedNode(node);
+    setLogbook(node.logbook);
   };
 
   const findAndAddChildNode = (node, targetNodeId) => {
@@ -325,6 +400,8 @@ const LogbookAsset = () => {
     selectedNode,
     assetName,
     category,
+    groups,
+    department,
     logbook,
     location,
     manufacturer,
@@ -337,7 +414,10 @@ const LogbookAsset = () => {
     if (node.id === targetNodeId) {
       node.assetName = assetName || node.assetName;
       node.category = category || node.category;
-      node.logbook = logbook.length > 0 ? logbook : node.logbook;
+      node.groups = groups.length > 0 ? groups : node.groups;
+      node.department = department || node.department;
+      // node.logbook = logbook.length > 0 ? logbook : node.logbook;
+      node.logbook = logbook;
       node.location = location || node.location;
       node.manufacturer = manufacturer || node.manufacturer;
       node.model = model || node.model;
@@ -354,6 +434,8 @@ const LogbookAsset = () => {
           selectedNode,
           assetName,
           category,
+          groups,
+          department,
           logbook,
           location,
           manufacturer,
@@ -388,6 +470,8 @@ const LogbookAsset = () => {
     selectedNode,
     assetName,
     category,
+    groups,
+    department,
     logbook,
     // logbookList,
     location,
@@ -407,6 +491,8 @@ const LogbookAsset = () => {
         selectedNode,
         assetName,
         category,
+        groups,
+        department,
         logbook,
         location,
         manufacturer,
@@ -418,6 +504,7 @@ const LogbookAsset = () => {
       );
       return prevData;
     });
+
     setEditAsset(false);
     replaceLogbookWithIds(data, logbookIdListMap);
     console.log("data T,", data);
@@ -426,18 +513,23 @@ const LogbookAsset = () => {
   };
 
   const handleDeleteNode = (selectedNode, setData, setSelectedNode) => {
-    // if (selectedNode && selectedNode.id.split("")[0] === "M") {
-    //   // If the selected node is the root, clear all data and hide the right panel
-    //   setData(null);
-    //   setSelectedNode(null);
-    // } else
-    if (selectedNode) {
+    if (selectedNode && selectedNode.id.split("")[0] === "M") {
+      // If the selected node is the root, clear all data and hide the right panel
+      deleteAnAssetGroup(selectedNode.id);
+      setData(null);
+      setSelectedNode(null);
+    } else if (selectedNode) {
       // For other nodes, delete the selected node
+      let dataLocal;
       setData((prevData) => {
         const updatedData = JSON.parse(JSON.stringify(prevData));
         findAndDeleteNode(updatedData, selectedNode.id);
+        dataLocal = updatedData;
         return updatedData;
       });
+      replaceLogbookWithIds(dataLocal, logbookIdListMap);
+      console.log("delete Data", dataLocal);
+      handlePostData([dataLocal]);
       setSelectedNode(null);
     }
   };
@@ -451,13 +543,47 @@ const LogbookAsset = () => {
     }
   };
 
-  const handleModalOpen = (setOpen) => {
+  const handleModalOpen = (setOpen, data) => {
+    // handlePostData([data]);
     setOpen(true);
   };
 
   // function getKey(val) {
   //   return [...logbookIdListMap].find(([key, value]) => val === value)[0];
   // }
+
+  const textStyle = {
+    //   color: "#cccccc",
+    fontSize: "20px",
+    fontWeight: 300,
+    fontFamily: "Raleway, sans-serif",
+    //   textAlign: "center",
+    letterSpacing: "1px",
+    lineHeight: "2rem",
+    //   textTransform: "uppercase",
+    //   textShadow: "1px 1px 2px black, 0 0 1em blue, 0 0 0.2em",
+    //   width: "fit-content",
+    backgroundColor: "#ccc",
+    borderRadius: "10px",
+    padding: "5px",
+    paddingLeft: "10px",
+  };
+
+  const textStyle1 = {
+    //   color: "#cccccc",
+    fontSize: "20px",
+    fontWeight: 300,
+    fontFamily: "Raleway, sans-serif",
+    textAlign: "center",
+    letterSpacing: "1px",
+    lineHeight: "2rem",
+    //   textTransform: "uppercase",
+    //   textShadow: "1px 1px 2px black, 0 0 1em blue, 0 0 0.2em",
+    //   width: "fit-content",
+    // backgroundColor: "#ccc",
+    borderRadius: "10px",
+    padding: "5px",
+  };
 
   return (
     <Container maxWidth="lg" sx={{ padding: "0" }}>
@@ -510,9 +636,10 @@ const LogbookAsset = () => {
             <DataTable property={property} />
           </Card>
         ) : (
-          <Box sx={{ m: "2rem 10rem" }}>
+          <Box sx={{ m: "2rem 0rem" }}>
             <Paper sx={{ display: "flex" }}>
-              <Box width="50%" sx={{ m: "1rem" }}>
+              <Box width="40%" sx={{ m: "1rem" }}>
+                <Typography>Asset Tree: </Typography>
                 <TreeView
                   sx={{
                     borderRadius: "12px",
@@ -527,9 +654,502 @@ const LogbookAsset = () => {
                   {renderTree(data, setSelectedNode)}
                 </TreeView>
               </Box>
-              {selectedNode && (
-                <Box width="50%" sx={{ m: "1rem" }}>
-                  <Box>
+              <Box width="60%" sx={{ m: "1rem" }}>
+                {selectedNode && (
+                  <Box
+                    sx={{
+                      //   display: "flex",
+                      //   justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        marginY: 2,
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Typography variant="button">
+                        {`Selected Asset: ${selectedNode.label}`}
+                      </Typography>
+                      <Button
+                        className="button"
+                        variant="contained"
+                        color="error" // Use secondary color for delete button
+                        onClick={() =>
+                          handleDeleteNode(
+                            selectedNode,
+                            setData,
+                            setSelectedNode
+                            // setgroupNameState
+                          )
+                        }
+                        endIcon={<DeleteIcon />}
+                      >
+                        Delete Asset
+                      </Button>
+                      <Button
+                        className="button"
+                        variant="contained"
+                        color="success" // Use secondary color for delete button
+                        onClick={() => handleModalOpen(setOpen, data)}
+                        endIcon={<ControlPointIcon />}
+                      >
+                        Add Item
+                      </Button>
+                    </Box>
+
+                    <Box>
+                      <Container maxWidth="md">
+                        <Grid container spacing={1}>
+                          <Grid
+                            item
+                            container
+                            xs={12}
+                            spacing={0.5}
+                            sx={{
+                              display: "flex",
+                              justifyContent: "center",
+                              alignContent: "center",
+                              alignItems: "center",
+                            }}
+                          >
+                            <Typography>
+                              <QRcodeGenerator value={selectedNode.id} />
+                            </Typography>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Asset ID:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle1}>
+                                {selectedNode.id}
+                                {/* <BarcodeGenerator value={selectedNode.id} /> */}
+                              </Typography>
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>
+                                Asset Name:
+                              </Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.assetName}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Asset Name"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.assetName}
+                                  // value={assetName}
+                                  onChange={(e) => setAssetName(e.target.value)}
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Category:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.category}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Category"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.category}
+                                  // value={category}
+                                  onChange={(e) => setCategory(e.target.value)}
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Groups:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.groups
+                                    ? selectedNode.groups.toString()
+                                    : null}
+                                </Typography>
+                              ) : (
+                                <FormControl fullWidth>
+                                  <InputLabel id="select-groups">
+                                    Select Groups
+                                  </InputLabel>
+                                  <Select
+                                    labelId="select-groups"
+                                    label="Select Groups"
+                                    multiple
+                                    defaultValue={selectedNode.groups || []}
+                                    // value={groups}
+                                    onChange={(e) =>
+                                      handleGroups(
+                                        e,
+                                        setGroups,
+                                        setLogbookList,
+                                        setLogbook,
+                                        groups
+                                      )
+                                    }
+                                    input={
+                                      <OutlinedInput
+                                        id="select-multiple-chip"
+                                        label="Select Groups"
+                                      />
+                                    }
+                                    renderValue={(selected) => (
+                                      <Box
+                                        sx={{
+                                          display: "flex",
+                                          flexWrap: "wrap",
+                                          gap: 0.5,
+                                        }}
+                                      >
+                                        {selected.map((value) => (
+                                          <Chip key={value} label={value} />
+                                        ))}
+                                      </Box>
+                                    )}
+                                    MenuProps={MenuProps}
+                                  >
+                                    {groupList.map((itm, index) => (
+                                      <MenuItem
+                                        key={itm}
+                                        value={itm}
+                                        style={getStyles(itm, groups, theme)}
+                                      >
+                                        <Checkbox
+                                          checked={
+                                            groups && groups.indexOf(itm) > -1
+                                          }
+                                        />
+                                        <ListItemText primary={itm} />
+                                      </MenuItem>
+                                    ))}
+                                  </Select>
+                                </FormControl>
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>
+                                Department:
+                              </Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.department}
+                                </Typography>
+                              ) : (
+                                <FormControl fullWidth>
+                                  <InputLabel id="select-department">
+                                    Select Department
+                                  </InputLabel>
+                                  <Select
+                                    labelId="select-department"
+                                    label="Select Department"
+                                    defaultValue={selectedNode.department}
+                                    // value={department}
+                                    // onChange={(e) => setDepartment(e.target.value)}
+                                    onChange={(e) =>
+                                      handleDepartmentFilter(
+                                        e,
+                                        setDepartment,
+                                        setLogbookList,
+                                        setLogbook
+                                      )
+                                    }
+                                  >
+                                    <MenuItem value="" disabled>
+                                      Select
+                                    </MenuItem>
+                                    {departmentList.map((itm, index) => (
+                                      <MenuItem key={index} value={itm}>
+                                        {itm}
+                                      </MenuItem>
+                                    ))}
+                                  </Select>
+                                </FormControl>
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Logbooks:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.logbook
+                                    ? selectedNode.logbook.toString()
+                                    : ""}
+                                </Typography>
+                              ) : (
+                                <FormControl fullWidth>
+                                  <InputLabel id="select-logbook">
+                                    Select Logbook
+                                  </InputLabel>
+                                  <Select
+                                    labelId="select-logbook"
+                                    label="Select Logbook"
+                                    multiple
+                                    // defaultValue={selectedNode.logbook || []}
+                                    // defaultValue={
+                                    //   (logbook.length > 0
+                                    //     ? logbook
+                                    //     : selectedNode.logbook) || []
+                                    // }
+                                    value={logbook}
+                                    onChange={(e) =>
+                                      handleLogBook(
+                                        e,
+                                        setLogbook,
+                                        selectedNode.logbook
+                                      )
+                                    }
+                                    input={
+                                      <OutlinedInput
+                                        id="select-multiple-chip"
+                                        label="Select Logbook"
+                                      />
+                                    }
+                                    renderValue={(selected) => (
+                                      <Box
+                                        sx={{
+                                          display: "flex",
+                                          flexWrap: "wrap",
+                                          gap: 0.5,
+                                        }}
+                                      >
+                                        {selected.map((value) => (
+                                          <Chip key={value} label={value} />
+                                        ))}
+                                      </Box>
+                                    )}
+                                    MenuProps={MenuProps}
+                                  >
+                                    {logbookList.map((itm, index) => (
+                                      <MenuItem
+                                        key={itm}
+                                        value={itm}
+                                        style={getStyles(itm, logbook, theme)}
+                                      >
+                                        <Checkbox
+                                          checked={logbook.indexOf(itm) > -1}
+                                        />
+                                        <ListItemText primary={itm} />
+                                        {/* {itm} */}
+                                      </MenuItem>
+                                    ))}
+                                  </Select>
+                                </FormControl>
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Location:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.location}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Location"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.location}
+                                  // value={location}
+                                  onChange={(e) => setLocation(e.target.value)}
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>
+                                Manufacturer:
+                              </Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.manufacturer}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Manufacturer"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.manufacturer}
+                                  // value={manufacturer}
+                                  onChange={(e) =>
+                                    setManufacturer(e.target.value)
+                                  }
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Model:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.model}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Enter Model"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.model}
+                                  // value={model}
+                                  onChange={(e) => setModel(e.target.value)}
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>
+                                Serial Number:
+                              </Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.serialno}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Serial No"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.serialno}
+                                  // value={serialno}
+                                  onChange={(e) => setSerialNo(e.target.value)}
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>
+                                Description:
+                              </Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.description}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Description"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.description}
+                                  // value={description}
+                                  onChange={(e) =>
+                                    setDescription(e.target.value)
+                                  }
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Unit:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.unit}
+                                </Typography>
+                              ) : (
+                                <FormControl fullWidth>
+                                  <InputLabel id="select-unit-of-measurement">
+                                    Select unit Of measurement
+                                  </InputLabel>
+                                  <Select
+                                    labelId="select-unit-of-measurement"
+                                    label="Select unit Of measurement"
+                                    defaultValue={selectedNode.unit}
+                                    // value={unit}
+                                    onChange={(e) => setUnit(e.target.value)}
+                                  >
+                                    <MenuItem key="1" value="Kg">
+                                      Kg
+                                    </MenuItem>
+                                    <MenuItem key="2" value="Litre">
+                                      Litre
+                                    </MenuItem>
+                                    <MenuItem key="3" value="Length">
+                                      Length
+                                    </MenuItem>
+                                  </Select>
+                                </FormControl>
+                              )}
+                            </Grid>
+                          </Grid>
+
+                          <Grid item container xs={12} spacing={0.5}>
+                            <Grid item xs={6}>
+                              <Typography sx={textStyle}>Capacity:</Typography>
+                            </Grid>
+                            <Grid item xs={6}>
+                              {!editAsset ? (
+                                <Typography sx={textStyle1}>
+                                  {selectedNode.capacity}
+                                </Typography>
+                              ) : (
+                                <TextField
+                                  label="Capacity"
+                                  variant="outlined"
+                                  fullWidth
+                                  defaultValue={selectedNode.capacity}
+                                  // value={capacity}
+                                  onChange={(e) => setCapacity(e.target.value)}
+                                />
+                              )}
+                            </Grid>
+                          </Grid>
+                        </Grid>
+                      </Container>
+                    </Box>
+
                     <Box
                       sx={{
                         display: "flex",
@@ -554,470 +1174,6 @@ const LogbookAsset = () => {
                       >
                         {!editAsset ? "Edit This Asset" : "Preview this Asset"}
                       </Button>
-                      <Button
-                        className="button"
-                        variant="contained"
-                        color="secondary" // Use secondary color for delete button
-                        onClick={() =>
-                          handleDeleteNode(
-                            selectedNode,
-                            setData,
-                            setSelectedNode
-                            // setgroupNameState
-                          )
-                        }
-                      >
-                        Delete Node
-                      </Button>
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                        //   align="center"
-                      >
-                        Asset Id
-                      </Typography>
-                      <Box
-                        style={{
-                          height: "auto",
-                          // margin: "0 auto",
-                          maxWidth: 64,
-                          width: "100%",
-                        }}
-                      >
-                        <QRcodeGenerator value={selectedNode.id} />
-                        <Typography
-                          // variant="h6"
-                          // component="h4"
-                          // minWidth="200px"
-                          alignSelf="center"
-                          // align="center"
-                        >
-                          {selectedNode.id}
-                        </Typography>
-                      </Box>
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Asset Name
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.assetName}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Asset Name"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.assetName}
-                          // value={assetName}
-                          onChange={(e) => setAssetName(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Category
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.category}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Category"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.category}
-                          // value={category}
-                          onChange={(e) => setCategory(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Filter By
-                      </Typography>
-                      {/* <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={departmentChecked}
-                      onChange={(e) =>
-                        handleDepartmentFilter(
-                          e,
-                          setDepartmentChecked,
-                          setGroupChecked,
-                          setDepartmentList
-                        )
-                      }
-                    />
-                  }
-                  label="Department"
-                />
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={groupChecked}
-                      onChange={(e) =>
-                        handleGroupFilter(
-                          e,
-                          setDepartmentChecked,
-                          setGroupChecked
-                        )
-                      }
-                    />
-                  }
-                  label="Groups"
-                /> */}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Select Users
-                      </Typography>
-                      {/* <FormControl fullWidth>
-                  <InputLabel id="select-users">Select Users</InputLabel>
-                  <Select
-                    labelId="select-users"
-                    label="Select Users"
-                    value={users}
-                    onChange={(e) => setUsers(e.target.value)}
-                  >
-                    <MenuItem value="" disabled>
-                      Select
-                    </MenuItem>
-                    {departmentList.map((itm, index) => (
-                      <MenuItem key={index} value={itm}>
-                        {itm}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl> */}
-                      <Typography alignSelf="center">
-                        {selectedNode.users}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Select Logbook
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {/* {selectedNode.logbook} */}
-                          {selectedNode.logbook
-                            ? selectedNode.logbook.toString()
-                            : ""}
-                        </Typography>
-                      ) : (
-                        <FormControl fullWidth>
-                          <InputLabel id="select-logbook">
-                            Select Logbook
-                          </InputLabel>
-                          <Select
-                            labelId="select-logbook"
-                            label="Select Logbook"
-                            multiple
-                            // default
-                            defaultValue={selectedNode.logbook || []}
-                            // value={selectedNode.logbook || []}
-                            // value={logbook}
-                            onChange={(e) =>
-                              handleLogBook(e, setLogbook, selectedNode.logbook)
-                            }
-                            input={
-                              <OutlinedInput
-                                id="select-multiple-chip"
-                                label="Select Logbook"
-                              />
-                            }
-                            renderValue={(selected) => (
-                              <Box
-                                sx={{
-                                  display: "flex",
-                                  flexWrap: "wrap",
-                                  gap: 0.5,
-                                }}
-                              >
-                                {selected.map((value) => (
-                                  <Chip key={value} label={value} />
-                                ))}
-                              </Box>
-                            )}
-                            MenuProps={MenuProps}
-                          >
-                            {/* <MenuItem value="" disabled>
-                      Test
-                    </MenuItem> */}
-                            {logbookList.map((itm, index) => (
-                              <MenuItem
-                                key={itm}
-                                value={itm}
-                                style={getStyles(
-                                  itm,
-                                  selectedNode.logbook,
-                                  theme
-                                )}
-                              >
-                                <Checkbox
-                                  checked={
-                                    selectedNode.logbook &&
-                                    selectedNode.logbook.indexOf(itm) > -1
-                                  }
-                                />
-                                <ListItemText primary={itm} />
-                                {/* {itm} */}
-                              </MenuItem>
-                            ))}
-                          </Select>
-                        </FormControl>
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Location
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.location}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Location"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.location}
-                          // value={location}
-                          onChange={(e) => setLocation(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Manufacturer
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.manufacturer}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Manufacturer"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.manufacturer}
-                          // value={manufacturer}
-                          onChange={(e) => setManufacturer(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Enter Model
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.model}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Enter Model"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.model}
-                          // value={model}
-                          onChange={(e) => setModel(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Serial No
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.serialno}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Serial No"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.serialno}
-                          // value={serialno}
-                          onChange={(e) => setSerialNo(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Description
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.description}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Description"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.description}
-                          // value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Unit Of measurement
-                      </Typography>
-                      {/* <FormControl fullWidth>
-                  <InputLabel id="select-unit-of-measurement">
-                    Select unit Of measurement
-                  </InputLabel>
-                  <Select
-                    labelId="select-unit-of-measurement"
-                    label="Select unit Of measurement"
-                    value={unit}
-                    onChange={(e) => setUnit(e.target.value)}
-                  >
-                    <MenuItem key="1" value="Kg">
-                      Kg
-                    </MenuItem>
-                    <MenuItem key="2" value="Litre">
-                      Litre
-                    </MenuItem>
-                    <MenuItem key="3" value="Length">
-                      Length
-                    </MenuItem>
-                  </Select>
-                </FormControl> */}
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.unit}
-                        </Typography>
-                      ) : (
-                        <FormControl fullWidth>
-                          <InputLabel id="select-unit-of-measurement">
-                            Select unit Of measurement
-                          </InputLabel>
-                          <Select
-                            labelId="select-unit-of-measurement"
-                            label="Select unit Of measurement"
-                            defaultValue={selectedNode.unit}
-                            // value={unit}
-                            onChange={(e) => setUnit(e.target.value)}
-                          >
-                            <MenuItem key="1" value="Kg">
-                              Kg
-                            </MenuItem>
-                            <MenuItem key="2" value="Litre">
-                              Litre
-                            </MenuItem>
-                            <MenuItem key="3" value="Length">
-                              Length
-                            </MenuItem>
-                          </Select>
-                        </FormControl>
-                      )}
-                    </Box>
-                    <Box sx={{ display: "flex", marginY: 2 }}>
-                      <Typography
-                        // variant="h6"
-                        // component="h4"
-                        minWidth="200px"
-                        alignSelf="center"
-                      >
-                        Capacity
-                      </Typography>
-                      {!editAsset ? (
-                        <Typography alignSelf="center">
-                          {selectedNode.capacity}
-                        </Typography>
-                      ) : (
-                        <TextField
-                          label="Capacity"
-                          variant="outlined"
-                          fullWidth
-                          defaultValue={selectedNode.capacity}
-                          // value={capacity}
-                          onChange={(e) => setCapacity(e.target.value)}
-                        />
-                      )}
-                    </Box>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        marginY: 2,
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <Button
-                        className="button"
-                        variant="contained"
-                        color="primary" // Use secondary color for delete button
-                        onClick={() => handleModalOpen(setOpen)}
-                      >
-                        Add Item
-                      </Button>
                       {editAsset && (
                         <Button
                           className="button"
@@ -1030,6 +1186,8 @@ const LogbookAsset = () => {
                                 selectedNode,
                                 assetName,
                                 category,
+                                groups,
+                                department,
                                 logbook,
                                 // logbookList,
                                 location,
@@ -1055,15 +1213,17 @@ const LogbookAsset = () => {
                       )}
                     </Box>
                   </Box>
-                </Box>
-              )}
+                )}
+              </Box>
             </Paper>
           </Box>
         )}
         <ModalBox
           open={open}
           setOpen={setOpen}
+          data={data}
           setData={setData}
+          logbookIdListMap={logbookIdListMap}
           selectedNode={selectedNode}
         />
       </>
@@ -1079,7 +1239,7 @@ const QRcodeGenerator = ({ value, size = 100 }) => {
       title={value}
       // value={value}
       // // level="level"
-      size={256}
+      size={100}
       style={{ height: "auto", maxWidth: "100%", width: "100%" }}
       value={value}
       viewBox={`0 0 256 256`}

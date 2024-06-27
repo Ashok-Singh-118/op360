@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ControlPointIcon from "@mui/icons-material/ControlPoint";
 // import { styled } from "@mui/material/styles";
 import {
   Box,
   Checkbox,
   Chip,
+  Collapse,
   Container,
   DialogContent,
   DialogTitle,
@@ -27,12 +30,19 @@ import { TreeView } from "@mui/x-tree-view/TreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import { getAllDepartments, handlePostData } from "./LogbookAssetApi";
+import {
+  deleteAnAssetGroup,
+  getAllDepartments,
+  getAllGroup,
+  handlePostData,
+} from "./LogbookAssetApi";
 import Barcode from "react-barcode";
 import { getAllFormInfo } from "../Logbook/LogbookApi";
 import { useTheme } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
 import AssetViewItem from "./AssetViewItem";
+import EditAssetItem from "./EditAssetItem";
+import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 
 // const handleSubmit = (event, groupName) => {
 //   event.preventDefault();
@@ -107,6 +117,8 @@ const handleChildNodeAdd = (
   assetName,
   category,
   icon,
+  department,
+  groups,
   users,
   logbook,
   logbookIdListMap,
@@ -131,7 +143,10 @@ const handleChildNodeAdd = (
   setDepartmentChecked,
   setGroupChecked,
   setUsers,
-  setDepartmentList
+  setDepartmentList,
+  setGroupList,
+  setDepartment,
+  setGroups
 ) => {
   if (assetId.trim() !== "" && selectedNode) {
     // console.log("ChildNode", childNodeName, selectedNode);
@@ -144,6 +159,8 @@ const handleChildNodeAdd = (
       category: category,
       icon: icon,
       users: [users],
+      department: department,
+      groups: groups,
       logbook: formIdlist,
       location: location,
       manufacturer: manufacturer,
@@ -186,18 +203,21 @@ const handleChildNodeAdd = (
     setDepartmentChecked(false);
     setGroupChecked(false);
     setUsers("");
-    setDepartmentList([]);
+    // setDepartmentList([]);
+    // setGroupList([]);
+    setDepartment("");
+    setGroups([]);
     console.log("dataLocal ", JSON.stringify(dataLocal));
-    // handlePostData(dataLocal);
+    handlePostData([dataLocal]);
     setOpen(false);
   }
 };
 
-const handleSaveAssetTree = async (data) => {
-  console.log(data);
-  // window.location.reload();
-  handlePostData([data]);
-};
+// const handleSaveAssetTree = async (data) => {
+//   console.log(data);
+//  //window.location.reload();
+//   // handlePostData([data]);
+// };
 
 const findAndAddChildNode = (node, targetNodeId, childNode) => {
   if (node.id === targetNodeId) {
@@ -217,16 +237,21 @@ const handleDeleteNode = (
 ) => {
   if (selectedNode && selectedNode.id.split("")[0] === "M") {
     // If the selected node is the root, clear all data and hide the right panel
+    deleteAnAssetGroup(selectedNode.id);
     setData(null);
     setSelectedNode(null);
     setgroupNameState(false);
   } else if (selectedNode) {
     // For other nodes, delete the selected node
+    let dataLocal;
     setData((prevData) => {
       const updatedData = JSON.parse(JSON.stringify(prevData));
       findAndDeleteNode(updatedData, selectedNode.id);
+      dataLocal = updatedData;
       return updatedData;
     });
+    console.log("delete Data", dataLocal);
+    handlePostData([dataLocal]);
     setSelectedNode(null);
   }
 };
@@ -261,21 +286,68 @@ const onAtuogenIdChange = (e, setAutogenId, setAssetId) => {
   setAutogenId(e.target.checked);
 };
 
+// const handleDepartmentFilter = async (
+//   e,
+//   setDepartmentChecked,
+//   setGroupChecked,
+//   setDepartmentList
+// ) => {
+//   setDepartmentChecked(e.target.checked);
+//   setGroupChecked(false);
+//   let getAllDepartment = await getAllDepartments();
+//   setDepartmentList(getAllDepartment);
+// };
+
+// const handleGroupFilter = async (
+//   e,
+//   setDepartmentChecked,
+//   setGroupChecked,
+//   setGroupList
+// ) => {
+//   setGroupChecked(e.target.checked);
+//   setDepartmentChecked(false);
+//   let getAllGrp = await getAllGroup();
+//   setGroupList(getAllGrp);
+// };
+
 const handleDepartmentFilter = async (
+  e,
+  setDepartment,
+  setLogbookList,
+  setLogbook
+) => {
+  let data = await getAllFormInfo();
+  const val = e.target.value;
+  // const res = data.filter((a) => a.department.trim() === val);
+  const set = new Set();
+  data.forEach((form) => {
+    // console.log("form", form.department);
+    if (form.department.trim() === val) {
+      set.add(form.formName);
+    }
+  });
+  if (set.size > 0) {
+    console.log("set test", set);
+    setLogbook([...set]);
+    setLogbookList([...set]);
+  } else {
+    setLogbook([]);
+    setLogbookList([]);
+  }
+  console.log("logbook based on department", set);
+  setDepartment(val);
+};
+
+const handleGroupFilter = async (
   e,
   setDepartmentChecked,
   setGroupChecked,
-  setDepartmentList
+  setGroupList
 ) => {
-  setDepartmentChecked(e.target.checked);
-  setGroupChecked(false);
-  let getAllDepartment = await getAllDepartments();
-  setDepartmentList(getAllDepartment);
-};
-
-const handleGroupFilter = (e, setDepartmentChecked, setGroupChecked) => {
   setGroupChecked(e.target.checked);
   setDepartmentChecked(false);
+  let getAllGrp = await getAllGroup();
+  setGroupList(getAllGrp);
 };
 
 const handleViewItemClick = (setViewItemModalOpen) => {
@@ -316,6 +388,22 @@ const handleLogBook = (event, setLogbook) => {
     // On autofill we get a stringified value.
     typeof value === "string" ? value.split(",") : value
   );
+  console.log("handleLogBook", value);
+};
+
+const handleGroups = async (event, setGroups) => {
+  const {
+    target: { value },
+  } = event;
+  // let data = await getAllFormInfo();
+
+  // data.forEach((form) => {
+  //   console.log("form", form.userGroup);
+  // });
+  setGroups(
+    // On autofill we get a stringified value.
+    typeof value === "string" ? value.split(",") : value
+  );
 };
 
 const AssetMaster = () => {
@@ -324,6 +412,7 @@ const AssetMaster = () => {
   const [groupNameState, setgroupNameState] = useState(false);
   const [groupRootNodeName, setGroupRootNodeName] = useState("");
   const [groupId, setGroupId] = useState("");
+  const [editAsset, setEditAsset] = useState(false);
   const [data, setData] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
   const [rootNodeName, setRootNodeName] = useState("");
@@ -335,6 +424,7 @@ const AssetMaster = () => {
   const [category, setCategory] = useState("");
   const [icon, setIcon] = useState("");
   const [logbook, setLogbook] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [location, setLocation] = useState("");
   const [manufacturer, setManufacturer] = useState("");
   const [serialno, setSerialNo] = useState("");
@@ -344,7 +434,9 @@ const AssetMaster = () => {
   const [departmentChecked, setDepartmentChecked] = useState(false);
   const [groupChecked, setGroupChecked] = useState(false);
   const [users, setUsers] = useState("");
+  const [department, setDepartment] = useState("");
   const [departmentList, setDepartmentList] = useState([]);
+  const [groupList, setGroupList] = useState([]);
   const [logbookList, setLogbookList] = useState([]);
   const [logbookIdListMap, setLogbookIdListMap] = useState(null);
 
@@ -370,24 +462,36 @@ const AssetMaster = () => {
   useEffect(() => {
     async function fetchLogBookList() {
       let data = await getAllFormInfo();
-      const set = new Set();
+      // const set = new Set();
       const map = new Map();
       data.forEach((form) => {
-        set.add(form.formName);
+        // set.add(form.formName);
         map.set(form.formName, form.formID);
       });
-      setLogbookList([...set]);
+      // setLogbookList([...set]);
       setLogbookIdListMap(map);
     }
     fetchLogBookList();
   }, []);
+
+  useEffect(() => {
+    async function fetchGroupList() {
+      let getAllGrp = await getAllGroup();
+      setGroupList(getAllGrp);
+      let getAllDepartment = await getAllDepartments();
+      setDepartmentList(getAllDepartment);
+    }
+    fetchGroupList();
+  }, []);
+
+  console.log("remv", data);
 
   const renderTree = (nodes) => (
     <TreeItem
       key={nodes.id}
       nodeId={nodes.id}
       label={nodes.label}
-      onClick={() => handleNodeClick(nodes)}
+      onClick={() => handleNodeClick(nodes, setEditAsset, setLogbook)}
     >
       {Array.isArray(nodes.children)
         ? nodes.children.map((node) => renderTree(node))
@@ -395,7 +499,17 @@ const AssetMaster = () => {
     </TreeItem>
   );
 
-  const handleNodeClick = (node) => {
+  const handleNodeClick = (node, setEditAsset, setLogbook) => {
+    if (editAsset) {
+      console.log("inside handleNodeClick");
+      replaceLogbookWithIds(data, logbookIdListMap);
+      // setData((prevData) => {
+      //   return prevData;
+      // });
+    }
+    // console.log("hello", node.logbook);
+    // setLogbook(node.logbook);
+    setEditAsset(false);
     setSelectedNode(node);
   };
 
@@ -423,63 +537,265 @@ const AssetMaster = () => {
     borderRadius: "10px",
   };
 
+  const handleEditNode = (
+    data,
+    selectedNode,
+    assetName,
+    category,
+    groups,
+    department,
+    logbook,
+    // logbookList,
+    location,
+    manufacturer,
+    model,
+    serialno,
+    description,
+    unit,
+    capacity,
+    setEditAsset
+  ) => {
+    setData((prevData) => {
+      findAndEditChildNode(
+        prevData,
+        selectedNode.id,
+        data,
+        selectedNode,
+        assetName,
+        category,
+        groups,
+        department,
+        logbook,
+        location,
+        manufacturer,
+        model,
+        serialno,
+        description,
+        unit,
+        capacity
+      );
+      return prevData;
+    });
+
+    // Clear input fields after adding a child node
+    // setChildNodeName("");
+    setAssetId("");
+    setModel("");
+    // setgroupNameState] = useState(false);
+    // setGroupRootNodeName] = useState("");
+    // setSelectedNode] = useState(null);
+    // setRootNodeName] = useState("");
+    setAutogenId(false);
+    setAssetName("");
+    setCategory("");
+    setGroups([]);
+    setDepartment("");
+    setIcon("");
+    setLogbook([]);
+    // setLogbookIdListMap(null);
+    setLocation("");
+    setManufacturer("");
+    setSerialNo("");
+    setDescription("");
+    setUnit("");
+    setCapacity();
+    setDepartmentChecked(false);
+    setGroupChecked(false);
+    setUsers("");
+    setEditAsset(false);
+    replaceLogbookWithIds(data, logbookIdListMap);
+    console.log("data save this asset,", data);
+    handlePostData([data]);
+    // replaceLogbookWithKeys(data, logbookIdListMap);
+  };
+
+  const findAndEditChildNode = (
+    node,
+    targetNodeId,
+    data,
+    selectedNode,
+    assetName,
+    category,
+    groups,
+    department,
+    logbook,
+    location,
+    manufacturer,
+    model,
+    serialno,
+    description,
+    unit,
+    capacity
+  ) => {
+    if (node.id === targetNodeId) {
+      node.assetName = assetName || node.assetName;
+      node.category = category || node.category;
+      node.groups = groups.length > 0 ? groups : node.groups;
+      node.department = department || node.department;
+      // node.logbook = logbook.length > 0 ? logbook : node.logbook;
+      node.logbook = logbook || node.logbook;
+      node.location = location || node.location;
+      node.manufacturer = manufacturer || node.manufacturer;
+      node.model = model || node.model;
+      node.serialno = serialno || node.serialno;
+      node.description = description || node.description;
+      node.unit = unit || node.unit;
+      node.capacity = capacity || node.capacity;
+    } else if (Array.isArray(node.children)) {
+      node.children.forEach((child) =>
+        findAndEditChildNode(
+          child,
+          targetNodeId,
+          data,
+          selectedNode,
+          assetName,
+          category,
+          groups,
+          department,
+          logbook,
+          location,
+          manufacturer,
+          model,
+          serialno,
+          description,
+          unit,
+          capacity
+        )
+      );
+    }
+  };
+
+  function replaceLogbookWithIds(data, logbookIdListMap) {
+    if (Array.isArray(data.logbook)) {
+      data.logbook = data.logbook.map((item) => {
+        const value = [...logbookIdListMap.entries()].find(
+          ([key, value]) => item === key
+        );
+        return value ? value[1] : item;
+      });
+    }
+    if (data.children) {
+      data.children.forEach((child) =>
+        replaceLogbookWithIds(child, logbookIdListMap)
+      );
+    }
+  }
+
+  function replaceLogbookWithKeys(data, logbookIdListMap) {
+    if (Array.isArray(data.logbook)) {
+      data.logbook = data.logbook.map((item) => {
+        const key = [...logbookIdListMap.entries()].find(
+          ([key, value]) => item === value
+        );
+        return key ? key[0] : item;
+      });
+    }
+    if (data.children) {
+      data.children.forEach((child) =>
+        replaceLogbookWithKeys(child, logbookIdListMap)
+      );
+    }
+  }
+
+  const modifyIdsOnEdit = () => {
+    if (!editAsset) {
+      console.log("editAsset", editAsset);
+      replaceLogbookWithKeys(data, logbookIdListMap);
+      setLogbook(selectedNode.logbook);
+      console.log("This is working", data);
+      setData(data);
+      setEditAsset((bool) => !bool);
+    } else {
+      console.log("editAsset", editAsset);
+      setAssetId("");
+      setModel("");
+      // setgroupNameState] = useState(false);
+      // setGroupRootNodeName] = useState("");
+      // setSelectedNode] = useState(null);
+      // setRootNodeName] = useState("");
+      setAutogenId(false);
+      setAssetName("");
+      setCategory("");
+      setGroups([]);
+      setDepartment("");
+      // setIcon("");
+      setLogbook([]);
+      // setLogbookIdListMap(null);
+      setLocation("");
+      setManufacturer("");
+      setSerialNo("");
+      setDescription("");
+      setUnit("");
+      setCapacity();
+      // setDepartmentChecked(false);
+      // setGroupChecked(false);
+      // setUsers("");
+      replaceLogbookWithIds(data, logbookIdListMap);
+      console.log("This is working", data);
+      setData(data);
+      setEditAsset((bool) => !bool);
+    }
+  };
+
   return (
     <>
-      <Box sx={{ m: "2rem 10rem" }}>
-        <Paper sx={{ display: "flex" }}>
-          <Box width="50%" sx={{ m: "1rem" }}>
-            {/* <form onSubmit={(e) => handleSubmit(e, groupName)}> */}
-            <Typography>Enter Group Name</Typography>
-            <TextField
-              label="Enter Group Name"
-              value={groupRootNodeName}
-              onChange={(e) => setGroupRootNodeName(e.target.value)}
-              //   value={groupName}
-              //   onChange={(event) => setGroupName(event.target.value)}
-              margin="normal"
-              fullWidth
-              disabled={groupNameState}
-            />
-            <Button
-              // type="submit"
-              variant="contained"
-              color="primary"
-              fullWidth
-              onClick={() =>
-                handleGroupNameRoot(
-                  groupRootNodeName,
-                  setData,
-                  setRootNodeName,
-                  setGroupId,
-                  createInitialData,
-                  setgroupNameState
-                )
-              }
-              disabled={groupNameState}
+      <Collapse in={!groupNameState}>
+        <Box sx={{ m: "2rem 10rem" }}>
+          <Paper sx={{ display: "flex" }}>
+            <Box width="50%" sx={{ m: "1rem" }}>
+              {/* <form onSubmit={(e) => handleSubmit(e, groupName)}> */}
+              <Typography>Enter Group Name</Typography>
+              <TextField
+                label="Enter Group Name"
+                value={groupRootNodeName}
+                onChange={(e) => setGroupRootNodeName(e.target.value)}
+                //   value={groupName}
+                //   onChange={(event) => setGroupName(event.target.value)}
+                margin="normal"
+                fullWidth
+                disabled={groupNameState}
+              />
+              <Button
+                // type="submit"
+                variant="contained"
+                color="primary"
+                fullWidth
+                onClick={() =>
+                  handleGroupNameRoot(
+                    groupRootNodeName,
+                    setData,
+                    setRootNodeName,
+                    setGroupId,
+                    createInitialData,
+                    setgroupNameState
+                  )
+                }
+                disabled={groupNameState}
+              >
+                Create Group
+              </Button>
+              {/* </form> */}
+            </Box>
+            <Box
+              width="50%"
+              sx={{ m: "1rem", border: "1px solid grey", borderRadius: "5px" }}
             >
-              Create Group
-            </Button>
-            {/* </form> */}
-          </Box>
-          <Box
-            width="50%"
-            sx={{ m: "1rem", border: "1px solid grey", borderRadius: "5px" }}
-          >
-            <img
-              src="../../assetCreation.jpg"
-              alt=""
-              style={{
-                width: "100%",
-                height: "150px",
-                objectFit: "contain",
-              }}
-            />
-          </Box>
-        </Paper>
-      </Box>
+              <img
+                src="../../assetCreation.jpg"
+                alt=""
+                style={{
+                  width: "100%",
+                  height: "150px",
+                  objectFit: "contain",
+                }}
+              />
+            </Box>
+          </Paper>
+        </Box>
+      </Collapse>
       <Box sx={{ m: "2rem 10rem" }}>
         <Paper sx={{ display: "flex" }}>
-          <Box width="50%" sx={{ m: "1rem" }}>
+          <Box width="40%" sx={{ m: "1rem" }}>
             {data && (
               <div className="treeViewContainer">
                 <Typography>Asset Tree: </Typography>
@@ -499,7 +815,7 @@ const AssetMaster = () => {
                 <br />
               </div>
             )}
-            {data && data.children.length > 0 && (
+            {/* {data && data.children.length > 0 && (
               <Box>
                 <Button
                   className="button"
@@ -510,9 +826,9 @@ const AssetMaster = () => {
                   Save
                 </Button>
               </Box>
-            )}
+            )} */}
           </Box>
-          <Box width="50%" sx={{ m: "1rem" }}>
+          <Box width="60%" sx={{ m: "1rem" }}>
             {/* {data && (
               <>
                 <TextField
@@ -558,12 +874,12 @@ const AssetMaster = () => {
                       }}
                     >
                       <Typography variant="button">
-                        {`Node Selected: ${selectedNode.label}`}
+                        {`Selected Asset: ${selectedNode.label}`}
                       </Typography>
                       <Button
                         className="button"
                         variant="contained"
-                        color="secondary" // Use secondary color for delete button
+                        color="error" // Use secondary color for delete button
                         onClick={() =>
                           handleDeleteNode(
                             selectedNode,
@@ -572,11 +888,60 @@ const AssetMaster = () => {
                             setgroupNameState
                           )
                         }
+                        endIcon={<DeleteIcon />}
                       >
-                        Delete Node
+                        Delete Asset
+                      </Button>
+                      <Button
+                        className="button"
+                        variant="contained"
+                        color="success" // Use secondary color for delete button
+                        onClick={() => handleModalOpen(setOpen)}
+                        endIcon={<ControlPointIcon />}
+                      >
+                        Add Item
                       </Button>
                     </Box>
                     <br />
+                    <Box>
+                      {selectedNode.node_level !== 0 && !editAsset ? (
+                        <Container maxWidth="md">
+                          <AssetViewItem
+                            selectedNode={selectedNode}
+                            logbookIdListMap={logbookIdListMap}
+                          />
+                        </Container>
+                      ) : null}
+                      {selectedNode.node_level !== 0 && editAsset ? (
+                        <Container maxWidth="md">
+                          <EditAssetItem
+                            selectedNode={selectedNode}
+                            setAssetName={setAssetName}
+                            setCategory={setCategory}
+                            setLogbook={setLogbook}
+                            logbookList={logbookList}
+                            theme={theme}
+                            setLocation={setLocation}
+                            setManufacturer={setManufacturer}
+                            setModel={setModel}
+                            setSerialNo={setSerialNo}
+                            setDescription={setDescription}
+                            setUnit={setUnit}
+                            setCapacity={setCapacity}
+                            handleLogBook={handleLogBook}
+                            setGroups={setGroups}
+                            handleGroups={handleGroups}
+                            groupList={groupList}
+                            groups={groups}
+                            handleDepartmentFilter={handleDepartmentFilter}
+                            setDepartment={setDepartment}
+                            setLogbookList={setLogbookList}
+                            departmentList={departmentList}
+                            logbook={logbook}
+                          />
+                        </Container>
+                      ) : null}
+                    </Box>
                     <br />
                     <Box
                       sx={{
@@ -585,15 +950,7 @@ const AssetMaster = () => {
                         alignItems: "center",
                       }}
                     >
-                      <Button
-                        className="button"
-                        variant="contained"
-                        color="primary" // Use secondary color for delete button
-                        onClick={() => handleModalOpen(setOpen)}
-                      >
-                        Add Item
-                      </Button>
-                      <Button
+                      {/* <Button
                         className="button"
                         variant="contained"
                         color="primary" // Use secondary color for delete button
@@ -602,57 +959,66 @@ const AssetMaster = () => {
                         }
                       >
                         View Item
-                      </Button>
+                      </Button> */}
+                      <IconButton
+                        className="button"
+                        variant="contained"
+                        color="secondary"
+                        onClick={
+                          () => modifyIdsOnEdit()
+                          // handleEditNode(
+                          //   data,
+                          //   selectedNode
+                          //   // setData,
+                          //   // setSelectedNode,
+                          //   // setgroupNameState
+                          // )
+                        }
+                      >
+                        {!editAsset
+                          ? "Update This Asset"
+                          : "Preview this Asset"}
+                      </IconButton>
+                      {editAsset && (
+                        <Button
+                          className="button"
+                          variant="contained"
+                          color="warning" // Use secondary color for delete button
+                          onClick={
+                            () =>
+                              handleEditNode(
+                                data,
+                                selectedNode,
+                                assetName,
+                                category,
+                                groups,
+                                department,
+                                logbook,
+                                // logbookList,
+                                location,
+                                manufacturer,
+                                model,
+                                serialno,
+                                description,
+                                unit,
+                                capacity,
+                                setEditAsset
+                              )
+                            // handleEditNode(
+                            //   data,
+                            //   selectedNode
+                            //   // setData,
+                            //   // setSelectedNode,
+                            //   // setgroupNameState
+                            // )
+                          }
+                        >
+                          Save This Asset
+                        </Button>
+                      )}
                     </Box>
                   </Box>
                 )}
-                <Box>
-                  {/*
-            <br></br>
-            <div>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-            </div>
-            <br></br>
-            {selectedImage && (
-              <div className="image-preview">
-                Preview:
-                <br></br>
-                <img
-                  src={selectedImage}
-                  height="100px"
-                  width="200px"
-                  alt="Preview"
-                />
-              </div>
-            )}
-            */}
-                  {/* <Button
-              className="button"
-              variant="contained"
-              color="primary"
-              onClick={handlePrintJson}
-            >
-              Print JSON
-            </Button> */}
-                  {/* <Button
-              className="button"
-              variant="contained"
-              color="primary"
-              onClick={handlePostData}
-            >
-              Save
-            </Button> */}
-
-                  {/* <p>
-              {selectedImageBytes && (
-                <p>Selected Image Bytes: {selectedImageBytes.join(", ")}</p>
-              )}
-            </p> */}
-                </Box>
               </>
             )}
           </Box>
@@ -790,6 +1156,55 @@ const AssetMaster = () => {
                   minWidth="200px"
                   alignSelf="center"
                 >
+                  Select Groups
+                </Typography>
+                <FormControl fullWidth>
+                  <InputLabel id="select-groups">Select Groups</InputLabel>
+                  <Select
+                    labelId="select-groups"
+                    label="Select Groups"
+                    multiple
+                    value={groups}
+                    onChange={(e) => handleGroups(e, setGroups)}
+                    input={
+                      <OutlinedInput
+                        id="select-multiple-chip"
+                        label="Select Groups"
+                      />
+                    }
+                    renderValue={(selected) => (
+                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                        {selected.map((value) => (
+                          <Chip key={value} label={value} />
+                        ))}
+                      </Box>
+                    )}
+                    MenuProps={MenuProps}
+                  >
+                    {/* <MenuItem value="" disabled>
+                      Test
+                    </MenuItem> */}
+                    {groupList.map((itm, index) => (
+                      <MenuItem
+                        key={itm}
+                        value={itm}
+                        style={getStyles(itm, groups, theme)}
+                      >
+                        <Checkbox checked={groups.indexOf(itm) > -1} />
+                        <ListItemText primary={itm} />
+                        {/* {itm} */}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
+              {/* <Box sx={{ display: "flex", marginY: 2 }}>
+                <Typography
+                  variant="h6"
+                  component="h4"
+                  minWidth="200px"
+                  alignSelf="center"
+                >
                   Filter By
                 </Typography>
                 <FormControlLabel
@@ -816,13 +1231,52 @@ const AssetMaster = () => {
                         handleGroupFilter(
                           e,
                           setDepartmentChecked,
-                          setGroupChecked
+                          setGroupChecked,
+                          setGroupList
                         )
                       }
                     />
                   }
                   label="Groups"
                 />
+              </Box> */}
+              <Box sx={{ display: "flex", marginY: 2 }}>
+                <Typography
+                  variant="h6"
+                  component="h4"
+                  minWidth="200px"
+                  alignSelf="center"
+                >
+                  Select Department
+                </Typography>
+                <FormControl fullWidth>
+                  <InputLabel id="select-department">
+                    Select Department
+                  </InputLabel>
+                  <Select
+                    labelId="select-department"
+                    label="Select Department"
+                    value={department}
+                    // onChange={(e) => setDepartment(e.target.value)}
+                    onChange={(e) =>
+                      handleDepartmentFilter(
+                        e,
+                        setDepartment,
+                        setLogbookList,
+                        setLogbook
+                      )
+                    }
+                  >
+                    <MenuItem value="" disabled>
+                      Select
+                    </MenuItem>
+                    {departmentList.map((itm, index) => (
+                      <MenuItem key={index} value={itm}>
+                        {itm}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Box>
               <Box sx={{ display: "flex", marginY: 2 }}>
                 <Typography
@@ -844,11 +1298,18 @@ const AssetMaster = () => {
                     <MenuItem value="" disabled>
                       Select
                     </MenuItem>
-                    {departmentList.map((itm, index) => (
-                      <MenuItem key={index} value={itm}>
-                        {itm}
-                      </MenuItem>
-                    ))}
+                    {departmentChecked &&
+                      departmentList.map((itm, index) => (
+                        <MenuItem key={index} value={itm}>
+                          {itm}
+                        </MenuItem>
+                      ))}
+                    {groupChecked &&
+                      groupList.map((itm, index) => (
+                        <MenuItem key={index} value={itm}>
+                          {itm}
+                        </MenuItem>
+                      ))}
                   </Select>
                 </FormControl>
               </Box>
@@ -1062,12 +1523,12 @@ const AssetMaster = () => {
                 color="primary"
                 onClick={() =>
                   handleChildNodeAdd(
-                    // childNodeName,
+                    //   childNodeName,
                     selectedNode,
                     setData,
                     model,
                     setModel,
-                    // setChildNodeName,
+                    //   setChildNodeName,
                     handleModalClose,
                     setOpen,
                     setAssetId,
@@ -1075,6 +1536,8 @@ const AssetMaster = () => {
                     assetName,
                     category,
                     icon,
+                    department,
+                    groups,
                     users,
                     logbook,
                     logbookIdListMap,
@@ -1099,18 +1562,22 @@ const AssetMaster = () => {
                     setDepartmentChecked,
                     setGroupChecked,
                     setUsers,
-                    setDepartmentList
+                    setDepartmentList,
+                    setGroupList,
+                    setDepartment,
+                    setGroups
                   )
                 }
               >
-                Add Node
+                Add Asset
               </Button>
             </Box>
           </Box>
         </Box>
       </Modal>
       <Modal
-        open={viewItemModalOpen}
+        // open={viewItemModalOpen}
+        open={false}
         onClose={(event, reason) =>
           handleViewItemModalClose(event, reason, setViewItemModalOpen)
         }

@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import React from "react";
 import Barcode from "react-barcode";
+import QRCode from "react-qr-code";
 
 const textStyle = {
   //   color: "#cccccc",
@@ -46,17 +47,36 @@ const AssetViewItem = ({ selectedNode, logbookIdListMap }) => {
   function getKey(val) {
     return [...logbookIdListMap].find(([key, value]) => val === value)[0];
   }
-
+  console.log("logbookIdListMap", logbookIdListMap);
+  console.log("selectedNode.logbook", selectedNode.logbook);
   const keysList = selectedNode.logbook.map((val) => getKey(val));
   return (
     <Grid container spacing={1}>
+      <Grid
+        item
+        container
+        xs={12}
+        spacing={0.5}
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <Typography>
+          <QRcodeGenerator value={selectedNode.id} />
+        </Typography>
+      </Grid>
+
       <Grid item container xs={12} spacing={0.5}>
         <Grid item xs={6}>
           <Typography sx={textStyle}>Asset ID:</Typography>
         </Grid>
         <Grid item xs={6}>
           <Typography sx={textStyle1}>
-            <BarcodeGenerator value={selectedNode.id} />
+            {selectedNode.id}
+            {/* <BarcodeGenerator value={selectedNode.id} /> */}
           </Typography>
         </Grid>
       </Grid>
@@ -81,10 +101,21 @@ const AssetViewItem = ({ selectedNode, logbookIdListMap }) => {
 
       <Grid item container xs={12} spacing={0.5}>
         <Grid item xs={6}>
-          <Typography sx={textStyle}>Icon:</Typography>
+          <Typography sx={textStyle}>Groups:</Typography>
         </Grid>
         <Grid item xs={6}>
-          <Typography sx={textStyle1}>Custom Text</Typography>
+          <Typography sx={textStyle1}>
+            {selectedNode.groups.toString()}
+          </Typography>
+        </Grid>
+      </Grid>
+
+      <Grid item container xs={12} spacing={0.5}>
+        <Grid item xs={6}>
+          <Typography sx={textStyle}>Department:</Typography>
+        </Grid>
+        <Grid item xs={6}>
+          <Typography sx={textStyle1}>{selectedNode.department}</Typography>
         </Grid>
       </Grid>
 
@@ -168,5 +199,19 @@ export default AssetViewItem;
 const BarcodeGenerator = ({ value, width = 2, height = 50, fontSize = 18 }) => {
   return (
     <Barcode value={value} width={width} height={height} fontSize={fontSize} />
+  );
+};
+
+const QRcodeGenerator = ({ value, size = 100 }) => {
+  return (
+    <QRCode
+      title={value}
+      // value={value}
+      // // level="level"
+      size={100}
+      style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+      value={value}
+      viewBox={`0 0 256 256`}
+    />
   );
 };

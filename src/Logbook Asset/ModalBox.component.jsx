@@ -18,7 +18,11 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import React, { useEffect, useState } from "react";
-import { getAllDepartments } from "./LogbookAssetApi";
+import {
+  getAllDepartments,
+  getAllGroup,
+  handlePostData,
+} from "./LogbookAssetApi";
 import { getAllFormInfo } from "../Logbook/LogbookApi";
 
 const style = {
@@ -59,14 +63,26 @@ const onAtuogenIdChange = (e, setAutogenId, setAssetId) => {
 
 const handleDepartmentFilter = async (
   e,
-  setDepartmentChecked,
-  setGroupChecked,
-  setDepartmentList
+  setDepartment,
+  setLogbookList,
+  setLogbook
 ) => {
-  setDepartmentChecked(e.target.checked);
-  setGroupChecked(false);
-  let getAllDepartment = await getAllDepartments();
-  setDepartmentList(getAllDepartment);
+  let data = await getAllFormInfo();
+  const val = e.target.value;
+  // const res = data.filter((a) => a.department.trim() === val);
+  const set = new Set();
+  data.forEach((form) => {
+    // console.log("form", form.department);
+    if (form.department.trim() === val) {
+      set.add(form.formName);
+    }
+  });
+  if (set) {
+    setLogbook([...set]);
+    setLogbookList([...set]);
+  }
+  console.log("logbook based on department", set);
+  setDepartment(val);
 };
 
 const handleGroupFilter = (e, setDepartmentChecked, setGroupChecked) => {
@@ -118,6 +134,8 @@ const handleChildNodeAdd = (
   //   childNodeName,
   selectedNode,
   setData,
+  data,
+  logbookIdListMap,
   model,
   setModel,
   //   setChildNodeName,
@@ -127,6 +145,8 @@ const handleChildNodeAdd = (
   assetId,
   assetName,
   category,
+  groups,
+  department,
   icon,
   users,
   logbook,
@@ -150,7 +170,9 @@ const handleChildNodeAdd = (
   setDepartmentChecked,
   setGroupChecked,
   setUsers,
-  setDepartmentList
+  setDepartmentList,
+  setDepartment,
+  setGroups
 ) => {
   if (assetId.trim() !== "" && selectedNode) {
     // console.log("ChildNode", childNodeName, selectedNode);
@@ -160,8 +182,10 @@ const handleChildNodeAdd = (
       node_level: selectedNode.node_level + 1, // Calculate child nodeLevel
       assetName: assetName,
       category: category,
+      groups: groups,
+      department: department,
       icon: icon,
-      users: users,
+      // users: users,
       logbook: logbook,
       location: location,
       manufacturer: manufacturer,
@@ -179,11 +203,11 @@ const handleChildNodeAdd = (
       // posY: null,
     };
 
-    // let dataLocal;
+    let dataLocal;
     setData((prevData) => {
       const updatedData = JSON.parse(JSON.stringify(prevData));
       findAndAddChildNode(updatedData, selectedNode.id, newChildNode);
-      // dataLocal = updatedData;
+      dataLocal = updatedData;
       return updatedData;
     });
 
@@ -208,15 +232,74 @@ const handleChildNodeAdd = (
     setCapacity("");
     setDepartmentChecked(false);
     setGroupChecked(false);
-    setUsers("");
-    setDepartmentList([]);
-    // console.log("dataLocal ", JSON.stringify(dataLocal));
-    // handlePostData(dataLocal);
+    setUsers([]);
+    setDepartment("");
+    setGroups([]);
+    // setDepartmentList([]);
+    console.log("data Modal ", JSON.stringify(dataLocal));
+    replaceLogbookWithIds(dataLocal, logbookIdListMap);
+    handlePostData([dataLocal]);
+    replaceLogbookWithKeys(dataLocal, logbookIdListMap);
     setOpen(false);
   }
 };
 
-const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
+const handleGroups = async (event, setGroups) => {
+  const {
+    target: { value },
+  } = event;
+  // let data = await getAllFormInfo();
+
+  // data.forEach((form) => {
+  //   console.log("form", form.userGroup);
+  // });
+  setGroups(
+    // On autofill we get a stringified value.
+    typeof value === "string" ? value.split(",") : value
+  );
+};
+
+function replaceLogbookWithIds(data, logbookIdListMap) {
+  if (Array.isArray(data.logbook)) {
+    data.logbook = data.logbook.map((item) => {
+      const value = [...logbookIdListMap.entries()].find(
+        ([key, value]) => item === key
+      );
+      console.log("replace", value);
+      return value ? value[1] : item;
+    });
+  }
+  if (data.children) {
+    data.children.forEach((child) =>
+      replaceLogbookWithIds(child, logbookIdListMap)
+    );
+  }
+}
+
+function replaceLogbookWithKeys(data, logbookIdListMap) {
+  if (Array.isArray(data.logbook)) {
+    data.logbook = data.logbook.map((item) => {
+      const key = [...logbookIdListMap.entries()].find(
+        ([key, value]) => item === value
+      );
+      return key ? key[0] : item;
+    });
+  }
+  if (data.children) {
+    data.children.forEach((child) =>
+      replaceLogbookWithKeys(child, logbookIdListMap)
+    );
+  }
+}
+
+const ModalBox = ({
+  open,
+  setOpen,
+  data,
+  setData,
+  logbookIdListMap,
+  selectedNode,
+}) => {
   const theme = useTheme();
   // const [groupNameState, setgroupNameState] = useState(false);
   // const [groupRootNodeName, setGroupRootNodeName] = useState("");
@@ -229,6 +312,7 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
   const [autogenId, setAutogenId] = useState(false);
   const [assetName, setAssetName] = useState("");
   const [category, setCategory] = useState("");
+  const [groups, setGroups] = useState([]);
   const [icon, setIcon] = useState("");
   const [logbook, setLogbook] = useState([]);
   const [location, setLocation] = useState("");
@@ -239,9 +323,11 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
   const [capacity, setCapacity] = useState("");
   const [departmentChecked, setDepartmentChecked] = useState(false);
   const [groupChecked, setGroupChecked] = useState(false);
-  const [users, setUsers] = useState("");
+  const [users, setUsers] = useState([]);
+  const [department, setDepartment] = useState("");
   const [departmentList, setDepartmentList] = useState([]);
   const [logbookList, setLogbookList] = useState([]);
+  const [groupList, setGroupList] = useState([]);
 
   useEffect(() => {
     async function fetchLogBookList() {
@@ -253,6 +339,16 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
       setLogbookList([...set]);
     }
     fetchLogBookList();
+  }, []);
+
+  useEffect(() => {
+    async function fetchGroupList() {
+      let getAllGrp = await getAllGroup();
+      setGroupList(getAllGrp);
+      let getAllDepartment = await getAllDepartments();
+      setDepartmentList(getAllDepartment);
+    }
+    fetchGroupList();
   }, []);
 
   return (
@@ -389,41 +485,87 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
                 minWidth="200px"
                 alignSelf="center"
               >
-                Filter By
+                Select Groups
               </Typography>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={departmentChecked}
-                    onChange={(e) =>
-                      handleDepartmentFilter(
-                        e,
-                        setDepartmentChecked,
-                        setGroupChecked,
-                        setDepartmentList
-                      )
-                    }
-                  />
-                }
-                label="Department"
-              />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={groupChecked}
-                    onChange={(e) =>
-                      handleGroupFilter(
-                        e,
-                        setDepartmentChecked,
-                        setGroupChecked
-                      )
-                    }
-                  />
-                }
-                label="Groups"
-              />
+              <FormControl fullWidth>
+                <InputLabel id="select-groups">Select Groups</InputLabel>
+                <Select
+                  labelId="select-groups"
+                  label="Select Groups"
+                  multiple
+                  value={groups}
+                  onChange={(e) => handleGroups(e, setGroups)}
+                  input={
+                    <OutlinedInput
+                      id="select-multiple-chip"
+                      label="Select Groups"
+                    />
+                  }
+                  renderValue={(selected) => (
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                      {selected.map((value) => (
+                        <Chip key={value} label={value} />
+                      ))}
+                    </Box>
+                  )}
+                  MenuProps={MenuProps}
+                >
+                  {/* <MenuItem value="" disabled>
+                      Test
+                    </MenuItem> */}
+                  {groupList.map((itm, index) => (
+                    <MenuItem
+                      key={itm}
+                      value={itm}
+                      style={getStyles(itm, groups, theme)}
+                    >
+                      <Checkbox checked={groups.indexOf(itm) > -1} />
+                      <ListItemText primary={itm} />
+                      {/* {itm} */}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </Box>
             <Box sx={{ display: "flex", marginY: 2 }}>
+              <Typography
+                variant="h6"
+                component="h4"
+                minWidth="200px"
+                alignSelf="center"
+              >
+                Select Department
+              </Typography>
+              <FormControl fullWidth>
+                <InputLabel id="select-department">
+                  Select Department
+                </InputLabel>
+                <Select
+                  labelId="select-department"
+                  label="Select Department"
+                  value={department}
+                  // onChange={(e) => setDepartment(e.target.value)}
+                  onChange={(e) =>
+                    handleDepartmentFilter(
+                      e,
+                      setDepartment,
+                      setLogbookList,
+                      setLogbook
+                    )
+                  }
+                >
+                  <MenuItem value="" disabled>
+                    Select
+                  </MenuItem>
+                  {departmentList.map((itm, index) => (
+                    <MenuItem key={index} value={itm}>
+                      {itm}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Box>
+            {/* <Box sx={{ display: "flex", marginY: 2 }}>
               <Typography
                 variant="h6"
                 component="h4"
@@ -450,7 +592,7 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
                   ))}
                 </Select>
               </FormControl>
-            </Box>
+            </Box> */}
             <Box sx={{ display: "flex", marginY: 2 }}>
               <Typography
                 variant="h6"
@@ -663,6 +805,8 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
                   // childNodeName,
                   selectedNode,
                   setData,
+                  data,
+                  logbookIdListMap,
                   model,
                   setModel,
                   // setChildNodeName,
@@ -672,6 +816,8 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
                   assetId,
                   assetName,
                   category,
+                  groups,
+                  department,
                   icon,
                   users,
                   logbook,
@@ -695,11 +841,13 @@ const ModalBox = ({ open, setOpen, setData, selectedNode }) => {
                   setDepartmentChecked,
                   setGroupChecked,
                   setUsers,
-                  setDepartmentList
+                  setDepartmentList,
+                  setDepartment,
+                  setGroups
                 )
               }
             >
-              Add Node
+              Add Asset
             </Button>
           </Box>
         </Box>

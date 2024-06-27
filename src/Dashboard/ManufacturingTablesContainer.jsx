@@ -3,6 +3,8 @@ import ExpandableDataTable from "./ExpandableDataTable"; // Assuming the compone
 import DatatableForUser from "./DatatableForUser"; // Assuming the component file is imported here
 
 const ManufacturingTablesContainer = ({ manufacturingData, groupBy }) => {
+  console.log("Group By Table :  ", groupBy);
+  console.log("Manufacturing Data : ", manufacturingData);
   return (
     <div>
       {(groupBy === "Task" || groupBy === "Tag") &&

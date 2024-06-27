@@ -33,7 +33,10 @@ function Label({
   findSQL,
   getQueryResultForGlobalCellUpdate,
 }) {
-  let cellObj = pollObj.find((item) => elem.cellId === item.cell.cellId);
+  let cellObj = pollObj.find((item) => {
+    // console.log("item.cell.cellId", item.cell.cellId);
+    return elem.cellId === item.cell.cellId;
+  });
   if (cellObj === undefined)
     cellObj = {
       autoRefresh: false,
@@ -45,7 +48,7 @@ function Label({
     async () => {
       let sql = await findSQL(cellObj.cell.depSql, cellObj.cell, gridDataTest);
       let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-      // console.log("sql res", sqlRes);
+      console.log("sqlRes", sqlRes);
       setGridDataTest((prevArray) => {
         return prevArray.map((item) => ({
           ...item,
@@ -67,9 +70,9 @@ function Label({
 
   return (
     <>
-      <Typography title={elem.aliasId}>
+      <Typography title={elem.aliasId} variant="h6">
         {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
-        {elem.value ? elem.value : elem.aliasId}
+        {elem.value || elem.value === 0 ? elem.value : elem.aliasId}
       </Typography>
     </>
   );

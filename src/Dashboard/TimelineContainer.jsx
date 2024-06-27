@@ -4,6 +4,8 @@ import DatatableForUser from "./DatatableForUser"; // Assuming the component fil
 import TimelineChart from "./TimelineChart";
 
 const TimelineContainer = ({ manufacturingData, groupBy }) => {
+  console.log("Group By timeline  :  ", groupBy);
+  console.log("Manufacturing Data : ", manufacturingData);
   return (
     <div>
       {(groupBy === "Task" || groupBy === "Tag") &&
