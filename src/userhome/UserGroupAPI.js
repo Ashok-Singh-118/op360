@@ -1,6 +1,10 @@
 import axios from "axios";
+
+import { decryptTokenId } from '../helper/AuthService'
+ 
 const USER_GROUP_API = 'localhost:8086';
-const tenantId=sessionStorage.getItem("tenantId");
+ const tenant=sessionStorage.getItem("tenantId");
+const tenantId = tenant?decryptTokenId(tenant):null;
 export const getSelectedOptionTask = async (selected_asset) => {
     try {
       console.log("getSelectedOptionTask() called ", selected_asset);

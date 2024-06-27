@@ -1,5 +1,6 @@
-// api.js
 
+import { decryptTokenId } from '../helper/AuthService'
+ 
 const formatDate = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -7,7 +8,8 @@ const formatDate = (date) => {
     return `${year}-${month}-${day}`;
   };
 
-  const tenantId = sessionStorage.getItem("tenantId");
+  const tenant=sessionStorage.getItem("tenantId");
+  const tenantId = tenant?decryptTokenId(tenant):null;
   console.log("Tenant ID : ",tenantId);
   
   const fetchData = async(url) => {

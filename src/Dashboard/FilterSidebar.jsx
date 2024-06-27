@@ -37,8 +37,8 @@ export default function Dashboard() {
   const [assets, setAssets] = useState([]);
   const [selectedAsset, setSelectedAsset] = useState([]);
   const [selectAllAsset, setSelectAllAsset] = useState(false);
-  const [taskOrTagData, setTaskOrTagData] = useState("");
-  const [assetOrUserData, setAssetOrUserData] = useState("");
+  const [taskOrTagData, setTaskOrTagData] = useState(null);
+  const [assetOrUserData, setAssetOrUserData] = useState(null);
 
   const [originalTaskOrTagData, setOriginalTaskOrTagData] = useState("");
   const [originalAssetOrUserData, setOriginalAssetOrUserData] = useState("");
@@ -238,6 +238,7 @@ export default function Dashboard() {
     setIsCardClick(false);
     setIsTimelineClick(true);
     setIsTebularClick(false);
+    setVisible(false);
   };
 
   const handleTabularClick = () => {
@@ -446,7 +447,7 @@ export default function Dashboard() {
         </Fab>
       </div>
       <Container
-        maxWidth={containerSize}
+        maxWidth={"lg"}
         sx={{ padding: "0 !important", margin: "50px" }}
       >
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
@@ -485,6 +486,7 @@ export default function Dashboard() {
                     />
                   </div>
                 )}
+                {"TagTask" + taskOrTagData}
                 {assetOrUserData && (
                   <div>
                     <TimelineContainer
@@ -493,6 +495,7 @@ export default function Dashboard() {
                     />
                   </div>
                 )}
+                {"Asset " + assetOrUserData}
               </>
             )}
             {isCardClick && (
