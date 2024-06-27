@@ -34,6 +34,8 @@ export default function AssetDialog(props) {
     assetData,
     setAssetData,
     selectedActivity,
+    groups,
+    department
   } = props;
 
   console.log("TREE DATA", treeData);
@@ -51,7 +53,7 @@ export default function AssetDialog(props) {
     console.log(selectedLogbook);
 
     //=============UNUSED CODE==============//
-    if (selectedLogbook && selectedLogbook.lookbookname) {
+    if (selectedLogbook) {
       setCount(count + 1);
       // alert('logbook already selected');
     }
@@ -62,26 +64,50 @@ export default function AssetDialog(props) {
     console.log(selectedAssets);
 
     if (selectedAssets === null) setSelectedAssets([]);
+
+    if(groups && groups.includes(','))
+      {
+          
+          let groupsList = groups.split(',');
+
+          let group = '';
+
+          for(let i = 0;i<groupsList.length;i++){
+
+              if(i === groupsList.length - 1)
+                group += groupsList[i];
+              
+              else group += groupsList[i] + ','
+
+          }
+
+                    
+      }
   }, []);
 
   useEffect(() => {
     setSelectedLogbook(
-      selectedActivity ? { lookbookname: selectedActivity.logbook } : ""
+      selectedActivity ?  selectedActivity.logbook  : ""
     );
 
     if (selectedActivity && selectedActivity.logbook) setCount(1);
   }, [selectedActivity]);
 
   const logbookDropdoenHandler = (event) => {
-    if (count === 0) {
+  
+    if (count === 0 || !selectedLogbook) {
       setSelectedLogbook(event.target.value);
-    } else {
-      if (selectedLogbook.lookbookname === event.target.value.lookbookname) {
+      setCount(count + 1);
+    }
+     else {
+      
+      if (selectedLogbook === event.target.value) {
         setSelectedLogbook(event.target.value);
-      } else {
+      } 
+      else {
         toast.current.show({
           severity: "warn",
-          summary: "Selected logbook : " + selectedLogbook.lookbookname,
+          summary: "Selected logbook : " + selectedLogbook,
           detail: "Logbook must be same for all assets",
           life: 3000,
         });
@@ -90,7 +116,7 @@ export default function AssetDialog(props) {
 
     console.log(
       "Prev Selected logbook",
-      selectedLogbook,
+     typeof selectedLogbook,
       "DropDown Select",
       event.target.value
     );
@@ -109,7 +135,9 @@ export default function AssetDialog(props) {
           selectedAssets.map((asset) => {
             return {
               assetName: asset.assetName,
-              logbook: selectedLogbook.lookbookname,
+              logbook: selectedLogbook,
+              groups : groups,
+              department : department
             };
           })
         );
@@ -136,7 +164,10 @@ export default function AssetDialog(props) {
               data={treeData}
               setSelectedNodeFn={(node) => {
                 console.log("selected node", node);
-                setLogbooks([])
+
+                if(typeof setLogbooks === 'function')
+                setLogbooks([]);
+
                 setSelectedNode(null);
                 setSelectedNode(node);
 
@@ -249,9 +280,10 @@ export default function AssetDialog(props) {
             Object.keys(selectedLogbook).length !== 0 &&
             logbooks
           ) {
-            let logbookNames = logbooks.map((logbook) => logbook.lookbookname);
+            let logbookNames = logbooks;
+            // logbooks.map((logbook) => logbook.lookbookname);
 
-            if (!logbookNames.includes(selectedLogbook.lookbookname)) {
+            if (!logbookNames.includes(selectedLogbook)) {
               toast.current.show({
                 severity: "info",
                 summary: "Info",
@@ -274,7 +306,7 @@ export default function AssetDialog(props) {
           setExtraAssets(
             extraAssets.concat({
               assetName: selectedAsset.assetName,
-              lookbookname: selectedLogbook.lookbookname,
+              lookbookname: selectedLogbook,
             })
           );
 
@@ -338,7 +370,7 @@ export default function AssetDialog(props) {
             } else {
               setSelectedAssets([]);
 
-              setSelectedLogbook({});
+              setSelectedLogbook('');
 
               setCount(0);
 
@@ -364,6 +396,8 @@ export default function AssetDialog(props) {
       >
         <Column field="assetName" header="Asset Name" />
         <Column field="logbook" header="Logbook" />
+        <Column field="groups" header="Groups" />
+        <Column field="department" header="Department" />
         <Column header="Delete"
           body={(rowData) => (
             <Button

@@ -62,8 +62,8 @@ export default function TaskFormDialog(props) {
   const [selectedLogbook, setSelectedLogbook] = useState("");
   const [logbookDropdownVisible, setLogbookDropdownVisible] = useState(false);
   const [nodeChanged, setNodeChanged] = useState(false);
-  const [groups, setGroups] = useState();
-  const [depts, setDepts] = useState();
+  // const [groups, setGroups] = useState();
+  // const [depts, setDepts] = useState();
   const [selectedAssetGroup, setSelectedAssetGroup] = useState({});
   const [selectedLogbooks, setSelectedLogbooks] = useState([]);
   const [activity, setActivity] = useState({});
@@ -100,6 +100,8 @@ export default function TaskFormDialog(props) {
   const [edges, setEdges] = useState([]);
   const [nodes, setNodes] = useState([]);
   const [, forceUpdate] = useState([]);
+  const [groups,setGroups] = useState('');
+  const [department,setDepartment] = useState('');
 
   const stepperRef = useRef(null);
 
@@ -189,7 +191,7 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        // 'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
@@ -200,6 +202,7 @@ export default function TaskFormDialog(props) {
       )
         .then((resp) => resp.json())
         .then((data) => {
+
           if (data && data.length !== 0) setTreeData(data[0]);
 
           console.log(data[0]);
@@ -214,21 +217,36 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        // 'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const fetchLogbooks = async () => {
       if (selectedNode) {
         await fetch(
-          "http://localhost:8088/getLogboooksByAssetId?assetId="
-           + selectedNode.id+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+           'http://localhost:8088/api/logbookbyasset/'+selectedNode.id+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())
           .then((data) => {
-            setLogbooks(data);
-            console.log(data);
+
+            let logbooks = [];
+
+            if(data)
+             logbooks =  data.map((ele) => ele.LogbookName);
+
+            setLogbooks(logbooks);
+
+            console.log(logbooks);
+
+             if(data && data.length){
+            let groups = data[0].groups;
+
+            let department = data[0].department;
+
+            setGroups(groups);
+            setDepartment(department);
+             }
           });
       }
     };
@@ -255,11 +273,11 @@ export default function TaskFormDialog(props) {
 
     setTask(location.state.task);
 
-    setGroups(location.state.groups);
+    // setGroups(location.state.groups);
 
     console.log("All Grps", location.state.groups);
 
-    setDepts(location.state.depts);
+    // setDepts(location.state.depts);
 
     setAssetGroups(location.state.assetGroups);
 
@@ -281,7 +299,7 @@ export default function TaskFormDialog(props) {
           });
       });
 
-      console.log("GROUPS", groupIdList, groups);
+      // console.log("GROUPS", groupIdList, groups);
 
       // console.log('GROUPS',grps);
 
@@ -344,7 +362,7 @@ export default function TaskFormDialog(props) {
     //   else logbooks += selectedLogbooks[i].lookbookname + ",";
     // }
 
-    activity.logbook = selectedLogbook.lookbookname;
+    activity.logbook = selectedLogbook;
 
     let assets = "";
 
@@ -373,6 +391,10 @@ export default function TaskFormDialog(props) {
     }
 
     activity.assetId = assetIds;
+
+    activity.groups = groups;
+    activity.department = department;
+    activity.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
     activity.durationMin = hour * 60 + minutes;
     activity.activityAbrv = activityId;
@@ -1779,7 +1801,7 @@ export default function TaskFormDialog(props) {
                         <div>
                           <Toast ref={toast} />
 
-                          <div
+                          {/* <div
                             style={{
                               display: "flex",
                               alignItems: "center",
@@ -1787,7 +1809,7 @@ export default function TaskFormDialog(props) {
                               marginBottom: "1rem",
                             }}
                           >
-                            <Typography sx={{ width: "150px" }}>
+                             <Typography sx={{ width: "150px" }}>
                             Applicable Groups
                             </Typography>
                             {console.log(selectedGroupList)}
@@ -1804,9 +1826,9 @@ export default function TaskFormDialog(props) {
                                 console.log(e.value);
                               }}
                             />
-                          </div>
+                          </div> */}
 
-                          <div
+                          {/* <div
                             style={{
                               display: "flex",
                               alignItems: "center",
@@ -1818,9 +1840,9 @@ export default function TaskFormDialog(props) {
                             Applicable Departments
                             </Typography>
 
-                            {console.log(selectedDepartmentList, depts)}
+                             {console.log(selectedDepartmentList, depts)} 
 
-                            <MultiSelect
+                             <MultiSelect
                               style={{ width: "250px" }}
                               value={selectedDepartmentList}
                               options={depts}
@@ -1831,10 +1853,10 @@ export default function TaskFormDialog(props) {
                                 console.log(e.value);
                               }}
                             />
-                          </div>
+                          </div>  */}
 
-                          {/* <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
-                          setSelectedNode={setSelectedNode}/>  */}
+                           <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+                          setSelectedNode={setSelectedNode}/> 
                           <div
                             style={{
                               display: "flex",
@@ -1843,7 +1865,7 @@ export default function TaskFormDialog(props) {
                               marginBottom: "1rem",
                             }}
                           >
-                            <Typography sx={{ width: "150px" }}>
+                            {/* <Typography sx={{ width: "150px" }}>
                               Select Asset group
                             </Typography>
                             <Dropdown
@@ -1853,7 +1875,7 @@ export default function TaskFormDialog(props) {
                               value={assetGroup}
                               onChange={(e) => setAssetGroup(e.value)}
                               placeholder="Select Asset Group"
-                            />
+                            /> */}
                           </div>
                         </div>
                       </div>
@@ -2020,6 +2042,8 @@ export default function TaskFormDialog(props) {
                                       assetData={assetData}
                                       setAssetData={setAssetData}
                                       selectedActivity={selectedActivity}
+                                      groups={groups}
+                                      department={department}
                                     />
 
                                     {assetData && assetData.length ? (

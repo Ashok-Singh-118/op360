@@ -64,11 +64,11 @@ export default function AddTaskFormDialog(props) {
   const [description, setDescription] = useState("");
   const [logbooks, setLogbooks] = useState([]);
   const [asset, setAsset] = useState({});
-  const [selectedLogbook, setSelectedLogbook] = useState({});
+  const [selectedLogbook, setSelectedLogbook] = useState('');
   const [logbookDropdownVisible, setLogbookDropdownVisible] = useState(false);
   const [clicked, setClicked] = useState(false);
-  const [groups, setGroups] = useState([]);
-  const [depts, setDepts] = useState([]);
+  // const [groups, setGroups] = useState([]);
+  // const [depts, setDepts] = useState([]);
   const [assetGroups, setAssetGroups] = useState([]);
   const [users, setUsers] = useState([]);
   const [activity, setActivity] = useState({});
@@ -80,7 +80,7 @@ export default function AddTaskFormDialog(props) {
   const [enforce, setEnforce] = useState(false);
   const [assetDialogVisible, setAssetDialogVisible] = useState(false);
   const [taskUpdated, setTaskUpdated] = useState(false);
-  const [selectedLogbooks, setSelectedLogbooks] = useState([]);
+  const [selectedLogbooks, setSelectedLogbooks] = useState('');
   const [selectedAssets, setSelectedAssets] = useState([]);
   const [activities, setActivities] = useState([]);
   const [count, setCount] = useState(0);
@@ -104,6 +104,8 @@ export default function AddTaskFormDialog(props) {
   const [taskValid, setTaskValid] = useState(false);
   const [edges, setEdges] = useState([]);
   const [connections, setConnections] = useState([]);
+  const [groups,setGroups] = useState('');
+  const [department,setDepartment] = useState('')
 
   const stepperRef = useRef(null);
   const dataRef = useRef(null);
@@ -116,9 +118,9 @@ export default function AddTaskFormDialog(props) {
 
     setUsers(location.state.users.sort());
 
-    setGroups(location.state.groups);
+    // setGroups(location.state.groups);
 
-    setDepts(location.state.depts);
+    // setDepts(location.state.depts);
 
     setAssetGroups(location.state.assetGroups);
 
@@ -147,13 +149,13 @@ export default function AddTaskFormDialog(props) {
       },
     };
 
-    let fetchTreeDataByAssetId = async () => {
+    let fetchLogbooksByAssetId = async () => {
       let assetName = "";
 
       if (selectedNode) assetName = selectedNode.assetName + "";
 
       console.log(assetName);
-      setLogbooks([]);
+      setLogbooks('');
       if (selectedNode)
         await fetch(
           "http://localhost:8088/api/logbookbyasset/" +
@@ -173,12 +175,21 @@ export default function AddTaskFormDialog(props) {
 
             console.log("logbooks", logbooks);
 
+            if(data && data.length){
+            let groups = data[0].groups;
+
+            let department = data[0].department;
+
+            setGroups(groups);
+            setDepartment(department);
+            }
+
             // if(data &&  data.logbooksList && data.logbooksList.length === 0)
             // toast.current.show({severity:'error', summary: 'Error', detail:'No logbooks found for this asset', life: 3000});
           });
     };
 
-    fetchTreeDataByAssetId();
+    fetchLogbooksByAssetId();
   }, [selectedNode]);
 
   useEffect(() => {
@@ -269,9 +280,9 @@ export default function AddTaskFormDialog(props) {
       userDeptsList: selectedDepartmentList,
       assetGroup: assetGroup.groupName,
       status: "Not Ready",
-      creator: sessionStorage.getItem("username"), // Assign the creator property from context
+      creator: decryptTokenId(sessionStorage.getItem("username")), // Assign the creator property from context
       creationTime: creationTime,
-      tenantId: sessionStorage.getItem("tenantId"),
+      tenantId: decryptTokenId(sessionStorage.getItem("tenantId")),
     };
 
     setTask(task);
@@ -332,12 +343,12 @@ export default function AddTaskFormDialog(props) {
         return { error: "ERROR", message: "task reviewer is required" };
       }
 
-      if (task.userDeptsList && !task.userDeptsList.length) {
-        return {
-          error: "ERROR",
-          message: "task should have at least 1 department",
-        };
-      }
+      // if (task.userDeptsList && !task.userDeptsList.length) {
+      //   return {
+      //     error: "ERROR",
+      //     message: "task should have at least 1 department",
+      //   };
+      // }
 
       // if (!task.assetGroup) {
       //   return { error: "ERROR", message: "task should have an asset group" };
@@ -443,7 +454,11 @@ export default function AddTaskFormDialog(props) {
     //   else logbooks += selectedLogbooks[i].lookbookname + ",";
     // }
 
-    activity.logbook = selectedLogbook.lookbookname;
+    activity.logbook = selectedLogbook;
+
+    activity.groups = '';
+
+    activity.department = '';
 
     let assets = "";
 
@@ -478,6 +493,11 @@ export default function AddTaskFormDialog(props) {
     activity.buffer = buffer;
     activity.enforce = enforce;
 
+    activity.groups = groups;
+    activity.department = department;
+
+    activity.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+
     const validation = validateActivity(activity);
 
     if (validation && validation.error === "ERROR") {
@@ -507,6 +527,8 @@ export default function AddTaskFormDialog(props) {
       body: JSON.stringify(activity),
     };
 
+    console.log(options.body);  
+
     const addActivity = async () => {
       await fetch("http://localhost:8095/tasks/saveActivity", options)
         .then((resp) => resp.json())
@@ -525,7 +547,7 @@ export default function AddTaskFormDialog(props) {
 
     setCount(0);
     setSelectedAssets([]);
-    setSelectedLogbook({});
+    setSelectedLogbook('');
   };
 
   const validateActivity = (activity) => {
@@ -1738,7 +1760,7 @@ export default function AddTaskFormDialog(props) {
                         </Grid>
                       </Grid>
                       <br />
-                      <GroupAndDepartment
+                      {/* <GroupAndDepartment
                         groups={groups}
                         selectedGroupList={selectedGroupList}
                         selectedDepartmentList={selectedDepartmentList}
@@ -1746,7 +1768,7 @@ export default function AddTaskFormDialog(props) {
                         setSelectedDepartmentList={setSelectedDepartmentList}
                         depts={depts}
                         task={task}
-                      />
+                      /> */}
                       <div className="flex py-4">
                         <Button
                           size="small"
@@ -1965,6 +1987,8 @@ export default function AddTaskFormDialog(props) {
                                   assetData={assetData}
                                   setAssetData={setAssetData}
                                   selectedActivity={selectedActivity}
+                                  groups={groups}
+                                  department={department}
                                 />
 
                                 {assetData && assetData.length ? (
