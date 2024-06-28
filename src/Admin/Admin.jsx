@@ -333,7 +333,7 @@ export default function Admin() {
         "http://localhost:8082/usermodule/updatedept?departmentId=" +
           oldName.deptName +
           "&departmentName=" +
-          newName.deptName,
+          newName.deptName+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())

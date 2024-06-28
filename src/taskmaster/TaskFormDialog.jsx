@@ -1416,13 +1416,13 @@ export default function TaskFormDialog(props) {
 
             // alert('all activities should be connected');
 
-            if (toast && toast.current)
-              toast.current.show({
-                severity: "error",
-                summary: "Error",
-                detail: "all activities should be connected",
-                life: 1500,
-              });
+            // if (toast && toast.current)
+            //   toast.current.show({
+            //     severity: "error",
+            //     summary: "Error",
+            //     detail: "all activities should be connected",
+            //     life: 1500,
+            //   });
 
             return;
           } else {
@@ -1585,7 +1585,7 @@ export default function TaskFormDialog(props) {
                       <Chip label={task ? task.reviewer : ""} />
                     </Grid>
                   </Grid>
-                  <Grid container spacing={2}>
+                  {/* <Grid container spacing={2}>
                     <Grid xs={6}>
                       <Typography sx={{ width: "120px", textAlign: "left" }}>
                         Groups
@@ -1607,8 +1607,8 @@ export default function TaskFormDialog(props) {
                           : ""}
                       </div>
                     </Grid>
-                  </Grid>
-                  <Grid container spacing={2}>
+                  </Grid> */}
+                  {/* <Grid container spacing={2}>
                     <Grid xs={6}>
                       <Typography sx={{ width: "120px", textAlign: "left" }}>
                         Departments
@@ -1627,7 +1627,7 @@ export default function TaskFormDialog(props) {
                           })
                         : ""}
                     </Grid>
-                  </Grid>
+                  </Grid> */}
                 </Grid>
                 <Grid xs={6} sx={{ border: "1px solid #e5e7eb", padding: 0 }}>
                   <DataTable
