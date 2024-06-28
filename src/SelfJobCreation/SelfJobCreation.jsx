@@ -112,6 +112,9 @@ export default function SelfJobCreation() {
   const [assetGroupList, setAssetGroupList] = useState([]);
   const [selectedNode, setSelectedNode] = useState({});
 
+  //add on
+  const [currentAutoJobName,setCurrentAutoJobNAme]=useState(`Auto job created by ${currentLogbookApprover}`)
+
 
 
   function formConstructor(formName, formId) {
@@ -326,7 +329,8 @@ export default function SelfJobCreation() {
     return {
       jobid: jobid,
       activityid: activityid !== undefined ? activityid : null,
-      jobname: "Auto job created by " + jobname,
+      // jobname: "Auto job created by " + jobname,
+      jobname:jobname,
       assetid: assetid !== undefined ? assetid : null,
       assetname: assetname !== undefined ? assetname : null,
       logbookid: logbookid,
@@ -356,7 +360,8 @@ export default function SelfJobCreation() {
       generateJobId,
       generateActivityId,
       // "info@greenwave.co.in", //Later on it will be changed dynamically ....
-      decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
+      // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
+      currentAutoJobName,
       currentAssetInfo.nodeName,
       currentAssetInfo.aliasName,
       currentLogbookInfo.FormId,
@@ -622,9 +627,10 @@ export default function SelfJobCreation() {
                       selectedOption={currentLogbookApprover}
                       disabled={booleanSelfApproved}
                       // dropdownLabel={"Select Approver"}
-                      handleDropdownChange={(e) =>
+                      handleDropdownChange={(e) =>{
                         setCurrentLogbookApprover(e.target.value)
-                      }
+                        setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`)
+                      }}
                       style={{ height: "30px", width: "150px" }}
                     />
                   </div>
@@ -649,6 +655,12 @@ export default function SelfJobCreation() {
                 </Stack>
               </Stack>
               <br />
+              {currentLogbookApprover.length > 0 &&
+                currentLogbookInfo.FormId && (<TextField value={currentAutoJobName} label="Job Name" variant="outlined" onChange={(e)=>
+                setCurrentAutoJobNAme(e.target.value)
+               }/>)}
+
+              <br/>
               {currentLogbookApprover.length > 0 &&
                 currentLogbookInfo.FormId && (
                   <Button
