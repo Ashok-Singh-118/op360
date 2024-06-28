@@ -61,7 +61,7 @@ export default function UserHomeDashboard() {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/usermodule/userbyuseridandtenantid/"+userID+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/userbyuseridandtenantid/"+userID+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
