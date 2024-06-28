@@ -15,6 +15,7 @@ export default function AddDepartmentDialog(props) {
   const [selectedDepartment, setSelectedDepartment] = useState({});
   const [deptClicked, setDeptClicked] = useState(false);
   const [oldDepartment, setOldDepartment] = useState({});
+  const [allowEdit,setAllowEdit] = useState(true);
 
   let deptsForTable = allDepartments.map((dept) => {
     return { deptName: dept };
@@ -214,6 +215,8 @@ export default function AddDepartmentDialog(props) {
               />
             )}
           />
+          <Column rowEditor={allowEdit} headerStyle={{ width: '10%', minWidth: '8rem' }} bodyStyle={{ textAlign: 'center' }}icon='pi pi-pencil'></Column>
+           
         </DataTable>
       ) : (
         // allDepartments ?  allDepartments.map((dept) => {
@@ -252,11 +255,13 @@ export default function AddDepartmentDialog(props) {
               />
             )}
           />
-          <Column
+               
+                <Column
             body={() => (
               <Tag
                 icon="pi pi-check"
                 style={{background:"white",color:"blue",cursor:"pointer",fontSize:"1rem"}}
+                
                 onClick={() => {
                   setDeptClicked(!deptClicked);
 
