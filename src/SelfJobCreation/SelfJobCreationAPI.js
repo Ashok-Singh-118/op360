@@ -66,16 +66,16 @@ export const getAssetLogbooks = async (assetId) => {
     try {
       console.log('UserId : ',userId)
       const tenantId=getTenantID();
-      const response = await axios.get(`http://localhost:8079/logbookreport/getLogbooksByUserId/${tenantId}`, {
+      const response = await axios.get(`http://localhost:8079/logbook/getLogbooksByUserIdAndTenantId/${userId}/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
-        params:
-        {
-            userId:userId,
-            tenantId:tenantId
-        }
+        // params:
+        // {
+        //     userId:userId,
+        //     tenantId:tenantId
+        // }
       });
       if(response.data)
       {
