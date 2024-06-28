@@ -1,9 +1,9 @@
 import axios from "axios";
 import { decryptTokenId } from '../helper/AuthService'
 
-// const username = "user123";
-// const password = "pass123";
-// const encoded = btoa(username + ":" + password);
+const username = "user123";
+const password = "pass123";
+const encoded = btoa(username + ":" + password);
 const getTenantID=()=>
   {
     const encryptedTenant= sessionStorage.getItem("tenantId");
