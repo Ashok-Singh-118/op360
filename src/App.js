@@ -36,6 +36,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Dashboard from "./Dashboard/FilterSidebar";
 import WrappedRoutes from "./WrappedRoutes";
 import AdminRoutes from "./AdminRoutes";
+import AssetCreation from "./Asset/AssetCreation";
 
 function App() {
   return (
@@ -46,8 +47,9 @@ function App() {
           <Route path="/admin/*" element={<AdminRoutes />} />
           <Route path="/" element={<Login />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="Asset" element={<AssetCreation />} />
         </Routes>
-      </Router>
+      </Router> 
     </div>
   );
 }
