@@ -16,6 +16,8 @@ const secretKey =
 // const encrypted = aes.encrypt("some-plain-text");
 
 export const decryptTokenId = (encryptedTokenId) => {
+  if (encryptedTokenId === null || encryptedTokenId === undefined || encryptedTokenId === '')
+    return
   const decryptedBytes = AES.decrypt(encryptedTokenId, secretKey);
   const decrypted = decryptedBytes.toString(Utf8);
   console.log("Decrypted tenantid:", decrypted);
