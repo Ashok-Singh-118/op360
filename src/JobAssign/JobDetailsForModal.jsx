@@ -110,77 +110,77 @@ const getGroupedDropdown_By_UserGroups = (
   return finalUserGroupList;
 };
 
-const getGroupedDropdown_By_Department = (assetGroup_data) => {
-  console.log("inside getGroupedDropdown_By_Department() =>", assetGroup_data);
-  let departements = new Set();
-  assetGroup_data.map((element) =>
-    element.userDeptsList
-      .filter((item) => item.length > 0)
-      .forEach((dept) => departements.add(dept))
-  );
-  let finalDeptList = [];
-  for (const data of departements) {
-    //console.log(data)
-    let groupList = [];
-    assetGroup_data.forEach((element) => {
-      if (element.userDeptsList.includes(data)) {
-        groupList.push(element.taskName);
-      }
-    });
-    if (groupList.length > 0) {
-      let current_groupList = {
-        groupSubHeader: data,
-        groupList: groupList,
-      };
-      finalDeptList.push(current_groupList);
-    }
-  }
-  console.log("Final Department List : ", finalDeptList);
-  return finalDeptList;
-};
+// const getGroupedDropdown_By_Department = (assetGroup_data) => {
+//   console.log("inside getGroupedDropdown_By_Department() =>", assetGroup_data);
+//   let departements = new Set();
+//   assetGroup_data.map((element) =>
+//     element.userDeptsList
+//       .filter((item) => item.length > 0)
+//       .forEach((dept) => departements.add(dept))
+//   );
+//   let finalDeptList = [];
+//   for (const data of departements) {
+//     //console.log(data)
+//     let groupList = [];
+//     assetGroup_data.forEach((element) => {
+//       if (element.userDeptsList.includes(data)) {
+//         groupList.push(element.taskName);
+//       }
+//     });
+//     if (groupList.length > 0) {
+//       let current_groupList = {
+//         groupSubHeader: data,
+//         groupList: groupList,
+//       };
+//       finalDeptList.push(current_groupList);
+//     }
+//   }
+//   console.log("Final Department List : ", finalDeptList);
+//   return finalDeptList;
+// };
 
-function fetchSelectedAsset_FilterByTask(
-  selected_asset,
-  selected_filterBy,
-  setCurrentAssetData,
-  setUserGroupMap,
-  assetDataFromDb,
-  allGroupedUsersData
-) {
-  console.log(
-    "fetchSelectedAsset_FilterByTask() : ",
-    selected_asset,
-    " Selected Type : ",
-    selected_filterBy
-  );
-  // let assetGroup_data=await  getSelectedOptionTask(selected_asset);
-  let assetGroup_data = assetDataFromDb;
-  console.log("Asset Group Data : ", assetGroup_data);
-  //Here i am getting the array which consists of all the data related to the selected Asset
-  if (assetGroup_data) {
-    setCurrentAssetData(assetGroup_data);
-  }
+// function fetchSelectedAsset_FilterByTask(
+//   selected_asset,
+//   selected_filterBy,
+//   setCurrentAssetData,
+//   setUserGroupMap,
+//   assetDataFromDb,
+//   allGroupedUsersData
+// ) {
+//   console.log(
+//     "fetchSelectedAsset_FilterByTask() : ",
+//     selected_asset,
+//     " Selected Type : ",
+//     selected_filterBy
+//   );
+//   // let assetGroup_data=await  getSelectedOptionTask(selected_asset);
+//   let assetGroup_data = assetDataFromDb;
+//   console.log("Asset Group Data : ", assetGroup_data);
+//   //Here i am getting the array which consists of all the data related to the selected Asset
+//   if (assetGroup_data) {
+//     setCurrentAssetData(assetGroup_data);
+//   }
 
-  if (selected_filterBy === "UserGroup") {
-    // let allgroup_data= await getAllUserGroupsData();
-    // console.log("All User Group Data : ",allgroup_data);
-    let allgroup_data = allGroupedUsersData; //This is the grouped data of all the users
-    console.log("All User Group Data : ", allgroup_data);
-    //setUserGroupMap(allgroup_data)
-    const user_group_dropdown = getGroupedDropdown_By_UserGroups(
-      assetGroup_data,
-      allgroup_data,
-      setUserGroupMap
-    );
-    console.log("User Group Dropdown : ", user_group_dropdown);
-    return user_group_dropdown;
-  } else {
-    const department_dropdown =
-      getGroupedDropdown_By_Department(assetGroup_data);
-    console.log("Department Dropdown : ", department_dropdown);
-    return department_dropdown;
-  }
-}
+//   if (selected_filterBy === "UserGroup") {
+//     // let allgroup_data= await getAllUserGroupsData();
+//     // console.log("All User Group Data : ",allgroup_data);
+//     let allgroup_data = allGroupedUsersData; //This is the grouped data of all the users
+//     console.log("All User Group Data : ", allgroup_data);
+//     //setUserGroupMap(allgroup_data)
+//     const user_group_dropdown = getGroupedDropdown_By_UserGroups(
+//       assetGroup_data,
+//       allgroup_data,
+//       setUserGroupMap
+//     );
+//     console.log("User Group Dropdown : ", user_group_dropdown);
+//     return user_group_dropdown;
+//   } else {
+//     const department_dropdown =
+//       getGroupedDropdown_By_Department(assetGroup_data);
+//     console.log("Department Dropdown : ", department_dropdown);
+//     return department_dropdown;
+//   }
+// }
 
 const JobDetailForModal = ({
   assetGroup,
@@ -258,7 +258,7 @@ const JobDetailForModal = ({
     }
 
     if (assetGroupData) {
-      assetGroupData?.unshift('All');
+      assetGroupData.unshift('All');
 
       setAssetGroupList(assetGroupData);
     }
@@ -301,32 +301,32 @@ const JobDetailForModal = ({
     }
   }
 
-  const handleSelectedOption = (event, setSelectedOption) => {
-    setIsLoading(true)
-    console.log("handleSelectedOption() called => ", event.target.value);
-    setSelectedOption(event.target.value);
-    console.log("Current Asset Group: ", assetGroup);
+  // const handleSelectedOption = (event, setSelectedOption) => {
+  //   setIsLoading(true)
+  //   console.log("handleSelectedOption() called => ", event.target.value);
+  //   setSelectedOption(event.target.value);
+  //   console.log("Current Asset Group: ", assetGroup);
 
-    setCopytoallperformer(false);
+  //   setCopytoallperformer(false);
 
-    // try {
-    const data = fetchSelectedAsset_FilterByTask(
-      assetGroup,
-      event.target.value,
-      setCurrentAssetData,
-      setUserGroupMap,
-      assetDataFromDb,
-      allGroupedUsersData
-    );
-    console.log("Current Dropdown data: ", data);
-    setTaskDropdownList(data);
-    setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
-    setUserEditedActivityDetails(false);
-    setIsLoading(false)
-    // } catch (error) {
-    //   console.error("Error fetching data:", error);
-    // }
-  };
+  //   // try {
+  //   const data = fetchSelectedAsset_FilterByTask(
+  //     assetGroup,
+  //     event.target.value,
+  //     setCurrentAssetData,
+  //     setUserGroupMap,
+  //     assetDataFromDb,
+  //     allGroupedUsersData
+  //   );
+  //   console.log("Current Dropdown data: ", data);
+  //   setTaskDropdownList(data);
+  //   setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
+  //   setUserEditedActivityDetails(false);
+  //   setIsLoading(false)
+  //   // } catch (error) {
+  //   //   console.error("Error fetching data:", error);
+  //   // }
+  // };
 
   const getKeyByValue = (map, valueToFind) => {
     for (const [key, value] of map.entries()) {
@@ -340,105 +340,122 @@ const JobDetailForModal = ({
     //event.stopPropagation();
     console.log("handleTaskChange : ", event);
     console.log("Selected value:", event.target.value);
+    const currentTask=event.target.value
 
     setIsLoading(true)
 
-    setTask(event.target.value);
+    
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
     setUserEditedActivityDetails(false);
     setCopytoallperformer(false);
+    console.log('Current Asset Data : ',assetDataFromDb)
+    const currentAssetData=assetDataFromDb.find(assets=>assets.taskName===currentTask)
+    if (currentAssetData) {
+      console.log("Current Asset Data : ", currentAssetData);
+      setCurrentAssetForSelectedTask(currentAssetData);
+      let total_activity_duration=0
+      currentAssetData?.activityList?.forEach((item) => {
+        total_activity_duration += item.duration;
+      });
+      console.log("Total Activity Duration : ", total_activity_duration);
+      setCurrentTotalActivityDuration(total_activity_duration);
+      setTask(event.target.value);
+    }
+    else{
+      console.err('Task not Found !')
+    }
 
-    console.log("Current Asset Group : ", currentAssetData);
-    console.log("Current User Group Map : ", userGroupMap);
+    // console.log("Current Asset Group : ", currentAssetData);
+    // console.log("Current User Group Map : ", userGroupMap);
     //The first step would be to capture the asset form currentAssetData List with respect to the group and the task name
-    let data = event.target.value.split("=>");
-    console.log("Splitted data : ", data);
-    const groupName = data[0];
-    const taskName = data[1];
-    console.log("Current Group Name : ", groupName);
-    console.log("Current Task Name : ", taskName);
-    console.log("Current Selected Option : ", selectedOption);
+    // let data = event.target.value.split("=>");
+    // console.log("Splitted data : ", data);
+    // const groupName = data[0];
+    // const taskName = data[1];
+    // console.log("Current Group Name : ", groupName);
+    // console.log("Current Task Name : ", taskName);
+    // console.log("Current Selected Option : ", selectedOption);
     // const currentGroupKey=getKeyByValue(userGroupMap,groupName)
     // console.log('Current Group Key : ',currentGroupKey)
-    if (selectedOption === "UserGroup") {
-      const currentGroupKey = getKeyByValue(userGroupMap, groupName);
-      console.log("Current Group Key : ", currentGroupKey);
-      let finalAssetToCalculateActivityTime = currentAssetData.find(
-        (element) => {
-          return (
-            element.userGroupsList.includes(currentGroupKey) &&
-            element.taskName === taskName
-          );
-        }
-      );
-      console.log(
-        "Final found object for duration count : ",
-        finalAssetToCalculateActivityTime
-      );
-      if (finalAssetToCalculateActivityTime) {
-        console.log(
-          "Final Asset Activity List : ",
-          finalAssetToCalculateActivityTime
-        );
-        setCurrentAssetForSelectedTask(finalAssetToCalculateActivityTime);
-      }
-      let total_activity_duration = 0;
-      finalAssetToCalculateActivityTime.activityList.forEach((item) => {
-        total_activity_duration += item.duration;
-      });
-      console.log("Total Activity Duration : ", total_activity_duration);
-      setCurrentTotalActivityDuration(total_activity_duration);
-    } else if (selectedOption === "Department") {
-      console.log("Current Activity Duration call for Department ");
-      console.log(
-        "Current Group : ",
-        groupName,
-        " Current TaskName : ",
-        taskName,
-        "Current Asset Data : ",
-        currentAssetData
-      );
-      let finalAssetToCalculateActivityTime = currentAssetData.find(
-        (element) => {
-          return (
-            element.userDeptsList.includes(groupName) &&
-            element.taskName === taskName
-          );
-        }
-      );
-      console.log(
-        "Final found object for duration count : ",
-        finalAssetToCalculateActivityTime
-      );
-      let total_activity_duration = 0;
-      if (finalAssetToCalculateActivityTime) {
-        console.log(
-          "Final Asset Activity List : ",
-          finalAssetToCalculateActivityTime
-        );
-        setCurrentAssetForSelectedTask(finalAssetToCalculateActivityTime);
-      }
-      finalAssetToCalculateActivityTime.activityList.forEach((item) => {
-        total_activity_duration += item.duration;
-      });
-      console.log("Total Activity Duration : ", total_activity_duration);
-      setCurrentTotalActivityDuration(total_activity_duration);
-    }
+    // if (selectedOption === "UserGroup") {
+    //   const currentGroupKey = getKeyByValue(userGroupMap, groupName);
+    //   console.log("Current Group Key : ", currentGroupKey);
+    //   let finalAssetToCalculateActivityTime = currentAssetData.find(
+    //     (element) => {
+    //       return (
+    //         element.userGroupsList.includes(currentGroupKey) &&
+    //         element.taskName === taskName
+    //       );
+    //     }
+    //   );
+    //   console.log(
+    //     "Final found object for duration count : ",
+    //     finalAssetToCalculateActivityTime
+    //   );
+    //   if (finalAssetToCalculateActivityTime) {
+    //     console.log(
+    //       "Final Asset Activity List : ",
+    //       finalAssetToCalculateActivityTime
+    //     );
+    //     setCurrentAssetForSelectedTask(finalAssetToCalculateActivityTime);
+    //   }
+    //   let total_activity_duration = 0;
+    //   finalAssetToCalculateActivityTime.activityList.forEach((item) => {
+    //     total_activity_duration += item.duration;
+    //   });
+    //   console.log("Total Activity Duration : ", total_activity_duration);
+    //   setCurrentTotalActivityDuration(total_activity_duration);
+    // } else if (selectedOption === "Department") {
+    //   console.log("Current Activity Duration call for Department ");
+    //   console.log(
+    //     "Current Group : ",
+    //     groupName,
+    //     " Current TaskName : ",
+    //     taskName,
+    //     "Current Asset Data : ",
+    //     currentAssetData
+    //   );
+      // let finalAssetToCalculateActivityTime = currentAssetData.find(
+      //   (element) => {
+      //     return (
+      //       element.userDeptsList.includes(groupName) &&
+      //       element.taskName === taskName
+      //     );
+      //   }
+      // );
+      // console.log(
+      //   "Final found object for duration count : ",
+      //   finalAssetToCalculateActivityTime
+      // );
+    //   let total_activity_duration = 0;
+    //   if (finalAssetToCalculateActivityTime) {
+    //     console.log(
+    //       "Final Asset Activity List : ",
+    //       finalAssetToCalculateActivityTime
+    //     );
+    //     setCurrentAssetForSelectedTask(finalAssetToCalculateActivityTime);
+    //   }
+    //   finalAssetToCalculateActivityTime.activityList.forEach((item) => {
+    //     total_activity_duration += item.duration;
+    //   });
+    //   console.log("Total Activity Duration : ", total_activity_duration);
+    //   setCurrentTotalActivityDuration(total_activity_duration);
+    // }
     setIsLoading(false)
   };
 
-  const fetchAllUserData = async () => {
-    let allgroup_data = await getAllUserGroupsData();
-    console.log("All User Group Data : ", allgroup_data);
-    setAllGroupedUsersData(allgroup_data);
-  };
+  // const fetchAllUserData = async () => {
+  //   let allgroup_data = await getAllUserGroupsData();
+  //   console.log("All User Group Data : ", allgroup_data);
+  //   setAllGroupedUsersData(allgroup_data);
+  // };
 
   useEffect(() => {
     console.log("UseEffect() called for JobDetailForModal");
     fetchDataForAssetGroup();
     getAllApprover();
     fetchTagList(setTagList);
-    fetchAllUserData();
+    // fetchAllUserData();
   }, []);
 
   useEffect(() => {
@@ -498,11 +515,12 @@ const JobDetailForModal = ({
       }
       if (selectedAssetData) {
         setAssetDataFromDb(selectedAssetData);
+        
       }
     }
     setAssetGroup(event.target.value);
-    setSelectedOption(""); // * user  is changing the main asset Group so we need to reset the resources
-    setTask("");
+    // setSelectedOption(""); // * user  is changing the main asset Group so we need to reset the resources
+     setTask("");
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
     setUserEditedActivityDetails(false);
     setCopytoallperformer(false);
@@ -682,7 +700,7 @@ const JobDetailForModal = ({
             </Select>
           </FormControl>
         </Grid>
-
+{/* 
         <Grid item xs={12}>
           <FormControl required disabled={assetGroup === ""}>
             <FormLabel id="demo-controlled-radio-buttons-group">
@@ -699,8 +717,8 @@ const JobDetailForModal = ({
                 //  setFromdate(dayjs())
                 setCurrentTotalActivityDuration(0); //Resetting if the parent Filter By changes
               }}
-            >
-              <FormControlLabel
+            > */}
+              {/* <FormControlLabel
                 value="UserGroup"
                 control={<Radio />}
                 label="User Group"
@@ -709,20 +727,20 @@ const JobDetailForModal = ({
                 value="Department"
                 control={<Radio />}
                 label="Department"
-              />
+              /> */}
               {/* <FormControlLabel
               value="Individuals"
               control={<Radio />}
               label="Individuals"
             /> */}
-            </RadioGroup>
+            {/* </RadioGroup>
           </FormControl>
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12}>
           <FormControl
             fullWidth
-            disabled={selectedOption === ""}
+            disabled={assetGroup === ""}
             error={validationForJobDetailsForModal && task === ""}
           >
             <InputLabel htmlFor="taskSelect">Task</InputLabel>
@@ -734,14 +752,18 @@ const JobDetailForModal = ({
               required={true}
               label="Task"
             >
-              {taskDropdownList.length > 0 &&
-                taskDropdownList?.map((list) => renderSelectGroup(list))}
-              {taskDropdownList.length === 0 && <LinearProgress />}
+              {/* {taskDropdownList.length > 0 &&
+                taskDropdownList?.map((list) => renderSelectGroup(list))} */}
+                {assetDataFromDb?.map((assetgroup,index)=>(
+                 <MenuItem key={index} value={assetgroup?.taskName}>
+            {assetgroup?.taskName}
+          </MenuItem>))}
+              {assetDataFromDb?.length === 0 && <LinearProgress />}
             </Select>
           </FormControl>
         </Grid>
 
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}> */}
           {/* <TextField
           fullWidth
           label="Assigned To : "
@@ -751,7 +773,7 @@ const JobDetailForModal = ({
           required={true}
         /> */}
 
-          <Typography
+          {/* <Typography
             variant="caption"
             gutterBottom
             sx={{
@@ -761,8 +783,8 @@ const JobDetailForModal = ({
             }}
           >
             Assigned To :
-          </Typography>
-          <FormControl disabled={task === ""}>
+          </Typography> */}
+          {/* <FormControl disabled={assetGroup === ""}>
             <div style={{ display: "flex" }}>
               <div>{selectedOption}</div>
               <Switch
@@ -773,14 +795,14 @@ const JobDetailForModal = ({
               <div>Individuals</div>
             </div>
           </FormControl>
-        </Grid>
+        </Grid> */}
         <Grid item xs={12}>
           <TextField
             id="outlined-basic"
             label="JobName"
             variant="outlined"
             fullWidth
-            disabled={task === ""}
+            disabled={assetGroup === ""}
             value={currentJobName}
             onChange={(e) => {
               setCurrentJobName(e.target.value);
@@ -842,13 +864,13 @@ const JobDetailForModal = ({
             handleDropdownChange={(event) => setApprover(event.target.value)}
             error={validationForJobDetailsForModal && approver === ""}
             fullWidth={true}
-            disabled={task === ""}
+            disabled={assetGroup === ""}
             // currentRow={row}
           />
         </Grid>
 
         <Grid item xs={12}>
-          <FormControl disabled={task === ""}>
+          <FormControl disabled={assetGroup === ""}>
             <FormLabel id="demo-controlled-radio-buttons-group">
               Weekdays
             </FormLabel>
