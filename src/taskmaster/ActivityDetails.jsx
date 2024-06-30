@@ -191,7 +191,7 @@ export default function ActivityDetails(props) {
       if (typeof setNodeDataCreated === "function")
         setNodeDataCreated(!nodeDataCreated);
     }
-  }, [nextButtonClicked]);
+  }, [nextButtonClicked,nodes]);
 
   useEffect(() => {
     console.log(activityNodePositions);

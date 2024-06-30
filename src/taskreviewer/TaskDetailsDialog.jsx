@@ -32,17 +32,20 @@ export default function TaskDetailsDialog(props) {
   const navigate = useNavigate();
 
   const updateTaskStatus = (task) => {
+
+    console.log(task);
+
     const options = {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const update = async () => {
       await fetch(
-        "http://localhost:8084/tasks/updateTaskStatus?taskId=" +
+        "http://localhost:8095/tasks/updateTaskStatus?taskId=" +
           task.taskId +
           "&status=" +
           task.status,
@@ -50,7 +53,7 @@ export default function TaskDetailsDialog(props) {
       )
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data.payload);
+          console.log(data);
 
           if (data.status_code === 200) {
             if (task.status === "Published") {
@@ -72,7 +75,8 @@ export default function TaskDetailsDialog(props) {
             }
           } else {
           }
-        });
+        })
+        .catch(e => console.log(e));
     };
 
     update();
@@ -243,7 +247,9 @@ export default function TaskDetailsDialog(props) {
 
               updateTaskStatus(task);
 
-              navigate('/workflow/taskmaster');
+              // navigate('/workflow/taskreview');
+
+              // location.reload();
             }}
           />
 
@@ -259,7 +265,7 @@ export default function TaskDetailsDialog(props) {
 
               updateTaskStatus(task);
 
-              navigate('/workflow/taskmaster');
+              navigate('/workflow/taskreview');
             }}
           />
         </Grid>
