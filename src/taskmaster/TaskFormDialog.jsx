@@ -723,7 +723,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(connections),
       };
@@ -761,7 +761,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(nodes),
       };
@@ -791,8 +791,11 @@ export default function TaskFormDialog(props) {
     saveNodePositions(activityNodePositions);
   }, [nodeDataCreated]);
 
+
   useEffect(() => {
-    console.log(activityNodePositions);
+
+    console.log('activity positions',activityNodePositions);
+
   }, [activityNodePositions]);
 
   // console.log(nodePositionsSaved);
@@ -1151,7 +1154,7 @@ export default function TaskFormDialog(props) {
         selectedAssets.map((selectedAsset) => {
           return {
             assetName: selectedAsset.assetName,
-            logbook: selectedLogbook.lookbookname,
+            logbook: selectedLogbook,
           };
         })
       );
@@ -1232,7 +1235,7 @@ export default function TaskFormDialog(props) {
       sequence: selectedActivity.sequence,
       logbook: selectedActivity.logbook
         ? selectedActivity.logbook
-        : selectedLogbook.lookbookname,
+        : selectedLogbook,
       asset: asset,
       durationMin: durationMin,
       activityAbrv: activityId,
@@ -1416,13 +1419,13 @@ export default function TaskFormDialog(props) {
 
             // alert('all activities should be connected');
 
-            if (toast && toast.current)
-              toast.current.show({
-                severity: "error",
-                summary: "Error",
-                detail: "all activities should be connected",
-                life: 1500,
-              });
+            // if (toast && toast.current)
+            //   toast.current.show({
+            //     severity: "error",
+            //     summary: "Error",
+            //     detail: "all activities should be connected",
+            //     life: 1500,
+            //   });
 
             return;
           } else {
@@ -1585,7 +1588,7 @@ export default function TaskFormDialog(props) {
                       <Chip label={task ? task.reviewer : ""} />
                     </Grid>
                   </Grid>
-                  <Grid container spacing={2}>
+                   <Grid container spacing={2}>
                     <Grid xs={6}>
                       <Typography sx={{ width: "120px", textAlign: "left" }}>
                         Groups
@@ -1607,8 +1610,8 @@ export default function TaskFormDialog(props) {
                           : ""}
                       </div>
                     </Grid>
-                  </Grid>
-                  <Grid container spacing={2}>
+                  </Grid> 
+                   <Grid container spacing={2}>
                     <Grid xs={6}>
                       <Typography sx={{ width: "120px", textAlign: "left" }}>
                         Departments
@@ -1627,7 +1630,7 @@ export default function TaskFormDialog(props) {
                           })
                         : ""}
                     </Grid>
-                  </Grid>
+                  </Grid> 
                 </Grid>
                 <Grid xs={6} sx={{ border: "1px solid #e5e7eb", padding: 0 }}>
                   <DataTable
@@ -1801,6 +1804,79 @@ export default function TaskFormDialog(props) {
                         <div>
                           <Toast ref={toast} />
 
+                          {/* //=========================================================== */}
+
+                          <Grid
+                          container
+                          style={{
+                            marginTop: "0",
+                          }}
+                          sx={{ mt: 1 }}
+                          spacing={2}
+                        >
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
+                            <Typography sx={{ ml: 7 }}>Task Name</Typography>
+                          </Grid>
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
+                            <Typography>{task ? task.taskName : ""}</Typography>
+                          </Grid>
+
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
+                            <Typography sx={{ ml: 7 }}>Description</Typography>
+                          </Grid>
+
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
+                            <Typography>
+                              {task ? task.description : ""}
+                            </Typography>
+                          </Grid>
+
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
+                            <Typography sx={{ ml: 7 }}>Approver</Typography>
+                          </Grid>
+
+                          <Grid
+                            sx={{
+                              border: "1px solid #dbdbdb",
+                              padding: "0.5rem",
+                            }}
+                            xs={6}
+                          >
+                            <Typography>{task ? task.reviewer : ""}</Typography>
+                          </Grid>
+</Grid>
+
+
                           {/* <div
                             style={{
                               display: "flex",
@@ -1855,7 +1931,7 @@ export default function TaskFormDialog(props) {
                             />
                           </div>  */}
 
-                           <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+                            {/* <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
                           setSelectedNode={setSelectedNode}/> 
                           <div
                             style={{
@@ -1864,8 +1940,8 @@ export default function TaskFormDialog(props) {
                               columnGap: "1rem",
                               marginBottom: "1rem",
                             }}
-                          >
-                            {/* <Typography sx={{ width: "150px" }}>
+                          >  */}
+                            <Typography sx={{ width: "150px" }}>
                               Select Asset group
                             </Typography>
                             <Dropdown
@@ -1875,8 +1951,8 @@ export default function TaskFormDialog(props) {
                               value={assetGroup}
                               onChange={(e) => setAssetGroup(e.value)}
                               placeholder="Select Asset Group"
-                            /> */}
-                          </div>
+                            />
+                          {/* </div> */}
                         </div>
                       </div>
 

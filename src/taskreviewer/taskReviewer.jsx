@@ -11,6 +11,7 @@ import { Container, Divider, Grid, Paper, Typography } from "@mui/material";
 import TaskDetailsDialog from "./TaskDetailsDialog";
 import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
 import { ProgressBar } from "primereact/progressbar";
+import { decryptTokenId } from "../helper/AuthService";
 
 export default function TaskReviewer() {
   const [allTasks, setAllTasks] = useState([]);
@@ -55,7 +56,7 @@ export default function TaskReviewer() {
             data && data.payload
               ? data.payload.filter(
                   (task) =>
-                    task.reviewer === sessionStorage.getItem("username") &&
+                    task.reviewer === decryptTokenId(sessionStorage.getItem("username")) &&
                     task.status === "Pending"
                 )
               : [];

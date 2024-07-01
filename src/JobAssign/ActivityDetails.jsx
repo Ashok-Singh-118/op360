@@ -2,9 +2,13 @@ import {
   Alert,
   Checkbox,
   FormControl,
+  FormControlLabel,
+  FormLabel,
   InputLabel,
   MenuItem,
   Paper,
+  Radio,
+  RadioGroup,
   Select,
   Snackbar,
   Switch,
@@ -62,7 +66,7 @@ const handleSnackBarClose = (event, reason,setSnackbarOpen) => {
 
 const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityDetailsObject,selectedOption,currentAssetForSelectedTask,userEditedActivityDetails,setUserEditedActivityDetails
   ,performerList, setPerformerList,approverList, setApproverList,fromdate,todate,toggleChecked,userGroupMap, allUsersData,setCopytoallperformer,copytoallperformer,validationForActivityDetails,
-  setIsLoading
+  setIsLoading,departmentMap,allGroupedUsersData
   // ,severityText,
   // setSeverityText,
   // severityType,
@@ -75,6 +79,8 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
 const [severityText,setSeverityText]=useState("")
 const [severityType,setSeverityType]=useState("info")
 const [snackbarOpen,setSnackbarOpen]=useState(false) 
+const [allPerformersList,setAllperformersList]=useState([])
+const [allDepartmentsList,setAllDepartmentsList]=useState([])
 
 const handleSnackBarClose = (event, reason) => {
   if (reason === "clickaway") {
@@ -217,13 +223,13 @@ const handleSnackBarClose = (event, reason) => {
     //let current_duration =0;
     let current_starttime=dayjs(fromdate);
 
-    let current_performerType=null;
-    let current_groupOrDept=null;
-    let boolean_current_groupOrDept=false;
-    current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
-    current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
+    // let current_performerType=null;
+    // let current_groupOrDept=null;
+    // let boolean_current_groupOrDept=false;
+    // current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
+    // current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
 
-    boolean_current_groupOrDept=current_performerType==='Performer'?false:true
+    // boolean_current_groupOrDept=current_performerType==='Performer'?false:true
     
     const newList = activityList.map(obj => {
       // Apply the function constructor to create a new Activity object
@@ -271,12 +277,12 @@ const handleSnackBarClose = (event, reason) => {
         obj.assetName || "",
         obj.assetIDList || [],
         obj.assetNameList || [],
-        //obj.groupOrDept || false,
-        //obj.groupOrDeptName || null,
-        //obj.performerType || null,
-        boolean_current_groupOrDept,
-        current_groupOrDept,
-        current_performerType,
+        obj.groupOrDept || false,
+        obj.groupOrDeptName || '',
+        obj.performerType || null,
+        // boolean_current_groupOrDept,
+        // current_groupOrDept,
+        // current_performerType,
         obj.getGroupOrDeptWisePerformer || null,
         obj.completedActivity || 0,
         obj.pendingActivity || 0,
@@ -304,74 +310,92 @@ const handleSnackBarClose = (event, reason) => {
 
   const getAllPerformerAndApprover = () => {
     console.log("getAllPerformerAndApprover() called");
+    console.group()
     console.log("All Users Data : ", allUsersData);
-    console.log("userGroup Map : ", userGroupMap);
-    if (selectedOption.toLowerCase() === "usergroup") {
-      console.log("The current check for performer will be of UserGroup");
-      let fetched_performerList = [];
-      let fetched_approverList = [];
-      allUsersData.forEach((user) => {
-        if (
-          user.allotedPages.some((page) => page.toLowerCase() === "performer")
-        )
-        {
-          // let userAvailable=false;
-          for (const userId of user.group) {
-            console.log("Current UserId Check of user.group List => ", userId);
-            console.log(
-              "Current Group Check => ",
-              task.split("=>")[0].toLowerCase().trim()
-            );
-            console.log(
-              "Key present in Map => ",
-              userGroupMap.has(userId) &&
-                userGroupMap.get(userId).toLowerCase().trim()
-            );
-            console.log(
-              "Current Group : ",
-              task.split("=>")[0].toLowerCase().trim()
-            );
-            if (
-              userGroupMap.has(userId) &&
-              userGroupMap.get(userId).toLowerCase().trim() ===
-                task.split("=>")[0].toLowerCase().trim()
-            ) {
-              console.log("Performer => ", user, userId);
-              fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
-              // break;
-            }
-          }
+    console.log("userGroup Map : ", allGroupedUsersData);
+    console.log("All Department map : ",departmentMap)
+    console.groupEnd();
+
+
+    // const fetched_performerList = [];
+    // const fetched_approverList = [];
+
+    //   allUsersData.forEach((user) => {
+    //     if (
+    //       user.allotedPages.some((page) => page.toLowerCase() === "performer")
+    //     )
+    //     {
+    //       fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
           
-        }
-        if (user.allotedPages.includes("Activity Reviewer")) {
-          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
-        }
-      });
-      console.log("Final Group Performer => ",fetched_performerList)
-      console.log("Final Group Approver => ",fetched_approverList)
-      setPerformerList(fetched_performerList)
-      setApproverList(fetched_approverList)
-    } else if (selectedOption.toLowerCase() === "department") {
-      console.log("The current check for performer will be of Department");
-      let fetched_performerList = [];
-      let fetched_approverList = [];
-      allUsersData.forEach((user) => {
-        if (
-          user.allotedPages.some((page) => page.toLowerCase() === "performer")
-        ) {
-          console.log("User Department => ",user.department.toLowerCase().trim())
-          if (user.department.toLowerCase().trim() === task.split("=>")[0].toLowerCase().trim()) {
-            fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
-          }
-        }
-        if (user.allotedPages.includes("Activity Reviewer")) {
-          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
-        }
-      });
-      console.log("Department Performer List => ", fetched_performerList);
-      setPerformerList(fetched_performerList)
-      setApproverList(fetched_approverList)
-    }
+  // }})
+
+
+    // if (selectedOption.toLowerCase() === "usergroup") {
+    //   console.log("The current check for performer will be of UserGroup");
+    //   let fetched_performerList = [];
+    //   let fetched_approverList = [];
+    //   allUsersData.forEach((user) => {
+    //     if (
+    //       user.allotedPages.some((page) => page.toLowerCase() === "performer")
+    //     )
+    //     {
+    //       // let userAvailable=false;
+    //       for (const userId of user.group) {
+    //         console.log("Current UserId Check of user.group List => ", userId);
+    //         console.log(
+    //           "Current Group Check => ",
+    //           task.split("=>")[0].toLowerCase().trim()
+    //         );
+    //         console.log(
+    //           "Key present in Map => ",
+    //           userGroupMap.has(userId) &&
+    //             userGroupMap.get(userId).toLowerCase().trim()
+    //         );
+    //         console.log(
+    //           "Current Group : ",
+    //           task.split("=>")[0].toLowerCase().trim()
+    //         );
+    //         if (
+    //           userGroupMap.has(userId) &&
+    //           userGroupMap.get(userId).toLowerCase().trim() ===
+    //             task.split("=>")[0].toLowerCase().trim()
+    //         ) {
+    //           console.log("Performer => ", user, userId);
+    //           fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
+    //           // break;
+    //         }
+    //       }
+          
+    //     }
+    //     if (user.allotedPages.includes("Activity Reviewer")) {
+    //       fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
+    //     }
+    //   });
+    //   console.log("Final Group Performer => ",fetched_performerList)
+    //   console.log("Final Group Approver => ",fetched_approverList)
+    //   setPerformerList(fetched_performerList)
+    //   setApproverList(fetched_approverList)
+    // } else if (selectedOption.toLowerCase() === "department") {
+    //   console.log("The current check for performer will be of Department");
+    //   let fetched_performerList = [];
+    //   let fetched_approverList = [];
+    //   allUsersData.forEach((user) => {
+    //     if (
+    //       user.allotedPages.some((page) => page.toLowerCase() === "performer")
+    //     ) {
+    //       console.log("User Department => ",user.department.toLowerCase().trim())
+    //       if (user.department.toLowerCase().trim() === task.split("=>")[0].toLowerCase().trim()) {
+    //         fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
+    //       }
+    //     }
+    //     if (user.allotedPages.includes("Activity Reviewer")) {
+    //       fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
+    //     }
+    //   });
+    //   console.log("Department Performer List => ", fetched_performerList);
+    //   setPerformerList(fetched_performerList)
+    //   setApproverList(fetched_approverList)
+    // }
     
   };
   useEffect(() => {
@@ -380,12 +404,34 @@ const handleSnackBarClose = (event, reason) => {
       currentAssetForSelectedTask.activityList
     );
     console.log("Current User Group Map : ", userGroupMap);
+    const fetched_performerList = [];
+    const fetched_approverList = [];
+
+      allUsersData.forEach((user) => {
+        if (
+          user.allotedPages.some((page) => page.toLowerCase() === "performer")
+        )
+        {
+          fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
+          
+  }
+  if (user.allotedPages.includes("Activity Reviewer")) {
+          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
+        }
+
+})
+
+setAllperformersList(fetched_performerList)
+setApproverList(fetched_approverList)
+setAllDepartmentsList(departmentMap)
+// setCurrentActivityDetailsObject(currentAssetForSelectedTask.activityList)
+
     if (
       currentAssetForSelectedTask &&
       currentAssetForSelectedTask.activityList
     ) {
       if (!userEditedActivityDetails) {
-        getAllPerformerAndApprover();
+        // getAllPerformerAndApprover();
         console.log("Fetched Activity List : ", currentAssetForSelectedTask);
         let updatedActivityList = fetchCurrentActivityList(
           currentAssetForSelectedTask.activityList
@@ -419,6 +465,15 @@ const handleSnackBarClose = (event, reason) => {
     const updatedList = [...currentActivityDetailsObject];
     const updatedObject = { ...updatedList[index] };
     updatedObject.performer = event.target.value;
+    
+      // groupOrDeptName: newValue,
+      // performerType: "Group",
+      // groupOrDept: true,
+
+      updatedObject.groupOrDeptName='';
+      updatedObject.performerType='Performer'
+      updatedObject.groupOrDept=false
+   
     let start = dayjs(updatedObject.scheduledActivityStartTime).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
@@ -448,6 +503,7 @@ const handleSnackBarClose = (event, reason) => {
     {
       updatedObject.available = false;
     }
+
     updatedList[index] = updatedObject;
     setCurrentActivityDetailsObject(updatedList);
     setUserEditedActivityDetails(true);
@@ -521,6 +577,40 @@ const handleAssetChange = async(event, row, index) => {
 };
 
 
+const handleGroupChange=(event,row,index)=>
+  {
+    console.log('handleGroupChange() called')
+  
+    const updatedRow={...row}
+    // updatedRow.filterSelection=radioValue;
+   
+    updatedRow.groupOrDeptName= event.target.value
+    updatedRow.performerType= "Group"
+    updatedRow.groupOrDept= true
+   
+    const updatedActivityList=[...currentActivityDetailsObject]
+    updatedActivityList[index]=updatedRow;
+    console.log('Updated Activity List : ',updatedActivityList)
+    setCurrentActivityDetailsObject(updatedActivityList)
+  }
+
+  const handleDepartmentchange=(event,row,index)=>
+    {
+      console.log('handleDepartmentchange() called')
+      const updatedRow={...row}
+      // updatedRow.filterSelection=radioValue;
+     
+      updatedRow.groupOrDeptName= event.target.value
+      updatedRow.performerType= "Department"
+      updatedRow.groupOrDept= true
+     
+      const updatedActivityList=[...currentActivityDetailsObject]
+      updatedActivityList[index]=updatedRow;
+      console.log('Updated Activity List : ',updatedActivityList)
+      setCurrentActivityDetailsObject(updatedActivityList)
+    }
+
+
 const handleCopyToAllPerformers=async(event)=>
 {
   console.log("handleCopyToAllPerformers() called")
@@ -528,7 +618,10 @@ const handleCopyToAllPerformers=async(event)=>
   console.log("Current Activity Details ",currentActivityDetailsObject)
   console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
   setCopytoallperformer(false)
-  if(toggleChecked)
+  const isfirstRowGroup=currentActivityDetailsObject[0].filterSelection==='usergroup'
+  const isfirstRowDepartment=currentActivityDetailsObject[0].filterSelection==='department'
+  const isfirstRowIndividuals=currentActivityDetailsObject[0].filterSelection==='individuals'
+  if(isfirstRowIndividuals)
   {
     console.log("Toggle is checked i.e Individuals")
     if(currentActivityDetailsObject[0].performer.length>0&&currentActivityDetailsObject[0].approver.length>0)
@@ -559,14 +652,18 @@ const handleCopyToAllPerformers=async(event)=>
           data.available = false;
         }
         data.performer = currentperformer;
+        data.filterSelection='individuals'
         data.approver = currentapprover;
+        data.groupOrDeptName=''
+        data.performerType= "Performer"
+        data.groupOrDept= false
         return data;
     }));
     
-    console.log("resetList:", modifiedList);
+    // console.log("Copy List:", modifiedList);
     
       
-      console.log("Reset Performer List: ", modifiedList);
+      console.log("Updated Activities List: ", modifiedList);
       setCurrentActivityDetailsObject(modifiedList);
       setCopytoallperformer(true);
     }
@@ -574,36 +671,103 @@ const handleCopyToAllPerformers=async(event)=>
       setSeverityText('Please fill the first row ! ')
       setSeverityType('error')
       setSnackbarOpen(true)
+      setIsLoading(false)
+      return;
     }
   }
-  else{
-    console.log("Toggle is unchecked")
-    if(currentActivityDetailsObject[0].approver.length>0)
+  else if(isfirstRowGroup||isfirstRowDepartment)
+  {
+    console.log("First Row Selection is group or Dept")
+    if(currentActivityDetailsObject[0].approver.length>0 && currentActivityDetailsObject[0]?.groupOrDeptName?.length>0)
     {
       //let currentperformer=currentActivityDetailsObject[0].performer;
       let currentapprover=currentActivityDetailsObject[0].approver;
+      const groupName=currentActivityDetailsObject[0].groupOrDeptName;
       let copyCurrentActivityDetails = [...currentActivityDetailsObject];
       console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
       
-      let resetList = copyCurrentActivityDetails.map((data) => {
+      const updatedList = copyCurrentActivityDetails.map((data) => {
          
           //data.performer = currentperformer;
           data.approver=currentapprover;
+          data.performer=''
+           data.filterSelection= isfirstRowGroup?"usergroup":"department"
+          data.groupOrDeptName= groupName
+          // data.performerType= "Group"
+           data.performerType= isfirstRowGroup?"Group":"Department"
+          data.groupOrDept= true
           return data; 
       })
       
-      console.log("Reset Performer List: ", resetList);
-      setCurrentActivityDetailsObject(resetList);
+      console.log("Updated List : ", updatedList);
+      setCurrentActivityDetailsObject(updatedList);
       setCopytoallperformer(true);
     }
     else{
       setSeverityText('Please fill the first row ! ')
       setSeverityType('error')
       setSnackbarOpen(true)
+      setIsLoading(false)
     }
   }
+  // else{
+  //    console.log("First Row Selection is group or Department")
+  //   if(currentActivityDetailsObject[0].approver.length>0 && currentActivityDetailsObject[0]?.groupOrDeptName?.length>0)
+  //   {
+  //     //let currentperformer=currentActivityDetailsObject[0].performer;
+  //     let currentapprover=currentActivityDetailsObject[0].approver;
+  //     const groupName=currentActivityDetailsObject[0].groupOrDeptName;
+  //     let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+  //     console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+      
+  //     const updatedList = copyCurrentActivityDetails.map((data) => {
+         
+  //         //data.performer = currentperformer;
+  //         data.approver=currentapprover;
+  //         data.groupOrDeptName= groupName
+  //         data.performerType= isfirstRowGroup?"Group":"Department"
+
+  //         data.groupOrDept= true
+  //         return data; 
+  //     })
+      
+  //     console.log("Updated List : ", updatedList);
+  //     setCurrentActivityDetailsObject(updatedList);
+  //     setCopytoallperformer(true);
+  //   }
+  //   else{
+  //     setSeverityText('Please fill the first row ! ')
+  //     setSeverityType('error')
+  //     setSnackbarOpen(true)
+  //   }
+
+  // }
   setIsLoading(false)
 }
+
+const handleFilterChange=(row,index,radioValue)=>
+  {
+    console.group()
+    console.log('handleFilterChange() called')
+    console.log('Current Row : ',row)
+    console.log('Current Row Value : ',radioValue)
+    console.log('Current User Group Map : ',allGroupedUsersData)
+    console.groupEnd()
+  const updatedRow={...row}
+  
+    updatedRow.filterSelection=radioValue;
+    updatedRow.groupOrDeptName=''
+    updatedRow.performer=''
+    // updatedRow.available=false
+
+    const updatedActivityList=[...currentActivityDetailsObject]
+    updatedActivityList[index]=updatedRow;
+    console.log('Updated Activity List : ',updatedActivityList)
+    setCurrentActivityDetailsObject(updatedActivityList)
+    // console.log('Current Updated row value : ',row)
+    // if()
+    // row.filterGroupOrDepartementList=
+  }
 
 
   return (
@@ -628,17 +792,17 @@ const handleCopyToAllPerformers=async(event)=>
       <div
         style={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
           alignItems: "center",
           marginTop: "10px",
         }}
       >
-        <div>
+        {/* <div>
           Current {selectedOption} :
           <span style={{ fontWeight: "bold", color: "#0E2954" }}>
             &nbsp;{task.split("=>")[0]}
           </span>
-        </div>
+        </div> */}
         <div>
           Copy to All Performer
           <Checkbox
@@ -685,13 +849,18 @@ const handleCopyToAllPerformers=async(event)=>
                   {row.activityName}
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                  {row.available && row.performer.length > 0 ? (
+                  {row.filterSelection==='individuals'&&row.available && row.performer.length > 0 ? (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  ) : row.performer.length === 0 ? (
+                  ) : row.performer?.length === 0 ? (
                     <div>-</div>
                   ) : (
                     <CancelIcon sx={{ color: "red" }} />
                   )}
+                  {/* {
+                      row.filterSelection!=='individuals'&&row.groupOrDeptName?.length>0&& (
+                        <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                      )
+                  } */}
                 </StyledTableCell>
 
                 <StyledTableCell align="center">
@@ -728,23 +897,106 @@ const handleCopyToAllPerformers=async(event)=>
                       {performerList.length === 0 && <LinearProgress />}
                     </Select>
                   </FormControl> */}
+                  <FormControl>
+                    <FormLabel>Filter By</FormLabel>
+                    {/* {row.filterSelection+'hello'} */}
+                    <RadioGroup
+                      row
+                      onChange={(e) => handleFilterChange(row,index, e.target.value)}
+                      // aria-labelledby="demo-row-radio-buttons-group-label"
+                      // name="radio Filter By"
+                      value={row.filterSelection===null?'':row.filterSelection===undefined?'':row.filterSelection}
 
-                  <UsersDropdown
-                    usersDropdownList={performerList}
-                    selectedOption={row.performer}
-                    dropdownLabel={"Select performer"}
-                    handleDropdownChange={(event) => {
-                      handlePerformerChange(event, row, index);
-                    }}
-                    error={
-                      toggleChecked &&
-                      validationForActivityDetails &&
-                      row.performer === ""
-                    }
-                    currentRow={row}
-                    style={{minWidth:'400px'}}
-                    disabled={!toggleChecked}
-                  />
+                    >
+                      <FormControlLabel
+                        value="usergroup"
+                        control={<Radio />}
+                        label="UserGroup"
+                      />
+                      <FormControlLabel
+                        value="department"
+                        control={<Radio />}
+                        label="Department"
+                      />
+                      <FormControlLabel
+                        value="individuals"
+                        control={<Radio />}
+                        label="Individuals"
+                      />
+                    </RadioGroup>
+                  </FormControl>
+
+                  {row?.filterSelection === "individuals" && (
+                    <UsersDropdown
+                      usersDropdownList={allPerformersList}
+                      selectedOption={row.performer}
+                      dropdownLabel={"Select performer"}
+                      handleDropdownChange={(event) => {
+                        // row.groupOrDeptName = null;
+                        // row.performerType = "Performer";
+                        // row.groupOrDept = false;
+                        handlePerformerChange(event, row, index);
+                      }}
+                      error={
+                        
+                        validationForActivityDetails &&
+                        row.performer === "" &&row?.filterSelection === "individuals"
+                      }
+                      currentRow={row}
+                      style={{ minWidth: "400px" }}
+                      // disabled={!toggleChecked}
+                    />
+                  )}
+
+                  {row?.filterSelection?.toLowerCase() === "department" && (
+                    <FormControl fullWidth error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "department"&& row.groupOrDeptName==='' }>
+                      <InputLabel>Select Departments</InputLabel>
+                      <Select
+                        // labelId="demo-simple-select-label"
+                        // id="demo-simple-select"
+                        value={row.groupOrDeptName}
+                        label="Departments"
+                        onChange={(event) => {
+                         handleDepartmentchange(event,row,index)
+                        }}
+                      >
+                        {departmentMap.length > 0 &&
+                          departmentMap.map((itm, index) => (
+                            <MenuItem
+                              key={index}
+                              value={itm.groupOrDepartmentId}
+                            >
+                              {itm.groupOrDepartmentName}
+                            </MenuItem>
+                          ))}
+                      </Select>
+                    </FormControl>
+                  )}
+
+                  {row?.filterSelection?.toLowerCase() === "usergroup" && (
+                    <FormControl fullWidth error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "usergroup"&& row.groupOrDeptName==='' }>
+                      <InputLabel>Select Groups</InputLabel>
+                      <Select
+                        // labelId="demo-simple-select-label"
+                        // id="demo-simple-select"
+                        value={row.groupOrDeptName}
+                        label="UserGroups"
+                        onChange={(event) => {
+                          handleGroupChange(event,row,index)
+                        }}
+                      >
+                        {allGroupedUsersData.length > 0 &&
+                          allGroupedUsersData.map((itm, index) => (
+                            <MenuItem
+                              key={index}
+                              value={itm}
+                            >
+                              {itm}
+                            </MenuItem>
+                          ))}
+                      </Select>
+                    </FormControl>
+                  )}
                 </StyledTableCell>
                 <StyledTableCell align="center">
                   {/* <FormControl required fullWidth>
@@ -786,7 +1038,7 @@ const handleCopyToAllPerformers=async(event)=>
                     }}
                     error={validationForActivityDetails && row.approver === ""}
                     currentRow={row}
-                    style={{minWidth:'400px'}}
+                    style={{ minWidth: "400px" }}
                   />
                 </StyledTableCell>
 
@@ -825,7 +1077,7 @@ const handleCopyToAllPerformers=async(event)=>
                 <StyledTableCell align="center">
                   <FormControl
                     fullWidth
-                    error={validationForActivityDetails && row.assetName === ""}
+                    // error={validationForActivityDetails && row.assetName === ""}
                   >
                     <InputLabel id="demo-simple-select-required-label">
                       Select Asset
@@ -843,9 +1095,9 @@ const handleCopyToAllPerformers=async(event)=>
                       }
                       fullWidth
                     >
-                      <MenuItem key={"Select One"} value={""}>
+                      {/* <MenuItem key={"Select One"} value={""}>
                         {"Select One"}
-                      </MenuItem>
+                      </MenuItem> */}
                       {row.assetNameList &&
                         row.assetNameList.length > 0 &&
                         row.assetNameList.map((itm, index) => (
@@ -853,7 +1105,7 @@ const handleCopyToAllPerformers=async(event)=>
                             {itm}
                           </MenuItem>
                         ))}
-                      {row.assetNameList.length === 0 && <LinearProgress />}
+                      {/* {row.assetNameList.length === 0 && <LinearProgress />} */}
                     </Select>
                   </FormControl>
                 </StyledTableCell>

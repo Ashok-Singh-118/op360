@@ -315,7 +315,7 @@ export default function AssetDialog(props) {
         //style={{ position: "relative", top: "3rem", left: "7rem" }}
       />
 
-      {!selectedActivity && (
+      {/* {!selectedActivity && ( */}
         <Button
           type="button"
           label="Reset Form"
@@ -386,7 +386,7 @@ export default function AssetDialog(props) {
           }}
           //style={{ position: "relative", top: "3rem", left: "25rem" }}
         />
-      )}
+      
 
       {console.log("AssetData", assetData)}
 
@@ -406,7 +406,7 @@ export default function AssetDialog(props) {
               size="small"
               severity="danger"
               //outlined 
-              rounded
+              rounded 
               icon="pi pi-trash"
               onClick={(index) => {
                 const fildata = assetData.filter(
@@ -437,6 +437,8 @@ export default function AssetDialog(props) {
                     });
 
                   setCount(0);
+
+                  setSelectedLogbook('');
                 }
               }}
             />

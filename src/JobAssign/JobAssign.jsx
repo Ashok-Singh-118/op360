@@ -42,6 +42,7 @@ import dayjs from "dayjs";
 import {
   getAllCalendarAssignedEvents,
   getAllDepartmentMap,
+  getAllUserGroupsData,
   getOnEventClickJob,
   
 } from "./JobAssignAPI";
@@ -130,7 +131,7 @@ const JobAssign = () => {
   const [currentAssetForSelectedTask, setCurrentAssetForSelectedTask] =
     useState({});
   const [copytoallperformer, setCopytoallperformer] = useState(false);
-  const [assetDataFromDb, setAssetDataFromDb] = useState();
+  const [assetDataFromDb, setAssetDataFromDb] = useState([]);
   const [allGroupedUsersData, setAllGroupedUsersData] = useState([]);
   const [allUsersData, setAllUsersData] = useState([]);
 
@@ -276,10 +277,16 @@ const JobAssign = () => {
       setfilteredEventsList(filteredEvents);
     }
   };
+  const fetchAllUserGroupData = async () => {
+    let allgroup_data = await getAllUserGroupsData();
+    console.log("All User Group Data : ", allgroup_data);
+    setAllGroupedUsersData(allgroup_data);
+  };
 
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
     fetchDepartmentMapDetails();
+    fetchAllUserGroupData();
     fetchAllCalendarEvents();
   }, []);
 
@@ -291,7 +298,8 @@ const JobAssign = () => {
 
   const fetchDepartmentMapDetails = async () => {
     console.log("fetchDepartmentMapDetails() called");
-    let deptMap = await getAllDepartmentMap();
+    const deptMap = await getAllDepartmentMap();
+    console.log('Departments Map : ',deptMap)
     setDepartementMap(deptMap);
   };
 
@@ -346,10 +354,13 @@ const JobAssign = () => {
       "Compared with : ",
       dayjs().year()
     );
-    const isSelectedDateInPast =
-      selectedDay < dayjs().date() ||
-      selectedMonth < dayjs().month() + 1 ||
-      selectedYear < dayjs().year();
+    const today = dayjs();
+    const currentSelectionDate = dayjs(`${selectedYear}-${selectedMonth}-${selectedDay}`);
+  
+    
+    const isSelectedDateInPast = currentSelectionDate.isBefore(today, 'day');
+    
+    
     const calendarApi = dateselected.view.calendar;
     setCalendarEv(dateselected);
     console.log("Current isSelectedDateInPast : ", isSelectedDateInPast);
@@ -575,79 +586,86 @@ const JobAssign = () => {
   const createFinalJsonForPost = () => {
     console.log("createFinalJsonForPost() called");
     console.log("Current Activity List ", currentActivityDetailsObject);
-    console.log("Current Asset Group Details ", currentAssetForSelectedTask);
-    let groupOrDeptTaskObj = null;
-    if (!toggleChecked) {
-      //i.e Individuals selected
-      let tempObj = [...currentActivityDetailsObject];
-      if (selectedOption.toLowerCase().trim() === "usergroup") {
-        console.log("Selected Option : ", "UserGroup");
-        let currentgroup = task.split("=>")[0];
-        if (currentgroup) {
-          let performerId = getKeyByValue(userGroupMap, currentgroup);
-          if (performerId) {
-            groupOrDeptTaskObj = tempObj.map((item) => {
-              return {
-                ...item,
-                performer: performerId,
-              };
-            });
-          }
-        }
-      } else if (selectedOption.toLowerCase().trim() === "department") {
-        console.log("Department Map : ", departmentMap);
-        if (departmentMap) {
-          let foundDeptObj = departmentMap.find(
-            (dept) =>
-              dept.groupOrDepartmentName.toLowerCase().trim() ===
-              task.split("=>")[0].toLowerCase().trim()
-          );
-          if (foundDeptObj) {
-            const current_dept = task.split("=>")[0].trim().toLowerCase();
-            const performerDeptId = foundDeptObj.groupOrDepartmentId;
+    // console.log("Current Asset Group Details ", currentAssetForSelectedTask);
+    // let groupOrDeptTaskObj = null;
+    // if (!toggleChecked) {
+    //   //i.e Individuals selected
+    //   let tempObj = [...currentActivityDetailsObject];
+    //   if (selectedOption.toLowerCase().trim() === "usergroup") {
+    //     console.log("Selected Option : ", "UserGroup");
+    //     let currentgroup = task.split("=>")[0];
+    //     if (currentgroup) {
+    //       let performerId = getKeyByValue(userGroupMap, currentgroup);
+    //       if (performerId) {
+    //         groupOrDeptTaskObj = tempObj.map((item) => {
+    //           return {
+    //             ...item,
+    //             performer: performerId,
+    //           };
+    //         });
+    //       }
+    //     }
+    //   } else if (selectedOption.toLowerCase().trim() === "department") {
+    //     console.log("Department Map : ", departmentMap);
+    //     if (departmentMap) {
+    //       let foundDeptObj = departmentMap.find(
+    //         (dept) =>
+    //           dept.groupOrDepartmentName.toLowerCase().trim() ===
+    //           task.split("=>")[0].toLowerCase().trim()
+    //       );
+    //       if (foundDeptObj) {
+    //         const current_dept = task.split("=>")[0].trim().toLowerCase();
+    //         const performerDeptId = foundDeptObj.groupOrDepartmentId;
 
-            console.log(
-              "Dept to Find: ",
-              current_dept,
-              "Found Dept ID: ",
-              performerDeptId
-            );
+    //         console.log(
+    //           "Dept to Find: ",
+    //           current_dept,
+    //           "Found Dept ID: ",
+    //           performerDeptId
+    //         );
 
-            if (performerDeptId) {
-              groupOrDeptTaskObj = tempObj.map((item) => ({
-                ...item,
-                performer: performerDeptId,
-              }));
-            }
-          }
-        } else {
-          console.log("Departement Map was undefined ! ");
-          return null;
-        }
+    //         if (performerDeptId) {
+    //           groupOrDeptTaskObj = tempObj.map((item) => ({
+    //             ...item,
+    //             performer: performerDeptId,
+    //           }));
+    //         }
+    //       }
+    //     } else {
+    //       console.log("Departement Map was undefined ! ");
+    //       return null;
+    //     }
 
-        //   let current_dept = task.split("=>")[0].toLowerCase();
-        //   console.log("Current Department : ", current_dept);
-        //   if (current_dept) {
-        //     let foundDeptId = departmentMap[current_dept];
-        //     console.log("Found Department ID : ", foundDeptId);
-        //     if (foundDeptId) {
-        //       groupOrDeptTaskObj = tempObj.map((item) => {
-        //         return {
-        //           ...item,
-        //           performer: foundDeptId,
-        //         };
-        //       });
-        //     }
-        //   }
-        // }
-      }
-    }
+    //     //   let current_dept = task.split("=>")[0].toLowerCase();
+    //     //   console.log("Current Department : ", current_dept);
+    //     //   if (current_dept) {
+    //     //     let foundDeptId = departmentMap[current_dept];
+    //     //     console.log("Found Department ID : ", foundDeptId);
+    //     //     if (foundDeptId) {
+    //     //       groupOrDeptTaskObj = tempObj.map((item) => {
+    //     //         return {
+    //     //           ...item,
+    //     //           performer: foundDeptId,
+    //     //         };
+    //     //       });
+    //     //     }
+    //     //   }
+    //     // }
+    //   }
+    // }
 
-    console.log(
-      "Final Modified JSON for Group or Department: ",
-      groupOrDeptTaskObj
-    );
+    // console.log(
+    //   "Final Modified JSON for Group or Department: ",
+    //   groupOrDeptTaskObj
+    // );
     //let selectedActivityList=toggleChecked?currentActivityDetailsObject:groupOrDeptTaskObj;
+
+    const currentCopyActivityDetailsObject=JSON.parse(JSON.stringify(currentActivityDetailsObject))
+    const updatedCopyActivityDetailsObject = currentCopyActivityDetailsObject.map(item => {
+      const { filterSelection, ...rest } = item;
+      return rest;
+  });//! this is necessary to remove the property which was used in the ActivityDetails  page 
+
 
     let currentTaskObj = createTask(
       null,
@@ -661,7 +679,8 @@ const JobAssign = () => {
       null,
       null,
       null,
-      toggleChecked ? currentActivityDetailsObject : groupOrDeptTaskObj
+      // toggleChecked ? currentActivityDetailsObject : groupOrDeptTaskObj
+      updatedCopyActivityDetailsObject
     );
 
     let finalJob = createJobDetails(
@@ -687,7 +706,7 @@ const JobAssign = () => {
   const checkForValidationsJobDetailsModal = () => {
     if (
       assetGroup === "" ||
-      task === "" ||
+      // task === "" ||
       currentJobName === "" ||
       approver === "" ||
       priority === ""
@@ -763,59 +782,60 @@ const JobAssign = () => {
       //the current page is not navigated if it fails in validations
       //This is the moment i want to create the final Json ready for Post
       //Note if the repeatable  jobs is checked then create the next JSON once again
-      if (toggleChecked) {
-        console.log(
-          "Toggle is checked, the validations for performer will now be active "
-        );
-        let blankperformer = currentActivityDetailsObject.find(
-          (data) => data.performer === ""
-        );
-        let blankapprover = currentActivityDetailsObject.find(
+      // if (toggleChecked) {
+      //   console.log(
+      //     "Toggle is checked, the validations for performer will now be active "
+      //   );
+        // const blankperformer = currentActivityDetailsObject.find(
+        //   (data) => data.performer === ""
+        // );
+        const blankapprover = currentActivityDetailsObject.find(
           (data) => data.approver === ""
         );
         //  let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
-        let assetAvailable = currentActivityDetailsObject.find(
+        const assetunAvailable = currentActivityDetailsObject.find(
           (data) => data.assetAvailable === false
         );
-        let performerAvailable = currentActivityDetailsObject.find(
+        const performerunAvailable = currentActivityDetailsObject.find(
           (data) => data.available === false
         );
 
-        if (blankperformer || blankapprover) {
+        const isBlankPerformerAvailable=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='individuals'&&data.performer==='')
+        const isBlankGroup=currentActivityDetailsObject.find(data=>data?.filterSelection.toLowerCase()==='usergroup'&&data.groupOrDeptName==='')
+        const isBlankDepartment=currentActivityDetailsObject.find(data=>data?.filterSelection.toLowerCase()==='department'&&data.groupOrDeptName==='')
+        if (isBlankPerformerAvailable ||isBlankDepartment||isBlankGroup|| blankapprover) {
           setValidationForActivityDetails(true);
           return;
-        } else if (assetAvailable || performerAvailable) {
+        } else if (assetunAvailable || (isBlankPerformerAvailable&& performerunAvailable) ){
           setSeverityType("error");
           setSeverityText("Asset or Performer Not Available !");
           
           setSnackbarOpen(true);
           return;
-        } else {
-          setActiveStep((prevActiveStep) => prevActiveStep + 1);
-        }
-      } else {
-        console.log(
-          "Toggle is unchecked, the validations for performer will now not be active "
-        );
-        let blankapprover = currentActivityDetailsObject.find(
-          (data) => data.approver === ""
-        );
+        } 
+      // } else {
+      //   console.log(
+      //     "Toggle is unchecked, the validations for performer will now not be active "
+      //   );
+        // let blankapprover = currentActivityDetailsObject.find(
+        //   (data) => data.approver === ""
+        // );
         // let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
-        let assetAvailable = currentActivityDetailsObject.find(
-          (data) => data.assetAvailable === false
-        );
+        // let assetAvailable = currentActivityDetailsObject.find(
+        //   (data) => data.assetAvailable === false
+        // );
         // let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetName==='')
 
         //if(blankapprover||blankasset)
-        if (blankapprover) {
-          setValidationForActivityDetails(true);
-          return;
-        } else if (assetAvailable) {
-          setSeverityText("Asset Not Available !");
-          setSeverityType("error");
-          setSnackbarOpen(true);
-          return;
-        } else {
+        // if (blankapprover) {
+        //   setValidationForActivityDetails(true);
+        //   return;
+        // } else if (assetAvailable) {
+        //   setSeverityText("Asset Not Available !");
+        //   setSeverityType("error");
+        //   setSnackbarOpen(true);
+        //   return;
+        // } else {
           let finalJobObj = createFinalJsonForPost();
           console.log("Current Final Job : ", finalJobObj);
           if (finalJobObj) {
@@ -827,7 +847,7 @@ const JobAssign = () => {
             return;
           }
           setActiveStep((prevActiveStep) => prevActiveStep + 1);
-        }
+        // }
       }
 
       let finalJobObj = createFinalJsonForPost();
@@ -841,7 +861,7 @@ const JobAssign = () => {
         return;
       }
       // return finalJobObj
-    }
+    // }
     // setActiveStep((prevActiveStep) => prevActiveStep + 1);
     // setSkipped(newSkipped);
   };
@@ -1631,6 +1651,8 @@ const JobAssign = () => {
                         severityType={severityType}
                         snackbarOpen={snackbarOpen}
                         setIsLoading={setIsLoading}
+                        departmentMap={departmentMap}
+                        allGroupedUsersData={allGroupedUsersData}
                       />
                       <Box
                         sx={{ display: "flex", flexDirection: "row", pt: 2 }}
