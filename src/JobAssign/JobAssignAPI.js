@@ -67,7 +67,7 @@ export const getAllAssetGroups = async () => {//!need to import later on
 // };
 
 
-export const getAllUserGroupsData = async () => {
+export const getAllUserGroupsData = async () => {//! usermodule need to be changed 
   try {
     console.log("getAllUserGroupsData() called ");
     const tenantId=getTenantID();
@@ -94,7 +94,7 @@ export const getAllUserGroupsData = async () => {
 
 export const fetchAllUsers = async () => {
   try {
-    const response = await axios.get("http://localhost:8082/usermodule/allusers", {
+    const response = await axios.get("http://localhost:8082/usermodule/allusers", {//!usermodule need to be changed
       headers: {
         ////Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`

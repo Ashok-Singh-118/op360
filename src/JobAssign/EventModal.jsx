@@ -914,6 +914,8 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
                 </StyledTableCell>
 
                 <StyledTableCell align="center">
+
+                  {row.groupOrDept===false&&
                   <FormControl required fullWidth disabled>
                     <InputLabel id="demo-simple-select-required-label">
                       Select Performer
@@ -949,7 +951,49 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
                           {row.performer}
                         </MenuItem>
                     </Select>
-                  </FormControl>
+                  </FormControl>}
+
+
+                 {row.groupOrDept===true &&
+                  <FormControl required fullWidth disabled>
+                    <InputLabel id="demo-simple-select-required-label">
+                    {row.performerType?.toLowerCase()==='group'?'Select Group':'Select Department'}
+
+                    </InputLabel>
+                    <Select
+                      // labelId="demo-simple-select-required-label"
+                      // id="demo-simple-select-required"
+                      label=  {row.performerType?.toLowerCase()==='group'?'Select Group':'Select Department'}
+                      value={row.groupOrDeptName}
+                      // onChange={(event) => {
+                      //   handlePerformerChange(event, row, index);
+                      // }}
+                      title=  {row.performerType?.toLowerCase()==='group'?'Select Group':'Select Department'}
+                      //   disabled={elem.disabled}
+                      required={true}
+                      fullWidth
+                      // error={
+                      //   toggleChecked &&
+                      //   validationForActivityDetails &&
+                      //   row.performer === ""
+                      // }
+                    >
+                      {/* {performerList.map((itm, index) => (
+                        <MenuItem key={index} value={itm.userValue}>
+                          <span style={{ fontWeight: "bold" }}>
+                            {itm.userName}
+                          </span>
+                          {" " + itm.userValue}
+                        </MenuItem>
+                      ))}
+                      {performerList.length === 0 && <LinearProgress />} */}
+                       <MenuItem key={row.groupOrDeptName} value={row.groupOrDeptName}>
+                          {row.groupOrDeptName}
+                        </MenuItem>
+                    </Select>
+                  </FormControl>}
+
+
                 </StyledTableCell>
                 <StyledTableCell align="center">
                   <FormControl required fullWidth>

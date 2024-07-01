@@ -8,7 +8,7 @@ const tenantId = tenant?decryptTokenId(tenant):null;
 export const getSelectedOptionTask = async (selected_asset) => {
     try {
       console.log("getSelectedOptionTask() called ", selected_asset);
-  
+      console.log("URL : ", `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${tenantId} `)
       const response = await axios.get(
         `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${tenantId} `,
         {

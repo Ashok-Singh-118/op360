@@ -1465,6 +1465,16 @@ const JobAssign = () => {
               </DialogTitle>
               <DialogContent dividers>
                 <Box sx={{ width: "100%" }}>
+                <div style={{display:'flex',justifyContent:'flex-end'}}>
+                            {isLoading  && (
+                              <RotatingLines
+                                visible={true}
+                                height="20"
+                                width="20"
+                                strokeWidth="5"
+                              />
+                            )}
+                          </div>
                   <Stepper activeStep={activeStep} alternativeLabel>
                     {steps.map((label, index) => {
                       const labelProps = {};
@@ -1480,16 +1490,7 @@ const JobAssign = () => {
                             )}
                           </div> */}
 
-                          <div>
-                            {isLoading && activeStep === index && (
-                              <RotatingLines
-                                visible={true}
-                                height="20"
-                                width="20"
-                                strokeWidth="5"
-                              />
-                            )}
-                          </div>
+                         
                         </Step>
                       );
                     })}
