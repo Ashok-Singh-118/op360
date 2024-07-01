@@ -671,6 +671,7 @@ const handleCopyToAllPerformers=async(event)=>
       setSeverityText('Please fill the first row ! ')
       setSeverityType('error')
       setSnackbarOpen(true)
+      setIsLoading(false)
       return;
     }
   }
@@ -706,6 +707,7 @@ const handleCopyToAllPerformers=async(event)=>
       setSeverityText('Please fill the first row ! ')
       setSeverityType('error')
       setSnackbarOpen(true)
+      setIsLoading(false)
     }
   }
   // else{
@@ -847,13 +849,18 @@ const handleFilterChange=(row,index,radioValue)=>
                   {row.activityName}
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                  {row.available && row.performer.length > 0 ? (
+                  {row.filterSelection==='individuals'&&row.available && row.performer.length > 0 ? (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  ) : row.performer.length === 0 ? (
+                  ) : row.performer?.length === 0 ? (
                     <div>-</div>
                   ) : (
                     <CancelIcon sx={{ color: "red" }} />
                   )}
+                  {/* {
+                      row.filterSelection!=='individuals'&&row.groupOrDeptName?.length>0&& (
+                        <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                      )
+                  } */}
                 </StyledTableCell>
 
                 <StyledTableCell align="center">
@@ -1088,9 +1095,9 @@ const handleFilterChange=(row,index,radioValue)=>
                       }
                       fullWidth
                     >
-                      <MenuItem key={"Select One"} value={""}>
+                      {/* <MenuItem key={"Select One"} value={""}>
                         {"Select One"}
-                      </MenuItem>
+                      </MenuItem> */}
                       {row.assetNameList &&
                         row.assetNameList.length > 0 &&
                         row.assetNameList.map((itm, index) => (
@@ -1098,7 +1105,7 @@ const handleFilterChange=(row,index,radioValue)=>
                             {itm}
                           </MenuItem>
                         ))}
-                      {row.assetNameList.length === 0 && <LinearProgress />}
+                      {/* {row.assetNameList.length === 0 && <LinearProgress />} */}
                     </Select>
                   </FormControl>
                 </StyledTableCell>
