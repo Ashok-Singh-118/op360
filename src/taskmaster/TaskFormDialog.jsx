@@ -123,6 +123,8 @@ export default function TaskFormDialog(props) {
   }));
 
   useEffect(() => {
+
+
     setTask(task);
 
     // setFormDialogVisible(props.visible);
