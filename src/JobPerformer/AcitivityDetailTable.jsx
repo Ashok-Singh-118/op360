@@ -3,7 +3,7 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Rating } from "primereact/rating";
 import { Tag } from "primereact/tag";
-import { Box, Button, IconButton, InputAdornment, Modal, TextField, Tooltip } from "@mui/material";
+import { Box, Button, ButtonGroup, IconButton, InputAdornment, Modal, TextField, Tooltip } from "@mui/material";
 import { PrimeReactProvider } from "primereact/api";
 import SearchIcon from '@mui/icons-material/Search';
 
@@ -20,8 +20,7 @@ import  axios  from 'axios'
 import { updateJobAndActivity } from "./JobPerformerAPI";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled,renderTrigger,setRenderTrigger}) {
-  const [tableType,setTableType]=useState(null) 
+export default function ActivityDetailTable({ tableType,setTableType,tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled,renderTrigger,setRenderTrigger}) {
   const [fileContent,setFileContent]=useState(null)
   const [fileUrl, setFileUrl] = useState(null);
   const [fileType, setFileType] = useState(null);
@@ -283,19 +282,7 @@ const handleCloseModal = () => {
   return (
     <Box sx={{ padding: "1rem" }}>
       
-      <Box sx={{display:'flex',flexDirection:'row',alignItems:'center'}}>
-      <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Individual')}}>
-        Individual
-      </Button>&nbsp;&nbsp;
-      <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Group')}}>
-        Group
-      </Button>&nbsp;&nbsp;
-      <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Department')}}>
-        Department
-      </Button>
-      </Box>
-      &nbsp;&nbsp;&nbsp;
-
+      
         
       {tableType==='Individual' &&
       <Box >
