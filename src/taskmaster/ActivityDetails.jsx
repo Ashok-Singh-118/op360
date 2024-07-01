@@ -104,7 +104,7 @@ export default function ActivityDetails(props) {
     }
 
     console.log(edges);
-  }, [taskUpdated, task]);
+  }, [task]);
 
   useEffect(() => {
     let edgesData = [];

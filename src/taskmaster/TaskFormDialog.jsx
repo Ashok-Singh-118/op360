@@ -122,39 +122,39 @@ export default function TaskFormDialog(props) {
     color: theme.palette.text.secondary,
   }));
 
-  // useEffect(() => {
-  //   setTask(task);
+  useEffect(() => {
+    setTask(task);
 
-  //   // setFormDialogVisible(props.visible);
+    // setFormDialogVisible(props.visible);
 
-  //   setSelectedDepartmentList()
+    setSelectedDepartmentList()
 
-  // }, [props]);
+  }, [props]);
 
-  // const updateTask = () => {
-  //   // alert(JSON.stringify(values, null, 2));
+  const updateTask = () => {
+    // alert(JSON.stringify(values, null, 2));
 
-  //   console.log(selectedDepartmentList);
+    console.log(selectedDepartmentList);
 
-  //   if (task && task.userDeptsList) task.userDeptsList = selectedDepartmentList;
+    if (task && task.userDeptsList) task.userDeptsList = selectedDepartmentList;
 
-  //   if (task && task.userGroupsList)
-  //     task.userGroupsList = selectedGroupList.map((group) => group.groupName);
+    if (task && task.userGroupsList)
+      task.userGroupsList = selectedGroupList.map((group) => group.groupName);
 
-  //   if (task && task.assetGroup) task.assetGroup = assetGroup.GroupName;
+    if (task && task.assetGroup) task.assetGroup = assetGroup.GroupName;
 
-  //   if (task && task.status) task.status = "Pending";
+    if (task && task.status) task.status = "Pending";
 
-  //   console.log(task);
+    console.log(task);
 
-  //   props.updateTaskHandler(task);
+    props.updateTaskHandler(task);
 
-  //   // formik.resetForm();
+    // formik.resetForm();
 
-  //   setSelectedGroupList([]);
-  //   setSelectedDepartmentList([]);
-  //   setAssetGroup({});
-  // };
+    setSelectedGroupList([]);
+    setSelectedDepartmentList([]);
+    setAssetGroup({});
+  };
 
   
   const resetFields=()=>
@@ -254,15 +254,10 @@ export default function TaskFormDialog(props) {
     fetchLogbooks();
   }, [selectedNode]);
 
+
   // useEffect(() => {
-
-  //     setLogbookDropdownVisible(false);
-
-  // },[]);
-
-  useEffect(() => {
-    console.log(logbookDropdownVisible);
-  }, [logbookDropdownVisible]);
+  //   console.log(logbookDropdownVisible);
+  // }, [logbookDropdownVisible]);
 
   const location = useLocation();
 
@@ -533,7 +528,7 @@ export default function TaskFormDialog(props) {
     //     return activity;
     // });
 
-    data.tenantId = sessionStorage.getItem("tenantId");
+    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
     console.log(data.activityList, "---------------", activities);
 
@@ -846,7 +841,7 @@ export default function TaskFormDialog(props) {
     };
 
     fetchAllActivityConnections();
-  }, [task, taskUpdated]);
+  }, [taskUpdated]);
 
   useEffect(() => {
     const options = {
@@ -871,7 +866,9 @@ export default function TaskFormDialog(props) {
     };
 
     fetchAllNodePositions();
-  }, []);
+  },
+   [taskUpdated]
+  );
 
   const renderSpinner = () => {
     return (
