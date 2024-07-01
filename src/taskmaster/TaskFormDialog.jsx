@@ -866,9 +866,7 @@ export default function TaskFormDialog(props) {
     };
 
     fetchAllNodePositions();
-  },
-   [taskUpdated]
-  );
+  },[taskUpdated]);
 
   const renderSpinner = () => {
     return (
