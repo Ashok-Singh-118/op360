@@ -2,6 +2,7 @@ import {
   Avatar,
   Box,
   Button,
+  ButtonGroup,
   Container,
   Grid,
   IconButton,
@@ -78,7 +79,8 @@ const JobPerformer = () => {
   const [showpipispinner,setShowpipispinner]=useState(true)
   const [isDisabledButton,setDisabledButton]=useState([])
   const [uploadFileDisabled,setUploadFileDisabled]=useState([])
-  
+  const [tableType,setTableType]=useState("Individual")  
+
   //State to call use effect on change
   const [renderTrigger,setRenderTrigger]=useState(0)
   
@@ -593,6 +595,7 @@ const JobPerformer = () => {
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
+
                     <BootstrapTooltip
                       title="Calendar View On/Off"
                       placement="top"
@@ -609,6 +612,20 @@ const JobPerformer = () => {
                         inputProps={{ "aria-label": "controlled" }}
                       />
                     </BootstrapTooltip>
+                    {!showCalendar &&
+                    <ButtonGroup variant="contained" aria-label="Basic button group" sx={{marginLeft:'50vw'}}>
+    
+                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Individual')}}>
+                          Individual
+                        </Button>&nbsp;&nbsp;
+                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Group')}}>
+                          Group
+                        </Button>&nbsp;&nbsp;
+                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Department')}}>
+                          Department
+                        </Button>
+                      </ButtonGroup>
+                    }
                     {showCalendar ? (
                       <Box>
                         <Typography>Calendar View</Typography>
@@ -660,9 +677,12 @@ const JobPerformer = () => {
                                   <Tab label="Pending Job" value="2" />
                                   <Tab label="Upcoming Job" value="3" />
                                 </TabList>
+                                
                               </Box>
                               <TabPanel value="1">
                                 <AcitivityDetailTable
+                                tableType={tableType}
+                                setTableType={setTableType}
                                   filter={filter}
                                   renderTrigger={renderTrigger}
                                   setRenderTrigger={setRenderTrigger}
@@ -678,6 +698,9 @@ const JobPerformer = () => {
                               <TabPanel value="2">
                                 <AcitivityDetailTable
                                   filter={filter}
+                                  tableType={tableType}
+                                setTableType={setTableType}
+                                
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
                                   setFilter={setFilter}
@@ -692,6 +715,9 @@ const JobPerformer = () => {
                               </TabPanel>
                               <TabPanel value="3">
                                 <AcitivityDetailTable
+                                tableType={tableType}
+                                setTableType={setTableType}
+                                
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
                                 filter={filter}
@@ -715,6 +741,9 @@ const JobPerformer = () => {
                               <Typography>{selectedDate}</Typography>
                             </Grid>
                             <AcitivityDetailTable 
+                            tableType={tableType}
+                            setTableType={setTableType}
+                            
                               setRenderTrigger={setRenderTrigger}
                               renderTrigger={renderTrigger}
                               filter={filter}
