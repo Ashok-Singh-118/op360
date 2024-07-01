@@ -416,6 +416,12 @@ const JobAssign = () => {
       eventStop
     );
 
+    const currentEventStart=parseInt(dayjs(info.event.start).format("YYYYMMDDHHmm"));
+    const dateTimeNow=parseInt(dayjs().format("YYYYMMDDHHmm"));
+
+    console.log('Event Start Time in Number ',currentEventStart)
+    console.log('Current Datetime in Number ',dateTimeNow)
+
     const currentYear = dayjs().year();
     const currentMonth = dayjs().month() + 1; //index starts from 0 for month count
     const currentDay = dayjs().date();
@@ -439,17 +445,19 @@ const JobAssign = () => {
     );
 
     //If eventStart is less than the current date then the job should not be allowed to update/delete
-    if (
-      selectedYear < currentYear ||
-      (selectedYear === currentYear &&
-        (selectedMonth < currentMonth ||
-          (selectedMonth === currentMonth &&
-            (selectedDay < currentDay ||
-              (selectedDay === currentDay &&
-                (selectedHour < currentHour ||
-                  (selectedHour === currentHour &&
-                    selectedMinute < currentMinute)))))))
-    ) {
+    // if (
+    //   selectedYear < currentYear ||
+    //   (selectedYear === currentYear &&
+    //     (selectedMonth < currentMonth ||
+    //       (selectedMonth === currentMonth &&
+    //         (selectedDay < currentDay ||
+    //           (selectedDay === currentDay &&
+    //             (selectedHour < currentHour ||
+    //               (selectedHour === currentHour &&
+    //                 selectedMinute < currentMinute)))))))
+    // ) 
+    if(currentEventStart<dateTimeNow)
+    {
       console.log("Previous date was selected !");
       setSeverityText(`Past Job cannot be modified ! `);
       setSeverityType("error");
