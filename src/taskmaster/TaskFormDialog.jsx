@@ -131,7 +131,7 @@ export default function TaskFormDialog(props) {
 
     setSelectedDepartmentList()
 
-  }, [props]);
+  }, []);
 
   const updateTask = () => {
     // alert(JSON.stringify(values, null, 2));
