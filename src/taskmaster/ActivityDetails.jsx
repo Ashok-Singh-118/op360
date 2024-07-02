@@ -213,8 +213,7 @@ export default function ActivityDetails(props) {
 
       console.log(params);
     },
-    [setEdges]
-  );
+    [setEdges]);
 
   
 
