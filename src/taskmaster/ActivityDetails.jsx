@@ -380,8 +380,8 @@ export default function ActivityDetails(props) {
     setConnections(edges);
 
   },
-  []
-  // [edges]
+  // []
+  [edges]
 );
 
   return (
