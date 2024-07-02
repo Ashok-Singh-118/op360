@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   ButtonGroup,
+  Chip,
   Container,
   Grid,
   IconButton,
@@ -19,7 +20,7 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import React, { useEffect, useState } from "react";
-import { deepOrange } from "@mui/material/colors";
+import { blue, deepOrange, green, orange, red, yellow } from "@mui/material/colors";
 import { formatDate } from "@fullcalendar/core";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -31,6 +32,9 @@ import AcitivityDetailTable from "./AcitivityDetailTable";
 import axios from "axios";
 import { fetchJobs, getuserbyuseridandtenantid } from "./JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
+import { PieChart } from '@mui/x-charts/PieChart';
+import JobPieChart from "./JobPiechart";
+import HorizontalGraph from "./HorizontalGraph";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -358,33 +362,32 @@ const JobPerformer = () => {
 
   return (
     <div>
-      {showpipispinner &&
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
-              <i className="pi pi-spin pi-spinner"  style={{ fontSize: '40px' }} />
-              </div>
-              
-            }
-      {!showpipispinner &&
       <Grid container>
+      
         <Grid item xs={12}>
           <Container maxWidth="lg">
-            {/* <Grid container spacing={2} mt={3}>
-              <Grid item container xs={4} spacing={0.5}>
-                <Grid item xs={12}>
-                  <PaddedPaper
-                    elevation={24}
-                    sx={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <Typography>Upcoming</Typography>
-                    <Stack direction="row" spacing={2}>
-                      <Button
+            <Grid container spacing={1} mt={3}>
+              <Grid item xs={4}>
+                <PaddedPaper
+                  elevation={3}
+                   sx={{ display: "flex", flexDirection: "row", height:'55px'}}
+                >
+                  <Typography>Pending</Typography>
+                  &nbsp;&nbsp;&nbsp;&nbsp;
+                  <Stack direction="row" spacing={2}>
+                      <Tooltip title="Low Priority Job">
+                        <Button
                         variant="contained"
                         color="info"
                         startIcon={<InfoOutlinedIcon fontSize="small" />}
                         size="small"
                       >
-                        {minorCount}
+                        2
                       </Button>
+                      
+                      </Tooltip>
+                      <Tooltip title="Normal Priority Job">
+                      
                       <Button
                         variant="contained"
                         color="warning"
@@ -393,201 +396,235 @@ const JobPerformer = () => {
                         }
                         size="small"
                       >
-                        {normalCount}
+                        5
                       </Button>
+                      </Tooltip>
+                      <Tooltip title="Critical Priority Job">
+                      
                       <Button
                         variant="contained"
                         color="error"
                         startIcon={<CancelOutlinedIcon fontSize="small" />}
                         size="small"
                       >
-                        {criticalCount}
+                        7
                       </Button>
-                    </Stack>
+                    </Tooltip>
+                      </Stack>
+                    
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={4}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <Typography>Approved</Typography>
+                
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={4}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <Typography>Rejected</Typography>
+                
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                   sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Job</Typography>
+                  <Avatar
+                          sx={{
+                            bgcolor: orange[500],
+                            width: 24,
+                            height: 24,
+                            marginLeft:10
+                          }}
+                        >
+                          5
+                        </Avatar>
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                   sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Activity</Typography>
+                  <Avatar
+                          sx={{
+                            bgcolor: orange[500],
+                            width: 24,
+                            height: 24,
+                            marginLeft:10
+                          }}
+                        >
+                          0
+                        </Avatar>
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                   sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Job</Typography>
+                  <Avatar
+                          sx={{
+                            bgcolor: green[500],
+                            width: 24,
+                            height: 24,
+                            marginLeft:10
+                          }}
+                        >
+                          0
+                        </Avatar>
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                   sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Activity</Typography>
+                  <Avatar
+                          sx={{
+                            bgcolor: green[500],
+                            width: 24,
+                            height: 24,
+                            marginLeft:10
+                          }}
+                        >
+                          0
+                        </Avatar>
+                </PaddedPaper>
+                
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                   sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Job</Typography>
+                  <Avatar
+                          sx={{
+                            bgcolor: red[500],
+                            width: 24,
+                            height: 24,
+                            marginLeft:10
+                          }}
+                        >
+                          2
+                        </Avatar>
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                   sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Activity</Typography>
+                  <Avatar
+                          sx={{
+                            bgcolor: red[500],
+                            width: 24,
+                            height: 24,
+                            marginLeft:10
+                          }}
+                        >
+                          0
+                        </Avatar>
+                </PaddedPaper>
+                
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <HorizontalGraph 
+                  dataset={
+                    [
+                      { date: '27', value: 5 },
+                      { date: '28', value: 3 },
+                      { date: '29', value: 7 },
+                      { date: '30', value: 6 },
+                      { date: '31', value: 9 },
+                      { date: '01', value: 8 },
+                    ]
+                    }/>                    
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <JobPieChart dataset = {[
+                    { label: 'On Time', value: 5, color:'green' },
+                    { label: 'Late', value: 5 , color:'red' },
+                    
+                  ]} label={"Today's Glance"}
+                  />                  
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <HorizontalGraph
+                  dataset={
+                    [
+                      { date: '27', value: 5 },
+                      { date: '28', value: 3 },
+                      { date: '29', value: 2 },
+                      { date: '30', value: 6 },
+                      { date: '31', value: 1 },
+                      { date: '01', value: 8 },
+                    ]
+                    }/>                     
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <JobPieChart 
+                  label={"Approved Activity"}
+                  
+                  dataset = {[
+                    { label: 'On Time', value: 10, color:'green' },
+                    { label: 'Late', value: 3 , color:'red' },
+                    
+                  ]}/>                  
+                </PaddedPaper>
+                </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <HorizontalGraph />                  
                   </PaddedPaper>
                 </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={6}>
-                    <PaddedPaper
-                      elevation={3}
-                      sx={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <Typography>Job</Typography>
-                      <Stack direction="row" spacing={2}>
-                        <Avatar
-                          sx={{
-                            bgcolor: deepOrange[500],
-                            width: 24,
-                            height: 24,
-                          }}
-                        >
-                          0
-                        </Avatar>
-                      </Stack>
-                    </PaddedPaper>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <PaddedPaper
-                      elevation={3}
-                      sx={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <Typography>Activity</Typography>
-                      <Stack direction="row" spacing={2}>
-                        <Avatar
-                          sx={{
-                            bgcolor: deepOrange[500],
-                            width: 24,
-                            height: 24,
-                          }}
-                        >
-                          {upcomingActivityCount}
-                        </Avatar>
-                      </Stack>
-                    </PaddedPaper>
-                  </Grid>
+                <Grid item xs={2}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <JobPieChart label={"Rejected Activity"}/>                  
+                </PaddedPaper>
                 </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={6}>
-                    <PaddedPaper elevation={3} sx={{ height: "20vh" }}>
-                      <div style={styles.container}>
-                        <HorizontalGraph />
-                      </div>
-                    </PaddedPaper>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <PaddedPaper elevation={3} sx={{ height: "20vh" }}>
-                      <div style={styles.container}>
-                        <HorizontalGraph />
-                      </div>
-                    </PaddedPaper>
-                  </Grid>
-                </Grid>
-              </Grid>
-
-              <Grid item container xs={4} spacing={0.5}>
-                <Grid item xs={12}>
-                  <PaddedPaper elevation={24}>Approved</PaddedPaper>
-                </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={6}>
-                    <PaddedPaper
-                      elevation={3}
-                      sx={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <Typography>Job</Typography>
-                      <Stack direction="row" spacing={2}>
-                        <Avatar
-                          sx={{
-                            bgcolor: deepOrange[500],
-                            width: 24,
-                            height: 24,
-                          }}
-                        >
-                          0
-                        </Avatar>
-                      </Stack>
-                    </PaddedPaper>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <PaddedPaper
-                      elevation={3}
-                      sx={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <Typography>Activity</Typography>
-                      <Stack direction="row" spacing={2}>
-                        <Avatar
-                          sx={{
-                            bgcolor: deepOrange[500],
-                            width: 24,
-                            height: 24,
-                          }}
-                        >
-                          {approvedActivityCount}
-                        </Avatar>
-                      </Stack>
-                    </PaddedPaper>
-                  </Grid>
-                </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={6}>
-                    <PaddedPaper elevation={3} sx={{ height: "20vh" }}>
-                      <div style={styles.container}>
-                        <HorizontalGraph />
-                      </div>
-                    </PaddedPaper>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <PaddedPaper elevation={24} sx={{ height: "20vh" }}>
-                      <div style={styles.container}>
-                        <HorizontalGraph />
-                      </div>
-                    </PaddedPaper>
-                  </Grid>
-                </Grid>
-              </Grid>
-
-              <Grid item container xs={4} spacing={0.5}>
-                <Grid item xs={12}>
-                  <PaddedPaper elevation={12}>Rejected</PaddedPaper>
-                </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={6}>
-                    <PaddedPaper
-                      elevation={3}
-                      sx={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <Typography>Job</Typography>
-                      <Stack direction="row" spacing={2}>
-                        <Avatar
-                          sx={{
-                            bgcolor: deepOrange[500],
-                            width: 24,
-                            height: 24,
-                          }}
-                        >
-                          0
-                        </Avatar>
-                      </Stack>
-                    </PaddedPaper>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <PaddedPaper
-                      elevation={3}
-                      sx={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <Typography>Activity</Typography>
-                      <Stack direction="row" spacing={2}>
-                        <Avatar
-                          sx={{
-                            bgcolor: deepOrange[500],
-                            width: 24,
-                            height: 24,
-                          }}
-                        >
-                          0
-                        </Avatar>
-                      </Stack>
-                    </PaddedPaper>
-                  </Grid>
-                </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={6}>
-                    <PaddedPaper elevation={12} sx={{ height: "20vh" }}>
-                      <div style={styles.container}>
-                        <HorizontalGraph />
-                      </div>
-                    </PaddedPaper>
-                  </Grid>
-                  <Grid item xs={6}>
-                    <PaddedPaper elevation={12} sx={{ height: "20vh" }}>
-                      <div style={styles.container}>
-                        <HorizontalGraph />
-                      </div>
-                    </PaddedPaper>
-                  </Grid>
-                </Grid>
-              </Grid>
-            </Grid> */}
+            
+              
+            </Grid>
             <Grid container spacing={2} mt={3}>
               <Grid item xs={12}>
                 <PaddedPaper
@@ -595,12 +632,34 @@ const JobPerformer = () => {
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
-
+                    <Box sx={{display:'flex', flexDirection:'row'}}>
+                    {!showCalendar &&
+                    <Chip label='Jobs To Perform'/>
+                    }
+                    {showCalendar &&
+                    <Chip label='Calendar View'/>
+                    }
+                    {!showCalendar &&
+                    <ButtonGroup variant="outlined" aria-label="Basic button group" sx={{marginLeft:'37vw'}}>
+    
+                        <Button component="label" color="primary" onClick={()=>{setTableType('Individual')}}>
+                          Individual
+                        </Button>&nbsp;&nbsp;
+                        <Button component="label" color="primary" onClick={()=>{setTableType('Group')}}>
+                          Group
+                        </Button>&nbsp;&nbsp;
+                        <Button component="label"  color="primary" onClick={()=>{setTableType('Department')}}>
+                          Department
+                        </Button>
+                      </ButtonGroup>
+                    }
+                    <Box className="tooltipbox" sx={{display:'flex', flexDirection:'column', marginRight:'10vw'}}>
                     <BootstrapTooltip
                       title="Calendar View On/Off"
                       placement="top"
                     >
                       <Switch
+                        color="primary" 
                         checked={showCalendar}
                         onChange={(event) => {
                           setshowCalendar(event.target.checked);
@@ -612,24 +671,12 @@ const JobPerformer = () => {
                         inputProps={{ "aria-label": "controlled" }}
                       />
                     </BootstrapTooltip>
-                    {!showCalendar &&
-                    <ButtonGroup variant="contained" aria-label="Basic button group" sx={{marginLeft:'50vw'}}>
-    
-                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Individual')}}>
-                          Individual
-                        </Button>&nbsp;&nbsp;
-                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Group')}}>
-                          Group
-                        </Button>&nbsp;&nbsp;
-                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Department')}}>
-                          Department
-                        </Button>
-                      </ButtonGroup>
-                    }
+                    </Box>
+                     </Box>       
+                    
                     {showCalendar ? (
                       <Box>
-                        <Typography>Calendar View</Typography>
-
+                        
                         <FullCalendar
                           themeSystem="bootstrap5"
                           height="90vh"
@@ -662,7 +709,6 @@ const JobPerformer = () => {
                       <Box>
                         {dateBasedRows.length === 0 ? (
                           <Box>
-                            <Typography>Tabular View</Typography>
                             <TabContext value={tabvalue}>
                               <Box
                                 sx={{ borderBottom: 1, borderColor: "divider" }}
@@ -768,7 +814,7 @@ const JobPerformer = () => {
           </Container>
         </Grid>
       </Grid>
-      }
+      
       </div>
   );
 };
