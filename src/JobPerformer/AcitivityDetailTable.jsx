@@ -352,7 +352,7 @@ const handleCloseModal = () => {
                       onChange={(e) =>{ handleFileUpload(e, row)}} />
                   </IconButton> 
                 }&nbsp;&nbsp;
-                {row.attachmentData && 
+                {row.attachmentData && row.activityStatus === 'Started' &&
                 <IconButton
                 component="label"
                 variant="contained"
@@ -365,12 +365,14 @@ const handleCloseModal = () => {
                 </TableCell>
                 
                 <TableCell>
-                  <IconButton
+                  <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? <Tooltip title="Stop"><PauseIcon  sx={{color:'black'}}/></Tooltip> : <Tooltip title="Start"><PlayArrowIcon sx={{color:'black'}}/></Tooltip>}
-                  </IconButton>
+                    {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
+                    
+                  }
+                    </Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -441,7 +443,7 @@ const handleCloseModal = () => {
                       onChange={(e) => handleFileUpload(e, row)} />
                   </IconButton> 
                 }&nbsp;&nbsp;
-                {row.attachmentData && 
+                {row.attachmentData && row.activityStatus === 'Started' &&
                 <IconButton
                 component="label"
                 variant="contained"
@@ -458,8 +460,10 @@ const handleCloseModal = () => {
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? <Tooltip title="Stop"><PauseIcon  sx={{color:'black'}}/></Tooltip> : <Tooltip title="Start"><PlayArrowIcon sx={{color:'black'}}/></Tooltip>}
-                  </Button>
+                    {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
+                    
+                  }
+                    </Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -528,7 +532,7 @@ const handleCloseModal = () => {
                       onChange={(e) => handleFileUpload(e, row)} />
                   </IconButton> 
                 }&nbsp;&nbsp;
-                {row.attachmentData && 
+                {row.attachmentData && row.activityStatus === 'Started' &&
                 <IconButton                component="label"
                 variant="contained"
                 color="primary"
@@ -543,8 +547,10 @@ const handleCloseModal = () => {
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? <Tooltip title="Stop"><PauseIcon  sx={{color:'black'}}/></Tooltip> : <Tooltip title="Start"><PlayArrowIcon sx={{color:'black'}}/></Tooltip>}
-                  </Button>
+                    {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
+                    
+                    }
+                    </Button>
                 </TableCell>
               </TableRow>
             ))}
