@@ -129,7 +129,7 @@ export default function TaskFormDialog(props) {
 
     // setFormDialogVisible(props.visible);
 
-    setSelectedDepartmentList()
+    // setSelectedDepartmentList();
 
   }, []);
 
@@ -740,7 +740,8 @@ export default function TaskFormDialog(props) {
 
             setTaskUpdated(!taskUpdated);
           }
-        });
+        })
+        .catch(e => console.log(e));
     };
 
     saveConnections();
@@ -786,16 +787,19 @@ export default function TaskFormDialog(props) {
     console.log(activityNodePositions);
 
     saveNodePositions(activityNodePositions);
-  }, [nodeDataCreated]);
+  }, 
+  // [nodeDataCreated]
+  []
+);
 
 
-  useEffect(() => {
+  // useEffect(() => {
 
-    console.log('activity positions',activityNodePositions);
+  //   console.log('activity positions',activityNodePositions);
 
-  }, [activityNodePositions]);
+  // }, [activityNodePositions]);
 
-  // console.log(nodePositionsSaved);
+  console.log(activityNodePositions);
 
   useEffect(() => {
     const options = {
