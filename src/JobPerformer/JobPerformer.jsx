@@ -639,20 +639,6 @@ const JobPerformer = () => {
                     {showCalendar &&
                     <Chip label='Calendar View'/>
                     }
-                    {!showCalendar &&
-                    <ButtonGroup variant="outlined" aria-label="Basic button group" sx={{marginLeft:'37vw'}}>
-    
-                        <Button component="label" color="primary" onClick={()=>{setTableType('Individual')}}>
-                          Individual
-                        </Button>&nbsp;&nbsp;
-                        <Button component="label" color="primary" onClick={()=>{setTableType('Group')}}>
-                          Group
-                        </Button>&nbsp;&nbsp;
-                        <Button component="label"  color="primary" onClick={()=>{setTableType('Department')}}>
-                          Department
-                        </Button>
-                      </ButtonGroup>
-                    }
                     <Box className="tooltipbox" sx={{display:'flex', flexDirection:'column', marginRight:'10vw'}}>
                     <BootstrapTooltip
                       title="Calendar View On/Off"
@@ -672,6 +658,21 @@ const JobPerformer = () => {
                       />
                     </BootstrapTooltip>
                     </Box>
+                    
+                    {!showCalendar &&
+                    <ButtonGroup variant="outlined" aria-label="Basic button group" sx={{marginLeft:'30vw'}}>
+    
+                        <Button component="label" color="primary" onClick={()=>{setTableType('Individual')}}>
+                          Individual
+                        </Button>&nbsp;&nbsp;
+                        <Button component="label" color="primary" onClick={()=>{setTableType('Group')}}>
+                          Group
+                        </Button>&nbsp;&nbsp;
+                        <Button component="label"  color="primary" onClick={()=>{setTableType('Department')}}>
+                          Department
+                        </Button>
+                      </ButtonGroup>
+                    }
                      </Box>       
                     
                     {showCalendar ? (

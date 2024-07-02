@@ -7,6 +7,7 @@ console.log("Inside Job perform file")
  const performer=tenant?decryptTokenId(user):null
 export async function getuserbyuseridandtenantid(){
     try{
+      console.log("Tenant id:",tenantid)
       // const performer=sessionStorage.getItem("username")
       const responseUserGroup = await axios.get(
         `http://localhost:8082/usermodule/userbyuseridandtenantid/${performer}/${tenantid}`,
