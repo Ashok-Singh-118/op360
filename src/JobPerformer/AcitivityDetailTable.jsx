@@ -6,8 +6,10 @@ import { Tag } from "primereact/tag";
 import { Box, Button, ButtonGroup, IconButton, InputAdornment, Modal, TextField, Tooltip } from "@mui/material";
 import { PrimeReactProvider } from "primereact/api";
 import SearchIcon from '@mui/icons-material/Search';
-
-// import "primeflex/primeflex.css";
+import DownloadIcon from '@mui/icons-material/Download';// import "primeflex/primeflex.css";
+import FileUploadIcon from '@mui/icons-material/FileUpload';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import PauseIcon from '@mui/icons-material/Pause';
 import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 import { Link, useNavigate } from "react-router-dom";
@@ -87,54 +89,59 @@ const handleFilterChange=(event)=>{
   setFilter(event.target.value)
   }
 
-const handleFileUpload = async(event,rowData) => {
-  setUploadFileDisabled([...uploadFileDisabled,rowData])
-  console.log("Handle file upload")
-    const file = event.target.files[event.target.files.length - 1];
-  if (file) {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-
-      const dataUrl = reader.result;
-      const base64String = dataUrl.split(",")[1];
-      const byteCharacters = atob(base64String);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-      setFileContent(byteArray);
-    };
-    reader.readAsDataURL(file);
-  }
-  const data=rowData
-  let foundJob=null
-      jobDetails.forEach(job => {
-         
-        if (job.jobID === data.jobid) {
-            // Filter the activity list to keep only the activity with the matching ID
-            const matchingActivity = job.task.activityList.map(activity => {
-                if (activity.activityId === data.activityId) {
-                    return { 
-                        ...activity, 
-                        activityFileData:fileContent!=null?Array.from(fileContent):activity.activityFileData
-                    };
-                }else return null
-                
-            }).filter(activity=>(activity!==null));
-            // If a matching activity is found, update the job object with the filtered activity list
-            if (matchingActivity.length > 0) {
-                job.task.activityList = matchingActivity;
-                job.jobStatus=job.jobStatus==='Not Started'?'Started':job.jobStatus
-                foundJob = job;
-            }
-        }
-      })
-      await updateJobAndActivity(foundJob)
-      setRenderTrigger(renderTrigger+1)
+  const handleFileUpload = async (event, rowData) => {
+    let activityFileContent;
+    setUploadFileDisabled([...uploadFileDisabled, rowData]);
   
-  }
-
+    const file = event.target.files[event.target.files.length - 1];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = async() => {
+        const dataUrl = reader.result;
+        const base64String = dataUrl.split(",")[1];
+        const byteCharacters = atob(base64String);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        activityFileContent = new Uint8Array(byteNumbers);
+        console.log("activity file content inside onloadend:", activityFileContent); // This will log the correct content
+        setFileContent(activityFileContent);
+  
+        // Perform operations dependent on activityFileContent here
+        const data = rowData;
+        let foundJob = null;
+        jobDetails.forEach((job) => {
+          if (job.jobID === data.jobid) {
+            const matchingActivity = job.task.activityList.map((activity) => {
+              if (activity.activityId === data.activityId) {
+                return {
+                  ...activity,
+                  activityFileData: activityFileContent ? Array.from(activityFileContent) : activity.activityFileData,
+                };
+              } else return activity;
+            }).filter((activity) => activity !== null);
+  
+            if (matchingActivity.length > 0) {
+              job.task.activityList = matchingActivity;
+              job.jobStatus = job.jobStatus === 'Not Started' ? 'Started' : job.jobStatus;
+              foundJob = job;
+            }
+          }
+        });
+  
+        // Assuming updateJobAndActivity is an async function, await its completion
+        if (foundJob) {
+          await updateJobAndActivity(foundJob);
+          setRenderTrigger(renderTrigger + 1);
+        }
+      };
+  
+      reader.readAsDataURL(file);
+    }
+  };
+  
+  
   const convertToDate=(date)=>{
     const scheduledDateParts = date.split(/[T\-:]/);
           const scheduledDate = new Date(
@@ -312,7 +319,6 @@ const handleCloseModal = () => {
           <TableHead>
             <TableRow>
             <BoldTableCell>Job Name</BoldTableCell>
-              <BoldTableCell>Logbook</BoldTableCell>
               <BoldTableCell>Activity Name</BoldTableCell>
               <BoldTableCell>Scheduled Start Time</BoldTableCell>
               <BoldTableCell>Scheduled End Time</BoldTableCell>
@@ -329,43 +335,42 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip>
                 </TableCell>
-                <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
-                  
-                  <Typography>{row.logbook}</Typography>
+                
+                <TableCell>{row.activityStatus === 'Started' && (row.logbook!==undefined && row.logbook!==null &&row.logbook!=='')?
+                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}>{row.activityName}</Tooltip></Button> :
+                  <Tooltip title={row.logbook}><Typography>{row.activityName}</Typography></Tooltip>
                 }</TableCell>
-                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
-                    Upload File
+                <TableCell >{row.activityStatus === 'Started' &&
+                  <IconButton component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
+                    <FileUploadIcon  sx={{color:'black'}}/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) =>{ handleFileUpload(e, row)}} />
-                  </Button> 
+                  </IconButton> 
                 }&nbsp;&nbsp;
                 {row.attachmentData && 
-                <Button
+                <IconButton
                 component="label"
                 variant="contained"
                 color="primary"
                 onClick={() => handleDownloadFileClick(row.attachmentData)}
               >
-                Download File
-              </Button>
+                <DownloadIcon  sx={{color:'black'}}/>
+              </IconButton>
               }
                 </TableCell>
                 
                 <TableCell>
-                  <Button
+                  <IconButton
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
-                  </Button>
+                    {row.activityStatus === 'Started' ? <Tooltip title="Stop"><PauseIcon  sx={{color:'black'}}/></Tooltip> : <Tooltip title="Start"><PlayArrowIcon sx={{color:'black'}}/></Tooltip>}
+                  </IconButton>
                 </TableCell>
               </TableRow>
             ))}
@@ -402,7 +407,6 @@ const handleCloseModal = () => {
           <TableHead>
             <TableRow>
             <BoldTableCell>Job Name</BoldTableCell>
-              <BoldTableCell>Logbook</BoldTableCell>
               <BoldTableCell>Activity Name</BoldTableCell>
               <BoldTableCell>Scheduled Start Time</BoldTableCell>
               <BoldTableCell>Scheduled End Time</BoldTableCell>
@@ -420,33 +424,32 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
                 
-                <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
-                  
-                  <Typography>{row.logbook}</Typography>
+                
+                <TableCell>{row.activityStatus === 'Started' && (row.logbook!==undefined && row.logbook!==null &&row.logbook!=='')?
+                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}>{row.activityName}</Tooltip></Button> :
+                  <Tooltip title={row.logbook}><Typography>{row.activityName}</Typography></Tooltip>
                 }</TableCell>
-                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
-                    Upload File
+                <TableCell >{row.activityStatus === 'Started' &&
+                  <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
+                    <FileUploadIcon  sx={{color:'black'}}/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
-                  </Button> 
+                  </IconButton> 
                 }&nbsp;&nbsp;
                 {row.attachmentData && 
-                <Button
+                <IconButton
                 component="label"
                 variant="contained"
                 color="primary"
                 onClick={() => handleDownloadFileClick(row.attachmentData)}
               >
-                Download File
-              </Button>
+                <DownloadIcon  sx={{color:'black'}}/>
+              </IconButton>
               }
                 </TableCell>
                 <TableCell>
@@ -455,7 +458,7 @@ const handleCloseModal = () => {
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
+                    {row.activityStatus === 'Started' ? <Tooltip title="Stop"><PauseIcon  sx={{color:'black'}}/></Tooltip> : <Tooltip title="Start"><PlayArrowIcon sx={{color:'black'}}/></Tooltip>}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -492,7 +495,6 @@ const handleCloseModal = () => {
           <TableHead>
             <TableRow>
             <BoldTableCell>Job Name</BoldTableCell>
-              <BoldTableCell>Logbook</BoldTableCell>
               <BoldTableCell>Activity Name</BoldTableCell>
               <BoldTableCell>Scheduled Start Time</BoldTableCell>
               <BoldTableCell>Scheduled End Time</BoldTableCell>
@@ -510,33 +512,30 @@ const handleCloseModal = () => {
               <TableRow key={index}>
                 <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
                 
-                <TableCell>{row.activityStatus === 'Started' ?
-                  <Button onClick={()=>{handleLinkClick(row)}}>{row.logbook}</Button> :
-                  
-                  <Typography>{row.logbook}</Typography>
+                <TableCell>{row.activityStatus === 'Started' && (row.logbook!==undefined && row.logbook!==null &&row.logbook!=='')?
+                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}>{row.activityName}</Tooltip></Button> :
+                  <Tooltip title={row.logbook}><Typography>{row.activityName}</Typography></Tooltip>
                 }</TableCell>
-                <TableCell>{row.activityName}</TableCell>
                 <TableCell>{row.scheduledStartTime}</TableCell>
                 <TableCell>{row.scheduledEndTime}</TableCell>
                 <TableCell>{row.activityStatus}</TableCell>
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
-                <TableCell style={{display:'flex', flexDirection:'column'}}>{row.activityStatus === 'Started' &&
-                  <Button component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
-                    Upload File
+                <TableCell >{row.activityStatus === 'Started' &&
+                  <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
+                    <FileUploadIcon  sx={{color:'black'}}/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
-                  </Button> 
+                  </IconButton> 
                 }&nbsp;&nbsp;
                 {row.attachmentData && 
-                <Button
-                component="label"
+                <IconButton                component="label"
                 variant="contained"
                 color="primary"
                 onClick={() => handleDownloadFileClick(row.attachmentData)}
               >
-                Download File
-              </Button>
+                <DownloadIcon  sx={{color:'black'}}/>
+              </IconButton>
               }
                 </TableCell>
                 <TableCell>
@@ -544,7 +543,7 @@ const handleCloseModal = () => {
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? 'Stop' : 'Start'}
+                    {row.activityStatus === 'Started' ? <Tooltip title="Stop"><PauseIcon  sx={{color:'black'}}/></Tooltip> : <Tooltip title="Start"><PlayArrowIcon sx={{color:'black'}}/></Tooltip>}
                   </Button>
                 </TableCell>
               </TableRow>
