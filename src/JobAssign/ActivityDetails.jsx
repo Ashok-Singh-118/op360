@@ -960,7 +960,7 @@ const handleFilterChange=(row,index,radioValue)=>
                          handleDepartmentchange(event,row,index)
                         }}
                       >
-                        {departmentMap.length > 0 &&
+                        {departmentMap?.length > 0 &&
                           departmentMap.map((itm, index) => (
                             <MenuItem
                               key={index}

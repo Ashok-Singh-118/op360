@@ -104,7 +104,7 @@ export default function ActivityDetails(props) {
     }
 
     console.log(edges);
-  }, [taskUpdated, task]);
+  }, [task]);
 
   useEffect(() => {
     let edgesData = [];
@@ -306,7 +306,7 @@ export default function ActivityDetails(props) {
         addConnections(edgesData);
       }
 
-      if (typeof setActivityConnections === "function")
+      if (typeof setActivityConnections === "function") 
         setActivityConnections(edgesData);
     }
   };
