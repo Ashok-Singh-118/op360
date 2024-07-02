@@ -191,11 +191,14 @@ export default function ActivityDetails(props) {
       if (typeof setNodeDataCreated === "function")
         setNodeDataCreated(!nodeDataCreated);
     }
-  }, [nextButtonClicked,nodes]);
+  },
+  //  [nextButtonClicked,nodes]
+   [nextButtonClicked]
+  );
 
-  useEffect(() => {
-    console.log(activityNodePositions);
-  }, [activityNodePositions]);
+  // useEffect(() => {
+  //   console.log(activityNodePositions);
+  // }, [activityNodePositions]);
 
   useEffect(() => {
     if (typeof setNodePositionSaved === "function") setNodePositionSaved(true);
@@ -223,7 +226,10 @@ export default function ActivityDetails(props) {
   useEffect(() => {
     if (typeof setNodePositionChanged === "function")
       setNodePositionChanged(true);
-  }, [nodes]);
+  },
+  // []
+   [nodes]
+  );
 
   const createAddNodesAndEdges = () => {
     let nodesData = [];
@@ -362,7 +368,10 @@ export default function ActivityDetails(props) {
       if (typeof setActivityConnections === "function")
         setActivityConnections(edgesData);
     }
-  }, [edges]);
+  }, 
+  // []
+  [edges]
+);
 
 
   useEffect(() => {
@@ -370,7 +379,10 @@ export default function ActivityDetails(props) {
     if (typeof setConnections === "function")
     setConnections(edges);
 
-  },[edges]);
+  },
+  []
+  // [edges]
+);
 
   return (
     <>
