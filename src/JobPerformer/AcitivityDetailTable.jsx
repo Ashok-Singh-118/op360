@@ -20,6 +20,7 @@ import { styled } from '@mui/material/styles';
 
 import  axios  from 'axios'
 import { updateJobAndActivity } from "./JobPerformerAPI";
+import { purple } from "@mui/material/colors";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({ tableType,setTableType,tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled,renderTrigger,setRenderTrigger}) {
@@ -204,6 +205,7 @@ const handleFilterChange=(event)=>{
   }));
   const BoldTableCell = styled(TableCell)(({ theme }) => ({
     fontWeight: 'bold',
+    //backgroundColor:'#1e88e5',
   }));
 
   /*
@@ -293,8 +295,8 @@ const handleCloseModal = () => {
         
       {tableType==='Individual' &&
       <Box >
-      <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
-        <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper>
+      {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
+        <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
         &nbsp;&nbsp;&nbsp;
         <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
         <TextField
@@ -346,21 +348,26 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
+                <Tooltip title="Upload File">
                   <IconButton component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
-                    <FileUploadIcon  sx={{color:'black'}}/>
+                    <FileUploadIcon   color="primary"/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) =>{ handleFileUpload(e, row)}} />
                   </IconButton> 
+                  </Tooltip>
                 }&nbsp;&nbsp;
                 {row.attachmentData && row.activityStatus === 'Started' &&
+                
+                <Tooltip title="Download File">
                 <IconButton
                 component="label"
                 variant="contained"
                 color="primary"
                 onClick={() => handleDownloadFileClick(row.attachmentData)}
               >
-                <DownloadIcon  sx={{color:'black'}}/>
+                <DownloadIcon color="primary"/>
               </IconButton>
+              </Tooltip>
               }
                 </TableCell>
                 
@@ -383,7 +390,7 @@ const handleCloseModal = () => {
     }
      {tableType==='Group' &&
       <Box>
-        <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Group</Typography></PaddedPaper>
+        {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Group</Typography></PaddedPaper> */}
         &nbsp;&nbsp;&nbsp;
         <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
         <TextField
@@ -437,21 +444,26 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
+                <Tooltip title="Upload File">
                   <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
-                    <FileUploadIcon  sx={{color:'black'}}/>
+                    <FileUploadIcon  color="primary"/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
                   </IconButton> 
+                  </Tooltip>
                 }&nbsp;&nbsp;
                 {row.attachmentData && row.activityStatus === 'Started' &&
+                 <Tooltip title="Download File">
+
                 <IconButton
                 component="label"
                 variant="contained"
                 color="primary"
                 onClick={() => handleDownloadFileClick(row.attachmentData)}
               >
-                <DownloadIcon  sx={{color:'black'}}/>
+                <DownloadIcon  color="primary"/>
               </IconButton>
+              </Tooltip>
               }
                 </TableCell>
                 <TableCell>
@@ -474,7 +486,7 @@ const handleCloseModal = () => {
       }
       {tableType==='Department' &&
       <Box>
-        <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Department</Typography></PaddedPaper>
+        {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Department</Typography></PaddedPaper> */}
         &nbsp;&nbsp;&nbsp;
         <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
         <TextField
@@ -526,20 +538,25 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualstart}</TableCell>
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
+                <Tooltip title="Upload File">
                   <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
-                    <FileUploadIcon  sx={{color:'black'}}/>
+                    <FileUploadIcon    color="primary"/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
                   </IconButton> 
+                  </Tooltip>
                 }&nbsp;&nbsp;
                 {row.attachmentData && row.activityStatus === 'Started' &&
+                <Tooltip title="Download File">
+
                 <IconButton                component="label"
                 variant="contained"
                 color="primary"
                 onClick={() => handleDownloadFileClick(row.attachmentData)}
               >
-                <DownloadIcon  sx={{color:'black'}}/>
+                <DownloadIcon color="primary"/>
               </IconButton>
+              </Tooltip>
               }
                 </TableCell>
                 <TableCell>

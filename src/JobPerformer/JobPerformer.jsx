@@ -32,9 +32,7 @@ import AcitivityDetailTable from "./AcitivityDetailTable";
 import axios from "axios";
 import { fetchJobs, getuserbyuseridandtenantid } from "./JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
-import { PieChart } from '@mui/x-charts/PieChart';
-import JobPieChart from "./JobPiechart";
-import HorizontalGraph from "./HorizontalGraph";
+import Stats from "./Stats";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -84,7 +82,7 @@ const JobPerformer = () => {
   const [isDisabledButton,setDisabledButton]=useState([])
   const [uploadFileDisabled,setUploadFileDisabled]=useState([])
   const [tableType,setTableType]=useState("Individual")  
-
+  const [statsModal,setStatsModal]=useState(false)
   //State to call use effect on change
   const [renderTrigger,setRenderTrigger]=useState(0)
   
@@ -363,283 +361,24 @@ const JobPerformer = () => {
   return (
     <div>
       <Grid container>
-      
+        
         <Grid item xs={12}>
           <Container maxWidth="lg">
-            <Grid container spacing={1} mt={3}>
-              <Grid item xs={4}>
-                <PaddedPaper
-                  elevation={3}
-                   sx={{ display: "flex", flexDirection: "row", height:'55px'}}
-                >
-                  <Typography>Pending</Typography>
-                  &nbsp;&nbsp;&nbsp;&nbsp;
-                  <Stack direction="row" spacing={2}>
-                      <Tooltip title="Low Priority Job">
-                        <Button
-                        variant="contained"
-                        color="info"
-                        startIcon={<InfoOutlinedIcon fontSize="small" />}
-                        size="small"
-                      >
-                        2
-                      </Button>
-                      
-                      </Tooltip>
-                      <Tooltip title="Normal Priority Job">
-                      
-                      <Button
-                        variant="contained"
-                        color="warning"
-                        startIcon={
-                          <WarningAmberOutlinedIcon fontSize="small" />
-                        }
-                        size="small"
-                      >
-                        5
-                      </Button>
-                      </Tooltip>
-                      <Tooltip title="Critical Priority Job">
-                      
-                      <Button
-                        variant="contained"
-                        color="error"
-                        startIcon={<CancelOutlinedIcon fontSize="small" />}
-                        size="small"
-                      >
-                        7
-                      </Button>
-                    </Tooltip>
-                      </Stack>
-                    
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={4}>
+          
+          <Grid container spacing={1} mt={3}>
+          <Grid item xs={12}>
                 <PaddedPaper
                   elevation={3}
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
-                  <Typography>Approved</Typography>
-                
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={4}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <Typography>Rejected</Typography>
-                
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                   sx={{ display: "flex", flexDirection: "row" }}
-                >
-                  <Typography>Job</Typography>
-                  <Avatar
-                          sx={{
-                            bgcolor: orange[500],
-                            width: 24,
-                            height: 24,
-                            marginLeft:10
-                          }}
-                        >
-                          5
-                        </Avatar>
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                   sx={{ display: "flex", flexDirection: "row" }}
-                >
-                  <Typography>Activity</Typography>
-                  <Avatar
-                          sx={{
-                            bgcolor: orange[500],
-                            width: 24,
-                            height: 24,
-                            marginLeft:10
-                          }}
-                        >
-                          0
-                        </Avatar>
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                   sx={{ display: "flex", flexDirection: "row" }}
-                >
-                  <Typography>Job</Typography>
-                  <Avatar
-                          sx={{
-                            bgcolor: green[500],
-                            width: 24,
-                            height: 24,
-                            marginLeft:10
-                          }}
-                        >
-                          0
-                        </Avatar>
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                   sx={{ display: "flex", flexDirection: "row" }}
-                >
-                  <Typography>Activity</Typography>
-                  <Avatar
-                          sx={{
-                            bgcolor: green[500],
-                            width: 24,
-                            height: 24,
-                            marginLeft:10
-                          }}
-                        >
-                          0
-                        </Avatar>
-                </PaddedPaper>
-                
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                   sx={{ display: "flex", flexDirection: "row" }}
-                >
-                  <Typography>Job</Typography>
-                  <Avatar
-                          sx={{
-                            bgcolor: red[500],
-                            width: 24,
-                            height: 24,
-                            marginLeft:10
-                          }}
-                        >
-                          2
-                        </Avatar>
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                   sx={{ display: "flex", flexDirection: "row" }}
-                >
-                  <Typography>Activity</Typography>
-                  <Avatar
-                          sx={{
-                            bgcolor: red[500],
-                            width: 24,
-                            height: 24,
-                            marginLeft:10
-                          }}
-                        >
-                          0
-                        </Avatar>
-                </PaddedPaper>
-                
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <HorizontalGraph 
-                  dataset={
-                    [
-                      { date: '27', value: 5 },
-                      { date: '28', value: 3 },
-                      { date: '29', value: 7 },
-                      { date: '30', value: 6 },
-                      { date: '31', value: 9 },
-                      { date: '01', value: 8 },
-                    ]
-                    }/>                    
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <JobPieChart dataset = {[
-                    { label: 'On Time', value: 5, color:'green' },
-                    { label: 'Late', value: 5 , color:'red' },
-                    
-                  ]} label={"Today's Glance"}
-                  />                  
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <HorizontalGraph
-                  dataset={
-                    [
-                      { date: '27', value: 5 },
-                      { date: '28', value: 3 },
-                      { date: '29', value: 2 },
-                      { date: '30', value: 6 },
-                      { date: '31', value: 1 },
-                      { date: '01', value: 8 },
-                    ]
-                    }/>                     
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <JobPieChart 
-                  label={"Approved Activity"}
-                  
-                  dataset = {[
-                    { label: 'On Time', value: 10, color:'green' },
-                    { label: 'Late', value: 3 , color:'red' },
-                    
-                  ]}/>                  
-                </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <HorizontalGraph />                  
-                  </PaddedPaper>
-                </Grid>
-                <Grid item xs={2}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <JobPieChart label={"Rejected Activity"}/>                  
-                </PaddedPaper>
-                </Grid>
-            
-              
-            </Grid>
-            <Grid container spacing={2} mt={3}>
-              <Grid item xs={12}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <Box sx={{ width: "100%", typography: "body1" }}>
-                    <Box sx={{display:'flex', flexDirection:'row'}}>
+                  <Box sx={{display:'flex', flexDirection:'row'}}>
                     {!showCalendar &&
-                    <Chip label='Jobs To Perform'/>
+                    <Chip variant='outlined' label={<Typography>Jobs To Perform {selectedDate}</Typography>}/>
                     }
                     {showCalendar &&
-                    <Chip label='Calendar View'/>
+                    <Chip variant="outlined" label='Calendar View'/>
                     }
-                    <Box className="tooltipbox" sx={{display:'flex', flexDirection:'column', marginRight:'10vw'}}>
+                    <Box className="tooltipbox" sx={{display:'flex', flexDirection:'column'}}>
                     <BootstrapTooltip
                       title="Calendar View On/Off"
                       placement="top"
@@ -657,23 +396,61 @@ const JobPerformer = () => {
                         inputProps={{ "aria-label": "controlled" }}
                       />
                     </BootstrapTooltip>
+                            
                     </Box>
-                    
+                    {showCalendar&&
+                    <Button component="label" variant="contained" color="primary" sx={{marginLeft:'50vw'}} onClick={()=>setStatsModal(true)}>
+                    View Stats
+                  </Button>
+                    }
                     {!showCalendar &&
                     <ButtonGroup variant="outlined" aria-label="Basic button group" sx={{marginLeft:'30vw'}}>
-    
-                        <Button component="label" color="primary" onClick={()=>{setTableType('Individual')}}>
+                      {tableType==="Individual" &&
+                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Individual')}}>
                           Individual
-                        </Button>&nbsp;&nbsp;
+                        </Button>
+                        }
+                        {tableType!=="Individual" &&
+                        <Button component="label"  color="primary" onClick={()=>{setTableType('Individual')}}>
+                          Individual
+                        </Button>
+                        }
+                        {tableType==="Group" &&
+                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Group')}}>
+                          Group
+                        </Button>
+                    } 
+                    {tableType!=="Group" &&
                         <Button component="label" color="primary" onClick={()=>{setTableType('Group')}}>
                           Group
-                        </Button>&nbsp;&nbsp;
+                        </Button>
+                    } 
+                    {tableType==="Department" &&
+                        <Button component="label"  variant="contained" color="primary" onClick={()=>{setTableType('Department')}}>
+                          Department
+                        </Button>
+                      }
+                      
+                        
+                    {tableType!=="Department" &&
                         <Button component="label"  color="primary" onClick={()=>{setTableType('Department')}}>
                           Department
                         </Button>
+                      }
                       </ButtonGroup>
                     }
+                    &nbsp;&nbsp;
+                    
                      </Box>       
+                  </PaddedPaper>
+                  </Grid>
+              <Grid item xs={12}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <Box sx={{ width: "100%", typography: "body1" }}>
+                    
                     
                     {showCalendar ? (
                       <Box>
@@ -784,9 +561,6 @@ const JobPerformer = () => {
                           </Box>
                         ) : (
                           <Box>
-                            <Grid>
-                              <Typography>{selectedDate}</Typography>
-                            </Grid>
                             <AcitivityDetailTable 
                             tableType={tableType}
                             setTableType={setTableType}
@@ -814,6 +588,7 @@ const JobPerformer = () => {
             </Grid>
           </Container>
         </Grid>
+        <Stats open={statsModal} setOpen={setStatsModal} />
       </Grid>
       
       </div>
