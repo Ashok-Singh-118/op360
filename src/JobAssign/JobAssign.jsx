@@ -1463,6 +1463,14 @@ const JobAssign = () => {
           disableEscapeKeyDown
           disableScrollLock
         >
+           <AnimatePresence mode="wait">
+         <motion.div
+              key="modal"
+              initial={{ opacity: 0, y: '-100vh' }}
+              animate={{ opacity: 1, y: 0,x:0}}
+              exit={{ opacity: 0, y: '-100vh', transition: { ease: 'easeInOut' } }}
+              style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
+            >
           <Box sx={style}>
             <Box
               maxWidth="xl"
@@ -1821,6 +1829,8 @@ const JobAssign = () => {
               </DialogContent>
             </Box>
           </Box>
+          </motion.div>
+          </AnimatePresence>
         </Modal>
         <Modal
           open={eventModalClick}
