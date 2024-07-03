@@ -135,6 +135,7 @@ export default function AssetDialog(props) {
           selectedAssets.map((asset) => {
             return {
               assetName: asset.assetName,
+              assetId : asset.id,
               logbook: selectedLogbook,
               groups : groups,
               department : department
@@ -183,7 +184,7 @@ export default function AssetDialog(props) {
           <Paper sx={{ padding: "0.8rem" }}>
             <Typography>Select Logbook</Typography>
             <Dropdown
-              options={logbooks}
+              options={logbooks && logbooks.length ? logbooks : ['no logbooks found']}
               name="Select Logbooks"
               // optionLabel="lookbookname"
               value={selectedLogbook}
@@ -299,6 +300,7 @@ export default function AssetDialog(props) {
             setSelectedAssets(
               selectedAssets.concat({
                 assetName: selectedAsset.assetName,
+                assetId : selectedAsset.id,
                 lookbookname: selectedLogbook,
               })
             );
@@ -421,6 +423,7 @@ export default function AssetDialog(props) {
                       return {
                         assetName: asset.assetName,
                         lookbookname: selectedLogbook,
+                        assetId : asset.id
                       };
                     })
                   );

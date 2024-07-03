@@ -102,6 +102,7 @@ export default function TaskFormDialog(props) {
   const [, forceUpdate] = useState([]);
   const [groups,setGroups] = useState('');
   const [department,setDepartment] = useState('');
+  const [assetIds,setAssetIds] = useState([]);
 
   const stepperRef = useRef(null);
 
@@ -241,6 +242,20 @@ export default function TaskFormDialog(props) {
 
             console.log(logbooks);
 
+            if(data){
+
+            let assetIds = data.map(asset => { 
+                
+                return {
+                  assetId : asset.AssetId,
+                assetName : asset.AssetName
+              }
+              });
+
+              setAssetIds(assetIds);
+
+            }
+
              if(data && data.length){
             let groups = data[0].groups;
 
@@ -375,17 +390,53 @@ export default function TaskFormDialog(props) {
 
     activity.asset = assets;
 
-    let assetIds = "";
+    let assetIds = '';
 
     if (selectedAssets) {
       for (let i = 0; i < selectedAssets.length; i++) {
         if (i === selectedAssets.length - 1) {
-          assetIds += selectedAssets[i].id;
+          assetIds += selectedAssets[i].assetId;
         } else {
-          assetIds += selectedAssets[i].id + ",";
+          assetIds += selectedAssets[i].assetId + ",";
         }
       }
     }
+
+    // console.log(assetIds,selectedAssets);
+
+    // if(assetIds && selectedAssets){
+
+    //       selectedAssets.forEach((selectedAsset) => {
+
+    //         assetIds.forEach(assetID => {
+
+    //          if(assetID.AssetName === selectedAsset.assetName){
+
+    //               assetId.push(assetID.AssetId);
+    //          }
+
+    //       });
+
+    //     });
+
+    // }
+
+    // console.log(assetId);
+
+    // let assetIDs = "";
+
+    // if(assetId && assetId.length){
+
+    //     for(let i = 0;i<assetId.length;i++){
+                
+    //         if(i === assetId.length - 1)
+    //           assetIDs += assetId[i];
+
+    //         else assetIDs += assetId[i] + ","
+    //     }
+    // }
+
+    // console.log(assetIDs);
 
     activity.assetId = assetIds;
 

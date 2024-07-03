@@ -434,6 +434,9 @@ export default function AddTaskFormDialog(props) {
 
     console.log("TASK ID", task);
 
+    console.log(selectedAssets);
+
+
     activity.taskId = task ? task.taskId : "";
 
     activity.activityId =
@@ -479,12 +482,14 @@ export default function AddTaskFormDialog(props) {
     if (selectedAssets) {
       for (let i = 0; i < selectedAssets.length; i++) {
         if (i === selectedAssets.length - 1) {
-          assetIds += selectedAssets[i].id;
+          assetIds += selectedAssets[i].assetId;
         } else {
-          assetIds += selectedAssets[i].id + ",";
+          assetIds += selectedAssets[i].assetId + ",";
         }
       }
     }
+
+    console.log('ASSETIDS',assetIds);
 
     activity.assetId = assetIds;
 
