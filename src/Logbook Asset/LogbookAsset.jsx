@@ -134,7 +134,7 @@ const handleGroups = async (
 
   // let data = await getAllFormInfo();
   // const set = new Set();
-  // data.forEach((form) => {
+  // data?.forEach((form) => {
   //   groups.forEach((grp) => {
   //     if (form.userGroup.trim() === grp) {
   //       set.add(grp);
@@ -172,7 +172,12 @@ const handleDepartmentFilter = async (
     setLogbook([...set]);
     setLogbookList([...set]);
   }
+  else {
+    setLogbook([]);
+    setLogbookList([]);
+  }
   console.log("logbook based on department", set);
+  console.log("val", val)
   setDepartment(val);
 };
 
@@ -881,7 +886,7 @@ const LogbookAsset = () => {
                                       )
                                     }
                                   >
-                                    <MenuItem value="" disabled>
+                                    <MenuItem value="">
                                       Select
                                     </MenuItem>
                                     {departmentList.map((itm, index) => (
