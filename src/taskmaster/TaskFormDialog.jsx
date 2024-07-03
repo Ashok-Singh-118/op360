@@ -477,7 +477,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        // 'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -705,7 +705,7 @@ export default function TaskFormDialog(props) {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -731,7 +731,7 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
@@ -856,7 +856,7 @@ export default function TaskFormDialog(props) {
     const options = {
       method: "GET",
       headers: { "Content-Type": "application/json",
-        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`
        },
 
     };
@@ -904,7 +904,7 @@ export default function TaskFormDialog(props) {
     const options = {
       method: "GET",
       headers: { "Content-Type": "application/json",
-        // 'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
        },
     };
 
