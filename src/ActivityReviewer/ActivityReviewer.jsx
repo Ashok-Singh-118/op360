@@ -5,6 +5,8 @@ import { Grid, Container, Skeleton, TextField } from "@mui/material";
 import ActivityReviewTable from "./ActivityReviewTable";
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
 import { decryptTokenId } from "../helper/AuthService";
+import { useLocation, useNavigate } from "react-router-dom";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 /*
 Row.propTypes = {
@@ -27,6 +29,8 @@ Row.propTypes = {
 */
 
 export default function ActivityReviewer() {
+  const currentPathName=useLocation().pathname
+  const navigate=useNavigate()
   const [jobs, setJobs] = useState([]);
   // const reviewer='info@greenwave.co.in'
   const user = sessionStorage.getItem("username");
@@ -36,6 +40,13 @@ export default function ActivityReviewer() {
   const [isDisabled, setDisabled] = useState([]);
   const [renderTrigger,setRenderTrigger]=useState(0)
 
+  const fetchAllotedPages=async()=>{
+    const allotedPages=await fetchAllotedPagesByUserId()
+    console.log("Path in performer:",currentPathName)
+    if(!allotedPages.includes(currentPathName)) 
+      navigate("/restricted")
+   }
+   
   const fetchData = async () => {
     try {
       
@@ -56,6 +67,7 @@ export default function ActivityReviewer() {
     
   }
   React.useEffect(() => {
+    fetchAllotedPages()
     handleUseeffectFunctions();
   }, []);
   React.useEffect(() => {
