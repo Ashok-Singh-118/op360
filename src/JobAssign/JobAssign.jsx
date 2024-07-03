@@ -285,8 +285,8 @@ const JobAssign = () => {
 
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
-    fetchDepartmentMapDetails();
-    fetchAllUserGroupData();
+    // fetchDepartmentMapDetails();
+    // fetchAllUserGroupData();//!no longer needed because it will come from the response
     fetchAllCalendarEvents();
   }, []);
 
