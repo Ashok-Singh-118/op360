@@ -1,4 +1,5 @@
 import axios from "axios";
+import { decryptTokenId } from "../helper/AuthService";
 
 const baseUrl = "http://localhost:8079";
 
@@ -58,9 +59,11 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
 };
 
 export const allLogbookReportsApi = async (creator) => {
+  const tenant=sessionStorage.getItem("tenantId")
+  const tenantId=decryptTokenId(tenant)
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/distinctreportnames?creator=${creator}`,
+      `${baseUrl}/logbookreport/distinctreportnames/${tenantId}?creator=${creator}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,

@@ -47,7 +47,7 @@ export async function fetchJobs(userlist)
 }
 export async function updateJobAndActivity(job){
   try{
-    console.log(`Update::::${tenantid}/${job.task.taskId}/${job.jobID}`)
+    console.log("Job: "+JSON.stringify(job))
         const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
             headers: {
             "Content-Type": "application/json",
