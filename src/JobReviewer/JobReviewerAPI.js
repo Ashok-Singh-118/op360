@@ -5,6 +5,11 @@ const tenantId=decryptTokenId(tenant)
         
 export async function fetchJobsToReview(reviewer){
     try{
+      const tenant=sessionStorage.getItem("tenantId")
+      const user=sessionStorage.getItem("username")
+      const tenantid=decryptTokenId(tenant)
+      const performer=decryptTokenId(user)
+
         const response = await axios.get(
             `http://localhost:8099/jobs/jobreview/${reviewer}/${tenantId}`,
             {
@@ -22,6 +27,11 @@ export async function fetchJobsToReview(reviewer){
 }
 export async function fetchApprovedJobsCount(reviewer){
   try{
+    const tenant=sessionStorage.getItem("tenantId")
+      const user=sessionStorage.getItem("username")
+      const tenantid=decryptTokenId(tenant)
+      const performer=decryptTokenId(user)
+
     const responseApprovedCount = await axios.get(
       `http://localhost:8084/tasks/getCompletedJobCount/${tenantId}/${reviewer}`,
       {

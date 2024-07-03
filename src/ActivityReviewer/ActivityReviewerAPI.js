@@ -1,9 +1,10 @@
 import axios from 'axios'
 import { decryptTokenId } from '../helper/AuthService';
-const tenant=sessionStorage.getItem("tenantId")
-const tenantId=tenant?decryptTokenId(tenant):null
 export async function getActivitiesToReview(reviewer) {
     try{
+      const tenant=sessionStorage.getItem("tenantId")
+      const tenantId=decryptTokenId(tenant)
+
     const response = await axios.get(
         `http://localhost:8099/jobs/activityreview/${reviewer}/${tenantId}`,
         {

@@ -302,7 +302,6 @@ const handleFilterChange=(event)=>{
                 <TableCell sx={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12}>
                   <Collapse in={openRows[index]} timeout="auto" unmountOnExit>
                     <Box sx={{ margin: 1 }}>
-                      <CustomTimeline events={timelineEvent}/>
                       <Table size="small" aria-label="purchases">
                         <TableHead>
                           <TableRow>

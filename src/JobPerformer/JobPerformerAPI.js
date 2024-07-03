@@ -1,12 +1,12 @@
 import axios from 'axios'
 import { decryptTokenId } from '../helper/AuthService'
-const tenant=sessionStorage.getItem("tenantId")
-const user=sessionStorage.getItem("username")
-console.log("Inside Job perform file")
- const tenantid=tenant?decryptTokenId(tenant):null
- const performer=tenant?decryptTokenId(user):null
 export async function getuserbyuseridandtenantid(){
     try{
+      const tenant=sessionStorage.getItem("tenantId")
+      const user=sessionStorage.getItem("username")
+      const tenantid=decryptTokenId(tenant)
+      const performer=decryptTokenId(user)
+
       console.log("Tenant id:",tenantid)
       // const performer=sessionStorage.getItem("username")
       const responseUserGroup = await axios.get(
@@ -30,6 +30,11 @@ export async function getuserbyuseridandtenantid(){
 export async function fetchJobs(userlist)
 {
     try{
+      const tenant=sessionStorage.getItem("tenantId")
+      const user=sessionStorage.getItem("username")
+      const tenantid=decryptTokenId(tenant)
+      const performer=decryptTokenId(user)
+
     const response = await axios.get(
         `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
         {
@@ -47,7 +52,12 @@ export async function fetchJobs(userlist)
 }
 export async function updateJobAndActivity(job){
   try{
-    console.log("Job: "+JSON.stringify(job))
+    const tenant=sessionStorage.getItem("tenantId")
+      const user=sessionStorage.getItem("username")
+      const tenantid=decryptTokenId(tenant)
+      const performer=decryptTokenId(user)
+
+    console.log("Job: "+JSON/job)
         const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
             headers: {
             "Content-Type": "application/json",
@@ -62,6 +72,11 @@ export async function updateJobAndActivity(job){
     }
     const updateJobStatus=async(jobid)=>{
         try{
+          const tenant=sessionStorage.getItem("tenantId")
+      const user=sessionStorage.getItem("username")
+      const tenantid=decryptTokenId(tenant)
+      const performer=decryptTokenId(user)
+
           const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/updateJobStatus/${jobid}`,
             {
                Authorization: `Bearer ${sessionStorage.getItem("token")}`,
