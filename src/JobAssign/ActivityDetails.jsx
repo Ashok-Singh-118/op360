@@ -99,7 +99,7 @@ const handleSnackBarClose = (event, reason) => {
   //This is for creating activity JSON
 
   function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
-    activityDepartment) {
+    activityDepartment,filterSelection) {
     return {
         taskId: taskId,
         taskName: taskName,
@@ -153,7 +153,8 @@ const handleSnackBarClose = (event, reason) => {
         selectedAssetList: selectedAssetList,
         selectedAssetIdsList: selectedAssetIdsList,
         activityUserGroupList:activityUserGroupList,
-        activityDepartment:activityDepartment
+        activityDepartment:activityDepartment,
+        filterSelection:filterSelection
         
     };
 }
@@ -300,7 +301,8 @@ const handleSnackBarClose = (event, reason) => {
         obj.selectedAssetList || null,
         obj.selectedAssetIdsList || null,
         obj.activityUserGroupList||[],
-        obj.activityDepartment||''
+        obj.activityDepartment||'',
+        obj.filterSelection||'individuals'
       );
   });
   return newList;
@@ -967,7 +969,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   )}
 
                   {row?.filterSelection?.toLowerCase() === "department" && (
-                    <FormControl fullWidth error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "department"&& row.groupOrDeptName==='' }>
+                    <FormControl  style={{ minWidth: "400px" }} error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "department"&& row.groupOrDeptName==='' }>
                       <InputLabel>Select Departments</InputLabel>
                       <Select
                         // labelId="demo-simple-select-label"
@@ -995,7 +997,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   )}
 
                   {row?.filterSelection?.toLowerCase() === "usergroup" && (
-                    <FormControl fullWidth error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "usergroup"&& row.groupOrDeptName==='' }>
+                    <FormControl  style={{ minWidth: "400px" }} error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "usergroup"&& row.groupOrDeptName==='' }>
                       <InputLabel>Select Groups</InputLabel>
                       <Select
                         // labelId="demo-simple-select-label"
