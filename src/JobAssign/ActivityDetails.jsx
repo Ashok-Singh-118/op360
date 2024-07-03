@@ -98,7 +98,8 @@ const handleSnackBarClose = (event, reason) => {
   // const [checked, setChecked] = useState(true);
   //This is for creating activity JSON
 
-  function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList) {
+  function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
+    activityDepartment) {
     return {
         taskId: taskId,
         taskName: taskName,
@@ -150,7 +151,10 @@ const handleSnackBarClose = (event, reason) => {
         delayDueToBuffer: delayDueToBuffer,
         enforce: enforce,
         selectedAssetList: selectedAssetList,
-        selectedAssetIdsList: selectedAssetIdsList
+        selectedAssetIdsList: selectedAssetIdsList,
+        activityUserGroupList:activityUserGroupList,
+        activityDepartment:activityDepartment
+        
     };
 }
 
@@ -294,7 +298,9 @@ const handleSnackBarClose = (event, reason) => {
         obj.delayDueToBuffer || null,
         obj.enforce || false,
         obj.selectedAssetList || null,
-        obj.selectedAssetIdsList || null
+        obj.selectedAssetIdsList || null,
+        obj.activityUserGroupList||[],
+        obj.activityDepartment||''
       );
   });
   return newList;
@@ -754,10 +760,22 @@ const handleFilterChange=(row,index,radioValue)=>
     console.log('Current User Group Map : ',allGroupedUsersData)
     console.groupEnd()
   const updatedRow={...row}
+
+  if(radioValue==='department')
+    {
+      updatedRow.groupOrDeptName= row.activityDepartment
+      updatedRow.performerType= "Department"
+      updatedRow.groupOrDept= true
+    updatedRow.filterSelection=radioValue;
+    // updatedRow.groupOrDeptName=row.activityDepartment
+    // updatedRow.performer=true
+    }
+    else{
   
     updatedRow.filterSelection=radioValue;
     updatedRow.groupOrDeptName=''
     updatedRow.performer=''
+    }
     // updatedRow.available=false
 
     const updatedActivityList=[...currentActivityDetailsObject]
@@ -956,19 +974,22 @@ const handleFilterChange=(row,index,radioValue)=>
                         // id="demo-simple-select"
                         value={row.groupOrDeptName}
                         label="Departments"
-                        onChange={(event) => {
-                         handleDepartmentchange(event,row,index)
-                        }}
+                        // onChange={(event) => {
+                        //  handleDepartmentchange(event,row,index)
+                        // }}
                       >
-                        {departmentMap?.length > 0 &&
-                          departmentMap.map((itm, index) => (
+                        {row.activityDepartment &&
+                          // departmentMap.map((itm, index) => 
+                            (
                             <MenuItem
                               key={index}
-                              value={itm.groupOrDepartmentId}
+                              value={row.groupOrDeptName}
                             >
-                              {itm.groupOrDepartmentName}
+                              {row.groupOrDeptName}
                             </MenuItem>
-                          ))}
+                          )
+                          // )
+                          }
                       </Select>
                     </FormControl>
                   )}
@@ -985,8 +1006,8 @@ const handleFilterChange=(row,index,radioValue)=>
                           handleGroupChange(event,row,index)
                         }}
                       >
-                        {allGroupedUsersData.length > 0 &&
-                          allGroupedUsersData.map((itm, index) => (
+                        {row.activityUserGroupList.length > 0 &&
+                          row.activityUserGroupList.map((itm, index) => (
                             <MenuItem
                               key={index}
                               value={itm}

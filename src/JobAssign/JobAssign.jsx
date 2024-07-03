@@ -285,8 +285,8 @@ const JobAssign = () => {
 
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
-    fetchDepartmentMapDetails();
-    fetchAllUserGroupData();
+    // fetchDepartmentMapDetails();
+    // fetchAllUserGroupData();//!no longer needed because it will come from the response
     fetchAllCalendarEvents();
   }, []);
 
@@ -472,10 +472,20 @@ const JobAssign = () => {
     );
     if (fetchedEventJob) {
       console.log("Fetched Event Jobs : ", fetchedEventJob);
+     
       setEventJobDetails(fetchedEventJob);
+      setEventModalClick(true);
+    }
+    else
+    {
+      console.error("Error fetching details of the event !");
+      setSeverityText(`Error! `);
+      setSeverityType("error");
+      setSnackbarOpen(true);
+      return;
     }
 
-    setEventModalClick(true);
+   
   };
 
   const handleSnackBarClose = (event, reason) => {
