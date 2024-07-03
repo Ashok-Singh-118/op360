@@ -1,0 +1,57 @@
+import axios from 'axios'
+import { decryptTokenId } from '../helper/AuthService';
+export async function getCurrentUser() {
+    try{
+        const options = {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            },
+          };
+        const tenant=sessionStorage.getItem("tenantId")
+        const user=sessionStorage.getItem("username")
+        const tenantid=decryptTokenId(tenant)
+        const userid=decryptTokenId(user)
+
+        let currentUserName;
+        await fetch(
+        `http://localhost:8082/usermodule/userbyuseridandtenantid/${userid}/${tenantid}`,
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log("Data:", data);
+           currentUserName = data.payload.userName;
+          
+        });
+        return currentUserName
+    }
+    catch(error)
+    {
+        console.log("Error in Menubar:",error)
+    }
+}
+export async function getMenuDetails() {
+    try{
+        const tenant=sessionStorage.getItem("tenantId")
+        const user=sessionStorage.getItem("username")
+        const tenantid=decryptTokenId(tenant)
+        const userid=decryptTokenId(user)
+
+        const response = await axios.get(
+            `http://localhost:8086/menu/${userid}/${tenantid}`,
+            {
+              headers: {
+                Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          return response.data
+    }
+    catch(error)
+    {
+        console.log("Error in menubar:",error)
+    }
+}

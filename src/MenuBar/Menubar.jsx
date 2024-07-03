@@ -31,6 +31,7 @@ import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
 import { Container } from "react-bootstrap";
 import { Badge } from "primereact/badge";
+import { getCurrentUser, getMenuDetails } from "./MenubarAPI";
 
 library.add(fas);
 const drawerWidth = 240;
@@ -126,28 +127,14 @@ export default function MiniDrawer({ children }) {
     fetchData();
     alReportsSize();
     const fetchUserDetailsByUserId = async () => {
-      const options = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+      
 
-      await fetch(
-        `http://localhost:8082/usermodule/userbyuseridandtenantid/${userid}/${tenantId}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log("Data:", data);
-          const currentUserName = data.payload.userName;
-          console.log("currentUserName", data.payload.userName);
-          setnewCurrentUser(currentUserName);
-        });
-    };
-
+      const currentuser=await getCurrentUser()
+      console.log("Current user:",currentuser)
+      setnewCurrentUser(currentuser)
+    }
     fetchUserDetailsByUserId();
+    
   }, []);
   React.useEffect(() => {
     console.log("Opened child:", openedChild);
@@ -156,22 +143,14 @@ export default function MiniDrawer({ children }) {
   }, [openedChild]);
   const fetchData = async (role) => {
     try {
-      const response = await axios.get(
-        `http://localhost:8086/menu/${userid}/${tenantId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      
       // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
       //   method: "GET",
       //   headers: {
       //     "Content-Type": "application/json",
       //   },
       // });
-      const menuData = await response.data;
+      const menuData = await getMenuDetails();
 
       console.log("Menudata: ", menuData);
       SetMenuJson(menuData.items);
