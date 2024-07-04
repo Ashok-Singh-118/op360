@@ -236,7 +236,7 @@ export default function TaskHome() {
     const fetchAllActivityConnections = async () => {
       await fetch(
         "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          taskId
+          taskId,options
       )
         .then((resp) => resp.json())
         .then((data) => {

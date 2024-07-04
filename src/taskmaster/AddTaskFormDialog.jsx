@@ -942,10 +942,19 @@ export default function AddTaskFormDialog(props) {
     //   headers: { "Content-Type": "application/json" },
     // };
 
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    };
+
+
     const fetchAllActivityConnections = async () => {
       await fetch(
         "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          task.taskId
+          task.taskId, options
       )
         .then((resp) => resp.json())
         .then((data) => {

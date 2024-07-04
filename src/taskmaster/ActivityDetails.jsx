@@ -58,6 +58,8 @@ export default function ActivityDetails(props) {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
+//==================CREATING NODES AND EDGES OUT OF ACTIVITIES=======================//
+
   useEffect(() => {
     if (task && task.activityList) {
       const initialNodes = task.activityList
@@ -105,6 +107,9 @@ export default function ActivityDetails(props) {
 
     console.log(edges);
   }, [task]);
+
+
+  //===================ADDING NODE POSITIONS AND CONNECTIONS================//
 
   useEffect(() => {
     let edgesData = [];
@@ -215,8 +220,16 @@ export default function ActivityDetails(props) {
       setEdges((eds) => addEdge(params, eds));
 
       console.log(params);
+
     },
     [setEdges]);
+
+
+    const onNodeDragStop = () => {
+
+      
+
+    }
 
   
 
@@ -316,6 +329,9 @@ export default function ActivityDetails(props) {
     }
   };
 
+
+
+
   // const Item = styled(Paper)(({ theme }) => ({
   //   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
   //   ...theme.typography.body2,
@@ -403,6 +419,7 @@ export default function ActivityDetails(props) {
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
+          onNodeDragStop={onNodeDragStop}
           nodesDraggable={nodesDraggable}
           edgesUpdatable={edgesUpdatable}
           fitView

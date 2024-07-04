@@ -839,8 +839,8 @@ export default function TaskFormDialog(props) {
 
     saveNodePositions(activityNodePositions);
   }, 
-  // [nodeDataCreated]
-  []
+  [nodeDataCreated]
+  // []
 );
 
 
