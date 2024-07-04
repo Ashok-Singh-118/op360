@@ -645,6 +645,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -962,7 +963,9 @@ export default function TaskFormDialog(props) {
     const deleteActivity = async () => {
       const options = {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json",
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+         },
       };
 
       await fetch(
@@ -1093,6 +1096,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -1125,6 +1129,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(activityConnections),
       };
@@ -1372,6 +1377,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
       },
       body: JSON.stringify(activityDetails),
     };

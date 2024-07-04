@@ -696,6 +696,7 @@ export default function AddTaskFormDialog(props) {
   };
 
   const addConnections = (connections) => {
+    
     console.log(connections);
 
     const saveConnections = async () => {
@@ -998,7 +999,7 @@ export default function AddTaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(activityConnections),
       };
