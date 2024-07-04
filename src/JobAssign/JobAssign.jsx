@@ -1140,14 +1140,30 @@ const JobAssign = () => {
         finalJob.scheduledJobStartTime,
         finalJob.scheduledJobEndTime
       ); //snackbar info is already grtting invoked in the above method
-      // if(success)
-      // {
-      //   console.log("Data has been posted successfully !")
-      //   setSeverityText('Events added successfully ! ')
-      //   setSeverityType('success')
-      //   setSnackbarOpen(true);
-      // }
+      if(success)
+      {
+        console.log("Data has been posted successfully !")
+        setSeverityText('Events added successfully ! ')
+        setSeverityType('success')
+        setSnackbarOpen(true);
+        setOpenDialog(false);
+        handleReset();
+        setRefreshData(!refreshData);
+        return;
+      }
+      else{
+      console.log("Error !!! Data has not been posted successfully !");
+      setSeverityText("Error !");
+      setSeverityType("error");
+      setIsSaveDisabled(false)
+      setSnackbarOpen(true);
+      // setOpenDialog(false);
+      // handleReset();
+      // setRefreshData(!refreshData);
       return;
+      }
+
+      
     }
     // const calendarApi = calendarEv.view.calendar;
     // calendarApi.addEvent({
