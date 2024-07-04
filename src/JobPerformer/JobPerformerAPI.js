@@ -7,7 +7,6 @@ export async function getuserbyuseridandtenantid(){
       const tenantid=decryptTokenId(tenant)
       const performer=decryptTokenId(user)
 
-      console.log("Tenant id:",tenantid)
       // const performer=sessionStorage.getItem("username")
       const responseUserGroup = await axios.get(
         `http://localhost:8082/usermodule/userbyuseridandtenantid/${performer}/${tenantid}`,
@@ -23,9 +22,35 @@ export async function getuserbyuseridandtenantid(){
     }
     catch(error)
     {
-        console.log("Error in getuserbyuseridandtenantid",error)
+        console.error("Error in getuserbyuseridandtenantid",error)
         
     }
+}
+export async function getgroupnamesbyuserid(){
+  try{
+    const tenant=sessionStorage.getItem("tenantId")
+    const user=sessionStorage.getItem("username")
+    const tenantid=decryptTokenId(tenant)
+    const performer=decryptTokenId(user)
+
+    // const performer=sessionStorage.getItem("username")
+    const responseUserGroup = await axios.get(
+      `http://localhost:8082/usermodule/getgroupnamesbyuserid?userId=${performer}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          
+        },
+      }
+    );
+    return responseUserGroup
+  }
+  catch(error)
+  {
+      console.error("Error in getuserbyuseridandtenantid",error)
+      
+  }
 }
 export async function fetchJobs(userlist)
 {
@@ -47,7 +72,7 @@ export async function fetchJobs(userlist)
       return response
     }
     catch(error){
-        console.log("Error in fetchJobs:",fetchJobs)
+        console.error("Error in fetchJobs:",fetchJobs)
     }
 }
 export async function updateJobAndActivity(job){
@@ -56,8 +81,6 @@ export async function updateJobAndActivity(job){
       const user=sessionStorage.getItem("username")
       const tenantid=decryptTokenId(tenant)
       const performer=decryptTokenId(user)
-
-    console.log("Job: "+JSON/job)
         const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
             headers: {
             "Content-Type": "application/json",
@@ -68,7 +91,7 @@ export async function updateJobAndActivity(job){
         })
         return response;
     }catch(error){
-        console.log("Error in updateJobandActivity:",error)
+        console.error("Error in updateJobandActivity:",error)
     }
     const updateJobStatus=async(jobid)=>{
         try{
@@ -85,7 +108,7 @@ export async function updateJobAndActivity(job){
           );
           return response
           }catch(error){
-              console.log("Error in updateJobStatus()",error)
+              console.error("Error in updateJobStatus()",error)
           }
          
       }
