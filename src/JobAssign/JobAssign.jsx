@@ -1162,15 +1162,17 @@ const JobAssign = () => {
     const success = await updateJobAndActivity(finalJob);
 
     //const success=true
-    if (success.status===200) {
+    if (success?.status===200) {
       console.log("Data has been posted successfully !");
       setSeverityText("Data saved successfully ! ");
       setSeverityType("success");
+      setIsSaveDisabled(false)
       setSnackbarOpen(true);
     } else {
       console.log("Error !!! Data has not been posted successfully !");
       setSeverityText("Error !");
       setSeverityType("error");
+      setIsSaveDisabled(false)
       setSnackbarOpen(true);
     }
     setOpenDialog(false);
