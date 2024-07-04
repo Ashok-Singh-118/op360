@@ -496,6 +496,7 @@ const JobDetailForModal = ({
   const handleAssetChange = async (event) => {
     console.log("handleAssetChange() called => ", event.target.value);
     setIsLoading(true)
+    setAssetGroup('');
 
     const selected_asset = event.target.value;
     let allAssetGroup_data =await getSelectedOptionTask(event.target.value) //This particular API is returning all assets so need to filter

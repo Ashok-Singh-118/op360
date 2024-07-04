@@ -31,9 +31,10 @@ export const getAllUserGroupsData = async () => {
       const response = await axios.get(`http://localhost:8082/usermodule/allusersbytenantid/${decryptTokenId(sessionStorage.getItem("tenantId"))}`, {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
       });
+      console.log("Current Response for All Users : ",response)
       if(response.data)
       {
         console.log("Current response for All Users  : ",response.data.payload)
