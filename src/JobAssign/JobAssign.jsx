@@ -42,7 +42,6 @@ import dayjs from "dayjs";
 import {
   getAllCalendarAssignedEvents,
   getAllDepartmentMap,
-  getAllUserGroupsData,
   getOnEventClickJob,
   
 } from "./JobAssignAPI";
@@ -61,6 +60,7 @@ import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
 import {motion,AnimatePresence, stagger} from "framer-motion";
 import { duration } from "moment/moment";
+import { getAllUserGroupsData } from "../Admin/UserModuleAPi";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
