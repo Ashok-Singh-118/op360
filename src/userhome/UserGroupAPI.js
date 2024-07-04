@@ -3,14 +3,21 @@ import axios from "axios";
 import { decryptTokenId } from '../helper/AuthService'
  
 const USER_GROUP_API = 'localhost:8086';
- const tenant=sessionStorage.getItem("tenantId");
-const tenantId = tenant?decryptTokenId(tenant):null;
+//  const tenant=sessionStorage.getItem("tenantId");
+// const tenantId = tenant?decryptTokenId(tenant):null;
+const getTenantID=()=>
+  {
+    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const tenant= decryptTokenId(encryptedTenant)
+    console.log('Current Tenant ID : ',tenant)
+    return tenant;
+  }
 export const getSelectedOptionTask = async (selected_asset) => {
     try {
       console.log("getSelectedOptionTask() called ", selected_asset);
-      console.log("URL : ", `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${tenantId} `)
+      console.log("URL : ", `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${getTenantID()} `)
       const response = await axios.get(
-        `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${tenantId} `,
+        `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${getTenantID()} `,
         {
           headers: {
             // ////Authorization: "Basic " + encoded,

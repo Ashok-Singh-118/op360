@@ -59,7 +59,8 @@ import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { RotatingLines } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
-import {motion,AnimatePresence} from "framer-motion";
+import {motion,AnimatePresence, stagger} from "framer-motion";
+import { duration } from "moment/moment";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -1287,6 +1288,21 @@ const JobAssign = () => {
     animate: { x: 0 },
     exit: { x: '-100vw', transition: { ease: 'easeInOut' } },
   };
+
+  const fadeInOutAnimation = {
+    hidden: { opacity: 0, x: -100 },
+    show: { 
+      opacity: 1,
+      x: 0,
+      transition: {
+        ease: 'easeInOut',
+        duration: 1,
+        staggerChildren:.6
+       
+      }
+    }
+  };
+  
   return (
     <Container
       maxWidth="lg"
@@ -1310,7 +1326,15 @@ const JobAssign = () => {
             {severityText}
           </MuiAlert>
         </Snackbar>
-        <Box>
+
+
+        <Box
+        component={motion.div}
+        key={"eventsList"}
+        variants={fadeInOutAnimation}
+        initial="hidden"
+        animate="show"
+        >
           <Box display="flex" justifyContent="space-between">
             {/* CALENDAR SIDEBAR */}
             <Box
@@ -1320,6 +1344,8 @@ const JobAssign = () => {
               borderRadius="4px"
               maxHeight={"95vh"}
               overflow={"auto"}
+              component={motion.div}
+              variants={fadeInOutAnimation}
             >
               <Typography
                 variant="h6"
@@ -1389,7 +1415,10 @@ const JobAssign = () => {
             </Box>
 
             {/* CALENDAR */}
-            <Box flex="1 1 100%" ml="15px">
+            <Box flex="1 1 100%" ml="15px"
+             component={motion.div}
+             variants={fadeInOutAnimation}
+            >
               <FullCalendar
                 themeSystem="bootstrap5"
                 height="90vh"
@@ -1463,7 +1492,7 @@ const JobAssign = () => {
           disableEscapeKeyDown
           disableScrollLock
         >
-           <AnimatePresence mode="wait">
+           {/* <AnimatePresence mode="wait"> */}
          <motion.div
               key="modal"
               initial={{ opacity: 0, y: '-100vh' }}
@@ -1830,7 +1859,7 @@ const JobAssign = () => {
             </Box>
           </Box>
           </motion.div>
-          </AnimatePresence>
+          {/* </AnimatePresence> */}
         </Modal>
         <Modal
           open={eventModalClick}
