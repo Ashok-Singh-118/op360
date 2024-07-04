@@ -45,7 +45,7 @@ const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInter
     type="number"
     value={repeatHour}
     onChange={e => {
-      console.log('Current Hour Value:', e.target.value);
+      console.log('Current Hour Value:', e.target.value,'type=> ',typeof(e.target.value)); //!type is string
       const value = parseFloat(e.target.value); // Convert to number
       if (value === 0) {
         setRepeatMinute(1);
