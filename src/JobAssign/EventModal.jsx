@@ -27,7 +27,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { deleteJobDetails, fetchAllUsers, getAllGroupId, getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
+import { deleteJobDetails, getAllGroupId, getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
 import Fab from '@mui/material/Fab';
 import AddIcon from '@mui/icons-material/Add';
 import UpgradeIcon from '@mui/icons-material/Upgrade';
@@ -42,6 +42,7 @@ import CustomDialog from '../components/shared/confirmationDialog/dialog.compone
 import { RotatingLines } from 'react-loader-spinner'
 import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
 import {motion,AnimatePresence, stagger} from "framer-motion";
+import { fetchAllUsers } from '../Admin/UserModuleAPi';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
