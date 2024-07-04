@@ -693,7 +693,11 @@ const JobDetailForModal = ({
                 {"All"}
               </MenuItem> */}
               {assetGroupList.map((itm, index) => (
-                <MenuItem key={index} value={itm}>
+                <MenuItem key={index} value={itm}
+                component={motion.div}
+                whileHover={{ scale: 1.1, originX: 0 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                >
                   {itm}
                 </MenuItem>
               ))}
@@ -755,7 +759,11 @@ const JobDetailForModal = ({
               {/* {taskDropdownList.length > 0 &&
                 taskDropdownList?.map((list) => renderSelectGroup(list))} */}
               {assetDataFromDb?.map((assetgroup, index) => (
-                <MenuItem key={index} value={assetgroup?.taskName}>
+                <MenuItem key={index} value={assetgroup?.taskName}
+                component={motion.div}
+                whileHover={{ scale: 1.1, originX: 0 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                >
                   {assetgroup?.taskName}
                 </MenuItem>
               ))}

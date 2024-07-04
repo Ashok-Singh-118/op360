@@ -47,6 +47,7 @@ import SelectAssetModal from "./SelectAssetModal";
 import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import { decryptTokenId } from "../helper/AuthService";
+import {motion,AnimatePresence, stagger} from "framer-motion";  
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -159,6 +160,7 @@ export default function SelfJobCreation() {
     userId=decryptTokenId(userId)
     console.log("Current UserId : ", userId);
     const formList = await getAllActiveForms(userId);
+    console.log('Response of Logbook froms :',formList)
     let map = new Map();
     if (formList) {
       formList.forEach((form) => {
@@ -449,7 +451,7 @@ export default function SelfJobCreation() {
           <Card
             sx={{
               width: "27rem",
-              height: "33rem",
+              height: "38rem",
               // marginLeft: "70px",
               // position: "relative",
               // borderRadius: "30px",
@@ -541,6 +543,9 @@ export default function SelfJobCreation() {
                           sx={{ maxHeight: "200px" }}
                           value={keys}
                           key={keys}
+                          component={motion.div}
+                          whileHover={{ scale: 1.1, originX: 0 }}
+                          transition={{ type: "spring", stiffness: 300 }}
                         >
                           {values.FormName}
                         </MenuItem>
@@ -560,7 +565,7 @@ export default function SelfJobCreation() {
           <Card
             sx={{
               width: "27rem",
-              height: "33rem",
+              height: "38rem",
               // marginLeft: "70px",
               // marginRight: "70px",
               // borderRadius: "30px",
@@ -656,10 +661,26 @@ export default function SelfJobCreation() {
                 </Stack>
               </Stack>
               <br />
-              {currentLogbookApprover.length > 0 &&
-                currentLogbookInfo.FormId && (<TextField value={currentAutoJobName} label="Job Name" variant="outlined" onChange={(e)=>
+              {
+              
+              currentLogbookApprover.length > 0 &&
+                currentLogbookInfo.FormId && (
+                  <Stack direction="row" spacing={4}>
+                  <Stack direction="column" spacing={4} width={"150px"}>
+                    <div style={{ fontWeight: "500" }}>Auto Job Name </div>
+                  </Stack>
+                  <Stack direction="column" spacing={4}>
+                    <div style={{ marginTop: "0px" }}>
+                      <div>
+                <TextField value={currentAutoJobName} label="Job Name" variant="outlined" onChange={(e)=>
                 setCurrentAutoJobNAme(e.target.value)
-               }/>)}
+               }/>
+               </div>
+                  </div>
+                </Stack>
+              </Stack>
+               
+               )}
 
               <br/>
               {currentLogbookApprover.length > 0 &&

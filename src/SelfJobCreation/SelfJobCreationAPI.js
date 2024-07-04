@@ -77,6 +77,7 @@ export const getAssetLogbooks = async (assetId) => {
         //     tenantId:tenantId
         // }
       });
+      
       if(response.data)
       {
         console.log("Current response for All active forms: ",response.data)
