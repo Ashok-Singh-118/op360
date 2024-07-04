@@ -152,7 +152,7 @@ const JobAssign = () => {
   const [repeatJobDate, setRepeatJobDate] = useState(dayjs());
   const [repeatInterval, setRepeatInterval] = useState(0);
   const [repeatHour, setRepeatHour] = useState(0);
-  const [repeatMinute, setRepeatMinute] = useState(0);
+  const [repeatMinute, setRepeatMinute] = useState(1);
   const [isRepeatChecked, setIsRepeatChecked] = useState(false);
 
   //For Validation Checks
@@ -1032,25 +1032,32 @@ const JobAssign = () => {
     // console.log('Repeatable Jobs Time array => ',JobScheduledDateTimeList)
     console.log("Final Jobs for Push : ", finalRepeatableJobsArray);
     let count = 0;
-
-    const pushedData = await Promise.all(
+    let pushedData=null;
+try{
+     pushedData = await Promise.all(
       finalRepeatableJobsArray.map(async (data) => {
         try {
           const success = await updateJobAndActivity(data);
-          if (success.status===200) {
+          if (success?.status===200) {
             console.log("Job Saved Successfully");
             return data;
           }
         } catch (error) {
           console.error("Error saving job:", error);
-          throw error;
+          return null;
+          // throw error;
         }
       })
     );
+  }
+  catch(e){
+    console.log("Error in pushing jobs to the database,"+e)
+  }
+  
 
-    console.log(count, finalRepeatableJobsArray.length);
+    console.log(count, finalRepeatableJobsArray?.length);
 
-    if (pushedData.length === finalRepeatableJobsArray.length) {
+    if (pushedData?.length === finalRepeatableJobsArray.length) {
       setSeverityText("Data saved successfully!");
       setSeverityType("success");
     } else {
@@ -1058,10 +1065,11 @@ const JobAssign = () => {
       setSeverityType("error");
     }
     setOpenDialog(false);
+    setIsSaveDisabled(false)
     setSnackbarOpen(true);
     setRefreshData(!refreshData);
     handleReset();
-    return true;
+    // return true;
   };
 
   const createNewJob = (futureJobStartTime, futureJobStopTime) => {
@@ -1136,32 +1144,42 @@ const JobAssign = () => {
     }
 
     if (isRepeatChecked === true) {
+      if(repeatHour===0 && repeatInterval===0&&repeatMinute===0)
+      {
+        setSeverityText("Please select repeat interval");
+        setSeverityType("error");
+        setSnackbarOpen(true);
+        setIsSaveDisabled(false)
+        return;
+      }
       const success = await postMultipleJobs(
         finalJob.scheduledJobStartTime,
         finalJob.scheduledJobEndTime
       ); //snackbar info is already grtting invoked in the above method
-      if(success)
-      {
-        console.log("Data has been posted successfully !")
-        setSeverityText('Events added successfully ! ')
-        setSeverityType('success')
-        setSnackbarOpen(true);
-        setOpenDialog(false);
-        handleReset();
-        setRefreshData(!refreshData);
-        return;
-      }
-      else{
-      console.log("Error !!! Data has not been posted successfully !");
-      setSeverityText("Error !");
-      setSeverityType("error");
-      setIsSaveDisabled(false)
-      setSnackbarOpen(true);
-      // setOpenDialog(false);
-      // handleReset();
-      // setRefreshData(!refreshData);
       return;
-      }
+
+      // if(success)
+      // {
+      //   console.log("Data has been posted successfully !")
+      //   setSeverityText('Events added successfully ! ')
+      //   setSeverityType('success')
+      //   setSnackbarOpen(true);
+      //   setOpenDialog(false);
+      //   handleReset();
+      //   setRefreshData(!refreshData);
+      //   return;
+      // }
+      // else{
+      // console.log("Error !!! Data has not been posted successfully !");
+      // setSeverityText("Error !");
+      // setSeverityType("error");
+      // setIsSaveDisabled(false)
+      // setSnackbarOpen(true);
+      // // setOpenDialog(false);
+      // // handleReset();
+      // // setRefreshData(!refreshData);
+      // return;
+      // }
 
       
     }

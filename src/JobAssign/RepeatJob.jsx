@@ -31,31 +31,37 @@ const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInter
           required={true}
           InputProps={{
             inputProps: {
-              max: "9999999999999",
-              min: "0",
+              max: 9999999999999,
+              min: 0,
             },
           }}
         />
       </Grid>
 
       <Grid item xs={4}>
-        <TextField
-          fullWidth
-          label="Hour"
-          type="number" // Use type "text" to allow input of numbers and decimals
-          value={repeatHour}
-          // value={elem.numVal ? elem.numVal : ""}
-          onChange={e=>setRepeatHour(e.target.value)}
-          // onBlur={() => onCellValueChange(col)}
-          required={true}
-          InputProps={{
-            inputProps: {
-              max: "9999999999999",
-              min: "0",
-            },
-          }}
-        />
-      </Grid>
+  <TextField
+    fullWidth
+    label="Hour"
+    type="number"
+    value={repeatHour}
+    onChange={e => {
+      console.log('Current Hour Value:', e.target.value);
+      const value = parseFloat(e.target.value); // Convert to number
+      if (value === 0) {
+        setRepeatMinute(1);
+      }
+      setRepeatHour(value);
+    }}
+    required
+    InputProps={{
+      inputProps: {
+        max: 9999999999999,
+        min: 0,
+      },
+    }}
+  />
+</Grid>
+
 
       <Grid item xs={4}>
         <TextField
@@ -69,8 +75,8 @@ const RepeatJob = ({repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInter
           required={true}
           InputProps={{
             inputProps: {
-              max: "9999999999999",
-              min: repeatHour === '0' ? '1' : '0',
+              max: 9999999999999,
+              min: repeatHour === 0 ? 1 : 0,
             }
           }}
         />
