@@ -44,7 +44,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { MobileDateTimePicker } from "@mui/x-date-pickers/MobileDateTimePicker";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
-
+import {motion} from "framer-motion";
 // assetGroup,
 // assetGroupList,
 // selectedOption,
@@ -700,7 +700,7 @@ const JobDetailForModal = ({
             </Select>
           </FormControl>
         </Grid>
-{/* 
+        {/* 
         <Grid item xs={12}>
           <FormControl required disabled={assetGroup === ""}>
             <FormLabel id="demo-controlled-radio-buttons-group">
@@ -718,7 +718,7 @@ const JobDetailForModal = ({
                 setCurrentTotalActivityDuration(0); //Resetting if the parent Filter By changes
               }}
             > */}
-              {/* <FormControlLabel
+        {/* <FormControlLabel
                 value="UserGroup"
                 control={<Radio />}
                 label="User Group"
@@ -728,12 +728,12 @@ const JobDetailForModal = ({
                 control={<Radio />}
                 label="Department"
               /> */}
-              {/* <FormControlLabel
+        {/* <FormControlLabel
               value="Individuals"
               control={<Radio />}
               label="Individuals"
             /> */}
-            {/* </RadioGroup>
+        {/* </RadioGroup>
           </FormControl>
         </Grid> */}
 
@@ -754,17 +754,18 @@ const JobDetailForModal = ({
             >
               {/* {taskDropdownList.length > 0 &&
                 taskDropdownList?.map((list) => renderSelectGroup(list))} */}
-                {assetDataFromDb?.map((assetgroup,index)=>(
-                 <MenuItem key={index} value={assetgroup?.taskName}>
-            {assetgroup?.taskName}
-          </MenuItem>))}
+              {assetDataFromDb?.map((assetgroup, index) => (
+                <MenuItem key={index} value={assetgroup?.taskName}>
+                  {assetgroup?.taskName}
+                </MenuItem>
+              ))}
               {assetDataFromDb?.length === 0 && <LinearProgress />}
             </Select>
           </FormControl>
         </Grid>
 
         {/* <Grid item xs={12}> */}
-          {/* <TextField
+        {/* <TextField
           fullWidth
           label="Assigned To : "
           value={name}
@@ -773,7 +774,7 @@ const JobDetailForModal = ({
           required={true}
         /> */}
 
-          {/* <Typography
+        {/* <Typography
             variant="caption"
             gutterBottom
             sx={{
@@ -784,7 +785,7 @@ const JobDetailForModal = ({
           >
             Assigned To :
           </Typography> */}
-          {/* <FormControl disabled={assetGroup === ""}>
+        {/* <FormControl disabled={assetGroup === ""}>
             <div style={{ display: "flex" }}>
               <div>{selectedOption}</div>
               <Switch
@@ -939,31 +940,36 @@ const JobDetailForModal = ({
         </Grid>
 
         <Grid item xs={12}>
-          <FormControl
-            fullWidth
-            error={validationForJobDetailsForModal && priority === ""}
-          >
-            <InputLabel id="demo-simple-select-required-label">
-              Priority
-            </InputLabel>
-            <Select
-              labelId="demo-simple-select-required-label"
-              id="demo-simple-select-required"
-              label="Priority"
-              value={priority}
-              //defaultValue={priority || "Critical"}
-              onChange={(event) => setPriority(event.target.value)}
-              title="Priority"
-              //   disabled={elem.disabled}
-            >
-              {priorityList.map((itm, index) => (
-                <MenuItem key={index} value={itm}>
-                  {itm}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+  <FormControl
+    fullWidth
+    error={validationForJobDetailsForModal && priority === ""}
+  >
+    <InputLabel id="demo-simple-select-required-label">
+      Priority
+    </InputLabel>
+    <Select
+      labelId="demo-simple-select-required-label"
+      id="demo-simple-select-required"
+      label="Priority"
+      value={priority}
+      onChange={(event) => setPriority(event.target.value)}
+      title="Priority"
+    >
+      {priorityList.map((itm, index) => (
+        <MenuItem
+          key={index}
+          value={itm}
+          component={motion.div}
+          whileHover={{ scale: 1.1, originX: 0 }}
+          transition={{ type: "spring", stiffness: 300 }}
+        >
+          {itm}
+        </MenuItem>
+      ))}
+    </Select>
+  </FormControl>
+</Grid>
+
 
         <Grid item xs={12}>
           <Autocomplete

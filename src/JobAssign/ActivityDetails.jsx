@@ -626,9 +626,11 @@ const handleCopyToAllPerformers=async(event)=>
   console.log("Current Activity Details ",currentActivityDetailsObject)
   console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
   setCopytoallperformer(false)
+
   const isfirstRowGroup=currentActivityDetailsObject[0].filterSelection==='usergroup'
   const isfirstRowDepartment=currentActivityDetailsObject[0].filterSelection==='department'
   const isfirstRowIndividuals=currentActivityDetailsObject[0].filterSelection==='individuals'
+  
   if(isfirstRowIndividuals)
   {
     console.log("Toggle is checked i.e Individuals")
@@ -695,6 +697,16 @@ const handleCopyToAllPerformers=async(event)=>
       console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
       
       const updatedList = copyCurrentActivityDetails.map((data) => {
+        if(isfirstRowGroup)
+          {
+            if(data.activityUserGroupList.includes(groupName)===false)
+              return data; //!data will be returned with unmodified state
+          }
+          else if(isfirstRowDepartment)
+          {
+            if(data?.activityDepartment?.toLowerCase()!==groupName?.toLowerCase())
+              return data;
+          }
          
           //data.performer = currentperformer;
           data.approver=currentapprover;
@@ -768,7 +780,11 @@ const handleFilterChange=(row,index,radioValue)=>
       updatedRow.groupOrDeptName= row.activityDepartment
       updatedRow.performerType= "Department"
       updatedRow.groupOrDept= true
-    updatedRow.filterSelection=radioValue;
+      updatedRow.filterSelection=radioValue;//! only in case of department there is one value 
+      updatedRow.performer=''
+
+      
+
     // updatedRow.groupOrDeptName=row.activityDepartment
     // updatedRow.performer=true
     }
@@ -869,13 +885,17 @@ const handleFilterChange=(row,index,radioValue)=>
                   {row.activityName}
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                  {row.filterSelection==='individuals'&&row.available && row.performer.length > 0 ? (
-                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  ) : row.performer?.length === 0 ? (
-                    <div>-</div>
-                  ) : (
-                    <CancelIcon sx={{ color: "red" }} />
-                  )}
+                {
+  row.filterSelection === "individuals" && row.available && row.performer.length > 0 ? (
+    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+  ) : row.performer?.length === 0 ? (
+    <div>-</div>
+  ) : (
+    <CancelIcon sx={{ color: "red" }} />
+  )
+}
+
+
                   {/* {
                       row.filterSelection!=='individuals'&&row.groupOrDeptName?.length>0&& (
                         <CheckCircleIcon sx={{ color: "#4477CE" }} />
@@ -922,11 +942,18 @@ const handleFilterChange=(row,index,radioValue)=>
                     {/* {row.filterSelection+'hello'} */}
                     <RadioGroup
                       row
-                      onChange={(e) => handleFilterChange(row,index, e.target.value)}
+                      onChange={(e) =>
+                        handleFilterChange(row, index, e.target.value)
+                      }
                       // aria-labelledby="demo-row-radio-buttons-group-label"
                       // name="radio Filter By"
-                      value={row.filterSelection===null?'':row.filterSelection===undefined?'':row.filterSelection}
-
+                      value={
+                        row.filterSelection === null
+                          ? ""
+                          : row.filterSelection === undefined
+                          ? ""
+                          : row.filterSelection
+                      }
                     >
                       <FormControlLabel
                         value="usergroup"
@@ -958,9 +985,9 @@ const handleFilterChange=(row,index,radioValue)=>
                         handlePerformerChange(event, row, index);
                       }}
                       error={
-                        
                         validationForActivityDetails &&
-                        row.performer === "" &&row?.filterSelection === "individuals"
+                        row.performer === "" &&
+                        row?.filterSelection === "individuals"
                       }
                       currentRow={row}
                       style={{ minWidth: "400px" }}
@@ -969,7 +996,14 @@ const handleFilterChange=(row,index,radioValue)=>
                   )}
 
                   {row?.filterSelection?.toLowerCase() === "department" && (
-                    <FormControl  style={{ minWidth: "400px" }} error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "department"&& row.groupOrDeptName==='' }>
+                    <FormControl
+                      style={{ minWidth: "400px" }}
+                      error={
+                        validationForActivityDetails &&
+                        row?.filterSelection?.toLowerCase() === "department" &&
+                        row.groupOrDeptName === ""
+                      }
+                    >
                       <InputLabel>Select Departments</InputLabel>
                       <Select
                         // labelId="demo-simple-select-label"
@@ -980,24 +1014,28 @@ const handleFilterChange=(row,index,radioValue)=>
                         //  handleDepartmentchange(event,row,index)
                         // }}
                       >
-                        {row.activityDepartment &&
-                          // departmentMap.map((itm, index) => 
-                            (
-                            <MenuItem
-                              key={index}
-                              value={row.groupOrDeptName}
-                            >
-                              {row.groupOrDeptName}
+                        {
+                          row?.activityDepartment && (
+                            // departmentMap.map((itm, index) =>
+                            <MenuItem key={index} value={row?.groupOrDeptName}>
+                              {row?.groupOrDeptName}
                             </MenuItem>
                           )
                           // )
-                          }
+                        }
                       </Select>
                     </FormControl>
                   )}
 
                   {row?.filterSelection?.toLowerCase() === "usergroup" && (
-                    <FormControl  style={{ minWidth: "400px" }} error={validationForActivityDetails && row?.filterSelection?.toLowerCase() === "usergroup"&& row.groupOrDeptName==='' }>
+                    <FormControl
+                      style={{ minWidth: "400px" }}
+                      error={
+                        validationForActivityDetails &&
+                        row?.filterSelection?.toLowerCase() === "usergroup" &&
+                        row.groupOrDeptName === ""
+                      }
+                    >
                       <InputLabel>Select Groups</InputLabel>
                       <Select
                         // labelId="demo-simple-select-label"
@@ -1005,15 +1043,12 @@ const handleFilterChange=(row,index,radioValue)=>
                         value={row.groupOrDeptName}
                         label="UserGroups"
                         onChange={(event) => {
-                          handleGroupChange(event,row,index)
+                          handleGroupChange(event, row, index);
                         }}
                       >
-                        {row.activityUserGroupList.length > 0 &&
-                          row.activityUserGroupList.map((itm, index) => (
-                            <MenuItem
-                              key={index}
-                              value={itm}
-                            >
+                        {row.activityUserGroupList?.length > 0 &&
+                          row?.activityUserGroupList?.map((itm, index) => (
+                            <MenuItem key={index} value={itm}>
                               {itm}
                             </MenuItem>
                           ))}
@@ -1052,6 +1087,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       {approverList.length === 0 && <LinearProgress />}
                     </Select>
                   </FormControl> */}
+                  {/* <div  style={{marginTop:"40px"}}> */}
                   <UsersDropdown
                     usersDropdownList={approverList}
                     selectedOption={row.approver}
@@ -1061,8 +1097,9 @@ const handleFilterChange=(row,index,radioValue)=>
                     }}
                     error={validationForActivityDetails && row.approver === ""}
                     currentRow={row}
-                    style={{ minWidth: "400px" }}
+                    style={{ minWidth: "400px", marginTop: "20px" }}
                   />
+                  {/* </div> */}
                 </StyledTableCell>
 
                 {/* {selectedOption === "UserGroup" ? (

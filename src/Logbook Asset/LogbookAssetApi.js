@@ -4,15 +4,21 @@ import { decryptTokenId } from "../helper/AuthService";
 const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
-const tenantId = `${decryptTokenId(sessionStorage.getItem("tenantId"))}`;
-
+// const tenantId = `${decryptTokenId(sessionStorage.getItem("tenantId"))}`;
+const getTenantID=()=>
+  {
+    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const tenant= decryptTokenId(encryptedTenant)
+    console.log('Current Tenant ID : ',tenant)
+    return tenant;
+  }
 const API_SERVER_1 = "http://localhost:8088";
-const GET_ASSET_GROUPS_LIST = API_SERVER_1 + "/api/assetgroups/" + tenantId;
+const GET_ASSET_GROUPS_LIST = API_SERVER_1 + "/api/assetgroups/" + getTenantID();
 const GET_ASSET_GROUP_TREE = API_SERVER_1 + "/api/assetGroups/";
 const POST_DATA =
   API_SERVER_1 +
   `/api/assetgroup/${decryptTokenId(sessionStorage.getItem("username"))}/` +
-  tenantId;
+  getTenantID();
 // "/assetgroup/{createdBy}/{tenantId}"
 const DELETE_ASSET_GROUP = API_SERVER_1 + "/api/assetgroup/";
 
@@ -38,7 +44,7 @@ export const getAssetGroupsList = async () => {
 
 export const getAllDepartments = async () => {
   try {
-    const response = await axios.get(GET_ALL_DEPARTMENTS + tenantId, {
+    const response = await axios.get(GET_ALL_DEPARTMENTS + getTenantID(), {
       headers: {
         // Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -53,7 +59,7 @@ export const getAllDepartments = async () => {
 
 export const getAllGroup = async () => {
   try {
-    const response = await axios.get(GET_ALL_GROUP + tenantId, {
+    const response = await axios.get(GET_ALL_GROUP + getTenantID(), {
       headers: {
         // Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -69,7 +75,7 @@ export const getAllGroup = async () => {
 export const getAssetGroupTree = async (assetGroupId) => {
   try {
     const response = await axios.get(
-      GET_ASSET_GROUP_TREE + `${assetGroupId}/` + tenantId,
+      GET_ASSET_GROUP_TREE + `${assetGroupId}/` + getTenantID(),
       // `http://localhost:8088/api/assetGroups/${assetGroupId}&tenantId=` +
       //   tenantId,
       {
@@ -122,7 +128,7 @@ export const handlePostData = async (dataLocal) => {
 export const deleteAnAssetGroup = async (assetgroup) => {
   try {
     const response = await axios.delete(
-      DELETE_ASSET_GROUP + `${assetgroup}/` + tenantId,
+      DELETE_ASSET_GROUP + `${assetgroup}/` + getTenantID(),
       {
         headers: {
           // Authorization: "Basic " + encoded,

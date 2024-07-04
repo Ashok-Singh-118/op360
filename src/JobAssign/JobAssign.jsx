@@ -59,7 +59,11 @@ import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { RotatingLines } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
+import {motion,AnimatePresence, stagger} from "framer-motion";
+import { duration } from "moment/moment";
+
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
+
 
 // function _handleSubmit(values, actions, activeStep, setActiveStep) {
 //   if (activeStep === 2) {
@@ -174,6 +178,7 @@ const JobAssign = () => {
 
   //for showing something is getting processed
   const [isLoading, setIsLoading] = useState(false);
+  //for framer motion
 
   const handleReset = () => {
     setActiveStep(0);
@@ -1278,6 +1283,26 @@ const JobAssign = () => {
     setEventModalClick(true);
   };
 
+  const variants = {
+    initial: { x: '100vw' },
+    animate: { x: 0 },
+    exit: { x: '-100vw', transition: { ease: 'easeInOut' } },
+  };
+
+  const fadeInOutAnimation = {
+    hidden: { opacity: 0, x: -100 },
+    show: { 
+      opacity: 1,
+      x: 0,
+      transition: {
+        ease: 'easeInOut',
+        duration: 1,
+        staggerChildren:.6
+       
+      }
+    }
+  };
+  
   return (
     <Container
       maxWidth="lg"
@@ -1301,7 +1326,15 @@ const JobAssign = () => {
             {severityText}
           </MuiAlert>
         </Snackbar>
-        <Box>
+
+
+        <Box
+        component={motion.div}
+        key={"eventsList"}
+        variants={fadeInOutAnimation}
+        initial="hidden"
+        animate="show"
+        >
           <Box display="flex" justifyContent="space-between">
             {/* CALENDAR SIDEBAR */}
             <Box
@@ -1311,6 +1344,8 @@ const JobAssign = () => {
               borderRadius="4px"
               maxHeight={"95vh"}
               overflow={"auto"}
+              component={motion.div}
+              variants={fadeInOutAnimation}
             >
               <Typography
                 variant="h6"
@@ -1380,7 +1415,10 @@ const JobAssign = () => {
             </Box>
 
             {/* CALENDAR */}
-            <Box flex="1 1 100%" ml="15px">
+            <Box flex="1 1 100%" ml="15px"
+             component={motion.div}
+             variants={fadeInOutAnimation}
+            >
               <FullCalendar
                 themeSystem="bootstrap5"
                 height="90vh"
@@ -1454,6 +1492,14 @@ const JobAssign = () => {
           disableEscapeKeyDown
           disableScrollLock
         >
+           {/* <AnimatePresence mode="wait"> */}
+         <motion.div
+              key="modal"
+              initial={{ opacity: 0, y: '-100vh' }}
+              animate={{ opacity: 1, y: 0,x:0}}
+              exit={{ opacity: 0, y: '-100vh', transition: { ease: 'easeInOut' } }}
+              style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
+            >
           <Box sx={style}>
             <Box
               maxWidth="xl"
@@ -1479,27 +1525,43 @@ const JobAssign = () => {
                 <CloseIcon />
               </IconButton>
               <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-                Job Details
+                <motion.div
+                  initial={{ y: -250, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 200 }}
+                  animate={{ fontSize: "22px", x: 20, y: -10, opacity: 1 }}
+                >
+                  Job Details
+                </motion.div>
               </DialogTitle>
               <DialogContent dividers>
                 <Box sx={{ width: "100%" }}>
-                <div style={{display:'flex',justifyContent:'flex-end'}}>
-                            {isLoading  && (
-                              <RotatingLines
-                                visible={true}
-                                height="20"
-                                width="20"
-                                strokeWidth="5"
-                              />
-                            )}
-                          </div>
-                  <Stepper activeStep={activeStep} alternativeLabel>
-                    {steps.map((label, index) => {
-                      const labelProps = {};
-                      return (
-                        <Step key={label}>
-                          <StepLabel {...labelProps}>{label}</StepLabel>
-                          {/* <div>
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    {isLoading && (
+                      <RotatingLines
+                        visible={true}
+                        height="20"
+                        width="20"
+                        strokeWidth="5"
+                      />
+                    )}
+                  </div>
+                  <motion.div
+                    initial={{ x: -250, opacity: 0 }}
+                    transition={{
+                      delay: 0.5,
+                      duration: 1,
+                      type: "spring",
+                      stiffness: 200,
+                    }}
+                    animate={{ opacity: 1, x: 0 }}
+                  >
+                    <Stepper activeStep={activeStep} alternativeLabel>
+                      {steps.map((label, index) => {
+                        const labelProps = {};
+                        return (
+                          <Step key={label}>
+                            <StepLabel {...labelProps}>{label}</StepLabel>
+                            {/* <div>
                             {activeStep > index && (
                               <CheckCircleRoundedIcon
                                 fontSize="medium"
@@ -1507,110 +1569,127 @@ const JobAssign = () => {
                               />
                             )}
                           </div> */}
-
-                         
-                        </Step>
-                      );
-                    })}
-                  </Stepper>
-                  {activeStep === 0 && (
-                    <React.Fragment>
-                      <Grid container>
-                        <Grid item xs={12}>
-                          <Container maxWidth="md">
-                            <JobDetailForModal
-                              assetGroup={assetGroup}
-                              assetGroupList={assetGroupList}
-                              selectedOption={selectedOption}
-                              task={task}
-                              taskList={taskList}
-                              name={name}
-                              approver={approver}
-                              approverList={approverList}
-                              weekdays={weekdays}
-                              fromdate={fromdate}
-                              todate={todate}
-                              priority={priority}
-                              setPriority={setPriority}
-                              priorityList={priorityList}
-                              tag={tag}
-                              setAssetGroup={setAssetGroup}
-                              setAssetGroupList={setAssetGroupList}
-                              setSelectedOption={setSelectedOption}
-                              setTask={setTask}
-                              setTaskList={setTaskList}
-                              setName={setName}
-                              setApprover={setApprover}
-                              setApproverList={setApproverList}
-                              setWeekdays={setWeekdays}
-                              setFromdate={setFromdate}
-                              setTodate={setTodate}
-                              setPriorityList={setPriorityList}
-                              setTag={setTag}
-                              taskDropdownList={taskDropdownList}
-                              setTaskDropdownList={setTaskDropdownList}
-                              toggleChecked={toggleChecked}
-                              settoggleChecked={settoggleChecked}
-                              currentAssetData={currentAssetData}
-                              setCurrentAssetData={setCurrentAssetData}
-                              severityText={severityText}
-                              setSeverityText={setSeverityText}
-                              severityType={severityType}
-                              setSeverityType={setSeverityType}
-                              snackbarOpen={snackbarOpen}
-                              setSnackbarOpen={setSnackbarOpen}
-                              userGroupMap={userGroupMap}
-                              setUserGroupMap={setUserGroupMap}
-                              currentJobName={currentJobName}
-                              setCurrentJobName={setCurrentJobName}
-                              currentTotalActivityDuration={
-                                currentTotalActivityDuration
-                              }
-                              setCurrentTotalActivityDuration={
-                                setCurrentTotalActivityDuration
-                              }
-                              tagList={tagList}
-                              setTagList={setTagList}
-                              currentAssetForSelectedTask={
-                                currentAssetForSelectedTask
-                              }
-                              setCurrentAssetForSelectedTask={
-                                setCurrentAssetForSelectedTask
-                              }
-                              currentActivityDetailsObject={
-                                currentActivityDetailsObject
-                              }
-                              setCurrentActivityDetailsObject={
-                                setCurrentActivityDetailsObject
-                              }
-                              assetDataFromDb={assetDataFromDb}
-                              setAssetDataFromDb={setAssetDataFromDb}
-                              allGroupedUsersData={allGroupedUsersData}
-                              setAllGroupedUsersData={setAllGroupedUsersData}
-                              setUserEditedActivityDetails={
-                                setUserEditedActivityDetails
-                              }
-                              allUsersData={allUsersData}
-                              setAllUsersData={setAllUsersData}
-                              copytoallperformer={copytoallperformer}
-                              setCopytoallperformer={setCopytoallperformer}
-                              validationForJobDetailsForModal={
-                                validationForJobDetailsForModal
-                              }
-                              setValidationForJobDetailsForModal={
-                                setValidationForJobDetailsForModal
-                              }
-                              allAssetGroupData={allAssetGroupData}
-                              setAllAssetGroupData={setAllAssetGroupData}
-                              setIsLoading={setIsLoading}
-                            />
-                          </Container>
-                        </Grid>
-                      </Grid>
-                      <Box
-                        sx={{ display: "flex", flexDirection: "row", pt: 2 }}
+                          </Step>
+                        );
+                      })}
+                    </Stepper>
+                  </motion.div>
+                  <AnimatePresence mode="wait">
+                    {activeStep === 0 && (
+                      <motion.div
+                        // key={activeStep}
+                        // initial={{ x: '100vw' }}
+                        // animate={{ x: 0 }}
+                        // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
+                        variants={variants}
+                        key={activeStep}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
                       >
-                        {/* <Button
+                        <React.Fragment>
+                          <Grid container>
+                            <Grid item xs={12}>
+                              <Container maxWidth="md">
+                                <JobDetailForModal
+                                  assetGroup={assetGroup}
+                                  assetGroupList={assetGroupList}
+                                  selectedOption={selectedOption}
+                                  task={task}
+                                  taskList={taskList}
+                                  name={name}
+                                  approver={approver}
+                                  approverList={approverList}
+                                  weekdays={weekdays}
+                                  fromdate={fromdate}
+                                  todate={todate}
+                                  priority={priority}
+                                  setPriority={setPriority}
+                                  priorityList={priorityList}
+                                  tag={tag}
+                                  setAssetGroup={setAssetGroup}
+                                  setAssetGroupList={setAssetGroupList}
+                                  setSelectedOption={setSelectedOption}
+                                  setTask={setTask}
+                                  setTaskList={setTaskList}
+                                  setName={setName}
+                                  setApprover={setApprover}
+                                  setApproverList={setApproverList}
+                                  setWeekdays={setWeekdays}
+                                  setFromdate={setFromdate}
+                                  setTodate={setTodate}
+                                  setPriorityList={setPriorityList}
+                                  setTag={setTag}
+                                  taskDropdownList={taskDropdownList}
+                                  setTaskDropdownList={setTaskDropdownList}
+                                  toggleChecked={toggleChecked}
+                                  settoggleChecked={settoggleChecked}
+                                  currentAssetData={currentAssetData}
+                                  setCurrentAssetData={setCurrentAssetData}
+                                  severityText={severityText}
+                                  setSeverityText={setSeverityText}
+                                  severityType={severityType}
+                                  setSeverityType={setSeverityType}
+                                  snackbarOpen={snackbarOpen}
+                                  setSnackbarOpen={setSnackbarOpen}
+                                  userGroupMap={userGroupMap}
+                                  setUserGroupMap={setUserGroupMap}
+                                  currentJobName={currentJobName}
+                                  setCurrentJobName={setCurrentJobName}
+                                  currentTotalActivityDuration={
+                                    currentTotalActivityDuration
+                                  }
+                                  setCurrentTotalActivityDuration={
+                                    setCurrentTotalActivityDuration
+                                  }
+                                  tagList={tagList}
+                                  setTagList={setTagList}
+                                  currentAssetForSelectedTask={
+                                    currentAssetForSelectedTask
+                                  }
+                                  setCurrentAssetForSelectedTask={
+                                    setCurrentAssetForSelectedTask
+                                  }
+                                  currentActivityDetailsObject={
+                                    currentActivityDetailsObject
+                                  }
+                                  setCurrentActivityDetailsObject={
+                                    setCurrentActivityDetailsObject
+                                  }
+                                  assetDataFromDb={assetDataFromDb}
+                                  setAssetDataFromDb={setAssetDataFromDb}
+                                  allGroupedUsersData={allGroupedUsersData}
+                                  setAllGroupedUsersData={
+                                    setAllGroupedUsersData
+                                  }
+                                  setUserEditedActivityDetails={
+                                    setUserEditedActivityDetails
+                                  }
+                                  allUsersData={allUsersData}
+                                  setAllUsersData={setAllUsersData}
+                                  copytoallperformer={copytoallperformer}
+                                  setCopytoallperformer={setCopytoallperformer}
+                                  validationForJobDetailsForModal={
+                                    validationForJobDetailsForModal
+                                  }
+                                  setValidationForJobDetailsForModal={
+                                    setValidationForJobDetailsForModal
+                                  }
+                                  allAssetGroupData={allAssetGroupData}
+                                  setAllAssetGroupData={setAllAssetGroupData}
+                                  setIsLoading={setIsLoading}
+                                />
+                              </Container>
+                            </Grid>
+                          </Grid>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              flexDirection: "row",
+                              pt: 2,
+                            }}
+                          >
+                            {/* <Button
                         color="inherit"
                         disabled={activeStep === 0}
                         onClick={handleBack}
@@ -1618,143 +1697,169 @@ const JobAssign = () => {
                       >
                         Back
                       </Button> */}
-                        <Box sx={{ flex: "1 1 auto" }} />
-
-                        <Button
-                          type="submit"
-                          variant="contained"
-                          color="primary"
-                          onClick={handleNext}
+                            <Box sx={{ flex: "1 1 auto" }} />
+                            <motion.div
+                              whileHover={{
+                                scale: 1.1,
+                                boxShadow: "0px 0px 8px rgb(255,255,255)",
+                              }}
+                            >
+                              <Button
+                                type="submit"
+                                variant="contained"
+                                color="primary"
+                                onClick={handleNext}
+                              >
+                                {activeStep === steps.length - 1
+                                  ? "Finish"
+                                  : "Next"}
+                              </Button>
+                            </motion.div>
+                          </Box>
+                        </React.Fragment>
+                      </motion.div>
+                    )}
+                    {activeStep === 1 && (
+                       <motion.div
+                       // key={activeStep}
+                       // initial={{ x: '100vw' }}
+                       // animate={{ x: 0 }}
+                       // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
+                       variants={variants}
+                       key={activeStep}
+                       initial="initial"
+                       animate="animate"
+                       exit="exit"
+                     >
+                      <React.Fragment>
+                        <ActivityDetails
+                          currentActivityDetailsObject={
+                            currentActivityDetailsObject
+                          } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
+                          task={task}
+                          setCurrentActivityDetailsObject={
+                            setCurrentActivityDetailsObject
+                          }
+                          selectedOption={selectedOption}
+                          currentAssetForSelectedTask={
+                            currentAssetForSelectedTask
+                          }
+                          userEditedActivityDetails={userEditedActivityDetails}
+                          setUserEditedActivityDetails={
+                            setUserEditedActivityDetails
+                          }
+                          approverList={activityApproverList}
+                          setApproverList={setActivityApproverList}
+                          performerList={performerList}
+                          setPerformerList={setPerformerList}
+                          fromdate={fromdate}
+                          todate={todate}
+                          toggleChecked={toggleChecked}
+                          userGroupMap={userGroupMap}
+                          allUsersData={allUsersData}
+                          copytoallperformer={copytoallperformer}
+                          setCopytoallperformer={setCopytoallperformer}
+                          validationForActivityDetails={
+                            validationForActivityDetails
+                          }
+                          setSeverityText={setSeverityText}
+                          setSeverityType={setSeverityType}
+                          setSnackbarOpen={setSnackbarOpen}
+                          severityText={severityText}
+                          severityType={severityType}
+                          snackbarOpen={snackbarOpen}
+                          setIsLoading={setIsLoading}
+                          departmentMap={departmentMap}
+                          allGroupedUsersData={allGroupedUsersData}
+                        />
+                        <Box
+                          sx={{ display: "flex", flexDirection: "row", pt: 2 }}
                         >
-                          {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                        </Button>
-                      </Box>
-                    </React.Fragment>
-                  )}
-                  {activeStep === 1 && (
-                    <React.Fragment>
-                      <ActivityDetails
-                        currentActivityDetailsObject={
-                          currentActivityDetailsObject
-                        } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
-                        task={task}
-                        setCurrentActivityDetailsObject={
-                          setCurrentActivityDetailsObject
-                        }
-                        selectedOption={selectedOption}
-                        currentAssetForSelectedTask={
-                          currentAssetForSelectedTask
-                        }
-                        userEditedActivityDetails={userEditedActivityDetails}
-                        setUserEditedActivityDetails={
-                          setUserEditedActivityDetails
-                        }
-                        approverList={activityApproverList}
-                        setApproverList={setActivityApproverList}
-                        performerList={performerList}
-                        setPerformerList={setPerformerList}
-                        fromdate={fromdate}
-                        todate={todate}
-                        toggleChecked={toggleChecked}
-                        userGroupMap={userGroupMap}
-                        allUsersData={allUsersData}
-                        copytoallperformer={copytoallperformer}
-                        setCopytoallperformer={setCopytoallperformer}
-                        validationForActivityDetails={
-                          validationForActivityDetails
-                        }
-                        setSeverityText={setSeverityText}
-                        setSeverityType={setSeverityType}
-                        setSnackbarOpen={setSnackbarOpen}
-                        severityText={severityText}
-                        severityType={severityType}
-                        snackbarOpen={snackbarOpen}
-                        setIsLoading={setIsLoading}
-                        departmentMap={departmentMap}
-                        allGroupedUsersData={allGroupedUsersData}
-                      />
-                      <Box
-                        sx={{ display: "flex", flexDirection: "row", pt: 2 }}
-                      >
-                        <Button
-                          color="inherit"
-                          disabled={activeStep === 0}
-                          onClick={handleBack}
-                          sx={{ mr: 1 }}
-                        >
-                          Back
-                        </Button>
-                        <Box sx={{ flex: "1 1 auto" }} />
-                        <Button
-                          variant="contained"
-                          color="primary"
-                          onClick={handleNext}
-                        >
-                          {activeStep === steps.length - 1 ? "Finish" : "Next"}
-                        </Button>
-                      </Box>
-                    </React.Fragment>
-                  )}
-                  {activeStep === 2 && (
-                    <React.Fragment>
-                      <Grid container>
-                        <Grid item xs={12}>
-                          <Container maxWidth="md">
-                            <Grid item xs={12}>
-                              <Typography sx={{ mt: 2, mb: 1 }}>
-                                Repeat?
-                              </Typography>
-                              <Checkbox
-                                title="Repeat ?"
-                                value={isRepeatChecked}
-                                onChange={(e) =>
-                                  setIsRepeatChecked(!isRepeatChecked)
-                                }
-                              />
-                            </Grid>
-                            {isRepeatChecked && (
-                              <RepeatJob
-                                repeatJobDate={repeatJobDate}
-                                setRepeatJobDate={setRepeatJobDate}
-                                repeatInterval={repeatInterval}
-                                setRepeatInterval={setRepeatInterval}
-                                repeatHour={repeatHour}
-                                setRepeatHour={setRepeatHour}
-                                repeatMinute={repeatMinute}
-                                setRepeatMinute={setRepeatMinute}
-                              />
-                            )}
-                          </Container>
+                          <Button
+                            color="inherit"
+                            disabled={activeStep === 0}
+                            onClick={handleBack}
+                            sx={{ mr: 1 }}
+                          >
+                            Back
+                          </Button>
+                          <Box sx={{ flex: "1 1 auto" }} />
+                          <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={handleNext}
+                          >
+                            {activeStep === steps.length - 1
+                              ? "Finish"
+                              : "Next"}
+                          </Button>
+                        </Box>
+                      </React.Fragment>
+                      </motion.div>
+                    )}
+                    {activeStep === 2 && (
+                      <React.Fragment>
+                        <Grid container>
+                          <Grid item xs={12}>
+                            <Container maxWidth="md">
+                              <Grid item xs={12}>
+                                <Typography sx={{ mt: 2, mb: 1 }}>
+                                  Repeat?
+                                </Typography>
+                                <Checkbox
+                                  title="Repeat ?"
+                                  value={isRepeatChecked}
+                                  onChange={(e) =>
+                                    setIsRepeatChecked(!isRepeatChecked)
+                                  }
+                                />
+                              </Grid>
+                              {isRepeatChecked && (
+                                <RepeatJob
+                                  repeatJobDate={repeatJobDate}
+                                  setRepeatJobDate={setRepeatJobDate}
+                                  repeatInterval={repeatInterval}
+                                  setRepeatInterval={setRepeatInterval}
+                                  repeatHour={repeatHour}
+                                  setRepeatHour={setRepeatHour}
+                                  repeatMinute={repeatMinute}
+                                  setRepeatMinute={setRepeatMinute}
+                                />
+                              )}
+                            </Container>
+                          </Grid>
                         </Grid>
-                      </Grid>
-                      <Box
-                        sx={{ display: "flex", flexDirection: "row", pt: 2 }}
-                      >
-                        <Button
-                          color="inherit"
-                          disabled={activeStep === 0}
-                          onClick={handleBack}
-                          sx={{ mr: 1 }}
+                        <Box
+                          sx={{ display: "flex", flexDirection: "row", pt: 2 }}
                         >
-                          Back
-                        </Button>
-                        <Box sx={{ flex: "1 1 auto" }} />
-                        <Button
-                          variant="contained"
-                          color="primary"
-                          onClick={handleSave}
-                          disabled={isSaveDisabled}
-                        >
-                          Save
-                        </Button>
-                        {isSaveDisabled && <CircularProgress />}
-                      </Box>
-                    </React.Fragment>
-                  )}
+                          <Button
+                            color="inherit"
+                            disabled={activeStep === 0}
+                            onClick={handleBack}
+                            sx={{ mr: 1 }}
+                          >
+                            Back
+                          </Button>
+                          <Box sx={{ flex: "1 1 auto" }} />
+                          <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={handleSave}
+                            disabled={isSaveDisabled}
+                          >
+                            Save
+                          </Button>
+                          {isSaveDisabled && <CircularProgress />}
+                        </Box>
+                      </React.Fragment>
+                    )}
+                  </AnimatePresence>
                 </Box>
               </DialogContent>
             </Box>
           </Box>
+          </motion.div>
+          {/* </AnimatePresence> */}
         </Modal>
         <Modal
           open={eventModalClick}

@@ -16,10 +16,11 @@ import React, { useEffect, useState } from "react";
 import ApprovedTable from "./ApproveTable";
 import axios from "axios";
 import Chart from "./Chart";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { fetchApprovedJobsCount, fetchJobsToReview } from "./JobReviewerAPI";
 import { decrypt } from "crypto-js/aes";
 import { decryptTokenId } from "../helper/AuthService";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -33,6 +34,7 @@ const JobReviewer = () => {
   const [approvedCount, setApprovedCount] = useState(0);
   const [rejectedCount, setRejectedCount] = useState(0);
   const [filter, setFilter] = useState("");
+  const currentPathName=useLocation().pathname
   const navigate = useNavigate();
   // const reviewer='info@greenwave.co.in'
   const user = sessionStorage.getItem("username");
@@ -41,6 +43,13 @@ const JobReviewer = () => {
   const [isDisabled,setDisabled]=useState([])
   const [renderTrigger,setRenderTrigger]=useState(0)
 
+  const fetchAllotedPages=async()=>{
+    const allotedPages=await fetchAllotedPagesByUserId()
+    console.log("Path in performer:",currentPathName)
+    if(!allotedPages.includes(currentPathName)) 
+      navigate("/restricted")
+   }
+   
   const fetchData = async () => {
     try {
       const response=await fetchJobsToReview(reviewer)
@@ -89,7 +98,7 @@ const JobReviewer = () => {
   }
 
   React.useEffect(() => {
-
+    fetchAllotedPages()
     handleUseeffectFunctions();
   }, []);
   useEffect(()=>{
@@ -138,7 +147,7 @@ const JobReviewer = () => {
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
                     <PaddedPaper elevation={12}>
-                      <Chart data={pendingCount} />
+                      <Chart data={pendingCount} nullText={"No Pending Jobs"} />
                     </PaddedPaper>
                   </Grid>
                 </Grid>
@@ -166,7 +175,7 @@ const JobReviewer = () => {
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
                     <PaddedPaper elevation={12}>
-                      <Chart data={approvedCount} />
+                      <Chart data={approvedCount} nullText={"No Approved Jobs"}/>
                     </PaddedPaper>
                   </Grid>
                 </Grid>
@@ -194,7 +203,7 @@ const JobReviewer = () => {
                 <Grid item container spacing={0.5}>
                   <Grid item xs={12}>
                     <PaddedPaper elevation={12}>
-                      <Chart data={rejectedCount} />
+                      <Chart data={rejectedCount} nullText={"No Rejected Jobs"}/>
                     </PaddedPaper>
                   </Grid>
                 </Grid>

@@ -1,14 +1,12 @@
 import axios from 'axios'
 import { decryptTokenId } from '../helper/AuthService';
-const tenant=sessionStorage.getItem("tenantId")
-const tenantId=decryptTokenId(tenant)
         
 export async function fetchJobsToReview(reviewer){
     try{
       const tenant=sessionStorage.getItem("tenantId")
       const user=sessionStorage.getItem("username")
-      const tenantid=decryptTokenId(tenant)
-      const performer=decryptTokenId(user)
+      const tenantId=decryptTokenId(tenant)
+      const reviewer=decryptTokenId(user)
 
         const response = await axios.get(
             `http://localhost:8099/jobs/jobreview/${reviewer}/${tenantId}`,
@@ -30,10 +28,10 @@ export async function fetchApprovedJobsCount(reviewer){
     const tenant=sessionStorage.getItem("tenantId")
       const user=sessionStorage.getItem("username")
       const tenantid=decryptTokenId(tenant)
-      const performer=decryptTokenId(user)
+      const reviewer=decryptTokenId(user)
 
     const responseApprovedCount = await axios.get(
-      `http://localhost:8084/tasks/getCompletedJobCount/${tenantId}/${reviewer}`,
+      `http://localhost:8084/tasks/getCompletedJobCount/${tenantid}/${reviewer}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,

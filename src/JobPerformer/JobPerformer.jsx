@@ -33,6 +33,8 @@ import axios from "axios";
 import { fetchJobs, getuserbyuseridandtenantid } from "./JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
 import Stats from "./Stats";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -61,6 +63,8 @@ const styles = {
   },
 };
 const JobPerformer = () => {
+  const currentPathName=useLocation().pathname
+  const navigate=useNavigate()
   const [showCalendar, setshowCalendar] = useState(true);
   const [tabvalue, setTabvalue] = useState("1");
   const [currentActivityDetails, setCurrentActivityDetails] = useState([]);
@@ -335,9 +339,16 @@ const JobPerformer = () => {
     
   }
   useEffect(() => {
+    fetchAllotedPages()
+    
     handleUseeffectFunctions();
   }, []);
- 
+ const fetchAllotedPages=async()=>{
+  const allotedPages=await fetchAllotedPagesByUserId()
+  console.log("Path in performer:",currentPathName)
+  if(!allotedPages.includes(currentPathName)) 
+    navigate("/restricted")
+ }
   useEffect(() => {
     handleCallUseEffectOnValueChange()
   }, [renderTrigger]);
