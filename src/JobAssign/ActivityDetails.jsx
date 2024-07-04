@@ -32,6 +32,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 
 import MuiAlert from '@mui/material/Alert';
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
+import {motion,AnimatePresence, stagger} from "framer-motion";
 
 
 
@@ -1017,7 +1018,11 @@ const handleFilterChange=(row,index,radioValue)=>
                         {
                           row?.activityDepartment && (
                             // departmentMap.map((itm, index) =>
-                            <MenuItem key={index} value={row?.groupOrDeptName}>
+                            <MenuItem key={index} value={row?.groupOrDeptName}
+                            component={motion.div}
+                            whileHover={{ scale: 1.1, originX: 0 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            >
                               {row?.groupOrDeptName}
                             </MenuItem>
                           )
@@ -1048,7 +1053,11 @@ const handleFilterChange=(row,index,radioValue)=>
                       >
                         {row.activityUserGroupList?.length > 0 &&
                           row?.activityUserGroupList?.map((itm, index) => (
-                            <MenuItem key={index} value={itm}>
+                            <MenuItem key={index} value={itm}
+                            component={motion.div}
+                            whileHover={{ scale: 1.1, originX: 0 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            >
                               {itm}
                             </MenuItem>
                           ))}

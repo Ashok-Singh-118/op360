@@ -11,6 +11,7 @@
     InputAdornment
     } from "@mui/material";
     import SearchIcon from "@mui/icons-material/Search";
+    import {motion,AnimatePresence, stagger} from "framer-motion";
 
     // const containsText = (text, searchText) =>
     //   text.toLowerCase().indexOf(searchText.toLowerCase()) > -1;
@@ -111,7 +112,11 @@
             </ListSubheader>
             {displayedOptions.length > 0 &&
                             displayedOptions.map((itm, index) => (
-                            <MenuItem key={index} value={itm.userValue}>
+                            <MenuItem key={index} value={itm.userValue}
+                            component={motion.div}
+                            whileHover={{ scale: 1.1, originX: 0 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                            >
                                 <span style={{ fontWeight: "bold" }}>
                                 {itm.userName}
                                 </span>

@@ -41,6 +41,7 @@ Typography,
 import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
 import { RotatingLines } from 'react-loader-spinner'
 import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
+import {motion,AnimatePresence, stagger} from "framer-motion";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -545,17 +546,9 @@ export default function EventModal({
     }, []);
 
   return (
-
-   <div>
-    <CustomDialog
-    open={confirmationDialog}
-    setOpen={setConfirmationDialog}
-    proceedButtonText={"Proceed"}
-    cancelButtonText={"Cancel"}
-    proceedButtonClick={handleEventDeleteClick}
-
-    />
-    <div style={{ position: 'fixed', top: 20, right: 100 }}>
+    <>
+    
+    <div style={{ position: 'fixed', top: 20, right: 100,display:'flex',zIndex:2 }}>
     <div>
                           {isLoading&&<RotatingLines  
                             visible={true}
@@ -564,7 +557,12 @@ export default function EventModal({
                             strokeWidth="5" 
                           />}
                         </div>
-      
+                        <motion.div
+                              whileHover={{
+                                scale: 1.1,
+                                boxShadow: "0px 0px 8px rgb(255,255,255)",
+                              }}
+                            >
      <Button variant='contained' sx={{marginLeft:'20px'}}
      onClick={handleEventUpdateClick}
      disabled={
@@ -578,7 +576,14 @@ export default function EventModal({
         Update
         <UpgradeIcon />
         </Button>
+        </motion.div>
         &nbsp;&nbsp;&nbsp;
+        <motion.div
+                              whileHover={{
+                                scale: 1.1,
+                                boxShadow: "0px 0px 8px rgb(255,255,255)",
+                              }}
+                            >
         <Button
          onClick={()=>
         {
@@ -607,9 +612,27 @@ export default function EventModal({
       Delete
       <DeleteIcon />
     </Button>
+    </motion.div>
 
 
     </div>
+    <motion.div
+    key="modal"
+    initial={{ y: -250, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 500 }}
+                  animate={{ fontSize: "22px", x: 20, y: -10, opacity: 1 }}
+    exit={{ opacity: 0, y: '-100vh', transition: { ease: 'easeInOut',delay:1 } }}
+    // style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
+  >
+   <div>
+    <CustomDialog
+    open={confirmationDialog}
+    setOpen={setConfirmationDialog}
+    proceedButtonText={"Proceed"}
+    cancelButtonText={"Cancel"}
+    proceedButtonClick={handleEventDeleteClick}
+
+    />
     {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'started' && (
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
   //   Job has started !
@@ -654,7 +677,7 @@ export default function EventModal({
         <InputLabel htmlFor="taskSelect">Task</InputLabel>
         <Select
           fullWidth
-          value={eventJobDetails&&eventJobDetails.task.taskName}//!will change this
+          value={eventJobDetails&&eventJobDetails.task.taskName}
         // this is the taskname inside the task object
         >
             <MenuItem key={eventJobDetails&&eventJobDetails.task.taskName}value={eventJobDetails&&eventJobDetails.task.taskName}>
@@ -700,7 +723,11 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
         }}
     >
       {approverList && approverList.length>0 && approverList.map((item, index) => (
-        <MenuItem key={index} value={item}>
+        <MenuItem key={index} value={item}
+        component={motion.div}
+        whileHover={{ scale: 1.1, originX: 0 }}
+        transition={{ type: "spring", stiffness: 300 }}
+        >
           {item}
         </MenuItem>
       ))}
@@ -820,7 +847,11 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
            
           >
             {priorityList.map((itm, index) => (
-              <MenuItem key={index} value={itm}>
+              <MenuItem key={index} value={itm}
+              component={motion.div}
+              whileHover={{ scale: 1.1, originX: 0 }}
+              transition={{ type: "spring", stiffness: 300 }}
+              >
                 {itm}
               </MenuItem>
             ))}
@@ -1098,6 +1129,8 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
    </Snackbar> */}
         
     </div>
+    </motion.div>
+    </>
   )
 }
 
