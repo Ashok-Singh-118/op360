@@ -76,7 +76,7 @@ export default function ActivityReviewer() {
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
-    }, 1000);
+    }, 60000);
     return () => clearInterval(interval);
   }, []);
 
