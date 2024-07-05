@@ -164,3 +164,18 @@ export const getAllAssetGroups = async () => {//!need to import later on
     // return null;
   }
 };
+
+export const getGroupByGroupId = async (groupId) => {
+  try {
+    const response = await axios.get(`${API_SERVER_2}/usermodule/getGroupByGroupId?groupId=${groupId}`, {
+      headers: {
+        // Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
+    return response.data.payload.groupName;
+  } catch (error) {
+    console.error("Error fetching group list:", error);
+    return null;
+  }
+};

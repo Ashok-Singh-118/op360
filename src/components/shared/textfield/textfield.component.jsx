@@ -19,6 +19,7 @@ export default function Textfield({
   rows,
   multiline,
   required,
+  disabled,
 }) {
   return (
     <>
@@ -40,6 +41,7 @@ export default function Textfield({
         rows={rows}
         multiline={multiline}
         required={required}
+        disabled={disabled}
       />
     </>
   );

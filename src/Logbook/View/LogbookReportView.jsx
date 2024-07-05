@@ -57,6 +57,7 @@ const LogbookReportView = () => {
   const [assetName, setAssetName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isDelayedLoading, setIsDelayedLoading] = useState(false);
+  const [isFormValid, setIsFormValid] = useState(false);
 
   useEffect(() => {
     extendTokenExpiration();
@@ -99,6 +100,16 @@ const LogbookReportView = () => {
     };
     updateCurrentData();
   }, [transactionData]);
+
+  useEffect(() => {
+    setIsFormValid(
+      selectedDepartment &&
+        selectedLogbook &&
+        selectedVersion &&
+        fromDate &&
+        toDate
+    );
+  }, [selectedDepartment, selectedLogbook, selectedVersion, fromDate, toDate]);
 
   const handleNext = () => {
     setCurrentIndex((prevIndex) => (prevIndex + 1) % gridData.length);
@@ -290,15 +301,17 @@ const LogbookReportView = () => {
             alignItems="center"
             xs={2}
           >
-            <Button
-              size="small"
-              color="success"
-              variant="contained"
-              onClick={handleExportPDF}
-              startIcon={<GetAppIcon />}
-            >
-              Export PDF
-            </Button>
+            {gridData.length > 0 && (
+              <Button
+                size="small"
+                color="success"
+                variant="contained"
+                onClick={handleExportPDF}
+                startIcon={<GetAppIcon />}
+              >
+                Export PDF
+              </Button>
+            )}
           </Grid>
         </Grid>
         <Divider />
@@ -378,6 +391,7 @@ const LogbookReportView = () => {
                 type="submit"
                 sx={{ marginTop: "1.2rem" }}
                 // startIcon={<SaveIcon />}
+                disabled={!isFormValid}
               >
                 Submit
               </Button>
@@ -505,7 +519,7 @@ const LogbookReportView = () => {
                       </div>
                     </div>
                     <Divider />
-                    {gridData.length > 1 && (
+                    {gridData.length > 0 && (
                       <div style={{ background: "#f7f7f7" }}>
                         <IconButton
                           disabled={currentIndex === 0}

@@ -696,7 +696,7 @@ export default function AddTaskFormDialog(props) {
   };
 
   const addConnections = (connections) => {
-    
+
     console.log(connections);
 
     const saveConnections = async () => {
@@ -730,44 +730,55 @@ export default function AddTaskFormDialog(props) {
     saveConnections();
   };
 
-  useEffect(() => {
-    const saveNodePositions = (nodes) => {
-      console.log(nodes);
-      console.log(!nodes.length);
+  //====================commented out for testing====================//
 
-      if (nodes && !nodes.length) return;
+  // useEffect(() => {
+    
+  //   console.log(activityNodePositions);
 
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(nodes),
-      };
+  //   saveNodePositions(activityNodePositions);
 
-      console.log(options.body);
+  // }, [nodeDataCreated]);
 
-      const saveNodes = async () => {
-        await fetch("http://localhost:8095/tasks/saveActivityNodes", options)
-          .then((resp) => resp.json())
-          .then((data) => {
-            console.log("==========DATA ", data);
 
-            setActivityNodePositions(data.payload);
 
-            setNodePositionSaved(data.payload === 200);
-          })
-          .catch((err) => console.log(err));
-      };
+  const saveNodePositions = (nodes) => {
 
-      saveNodes();
+    console.log(nodes);
+    console.log(!nodes.length);
+
+    if (nodes && !nodes.length) return;
+
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+      body: JSON.stringify(nodes),
     };
 
-    console.log(activityNodePositions);
+    console.log(options.body);
 
-    saveNodePositions(activityNodePositions);
-  }, [nodeDataCreated]);
+    const saveNodes = async () => {
+      await fetch("http://localhost:8095/tasks/saveActivityNodes", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log("==========DATA ", data);
+
+          setActivityNodePositions(data.payload);
+
+          setNodePositionSaved(data.payload === 200);
+        })
+        .catch((err) => console.log(err));
+    };
+
+    saveNodes();
+  };
+
+
+  
+
 
   console.log(location);
 
@@ -2232,6 +2243,7 @@ export default function AddTaskFormDialog(props) {
                                       setActivityNodePositions
                                     }
                                     addConnections={addConnections}
+                                    saveNodePositions={saveNodePositions}
                                     nextButtonClicked={nextButtonClicked}
                                     setNextButtonClicked={setNextButtonClicked}
                                     setNodePositionChanged={
