@@ -347,6 +347,7 @@ const handleGroupFilter = async (
   setGroupChecked(e.target.checked);
   setDepartmentChecked(false);
   let getAllGrp = await getAllGroup();
+  console.log("Group : ", getAllGrp);
   setGroupList(getAllGrp);
 };
 
@@ -463,6 +464,7 @@ const AssetMaster = () => {
     async function fetchLogBookList() {
       let data = await getAllFormInfo();
       // const set = new Set();
+      console.log("LogbookA : ", data);
       const map = new Map();
       data.forEach((form) => {
         // set.add(form.formName);
@@ -478,6 +480,7 @@ const AssetMaster = () => {
     async function fetchGroupList() {
       let getAllGrp = await getAllGroup();
       setGroupList(getAllGrp);
+      console.log("Ashok : ", getAllGrp);
       let getAllDepartment = await getAllDepartments();
       setDepartmentList(getAllDepartment);
     }

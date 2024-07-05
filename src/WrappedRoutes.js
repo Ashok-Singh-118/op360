@@ -38,6 +38,9 @@ import Dashboard from "./Dashboard/FilterSidebar";
 import { useEffect, useState } from "react";
 import LogbookReportViewWithPageNavigation from "./LogbookReports/LogbookReportViewWithPageNavigation";
 import { Container } from "@mui/material";
+import AssetCreation from "./Asset/AssetCreation";
+import AssetMasterTest from "./Asset/AssetMasterTest";
+import TaskCreation from "./Task/TaskCreation";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -72,6 +75,7 @@ export default function WrappedRoutes() {
               <Route path="/addhocjob" element={<OnDemandjobAssignHome />} />
               <Route path="/edittask" element={<TaskFormDialog />} />
               <Route path="/addtask" element={<AddTaskFormDialog />} />
+              <Route path="/taskcreation" element={<TaskCreation />} />
               <Route
                 path="/configurelogbookreport"
                 element={<ReportConfigurator />}
@@ -101,6 +105,8 @@ export default function WrappedRoutes() {
                 }
               />
               <Route path="/workflow/#" element={<BlankPage />} />
+              <Route path="Asset" element={<AssetCreation />} />
+              <Route path="AssetTest" element={<AssetMasterTest/>} />
             </Routes>
           </>
         </Menubar>

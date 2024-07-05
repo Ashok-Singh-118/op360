@@ -18,23 +18,30 @@ import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import Typography from "@mui/material/Typography";
 import { Toast } from "primereact/toast";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import CircularProgress from "@mui/material/CircularProgress";
+
+import AddIcon from "@mui/icons-material/Add";
 import {
   Button,
   Card,
+  Checkbox,
   Chip,
   Container,
   Divider,
+  Fab,
   FormControl,
   IconButton,
   InputAdornment,
   InputLabel,
   OutlinedInput,
+  Stack,
   Tooltip,
 } from "@mui/material";
-import { Dialog } from "@mui/material";
+//import { Dialog } from "@mui/material";
+import { Dialog } from "primereact/dialog";
 //import CustomTree from "../../../components/Tree/tree.component";
 import CustomTreeView from "../components/shared/tree/tree.component";
-
+import { Dropdown } from "primereact/dropdown";
 import CustomDialog from "../components/shared/dialog/dialog.component";
 import Textfield from "../components/shared/textfield/textfield.component";
 import CustomButton from "../components/shared/button/button.component";
@@ -42,16 +49,32 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { display, fontWeight, margin, width } from "@mui/system";
 
 import DialogTitle from "@mui/material/DialogTitle";
-import { Visibility } from "@mui/icons-material";
+import { Groups, Visibility } from "@mui/icons-material";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
-import Dropdown from "../components/shared/Dropdown1/dropdown";
+import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
+//import Dropdown from "../components/shared/Dropdown1/dropdown";
+import {
+  getAllDepartments,
+  getAllGroup,
+  deleteAnAssetGroup,
+  handlePostData,
+  getAssetGroupTree,
+  getGroupByGroupId,
+} from "../Logbook Asset/LogbookAssetApi";
+import { MultiSelect } from "primereact/multiselect";
+import { getAllActiveFormInfo, getAllFormInfo } from "../Logbook/LogbookApi";
+import QRCode from "react-qr-code";
+import AssetMasterTest from "./AssetMasterTest";
 const DB_IP = process.env.REACT_APP_SERVERIP;
-export default function AssetCreation() {
+
+export default function AssetCreation({ assetGroupId }) {
   const toast = useRef(null);
   const [selectedPlantAndProject, setSelectedPlantAndProject] = useState({
     plantId: "",
     project: "",
   });
+  const [showCreation, setShowCreation] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [plantIdList, setPlantIdList] = useState([]);
   const [projectList, setProjectList] = useState([]);
   const [snackbarText, setSnackbarText] = useState("Data saved !");
@@ -62,6 +85,7 @@ export default function AssetCreation() {
   const [isError, setIsError] = useState(false);
   const [selectedNode, setSelectedNode] = useState(null);
   const [childNodeName, setChildNodeName] = useState("");
+  const [childNodeId, setChildNodeId] = useState("");
   const [rootNodeName, setRootNodeName] = useState("");
   const [data, setData] = useState(null);
   const [make, setMake] = useState("");
@@ -85,26 +109,51 @@ export default function AssetCreation() {
   const [isEditing, setIsEditing] = useState(false); // To track if the node is being edited
   const [isEditingMake, setIsEditingMake] = useState(false); // To track if the node is being edited
   const [isEditingModel, setIsEditingModel] = useState(false); // To track if the node is being edited
+  const [isEditingSerialNo, setIsEditingSerialNo] = useState(false);
   const [isEditingCapacity, setIsEditingCapacity] = useState(false); // To track if the node is being edited
+  const [isEditingLocation, setIsEditingLocation] = useState(false);
+  const [isEditingGroups, setIsEditingGroups] = useState(false);
+  const [isEditingLogbooks, setIsEditingLogbooks] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false); // To track if the node is being edited
   const [isEditingWarrantyDate, setIsEditingWarrantyDate] = useState(false); // To track if the node is being edited
   const [isEditingSupportDate, setIsEditingSupportDate] = useState(false); // To track if the node is being edited
   const [isEditingImageFile, setIsEditingImageFile] = useState(false); // To track if the node is being edited
-  const [isEditingCatagory, setIsEditingCatagory] = useState(false); // To track if the node is being edited
+  const [isEditingCatagory, setIsEditingCatagory] = useState(false);
+  const [isEditingUnit, setIsEditingUnit] = useState(false);
+  const [isEditingDepertment, setIsEditingDepertment] = useState(false); // To track if the node is being edited
   const [plantDetails, setPlantDetails] = useState([]);
   const [editedName, setEditedName] = useState("");
   const [editedMake, setEditedMake] = useState("");
   const [editedModel, setEditedModel] = useState("");
   const [editedCapacity, setEditedCapacity] = useState("");
+  const [editedLocation, setEditedLocation] = useState("");
   const [editedDescription, setEditedDescription] = useState("");
+  const [editedSerialNo, setEditedSerialNo] = useState("");
+  const [editedGroups, setEditedGroups] = useState([]);
+  const [editedLogbooks, setEditedLogbooks] = useState([]);
   const [editedWarrantyDate, setEditedWarrantyDate] = useState(dayjs());
   const [editedSupportDate, setEditedSupportDate] = useState(dayjs());
   const [editedImageBytes, setEditedImageBytes] = useState(null);
   const [editedImage, setEditedImage] = useState(null);
   const [editedCategory, setEditedCategory] = useState("");
+  const [editedUnit, setEditedUnit] = useState("");
+  const [editedDepertment, setEditedDepertment] = useState("");
   const [open, setOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
-
+  const [departmentList, setDepartmentList] = useState([]);
+  const [groupList, setGroupList] = useState([]);
+  const [selectedGroups, setSelectedGroups] = useState([]);
+  const [selectedLogbooks, setSelectedLogbooks] = useState([]);
+  const [selectedLogbooksLocal, setSelectedLogbooksLocal] = useState(null);
+  const [filteredLogbooks, setFilteredLogbooks] = useState([]);
+  const [logbookOptions, setLogbookOptions] = useState([]);
+  const [selectedDept, setSelectedDept] = useState(null);
+  const [autogenId, setAutogenId] = useState(false);
+  const [disabledText, setDisabledText] = useState(false);
+  const [selectedUnit, setSelectedUnit] = useState("");
+  const [location, setLocation] = useState("");
+  const [manufacturer, setManufacturer] = useState("");
+  const [serialno, setSerialNo] = useState("");
   //const { userData, setUserData } = useUserContext();
   // const [plantid, setPlantid] = useState(null);
   const [projectDetails, setProjectDetails] = useState([]);
@@ -112,8 +161,11 @@ export default function AssetCreation() {
   // const [selectedProject, setselectedProject] = useState("Project Demo 1");
   // const [plantDetails, setPlantDetails] = useState([]);
   const navigate = useNavigate();
+
   const [projects, setProjects] = useState([]);
   const currentPageLocation = useLocation().pathname;
+
+  const [logbookIdListMap, setLogbookIdListMap] = useState([]);
 
   const handleDrawerOpen = () => {
     setOpen(true);
@@ -130,62 +182,171 @@ export default function AssetCreation() {
   //   }, []);
 
   useEffect(() => {
-    const selectedprojects = projectDetails.filter(
-      (plant) => plant.plant_name === selectedPlant
-    );
-    setProjects(selectedprojects.map((project) => project.project_name));
-    console.log("Selected plant:", selectedPlant);
-    const plant = projectDetails.find(
-      (plant) => plant.plant_name.trim() === selectedPlant.trim()
-    )?.plant_id;
-    console.log("Plant:", plant);
-    setPlantid(plant);
-    setData(null);
-    setSelectedNode();
-  }, [selectedPlant]);
-
-  React.useEffect(() => {
-    const fetchData = async () => {
-      console.log(
-        "Fetch : ",
-        `http://${DB_IP}/device/admin/getTree/${plantid}/${selectedProject}`
-      );
-      try {
-        const response = await fetch(
-          `http://${DB_IP}/device/admin/getTree/${plantid}/${selectedProject}`,
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-        if (response.ok) {
-          console.log("Response is Ok");
-        }
-
-        if (
-          response.ok &&
-          (response !== null || response !== undefined || response !== "")
-        ) {
-          console.log("data true");
-          const devData = await response.json();
-          console.log("from API => ", JSON.stringify(devData));
-          setData(devData);
-        } else {
-          setData(null);
-          console.error("Error fetching data:", response.statusText);
-        }
-      } catch (error) {
+    async function fetchGroupList() {
+      let getAllGrp = await getAllGroup();
+      setGroupList(getAllGrp);
+      console.log("Ashok : ", getAllGrp);
+      let getAllDepartment = await getAllDepartments();
+      setDepartmentList(getAllDepartment);
+      if (
+        assetGroupId !== "" ||
+        assetGroupId !== undefined ||
+        assetGroupId !== null
+      ) {
+        console.log("assetGroupId ", assetGroupId);
+        const apiData = await getAssetGroupTree(assetGroupId);
+        console.log("APIDATA : ", apiData);
+        if (apiData[0].id === null) return;
+        setData(apiData[0]);
+      } else {
         setData(null);
-        console.error("Error fetching data:", error);
       }
-    };
+    }
+    fetchGroupList();
+  }, []);
+  useEffect(() => {
+    async function fetchLogBookList() {
+      let data = await getAllActiveFormInfo();
+      setLogbookIdListMap(data);
 
-    fetchData();
-    setSelectedNode();
-  }, [selectedProject]);
+      console.log("Logbook data : ", data);
+      // const set = new Set();
+      //   const map = new Map();
+      //   data.forEach((form) => {
+      //     // set.add(form.formName);
+      //     map.set(form.formName, form.formID);
+      //   });
+      //   // setLogbookList([...set]);
+      //   console.log("Logbookss : ", map);
+      //   setLogbookIdListMap(map);
+    }
+    fetchLogBookList();
+  }, []);
+
+  useEffect(() => {
+    async function filterLogBookList() {
+      setSelectedLogbooks([]);
+      setLoading(true);
+
+      const filteredLogbooks = await Promise.all(
+        logbookIdListMap.map(async (logbook) => {
+          const userGroups = logbook.userGroup
+            ? logbook.userGroup.split(",").map((group) => group.trim())
+            : [];
+          console.log("userGroups array:", userGroups);
+
+          const isInSelectedGroups = await Promise.all(
+            userGroups.map(async (group) =>
+              selectedGroups.includes(await getGroupByGroupId(group))
+            )
+          ).then((results) => results.some(Boolean));
+
+          const isInSelectedDept = logbook.department?.trim() === selectedDept;
+
+          return isInSelectedGroups || isInSelectedDept ? logbook : null;
+        })
+      );
+
+      const validLogbooks = filteredLogbooks.filter(
+        (logbook) => logbook !== null
+      );
+
+      console.log("Filter", validLogbooks);
+
+      const options = validLogbooks?.map((logbook) => ({
+        label: logbook.formName,
+        value: logbook.formID,
+      }));
+
+      setSelectedLogbooks(options?.map((option) => option.value));
+
+      setLogbookOptions(options);
+
+      console.log("Filter Logbook:", validLogbooks);
+      setLoading(false);
+    }
+
+    filterLogBookList();
+  }, [selectedGroups, selectedDept]);
+
+  useEffect(() => {
+    async function filterLogBookList() {
+      setEditedLogbooks([]);
+
+      const filteredLogbooks = await Promise.all(
+        logbookIdListMap.map(async (logbook) => {
+          const userGroups = logbook.userGroup
+            ? logbook.userGroup.split(",").map((group) => group.trim())
+            : [];
+          console.log("userGroups array:", userGroups);
+
+          const isInEditedGroups = await Promise.all(
+            userGroups.map(async (group) =>
+              editedGroups.includes(await getGroupByGroupId(group))
+            )
+          ).then((results) => results.some(Boolean));
+
+          const isInEditedDepertment =
+            logbook.department?.trim() === editedDepertment;
+
+          return isInEditedGroups || isInEditedDepertment ? logbook : null;
+        })
+      );
+
+      const validLogbooks = filteredLogbooks.filter(
+        (logbook) => logbook !== null
+      );
+
+      console.log("Filter", validLogbooks);
+
+      const options = validLogbooks?.map((logbook) => ({
+        label: logbook.formName,
+        value: logbook.formID,
+      }));
+
+      setEditedLogbooks(options?.map((option) => option.value));
+      const test = options?.map((option) => option.value);
+      console.log("Test", test);
+
+      if (test?.length !== 0) {
+        setSelectedNode({ ...selectedNode, logbooks: test });
+      }
+
+      setLogbookOptions(options);
+
+      console.log("Filter Logbook:", validLogbooks);
+    }
+
+    filterLogBookList();
+  }, [editedGroups, editedDepertment]);
+
+  //   async function filterLogBookListForEdit() {
+  //     // console.log("Logs : ", logbookIdListMap);
+  //     //   console.log("selected Dept : ", selectedDept);
+  //     //   console.log("selected Group : ", selectedGroups);
+  //     // setEditedLogbooks([]);
+  //     const filteredLogbooks = logbookIdListMap.filter(
+  //       (logbook) =>
+  //         selectedNode.groups.includes(logbook.selectedGrp?.trim()) ||
+  //         logbook.department?.trim() === selectedNode.depertment
+  //     );
+  //     const options = filteredLogbooks?.map((logbook) => ({
+  //       label: logbook.formName,
+  //       value: logbook.formID,
+  //     }));
+
+  //     // setEditedLogbooks(options?.map((option) => option.value));
+  //     const test = options?.map((option) => option.value);
+  //     console.log("Test ", test);
+  //     const abc = [];
+  //     if (test?.length !== 0) {
+  //       //   selectedNode.logbooks = test;
+  //     }
+  //     // setLogbookOptions(options);
+
+  //     // setFilteredLogbooks(filteredLogbooks);
+  //     // console.log("Filter Logbook : ", filteredLogbooks);
+  //   }
 
   const fetchProjectAndPlantDetails = async () => {
     console.log("fetchProjectAndPlantDetails() called");
@@ -218,42 +379,17 @@ export default function AssetCreation() {
 
     setProjectDetails(projects);
     const uniquePlantNames = Array.from(
-      new Set(projects.map((plant) => plant.plant_name))
+      new Set(projects?.map((plant) => plant.plant_name))
     );
     setPlantDetails(uniquePlantNames);
     //await fetchData();
-    await fetchUser();
+
     // setShowpipispinner(false);
   };
   useEffect(() => {
     functionsCalledOnUseEffect();
   }, []);
-  React.useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          `http://${DB_IP}/device/admin/${plantid}/categories`,
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-        if (response.ok) {
-          const data = await response.json();
-          setCategories(data);
-        } else {
-          console.error("Error fetching data:", response.statusText);
-        }
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
 
-    fetchData();
-  }, [plantid, selectedProject]);
   // useEffect(() => {
   //   console.log('useEffect triggered:', selectedPlantAndProject);
 
@@ -279,66 +415,6 @@ export default function AssetCreation() {
       updateNodeLevel(data, 0);
     }
   }, [data]);
-  const fetchUser = async () => {
-    let role = "";
-    try {
-      const response = await fetch(`http://${DB_IP}/users/user`, {
-        method: "GET",
-        headers: {
-          // Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      const data = await response.json();
-      console.log("fetchUser data : ", data);
-      // setFormData(data.role);
-      role = data.role;
-
-      console.log("Role Test : ", role);
-      fetchDivs(role);
-    } catch (error) {
-      console.error("Error fetching user list:", error);
-    }
-  };
-  const fetchDivs = async (role) => {
-    try {
-      console.log("fetchDivs() called");
-      console.log("Current Page Location: ", currentPageLocation);
-
-      const response = await fetch(
-        `http://${DB_IP}/role/roledetails?role=${role}&pagename=${currentPageLocation}`,
-        {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
-      if (response.ok) {
-        console.log("Current Response : ", data);
-        console.log("Current Divs : ", data.components);
-        if (data.components.length === 0) {
-          navigate("/*");
-          return;
-        }
-      }
-    } catch (error) {
-      console.log("Error in getting divs name :", error);
-      // setsnackbarSeverity("error"); // Assuming setsnackbarSeverity is defined elsewhere
-      // setSnackbarText("Database Error !"); // Assuming setSnackbarText is defined elsewhere
-      // setOpen(true); // Assuming setOpen is defined elsewhere
-      // setSearch("");
-      // setEditRowIndex(null);
-      // setEditValue("");
-    }
-  };
 
   const handleCategoryChange = (event) => {
     const value = event.target.value;
@@ -350,11 +426,11 @@ export default function AssetCreation() {
   const handleEditCategoryChange = (event) => {
     setEditedCategory(event.target.value);
   };
-  const handleEdit = (property) => {
+  const handleEdit = async (property) => {
     console.log("property ==> ", property);
     switch (property) {
       case "Name":
-        setEditedName(selectedNode.name);
+        setEditedName(selectedNode.assetName);
         setIsEditing(true);
         break;
       case "Make":
@@ -365,29 +441,56 @@ export default function AssetCreation() {
         setEditedModel(selectedNode.model);
         setIsEditingModel(true);
         break;
+      case "SerialNo":
+        setEditedSerialNo(selectedNode.serialno);
+        setIsEditingSerialNo(true);
+        break;
       case "Capacity":
         setEditedCapacity(selectedNode.capacity);
         setIsEditingCapacity(true);
+        break;
+      case "Location":
+        setEditedLocation(selectedNode.location);
+        setIsEditingLocation(true);
         break;
       case "Description":
         setEditedDescription(selectedNode.description);
         setIsEditingDescription(true);
         break;
-      case "WarrantyDate":
-        setEditedWarrantyDate(dayjs());
-        setIsEditingWarrantyDate(true);
-        break;
-      case "SupportDate":
-        setEditedSupportDate(dayjs());
-        setIsEditingSupportDate(true);
-        break;
+      //   case "WarrantyDate":
+      //     setEditedWarrantyDate(dayjs());
+      //     setIsEditingWarrantyDate(true);
+      //     break;
+      //   case "SupportDate":
+      //     setEditedSupportDate(dayjs());
+      //     setIsEditingSupportDate(true);
+      //     break;
       case "ImageFile":
         setEditedImageBytes(selectedNode.image_file);
         setIsEditingImageFile(true);
         break;
       case "Catagory":
-        setEditedCategory(selectedNode.issue_category_name);
+        setEditedCategory(selectedNode.category);
         setIsEditingCatagory(true);
+        break;
+      case "Unit":
+        setEditedUnit(selectedNode.unit);
+        setIsEditingUnit(true);
+        break;
+      case "Depertment":
+        // await filterLogBookListForEdit();
+
+        setEditedDepertment(selectedNode.depertment);
+        setIsEditingDepertment(true);
+        break;
+      case "Groups":
+        // await filterLogBookListForEdit();
+        setEditedGroups(selectedNode.groups);
+        setIsEditingGroups(true);
+        break;
+      case "Logbooks":
+        setEditedLogbooks(selectedNode.logbooks);
+        setIsEditingLogbooks(true);
         break;
       default:
         break;
@@ -407,17 +510,23 @@ export default function AssetCreation() {
         editedName,
         editedMake,
         editedModel,
+        editedSerialNo,
         editedCapacity,
+        editedLocation,
         editedDescription,
         editedWarrantyDate,
         editedSupportDate,
         editedImageBytes,
-        editedCategory
+        editedCategory,
+        editedUnit,
+        editedDepertment,
+        editedGroups,
+        editedLogbooks
       );
 
       localData = updatedData;
 
-      const success = await handlePostData(localData);
+      const success = await handlePostData([localData]);
       console.log("success ?", success);
       if (success) {
         setData(updatedData);
@@ -426,11 +535,17 @@ export default function AssetCreation() {
         setIsEditingMake(false);
         setIsEditingModel(false);
         setIsEditingCapacity(false);
+        setIsEditingLocation(false);
         setIsEditingDescription(false);
         setIsEditingWarrantyDate(false);
         setIsEditingSupportDate(false);
         setIsEditingImageFile(false);
         setIsEditingCatagory(false);
+        setIsEditingSerialNo(false);
+        setIsEditingGroups(false);
+        setIsEditingDepertment(false);
+        setIsEditingLogbooks(false);
+        setIsEditingUnit(false);
       }
     }
     console.log(selNode);
@@ -448,8 +563,14 @@ export default function AssetCreation() {
       case "Model":
         setIsEditingModel(false);
         break;
+      case "SerialNo":
+        setIsEditingSerialNo(false);
+        break;
       case "Capacity":
         setIsEditingCapacity(false);
+        break;
+      case "Location":
+        setIsEditingLocation(false);
         break;
       case "Description":
         setIsEditingDescription(false);
@@ -466,6 +587,20 @@ export default function AssetCreation() {
       case "Catagory":
         setIsEditingCatagory(false);
         break;
+      case "Unit":
+        setIsEditingUnit(false);
+        break;
+      case "Depertment":
+        console.log("Singh : ", selectedLogbooksLocal.logbooks);
+
+        setIsEditingDepertment(false);
+        break;
+      case "Groups":
+        setIsEditingGroups(false);
+        break;
+      case "Logbooks":
+        setIsEditingLogbooks(false);
+        break;
       default:
         break;
     }
@@ -473,11 +608,18 @@ export default function AssetCreation() {
     setIsEditingMake(false);
     setIsEditingModel(false);
     setIsEditingCapacity(false);
+
     setIsEditingDescription(false);
     setIsEditingSupportDate(false);
     setIsEditingWarrantyDate(false);
     setIsEditingImageFile(false);
     setIsEditingCatagory(false);
+    setIsEditingGroups(false);
+    setIsEditingSerialNo(false);
+    setIsEditingLocation(false);
+    setIsEditingDepertment(false);
+    setIsEditingLogbooks(false);
+    setIsEditingUnit(false);
   };
   const findAndEditNode = (
     property,
@@ -486,17 +628,24 @@ export default function AssetCreation() {
     editedValue,
     editedMake1,
     editedModel1,
+    editedSerialNo1,
     editedCapacity1,
+    editedLocation1,
     editedDescription1,
     editedWarrantyDate1,
     editedSupportDate1,
     editedImageBytes1,
-    editedCategory1
+    editedCategory1,
+    editedUnit1,
+    editedDepertment1,
+    editedGroups1,
+    editedLogbooks1
   ) => {
+    console.log("serial : ", editedSerialNo1);
     if (node.id === targetNodeId) {
       switch (property) {
         case "Name":
-          node.name = editedValue;
+          node.assetName = editedValue;
           setSelectedNode(node);
           break;
         case "Make":
@@ -507,29 +656,55 @@ export default function AssetCreation() {
           node.model = editedModel1;
           setSelectedNode(node);
           break;
+        case "SerialNo":
+          node.serialno = editedSerialNo1;
+          setSelectedNode(node);
+          break;
         case "Capacity":
           node.capacity = editedCapacity1;
+          setSelectedNode(node);
+          break;
+        case "Location":
+          node.location = editedLocation1;
           setSelectedNode(node);
           break;
         case "Description":
           node.description = editedDescription1;
           setSelectedNode(node);
           break;
-        case "WarrantyDate":
-          node.warranty_end_date = editedWarrantyDate1.format("YYYY-MM-DD");
-          setSelectedNode(node);
-          break;
-        case "SupportDate":
-          node.warranty_support_end_date =
-            editedSupportDate1.format("YYYY-MM-DD");
-          setSelectedNode(node);
-          break;
+        // case "WarrantyDate":
+        //   node.warranty_end_date = editedWarrantyDate1.format("YYYY-MM-DD");
+        //   setSelectedNode(node);
+        //   break;
+        // case "SupportDate":
+        //   node.warranty_support_end_date =
+        //     editedSupportDate1.format("YYYY-MM-DD");
+        //   setSelectedNode(node);
+        //   break;
         case "ImageFile":
           node.image_file = Array.from(editedImageBytes1);
           setSelectedNode(node);
           break;
         case "Catagory":
-          node.issue_category_name = editedCategory1;
+          node.category = editedCategory1;
+          setSelectedNode(node);
+          break;
+        case "Unit":
+          node.unit = editedUnit1;
+          setSelectedNode(node);
+          break;
+        case "Depertment":
+          node.depertment = editedDepertment1;
+          node.logbooks = selectedNode.logbooks;
+          setSelectedNode(node);
+          break;
+        case "Groups":
+          node.groups = editedGroups1;
+          node.logbooks = selectedNode.logbooks;
+          setSelectedNode(node);
+          break;
+        case "Logbooks":
+          node.logbooks = editedLogbooks1;
           setSelectedNode(node);
           break;
         default:
@@ -544,19 +719,28 @@ export default function AssetCreation() {
           editedValue,
           editedMake1,
           editedModel1,
+          editedSerialNo1,
           editedCapacity1,
+          editedLocation1,
           editedDescription1,
           editedWarrantyDate1,
           editedSupportDate1,
           editedImageBytes1,
-          editedCategory1
+          editedCategory1,
+          editedUnit1,
+          editedDepertment1,
+          editedGroups1,
+          editedLogbooks1
         )
       );
     }
   };
   const createInitialData = (rootName, level = 0) => ({
-    id: "root",
-    name: rootName,
+    id: `M${new Date()
+      .toISOString()
+      .replace(/[-:T.Z]/g, "")
+      .slice(0, 19)}`,
+    assetName: rootName,
     node_level: level,
     children: [],
   });
@@ -594,26 +778,27 @@ export default function AssetCreation() {
     <TreeItem
       key={nodes.id}
       nodeId={nodes.id}
-      label={nodes.name}
+      label={nodes.assetName}
       onClick={() => handleNodeClick(nodes)}
       onContextMenu={(e) => handleContextMenu(e, nodes)}
     >
       {Array.isArray(nodes.children)
-        ? nodes.children.map((node) => renderTree(node))
+        ? nodes.children?.map((node) => renderTree(node))
         : null}
     </TreeItem>
   );
 
   const handleNodeClick = (node) => {
-    console.log("left click ", node.name);
+    console.log("left click ", node.assetName);
 
     setSelectedNode(node);
+    setSelectedLogbooksLocal(node);
     setClickedNode(node);
     setShowAddItemButton(false);
   };
 
   const handleContextMenu = (event, node) => {
-    console.log("Right click ", node.name);
+    console.log("Right click ", node.assetName);
 
     event.preventDefault();
     event.stopPropagation();
@@ -634,6 +819,20 @@ export default function AssetCreation() {
   };
 
   const handleChildNodeAdd = async () => {
+    if (childNodeId.trim() === "") {
+      // toast.current.show({
+      //   severity: "error",
+      //   summary: "Error",
+      //   detail: "Please enter a node name.",
+      // });
+      setsnackbarSeverity("error");
+      setSnackbarText("Please enter a Asset ID !");
+      setSnackbarOpen(true);
+      setCategoryError(true);
+      setIsError(true);
+      setIsError(true);
+      return;
+    }
     if (childNodeName.trim() === "") {
       // toast.current.show({
       //   severity: "error",
@@ -655,9 +854,11 @@ export default function AssetCreation() {
     }
     if (childNodeName.trim() !== "" && selectedNode) {
       const parentNodeId =
-        selectedNode.id === "root" ? selectedNode.name : selectedNode.id;
-      const newChildNodeId = `${parentNodeId}/${childNodeName.trim()}`;
-
+        (selectedNode.id === selectedNode.id.charAt(0)) === "M"
+          ? selectedNode.assetName
+          : selectedNode.id;
+      //const newChildNodeId = `${parentNodeId}/${childNodeName.trim()}`;
+      const newChildNodeId = childNodeId?.trim();
       // Check if the child node name is unique within the selected node's hierarchy
       const selectedNodeIdParts = parentNodeId.split("/");
       const nodeNameAlreadyExists = selectedNodeIdParts.some(
@@ -683,7 +884,7 @@ export default function AssetCreation() {
       if (
         selectedNode.children.some(
           (child) =>
-            child.name.toLowerCase() === childNodeName.trim().toLowerCase()
+            child.assetName.toLowerCase() === childNodeName.trim().toLowerCase()
         )
       ) {
         // alert(
@@ -701,15 +902,21 @@ export default function AssetCreation() {
 
       const newChildNode = {
         id: newChildNodeId,
-        name: childNodeName,
+        assetName: childNodeName,
         node_level: selectedNode.node_level + 1,
         make,
         model,
         capacity,
         description,
+        location,
+        unit: selectedUnit,
+        serialno,
         warranty_end_date: warrantyEndDate.format("YYYY-MM-DD"),
         warranty_support_end_date: supportEndDate.format("YYYY-MM-DD"),
-        issue_category_name: selectedCategory,
+        category: selectedCategory,
+        groups: selectedGroups,
+        depertment: selectedDept,
+        logbooks: selectedLogbooks,
         image_file: img_file,
         children: [],
       };
@@ -733,7 +940,7 @@ export default function AssetCreation() {
       setSelectedImage(null);
       setSelectedImageBytes();
       setDescription("");
-      await handlePostData(dataLocal);
+      await handlePostData([dataLocal]);
       setVisible(false);
 
       setsnackbarSeverity();
@@ -765,8 +972,8 @@ export default function AssetCreation() {
         const dataUrl = reader.result;
         const base64String = dataUrl.split(",")[1];
         const byteCharacters = atob(base64String);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
+        const byteNumbers = new Array(byteCharacters?.length);
+        for (let i = 0; i < byteCharacters?.length; i++) {
           byteNumbers[i] = byteCharacters.charCodeAt(i);
         }
         const byteArray = new Uint8Array(byteNumbers);
@@ -786,8 +993,8 @@ export default function AssetCreation() {
         const dataUrl = reader.result;
         const base64String = dataUrl.split(",")[1];
         const byteCharacters = atob(base64String);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
+        const byteNumbers = new Array(byteCharacters?.length);
+        for (let i = 0; i < byteCharacters?.length; i++) {
           byteNumbers[i] = byteCharacters.charCodeAt(i);
         }
         const byteArray = new Uint8Array(byteNumbers);
@@ -804,79 +1011,99 @@ export default function AssetCreation() {
       console.log("No data available to print.");
     }
   };
-  const handlePostData = async (dataLocal) => {
-    console.log("data for post ", dataLocal);
+  //   const handlePostData = async (dataLocal) => {
+  //     console.log("data for post ", dataLocal);
 
-    // try {
-    //   const response = await fetch(
-    //     `http://${DB_IP}/device/admin/saveTree/${plantid}/${selectedProject}`,
-    //     {
-    //       method: "POST",
-    //       headers: {
-    //         "Content-Type": "application/json",
-    //         Authorization: `Bearer ${localStorage.getItem("token")}`,
-    //       },
-    //       body: JSON.stringify(dataLocal),
-    //     }
-    //   );
+  //     // try {
+  //     //   const response = await fetch(
+  //     //     `http://${DB_IP}/device/admin/saveTree/${plantid}/${selectedProject}`,
+  //     //     {
+  //     //       method: "POST",
+  //     //       headers: {
+  //     //         "Content-Type": "application/json",
+  //     //         Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //     //       },
+  //     //       body: JSON.stringify(dataLocal),
+  //     //     }
+  //     //   );
 
-    //   if (response.ok) {
-    //     setPostDataStatus("Data successfully posted!");
-    //     console.log("post completed");
-    //     return true;
-    //   } else {
-    //     setPostDataStatus("Error posting data. Please try again.");
-    //     return false;
-    //   }
-    // } catch (error) {
-    //   console.error("Error posting data:", error);
-    //   setPostDataStatus("Error posting data. Please try again.");
-    //   return false;
-    // }
-  };
+  //     //   if (response.ok) {
+  //     //     setPostDataStatus("Data successfully posted!");
+  //     //     console.log("post completed");
+  //     //     return true;
+  //     //   } else {
+  //     //     setPostDataStatus("Error posting data. Please try again.");
+  //     //     return false;
+  //     //   }
+  //     // } catch (error) {
+  //     //   console.error("Error posting data:", error);
+  //     //   setPostDataStatus("Error posting data. Please try again.");
+  //     //   return false;
+  //     // }
+  //   };
 
-  const handleDeleteData = async () => {
-    console.log("handle Delete call");
-    try {
-      const response = await fetch(
-        `http://${DB_IP}/device/admin/delete/${plantid}/${selectedProject}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
+  //   const handleDeleteData = async () => {
+  //     console.log("handle Delete call");
+  //     try {
+  //       const response = await fetch(
+  //         `http://${DB_IP}/device/admin/delete/${plantid}/${selectedProject}`,
+  //         {
+  //           method: "DELETE",
+  //           headers: {
+  //             Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //             "Content-Type": "application/json",
+  //           },
+  //         }
+  //       );
 
-      if (response.ok) {
-        setPostDataStatus("Data successfully Delete!");
-        console.log("Delete completed");
-      } else {
-        setPostDataStatus("Error posting data. Please try again.");
-      }
-    } catch (error) {
-      console.error("Error Deleting data:", error);
-      setPostDataStatus("Error Deleting data. Please try again.");
-    }
-  };
+  //       if (response.ok) {
+  //         setPostDataStatus("Data successfully Delete!");
+  //         console.log("Delete completed");
+  //       } else {
+  //         setPostDataStatus("Error posting data. Please try again.");
+  //       }
+  //     } catch (error) {
+  //       console.error("Error Deleting data:", error);
+  //       setPostDataStatus("Error Deleting data. Please try again.");
+  //     }
+  //   };
 
   const handleDialogOpen = () => {
     setDelOpen(true);
   };
   const handleDeleteNode = async () => {
-    if (selectedNode && selectedNode.id === "root") {
+    if (selectedNode && selectedNode.id.charAt(0) === "M") {
       // If the selected node is the root, clear all data and hide the right panel
+      if (selectedNode.children.length === 0) {
+        setsnackbarSeverity();
+        setSnackbarText("Asset Deleted Successfully");
+        setSnackbarOpen(true);
+        setCategoryError(true);
+        setData(null);
+        setSelectedNode(null);
 
-      handleDeleteData();
-      setsnackbarSeverity();
-      setSnackbarText("Delete Asset Successfully");
-      setSnackbarOpen(true);
-      setCategoryError(true);
-      setData(null);
-      setSelectedNode(null);
+        setDelOpen(false);
+        return;
+      }
 
-      setDelOpen(false);
+      const success = await deleteAnAssetGroup(selectedNode.id);
+      console.log("delete status ", success);
+      if (success === true) {
+        setsnackbarSeverity();
+        setSnackbarText("Asset Deleted Successfully");
+        setSnackbarOpen(true);
+        setCategoryError(true);
+        setData(null);
+        setSelectedNode(null);
+
+        setDelOpen(false);
+      } else {
+        setsnackbarSeverity("error");
+        setSnackbarText("Failed To Delete");
+
+        setCategoryError(true);
+        setSnackbarOpen(true);
+      }
     } else if (selectedNode) {
       let localData;
 
@@ -892,7 +1119,7 @@ export default function AssetCreation() {
 
       setDataPromise.then(() => {
         // Now you can safely use localData
-        handlePostData(localData);
+        handlePostData([localData]);
       });
 
       setSelectedNode(null);
@@ -925,86 +1152,119 @@ export default function AssetCreation() {
       pagelink: "/admin/DeviceConfigure",
     },
   ];
+  const onAtuogenIdChange = (e, setAutogenId, setChildNodeId) => {
+    const id = `A${new Date()
+      .toISOString()
+      .replace(/[-:T.Z]/g, "")
+      .slice(0, 19)}`;
+
+    if (e.target.checked) {
+      setChildNodeId(id);
+      setDisabledText(true);
+    } else {
+      setDisabledText(false);
+      setChildNodeId("");
+    }
+    setAutogenId(e.target.checked);
+  };
+  const QRcodeGenerator = ({ value, size = 100 }) => {
+    return (
+      <QRCode
+        title={value}
+        // value={value}
+        // level="level"
+        size={100}
+        style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+        value={value}
+        viewBox={`0 0 256 256`}
+      />
+    );
+  };
   return (
-    <Container maxWidth="lg">
-      <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
-        <div className="split-screen" onClick={handleClickOutsideNode}>
-          <div className="left-panel">
-            <div id="create-device-tree">
-              {data === null && (
-                <>
-                  <Textfield
-                    className="textInput"
-                    label="Enter Device Group Name"
-                    variant="outlined"
-                    value={rootNodeName}
-                    onChange={(e) => setRootNodeName(e.target.value)}
-                    style={{
-                      marginTop: "0.6rem",
-                      marginLeft: "2%",
-                      width: "360px",
-                    }}
-                  />
-                  <br></br>
-                  <CustomButton
-                    style={{
-                      marginLeft: "2%",
-                      width: "360px",
-                      marginTop: "0.2rem",
-                    }}
-                    className="button"
-                    variant="contained"
-                    color="primary"
-                    onClick={handleRootNodeCreate}
-                    buttontext={"Create Device Group"}
-                  ></CustomButton>
-                </>
-              )}
+    <>
+      {!showCreation ? (
+        <Container maxWidth="lg">
+          <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
+            <div className="split-screen" onClick={handleClickOutsideNode}>
+              <div className="left-panel">
+                <div id="create-device-tree">
+                  {data === null && (
+                    <>
+                      <Textfield
+                        className="textInput"
+                        label="Enter Device Group Name"
+                        variant="outlined"
+                        value={rootNodeName}
+                        onChange={(e) => setRootNodeName(e.target.value)}
+                        style={{
+                          marginTop: "0.6rem",
+                          marginLeft: "2%",
+                          width: "360px",
+                        }}
+                      />
+                      <br></br>
+                      <CustomButton
+                        style={{
+                          marginLeft: "2%",
+                          width: "360px",
+                          marginTop: "0.2rem",
+                        }}
+                        className="button"
+                        variant="contained"
+                        color="primary"
+                        onClick={handleRootNodeCreate}
+                        buttontext={"Create Device Group"}
+                      ></CustomButton>
+                    </>
+                  )}
 
-              {data !== null && (
-                <div className="treeViewContainer">
-                  <div
-                    style={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <Chip
-                      sx={{
-                        marginLeft: "5px",
-                        // fontSize: "0.9rem",
-                        marginBottom: "15px",
-                      }}
-                      label="Device Tree:"
-                      color="info"
-                      //variant="outlined"
-                    />
-                    <Chip
-                      label={
-                        <div>
-                          <InfoOutlinedIcon fontSize="small" />
-                          Select Device to view details
-                        </div>
-                      }
-                    />
-                  </div>
-                  <Divider sx={{ marginBottom: "0.6rem", opacity: 0.8 }} />
-                  <CustomTreeView
-                    data={data}
-                    renderTree={renderTree}
-                    handleNodeClick={handleNodeClick}
-                    handleContextMenu={handleContextMenu}
-                  />
-                  <br />
+                  {data !== null && (
+                    <div className="treeViewContainer">
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <Chip
+                          sx={{
+                            marginLeft: "5px",
+                            // fontSize: "0.9rem",
+                            marginBottom: "15px",
+                          }}
+                          label="Device Tree:"
+                          color="info"
+                          //variant="outlined"
+                        />
+                        <Chip
+                          label={
+                            <div>
+                              <InfoOutlinedIcon fontSize="small" />
+                              Select Device to view details
+                            </div>
+                          }
+                        />
+                      </div>
+                      <Divider sx={{ marginBottom: "0.6rem", opacity: 0.8 }} />
+                      <CustomTreeView
+                        data={data}
+                        renderTree={renderTree}
+                        handleNodeClick={handleNodeClick}
+                        handleContextMenu={handleContextMenu}
+                      />
+                      <br />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
 
-          <div className={`right-panel ${data === null ? "hidden" : ""}`}>
-            {data !== null && selectedNode && (
-              <>
-                {/* <Box style={{ display: "flex" }}>
+              <div className={`right-panel ${data === null ? "hidden" : ""}`}>
+                {data !== null && selectedNode && (
+                  <>
+                    {/* <Box style={{ display: "flex" }}>
               <p className="selectedNodeInfo">
                 {selectedNode
-                  ? `Selected Node: ${selectedNode.name}
+                  ? `Selected Node: ${selectedNode.assetName}
                               `
                   : "Select a node          "}
               </p>
@@ -1040,210 +1300,309 @@ export default function AssetCreation() {
                 )}
             </Box> */}
 
-                <div>
-                  <Dialog
-                    header={`Create Asset for : ${selectedNode.name}`}
-                    open={visible}
-                    style={{}}
-                    fullWidth
-                    onClose={() => setVisible(false)}
-                  >
-                    <DialogTitle
+                    <div>
+                      <Dialog
+                        header={`Create Asset for : ${selectedNode.assetName}`}
+                        visible={visible}
+                        maximizable
+                        style={{ width: "50vw" }}
+                        onHide={() => setVisible(false)}
+                      >
+                        {/* <DialogTitle
                       id="alert-dialog-title"
                       sx={{ fontSize: "1rem", fontWeight: "600" }}
                     >
-                      {`Create Asset for : ${selectedNode.name}`}
-                    </DialogTitle>
-                    <Divider sx={{ opacity: "0.8" }} />
-                    <br />
-                    <center>
-                      <Box
-                        sx={{
-                          minWidth: 10,
-                          maxWidth: 500,
-                        }}
-                      >
-                        <Textfield
-                          required
-                          className="textInput"
-                          label="Asset Name"
-                          variant="outlined"
-                          fullWidth
-                          value={childNodeName}
-                          onChange={(e) => setChildNodeName(e.target.value)}
-                        />
+                      {`Create Asset for : ${selectedNode.assetName}`}
+                    </DialogTitle> */}
+                        <Divider sx={{ opacity: "0.8" }} />
                         <br />
-                        <br />
+                        <center>
+                          <Box
+                            sx={{
+                              minWidth: 10,
+                              maxWidth: 500,
+                            }}
+                          >
+                            {childNodeId && (
+                              <div style={{ height: "100px", width: "100px" }}>
+                                <QRcodeGenerator value={childNodeId} />
+                              </div>
+                            )}
+                            <br></br>
+                            <div style={{ display: "flex" }}>
+                              <Textfield
+                                required
+                                className="textInput"
+                                label="Asset ID"
+                                variant="outlined"
+                                fullWidth
+                                disabled={disabledText}
+                                value={childNodeId}
+                                onChange={(e) => setChildNodeId(e.target.value)}
+                              />
+                              <Checkbox
+                                title={"Auto Generated Id"}
+                                checked={autogenId}
+                                onChange={(e) =>
+                                  onAtuogenIdChange(
+                                    e,
+                                    setAutogenId,
+                                    setChildNodeId
+                                  )
+                                }
+                              />
+                            </div>
 
-                        <Textfield
-                          required
-                          className="textInput"
-                          label="Make"
-                          variant="outlined"
-                          fullWidth
-                          value={make}
-                          onChange={(e) => setMake(e.target.value)}
-                        />
-                        <br />
-                        <br />
-                        <Textfield
-                          required
-                          className="textInput"
-                          label="Model"
-                          variant="outlined"
-                          fullWidth
-                          value={model}
-                          onChange={(e) => setModel(e.target.value)}
-                        />
-                        <br />
-                        <br />
-                        <Textfield
-                          required
-                          className="textInput"
-                          label="Capacity"
-                          variant="outlined"
-                          fullWidth
-                          type="number"
-                          value={capacity}
-                          onChange={(e) => setCapacity(e.target.value)}
-                        />
-                        <br />
-                        <br />
-                        <Textfield
-                          required
-                          className="textInput"
-                          label="Description"
-                          variant="outlined"
-                          fullWidth
-                          multiline
-                          maxRows={4}
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                        />
-                        <br />
-                        <br />
-                        <div style={{ display: "flex", columnGap: "1rem" }}>
-                          <CustomDatePicker
-                            label="Warranty End Date"
-                            value={warrantyEndDate}
-                            onChange={(newDate) => setwarrantyEndDate(newDate)}
-                          />
-
-                          <CustomDatePicker
-                            label="Support End Date"
-                            value={supportEndDate}
-                            onChange={(newDate) => setSupportEndDate(newDate)}
-                          />
-                        </div>
-                        <br />
-
-                        <Select
-                          value={selectedCategory}
-                          onChange={handleCategoryChange}
-                          displayEmpty
-                          inputProps={{
-                            "aria-label": "Select Issue Category",
-                          }}
-                        >
-                          <MenuItem value="">Select Issue Category</MenuItem>
-
-                          {categories.map((category) => (
-                            <MenuItem
-                              key={category.issuecategoryname}
-                              value={category.issuecategoryname}
-                            >
-                              {category.issuecategoryname}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                        <br />
-                        <br />
-                        <div>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImageChange}
-                          />
-                        </div>
-
-                        {selectedImage && (
-                          <div className="image-preview">
-                            Preview:
                             <br />
-                            <img
-                              src={selectedImage}
-                              height="100px"
-                              width="200px"
-                              alt="Preview"
+
+                            <Textfield
+                              required
+                              className="textInput"
+                              label="Asset Name"
+                              variant="outlined"
+                              fullWidth
+                              value={childNodeName}
+                              onChange={(e) => setChildNodeName(e.target.value)}
                             />
-                          </div>
-                        )}
-                        <br />
-                        <br />
-                        <CustomButton
-                          className="button"
-                          variant="contained"
-                          color="primary"
-                          onClick={handleChildNodeAdd}
-                          buttontext={"Add Asset"}
-                        ></CustomButton>
-                      </Box>
-                      <br />
-                      <br />
-                      <br />
-                    </center>
-                  </Dialog>
-                </div>
 
-                {selectedNode && selectedNode.id === "root" && (
-                  <>
-                    <div style={{ display: "flex" }}>
-                      &nbsp;&nbsp;&nbsp;
-                      <div
-                        id="delete-selected-node"
-                        style={{ display: "flex" }}
-                      >
-                        <CustomButton
-                          className="button"
-                          variant="contained"
-                          size={"small"}
-                          color="error" // Use secondary color for delete button
-                          //onClick={handleDeleteNode}
-                          endIcon={<DeleteIcon />}
-                          onClick={handleDialogOpen}
-                          buttontext={"Delete Node"}
-                        ></CustomButton>
-                      </div>
-                      &nbsp;&nbsp;
-                      <div id="add-new-node" style={{ display: "flex" }}>
-                        <CustomButton
-                          className="button"
-                          size={"small"}
-                          variant="contained"
-                          color="secondary" // Use secondary color for delete button
-                          //onClick={handleDeleteNode}
+                            <br />
+                            <br />
 
-                          onClick={() => setVisible(true)}
-                          endIcon={<AddCircleIcon />}
-                          buttontext={"Add Item"}
-                        ></CustomButton>
-                      </div>
+                            <Textfield
+                              required
+                              className="textInput"
+                              label="Make"
+                              variant="outlined"
+                              fullWidth
+                              value={make}
+                              onChange={(e) => setMake(e.target.value)}
+                            />
+                            <br />
+                            <br />
+                            <Textfield
+                              required
+                              className="textInput"
+                              label="Model"
+                              variant="outlined"
+                              fullWidth
+                              value={model}
+                              onChange={(e) => setModel(e.target.value)}
+                            />
+                            <br />
+                            <br />
+                            <Textfield
+                              required
+                              className="textInput"
+                              label="Serial No."
+                              variant="outlined"
+                              fullWidth
+                              value={serialno}
+                              onChange={(e) => setSerialNo(e.target.value)}
+                            />
+                            <br />
+                            <br />
+
+                            <Dropdown
+                              value={selectedCategory}
+                              onChange={(e) => setSelectedCategory(e.value)}
+                              options={["Area", "Building", "Equipment"]}
+                              //optionLabel="name"
+                              showClear
+                              filter
+                              variant="filled"
+                              placeholder="Select a Category"
+                              className="w-full md:w-14rem"
+                            />
+
+                            <br />
+                            <br />
+
+                            <MultiSelect
+                              value={selectedGroups}
+                              onChange={(e) => setSelectedGroups(e.value)}
+                              options={groupList}
+                              // optionLabel="name"
+                              display="chip"
+                              filter
+                              placeholder="Select Groups"
+                              className="w-full md:w-20rem"
+                            />
+                            <br />
+                            <br />
+                            <Dropdown
+                              value={selectedDept}
+                              onChange={(e) => setSelectedDept(e.value)}
+                              options={departmentList}
+                              //optionLabel="name"
+                              showClear
+                              filter
+                              variant="filled"
+                              placeholder="Select a Depertment"
+                              className="w-full md:w-14rem"
+                            />
+                            {/* {departmentList} */}
+                            <br />
+                            <br />
+                            {/* {loading ? } */}
+                            <div
+                              className="Test1"
+                              style={{ display: "inline-flex" }}
+                            >
+                              <MultiSelect
+                                //emptyMessage=""
+                                value={selectedLogbooks}
+                                onChange={(e) => setSelectedLogbooks(e.value)}
+                                options={logbookOptions}
+                                disabled={loading}
+                                // optionLabel="name"
+                                display="chip"
+                                filter
+                                placeholder="Select Logbooks"
+                                className="w-full md:w-20rem"
+                              />
+                              {!loading ? <></> : <CircularProgress />}
+                            </div>
+                            <br />
+                            <br />
+                            <Dropdown
+                              value={selectedUnit}
+                              onChange={(e) => setSelectedUnit(e.value)}
+                              options={["KG", "Litre", "Pound", "Metre"]}
+                              //optionLabel="name"
+                              showClear
+                              filter
+                              variant="filled"
+                              placeholder="Select a unit"
+                              className="w-full md:w-14rem"
+                            />
+                            <br />
+                            <br />
+
+                            <Textfield
+                              required
+                              className="textInput"
+                              label="Capacity"
+                              variant="outlined"
+                              fullWidth
+                              type="number"
+                              value={capacity}
+                              onChange={(e) => setCapacity(e.target.value)}
+                            />
+                            <br />
+                            <br />
+                            <Textfield
+                              required
+                              className="textInput"
+                              label="Loaction"
+                              variant="outlined"
+                              fullWidth
+                              multiline
+                              maxRows={4}
+                              value={location}
+                              onChange={(e) => setLocation(e.target.value)}
+                            />
+
+                            <br />
+                            <br />
+                            <Textfield
+                              required
+                              className="textInput"
+                              label="Description"
+                              variant="outlined"
+                              fullWidth
+                              multiline
+                              maxRows={4}
+                              value={description}
+                              onChange={(e) => setDescription(e.target.value)}
+                            />
+                            <br />
+                            <br />
+                            <div>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleImageChange}
+                              />
+                            </div>
+
+                            {selectedImage && (
+                              <div className="image-preview">
+                                Preview:
+                                <br />
+                                <img
+                                  src={selectedImage}
+                                  height="100px"
+                                  width="200px"
+                                  alt="Preview"
+                                />
+                              </div>
+                            )}
+                            <br />
+                            <br />
+                            <CustomButton
+                              className="button"
+                              variant="contained"
+                              color="primary"
+                              onClick={handleChildNodeAdd}
+                              buttontext={"Add Asset"}
+                            ></CustomButton>
+                          </Box>
+                          <br />
+                          <br />
+                          <br />
+                        </center>
+                      </Dialog>
                     </div>
-                    <br></br>
-                    <Chip
-                      size="large"
-                      sx={{ fontSize: "0.8rem", fontWeight: "600" }}
-                      label={
-                        selectedNode
-                          ? `Selected Asset: 
+
+                    {selectedNode && selectedNode.id.charAt(0) === "M" && (
+                      <>
+                        <div style={{ display: "flex" }}>
+                          &nbsp;&nbsp;&nbsp;
+                          <div
+                            id="delete-selected-node"
+                            style={{ display: "flex" }}
+                          >
+                            <CustomButton
+                              className="button"
+                              variant="contained"
+                              size={"small"}
+                              color="error" // Use secondary color for delete button
+                              //onClick={handleDeleteNode}
+                              endIcon={<DeleteIcon />}
+                              onClick={handleDialogOpen}
+                              buttontext={"Delete Node"}
+                            ></CustomButton>
+                          </div>
+                          &nbsp;&nbsp;
+                          <div id="add-new-node" style={{ display: "flex" }}>
+                            <CustomButton
+                              className="button"
+                              size={"small"}
+                              variant="contained"
+                              color="secondary" // Use secondary color for delete button
+                              //onClick={handleDeleteNode}
+
+                              onClick={() => setVisible(true)}
+                              endIcon={<AddCircleIcon />}
+                              buttontext={"Add Item"}
+                            ></CustomButton>
+                          </div>
+                        </div>
+                        <br></br>
+                        <Chip
+                          size="large"
+                          sx={{ fontSize: "0.8rem", fontWeight: "600" }}
+                          label={
+                            selectedNode
+                              ? `Selected Asset: 
                               `
-                          : "Select a Asset"
-                      }
-                    />
-                    <div>
-                      {isEditing ? (
-                        <>
-                          {/* <Textfield
+                              : "Select a Asset"
+                          }
+                        />
+                        <div>
+                          {isEditing ? (
+                            <>
+                              {/* <Textfield
                                   label="Edit Node Name"
                                   variant="outlined"
                                   value={editedName}
@@ -1263,159 +1622,160 @@ export default function AssetCreation() {
                                   onClick={() => handleCancelNameEdit("Name")}
                                   buttontext={"Cancel"}
                                 ></CustomButton> */}
-                          <FormControl fullWidth>
-                            <InputLabel htmlFor="EditNodeName">
-                              Edit Name
-                            </InputLabel>
-                            <OutlinedInput
-                              autoFocus
-                              autoComplete="Edit Name"
-                              name="Edit Name"
-                              required
-                              fullWidth
-                              id="EditNodeName"
-                              label="Edit Name"
-                              value={editedName}
-                              onChange={(e) => setEditedName(e.target.value)}
-                              endAdornment={
-                                <>
-                                  <Tooltip title="Save">
-                                    <InputAdornment position="end">
-                                      <IconButton
-                                        onClick={() => handleSaveName("Name")}
-                                        edge="end"
-                                      >
-                                        <SaveOutlinedIcon color="success" />
-                                      </IconButton>
-                                    </InputAdornment>
-                                  </Tooltip>
+                              <FormControl fullWidth>
+                                <InputLabel htmlFor="EditNodeName">
+                                  Edit Name
+                                </InputLabel>
+                                <OutlinedInput
+                                  autoFocus
+                                  autoComplete="Edit Name"
+                                  name="Edit Name"
+                                  required
+                                  fullWidth
+                                  id="EditNodeName"
+                                  label="Edit Name"
+                                  value={editedName}
+                                  onChange={(e) =>
+                                    setEditedName(e.target.value)
+                                  }
+                                  endAdornment={
+                                    <>
+                                      <Tooltip title="Save">
+                                        <InputAdornment position="end">
+                                          <IconButton
+                                            onClick={() =>
+                                              handleSaveName("Name")
+                                            }
+                                            edge="end"
+                                          >
+                                            <SaveOutlinedIcon color="success" />
+                                          </IconButton>
+                                        </InputAdornment>
+                                      </Tooltip>
 
-                                  <Tooltip title="Cancel">
-                                    <InputAdornment position="end">
-                                      <IconButton
-                                        onClick={() =>
-                                          handleCancelNameEdit("Name")
-                                        }
-                                        edge="end"
-                                      >
-                                        <CancelOutlinedIcon color="error" />
-                                      </IconButton>
-                                    </InputAdornment>
-                                  </Tooltip>
-                                </>
-                              }
-                            />
-                          </FormControl>
-                        </>
-                      ) : (
-                        <>
-                          <div
-                            className="value-comp"
-                            onClick={() => handleEdit("Name")}
-                          >
-                            {selectedNode.name === ""
-                              ? "NA"
-                              : selectedNode.name}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </>
-                )}
+                                      <Tooltip title="Cancel">
+                                        <InputAdornment position="end">
+                                          <IconButton
+                                            onClick={() =>
+                                              handleCancelNameEdit("Name")
+                                            }
+                                            edge="end"
+                                          >
+                                            <CancelOutlinedIcon color="error" />
+                                          </IconButton>
+                                        </InputAdornment>
+                                      </Tooltip>
+                                    </>
+                                  }
+                                />
+                              </FormControl>
+                            </>
+                          ) : (
+                            <>
+                              <div
+                                className="value-comp"
+                                onClick={() => handleEdit("Name")}
+                              >
+                                {selectedNode.assetName === ""
+                                  ? "NA"
+                                  : selectedNode.assetName}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </>
+                    )}
 
-                {clickedNode &&
-                  selectedNode &&
-                  selectedNode.id !== "root" &&
-                  clickedNode.id !== "root" && (
-                    <div className="dlg">
-                      <div className="clicked-node">
-                        <Card
-                          sx={{
-                            minWidth: 550,
+                    {selectedNode && selectedNode.id.charAt(0) !== "M" && (
+                      <div className="dlg" style={{ overflow: "auto" }}>
+                        <div className="clicked-node">
+                          <Card
+                            sx={{
+                              minWidth: 550,
 
-                            //backgroundColor: "#f4f4f4",
-                            borderRadius: "10px",
-                            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
-                          }}
-                        >
-                          <Box
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              padding: "0.9rem",
+                              //backgroundColor: "#f4f4f4",
+                              borderRadius: "10px",
+                              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
                             }}
                           >
-                            <Chip
-                              size="large"
-                              sx={{ fontSize: "0.8rem", fontWeight: "600" }}
-                              label={
-                                selectedNode
-                                  ? `Selected Asset: ${selectedNode.name}
-                              `
-                                  : "Select a Asset"
-                              }
-                            />
-
-                            <div style={{ display: "flex" }}>
-                              &nbsp;&nbsp;&nbsp;
-                              <div
-                                id="delete-selected-node"
-                                style={{ display: "flex" }}
-                              >
-                                <CustomButton
-                                  className="button"
-                                  variant="contained"
-                                  size={"small"}
-                                  color="error" // Use secondary color for delete button
-                                  //onClick={handleDeleteNode}
-                                  endIcon={<DeleteIcon />}
-                                  onClick={handleDialogOpen}
-                                  buttontext={"Delete Node"}
-                                ></CustomButton>
-                              </div>
-                              &nbsp;&nbsp;
-                              <div
-                                id="add-new-node"
-                                style={{ display: "flex" }}
-                              >
-                                <CustomButton
-                                  className="button"
-                                  size={"small"}
-                                  variant="contained"
-                                  color="secondary" // Use secondary color for delete button
-                                  //onClick={handleDeleteNode}
-
-                                  onClick={() => setVisible(true)}
-                                  endIcon={<AddCircleIcon />}
-                                  buttontext={"Add Item"}
-                                ></CustomButton>
-                              </div>
-                            </div>
-                          </Box>
-                          <Divider sx={{ opacity: 0.8 }} />
-
-                          <div
-                            className="Card-Components"
-                            style={{ padding: "0.9rem" }}
-                          >
-                            <div
+                            <Box
                               style={{
                                 display: "flex",
-                                justifyContent: "flex-end",
+                                justifyContent: "space-between",
+                                padding: "0.9rem",
                               }}
                             >
                               <Chip
-                                // sx={{ flex: "1" }}
+                                size="large"
+                                sx={{ fontSize: "0.8rem", fontWeight: "600" }}
                                 label={
-                                  <div>
-                                    <InfoOutlinedIcon fontSize="small" />
-                                    Click on the fields to edit
-                                  </div>
+                                  selectedNode
+                                    ? `Selected Asset: ${selectedNode.assetName}
+                              `
+                                    : "Select a Asset"
                                 }
                               />
-                            </div>
 
-                            {/* <h3
+                              <div style={{ display: "flex" }}>
+                                &nbsp;&nbsp;&nbsp;
+                                <div
+                                  id="delete-selected-node"
+                                  style={{ display: "flex" }}
+                                >
+                                  <CustomButton
+                                    className="button"
+                                    variant="contained"
+                                    size={"small"}
+                                    color="error" // Use secondary color for delete button
+                                    //onClick={handleDeleteNode}
+                                    endIcon={<DeleteIcon />}
+                                    onClick={handleDialogOpen}
+                                    buttontext={"Delete Node"}
+                                  ></CustomButton>
+                                </div>
+                                &nbsp;&nbsp;
+                                <div
+                                  id="add-new-node"
+                                  style={{ display: "flex" }}
+                                >
+                                  <CustomButton
+                                    className="button"
+                                    size={"small"}
+                                    variant="contained"
+                                    color="secondary" // Use secondary color for delete button
+                                    //onClick={handleDeleteNode}
+
+                                    onClick={() => setVisible(true)}
+                                    endIcon={<AddCircleIcon />}
+                                    buttontext={"Add Item"}
+                                  ></CustomButton>
+                                </div>
+                              </div>
+                            </Box>
+                            <Divider sx={{ opacity: 0.8 }} />
+
+                            <div
+                              className="Card-Components"
+                              style={{ padding: "0.9rem" }}
+                            >
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "flex-end",
+                                }}
+                              >
+                                <Chip
+                                  // sx={{ flex: "1" }}
+                                  label={
+                                    <div>
+                                      <InfoOutlinedIcon fontSize="small" />
+                                      Click on the fields to edit
+                                    </div>
+                                  }
+                                />
+                              </div>
+
+                              {/* <h3
                           style={{
                             marginBottom: "15px",
                             color: "#333",
@@ -1423,30 +1783,64 @@ export default function AssetCreation() {
                         >
                           Node Details:
                         </h3> */}
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <Typography
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                    textAlign: "left",
-                                  }}
+                              {selectedNode.id && (
+                                <div
+                                  style={{ height: "100px", width: "100px" }}
                                 >
-                                  Name:
-                                </Typography>
+                                  <QRcodeGenerator value={selectedNode.id} />
+                                </div>
+                              )}
+                              <br></br>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <Typography
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                      textAlign: "left",
+                                    }}
+                                  >
+                                    ID :{" "}
+                                    {selectedNode.id === "" ||
+                                    selectedNode.id === undefined ||
+                                    selectedNode.id === null
+                                      ? "NA"
+                                      : selectedNode.id}
+                                  </Typography>
+                                </div>
                               </div>
 
-                              <div>
-                                {isEditing ? (
-                                  <>
-                                    {/* <Textfield
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <Typography
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                      textAlign: "left",
+                                    }}
+                                  >
+                                    Name:
+                                  </Typography>
+                                </div>
+
+                                <div>
+                                  {isEditing ? (
+                                    <>
+                                      {/* <Textfield
                                   label="Edit Node Name"
                                   variant="outlined"
                                   value={editedName}
@@ -1466,91 +1860,93 @@ export default function AssetCreation() {
                                   onClick={() => handleCancelNameEdit("Name")}
                                   buttontext={"Cancel"}
                                 ></CustomButton> */}
-                                    <FormControl fullWidth>
-                                      <InputLabel htmlFor="EditNodeName">
-                                        Edit Name
-                                      </InputLabel>
-                                      <OutlinedInput
-                                        autoFocus
-                                        autoComplete="Edit Name"
-                                        name="Edit Name"
-                                        required
-                                        fullWidth
-                                        id="EditNodeName"
-                                        label="Edit Name"
-                                        value={editedName}
-                                        onChange={(e) =>
-                                          setEditedName(e.target.value)
-                                        }
-                                        endAdornment={
-                                          <>
-                                            <Tooltip title="Save">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleSaveName("Name")
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <SaveOutlinedIcon color="success" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
+                                      <FormControl fullWidth>
+                                        <InputLabel htmlFor="EditNodeName">
+                                          Edit Name
+                                        </InputLabel>
+                                        <OutlinedInput
+                                          autoFocus
+                                          autoComplete="Edit Name"
+                                          name="Edit Name"
+                                          required
+                                          fullWidth
+                                          id="EditNodeName"
+                                          label="Edit Name"
+                                          value={editedName}
+                                          onChange={(e) =>
+                                            setEditedName(e.target.value)
+                                          }
+                                          endAdornment={
+                                            <>
+                                              <Tooltip title="Save">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleSaveName("Name")
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <SaveOutlinedIcon color="success" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
 
-                                            <Tooltip title="Cancel">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleCancelNameEdit("Name")
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <CancelOutlinedIcon color="error" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
-                                          </>
-                                        }
-                                      />
-                                    </FormControl>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("Name")}
-                                    >
-                                      {selectedNode.name === ""
-                                        ? "NA"
-                                        : selectedNode.name}
-                                    </div>
-                                  </>
-                                )}
+                                              <Tooltip title="Cancel">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleCancelNameEdit(
+                                                        "Name"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <CancelOutlinedIcon color="error" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+                                            </>
+                                          }
+                                        />
+                                      </FormControl>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Name")}
+                                      >
+                                        {selectedNode.assetName === ""
+                                          ? "NA"
+                                          : selectedNode.assetName}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <p
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                  }}
-                                >
-                                  Make:
-                                </p>
-                              </div>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Make:
+                                  </p>
+                                </div>
 
-                              <div>
-                                {isEditingMake ? (
-                                  <>
-                                    {/* <Textfield
+                                <div>
+                                  {isEditingMake ? (
+                                    <>
+                                      {/* <Textfield
                                   label="Edit Node Name"
                                   variant="outlined"
                                   value={editedMake}
@@ -1571,90 +1967,94 @@ export default function AssetCreation() {
                                   buttontext={"Cancel"}
                                 ></CustomButton> */}
 
-                                    <FormControl fullWidth>
-                                      <InputLabel htmlFor="EditNodeName">
-                                        Edit Make
-                                      </InputLabel>
-                                      <OutlinedInput
-                                        autoFocus
-                                        autoComplete="Edit Make"
-                                        name="Edit Make"
-                                        required
-                                        fullWidth
-                                        id="EditNodeName"
-                                        label="Edit Make"
-                                        value={editedMake}
-                                        onChange={(e) =>
-                                          setEditedMake(e.target.value)
-                                        }
-                                        endAdornment={
-                                          <>
-                                            <Tooltip title="Save">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleSaveName("Make")
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <SaveOutlinedIcon color="success" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
+                                      <FormControl fullWidth>
+                                        <InputLabel htmlFor="EditNodeName">
+                                          Edit Make
+                                        </InputLabel>
+                                        <OutlinedInput
+                                          autoFocus
+                                          autoComplete="Edit Make"
+                                          name="Edit Make"
+                                          required
+                                          fullWidth
+                                          id="EditNodeName"
+                                          label="Edit Make"
+                                          value={editedMake}
+                                          onChange={(e) =>
+                                            setEditedMake(e.target.value)
+                                          }
+                                          endAdornment={
+                                            <>
+                                              <Tooltip title="Save">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleSaveName("Make")
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <SaveOutlinedIcon color="success" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
 
-                                            <Tooltip title="Cancel">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleCancelNameEdit("Make")
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <CancelOutlinedIcon color="error" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
-                                          </>
-                                        }
-                                      />
-                                    </FormControl>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("Make")}
-                                    >
-                                      {selectedNode.make === ""
-                                        ? "NA"
-                                        : selectedNode.make}
-                                    </div>
-                                  </>
-                                )}
+                                              <Tooltip title="Cancel">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleCancelNameEdit(
+                                                        "Make"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <CancelOutlinedIcon color="error" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+                                            </>
+                                          }
+                                        />
+                                      </FormControl>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Make")}
+                                      >
+                                        {selectedNode.Make === "" ||
+                                        selectedNode.Make === undefined ||
+                                        selectedNode.Make === null
+                                          ? "NA"
+                                          : selectedNode.Make}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <p
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                  }}
-                                >
-                                  Model:
-                                </p>
-                              </div>
-                              <div>
-                                {isEditingModel ? (
-                                  <>
-                                    {/* <Textfield
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Model:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingModel ? (
+                                    <>
+                                      {/* <Textfield
                                   label="Edit Node Name"
                                   variant="outlined"
                                   value={editedModel}
@@ -1675,92 +2075,593 @@ export default function AssetCreation() {
                                   buttontext={"Cancel"}
                                 ></CustomButton> */}
 
-                                    <FormControl fullWidth>
-                                      <InputLabel htmlFor="EditNodeName">
-                                        Edit Model
-                                      </InputLabel>
-                                      <OutlinedInput
-                                        autoFocus
-                                        autoComplete="Edit Model"
-                                        name="Edit Model"
-                                        required
-                                        fullWidth
-                                        id="EditNodeName"
-                                        label="Edit Model"
-                                        value={editedModel}
-                                        onChange={(e) =>
-                                          setEditedModel(e.target.value)
-                                        }
-                                        endAdornment={
-                                          <>
-                                            <Tooltip title="Save">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleSaveName("Model")
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <SaveOutlinedIcon color="success" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
+                                      <FormControl fullWidth>
+                                        <InputLabel htmlFor="EditNodeName">
+                                          Edit Model
+                                        </InputLabel>
+                                        <OutlinedInput
+                                          autoFocus
+                                          autoComplete="Edit Model"
+                                          name="Edit Model"
+                                          required
+                                          fullWidth
+                                          id="EditNodeName"
+                                          label="Edit Model"
+                                          value={editedModel}
+                                          onChange={(e) =>
+                                            setEditedModel(e.target.value)
+                                          }
+                                          endAdornment={
+                                            <>
+                                              <Tooltip title="Save">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleSaveName("Model")
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <SaveOutlinedIcon color="success" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
 
-                                            <Tooltip title="Cancel">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleCancelNameEdit(
-                                                      "Model"
-                                                    )
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <CancelOutlinedIcon color="error" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
-                                          </>
+                                              <Tooltip title="Cancel">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleCancelNameEdit(
+                                                        "Model"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <CancelOutlinedIcon color="error" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+                                            </>
+                                          }
+                                        />
+                                      </FormControl>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Model")}
+                                      >
+                                        {selectedNode.model === "" ||
+                                        selectedNode.model === undefined ||
+                                        selectedNode.model === null
+                                          ? "NA"
+                                          : selectedNode.model}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Serial No:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingSerialNo ? (
+                                    <>
+                                      <FormControl fullWidth>
+                                        <InputLabel htmlFor="EditNodeName">
+                                          Edit Serial No
+                                        </InputLabel>
+                                        <OutlinedInput
+                                          autoFocus
+                                          autoComplete="Edit Serial No"
+                                          name="Edit Serial No"
+                                          required
+                                          fullWidth
+                                          id="EditNodeName"
+                                          label="Edit Serial No"
+                                          value={editedSerialNo}
+                                          onChange={(e) =>
+                                            setEditedSerialNo(e.target.value)
+                                          }
+                                          endAdornment={
+                                            <>
+                                              <Tooltip title="Save">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleSaveName("SerialNo")
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <SaveOutlinedIcon color="success" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+
+                                              <Tooltip title="Cancel">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleCancelNameEdit(
+                                                        "SerialNo"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <CancelOutlinedIcon color="error" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+                                            </>
+                                          }
+                                        />
+                                      </FormControl>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("SerialNo")}
+                                      >
+                                        {selectedNode.serialno === "" ||
+                                        selectedNode.serialno === undefined ||
+                                        selectedNode.serialno === null
+                                          ? "NA"
+                                          : selectedNode.serialno}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Category:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingCatagory ? (
+                                    <>
+                                      <Dropdown
+                                        value={editedCategory}
+                                        onChange={(e) =>
+                                          setEditedCategory(e.value)
                                         }
+                                        options={[
+                                          "Area",
+                                          "Building",
+                                          "Equipment",
+                                        ]}
+                                        //optionLabel="name"
+                                        showClear
+                                        filter
+                                        variant="filled"
+                                        placeholder="Select a Category"
+                                        className="w-full md:w-14rem"
                                       />
-                                    </FormControl>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("Model")}
-                                    >
-                                      {selectedNode.model === ""
-                                        ? "NA"
-                                        : selectedNode.model}
-                                    </div>
-                                  </>
-                                )}
+
+                                      <Tooltip title="Save">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleSaveName("Catagory")
+                                          }
+                                          edge="end"
+                                        >
+                                          <SaveOutlinedIcon color="success" />
+                                        </IconButton>
+                                      </Tooltip>
+
+                                      <Tooltip title="Cancel">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleCancelNameEdit("Catagory")
+                                          }
+                                          edge="end"
+                                        >
+                                          <CancelOutlinedIcon color="error" />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Catagory")}
+                                      >
+                                        {selectedNode.category === "" ||
+                                        selectedNode.category === undefined ||
+                                        selectedNode.category === null
+                                          ? "NA"
+                                          : selectedNode.category}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <p
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                  }}
-                                >
-                                  Capacity:
-                                </p>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Groups:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingGroups ? (
+                                    <>
+                                      {/* <Dropdown
+                                    value={editedGroups}
+                                    onChange={(e) => setEditedGroups(e.value)}
+                                    options={["Area", "Building", "Equipment"]}
+                                    //optionLabel="name"
+                                    showClear
+                                    filter
+                                    variant="filled"
+                                    placeholder="Select a Category"
+                                    className="w-full md:w-14rem"
+                                  /> */}
+                                      <MultiSelect
+                                        value={editedGroups}
+                                        onChange={(e) =>
+                                          setEditedGroups(e.value)
+                                        }
+                                        options={groupList}
+                                        // optionLabel="name"
+                                        display="chip"
+                                        filter
+                                        placeholder="Select Groups"
+                                        className="w-full md:w-20rem"
+                                      />
+
+                                      <Tooltip title="Save">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleSaveName("Groups")
+                                          }
+                                          edge="end"
+                                        >
+                                          <SaveOutlinedIcon color="success" />
+                                        </IconButton>
+                                      </Tooltip>
+
+                                      <Tooltip title="Cancel">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleCancelNameEdit("Groups")
+                                          }
+                                          edge="end"
+                                        >
+                                          <CancelOutlinedIcon color="error" />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Groups")}
+                                      >
+                                        {selectedNode.groups?.length === 0 ? (
+                                          "NA"
+                                        ) : (
+                                          <Stack direction="row" spacing={1}>
+                                            {selectedNode.groups?.map(
+                                              (option, index) => (
+                                                <Chip
+                                                  key={index}
+                                                  label={option}
+                                                />
+                                              )
+                                            )}
+                                          </Stack>
+                                        )}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
                               </div>
-                              <div>
-                                {isEditingCapacity ? (
-                                  <>
-                                    {/* <Textfield
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Depertment:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingDepertment ? (
+                                    <>
+                                      <Dropdown
+                                        value={editedDepertment}
+                                        onChange={(e) =>
+                                          setEditedDepertment(e.value)
+                                        }
+                                        options={departmentList}
+                                        //optionLabel="name"
+                                        showClear
+                                        filter
+                                        variant="filled"
+                                        placeholder="Select a Depertment"
+                                        className="w-full md:w-14rem"
+                                      />
+
+                                      <Tooltip title="Save">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleSaveName("Depertment")
+                                          }
+                                          edge="end"
+                                        >
+                                          <SaveOutlinedIcon color="success" />
+                                        </IconButton>
+                                      </Tooltip>
+
+                                      <Tooltip title="Cancel">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleCancelNameEdit("Depertment")
+                                          }
+                                          edge="end"
+                                        >
+                                          <CancelOutlinedIcon color="error" />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Depertment")}
+                                      >
+                                        {selectedNode.depertment ?? "NA"}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Logbooks:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingLogbooks ? (
+                                    <>
+                                      <MultiSelect
+                                        value={editedLogbooks}
+                                        onChange={(e) =>
+                                          setEditedLogbooks(e.value)
+                                        }
+                                        options={logbookOptions}
+                                        // optionLabel="name"
+                                        display="chip"
+                                        filter
+                                        placeholder="Select Logbooks"
+                                        className="w-full md:w-20rem"
+                                      />
+
+                                      <Tooltip title="Save">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleSaveName("Logbooks")
+                                          }
+                                          edge="end"
+                                        >
+                                          <SaveOutlinedIcon color="success" />
+                                        </IconButton>
+                                      </Tooltip>
+
+                                      <Tooltip title="Cancel">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleCancelNameEdit("Logbooks")
+                                          }
+                                          edge="end"
+                                        >
+                                          <CancelOutlinedIcon color="error" />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Logbooks")}
+                                      >
+                                        {selectedNode.logbooks?.length === 0 ||
+                                        selectedNode.logbooks === null ? (
+                                          "NA"
+                                        ) : (
+                                          <Stack direction="row" spacing={1}>
+                                            {selectedNode.logbooks?.map(
+                                              (option, index) => {
+                                                const trimmedOption = option;
+                                                const foundOption =
+                                                  logbookOptions.find(
+                                                    (opt) =>
+                                                      opt.value ===
+                                                      trimmedOption
+                                                  );
+                                                if (foundOption) {
+                                                  return (
+                                                    <Chip
+                                                      key={index}
+                                                      label={foundOption.label}
+                                                    />
+                                                  );
+                                                }
+                                                return null;
+                                              }
+                                            )}
+                                          </Stack>
+                                        )}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Unit:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingUnit ? (
+                                    <>
+                                      <Dropdown
+                                        value={editedUnit}
+                                        onChange={(e) => setEditedUnit(e.value)}
+                                        options={[
+                                          "KG",
+                                          "Litre",
+                                          "Pound",
+                                          "Metre",
+                                        ]}
+                                        //optionLabel="name"
+                                        showClear
+                                        filter
+                                        variant="filled"
+                                        placeholder="Select a unit"
+                                        className="w-full md:w-14rem"
+                                      />
+                                      <Tooltip title="Save">
+                                        <IconButton
+                                          onClick={() => handleSaveName("Unit")}
+                                          edge="end"
+                                        >
+                                          <SaveOutlinedIcon color="success" />
+                                        </IconButton>
+                                      </Tooltip>
+
+                                      <Tooltip title="Cancel">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleCancelNameEdit("Unit")
+                                          }
+                                          edge="end"
+                                        >
+                                          <CancelOutlinedIcon color="error" />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Unit")}
+                                      >
+                                        {selectedNode.unit === "" ||
+                                        selectedNode.unit === undefined ||
+                                        selectedNode.unit === null
+                                          ? "NA"
+                                          : selectedNode.unit}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Capacity:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingCapacity ? (
+                                    <>
+                                      {/* <Textfield
                                   label="Edit Node Name"
                                   variant="outlined"
                                   type="number"
@@ -1784,94 +2685,179 @@ export default function AssetCreation() {
                                   buttontext={"Cancel"}
                                 ></CustomButton> */}
 
-                                    <FormControl fullWidth>
-                                      <InputLabel htmlFor="EditNodeName">
-                                        Edit Capacity
-                                      </InputLabel>
-                                      <OutlinedInput
-                                        autoFocus
-                                        autoComplete="Edit Capacity"
-                                        name="Edit Capacity"
-                                        required
-                                        type="number"
-                                        fullWidth
-                                        id="EditNodeName"
-                                        label="Edit Capacity"
-                                        value={editedCapacity}
-                                        onChange={(e) =>
-                                          setEditedCapacity(e.target.value)
-                                        }
-                                        endAdornment={
-                                          <>
-                                            <Tooltip title="Save">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleSaveName("Capacity")
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <SaveOutlinedIcon color="success" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
+                                      <FormControl fullWidth>
+                                        <InputLabel htmlFor="EditNodeName">
+                                          Edit Capacity
+                                        </InputLabel>
+                                        <OutlinedInput
+                                          autoFocus
+                                          autoComplete="Edit Capacity"
+                                          name="Edit Capacity"
+                                          required
+                                          type="number"
+                                          fullWidth
+                                          id="EditNodeName"
+                                          label="Edit Capacity"
+                                          value={editedCapacity}
+                                          onChange={(e) =>
+                                            setEditedCapacity(e.target.value)
+                                          }
+                                          endAdornment={
+                                            <>
+                                              <Tooltip title="Save">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleSaveName("Capacity")
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <SaveOutlinedIcon color="success" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
 
-                                            <Tooltip title="Cancel">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleCancelNameEdit(
-                                                      "Capacity"
-                                                    )
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <CancelOutlinedIcon color="error" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
-                                          </>
-                                        }
-                                      />
-                                    </FormControl>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("Capacity")}
-                                    >
-                                      {selectedNode.capacity === ""
-                                        ? 0
-                                        : selectedNode.capacity}
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <p
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                  }}
-                                >
-                                  Description:
-                                </p>
+                                              <Tooltip title="Cancel">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleCancelNameEdit(
+                                                        "Capacity"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <CancelOutlinedIcon color="error" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+                                            </>
+                                          }
+                                        />
+                                      </FormControl>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Capacity")}
+                                      >
+                                        {selectedNode.capacity ?? 0}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
                               </div>
 
-                              <div>
-                                {isEditingDescription ? (
-                                  <>
-                                    {/* <Textfield
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Location:
+                                  </p>
+                                </div>
+                                <div>
+                                  {isEditingLocation ? (
+                                    <>
+                                      <FormControl fullWidth>
+                                        <InputLabel htmlFor="EditNodeName">
+                                          Edit Location
+                                        </InputLabel>
+                                        <OutlinedInput
+                                          autoFocus
+                                          autoComplete="Edit Location"
+                                          name="Edit Location"
+                                          required
+                                          fullWidth
+                                          id="EditNodeName"
+                                          label="Edit Location"
+                                          value={editedLocation}
+                                          onChange={(e) =>
+                                            setEditedLocation(e.target.value)
+                                          }
+                                          endAdornment={
+                                            <>
+                                              <Tooltip title="Save">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleSaveName("Location")
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <SaveOutlinedIcon color="success" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+
+                                              <Tooltip title="Cancel">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleCancelNameEdit(
+                                                        "Location"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <CancelOutlinedIcon color="error" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+                                            </>
+                                          }
+                                        />
+                                      </FormControl>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("Location")}
+                                      >
+                                        {selectedNode.location === ""
+                                          ? "NA"
+                                          : selectedNode.location}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  columnGap: "1rem",
+                                  marginBottom: "15px",
+                                }}
+                              >
+                                <div style={{ marginBottom: "0px" }}>
+                                  <p
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginBottom: "0px",
+                                    }}
+                                  >
+                                    Description:
+                                  </p>
+                                </div>
+
+                                <div>
+                                  {isEditingDescription ? (
+                                    <>
+                                      {/* <Textfield
                                   label="Edit Node Name"
                                   variant="outlined"
                                   value={editedDescription}
@@ -1894,183 +2880,189 @@ export default function AssetCreation() {
                                   buttontext={"Cancel"}
                                 ></CustomButton> */}
 
-                                    <FormControl fullWidth>
-                                      <InputLabel htmlFor="EditNodeName">
-                                        Edit Description
-                                      </InputLabel>
-                                      <OutlinedInput
-                                        autoFocus
-                                        autoComplete="Edit Description"
-                                        name="Edit Description"
-                                        required
-                                        fullWidth
-                                        id="EditNodeName"
-                                        label="Edit Description"
-                                        value={editedDescription}
-                                        onChange={(e) =>
-                                          setEditedDescription(e.target.value)
-                                        }
-                                        endAdornment={
-                                          <>
-                                            <Tooltip title="Save">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleSaveName(
-                                                      "Description"
-                                                    )
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <SaveOutlinedIcon color="success" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
+                                      <FormControl fullWidth>
+                                        <InputLabel htmlFor="EditNodeName">
+                                          Edit Description
+                                        </InputLabel>
+                                        <OutlinedInput
+                                          autoFocus
+                                          autoComplete="Edit Description"
+                                          name="Edit Description"
+                                          required
+                                          fullWidth
+                                          id="EditNodeName"
+                                          label="Edit Description"
+                                          value={editedDescription}
+                                          onChange={(e) =>
+                                            setEditedDescription(e.target.value)
+                                          }
+                                          endAdornment={
+                                            <>
+                                              <Tooltip title="Save">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleSaveName(
+                                                        "Description"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <SaveOutlinedIcon color="success" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
 
-                                            <Tooltip title="Cancel">
-                                              <InputAdornment position="end">
-                                                <IconButton
-                                                  onClick={() =>
-                                                    handleCancelNameEdit(
-                                                      "Description"
-                                                    )
-                                                  }
-                                                  edge="end"
-                                                >
-                                                  <CancelOutlinedIcon color="error" />
-                                                </IconButton>
-                                              </InputAdornment>
-                                            </Tooltip>
-                                          </>
+                                              <Tooltip title="Cancel">
+                                                <InputAdornment position="end">
+                                                  <IconButton
+                                                    onClick={() =>
+                                                      handleCancelNameEdit(
+                                                        "Description"
+                                                      )
+                                                    }
+                                                    edge="end"
+                                                  >
+                                                    <CancelOutlinedIcon color="error" />
+                                                  </IconButton>
+                                                </InputAdornment>
+                                              </Tooltip>
+                                            </>
+                                          }
+                                        />
+                                      </FormControl>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() =>
+                                          handleEdit("Description")
                                         }
-                                      />
-                                    </FormControl>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("Description")}
-                                    >
-                                      {selectedNode.description === ""
-                                        ? "NA"
-                                        : selectedNode.description}
-                                    </div>
-                                  </>
-                                )}
+                                      >
+                                        {selectedNode.description === "" ||
+                                        selectedNode.description ===
+                                          undefined ||
+                                        selectedNode.description === null
+                                          ? "NA"
+                                          : selectedNode.description}
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
                               </div>
+
+                              {/* <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              columnGap: "1rem",
+                              marginBottom: "15px",
+                            }}
+                          >
+                            <div style={{ marginBottom: "0px" }}>
+                              <p
+                                style={{
+                                  fontWeight: "bold",
+                                  marginBottom: "0px",
+                                }}
+                              >
+                                Support End Date:
+                              </p>
                             </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <p
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                  }}
-                                >
-                                  Support End Date:
-                                </p>
-                              </div>
 
-                              <div>
-                                {isEditingSupportDate ? (
-                                  <>
-                                    <FormControl fullWidth>
+                            <div>
+                              {isEditingSupportDate ? (
+                                <>
+                                  <FormControl fullWidth>
+                                    <div
+                                      style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <div>
+                                        <CustomDatePicker
+                                          label="Edit Support End Date"
+                                          value={editedSupportDate}
+                                          onChange={(newDate) =>
+                                            setEditedSupportDate(newDate)
+                                          }
+                                        />
+                                      </div>
+
                                       <div
                                         style={{
                                           display: "flex",
                                           alignItems: "center",
                                         }}
                                       >
-                                        <div>
-                                          <CustomDatePicker
-                                            label="Edit Support End Date"
-                                            value={editedSupportDate}
-                                            onChange={(newDate) =>
-                                              setEditedSupportDate(newDate)
-                                            }
-                                          />
-                                        </div>
+                                        <Tooltip title="Save">
+                                          <InputAdornment position="end">
+                                            <IconButton
+                                              onClick={() =>
+                                                handleSaveName("SupportDate")
+                                              }
+                                              edge="end"
+                                            >
+                                              <SaveOutlinedIcon color="success" />
+                                            </IconButton>
+                                          </InputAdornment>
+                                        </Tooltip>
 
-                                        <div
-                                          style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                          }}
-                                        >
-                                          <Tooltip title="Save">
-                                            <InputAdornment position="end">
-                                              <IconButton
-                                                onClick={() =>
-                                                  handleSaveName("SupportDate")
-                                                }
-                                                edge="end"
-                                              >
-                                                <SaveOutlinedIcon color="success" />
-                                              </IconButton>
-                                            </InputAdornment>
-                                          </Tooltip>
-
-                                          <Tooltip title="Cancel">
-                                            <InputAdornment position="end">
-                                              <IconButton
-                                                onClick={() =>
-                                                  handleCancelNameEdit(
-                                                    "SupportDate"
-                                                  )
-                                                }
-                                                edge="end"
-                                              >
-                                                <CancelOutlinedIcon color="error" />
-                                              </IconButton>
-                                            </InputAdornment>
-                                          </Tooltip>
-                                        </div>
+                                        <Tooltip title="Cancel">
+                                          <InputAdornment position="end">
+                                            <IconButton
+                                              onClick={() =>
+                                                handleCancelNameEdit(
+                                                  "SupportDate"
+                                                )
+                                              }
+                                              edge="end"
+                                            >
+                                              <CancelOutlinedIcon color="error" />
+                                            </IconButton>
+                                          </InputAdornment>
+                                        </Tooltip>
                                       </div>
-                                    </FormControl>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("SupportDate")}
-                                    >
-                                      {selectedNode.warranty_support_end_date}
                                     </div>
-                                  </>
-                                )}
-                              </div>
+                                  </FormControl>
+                                </>
+                              ) : (
+                                <>
+                                  <div
+                                    className="value-comp"
+                                    onClick={() => handleEdit("SupportDate")}
+                                  >
+                                    {selectedNode.warranty_support_end_date}
+                                  </div>
+                                </>
+                              )}
                             </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <p
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                  }}
-                                >
-                                  Warranty End Date:
-                                </p>
-                              </div>
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              columnGap: "1rem",
+                              marginBottom: "15px",
+                            }}
+                          >
+                            <div style={{ marginBottom: "0px" }}>
+                              <p
+                                style={{
+                                  fontWeight: "bold",
+                                  marginBottom: "0px",
+                                }}
+                              >
+                                Warranty End Date:
+                              </p>
+                            </div>
 
-                              <div>
-                                {isEditingWarrantyDate ? (
-                                  <>
-                                    {/* <CustomDatePicker
+                            <div>
+                              {isEditingWarrantyDate ? (
+                                <>
+                                  {/* <CustomDatePicker
                                   label="Warranty End Date"
                                   value={editedWarrantyDate}
                                   onChange={(newDate) =>
@@ -2092,173 +3084,82 @@ export default function AssetCreation() {
                                   buttontext={"Cancel"}
                                 ></CustomButton> */}
 
-                                    <FormControl fullWidth>
+                              {/* <FormControl fullWidth>
+                                    <div
+                                      style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <div>
+                                        <CustomDatePicker
+                                          label="Edit Warranty End Date"
+                                          value={editedWarrantyDate}
+                                          onChange={(newDate) =>
+                                            setEditedWarrantyDate(newDate)
+                                          }
+                                        />
+                                      </div>
                                       <div
                                         style={{
                                           display: "flex",
                                           alignItems: "center",
                                         }}
                                       >
-                                        <div>
-                                          <CustomDatePicker
-                                            label="Edit Warranty End Date"
-                                            value={editedWarrantyDate}
-                                            onChange={(newDate) =>
-                                              setEditedWarrantyDate(newDate)
-                                            }
-                                          />
-                                        </div>
-                                        <div
-                                          style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                          }}
-                                        >
-                                          <Tooltip title="Save">
-                                            <InputAdornment position="end">
-                                              <IconButton
-                                                onClick={() =>
-                                                  handleSaveName("WarrantyDate")
-                                                }
-                                                edge="end"
-                                              >
-                                                <SaveOutlinedIcon color="success" />
-                                              </IconButton>
-                                            </InputAdornment>
-                                          </Tooltip>
+                                        <Tooltip title="Save">
+                                          <InputAdornment position="end">
+                                            <IconButton
+                                              onClick={() =>
+                                                handleSaveName("WarrantyDate")
+                                              }
+                                              edge="end"
+                                            >
+                                              <SaveOutlinedIcon color="success" />
+                                            </IconButton>
+                                          </InputAdornment>
+                                        </Tooltip>
 
-                                          <Tooltip title="Cancel">
-                                            <InputAdornment position="end">
-                                              <IconButton
-                                                onClick={() =>
-                                                  handleCancelNameEdit(
-                                                    "WarrantyDate"
-                                                  )
-                                                }
-                                                edge="end"
-                                              >
-                                                <CancelOutlinedIcon color="error" />
-                                              </IconButton>
-                                            </InputAdornment>
-                                          </Tooltip>
-                                        </div>
+                                        <Tooltip title="Cancel">
+                                          <InputAdornment position="end">
+                                            <IconButton
+                                              onClick={() =>
+                                                handleCancelNameEdit(
+                                                  "WarrantyDate"
+                                                )
+                                              }
+                                              edge="end"
+                                            >
+                                              <CancelOutlinedIcon color="error" />
+                                            </IconButton>
+                                          </InputAdornment>
+                                        </Tooltip>
                                       </div>
-                                    </FormControl>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("WarrantyDate")}
-                                    >
-                                      {selectedNode.warranty_end_date}
                                     </div>
-                                  </>
-                                )}
-                              </div>
+                                  </FormControl>
+                                </>
+                              ) : (
+                                <>
+                                  <div
+                                    className="value-comp"
+                                    onClick={() => handleEdit("WarrantyDate")}
+                                  >
+                                    {selectedNode.warranty_end_date}
+                                  </div>
+                                </>
+                              )}
                             </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "1rem",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              <div style={{ marginBottom: "0px" }}>
-                                <p
-                                  style={{
-                                    fontWeight: "bold",
-                                    marginBottom: "0px",
-                                  }}
-                                >
-                                  Issue Category Name:
-                                </p>
-                              </div>
-                              <div>
-                                {isEditingCatagory ? (
-                                  <>
-                                    <Select
-                                      value={editedCategory}
-                                      onChange={handleEditCategoryChange}
-                                      displayEmpty
-                                      inputProps={{
-                                        "aria-label": "Select Issue Category",
-                                      }}
-                                    >
-                                      <MenuItem value="NA">
-                                        Select Issue Category
-                                      </MenuItem>
-                                      {categories.map((category) => (
-                                        <MenuItem
-                                          key={category.issuecategoryname}
-                                          value={category.issuecategoryname}
-                                        >
-                                          {category.issuecategoryname}
-                                        </MenuItem>
-                                      ))}
-                                    </Select>
-                                    {/* <CustomButton
-                                  variant="contained"
-                                  color="primary"
-                                  onClick={() => handleSaveName("Catagory")}
-                                  buttontext={"Save"}
-                                ></CustomButton>
-                                <CustomButton
-                                  variant="contained"
-                                  color="secondary"
-                                  onClick={() =>
-                                    handleCancelNameEdit("Catagory")
-                                  }
-                                  buttontext={"Cancel"}
-                                ></CustomButton> */}
-                                    <Tooltip title="Save">
-                                      <IconButton
-                                        onClick={() =>
-                                          handleSaveName("Catagory")
-                                        }
-                                        edge="end"
-                                      >
-                                        <SaveOutlinedIcon color="success" />
-                                      </IconButton>
-                                    </Tooltip>
+                          </div> */}
 
-                                    <Tooltip title="Cancel">
-                                      <IconButton
-                                        onClick={() =>
-                                          handleCancelNameEdit("Catagory")
-                                        }
-                                        edge="end"
-                                      >
-                                        <CancelOutlinedIcon color="error" />
-                                      </IconButton>
-                                    </Tooltip>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("Catagory")}
-                                    >
-                                      {selectedNode.issue_category_name === ""
-                                        ? "NA"
-                                        : selectedNode.issue_category_name}
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-
-                            <div style={{ marginBottom: "10px" }}>
-                              <div>
-                                {isEditingImageFile ? (
-                                  <>
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      onChange={handleEditImageChange}
-                                    />
-                                    {/* <CustomButton
+                              <div style={{ marginBottom: "10px" }}>
+                                <div>
+                                  {isEditingImageFile ? (
+                                    <>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleEditImageChange}
+                                      />
+                                      {/* <CustomButton
                                     variant="contained"
                                     color="primary"
                                     onClick={() => handleSaveName("ImageFile")}
@@ -2272,73 +3173,73 @@ export default function AssetCreation() {
                                     }
                                     buttontext={"Cancel"}
                                   ></CustomButton> */}
-                                    <Tooltip title="Save">
-                                      <IconButton
-                                        onClick={() =>
-                                          handleSaveName("ImageFile")
-                                        }
-                                        edge="end"
-                                      >
-                                        <SaveOutlinedIcon color="success" />
-                                      </IconButton>
-                                    </Tooltip>
-                                    <Tooltip title="Cancel">
-                                      <IconButton
-                                        onClick={() =>
-                                          handleCancelNameEdit("ImageFile")
-                                        }
-                                        edge="end"
-                                      >
-                                        <CancelOutlinedIcon color="error" />
-                                      </IconButton>
-                                    </Tooltip>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div
-                                      className="value-comp"
-                                      onClick={() => handleEdit("ImageFile")}
-                                    >
-                                      <div
-                                        style={{
-                                          display: "grid",
-                                          justifyItems: "center",
-                                        }}
-                                      >
-                                        <img
-                                          width="240"
-                                          height="150"
-                                          src={
-                                            selectedNode.image_file
-                                              ? `data:image/jpeg;base64,${selectedNode.image_file}`
-                                              : "path/to/placeholder/image.jpg"
+                                      <Tooltip title="Save">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleSaveName("ImageFile")
                                           }
-                                          alt="NoImage"
-                                          style={{ borderRadius: "5px" }}
-                                          onError={(e) => {
-                                            e.target.onerror = null; // Prevent infinite loop
-                                            if (selectedNode.image_file) {
-                                              const base64String =
-                                                arrayBufferToBase64(
-                                                  selectedNode.image_file
-                                                );
-                                              e.target.src = `data:image/jpeg;base64,${base64String}`;
-                                            }
+                                          edge="end"
+                                        >
+                                          <SaveOutlinedIcon color="success" />
+                                        </IconButton>
+                                      </Tooltip>
+                                      <Tooltip title="Cancel">
+                                        <IconButton
+                                          onClick={() =>
+                                            handleCancelNameEdit("ImageFile")
+                                          }
+                                          edge="end"
+                                        >
+                                          <CancelOutlinedIcon color="error" />
+                                        </IconButton>
+                                      </Tooltip>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div
+                                        className="value-comp"
+                                        onClick={() => handleEdit("ImageFile")}
+                                      >
+                                        <div
+                                          style={{
+                                            display: "grid",
+                                            justifyItems: "center",
                                           }}
-                                        />
+                                        >
+                                          <img
+                                            width="240"
+                                            height="150"
+                                            src={
+                                              selectedNode.image_file
+                                                ? `data:image/jpeg;base64,${selectedNode.image_file}`
+                                                : "path/to/placeholder/image.jpg"
+                                            }
+                                            alt="NoImage"
+                                            style={{ borderRadius: "5px" }}
+                                            onError={(e) => {
+                                              e.target.onerror = null; // Prevent infinite loop
+                                              if (selectedNode.image_file) {
+                                                const base64String =
+                                                  arrayBufferToBase64(
+                                                    selectedNode.image_file
+                                                  );
+                                                e.target.src = `data:image/jpeg;base64,${base64String}`;
+                                              }
+                                            }}
+                                          />
+                                        </div>
                                       </div>
-                                    </div>
-                                  </>
-                                )}
+                                    </>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </Card>
+                          </Card>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                {/* <Button
+                    {/* <Button
                             className="button"
                             variant="contained"
                             color="primary"
@@ -2346,8 +3247,8 @@ export default function AssetCreation() {
                           >
                             Print JSON
                           </Button> */}
-                <br></br>
-                {/* <Button
+                    <br></br>
+                    {/* <Button
                             className="button"
                             variant="contained"
                             color="primary"
@@ -2355,45 +3256,68 @@ export default function AssetCreation() {
                           >
                             Save
                           </Button> */}
-                <br />
+                    <br />
 
-                {showAddItemButton && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: buttonPosition.y,
-                      left: buttonPosition.x,
-                      zIndex: 9999,
-                    }}
-                  >
-                    {/* <CustomButton
+                    {showAddItemButton && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: buttonPosition.y,
+                          left: buttonPosition.x,
+                          zIndex: 9999,
+                        }}
+                      >
+                        {/* <CustomButton
                         className="button"
                         variant="contained"
                         color="secondary"
                         onClick={() => setVisible(true)}
                         buttontext={"Add Item"}
                       ></CustomButton> */}
-                  </div>
+                      </div>
+                    )}
+                  </>
                 )}
-              </>
-            )}
-          </div>
-
-          <CustomDialog
-            open={delOpen}
-            setOpen={setDelOpen}
-            proceedButtonText={"YES"}
-            proceedButtonClick={handleDeleteNode}
-            cancelButtonText={"NO"}
-          ></CustomDialog>
-          <SnackbarComponent
-            openPopup={snackbarOpen}
-            setOpenPopup={setSnackbarOpen}
-            dialogMessage={snackbarText}
-            snackbarSeverity={snackbarSeverity}
-          ></SnackbarComponent>
+              </div>
+              <Fab
+                color="primary"
+                aria-label="add"
+                //className="fab-animation"
+                style={{
+                  position: "fixed",
+                  bottom: 16,
+                  right: 16,
+                  animation: "fadeIn 0.5s ease-in-out",
+                }}
+                onClick={() => {
+                  //console.log("Suraj ", rowData.groupId);
+                  //   setAssetGroupId(null);
+                  setShowCreation(true);
+                }}
+              >
+                <ArrowBackIosIcon />
+              </Fab>
+              <CustomDialog
+                open={delOpen}
+                setOpen={setDelOpen}
+                proceedButtonText={"YES"}
+                proceedButtonClick={handleDeleteNode}
+                cancelButtonText={"NO"}
+              ></CustomDialog>
+              <SnackbarComponent
+                openPopup={snackbarOpen}
+                setOpenPopup={setSnackbarOpen}
+                dialogMessage={snackbarText}
+                snackbarSeverity={snackbarSeverity}
+              ></SnackbarComponent>
+            </div>
+          </Card>
+        </Container>
+      ) : (
+        <div>
+          <AssetMasterTest></AssetMasterTest>
         </div>
-      </Card>
-    </Container>
+      )}
+    </>
   );
 }
