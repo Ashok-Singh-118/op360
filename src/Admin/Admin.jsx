@@ -467,7 +467,7 @@ export default function Admin() {
   const onRowUnselect = (event) => {
     toast.current.show({
       severity: "warn",
-      summary: "Product Unselected",
+      summary: "User Unselected",
       detail: `Name: ${event.data.name}`,
       life: 3000,
     });
@@ -989,7 +989,7 @@ export default function Admin() {
 
         {/* <UserTable users={rows}></UserTable> */}
 
-        <MyContext.Provider allUsers={rows}></MyContext.Provider>
+        {/* <MyContext.Provider allUsers={rows}></MyContext.Provider> */}
       </div>
     </Container>
   );
