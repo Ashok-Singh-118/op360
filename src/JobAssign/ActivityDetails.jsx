@@ -634,16 +634,16 @@ const handleCopyToAllPerformers=async(event)=>
   
   if(isfirstRowIndividuals)
   {
-    console.log("Toggle is checked i.e Individuals")
+     console.log("The first row is of type Individuals")
     if(currentActivityDetailsObject[0].performer.length>0&&currentActivityDetailsObject[0].approver.length>0)
     {
       let currentperformer=currentActivityDetailsObject[0].performer;
       let currentapprover=currentActivityDetailsObject[0].approver;
       let copyCurrentActivityDetails = [...currentActivityDetailsObject];
       console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-      
-      
-      let modifiedList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
+      let modifiedList=null;
+      try{
+       modifiedList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
         let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
         let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
         console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
@@ -670,6 +670,16 @@ const handleCopyToAllPerformers=async(event)=>
         data.groupOrDept= false
         return data;
     }));
+  }
+  catch(err)
+  {
+    console.log("Error in fetching performer availability: ", err);
+    setSeverityText('Error Copying Activity ! ')
+    setSeverityType('error')
+    setSnackbarOpen(true)
+    setIsLoading(false)
+    return;
+  }
     
     // console.log("Copy List:", modifiedList);
     
@@ -712,10 +722,11 @@ const handleCopyToAllPerformers=async(event)=>
           //data.performer = currentperformer;
           data.approver=currentapprover;
           data.performer=''
-           data.filterSelection= isfirstRowGroup?"usergroup":"department"
+          data.available=false
+          data.filterSelection= isfirstRowGroup?"usergroup":"department"
           data.groupOrDeptName= groupName
           // data.performerType= "Group"
-           data.performerType= isfirstRowGroup?"Group":"Department"
+          data.performerType= isfirstRowGroup?"Group":"Department"
           data.groupOrDept= true
           return data; 
       })
