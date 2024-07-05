@@ -122,11 +122,15 @@ const JobPerformer = () => {
     return scheduledDate;
   };
   const handleDateClick = (obj) => {
-    const match = calenderData.find((dateObj) => {
+    let match = calenderData.find((dateObj) => {
       // Compare the date strings to find a match
-      return dateObj.date === obj.dateStr;
+      return dateObj.date === obj?.dateStr;
     });
-
+    if(!match)
+      match=calenderData.find((dateObj) => {
+        // Compare the date strings to find a match
+        return dateObj.date === obj;
+      });
     if (match) {
       let matchingObjects = allActivityDetails.filter((activity) => {
         const scheduledStartDateTime =
@@ -152,6 +156,11 @@ const JobPerformer = () => {
       setSelectedDate(obj.dateStr);
     }
   };
+  const handleCalendarEventClick=(inf)=>{
+    setTableType(inf.event.extendedProps.performerType)
+    handleDateClick(inf.event.extendedProps.date)
+    
+  }
   const handleSetDateBasedRows=()=>{
     console.log("Handle set date based rows")
     if(selectedDate===null||selectedDate===undefined || selectedDate==='')
@@ -301,6 +310,13 @@ const JobPerformer = () => {
             ...calenderDetails,
             {
               title: activityName,
+              
+              extendedProps:{
+                performerType:activity.performerType,
+                date: getFormattedDate(
+                  activity.scheduledActivityStartTime
+                ).toString()
+              },
               date: getFormattedDate(
                 activity.scheduledActivityStartTime
               ).toString(),
@@ -358,6 +374,7 @@ const JobPerformer = () => {
  }
   useEffect(() => {
     handleCallUseEffectOnValueChange()
+    console.log("Render Trigger")
   }, [renderTrigger]);
  const handleCallUseEffectOnValueChange=async()=>{
   await handleUseeffectFunctions();
@@ -495,7 +512,7 @@ const JobPerformer = () => {
                           selectMirror={true}
                           dayMaxEvents={true}
                           // select={handleDateClick}
-                          //  eventClick={(event)=>{console.log(event)}}
+                            eventClick={(event)=>handleCalendarEventClick(event)}
                           // eventsSet={(events) => setCurrentEvents(events)}
                           //initialEvents={calenderData}
                           events={calenderData}
