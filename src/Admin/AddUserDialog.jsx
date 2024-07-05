@@ -124,16 +124,16 @@ export default function AddUserDialog(props) {
         });
       }
 
-      if (data.workFlowHomePage === "") {
-        errors.value = "WORKFLOW Home Page is required.";
+      // if (data.workFlowHomePage === "") {
+      //   errors.value = "WORKFLOW Home Page is required.";
 
-        toast.current.show({
-          severity: "error",
-          summary: "Error",
-          detail: errors.value,
-          life: 3000,
-        });
-      }
+      //   toast.current.show({
+      //     severity: "error",
+      //     summary: "Error",
+      //     detail: errors.value,
+      //     life: 3000,
+      //   });
+      // }
 
       return errors;
     },
@@ -200,6 +200,7 @@ export default function AddUserDialog(props) {
 
       props.handleAddUser(data);
 
+
       // }
 
       formik.resetForm();
@@ -213,6 +214,8 @@ export default function AddUserDialog(props) {
     formik.setFieldValue("passwordExpiryDuration", 90);
     formik.setFieldValue("password", "user_123");
   }, []);
+
+console.log(formik);
 
   const adminClickHandler = () => {
     if (buttonBackgroundColor === "red") {
@@ -311,7 +314,8 @@ export default function AddUserDialog(props) {
       }
     >
       <Formik enableReinitialize="true"
-      onSubmit={() => console.log(formik.values)}>
+      onSubmit={() => console.log(formik.values)}
+      >
         <form
           onSubmit={formik.handleSubmit}
           // className="flex flex-column gap-2"

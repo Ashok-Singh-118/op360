@@ -15,6 +15,7 @@ import AddDepartmentDialog from "./AddDepartmentDialog";
 import Select from "react-select";
 import { Box, Divider, Grid, Typography } from "@mui/material";
 import MyCheckBoxList from "./components/MyCheckBoxList";
+import { decryptTokenId } from "../helper/AuthService";
 
 export default function UserDashboard(props) {
   const toast = useRef(null);
@@ -261,7 +262,7 @@ export default function UserDashboard(props) {
       submitUser.group = selectedGroups;
 
       //=================Tenant is fetched from session storage=============//
-      // submitUser.tenantId = sessionStorage.getItem("tenantId");
+      submitUser.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
       props.handleUpdateUser(submitUser);
     },

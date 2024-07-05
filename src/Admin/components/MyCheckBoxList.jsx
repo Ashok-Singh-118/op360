@@ -12,9 +12,9 @@ export default function MyCheckBoxList(props) {
 
     setPages(list);
 
-    console.log(pages);
+    // console.log(pages);
 
-    console.log(checkedList);
+    // console.log(checkedList);
 
     setPages(
       list.map((page, index) => {
@@ -25,7 +25,7 @@ export default function MyCheckBoxList(props) {
       })
     );
 
-    console.log(pages);
+    // console.log(pages);
 
   }, [props]);
 
@@ -52,15 +52,15 @@ export default function MyCheckBoxList(props) {
 
             let checked = false;
 
-            console.log(checkedList);
+            // console.log(checkedList);
 
-            console.log(page);
+            // console.log(page);
 
             if(checkedList && checkedList.includes(page.value))
                
                 checked = true;
 
-                console.log(checked);
+                // console.log(checked);
 
               return (
                 <div key={page.key} className="flex align-items-center">
