@@ -90,10 +90,10 @@ export default function Admin() {
 
   // let clickedCellUser = {};
 
-  const usersDataUrl = "http://localhost:8082/usermodule/allusers";
+  const usersDataUrl = "http://localhost:8082/usermodule/allusersbytenantid";
 
   const getTransactionsByUserId =
-    "http://localhost:8082/usermodule/gettransactionbyuserid?userId=";
+    "http://localhost:8082/usermodule/gettransactionbyuseridandtenantid?userId=";
 
   useEffect(() => {
     const fetchData = async () => {
@@ -105,7 +105,7 @@ export default function Admin() {
         },
       };
 
-      await fetch(usersDataUrl, options)
+      await fetch(usersDataUrl+"/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
           let userDataPayload = data.payload;
@@ -136,7 +136,7 @@ export default function Admin() {
         },
       };
 
-      await fetch(getTransactionsByUserId + user.userId, options)
+      await fetch(getTransactionsByUserId + user.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
           setTransactions(data.payload);
@@ -161,7 +161,7 @@ export default function Admin() {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails",
+        "http://localhost:8082/usermodule/getallgroupdetails/"+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -187,8 +187,8 @@ export default function Admin() {
 
     const fetchGroupNamesByUserId = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/getgroupnamesbyuserid?userId=" +
-          selectedUser.userId,
+        "http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=" +
+          selectedUser.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -216,7 +216,7 @@ export default function Admin() {
 
     const fetchAllDepartments = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/getalldeptartments",
+        "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/"+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -240,7 +240,7 @@ export default function Admin() {
     };
 
     const fetchAllWorkflowPageList = async () => {
-      await fetch("http://localhost:8082/usermodule/getallpagemap", options)
+      await fetch("http://localhost:8082/usermodule/getallpagemap?tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data.payload);
@@ -363,7 +363,7 @@ export default function Admin() {
     //=====================TAKE USER INFO FROM SESSION=====================//
     data.createdBy = sessionStorage.getItem("username");
 
-    // data.tenantId = sessionStorage.getItem("tenantId");
+    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
     // data.createdBy = "info@greenwave.co.in";
 
@@ -418,10 +418,13 @@ export default function Admin() {
 
     addUser();
 
-    setUserUpdated(userUpdated === true ? false : true);
+    setUserUpdated(!userUpdated);
   };
 
   const handleUpdateUser = (data) => {
+
+    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+
     const updateUser = async () => {
       const options = {
         method: "POST",

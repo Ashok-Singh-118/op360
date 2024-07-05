@@ -35,6 +35,7 @@ export default function ActivityDetails(props) {
     nextButtonClicked,
     setNextButtonClicked,
     addConnections,
+    saveNodePositions,
     setNodePositionChanged,
     setNodePositionSaved,
     setActivityNodePositions,
@@ -202,48 +203,48 @@ export default function ActivityDetails(props) {
   );
 
 
-    useEffect(() => {
+//     useEffect(() => {
 
-      let edgesData = [];
+//       let edgesData = [];
 
-    console.log(edges);
+//     console.log(edges);
 
-    if (edges) {
-      edgesData = edges.map((edge) => {
-        let source = [];
-        let target = [];
+//     if (edges) {
+//       edgesData = edges.map((edge) => {
+//         let source = [];
+//         let target = [];
 
-        if (task && task.activityList) {
-          source = task.activityList.filter(
-            (activity) => activity.activityId === edge.source
-          );
+//         if (task && task.activityList) {
+//           source = task.activityList.filter(
+//             (activity) => activity.activityId === edge.source
+//           );
 
-          if (source && source.length) source = source[0];
-        }
+//           if (source && source.length) source = source[0];
+//         }
 
-        target = task.activityList.filter(
-          (activity) => activity.activityId === edge.target
-        );
+//         target = task.activityList.filter(
+//           (activity) => activity.activityId === edge.target
+//         );
 
-        if (target && target.length) target = target[0];
+//         if (target && target.length) target = target[0];
 
-        return {
-          taskId: task.taskId,
-          source: source.activityAbrv,
-          sourceId: edge.source,
-          target: target.activityAbrv,
-          targetId: edge.target,
-        };
-      });
+//         return {
+//           taskId: task.taskId,
+//           source: source.activityAbrv,
+//           sourceId: edge.source,
+//           target: target.activityAbrv,
+//           targetId: edge.target,
+//         };
+//       });
 
-      console.log(edgesData);
+//       console.log(edgesData);
 
-        if (edgesData && edgesData.length) {
-        addConnections(edgesData);
-      }
+//         if (edgesData && edgesData.length) {
+//         addConnections(edgesData);
+//       }
 
-}
-    },[edges]);
+// }
+//     },[edges]);
   
 
   // useEffect(() => {
@@ -270,8 +271,33 @@ export default function ActivityDetails(props) {
     [setEdges]);
 
 
+    const onNodeDragStop = () => {
 
+      let nodesData = [];
+
+      if (nodes) {
+
+       nodesData = nodes.map((node) => {
+        
+        return {
+            taskId: task.taskId,
+            activityId: node.id,
+            posX: node.position.x,
+            posY: node.position.y,
+          }
+        });
   
+        console.log(nodesData);
+  
+        if (typeof setActivityNodePositions === "function")
+          setActivityNodePositions(nodesData);
+
+        setNodeDataCreated()  
+
+        // saveNodePositions(nodesData);
+
+    }
+  }
 
   console.log(edges);
   console.log(nodes);
@@ -424,6 +450,9 @@ export default function ActivityDetails(props) {
       if (typeof setActivityConnections === "function")
         setActivityConnections(edgesData);
     }
+
+      // if(edges && edges.length && typeof addConnections === "function")
+      // addConnections(edgesData);
   }, 
   // []
   [edges]
@@ -459,7 +488,7 @@ export default function ActivityDetails(props) {
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
-          // onNodeDragStop={onNodeDragStop}
+          onNodeDragStop={onNodeDragStop}
           nodesDraggable={nodesDraggable}
           edgesUpdatable={edgesUpdatable}
           fitView
