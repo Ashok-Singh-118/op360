@@ -418,6 +418,7 @@ export default function ReportConfigurator() {
                           checked={selectedCells.some(
                             (cel) => cel.cellId === cell.cellId
                           )}
+                          disabled
                         />
                       ) : (
                         <Checkbox
