@@ -153,10 +153,12 @@ const JobPerformer = () => {
     }
   };
   const handleSetDateBasedRows=()=>{
+    console.log("Handle set date based rows")
+    
     let matchingObjects = allActivityDetails.filter((activity) => {
       const scheduledStartDateTime =
         activity.scheduledStartTime.split(",")[0];
-      const scheduledStartDate = scheduledStartDateTime.split("-");
+      const scheduledStartDate = scheduledStartDateTime?.split("-");
       
       
       // Check if the date components match
@@ -301,6 +303,7 @@ const JobPerformer = () => {
               date: getFormattedDate(
                 activity.scheduledActivityStartTime
               ).toString(),
+              color:(activityStatus==='Not Started')?'blue':(activityStatus==='Started'||activityStatus==='Sent For Approval')?'yellow':(activityStatus==='Completed')?'green':'red'
             },
           ];
           if (scheduledStart > twelveHoursLater) {
@@ -471,6 +474,7 @@ const JobPerformer = () => {
                         
                         <FullCalendar
                           themeSystem="bootstrap5"
+                          eventBackgroundColor="red"
                           height="90vh"
                           plugins={[
                             dayGridPlugin,
@@ -490,7 +494,7 @@ const JobPerformer = () => {
                           selectMirror={true}
                           dayMaxEvents={true}
                           // select={handleDateClick}
-                          // eventClick={handleEventClick}
+                          //  eventClick={(event)=>{console.log(event)}}
                           // eventsSet={(events) => setCurrentEvents(events)}
                           //initialEvents={calenderData}
                           events={calenderData}
