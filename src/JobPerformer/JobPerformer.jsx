@@ -154,11 +154,12 @@ const JobPerformer = () => {
   };
   const handleSetDateBasedRows=()=>{
     console.log("Handle set date based rows")
-    
-    let matchingObjects = allActivityDetails.filter((activity) => {
+    if(selectedDate===null||selectedDate===undefined || selectedDate==='')
+        return
+      let matchingObjects = allActivityDetails.filter((activity) => {
       const scheduledStartDateTime =
         activity.scheduledStartTime.split(",")[0];
-      const scheduledStartDate = scheduledStartDateTime?.split("-");
+      const scheduledStartDate = scheduledStartDateTime.split("-");
       
       
       // Check if the date components match
