@@ -152,7 +152,7 @@ const JobAssign = () => {
   const [repeatJobDate, setRepeatJobDate] = useState(dayjs());
   const [repeatInterval, setRepeatInterval] = useState(0);
   const [repeatHour, setRepeatHour] = useState(0);
-  const [repeatMinute, setRepeatMinute] = useState(1);
+  const [repeatMinute, setRepeatMinute] = useState(0);
   const [isRepeatChecked, setIsRepeatChecked] = useState(false);
 
   //For Validation Checks
@@ -213,7 +213,7 @@ const JobAssign = () => {
     setDepartementMap();
 
     //For Repeat Jobs
-    setRepeatJobDate(dayjs());
+    // setRepeatJobDate(dayjs());
     setRepeatInterval(0);
     setRepeatHour(0);
     setRepeatMinute(0);
@@ -1067,7 +1067,7 @@ try{
     setOpenDialog(false);
     setIsSaveDisabled(false)
     setSnackbarOpen(true);
-    setRefreshData(!refreshData);
+    // setRefreshData(!refreshData);
     handleReset();
     // return true;
   };
@@ -1118,7 +1118,7 @@ try{
     console.log("Current Repeat Till Date ", repeatJobDate);
 
     if (dayjs().isAfter(fromdate)) {
-      console.log("From Date always  current datetime ! ");
+      // console.log("From Date always  current datetime ! ");
       console.log("From Date  should not be in past ! ");
       setSeverityText(
         "Job can't be assigned in past ! Selected Time : " +
@@ -1156,6 +1156,7 @@ try{
         finalJob.scheduledJobStartTime,
         finalJob.scheduledJobEndTime
       ); //snackbar info is already grtting invoked in the above method
+      setRefreshData(!refreshData)
       return;
 
       // if(success)
@@ -1853,6 +1854,7 @@ try{
                               </Grid>
                               {isRepeatChecked && (
                                 <RepeatJob
+                                fromdate={fromdate}
                                   repeatJobDate={repeatJobDate}
                                   setRepeatJobDate={setRepeatJobDate}
                                   repeatInterval={repeatInterval}

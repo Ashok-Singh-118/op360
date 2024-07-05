@@ -18,6 +18,7 @@ export async function getuserbyuseridandtenantid(){
           },
         }
       );
+      console.log("Response User:",responseUserGroup)
       return responseUserGroup
     }
     catch(error)
@@ -32,10 +33,9 @@ export async function getgroupnamesbyuserid(){
     const user=sessionStorage.getItem("username")
     const tenantid=decryptTokenId(tenant)
     const performer=decryptTokenId(user)
-
     // const performer=sessionStorage.getItem("username")
     const responseUserGroup = await axios.get(
-      `http://localhost:8082/usermodule/getgroupnamesbyuserid?userId=${performer}`,
+      `http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=${performer}&tenantId=${tenantid}`,
       {
         headers: {
           "Content-Type": "application/json",
@@ -44,6 +44,7 @@ export async function getgroupnamesbyuserid(){
         },
       }
     );
+    console.log("Get groups:",responseUserGroup.data)
     return responseUserGroup
   }
   catch(error)
@@ -59,7 +60,7 @@ export async function fetchJobs(userlist)
       const user=sessionStorage.getItem("username")
       const tenantid=decryptTokenId(tenant)
       const performer=decryptTokenId(user)
-
+      console.log(`http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`)
     const response = await axios.get(
         `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
         {
@@ -69,6 +70,7 @@ export async function fetchJobs(userlist)
           },
         }
       );
+      console.log("Fetched Jobs:",JSON.stringify(response.data))
       return response
     }
     catch(error){

@@ -11,7 +11,7 @@ const CustomTreeView = ({ data, handleNodeClick, handleContextMenu }) => {
         <TreeItem
           key={node.id}
           nodeId={node.id}
-          label={node.name}
+          label={node.assetName}
           onClick={() => handleNodeClick(node)}
           onContextMenu={(e) => handleContextMenu(e, node)}
         >
@@ -23,7 +23,7 @@ const CustomTreeView = ({ data, handleNodeClick, handleContextMenu }) => {
         <TreeItem
           key={node.id}
           nodeId={node.id}
-          label={node.name}
+          label={node.assetName}
           onClick={() => handleNodeClick(node)}
           onContextMenu={(e) => handleContextMenu(e, node)}
         />

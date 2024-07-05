@@ -87,10 +87,8 @@ const JobReviewer = () => {
     const check = row.task.activityList.every((activity) => {
       return activity.actvityStatus === "Completed";
     });
-    const checkSelfJob=row.task.activityList.every((activity) => {
-      return activity.performer === row.approver;
-    })
-    return check || checkSelfJob; // Return the result
+    
+    return check  // Return the result
   };
   const handleUseeffectFunctions=async()=>{
     await fetchData()

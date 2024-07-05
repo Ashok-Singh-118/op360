@@ -29,6 +29,30 @@ export const getAllFormInfo = async () => {
   }
 };
 
+export const getAllActiveFormInfo = async () => {
+  try {
+    const response = await axios.get(
+      "http://localhost:8079/logbook/activeforminfo",
+      // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/RM Preparation/versions/1",
+      // "http://192.168.7.28:8079/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
+      // "http://192.168.7.25:9090/logbooks/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/1",
+      // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
+      {
+        headers: {
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+    return response.data.payload;
+  } catch (error) {
+    console.error("Error fetching forminfo with versions:", error);
+    return null;
+  }
+};
 export const getAllTransactions = async (
   jobId,
   activityId,
