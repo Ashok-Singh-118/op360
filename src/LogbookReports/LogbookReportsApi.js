@@ -2,6 +2,7 @@ import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
 
 const baseUrl = "http://localhost:8079";
+const baseUrl2 = "http://localhost:8082";
 
 let numberOfReportDate = null;
 export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
@@ -25,15 +26,19 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   //   console.log(error);
   // }
   console.log(
-    `${baseUrl}/logbookreport/reportData?fromdate=${getFormattedDate(
-      fromDate
-    )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`
+    `${baseUrl}/logbookreport/reportData/${decryptTokenId(
+      sessionStorage.getItem("tenantId")
+    )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
+      toDate
+    )}&reportName=${reportName}`
   );
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/reportData?fromdate=${getFormattedDate(
-        fromDate
-      )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`,
+      `${baseUrl}/logbookreport/reportData/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
+        toDate
+      )}&reportName=${reportName}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -61,7 +66,9 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
 export const allLogbookReportsApi = async (creator) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/distinctreportnames/${decryptTokenId(sessionStorage.getItem("tenantId"))}?creator=${creator}`,
+      `${baseUrl}/logbookreport/distinctreportnames/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?creator=${creator}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -108,7 +115,9 @@ export const getTransactionsByFormNameAndVersionApi = async (
 ) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/getTransactionsByFormNameAndVersion/${decryptTokenId(sessionStorage.getItem("tenantId"))}?formName=${formName}&version=${version}`,
+      `${baseUrl}/logbookreport/getTransactionsByFormNameAndVersion/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?formName=${formName}&version=${version}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -142,7 +151,9 @@ export const fetchAllFormInfoApi = async () => {
 export const fetchFormInfoApi = async (formName) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/forminfo/${decryptTokenId(sessionStorage.getItem("tenantId"))}/${formName}`,
+      `${baseUrl}/logbookreport/forminfo/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}/${formName}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -160,7 +171,9 @@ export const fetchFormInfoApi = async (formName) => {
 export const fetchCellInfoApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/forminfo/${decryptTokenId(sessionStorage.getItem("tenantId"))}/${formName}/versions/${version}`,
+      `${baseUrl}/logbookreport/forminfo/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}/${formName}/versions/${version}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -182,7 +195,9 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 ) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(sessionStorage.getItem("tenantId"))}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`,
+      `${baseUrl}/logbookreport/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -198,7 +213,9 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 export const forminfoByformNameAndVersionApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/formInfoByformNameAndVersion/${decryptTokenId(sessionStorage.getItem("tenantId"))}?formName=${formName}&version=${version}`,
+      `${baseUrl}/logbookreport/formInfoByformNameAndVersion/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?formName=${formName}&version=${version}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -247,19 +264,24 @@ export const pdfDownloadApi = async (
   index
 ) => {
   try {
-    const response = await axios.get(`${baseUrl}/logbookreport/logbookPdf/${decryptTokenId(sessionStorage.getItem("tenantId"))}`, {
-      headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-      params: {
-        formName,
-        version,
-        fromDate,
-        toDate,
-        index,
-      },
-      responseType: "blob",
-    });
+    const response = await axios.get(
+      `${baseUrl}/logbookreport/logbookPdf/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+        params: {
+          formName,
+          version,
+          fromDate,
+          toDate,
+          index,
+        },
+        responseType: "blob",
+      }
+    );
     return response;
   } catch (error) {
     console.error(error);
@@ -270,7 +292,9 @@ export const pdfDownloadApi = async (
 export const singlePdfDownloadApi = async (formName, version, index) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/singleLogbookPdf/${decryptTokenId(sessionStorage.getItem("tenantId"))}`,
+      `${baseUrl}/logbookreport/singleLogbookPdf/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -295,11 +319,15 @@ export const getTransactionByJobidAndActivityidApi = async (
   activityId
 ) => {
   console.log(
-    `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(sessionStorage.getItem("tenantId"))}?jobId=${jobId}&activityId=${activityId}`
+    `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
+      sessionStorage.getItem("tenantId")
+    )}?jobId=${jobId}&activityId=${activityId}`
   );
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(sessionStorage.getItem("tenantId"))}?jobId=${jobId}&activityId=${activityId}`,
+      `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?jobId=${jobId}&activityId=${activityId}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -318,10 +346,14 @@ export const getTransactionByJobidAndActivityidApi = async (
 export const pdfDetailsApi = async (jobId, activityId) => {
   try {
     console.log(
-      `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(sessionStorage.getItem("tenantId"))}?jobId=${jobId}&activityId=${activityId}`
+      `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?jobId=${jobId}&activityId=${activityId}`
     );
     const response = await axios.get(
-      `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(sessionStorage.getItem("tenantId"))}?jobId=${jobId}&activityId=${activityId}`,
+      `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?jobId=${jobId}&activityId=${activityId}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -351,23 +383,13 @@ export const getActiveFormInfoApi = async () => {
 };
 
 export const getUsersApi = async () => {
-  try {
-    const response = await axios.get(`${baseUrl}/logbookreport/users/${decryptTokenId(sessionStorage.getItem("tenantId"))}`, {
-      headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    });
-    return response.data.payload;
-  } catch (error) {
-    console.error(error);
-    throw error;
-  }
-};
-
-export const getUserWiseReportApi = async (creator) => {
+  console.log(`${baseUrl2}/usermodule/allusers`);
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/userwisereport/${decryptTokenId(sessionStorage.getItem("tenantId"))}?userId=${creator}`,
+      // `${baseUrl}/logbookreport/users/${decryptTokenId(
+      //   sessionStorage.getItem("tenantId")
+      // )}`
+      `${baseUrl2}/usermodule/allusers`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -381,10 +403,37 @@ export const getUserWiseReportApi = async (creator) => {
   }
 };
 
+export const getUserWiseReportApi = async (creator) => {
+  console.log(
+    `${baseUrl}/logbookreport/userwisereport/${decryptTokenId(
+      sessionStorage.getItem("tenantId")
+    )}?userId=${creator}`
+  );
+  try {
+    const response = await axios.get(
+      `${baseUrl}/logbookreport/userwisereport/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?userId=${creator}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+    console.log("response.data.payload", response.data.payload);
+    return response.data.payload;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
 export const getUserWiseReportInfoApi = async (reportName) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/userwisereportinfo/${decryptTokenId(sessionStorage.getItem("tenantId"))}?reportName=${reportName}`,
+      `${baseUrl}/logbookreport/userwisereportinfo/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?reportName=${reportName}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -407,7 +456,9 @@ export const saveLogbookConfigApi = async (
 ) => {
   try {
     const response = await axios.post(
-      `${baseUrl}/logbookreport/insertreport/${decryptTokenId(sessionStorage.getItem("tenantId"))}?reportName=${reportName}`,
+      `${baseUrl}/logbookreport/insertreport/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}?reportName=${reportName}`,
       {
         reportConfig,
         reportData,
@@ -430,7 +481,9 @@ export const saveLogbookConfigApi = async (
 export const getEditableFormInfoApi = async (selectedCity) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/editableforminfo/versions/${decryptTokenId(sessionStorage.getItem("tenantId"))}`,
+      `${baseUrl}/logbookreport/editableforminfo/versions/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,

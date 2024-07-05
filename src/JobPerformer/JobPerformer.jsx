@@ -30,7 +30,7 @@ import listPlugin from "@fullcalendar/list";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
 import axios from "axios";
-import { fetchJobs, getuserbyuseridandtenantid } from "./JobPerformerAPI";
+import { fetchJobs, getgroupnamesbyuserid, getuserbyuseridandtenantid } from "./JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
 import Stats from "./Stats";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
@@ -169,16 +169,18 @@ const JobPerformer = () => {
 
       return yearMatches && monthMatches && dayMatches;
     });
-    if(matchingObjects)
+    if(matchingObjects){
       setDateBasedRows(matchingObjects)
+    }
   }
 
   const fetchData = async () => {
     try {
       const responseUserGroup=await getuserbyuseridandtenantid()
+      const responseUserGroupName=await getgroupnamesbyuserid()
       const responsedata = responseUserGroup.data;
       let dept = responsedata.payload.department;
-      let groups = responsedata.payload.group;
+      let groups = responseUserGroupName.data.payload;
       let userlist = performer.concat(",", dept.trim(), ",", groups.join(","));
       const response=await fetchJobs(userlist)
 
@@ -331,7 +333,9 @@ const JobPerformer = () => {
       setUpcomingActivityCount(upcomingCount);
       handleSetDateBasedRows()
       //changed
-    } catch (error) {}
+    } catch (error) {
+      console.error(error)
+    }
   };
   const handleUseeffectFunctions=async()=>{
     await fetchData()
@@ -345,7 +349,6 @@ const JobPerformer = () => {
   }, []);
  const fetchAllotedPages=async()=>{
   const allotedPages=await fetchAllotedPagesByUserId()
-  console.log("Path in performer:",currentPathName)
   if(!allotedPages.includes(currentPathName)) 
     navigate("/restricted")
  }

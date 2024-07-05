@@ -106,7 +106,6 @@ const handleFilterChange=(event)=>{
           byteNumbers[i] = byteCharacters.charCodeAt(i);
         }
         activityFileContent = new Uint8Array(byteNumbers);
-        console.log("activity file content inside onloadend:", activityFileContent); // This will log the correct content
         setFileContent(activityFileContent);
   
         // Perform operations dependent on activityFileContent here

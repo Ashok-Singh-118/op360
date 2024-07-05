@@ -18,16 +18,14 @@ import {
 } from "@mui/material";
 
 import { getSelectedOptionTask } from "../userhome/UserGroupAPI";
-import { getAssetGroupsList } from "../Logbook Asset/LogbookAssetApi";
+import { getAllAssetGroups, getAssetGroupsList } from "../Logbook Asset/LogbookAssetApi";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import {
   fetchAllApprovers,
-  fetchAllUsers,
-  getAllAssetGroups,
-  getAllGroupId,
-  getAllUserGroupsData,
+  
+  getAllGroupId
   
 } from "./JobAssignAPI";
 import { List } from "@mui/icons-material";
@@ -45,6 +43,7 @@ import { MobileDateTimePicker } from "@mui/x-date-pickers/MobileDateTimePicker";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import {motion} from "framer-motion";
+import { fetchAllUsers } from "../Admin/UserModuleAPi";
 // assetGroup,
 // assetGroupList,
 // selectedOption,
@@ -497,6 +496,7 @@ const JobDetailForModal = ({
   const handleAssetChange = async (event) => {
     console.log("handleAssetChange() called => ", event.target.value);
     setIsLoading(true)
+    setAssetGroup('');
 
     const selected_asset = event.target.value;
     let allAssetGroup_data =await getSelectedOptionTask(event.target.value) //This particular API is returning all assets so need to filter

@@ -143,3 +143,24 @@ export const deleteAnAssetGroup = async (assetgroup) => {
     console.error("Error posting data:", error);
   }
 };
+
+export const getAllAssetGroups = async () => {//!need to import later on
+  try {
+    const tenantId=getTenantID();
+
+    const response = await axios.get(`${API_SERVER_1}/api/assetgroups/${tenantId}`, {
+      headers: {
+        // //Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+      },
+    });
+    if(response.data)
+    {
+      console.log("Current response for AssetGroup : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Asset Groups List with versions:", error);
+    // return null;
+  }
+};
