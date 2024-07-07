@@ -2,15 +2,57 @@ import { Checkbox, Grid, TextField, Typography } from "@mui/material";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 
-const RepeatJob = ({fromDate,repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
+const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
 ,repeatMinute,setRepeatMinute
 }
 ) => {
    //const [date, setDate] = useState(dayjs());
-   console.log('Current Selected FromDate() ',fromDate)
+   console.log('Current Selected FromDate() ',fromdate)
+   console.log('Current Repeat Interval day : ',repeatInterval)
+   useEffect(()=>
+  {
+    setRepeatJobDate(dayjs(fromdate))
+  },[])
+
+
+
+
+  const handleMinuteChange = (e) => {
+    let minutes = Number(e.target.value);
+    if (minutes >= 60) {
+      const additionalHours = Math.floor(minutes / 60);
+      const remainingMinutes = minutes % 60;
+      setRepeatHour(prevHour => {
+        const totalHours = prevHour + additionalHours;
+        if (totalHours >= 24) {
+          const additionalDays = Math.floor(totalHours / 24);
+          setRepeatInterval(prevInterval => prevInterval + additionalDays);
+          return totalHours % 24;
+        }
+        return totalHours;
+      });
+      setRepeatMinute(remainingMinutes);
+    } else {
+      setRepeatMinute(minutes);
+    }
+  };
+
+  const handleHourChange = (e) => {
+    let hours = Number(e.target.value);
+    if (hours >= 24) {
+      const additionalDays = Math.floor(hours / 24);
+      const remainingHours = hours % 24;
+      setRepeatInterval(prevInterval => prevInterval + additionalDays);
+      setRepeatHour(remainingHours);
+    } else {
+      setRepeatHour(hours);
+    }
+  };
+
+  
   return (
     <Grid container spacing={2}>
      
@@ -47,7 +89,8 @@ const RepeatJob = ({fromDate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
           type="number" // Use type "text" to allow input of numbers and decimals
           value={repeatHour}
           // value={elem.numVal ? elem.numVal : ""}
-          onChange={e=>setRepeatHour(e.target.value)}
+          // onChange={e=>setRepeatHour(e.target.value)}
+          onChange={handleHourChange}
           // onBlur={() => onCellValueChange(col)}
           required={true}
           InputProps={{
@@ -66,7 +109,8 @@ const RepeatJob = ({fromDate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
           type="number" // Use type "text" to allow input of numbers and decimals
           value={repeatMinute}
           // value={elem.numVal ? elem.numVal : ""}
-           onChange={e=>setRepeatMinute(e.target.value)}
+          //  onChange={e=>setRepeatMinute(e.target.value)}
+          onChange={handleMinuteChange}
           // onBlur={() => onCellValueChange(col)}
           required={true}
           InputProps={{
@@ -92,7 +136,7 @@ const RepeatJob = ({fromDate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
             // renderInput={(params) => <TextField {...params} />}
             //   disabled={!elem.editable || elem.disabled}
             // openTo="year"
-            //minDate={dayjs() } //!need to check the selected fromdate is given here 
+            minDate={dayjs(fromdate) } //!need to check the selected fromdate is given here 
             format="DD-MM-YYYY HH:mm"
             sx={{ width: "100%" }}
           />

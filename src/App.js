@@ -38,6 +38,7 @@ import WrappedRoutes from "./WrappedRoutes";
 import AdminRoutes from "./AdminRoutes";
 import AssetCreation from "./Asset/AssetCreation";
 import Restricted from "./Restricted/Restricted";
+import AddOrUpdateUser from "./UserModuleUpdated/AddOrUpdateUser";
 
 function App() {
   return (
@@ -50,6 +51,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
           <Route path="Asset" element={<AssetCreation />} />
           <Route path="restricted" element={<Restricted />} />
+          <Route path="addOrUpdateUser" element={<AddOrUpdateUser />} />
           
         </Routes>
       </Router> 
