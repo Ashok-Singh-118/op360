@@ -108,8 +108,7 @@ export default function EventModal({
      
       if (userList) {
         let approverList=[];
-        userList.forEach(user=>{if(
-          user.allotedPages.includes("Job Reviewer"))
+        userList.forEach(user=>{ if (user.allotedPages.some((data)=>data.page.toLowerCase()==='job reviewer'))
           approverList.push(user.userId
             )})
        

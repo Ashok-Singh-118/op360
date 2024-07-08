@@ -1,29 +1,37 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
 
-
+const getTenantID=()=>
+  {
+    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const tenant= decryptTokenId(encryptedTenant)
+    console.log('Current Tenant ID : ',tenant)
+    return tenant;
+  }
 
 export const getAllUserGroupsData = async () => {
-    try {
-      console.log("getAllUserGroupsData() called ");
-  
-      const response = await axios.get(
-        `http://localhost:8082/usermodule/getalldeptartmentsbytenantid/${decryptTokenId(sessionStorage.getItem("tenantId"))}`,
-        {
-          headers: {
-            ////Authorization: "Basic " + encoded,
-            Authorization: `Bearer ${decryptTokenId(sessionStorage.getItem("token"))}`
-          },
-        }
-      );
-      console.log("Current Response for All UserGroups : ",response)
-      //The current response is giving all the groups information not to the selected option
-      return response.data.payload;
-    } catch (error) {
-      console.error("Error for fetching the task dropdown value : ", error);
-      // return null;
-    }
-  };
+  try {
+    console.log("getAllUserGroupsData() called ");
+    const tenantId=getTenantID();
+
+    const response = await axios.get(
+      `http://localhost:8082/usermodule/getallgroupnamesbytenantid/${tenantId}`,
+      {
+        headers: {
+          ////Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+        // params: { tenantId:tenantId }
+      }
+    );
+    console.log("Current Response for All UserGroups : ",response)
+    //The current response is giving all the groups information not to the selected option
+    return response.data.payload;
+  } catch (error) {
+    console.error("Error for fetching the task dropdown value : ", error);
+    // return null;
+  }
+};
   
   
   export const fetchAllUsers = async () => {
@@ -86,4 +94,98 @@ export const getAllUserGroupsData = async () => {
 
     fetchData();
   }
+
+
+  export const getAllGroupDetails= async () => {
+      try {
+        const response = await axios.get(`http://localhost:8082/usermodule/getallgroupdetails/${getTenantID()}`,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+        });
+        console.log("Current Response for All Users : ",response)
+        if(response.data)
+        {
+          console.log("Current response for All Users  : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data.payload;
+        }
+      } catch (error) {
+        console.error("Error fetching Approver List:", error);
+        // return null;
+      }
+    
+  
+
+  }
+
+  export const getAllDepartmentDetails= async () => {
+    try {
+      const response = await axios.get(`http://localhost:8082/usermodule/getalldepartmentdetails/${getTenantID()}`,
+       {
+        headers: {
+          ////Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      console.log("Current Response for All Users : ",response)
+      if(response.data)
+      {
+        console.log("Current response for All Users  : ",response.data.payload)
+        // let approverList=[];
+        // response.data.payload.forEach(user=>{if(
+        //   user.allotedPages.includes("JobReviewer"))
+        //   approverList.push(user.userId
+        //     )})
+        // console.log("Current response for All Approvers  : ",approverList)
+    
+      return response.data.payload;
+      }
+    } catch (error) {
+      console.error("Error fetching Approver List:", error);
+      // return null;
+    }
+  }
+
+
+    export const saveUser= async (userDetails) => {
+      try {
+        const response = await axios.post(`http://localhost:8082/usermodule/adduser`,userDetails,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+        });
+        console.log("Current Response for All Users : ",response)
+        if(response.status===200)
+        {
+          // console.log("Current response for All Users  : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+          console.log('User has been updated or created')
+      
+        return true;
+        }
+      } catch (error) {
+        console.error("Error fetching Approver List:", error);
+        // return null;
+      }
+    }
+  
+
+
+
   

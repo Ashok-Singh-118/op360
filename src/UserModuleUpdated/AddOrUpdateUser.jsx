@@ -15,10 +15,117 @@ import { InputNumber } from 'primereact/inputnumber';
 import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
+import { useEffect } from 'react';
+import { fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveUser } from '../Admin/UserModuleAPi';
+import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
+import dayjs from 'dayjs';
+import { decryptTokenId } from '../helper/AuthService';
+
 
 
 export default function AddOrUpdateUser() {
   const [tabValue, setTabValue] = React.useState('1');
+  const [allGroups,setAllGroups]=useState([])
+  const [allDepartments,setAllDepartments]=useState([])
+ const [allGroupMap,setAllGroupMap]=useState([])
+ const [allDepartmentMap,setAllDepartmentMap]=useState([])
+
+
+  const getAllGroups=async()=>
+  {
+   const user= await getUserByUserId();//! this is for demonstration process
+    console.log('getAllGroups() called')
+    const groupDetails=await getAllGroupDetails();
+    const departmentDetails=await getAllDepartmentDetails();
+    const copyUserDetails={...user}
+
+    if(departmentDetails)
+    {
+      const allDepartments=[]
+      setAllDepartmentMap(departmentDetails);
+
+      departmentDetails.forEach((data)=>
+      {
+        allDepartments.push(data.deptName)
+        
+      })
+      setAllDepartments(allDepartments)
+      // copyUserDetails.department.forEach((data)=>
+      //   {
+      //     const foundDepartment=departmentDetails.find((dept=>dept?.deptId?.trim()===data?.trim()))
+      //     console.log('Found Group : ',foundDepartment?.deptName)
+      //     if(foundDepartment?.deptName)
+      //     {
+      //       allDepartments.push(foundDepartment?.deptName)
+      //     }
+      //   })
+
+      //   copyUserDetails.department=allDepartments
+
+    }
+
+    if(groupDetails)
+    {
+      console.log(groupDetails)
+      const allGroupNames=[]
+      groupDetails.forEach(data=>
+          allGroupNames.push(data.groupName)
+      )
+
+      setAllGroups(allGroupNames)
+      setAllGroupMap(groupDetails)
+
+      
+      const currentUserGroupList=[]
+
+      
+     copyUserDetails.group.forEach((data)=>
+    {
+      const foundGrp=groupDetails.find((group=>group?.groupId?.trim()===data?.trim()))
+      console.log('Found Group : ',foundGrp?.groupName)
+      if(foundGrp?.groupName)
+      {
+        currentUserGroupList.push(foundGrp.groupName)
+      }
+    })
+      copyUserDetails.group=currentUserGroupList
+      console.log('Updated User : ',copyUserDetails)
+      setUserDetails(copyUserDetails)
+   
+    }
+  }
+
+  // const getAllCurrentDepartments=async()=>
+  // {
+  //   console.log('getAllCurrentDepartments() called')
+  //   const departments=await getAllDepartments();
+  //   console.log('Current Departments : ',departments)
+  //   if(departments)
+  //     {
+  //       setAllDepartments(departments)
+
+  //     }
+  // }
+
+  const getUserByUserId=async()=>
+  {
+    console.log('getUserByUserId() called')
+    //!currently assuming the user to be abhishek
+    const allUsers=await fetchAllUsers();
+    const currentUser= allUsers.find((data)=>data.userId==='abhishek.bhowmick@greenwave.co.in')
+    console.log(currentUser)
+    setUserDetails(currentUser)
+    return currentUser;
+  }
+
+  useEffect(()=>
+  {
+    getAllGroups();
+    // getAllCurrentDepartments();
+    
+
+  },[])
+
 
   const handleChange = (event, newValue) => {
     const newTab=parseInt(tabValue)+1
@@ -82,37 +189,45 @@ function createUser(
         allWorkflowPageList:allWorkflowPageList
     };
 }
-
-
+const user=sessionStorage.getItem("username")
+const current_Admin=decryptTokenId(user)
+const currentDate=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
+const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
+const encryptedTenant= sessionStorage.getItem("tenantId");
+const tenant= decryptTokenId(encryptedTenant)
+//!remember only one department is associated with a user
+//! the pages will change
 const [userDetails, setUserDetails] = useState(createUser(
-    'user@gmail.com',
-    'JohnDoe',
-    'password123',
-    '1234567890',
-    'http://g360homepage.com',
-    'http://workflowhomepage.com',
+    '',
+    '',
+    'user_123',
+    '',
+    '',
+    '',
+    false,
     true,
+    currentDate,
+    currentDate,//! this is done when a new user is created
+    current_Admin,
+    current_Admin,
+    '',
     true,
-    '2024-07-05',
-    '2024-07-05',
-    'Admin',
-    'Admin',
-    'Software',
-    true,
-    30,
-    '2024-08-05',
-    '2024-08-05',
-    'tenant123',
-    'JDoe',
-    'internal',
-    ['Admin','Automation'],
+    90,
+    passwordExpiryDate,
+    null,
+    tenant,
+    null,
+    'Workflow',
+    [],
     
-    ['Admin'],
     [],
-    ['Admin'],
     [],
-    ['Activity Reviewer', 'Admin','Asset Master']
+    [],
+    [],
+    []
 ));
+
+
 
 
 const handleInputChange = (e) => {
@@ -128,6 +243,7 @@ const handleInputChange = (e) => {
 
 
 const handleBack = () => {
+  
     if (parseInt(tabValue) > 1) {
       setTabValue((parseInt(tabValue)  - 1).toString());
     }
@@ -137,11 +253,43 @@ const handleBack = () => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
+  const handleUpdateUser=async()=>
+  {
+    console.log('handleUpdateUser() called')
+    const currentUser={...userDetails}//will take care of department later on 
+    const groupIdArray=[]
+    currentUser.group.forEach(data=>
+    {
+      const foundGroupId=allGroupMap.find(group=>group.groupName===data)
+      if(foundGroupId)
+      {
+        groupIdArray.push(foundGroupId.groupId)
+      }
+    }
+    )
+    console.log('Current Group ID Array : ',groupIdArray)
+    currentUser.group=groupIdArray
+    
+    console.log('Final User : ',currentUser)
+    const success=await saveUser(currentUser)
+   
+    if(success)
+    {
+      console.log('User has been updated successfully !')
+    }
+    else{
+      console.log('Error updating user')
+    }
+
+    
+    
+  }
 
 
-  const inactiveStyle = !userDetails.active
-  ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
-  : {};
+
+  // const inactiveStyle = !userDetails.active
+  // ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
+  // : {};
   return (
     <Box sx={{ width: "100%", typography: "body1" }}>
       <TabContext value={tabValue}>
@@ -228,7 +376,7 @@ const handleBack = () => {
                 textOverflow: 'ellipsis',
               }}
                 value={userDetails.group}
-                options={["Admin", "Automation", "Engineer"]}
+                options={allGroups}
                 onChange={(e) => {
                   setUserDetails((prevState) => ({
                     ...prevState,
@@ -255,7 +403,7 @@ const handleBack = () => {
                   department: e.value,
                 }));
               }}
-              options={["Admin", "Administrator", "Software"]}
+              options={allDepartments}
               placeholder="Select a department"
             />
           </div>
@@ -349,59 +497,95 @@ const handleBack = () => {
 
 
 <TabPanel value="3">
-  <div>
+<div>
   <h3>OP360 Pages</h3>
-    <ListBox 
-      filter 
-      multiple
-      value={userDetails.workflowAllottedPageList} 
-      onChange={(e) => {
-        setUserDetails((prevState) => ({
+  <ListBox 
+    filter 
+    multiple
+    value={userDetails.workflowAllottedPageList.map(item => item.page)} 
+    onChange={(e) => {
+      setUserDetails((prevState) => {
+        const updatedDetails = {
           ...prevState,
-          workflowAllottedPageList: e.value,
-        }));
-      }} 
-      options={userDetails.allWorkflowPageList} 
-      itemTemplate={(option) => (
+          workflowAllottedPageList: e.value.map(val => {
+            return prevState.allWorkflowPageList.find(item => item.page === val);
+          }),
+        };
+        const newAllottedPages = [
+          ...new Set([
+            ...updatedDetails.workflowAllottedPageList,
+            ...updatedDetails.g360AllottedPageList
+          ])
+        ];
+        return {
+          ...updatedDetails,
+          allotedPages: newAllottedPages
+        };
+      });
+    }}
+    options={userDetails.allWorkflowPageList.map(item => item.page)} 
+    itemTemplate={(option) => {
+      const item = userDetails.allWorkflowPageList.find(item => item.page === option);
+      return (
         <div>
           <input 
             type="checkbox" 
-            checked={userDetails.workflowAllottedPageList.includes(option)} 
+            checked={userDetails.workflowAllottedPageList.some(selectedItem => selectedItem.page === item.page)} 
             readOnly 
             style={{ marginRight: '0.5rem' }} 
           />
-          {option}
+          {item.aliasName}
         </div>
-      )}
-    />
-  </div>
+      );
+    }}
+  />
+</div>
 
-  <div>
+
+<div>
   <h3>G360 Pages</h3>
-    <ListBox 
-      filter 
-      multiple
-      value={userDetails.g360AllottedPageList} 
-      onChange={(e) => {
-        setUserDetails((prevState) => ({
+  <ListBox 
+    filter 
+    multiple
+    value={userDetails.g360AllottedPageList.map(item => item.page)} 
+    onChange={(e) => {
+      setUserDetails((prevState) => {
+        const updatedDetails = {
           ...prevState,
-          g360AllottedPageList: e.value,
-        }));
-      }} 
-      options={userDetails.allG360PageList} 
-      itemTemplate={(option) => (
+          g360AllottedPageList: e.value.map(val => {
+            return prevState.allG360PageList.find(item => item.page === val);
+          }),
+        };
+        const newAllottedPages = [
+          ...new Set([
+            ...updatedDetails.workflowAllottedPageList,
+            ...updatedDetails.g360AllottedPageList
+          ])
+        ];
+        return {
+          ...updatedDetails,
+          allotedPages: newAllottedPages
+        };
+      });
+    }}
+    options={userDetails.allG360PageList.map(item => item.page)} 
+    itemTemplate={(option) => {
+      const item = userDetails.allG360PageList.find(item => item.page === option);
+      return (
         <div>
           <input 
             type="checkbox" 
-            checked={userDetails.g360AllottedPageList.includes(option)} 
+            checked={userDetails.g360AllottedPageList.some(selectedItem => selectedItem.page === item.page)} 
             readOnly 
             style={{ marginRight: '0.5rem' }} 
           />
-          {option}
+          {item.aliasName}
         </div>
-      )}
-    />
-  </div>
+      );
+    }}
+  />
+</div>
+
 </TabPanel>
 
 
@@ -410,16 +594,20 @@ const handleBack = () => {
 
             <h3>OP360 Homepage</h3>
             <Dropdown
-              value={userDetails.workFlowHomePage}
-              onChange={(e) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  workFlowHomePage: e.value,
-                }));
-              }}
-              options={userDetails.workflowAllottedPageList}
-              placeholder="Select an OP360 Homepage"
-            />
+  value={userDetails.workFlowHomePage}
+  onChange={(e) => {
+    setUserDetails((prevState) => ({
+      ...prevState,
+      workFlowHomePage: e.value,
+    }));
+  }}
+  options={userDetails.workflowAllottedPageList.map(item => ({
+    label: item.aliasName,
+    value: item.page
+  }))}
+  placeholder="Select an OP360 Homepage"
+/>
+
             </div>
 
 
@@ -427,16 +615,19 @@ const handleBack = () => {
 
 <h3>G360 Homepage</h3>
 <Dropdown
-  value={userDetails.g360HomePage}
-  onChange={(e) => {
-    setUserDetails((prevState) => ({
-      ...prevState,
-      g360HomePage: e.value,
-    }));
-  }}
-  options={userDetails.g360AllottedPageList}
-  placeholder="Select a G360 Homepage"
-/>
+    value={userDetails.g360HomePage}
+    onChange={(e) => {
+      setUserDetails((prevState) => ({
+        ...prevState,
+        g360HomePage: e.value,
+      }));
+    }}
+    options={userDetails.g360AllottedPageList.map(item => ({
+      label: item.aliasName,
+      value: item.page
+    }))}
+    placeholder="Select a G360 Homepage"
+  />
 
             </div>
         </TabPanel>
@@ -466,8 +657,8 @@ const handleBack = () => {
 <div style={{ display: 'flex', flexDirection: 'row',alignItems:'center' ,marginBottom:'20px' }}>
   <div style={{ minWidth: '170px', fontWeight: 'bold', marginBottom: '5px' }}>UserGroups</div>
   <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-    {userDetails.workflowAllottedPageList.map((group, index) => (
-      <Chip key={index} label={group}/>
+    {userDetails.group.map((page, index) => (
+      <Chip key={index} label={page}/>
     ))}
   </div>
 </div>
@@ -477,7 +668,7 @@ const handleBack = () => {
   <div style={{ minWidth: '170px', fontWeight: 'bold', marginBottom: '5px' }}>Alloted Pages</div>
   <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
     {userDetails.allotedPages.map((group, index) => (
-      <Chip key={index} label={group}/>
+      <Chip key={index} label={group.page}/>
     ))}
   </div>
 </div>
@@ -510,8 +701,20 @@ const handleBack = () => {
   ) : (
     <CancelIcon style={{ color: 'red' }} />
   )}
+
+ 
 </div>
 
+<center>
+  <Button
+    variant="contained"
+    color="primary"
+    onClick={handleUpdateUser}
+    // disabled={tabValue === "1"}
+  >
+    Update
+    </Button>
+  </center>
 
 
 </TabPanel>
