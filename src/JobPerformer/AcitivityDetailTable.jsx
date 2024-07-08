@@ -133,6 +133,7 @@ const handleFilterChange=(event)=>{
         // Assuming updateJobAndActivity is an async function, await its completion
         if (foundJob) {
           await updateJobAndActivity(foundJob);
+          
           setRenderTrigger(renderTrigger + 1);
         }
       };
@@ -192,8 +193,13 @@ const handleFilterChange=(event)=>{
         }
     });
     setFileContent(null)
+    console.time("Update Processing")
+    console.log("Operation Started")
     await updateJobAndActivity(foundJob)
+    console.log("Operation ended")
+    console.timeEnd("Update Processing")
     setRenderTrigger(renderTrigger+1)
+    console.log("Trigger")
   };
   
   const PaddedPaper = styled(Paper)(({ theme }) => ({
