@@ -369,12 +369,22 @@ export const pdfDetailsApi = async (jobId, activityId) => {
 };
 
 export const getActiveFormInfoApi = async () => {
+  console.log(
+    `${baseUrl}/logbook/activeforminfo?tenantId=${decryptTokenId(
+      sessionStorage.getItem("tenantId")
+    )}`
+  );
   try {
-    const response = await axios.get(`${baseUrl}/logbook/activeforminfo`, {
-      headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    });
+    const response = await axios.get(
+      `${baseUrl}/logbook/activeforminfo?tenantId=${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
     return response.data.payload;
   } catch (error) {
     console.error(error);
@@ -383,13 +393,19 @@ export const getActiveFormInfoApi = async () => {
 };
 
 export const getUsersApi = async () => {
-  console.log(`${baseUrl2}/usermodule/allusers`);
+  console.log(
+    `${baseUrl2}/usermodule/allusersbytenantid/${decryptTokenId(
+      sessionStorage.getItem("tenantId")
+    )}`
+  );
   try {
     const response = await axios.get(
       // `${baseUrl}/logbookreport/users/${decryptTokenId(
       //   sessionStorage.getItem("tenantId")
       // )}`
-      `${baseUrl2}/usermodule/allusers`,
+      `${baseUrl2}/usermodule/allusersbytenantid/${decryptTokenId(
+        sessionStorage.getItem("tenantId")
+      )}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,

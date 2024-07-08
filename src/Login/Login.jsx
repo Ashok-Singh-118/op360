@@ -175,6 +175,7 @@ function Login() {
                     size="medium"
                     sx={{ mb: 3 }}
                     onClick={handleLogin}
+                    autoFocus
                   >
                     Log In
                   </Button>
