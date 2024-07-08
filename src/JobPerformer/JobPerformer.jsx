@@ -377,14 +377,15 @@ const JobPerformer = () => {
     console.log("Render Trigger")
   }, [renderTrigger]);
  const handleCallUseEffectOnValueChange=async()=>{
-  await handleUseeffectFunctions();
   setDisabledButton([])
   setUploadFileDisabled([])
+  
+  await handleUseeffectFunctions();
   }
   useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
-    }, 60000);
+    }, 10000);
 
     return () => clearInterval(interval);
   }, [jobData]);

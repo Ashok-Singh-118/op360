@@ -67,6 +67,13 @@ const [hours, minutes, seconds] = timePart.split(":").map(Number);
   
   return true;
 }
+function delay(seconds) {
+  return new Promise(resolve => {
+      setTimeout(() => {
+          resolve();
+      }, seconds * 1000);
+  });
+}
 
 function handleLinkClick(row)  {
     
@@ -132,9 +139,11 @@ const handleFilterChange=(event)=>{
   
         // Assuming updateJobAndActivity is an async function, await its completion
         if (foundJob) {
-          await updateJobAndActivity(foundJob);
-          
+          await updateJobAndActivity(foundJob).then(()=>{
+           delay(6).then(()=>{
           setRenderTrigger(renderTrigger + 1);
+          })
+        })
         }
       };
   
@@ -157,6 +166,7 @@ const handleFilterChange=(event)=>{
   }
   
   const handleStartButtonClick = async(data) => {
+    console.log("Handle Start Button click")
     setDisabled([...isDisabled,data])
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
@@ -195,10 +205,15 @@ const handleFilterChange=(event)=>{
     setFileContent(null)
     console.time("Update Processing")
     console.log("Operation Started")
-    await updateJobAndActivity(foundJob)
-    console.log("Operation ended")
-    console.timeEnd("Update Processing")
-    setRenderTrigger(renderTrigger+1)
+    await updateJobAndActivity(foundJob).then(()=>{
+     delay(6).then(
+      ()=>{
+      console.log("Operation ended");
+      console.timeEnd("Update Processing");
+      setRenderTrigger(renderTrigger + 1);
+  })
+  })
+  
     console.log("Trigger")
   };
   
@@ -354,7 +369,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
                 <Tooltip title="Upload File">
-                  <IconButton component="label" variant="contained" color="primary" disabled={uploadFileDisabled.includes(row)}>
+                  <IconButton component="label" variant="contained" color="primary" disabled={uploadFileDisabled.some((row)=>{if(row.activityId===uploadFileDisabled.activityId &&row.jobid===uploadFileDisabled.jobid) return true;else return false;})}>
                     <FileUploadIcon   color="primary"/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) =>{ handleFileUpload(e, row)}} />
@@ -380,7 +395,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.some((isDisabledRow)=>{if(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) return true;else return false;})||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
                     
                   }
@@ -450,7 +465,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
                 <Tooltip title="Upload File">
-                  <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
+                  <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.some((row)=>{if(row.activityId===uploadFileDisabled.activityId &&row.jobid===uploadFileDisabled.jobid) return true;else return false;})}>
                     <FileUploadIcon  color="primary"/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
@@ -476,7 +491,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.some((isDisabledRow)=>{if(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) return true;else return false;})||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
                     
                   }
@@ -544,7 +559,7 @@ const handleCloseModal = () => {
                 <TableCell>{row.activityActualend}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
                 <Tooltip title="Upload File">
-                  <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.includes(row)}>
+                  <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.some((row)=>{if(row.activityId===uploadFileDisabled.activityId &&row.jobid===uploadFileDisabled.jobid) return true;else return false;})}>
                     <FileUploadIcon    color="primary"/>
                     <input type="file" style={{ display: "none" }}
                       onChange={(e) => handleFileUpload(e, row)} />
@@ -568,7 +583,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled.includes(row)||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.some((isDisabledRow)=>{if(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) return true;else{console.log("Returned false"); return false;}})||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
                     
                     }
