@@ -128,7 +128,7 @@ export default function TaskHome() {
     };
 
     const fetchData = async () => {
-      await fetch("http://localhost:8082/usermodule/allusers", options)
+      await fetch("http://localhost:8082/usermodule/allusersbytenantid/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
           if (data) {
@@ -158,7 +158,7 @@ export default function TaskHome() {
 
     const fetchAllGroups = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails",
+        "http://localhost:8082/usermodule/getallgroupdetails/"+decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
