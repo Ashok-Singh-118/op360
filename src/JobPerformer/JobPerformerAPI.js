@@ -83,7 +83,7 @@ export async function updateJobAndActivity(job){
       const user=sessionStorage.getItem("username")
       const tenantid=decryptTokenId(tenant)
       const performer=decryptTokenId(user)
-        const response = await axios.put(`http://localhost:8084/tasks/${tenantid}/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
+        const response = await axios.put(`http://localhost:8095/task/addUpdateJobDetails/${tenantid}/${job.task.taskId}`, job,{
             headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,
