@@ -16,10 +16,11 @@ import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useEffect } from 'react';
-import { fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveUser } from '../Admin/UserModuleAPi';
+import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveUser } from '../Admin/UserModuleAPi';
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
+import { useLocation } from 'react-router-dom';
 
 
 
@@ -29,71 +30,112 @@ export default function AddOrUpdateUser() {
   const [allDepartments,setAllDepartments]=useState([])
  const [allGroupMap,setAllGroupMap]=useState([])
  const [allDepartmentMap,setAllDepartmentMap]=useState([])
+ const location=useLocation();
+
+ const user=sessionStorage.getItem("username")
+const current_Admin=decryptTokenId(user)
+const currentDate=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
+const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
+const encryptedTenant= sessionStorage.getItem("tenantId");
+const tenant= decryptTokenId(encryptedTenant)
 
 
-  const getAllGroups=async()=>
-  {
-   const user= await getUserByUserId();//! this is for demonstration process
-    console.log('getAllGroups() called')
-    const groupDetails=await getAllGroupDetails();
-    const departmentDetails=await getAllDepartmentDetails();
-    const copyUserDetails={...user}
+const init = async () => {
+  console.log('Current Admin : ',current_Admin)
+  console.log('Current Tenant : ',tenant)
+  console.log('Current Date : ',currentDate)
+  console.log('Password Expiry Date : ',passwordExpiryDate)
 
-    if(departmentDetails)
-    {
-      const allDepartments=[]
-      setAllDepartmentMap(departmentDetails);
+  // Initialize a default user object
+  let current_user = createUser({
+    userId: "",
+    userName: "",
+    password: "user_123",
+    phone: "",
+    g360HomePage: "",
+    workFlowHomePage: "",
+    g360Admin: false,
+    active: true,
+    createdOn: currentDate,
+    modifiedOn: currentDate, // This is set when a new user is created
+    createdBy: current_Admin,
+    modifiedBy: current_Admin,
+    department: "",
+    firstLoginRequired: true,
+    passwordExpiryDuration: 90,
+    passwordExpiryDate: passwordExpiryDate,
+    lastLogIn: null,
+    tenantId: tenant,
+    group: [],
+    allotedPages: [],
+    g360AllottedPageList: [],
+    workflowAllottedPageList: [],
+    allG360PageList: new Set(),
+    allWorkflowPageList: new Set()
+  });
+  
+  console.log('Current User',current_user)
 
-      departmentDetails.forEach((data)=>
-      {
-        allDepartments.push(data.deptName)
-        
-      })
-      setAllDepartments(allDepartments)
-      // copyUserDetails.department.forEach((data)=>
-      //   {
-      //     const foundDepartment=departmentDetails.find((dept=>dept?.deptId?.trim()===data?.trim()))
-      //     console.log('Found Group : ',foundDepartment?.deptName)
-      //     if(foundDepartment?.deptName)
-      //     {
-      //       allDepartments.push(foundDepartment?.deptName)
-      //     }
-      //   })
+  // If user data is passed through location state, use it
+  if (location.state) {
+    current_user = location.state; // On row click, the user data will be populated, else default state
+  }
 
-      //   copyUserDetails.department=allDepartments
+  const groupDetails = await getAllGroupDetails();
+  const departmentDetails = await getAllDepartmentDetails();
+  const copyUserDetails = { ...current_user };
 
-    }
+  // Process department details
+  if (departmentDetails) {
+    const allDepartments = [];
+    setAllDepartmentMap(departmentDetails);
 
-    if(groupDetails)
-    {
-      console.log(groupDetails)
-      const allGroupNames=[]
-      groupDetails.forEach(data=>
-          allGroupNames.push(data.groupName)
-      )
+    departmentDetails.forEach((data) => {
+      allDepartments.push(data.deptName);
+    });
+    setAllDepartments(allDepartments);
 
-      setAllGroups(allGroupNames)
-      setAllGroupMap(groupDetails)
-
-      
-      const currentUserGroupList=[]
-
-      
-     copyUserDetails.group.forEach((data)=>
-    {
-      const foundGrp=groupDetails.find((group=>group?.groupId?.trim()===data?.trim()))
-      console.log('Found Group : ',foundGrp?.groupName)
-      if(foundGrp?.groupName)
-      {
-        currentUserGroupList.push(foundGrp.groupName)
-      }
-    })
-      copyUserDetails.group=currentUserGroupList
-      console.log('Updated User : ',copyUserDetails)
-      setUserDetails(copyUserDetails)
-   
+    const foundDepartment = departmentDetails.find(
+      (dept) => dept?.deptId?.trim() === copyUserDetails.department
+    );
+    if (foundDepartment) {
+      copyUserDetails.department = foundDepartment;
     }
   }
+
+  // Process group details
+  if (groupDetails) {
+    const allGroupNames = [];
+    groupDetails.forEach((data) => allGroupNames.push(data.groupName));
+
+    setAllGroups(allGroupNames);
+    setAllGroupMap(groupDetails);
+
+    const currentUserGroupList = [];
+    copyUserDetails.group.forEach((data) => {
+      const foundGrp = groupDetails.find(
+        (group) => group?.groupId?.trim() === data?.trim()
+      );
+      if (foundGrp?.groupName) {
+        currentUserGroupList.push(foundGrp.groupName);
+      }
+    });
+
+    copyUserDetails.group = currentUserGroupList;
+  }
+
+  // Fetch all page details and update user object
+  const allPages = await fetchAllPageDetails();
+  if (allPages) {
+    copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
+    copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
+  }
+  console.log('FInal UserDetails before Edit : ',copyUserDetails)
+
+  // Finalize and set the user details
+  setUserDetails(copyUserDetails);
+};
+
 
   // const getAllCurrentDepartments=async()=>
   // {
@@ -120,7 +162,7 @@ export default function AddOrUpdateUser() {
 
   useEffect(()=>
   {
-    getAllGroups();
+    init();
     // getAllCurrentDepartments();
     
 
@@ -132,69 +174,123 @@ export default function AddOrUpdateUser() {
     setTabValue(newTab.toString());
   };
 
-function createUser(
-    userId,
-    userName,
-    password,
-    phone,
-    g360HomePage,
-    workFlowHomePage,
-    g360Admin,
-    active,
-    createdOn,
-    modifiedOn,
-    createdBy,
-    modifiedBy,
-    department,
-    firstLoginRequired,
-    passwordExpiryDuration,
-    passwordExpiryDate,
-    lastLogIn,
-    tenantId,
-    aliasName,
-    source,
-    group ,
-    allotedPages,
-    g360AllottedPageList,
-    workflowAllottedPageList ,
-    allG360PageList ,
-    allWorkflowPageList
-) {
-    return {
-        userId: userId,
-        userName: userName,
-        password: password,
-        phone: phone,
-        g360HomePage: g360HomePage,
-        workFlowHomePage: workFlowHomePage,
-        g360Admin: g360Admin,
-        active: active,
-        createdOn: createdOn,
-        modifiedOn: modifiedOn,
-        createdBy: createdBy,
-        modifiedBy: modifiedBy,
-        department: department,
-        firstLoginRequired: firstLoginRequired,
-        passwordExpiryDuration: passwordExpiryDuration,
-        passwordExpiryDate: passwordExpiryDate,
-        lastLogIn: lastLogIn,
-        tenantId: tenantId,
-        aliasName: aliasName,
-        source: source,
-        group: group,
-        allotedPages: allotedPages,
-        g360AllottedPageList: g360AllottedPageList,
-        workflowAllottedPageList: workflowAllottedPageList,
-        allG360PageList: allG360PageList,
-        allWorkflowPageList:allWorkflowPageList
-    };
+// function createUser(
+//     userId,
+//     userName,
+//     password,
+//     phone,
+//     g360HomePage,
+//     workFlowHomePage,
+//     g360Admin,
+//     active,
+//     createdOn,
+//     modifiedOn,
+//     createdBy,
+//     modifiedBy,
+//     department,
+//     firstLoginRequired,
+//     passwordExpiryDuration,
+//     passwordExpiryDate,
+//     lastLogIn,
+//     tenantId,
+//     aliasName,
+//     source,
+//     group ,
+//     allotedPages,
+//     g360AllottedPageList,
+//     workflowAllottedPageList ,
+//     allG360PageList ,
+//     allWorkflowPageList
+// ) {
+//     return {
+//         userId: userId,
+//         userName: userName,
+//         password: password,
+//         phone: phone,
+//         g360HomePage: g360HomePage,
+//         workFlowHomePage: workFlowHomePage,
+//         g360Admin: g360Admin,
+//         active: active,
+//         createdOn: createdOn,
+//         modifiedOn: modifiedOn,
+//         createdBy: createdBy,
+//         modifiedBy: modifiedBy,
+//         department: department,
+//         firstLoginRequired: firstLoginRequired,
+//         passwordExpiryDuration: passwordExpiryDuration,
+//         passwordExpiryDate: passwordExpiryDate,
+//         lastLogIn: lastLogIn,
+//         tenantId: tenantId,
+//         aliasName: aliasName,
+//         source: source,
+//         group: group,
+//         allotedPages: allotedPages,
+//         g360AllottedPageList: g360AllottedPageList,
+//         workflowAllottedPageList: workflowAllottedPageList,
+//         allG360PageList: allG360PageList,
+//         allWorkflowPageList:allWorkflowPageList
+//     };
+// }
+
+function createUser({
+  userId,
+  userName,
+  password ,
+  phone,
+  g360HomePage,
+  workFlowHomePage,
+  g360Admin,
+  active ,
+  createdOn,
+  modifiedOn,
+  createdBy ,
+  modifiedBy ,
+  department ,
+  firstLoginRequired ,
+  passwordExpiryDuration ,
+  passwordExpiryDate ,
+  lastLogIn,
+  tenantId,
+  group,
+  allotedPages ,
+  g360AllottedPageList,
+  workflowAllottedPageList,
+  allG360PageList,
+  allWorkflowPageList 
+}) {
+  return {
+    userId: userId || '',
+    userName: userName || '',
+    password: password || 'user_123',
+    phone: phone || '',
+    g360HomePage: g360HomePage || '',
+    workFlowHomePage: workFlowHomePage || '',
+    g360Admin: g360Admin || false,
+    active: active|| true,
+    createdOn: createdOn,
+    modifiedOn: modifiedOn,
+    createdBy: createdBy || '',
+    modifiedBy: modifiedBy || '',
+    department: department || '',
+    firstLoginRequired: firstLoginRequired|| true,
+    passwordExpiryDuration: passwordExpiryDuration,
+    passwordExpiryDate: passwordExpiryDate ,
+    lastLogIn: lastLogIn || null,
+    tenantId: tenantId || '',
+    group: group || [],
+    allotedPages: allotedPages || [],
+    g360AllottedPageList: g360AllottedPageList || [],
+    workflowAllottedPageList: workflowAllottedPageList || [],
+    allG360PageList: allG360PageList || new Set(),
+    allWorkflowPageList: allWorkflowPageList || new Set()
+  };
 }
-const user=sessionStorage.getItem("username")
-const current_Admin=decryptTokenId(user)
-const currentDate=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
-const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
-const encryptedTenant= sessionStorage.getItem("tenantId");
-const tenant= decryptTokenId(encryptedTenant)
+
+
+
+// console.log(user);
+
+
 //!remember only one department is associated with a user
 //! the pages will change
 const [userDetails, setUserDetails] = useState(createUser(
@@ -216,15 +312,13 @@ const [userDetails, setUserDetails] = useState(createUser(
     passwordExpiryDate,
     null,
     tenant,
-    null,
-    'Workflow',
     [],
-    
     [],
     [],
     [],
     [],
     []
+  
 ));
 
 
@@ -523,7 +617,8 @@ const handleBack = () => {
         };
       });
     }}
-    options={userDetails.allWorkflowPageList.map(item => item.page)} 
+    options={userDetails?.allWorkflowPageList ? Array.from(userDetails.allWorkflowPageList).map(item => item.page) : []}
+
     itemTemplate={(option) => {
       const item = userDetails.allWorkflowPageList.find(item => item.page === option);
       return (
@@ -568,7 +663,8 @@ const handleBack = () => {
         };
       });
     }}
-    options={userDetails.allG360PageList.map(item => item.page)} 
+    options={userDetails?.allG360PageList ? Array.from(userDetails.allG360PageList).map(item => item.page) : []}
+
     itemTemplate={(option) => {
       const item = userDetails.allG360PageList.find(item => item.page === option);
       return (
