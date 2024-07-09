@@ -213,6 +213,66 @@ export const getAllUserGroupsData = async () => {
         // return null;
       }
     }
+
+
+    export const saveNewGroup= async (group) => {
+      try {
+        const response = await axios.post(`http://localhost:8082/usermodule/addgroup`,group,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+        });
+        console.log("Current Response for All Users : ",response)
+        if(response.status===200)
+        {
+          // console.log("Current response for All Users  : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+          console.log('User has been updated or created')
+      
+        return true;
+        }
+      } catch (error) {
+        console.error("Error fetching Approver List:", error);
+        // return null;
+      }
+    }
+
+
+    export const saveNewDepartment= async (department) => {
+      try {
+        const response = await axios.post(`http://localhost:8082/usermodule/savedepartmentdetails`,department,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+        });
+        console.log("Current Response for All Users : ",response)
+        if(response.status===200)
+        {
+          // console.log("Current response for All Users  : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+          console.log('User has been updated or created')
+      
+        return true;
+        }
+      } catch (error) {
+        console.error("Error fetching Approver List:", error);
+        // return null;
+      }
+    }
   
 
 

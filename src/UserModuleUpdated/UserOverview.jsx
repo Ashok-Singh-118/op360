@@ -953,7 +953,7 @@ export default function UserOverview() {
           color="secondary"
           aria-label="add"
           sx={{ position: "fixed", left: "94%", bottom: "5%" }}
-          onClick={() => setVisible(true)}
+          onClick={() => navigate("/addOrUpdateUser")}
         >
           {/* <AddIcon /> */}
           <i className="pi pi-user-plus"></i>
