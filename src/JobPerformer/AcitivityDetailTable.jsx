@@ -140,9 +140,9 @@ const handleFilterChange=(event)=>{
         // Assuming updateJobAndActivity is an async function, await its completion
         if (foundJob) {
           await updateJobAndActivity(foundJob).then(()=>{
-           delay(6).then(()=>{
+          //  delay(6).then(()=>{
           setRenderTrigger(renderTrigger + 1);
-          })
+          // })
         })
         }
       };
@@ -202,17 +202,19 @@ const handleFilterChange=(event)=>{
             }
         }
     });
+
     setFileContent(null)
     console.time("Update Processing")
     console.log("Operation Started")
-    await updateJobAndActivity(foundJob).then(()=>{
-     delay(6).then(
-      ()=>{
+    await updateJobAndActivity(foundJob)
+    // await updateJobAndActivity(foundJob).then(()=>{
+    //  delay(6).then(
+    //   ()=>{
       console.log("Operation ended");
       console.timeEnd("Update Processing");
-      setRenderTrigger(renderTrigger + 1);
-  })
-  })
+      setRenderTrigger((renderTrigger )=>renderTrigger+ 1);
+  // })
+  // })
   
     console.log("Trigger")
   };
@@ -395,7 +397,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled.some((isDisabledRow)=>{if(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) return true;else return false;})||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid))||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
                     
                   }
@@ -491,7 +493,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled.some((isDisabledRow)=>{if(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) return true;else return false;})||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) )||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
                     
                   }
@@ -583,7 +585,7 @@ const handleCloseModal = () => {
                   <Button
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
-                    disabled={isDisabled.some((isDisabledRow)=>{if(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) return true;else{console.log("Returned false"); return false;}})||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
+                    disabled={isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid))||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
                     {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
                     
                     }

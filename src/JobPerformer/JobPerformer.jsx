@@ -374,18 +374,22 @@ const JobPerformer = () => {
  }
   useEffect(() => {
     handleCallUseEffectOnValueChange()
-    console.log("Render Trigger")
+    
   }, [renderTrigger]);
  const handleCallUseEffectOnValueChange=async()=>{
   setDisabledButton([])
   setUploadFileDisabled([])
   
   await handleUseeffectFunctions();
+  console.log("Trigger rendered::",JSON.stringify(isDisabledButton))
+  
   }
   useEffect(() => {
     const interval = setInterval(() => {
+      
+  console.log("On interval::",JSON.stringify(isDisabledButton))
       handleUseeffectFunctions();
-    }, 10000);
+    }, 5000);
 
     return () => clearInterval(interval);
   }, [jobData]);
