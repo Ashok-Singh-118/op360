@@ -10,7 +10,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { MultiSelect } from 'primereact/multiselect';
 import { Dropdown } from 'primereact/dropdown';
 import { ToggleButton } from 'primereact/togglebutton';
-import { Button, Chip } from '@mui/material';
+import { Button, Chip, IconButton } from '@mui/material';
 import { InputNumber } from 'primereact/inputnumber';
 import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -20,7 +20,11 @@ import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGrou
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Dialog } from 'primereact/dialog';
+
+import HomeIcon from '@mui/icons-material/Home';
 
 
 
@@ -29,7 +33,10 @@ export default function AddOrUpdateUser() {
   const [allGroups,setAllGroups]=useState([])
   const [allDepartments,setAllDepartments]=useState([])
  const [allGroupMap,setAllGroupMap]=useState([])
- const [allDepartmentMap,setAllDepartmentMap]=useState([])
+ const [allDepartmentMap,setAllDepartmentMap]=useState([]) //!will implement this later on
+
+ const [isGroupOrDepartmentEdit,setIsGroupOrDepartmentEdit]=useState(0) //1 means group ,2 means department
+ const [isDialogOpen,setIsDialogOpen]=useState(false)
  const location=useLocation();
 
  const user=sessionStorage.getItem("username")
@@ -38,6 +45,9 @@ const currentDate=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
 const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
 const encryptedTenant= sessionStorage.getItem("tenantId");
 const tenant= decryptTokenId(encryptedTenant)
+const navigate=useNavigate()
+
+
 
 
 const init = async () => {
@@ -78,29 +88,35 @@ const init = async () => {
 
   // If user data is passed through location state, use it
   if (location.state) {
-    current_user = location.state; // On row click, the user data will be populated, else default state
-  }
+    const data = location.state; // On row click, the user data will be populated, else default state
+    let updatedUser = { ...data };
+    delete updatedUser.avatarBgColor; 
+    current_user = updatedUser;
+}
+
 
   const groupDetails = await getAllGroupDetails();
   const departmentDetails = await getAllDepartmentDetails();
+  console.log('Department Details : ',departmentDetails)
   const copyUserDetails = { ...current_user };
 
   // Process department details
   if (departmentDetails) {
-    const allDepartments = [];
-    setAllDepartmentMap(departmentDetails);
+    // const allDepartments = [];
+    // setAllDepartmentMap(departmentDetails);
 
-    departmentDetails.forEach((data) => {
-      allDepartments.push(data.deptName);
-    });
-    setAllDepartments(allDepartments);
+    // departmentDetails.forEach((data) => {
+    //   allDepartments.push(data.deptName);
+    // });
+    // setAllDepartments(allDepartments);
 
-    const foundDepartment = departmentDetails.find(
-      (dept) => dept?.deptId?.trim() === copyUserDetails.department
-    );
-    if (foundDepartment) {
-      copyUserDetails.department = foundDepartment;
-    }
+    // const foundDepartment = departmentDetails.find(
+    //   (dept) => dept?.deptId?.trim() === copyUserDetails.department
+    // );
+    // if (foundDepartment) {
+    //   copyUserDetails.department = foundDepartment;
+    // }
+    setAllDepartments(departmentDetails)
   }
 
   // Process group details
@@ -379,6 +395,12 @@ const handleBack = () => {
     
   }
 
+  const handleGroupDialogOpen=()=>
+  {
+    console.log('handleDialogOpen() called')
+    setIsDialogOpen(true)
+  }
+
 
 
   // const inactiveStyle = !userDetails.active
@@ -387,9 +409,18 @@ const handleBack = () => {
   return (
     <Box sx={{ width: "100%", typography: "body1" }}>
       <TabContext value={tabValue}>
-        {tabValue}
+       
+        <IconButton color="success" onClick={()=>
+            {
+              navigate('/usersoverview')
+            }
+          }>
+                <HomeIcon />
+              </IconButton>
+
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
           <TabList>
+          
             <Tab label="User Information" value="1" />
             <Tab label="Authentication" value="2" />
             <Tab label="Page Allocation" value="3" />
@@ -409,12 +440,13 @@ const handleBack = () => {
             />
             {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
             <label for="Email Id">Email Id</label>
-            
           </FloatLabel>
           {!validateEmail(userDetails.userId) && (
-        <small className="p-error">Please enter a valid email address</small>
-      )}
- <br />
+            <small className="p-error">
+              Please enter a valid email address
+            </small>
+          )}
+          <br />
           <br />
 
           <FloatLabel>
@@ -439,7 +471,6 @@ const handleBack = () => {
             <InputText
               id="phone"
               type="number"
-     
               value={userDetails.phone}
               onChange={(event) => {
                 const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
@@ -448,7 +479,7 @@ const handleBack = () => {
                   phone: formattedValue,
                 }));
               }}
-        
+
               //   invalid={true}
             />
             {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
@@ -457,38 +488,48 @@ const handleBack = () => {
 
           <br />
 
-          <div >
-          
-            <div >
-            <div style={{ margin: 0, paddingBottom: '5px' ,fontSize:'.9rem' }}>Select Groups</div>
-              <MultiSelect
-              
-               style={{
-                 // maxWidth: '300px',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-                value={userDetails.group}
-                options={allGroups}
-                onChange={(e) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    group: e.value,
-                  }));
-                }}
-                placeholder="Select Groups"
-                filter={true}
-                display="chip"
-                
-              />
+          <div>
+           
+              <div
+                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
+              >
+                Select Groups
+              </div>
+              <div style={{ display: "flex" }}>
+                <MultiSelect
+                  // style={{
+                  //    maxWidth: '250px',
+                  //   whiteSpace: "nowrap",
+                  //   overflow: "hidden",
+                  //   textOverflow: "ellipsis",
+                  // }}
+                   className="w-full md:w-20rem"
+                  value={userDetails.group}
+                  options={allGroups}
+                  onChange={(e) => {
+                    setUserDetails((prevState) => ({
+                      ...prevState,
+                      group: e.value,
+                    }));
+                  }}
+                  placeholder="Select Groups"
+                  filter={true}
+                  display="chip"
+                />
+             
+              <IconButton color="success" onClick={handleGroupDialogOpen}>
+                <AddCircleOutlineIcon />
+              </IconButton>
             </div>
           </div>
 
           <br />
 
           <div>
-          <div style={{ margin: 0, paddingBottom: '5px',fontSize:'.9rem' }}>Select a Department</div>
+            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
+              Select a Department
+            </div>
+            <div style={{ display: "flex" }}>
             <Dropdown
               value={userDetails.department}
               onChange={(e) => {
@@ -499,13 +540,20 @@ const handleBack = () => {
               }}
               options={allDepartments}
               placeholder="Select a department"
+              optionLabel='deptName'
             />
+            <IconButton color="success" onClick={handleGroupDialogOpen}>
+                <AddCircleOutlineIcon />
+              </IconButton>
+              </div>
           </div>
 
           <br />
 
           <div>
-          <div style={{ margin: 0, paddingBottom: '5px',fontSize:'.9rem' }}>G360 Admin</div>
+            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
+              G360 Admin
+            </div>
             <ToggleButton
               onLabel="Yes"
               offLabel="No"
@@ -524,11 +572,13 @@ const handleBack = () => {
           <br />
 
           <div>
-          <div style={{ margin: 0, paddingBottom: '5px',fontSize:'.9rem' }}>Status</div>
+            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
+              Status
+            </div>
             <ToggleButton
-            // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-            // style={{background:'red !important'}}
-            // style={inactiveStyle}
+              // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+              // style={{background:'red !important'}}
+              // style={inactiveStyle}
               onLabel="Active"
               offLabel="Inactive"
               onIcon="pi pi-check"
@@ -544,277 +594,412 @@ const handleBack = () => {
           </div>
 
           {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+
+
+          <Dialog header="Add New Group" visible={isDialogOpen} style={{ width: '80vw' }} onHide={() => 
+          {
+             setIsDialogOpen(false);
+              }}>
+             { isGroupOrDepartmentEdit===1&&<div id='edit-group'>
+              Edit Group
+              </div>}
+              { isGroupOrDepartmentEdit===2&&<div id='edit-department'>
+                Edit Department
+
+</div>}
+</Dialog>
         </TabPanel>
 
         <TabPanel value="2">
-  <div>
-    <div style={{ marginBottom: '1rem',display:'flex',alignItems:'center' }}>
-      <div style={{ marginRight: '1rem' }}>First Log in required password change</div>
-      <div>
-        <ToggleButton
-          onLabel="Yes"
-          offLabel="No"
-          onIcon="pi pi-check"
-          offIcon="pi pi-times"
-          checked={userDetails.firstLoginRequired}
-          onChange={(e) => {
-            setUserDetails((prevState) => ({
-              ...prevState,
-              firstLoginRequired: e.value,
-            }));
-          }}
-        />
-      </div>
+          <div>
+            <div
+              style={{
+                marginBottom: "1rem",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ marginRight: "1rem" }}>
+                First Log in required password change
+              </div>
+              <div>
+                <ToggleButton
+                  onLabel="Yes"
+                  offLabel="No"
+                  onIcon="pi pi-check"
+                  offIcon="pi pi-times"
+                  checked={userDetails.firstLoginRequired}
+                  onChange={(e) => {
+                    setUserDetails((prevState) => ({
+                      ...prevState,
+                      firstLoginRequired: e.value,
+                    }));
+                  }}
+                />
+              </div>
+            </div>
 
-    </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                marginTop: "1rem",
+              }}
+            >
+              <div style={{ marginRight: "1rem" }}>
+                Password Expiry Duration (days)
+              </div>
+              <div>
+                <InputNumber
+                  value={userDetails.passwordExpiryDuration}
+                  onValueChange={(e) => {
+                    setUserDetails((prevState) => ({
+                      ...prevState,
+                      passwordExpiryDuration: e.value,
+                    }));
+                  }}
+                  showButtons
+                  style={{ marginLeft: "0.5rem" }}
+                />
+              </div>
+            </div>
+          </div>
+        </TabPanel>
 
-    <div style={{ display: 'flex', alignItems: 'center', marginTop: '1rem' }}>
-      <div style={{ marginRight: '1rem' }}>Password Expiry Duration (days)</div>
-      <div>
-        <InputNumber
-         
-          value={userDetails.passwordExpiryDuration}
-          onValueChange={(e) => {
-            setUserDetails((prevState) => ({
-              ...prevState,
-              passwordExpiryDuration: e.value,
-            }));
-          }}
-          showButtons
-          style={{ marginLeft: '0.5rem' }}
-        />
-       
-      </div>
-    </div>
-  </div>
-</TabPanel>
+        <TabPanel value="3">
+          <div>
+            <h3>OP360 Pages</h3>
+            <ListBox
+              filter
+              multiple
+              value={userDetails.workflowAllottedPageList.map(
+                (item) => item.page
+              )}
+              onChange={(e) => {
+                setUserDetails((prevState) => {
+                  const updatedDetails = {
+                    ...prevState,
+                    workflowAllottedPageList: e.value.map((val) => {
+                      return prevState.allWorkflowPageList.find(
+                        (item) => item.page === val
+                      );
+                    }),
+                  };
+                  const newAllottedPages = [
+                    ...new Set([
+                      ...updatedDetails.workflowAllottedPageList,
+                      ...updatedDetails.g360AllottedPageList,
+                    ]),
+                  ];
+                  return {
+                    ...updatedDetails,
+                    allotedPages: newAllottedPages,
+                  };
+                });
+              }}
+              options={
+                userDetails?.allWorkflowPageList
+                  ? Array.from(userDetails.allWorkflowPageList).map(
+                      (item) => item.page
+                    )
+                  : []
+              }
+              itemTemplate={(option) => {
+                const item = userDetails.allWorkflowPageList.find(
+                  (item) => item.page === option
+                );
+                return (
+                  <div>
+                    <input
+                      type="checkbox"
+                      checked={userDetails.workflowAllottedPageList.some(
+                        (selectedItem) => selectedItem.page === item.page
+                      )}
+                      readOnly
+                      style={{ marginRight: "0.5rem" }}
+                    />
+                    {item.aliasName}
+                  </div>
+                );
+              }}
+            />
+          </div>
 
-
-<TabPanel value="3">
-<div>
-  <h3>OP360 Pages</h3>
-  <ListBox 
-    filter 
-    multiple
-    value={userDetails.workflowAllottedPageList.map(item => item.page)} 
-    onChange={(e) => {
-      setUserDetails((prevState) => {
-        const updatedDetails = {
-          ...prevState,
-          workflowAllottedPageList: e.value.map(val => {
-            return prevState.allWorkflowPageList.find(item => item.page === val);
-          }),
-        };
-        const newAllottedPages = [
-          ...new Set([
-            ...updatedDetails.workflowAllottedPageList,
-            ...updatedDetails.g360AllottedPageList
-          ])
-        ];
-        return {
-          ...updatedDetails,
-          allotedPages: newAllottedPages
-        };
-      });
-    }}
-    options={userDetails?.allWorkflowPageList ? Array.from(userDetails.allWorkflowPageList).map(item => item.page) : []}
-
-    itemTemplate={(option) => {
-      const item = userDetails.allWorkflowPageList.find(item => item.page === option);
-      return (
-        <div>
-          <input 
-            type="checkbox" 
-            checked={userDetails.workflowAllottedPageList.some(selectedItem => selectedItem.page === item.page)} 
-            readOnly 
-            style={{ marginRight: '0.5rem' }} 
-          />
-          {item.aliasName}
-        </div>
-      );
-    }}
-  />
-</div>
-
-
-<div>
-  <h3>G360 Pages</h3>
-  <ListBox 
-    filter 
-    multiple
-    value={userDetails.g360AllottedPageList.map(item => item.page)} 
-    onChange={(e) => {
-      setUserDetails((prevState) => {
-        const updatedDetails = {
-          ...prevState,
-          g360AllottedPageList: e.value.map(val => {
-            return prevState.allG360PageList.find(item => item.page === val);
-          }),
-        };
-        const newAllottedPages = [
-          ...new Set([
-            ...updatedDetails.workflowAllottedPageList,
-            ...updatedDetails.g360AllottedPageList
-          ])
-        ];
-        return {
-          ...updatedDetails,
-          allotedPages: newAllottedPages
-        };
-      });
-    }}
-    options={userDetails?.allG360PageList ? Array.from(userDetails.allG360PageList).map(item => item.page) : []}
-
-    itemTemplate={(option) => {
-      const item = userDetails.allG360PageList.find(item => item.page === option);
-      return (
-        <div>
-          <input 
-            type="checkbox" 
-            checked={userDetails.g360AllottedPageList.some(selectedItem => selectedItem.page === item.page)} 
-            readOnly 
-            style={{ marginRight: '0.5rem' }} 
-          />
-          {item.aliasName}
-        </div>
-      );
-    }}
-  />
-</div>
-
-</TabPanel>
-
+          <div>
+            <h3>G360 Pages</h3>
+            <ListBox
+              filter
+              multiple
+              value={userDetails.g360AllottedPageList.map((item) => item.page)}
+              onChange={(e) => {
+                setUserDetails((prevState) => {
+                  const updatedDetails = {
+                    ...prevState,
+                    g360AllottedPageList: e.value.map((val) => {
+                      return prevState.allG360PageList.find(
+                        (item) => item.page === val
+                      );
+                    }),
+                  };
+                  const newAllottedPages = [
+                    ...new Set([
+                      ...updatedDetails.workflowAllottedPageList,
+                      ...updatedDetails.g360AllottedPageList,
+                    ]),
+                  ];
+                  return {
+                    ...updatedDetails,
+                    allotedPages: newAllottedPages,
+                  };
+                });
+              }}
+              options={
+                userDetails?.allG360PageList
+                  ? Array.from(userDetails.allG360PageList).map(
+                      (item) => item.page
+                    )
+                  : []
+              }
+              itemTemplate={(option) => {
+                const item = userDetails.allG360PageList.find(
+                  (item) => item.page === option
+                );
+                return (
+                  <div>
+                    <input
+                      type="checkbox"
+                      checked={userDetails.g360AllottedPageList.some(
+                        (selectedItem) => selectedItem.page === item.page
+                      )}
+                      readOnly
+                      style={{ marginRight: "0.5rem" }}
+                    />
+                    {item.aliasName}
+                  </div>
+                );
+              }}
+            />
+          </div>
+        </TabPanel>
 
         <TabPanel value="4">
-            <div>
-
+          <div>
             <h3>OP360 Homepage</h3>
             <Dropdown
-  value={userDetails.workFlowHomePage}
-  onChange={(e) => {
-    setUserDetails((prevState) => ({
-      ...prevState,
-      workFlowHomePage: e.value,
-    }));
-  }}
-  options={userDetails.workflowAllottedPageList.map(item => ({
-    label: item.aliasName,
-    value: item.page
-  }))}
-  placeholder="Select an OP360 Homepage"
-/>
+              value={userDetails.workFlowHomePage}
+              onChange={(e) => {
+                setUserDetails((prevState) => ({
+                  ...prevState,
+                  workFlowHomePage: e.value,
+                }));
+              }}
+              options={userDetails.workflowAllottedPageList.map((item) => ({
+                label: item.aliasName,
+                value: item.page,
+              }))}
+              placeholder="Select an OP360 Homepage"
+            />
+          </div>
 
-            </div>
-
-
-<div>
-
-<h3>G360 Homepage</h3>
-<Dropdown
-    value={userDetails.g360HomePage}
-    onChange={(e) => {
-      setUserDetails((prevState) => ({
-        ...prevState,
-        g360HomePage: e.value,
-      }));
-    }}
-    options={userDetails.g360AllottedPageList.map(item => ({
-      label: item.aliasName,
-      value: item.page
-    }))}
-    placeholder="Select a G360 Homepage"
-  />
-
-            </div>
+          <div>
+            <h3>G360 Homepage</h3>
+            <Dropdown
+              value={userDetails.g360HomePage}
+              onChange={(e) => {
+                setUserDetails((prevState) => ({
+                  ...prevState,
+                  g360HomePage: e.value,
+                }));
+              }}
+              options={userDetails.g360AllottedPageList.map((item) => ({
+                label: item.aliasName,
+                value: item.page,
+              }))}
+              placeholder="Select a G360 Homepage"
+            />
+          </div>
         </TabPanel>
 
         <TabPanel value="5">
-  <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-    <div style={{ minWidth: '170px', fontWeight: 'bold' }}>Email</div>
-    <div>{userDetails.userId}</div>
-  </div>
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>Email</div>
+            <div>{userDetails.userId}</div>
+          </div>
 
-  <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-    <div style={{ minWidth: '170px', fontWeight: 'bold' }}>UserName</div>
-    <div>{userDetails.userName}</div>
-  </div>
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+              UserName
+            </div>
+            <div>{userDetails.userName}</div>
+          </div>
 
-  <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-    <div style={{ minWidth: '170px', fontWeight: 'bold' }}>Phone Number</div>
-    <div>{userDetails.phone}</div>
-  </div>
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+              Phone Number
+            </div>
+            <div>{userDetails.phone}</div>
+          </div>
 
-  <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-    <div style={{ minWidth: '170px', fontWeight: 'bold' }}>User Department</div>
-    <div>{userDetails.department}</div>
-  </div>
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+              User Department
+            </div>
+            <div>{userDetails.department.deptName}</div>
+          </div>
 
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              marginBottom: "20px",
+            }}
+          >
+            <div
+              style={{
+                minWidth: "170px",
+                fontWeight: "bold",
+                marginBottom: "5px",
+              }}
+            >
+              UserGroups
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                flexWrap: "wrap",
+              }}
+            >
+              {userDetails.group.map((page, index) => (
+                <Chip key={index} label={page} />
+              ))}
+            </div>
+          </div>
 
-<div style={{ display: 'flex', flexDirection: 'row',alignItems:'center' ,marginBottom:'20px' }}>
-  <div style={{ minWidth: '170px', fontWeight: 'bold', marginBottom: '5px' }}>UserGroups</div>
-  <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-    {userDetails.group.map((page, index) => (
-      <Chip key={index} label={page}/>
-    ))}
-  </div>
-</div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              marginBottom: "20px",
+            }}
+          >
+            <div
+              style={{
+                minWidth: "170px",
+                fontWeight: "bold",
+                marginBottom: "5px",
+              }}
+            >
+              Alloted Pages
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                flexWrap: "wrap",
+              }}
+            >
+              {userDetails?.allotedPages?.map((group, index) => (
+                <Chip key={index} label={group?.page} />
+              ))}
+            </div>
+          </div>
 
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+              Green360 Homepage
+            </div>
+            <div>{userDetails.g360HomePage}</div>
+          </div>
 
-<div style={{ display: 'flex', flexDirection: 'row',alignItems:'center',marginBottom:'20px' }}>
-  <div style={{ minWidth: '170px', fontWeight: 'bold', marginBottom: '5px' }}>Alloted Pages</div>
-  <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-    {userDetails.allotedPages.map((group, index) => (
-      <Chip key={index} label={group.page}/>
-    ))}
-  </div>
-</div>
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+              OP360 Homepage
+            </div>
+            <div>{userDetails.workFlowHomePage}</div>
+          </div>
 
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+              Green360 Admin
+            </div>
+            {userDetails.g360Admin ? (
+              <CheckCircleOutlineIcon style={{ color: "green" }} />
+            ) : (
+              <CancelIcon style={{ color: "red" }} />
+            )}
+          </div>
 
-<div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-    <div style={{ minWidth: '170px', fontWeight: 'bold' }}>Green360 Homepage</div>
-    <div>{userDetails.g360HomePage}</div>
-  </div>
+          <div
+            style={{
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ minWidth: "170px", fontWeight: "bold" }}>Status</div>
+            {userDetails.active ? (
+              <CheckCircleOutlineIcon style={{ color: "green" }} />
+            ) : (
+              <CancelIcon style={{ color: "red" }} />
+            )}
+          </div>
 
-  <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-    <div style={{ minWidth: '170px', fontWeight: 'bold' }}>OP360 Homepage</div>
-    <div>{userDetails.workFlowHomePage}</div>
-  </div>
-
-  <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-    <div style={{ minWidth: '170px', fontWeight: 'bold' }}>Green360 Admin</div>
-    {userDetails.g360Admin ? (
-    <CheckCircleOutlineIcon style={{ color: 'green' }} />
-  ) : (
-    <CancelIcon style={{ color: 'red' }} />
-  )}
-  </div>
-
-
-  <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center' }}>
-  <div style={{ minWidth: '170px', fontWeight: 'bold' }}>Status</div>
-  {userDetails.active ? (
-    <CheckCircleOutlineIcon style={{ color: 'green' }} />
-  ) : (
-    <CancelIcon style={{ color: 'red' }} />
-  )}
-
- 
-</div>
-
-<center>
-  <Button
-    variant="contained"
-    color="primary"
-    onClick={handleUpdateUser}
-    // disabled={tabValue === "1"}
-  >
-    Update
-    </Button>
-  </center>
-
-
-</TabPanel>
-
+          <center>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleUpdateUser}
+              // disabled={tabValue === "1"}
+            >
+              Update
+            </Button>
+          </center>
+        </TabPanel>
       </TabContext>
       {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
       <div
@@ -824,25 +1009,26 @@ const handleBack = () => {
           marginTop: "1rem",
         }}
       >
-       {tabValue !== "1" && (
-  <Button
-    variant="contained"
-    color="primary"
-    onClick={handleBack}
-    disabled={tabValue === "1"}
-  >
-    Back
-  </Button>
-)}
- {tabValue !== "5" && (
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={handleChange}
-          disabled={tabValue === "5"}
-        >
-          Next
-        </Button>)}
+        {tabValue !== "1" && (
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleBack}
+            disabled={tabValue === "1"}
+          >
+            Back
+          </Button>
+        )}
+        {tabValue !== "5" && (
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleChange}
+            disabled={tabValue === "5"}
+          >
+            Next
+          </Button>
+        )}
       </div>
     </Box>
   );

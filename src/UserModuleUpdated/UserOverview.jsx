@@ -1,0 +1,1003 @@
+import { useState, useEffect, useRef } from "react";
+import "../Admin/css/Admin.css";
+import AdminButton from "../components/shared/tag/AdminButton";
+import ActiveStatus from "../components/shared/tag/ActiveStatus";
+import ChangePassword from "../Admin/ChangePassword";
+import { Button } from "primereact/button";
+import AddUserDialog from "../Admin/AddUserDialog";
+import UserDashboard from "../Admin/UserDashboard";
+import LogButton from "../Admin/LogButton";
+import { Toast } from "primereact/toast";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import CurrentUserStatus from "../Admin/CurrentUserStatus";
+import { Tag } from "primereact/tag";
+import MyContext from "../taskmaster/MyContext";
+import { styled } from "@mui/material/styles";
+import {
+  Avatar,
+  Badge,
+  Card,
+  Chip,
+  Container,
+  Fab,
+  IconButton,
+  Typography,
+} from "@mui/material";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@mui/material";
+import { Checkbox } from "@mui/material";
+import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
+//Icon
+import AddIcon from "@mui/icons-material/Add";
+import { Skeleton } from "primereact/skeleton";
+import EllipsisText from "../Dashboard/EllipsisText";
+
+import { decryptTokenId } from "../helper/AuthService";
+import { useNavigate } from "react-router-dom";
+
+
+// const StyledTableCell = styled(TableCell)(({ theme }) => ({
+//   [`&.${tableCellClasses.head}`]: {
+//     backgroundColor: theme.palette.common.black,
+//     color: theme.palette.common.white,
+//   },
+//   [`&.${tableCellClasses.body}`]: {
+//     fontSize: 16,
+//   },
+// }));
+
+// const StyledTableRow = styled(TableRow)(({ theme }) => ({
+//   '&:nth-of-type(odd)': {
+//     backgroundColor: theme.palette.action.hover,
+//   },
+//   // hide last border
+//   '&:last-child td, &:last-child th': {
+//     border: 0,
+//   },
+// }));
+
+export default function UserOverview() {
+  let [rows, setRows] = useState([]);
+  let [visible, setVisible] = useState(false);
+  let [dashBoardVisible, setDashBoardVisible] = useState(false);
+  let [selectedUser, setSelectedUser] = useState({});
+  let [transactions, setTransactions] = useState([]);
+  let [logDialogVisibile, setLogDialogVisible] = useState(false);
+  let [allGroups, setAllGroups] = useState([]);
+  let [groupsByUserId, setGroupsByUserId] = useState();
+  let [allDepartments, setAllDepartments] = useState([]);
+
+  const toast = useRef(null);
+  const [groupAdded, setGroupAdded] = useState(false);
+  const [departmentAdded, setDepartmentAdded] = useState(false);
+  const [allOp360Pages, setAllOp360Pages] = useState([]);
+  const [allG360Pages, setAllG360Pages] = useState([]);
+  const [userUpdated, setUserUpdated] = useState(false);
+
+  const newColors = ["#ff6f00", "#0097a7"];
+  const [rowSelectionMode, setRowSelectionMode] = useState("single");
+
+  //added by Suraj
+  const navigate=useNavigate();
+
+  useEffect(() => {
+    if (logDialogVisibile) setRowSelectionMode("none");
+    else setRowSelectionMode("single");
+  }, [logDialogVisibile]);
+
+  // let clickedCellUser = {};
+
+  const usersDataUrl = "http://localhost:8082/usermodule/allusersbytenantid";
+
+  const getTransactionsByUserId =
+    "http://localhost:8082/usermodule/gettransactionbyuseridandtenantid?userId=";
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const options = {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+        },
+      };
+
+      await fetch(usersDataUrl+"/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          let userDataPayload = data.payload;
+          // console.log("userDataPayload", userDataPayload);
+          // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+          let modifiedPayload = userDataPayload.map((row, idx) => {
+            row = { ...row, avatarBgColor: newColors[idx % 2] };
+            return row;
+          });
+          setRows(modifiedPayload);
+        });
+    };
+
+    fetchData();
+  }, [userUpdated]);
+
+  console.log("modified", rows);
+
+  useEffect(() => {
+    const fetchTransactions = async (user) => {
+      user = selectedUser;
+
+      const options = {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+        },
+      };
+
+      await fetch(getTransactionsByUserId + user.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          setTransactions(data.payload);
+
+          console.log("transactions", transactions);
+        });
+    };
+
+    fetchTransactions();
+  }, [selectedUser]);
+
+  // based on if it's a newly added group, it will fetch all group details
+
+  useEffect(() => {
+    const fetchAllGroups = async () => {
+      const options = {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+        },
+      };
+
+      await fetch(
+        "http://localhost:8082/usermodule/getallgroupdetails/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          setAllGroups(data.payload);
+
+          console.log("userGroups", allGroups);
+        });
+    };
+
+    fetchAllGroups();
+  }, [groupAdded]);
+
+  // based on selected user it will get the user details
+  useEffect(() => {
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+      },
+    };
+
+    const fetchGroupNamesByUserId = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=" +
+          selectedUser.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
+        .then((resp) => resp.json())
+        .then(
+          (data) => {
+            console.log(data.status_code);
+
+            setGroupsByUserId(data.payload);
+          },
+          () => console.log(groupsByUserId)
+        );
+    };
+
+    fetchGroupNamesByUserId();
+  }, [selectedUser]);
+
+  useEffect(() => {
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    };
+
+    const fetchAllDepartments = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          setAllDepartments(data.payload);
+
+          console.log(data);
+        });
+    };
+
+    fetchAllDepartments();
+  }, [departmentAdded]);
+
+  useEffect(() => {
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    };
+
+    const fetchAllWorkflowPageList = async () => {
+      await fetch("http://localhost:8082/usermodule/getallpagemap?tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
+
+          setAllOp360Pages(data.payload.Op360);
+
+          setAllG360Pages(data.payload.G360);
+        });
+    };
+
+    fetchAllWorkflowPageList();
+  }, []);
+
+  const groupAddedController = (data) => {
+   
+    console.log(data.groupName);
+
+    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+
+    // data.phoneNumber = Number.parseInt(data.phoneNumber);
+
+    const addGroup = async () => {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        },
+        body: JSON.stringify(data),
+      };
+
+      await fetch("http://localhost:8082/usermodule/addgroup", options)
+        .then((resp) => resp.json())
+        .then((data) => console.log(data.payload));
+    };
+
+    addGroup();
+
+    setGroupAdded(!groupAdded);
+  };
+
+  // let [style, setStyle] = useState();
+
+  // const groupAddedController = (data) => {
+
+  //     // setGroupAdded(true);
+
+  //     // alert('group added');
+
+  //     // alert(data.groupName);
+  // }
+
+  const deptAddedController = (data) => {
+    const addDepartment = async () => {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      };
+
+      await fetch(
+        "http://localhost:8082/usermodule/adddept?departmentId=" +
+          data.deptName +
+          "&departmentName=" +
+          data.deptName+'&tenantId='+decryptTokenId(sessionStorage.getItem('tenantId')),
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => console.log(data.payload));
+    };
+
+    addDepartment();
+
+    setDepartmentAdded(!departmentAdded);
+  };
+
+  const deptUpdateController = (oldName, newName) => {
+    const addDepartment = async () => {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      };
+
+      await fetch(
+        "http://localhost:8082/usermodule/updatedept?departmentId=" +
+          oldName.deptName +
+          "&departmentName=" +
+          newName.deptName+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => console.log(data.payload));
+    };
+
+    addDepartment();
+
+    setDepartmentAdded(!departmentAdded);
+  };
+
+  const handleAddUser = (data) => {
+    // delete data.values;
+
+    data.phone = Number.parseInt(data.phone);
+
+    let groups = [];
+
+    if (data.group) {
+      data.group.forEach((group) => {
+        groups.push(group.groupId);
+      });
+    }
+
+    data.group = groups;
+
+    //=====================TAKE USER INFO FROM SESSION=====================//
+    data.createdBy = sessionStorage.getItem("username");
+
+    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+
+    // data.createdBy = "info@greenwave.co.in";
+
+    let createdOn = new Date();
+
+    createdOn.setHours(createdOn.getHours() + 5);
+
+    createdOn.setMinutes(createdOn.getMinutes() + 30);
+
+    data.createdOn = createdOn.toISOString();
+
+    let modifiedOn = new Date();
+
+    modifiedOn.setHours(modifiedOn.getHours() + 5);
+
+    modifiedOn.setMinutes(modifiedOn.getMinutes() + 30);
+
+    data.modifiedOn = modifiedOn.toISOString();
+
+    let passwordExpiryDate = new Date();
+
+    passwordExpiryDate.setHours(passwordExpiryDate.getHours() + 5);
+
+    passwordExpiryDate.setMinutes(passwordExpiryDate.getMinutes() + 30);
+
+    passwordExpiryDate.setDate(
+      passwordExpiryDate.getDate() + data.passwordExpiryDuration
+    );
+
+    data.passwordExpiryDate = passwordExpiryDate.toISOString();
+
+    console.log(data.passwordExpiryDate);
+
+    const addUser = async () => {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+        body: JSON.stringify(data),
+      };
+
+      console.log(options.body);
+
+      await fetch("http://localhost:8082/usermodule/adduser", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data);
+        });
+    };
+
+    addUser();
+
+    setUserUpdated(!userUpdated);
+  };
+
+  const handleUpdateUser = (data) => {
+
+    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+
+    const updateUser = async () => {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+        body: JSON.stringify(data),
+      };
+
+      console.log(options.body);
+
+      await fetch("http://localhost:8082/usermodule/adduser", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          data.status_code === 200
+            ? console.log(data.payload)
+            : console.log(data.error);
+
+          console.log(data);
+        });
+    };
+
+    updateUser();
+
+    setDashBoardVisible(!dashBoardVisible);
+    setUserUpdated(!userUpdated);
+  };
+
+  let buttonStyle = {
+    position: "sticky",
+    fontSize: "2rem",
+    padding: 20,
+    bottom: 500,
+    left: 1900,
+    opacity: 90,
+    backgroundColor: "red",
+  };
+
+  const onRowUnselect = (event) => {
+    toast.current.show({
+      severity: "warn",
+      summary: "User Unselected",
+      detail: `Name: ${event.data.name}`,
+      life: 3000,
+    });
+  };
+
+  const onRowSelect = (event) => {
+    toast.current.show({
+      severity: "info",
+      summary: "User Selected",
+      detail: `Name: ${event.data.userName}`,
+      life: 3000,
+    });
+    console.log("Current Event : ",event)
+    navigate('/addOrUpdateUser',{state:event.data})
+    
+
+    // if (isLoginButtonClicked === false && isChangePasswordClicked === false) {
+    //   setDashBoardVisible(true);
+    // } else {
+    //   isLoginButtonClicked = false;
+    //   isChangePasswordClicked = false;
+    // }
+
+    // alert('ss');
+    // console.log(toast);
+
+    // console.log(event);
+
+    // alert(event.data.userName);
+
+    // alert(dashBoardVisible);
+
+    // setSelectedUser(event.data);
+  };
+
+  const renderAdminButton = (rowData) => {
+    // console.log(rowData);
+
+    return (
+      <AdminButton
+        text={rowData.g360Admin ? "Admin" : null}
+        adminStatus={rowData.g360Admin}
+      ></AdminButton>
+    );
+  };
+
+  const renderStatusButton = (rowData) => {
+    return (
+      <ActiveStatus
+        text={rowData.active ? "Active" : "Inactive"}
+        status={rowData.active}
+      ></ActiveStatus>
+    );
+  };
+
+  const [changePassowordDialogvisible, setChangePassowordDialogVisible] =
+    useState(false);
+
+  const changePasswordClickHandler = () => {
+    isChangePasswordClicked = true;
+
+    setChangePassowordDialogVisible(true);
+  };
+
+  const onChangePasswordHideHandler = () => {
+    setChangePassowordDialogVisible(false);
+  };
+
+  const [passwordChanged, setPasswordChanged] = useState(false);
+
+  const passwordChangeHandler = (data) => {
+    const changePassword = async () => {
+      // user.password = data.password;
+
+      console.log(data);
+
+      const options = {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+        body: JSON.stringify(data),
+      };
+
+      await fetch("http://localhost:8082/usermodule/changepassword", options)
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
+
+          if (data.payload.status_code === 200) toast.current.show({});
+        });
+    };
+
+    changePassword();
+
+    setPasswordChanged(true ? false : true);
+  };
+
+  const renderChangePassword = () => {
+    return (
+      <ChangePassword
+        passwordChanged={passwordChanged}
+        user={selectedUser}
+        visible={changePassowordDialogvisible}
+        changePasswordClickHandler={changePasswordClickHandler}
+        hideHandler={onChangePasswordHideHandler}
+        passwordChangeHandler={passwordChangeHandler}
+      ></ChangePassword>
+    );
+  };
+
+  // const userNameWithAvater = () => {
+  //   return (
+  //     <>
+  //       <p>{userName}</p>
+  //     </>
+  //   );
+  // };
+
+  let isLoginButtonClicked = false;
+  let isChangePasswordClicked = false;
+
+  const onLogButtonHandler = (event) => {
+    // setDashBoardVisible(false);
+
+    setLogDialogVisible(true);
+
+    // alert(selectedUser.userID);
+
+    console.log(event);
+
+    isLoginButtonClicked = true;
+  };
+
+  const onLogbookHideHandler = () => {
+    setLogDialogVisible(false);
+  };
+
+  useEffect(() => {
+    const options = {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    };
+
+    const fetchTransactions = async () => {
+      await fetch(
+        "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
+          selectedUser.userId,
+        options
+      )
+        .then((resp) => resp.json())
+        .then((data) => {
+          console.log(data.payload);
+
+          transactions = [...data.payload];
+
+          setTransactions(data.payload);
+
+          // console.log(data.payload);
+
+          // console.log(transactions);
+        });
+    };
+
+    fetchTransactions();
+  }, [selectedUser]);
+
+  const renderLogButton = (rowData) => {
+    const fetchTransactionsByUserId = async () => {};
+
+    fetchTransactionsByUserId();
+
+    console.log(transactions);
+
+    return (
+      <LogButton
+        trData={transactions}
+        onClickHandler={onLogButtonHandler}
+        isClicked={isLoginButtonClicked}
+        onHideHandler={onLogbookHideHandler}
+        visible={logDialogVisibile}
+      ></LogButton>
+    );
+  };
+
+  const renderGroups = (rowData) => {
+    const groups = rowData.group[0];
+    const fullGroupDate = rowData.group;
+    let groupsStr = fullGroupDate.join(",");
+    let groupArray = fullGroupDate.length;
+    console.log(`arrayLenght${groupArray}`);
+    return (
+      <>
+        <Tooltip
+          title={groupsStr}
+          slotProps={{
+            popper: {
+              sx: {
+                [`&.${tooltipClasses.popper}[data-popper-placement*="bottom"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginTop: "0px",
+                  },
+                [`&.${tooltipClasses.popper}[data-popper-placement*="top"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginBottom: "0px",
+                  },
+                [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginLeft: "0px",
+                  },
+                [`&.${tooltipClasses.popper}[data-popper-placement*="left"] .${tooltipClasses.tooltip}`]:
+                  {
+                    marginRight: "0px",
+                  },
+              },
+            },
+          }}
+          placement="right"
+        >
+          {groupArray > 1 ? (
+            <div>
+              <IconButton sx={{ padding: 0 }}>
+                <Badge
+                  anchorOrigin={{
+                    vertical: "top",
+                    horizontal: "right",
+                  }}
+                  badgeContent={groupArray}
+                  color="secondary"
+                >
+                  <Chip label={groups} />
+                </Badge>
+              </IconButton>
+            </div>
+          ) : (
+            <Chip label={groups} />
+          )}
+        </Tooltip>
+      </>
+    );
+  };
+
+  const StyledBadge = styled(Badge)(({ theme, active }) => ({
+    "& .MuiBadge-badge": {
+      backgroundColor: active ? "green" : "red",
+      //color: "#44b700",
+      boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
+      "&::after": {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        borderRadius: "50%",
+        //animation: "ripple 1.2s infinite ease-in-out",
+        // border: "1px solid currentColor",
+        content: '""',
+      },
+    },
+  }));
+
+  const convertToInitials = (name) => {
+    const parts = name.split(" ");
+    if (parts.length >= 2) {
+      return (
+        parts[0].charAt(0).toUpperCase() + parts[1].charAt(0).toUpperCase()
+      );
+    } else if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    } else {
+      return "";
+    }
+  };
+
+  const userInfo = (rowData) => {
+    const backgroundColor = newColors[0];
+    console.log(`checkColor ${backgroundColor}`);
+
+    // newColors.forEach((itm, idx) => console.log("SERESRES",itm));
+
+    return (
+      <>
+        <div
+          style={{
+            display: "flex",
+            columnGap: "1rem",
+            alignItems: "center",
+            marginLeft: "2rem",
+          }}
+        >
+          <>
+            <Tooltip placement="bottom">
+              <StyledBadge
+                overlap="circular"
+                anchorOrigin={{ vertical: "top", horizontal: "right" }}
+                variant="dot"
+                active={rowData.active}
+              >
+                <Avatar
+                  sizes=""
+                  sx={{
+                    marginLeft: "auto",
+                    bgcolor: rowData.avatarBgColor,
+                    fontSize: "0.95rem",
+                    width: 32,
+                    height: 32,
+                  }}
+                >
+                  {convertToInitials(rowData.userName)}
+                </Avatar>
+              </StyledBadge>
+            </Tooltip>
+          </>
+          <div style={{ display: "grid", justifyItems: "start" }}>
+            <Typography>{rowData.userName}</Typography>
+            {renderAdminButton(rowData)}
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
+      <div className="Admin">
+        <Toast ref={toast} style={{ zIndex: "9999" }} />
+        {/* <Card>
+          <CurrentUserStatus
+            className="currentUserStatus"
+            usersCount={rows.length}
+          ></CurrentUserStatus>
+        </Card> */}
+
+        <Card>
+          <DataTable
+            value={rows}
+            emptyMessage={
+              <>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    columnGap: "2rem",
+                  }}
+                >
+                  <Skeleton width={"15rem"} height={"2rem"} />
+
+                  <Skeleton width={"5rem"} height={"2rem"} />
+                  <Skeleton width={"15rem"} height={"2rem"} />
+                  <Skeleton width={"22rem"} height={"2rem"} />
+
+                  <Skeleton shape="circle" size="2rem"></Skeleton>
+                  <Skeleton
+                    style={{ marginLeft: "1rem" }}
+                    shape="circle"
+                    size="2rem"
+                  ></Skeleton>
+                </div>
+              </>
+            }
+            header={
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Typography sx={{ fontWeight: 600 }}>
+                  Edit Existing User
+                </Typography>
+                <CurrentUserStatus
+                  className="currentUserStatus"
+                  usersCount={rows.length}
+                ></CurrentUserStatus>
+              </div>
+            }
+            selectionMode={rowSelectionMode}
+            stripedRows="true"
+            selection={selectedUser}
+            onSelectionChange={(e) => setSelectedUser(e.value)}
+            dataKey="userId"
+            onRowClick={onRowSelect}
+            onRowUnselect={onRowUnselect}
+            metaKeySelection={true}
+            size={"small"}
+            className="UserInfoTableStyle"
+            tableStyle={{ fontSize: "0.8rem" }}
+          >
+            <Column
+              header="User Name"
+              body={userInfo}
+              headerStyle={{
+                fontSize: "0.8rem",
+                width: "30rem",
+              }}
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+            <Column
+              headerStyle={{ fontSize: "0.8rem", width: "20rem" }}
+              field="userId"
+              header="Email ID"
+              bodyStyle={{ textAlign: "center" }}
+              sortable
+            ></Column>
+            {/* <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="userName"
+              header="Name"
+              
+              bodyStyle={{ textAlign: "center" }}
+            ></Column> */}
+            <Column
+              headerStyle={{
+                fontSize: "0.8rem",
+                width: "20rem",
+              }}
+              field="phone"
+              header="Phone Number"
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+            <Column
+              headerStyle={{
+                fontSize: "0.75rem",
+                width: "18rem",
+              }}
+              field="group"
+              header="User Group"
+              body={renderGroups}
+              bodyStyle={{ textAlign: "center" }}
+              sortable
+            ></Column>
+            {/* <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="g360Admin"
+              header="G360Admin"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderAdminButton}
+            ></Column> */}
+            {/* <Column
+              headerStyle={{ fontSize: "0.8rem" }}
+              field="active"
+              header="Status"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderStatusButton}
+            ></Column> */}
+            <Column
+              headerStyle={{
+                fontSize: "0.75rem",
+                width: "15rem",
+              }}
+              header="Reset Password"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderChangePassword}
+            ></Column>
+            <Column
+              headerStyle={{
+                fontSize: "0.8rem",
+                width: "8rem",
+              }}
+              header="Logs"
+              bodyStyle={{ textAlign: "center" }}
+              body={renderLogButton}
+            ></Column>
+          </DataTable>
+        </Card>
+
+        {/* <Button style={buttonStyle} label="" onClick={() => setVisible(true)}>
+          <i className="pi pi-user-plus"></i>
+        </Button> */}
+
+        <Fab
+          size="large"
+          variant="extended"
+          color="secondary"
+          aria-label="add"
+          sx={{ position: "fixed", left: "94%", bottom: "5%" }}
+          onClick={() => setVisible(true)}
+        >
+          {/* <AddIcon /> */}
+          <i className="pi pi-user-plus"></i>
+
+          <Badge
+            //badgeContent={overviewTableData.length}
+            color="primary"
+          ></Badge>
+        </Fab>
+
+        <AddUserDialog
+          visible={visible}
+          onHideHandler={() => setVisible(false)}
+          user={selectedUser}
+          allGroups={allGroups}
+          allDepartments={allDepartments}
+          allUsers={rows}
+          groupAddedController={groupAddedController}
+          deptAddedController={deptAddedController}
+          deptUpdateController={deptUpdateController}
+          allOp360Pages={allOp360Pages}
+          allG360Pages={allG360Pages}
+          handleAddUser={handleAddUser}
+        ></AddUserDialog>
+
+        <UserDashboard
+          user={selectedUser}
+          allGroups={allGroups}
+          allDepartments={allDepartments}
+          userGroups={groupsByUserId}
+          visible={dashBoardVisible}
+          onDashboardHideHandler={() => setDashBoardVisible(false)}
+          groupAddedController={groupAddedController}
+          deptAddedController={deptAddedController}
+          deptUpdateController={deptUpdateController}
+          allOp360Pages={allOp360Pages}
+          allG360Pages={allG360Pages}
+          handleUpdateUser={handleUpdateUser}
+        ></UserDashboard>
+
+        {/* <UserTable users={rows}></UserTable> */}
+
+        {/* <MyContext.Provider allUsers={rows}></MyContext.Provider> */}
+      </div>
+    </Container>
+  );
+}
