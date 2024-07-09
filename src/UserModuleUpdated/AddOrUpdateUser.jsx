@@ -16,7 +16,7 @@ import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useEffect } from 'react';
-import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveUser } from '../Admin/UserModuleAPi';
+import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser } from '../Admin/UserModuleAPi';
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
@@ -33,7 +33,9 @@ export default function AddOrUpdateUser() {
   const [allGroups,setAllGroups]=useState([])
   const [allDepartments,setAllDepartments]=useState([])
  const [allGroupMap,setAllGroupMap]=useState([])
- const [allDepartmentMap,setAllDepartmentMap]=useState([]) //!will implement this later on
+//  const [allDepartmentMap,setAllDepartmentMap]=useState([]) 
+const [newGroup,setNewGroup]=useState(createGroup())
+const [newDepartment,setNewDepartment]=useState(createDepartment())
 
  const [isGroupOrDepartmentEdit,setIsGroupOrDepartmentEdit]=useState(0) //1 means group ,2 means department
  const [isDialogOpen,setIsDialogOpen]=useState(false)
@@ -91,7 +93,7 @@ const init = async () => {
     const data = location.state; // On row click, the user data will be populated, else default state
     let updatedUser = { ...data };
     delete updatedUser.avatarBgColor; 
-    current_user = updatedUser;
+    current_user = location.state;
 }
 
 
@@ -302,6 +304,28 @@ function createUser({
   };
 }
 
+function createGroup(groupId, groupName, phoneNumber, homePage, active, tenantId) {
+  return {
+    groupId: groupId || '',
+    groupName: groupName || '',
+    phoneNumber: phoneNumber || '',
+    homePage: homePage || '',
+    active: active || false, // Set a default boolean value for 'active'
+    tenantId: tenantId || ''
+  };
+}
+
+
+
+
+function createDepartment(deptId, deptName, tenantId) {
+  return {
+    deptId: deptId || '',
+    deptName: deptName || '',
+    tenantId: tenantId || ''
+  };
+}
+
 
 
 // console.log(user);
@@ -379,6 +403,7 @@ const handleBack = () => {
     )
     console.log('Current Group ID Array : ',groupIdArray)
     currentUser.group=groupIdArray
+    currentUser.department=currentUser.department.deptId
     
     console.log('Final User : ',currentUser)
     const success=await saveUser(currentUser)
@@ -398,9 +423,71 @@ const handleBack = () => {
   const handleGroupDialogOpen=()=>
   {
     console.log('handleDialogOpen() called')
+   
+    const new_grp= new createGroup('','','','',false,tenant);
+    setNewGroup(new_grp);
+    setIsGroupOrDepartmentEdit(1)
     setIsDialogOpen(true)
   }
 
+  const handleDepartmentDialogOpen=()=>
+    {
+      console.log('handleDepartmentDialogOpen() called')
+      
+      const newDepartment= new createDepartment('','',tenant);
+      setNewDepartment(newDepartment);
+      setIsGroupOrDepartmentEdit(2)
+      setIsDialogOpen(true)
+    }
+
+    const handleGroupSave=async()=>
+    {
+      console.log('handleGroupSave() called')
+      const success=saveNewGroup(newGroup);
+      console.log('The new Group Object ',newGroup)
+      if(success)
+      {
+        console.log('Group has been saved successfully !')
+        const allGroupNames = [];
+        const groupDetails = await getAllGroupDetails();
+        groupDetails.forEach((data) => allGroupNames.push(data.groupName));
+        console.log('Updated Group List : ',allGroupNames)
+    
+        setAllGroups(allGroupNames);
+        // setAllGroupMap(groupDetails);
+        setIsDialogOpen(false)
+      }
+      else{
+        console.error('Error Saving Group')
+      }
+      
+    }
+
+
+    const handleDepartmentSave=async()=>
+      {
+        console.log('handleDepartmentSave() called')
+        const success=saveNewDepartment(newDepartment);
+        console.log('The new Department Object ',newDepartment)
+        if(success)
+        {
+          console.log('Department has been saved successfully !')
+          const departmentDetails = await getAllDepartmentDetails();
+          if(departmentDetails)
+          {
+          setAllDepartments(departmentDetails)
+          }
+          setIsDialogOpen(false)
+        }
+        else{
+          console.error('Error Saving Department')
+
+        }
+        
+      }
+
+
+    
 
 
   // const inactiveStyle = !userDetails.active
@@ -503,7 +590,7 @@ const handleBack = () => {
                   //   overflow: "hidden",
                   //   textOverflow: "ellipsis",
                   // }}
-                   className="w-full md:w-20rem"
+                   className="w-full md:w-15rem"
                   value={userDetails.group}
                   options={allGroups}
                   onChange={(e) => {
@@ -542,7 +629,7 @@ const handleBack = () => {
               placeholder="Select a department"
               optionLabel='deptName'
             />
-            <IconButton color="success" onClick={handleGroupDialogOpen}>
+            <IconButton color="success" onClick={handleDepartmentDialogOpen}>
                 <AddCircleOutlineIcon />
               </IconButton>
               </div>
@@ -596,15 +683,159 @@ const handleBack = () => {
           {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
 
 
-          <Dialog header="Add New Group" visible={isDialogOpen} style={{ width: '80vw' }} onHide={() => 
+          <Dialog header={"Add New " + (isGroupOrDepartmentEdit === 1 ? 'Group' : 'Department')}visible={isDialogOpen} style={{ width: '80vw' }} onHide={() => 
           {
              setIsDialogOpen(false);
               }}>
              { isGroupOrDepartmentEdit===1&&<div id='edit-group'>
-              Edit Group
+              <br/>
+              <FloatLabel>
+            <InputText
+              id="groupId"
+              // type="number"
+              value={newGroup.groupId}
+              onChange={(event) => {
+                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                setNewGroup((prevState) => ({
+                  ...prevState,
+                  groupId: event.target.value,
+                }));
+              }}
+
+              //   invalid={true}
+            />
+            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            <label for="groupId">Group Id</label>
+          </FloatLabel>
+          <br/>
+          <br/>
+          <FloatLabel>
+            <InputText
+              id="groupName"
+              // type="number"
+              value={newGroup.groupName}
+              onChange={(event) => {
+                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                setNewGroup((prevState) => ({
+                  ...prevState,
+                  groupName: event.target.value,
+                }));
+              }}
+
+              //   invalid={true}
+            />
+            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            <label for="groupName">Group Name</label>
+          </FloatLabel>
+              <br/>
+              <br/>
+          <FloatLabel>
+            <InputText
+              id="homePage"
+              // type="number"
+              value={newGroup.homePage}
+              onChange={(event) => {
+                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                setNewGroup((prevState) => ({
+                  ...prevState,
+                  homePage: event.target.value,
+                }));
+              }}
+
+              //   invalid={true}
+            />
+            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            <label for="homePage">HomePage</label>
+          </FloatLabel>
+          <br/>
+          <br/>
+          <FloatLabel>
+            <InputText
+              id="phoneNumber"
+               type="number"
+              value={newGroup.phoneNumber}
+              onChange={(event) => {
+                 const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                setNewGroup((prevState) => ({
+                  ...prevState,
+                  phoneNumber: formattedValue,
+                }));
+              }}
+
+              //   invalid={true}
+            />
+            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            <label for="phoneNumber">Phone Number</label>
+          </FloatLabel>
+          <br/>
+
+          <ToggleButton
+              // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+              // style={{background:'red !important'}}
+              // style={inactiveStyle}
+              onLabel="Active"
+              offLabel="Inactive"
+              onIcon="pi pi-check"
+              offIcon="pi pi-times"
+              checked={newGroup.active}
+              onChange={(e) => {
+                setNewGroup((prevState) => ({
+                  ...prevState,
+                  active: e.value,
+                }));
+              }}
+            />
+<br/>
+            <Button variant='contained' color='success' onClick={handleGroupSave}>
+              Add
+            </Button>
               </div>}
+
+
+
               { isGroupOrDepartmentEdit===2&&<div id='edit-department'>
-                Edit Department
+<br/>
+                <FloatLabel>
+            <InputText
+              id="deptId"
+              // type="number"
+              value={newDepartment.deptId}
+              onChange={(event) => {
+                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                setNewDepartment((prevState) => ({
+                  ...prevState,
+                  deptId: event.target.value,
+                }));
+              }}
+
+              //   invalid={true}
+            />
+            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            <label for="deptId">Department Id</label>
+          </FloatLabel>
+          <br/>
+          <FloatLabel>
+            <InputText
+              id="deptName"
+              // type="number"
+              value={newGroup.deptName}
+              onChange={(event) => {
+                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                setNewDepartment((prevState) => ({
+                  ...prevState,
+                  deptName: event.target.value,
+                }));
+              }}
+
+              //   invalid={true}
+            />
+            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            <label for="deptName">Department Name</label>
+          </FloatLabel>
+          <br/>
+          <Button variant='contained' color='success' onClick={handleDepartmentSave}>
+              Add
+            </Button>     
 
 </div>}
 </Dialog>
@@ -996,7 +1227,8 @@ const handleBack = () => {
               onClick={handleUpdateUser}
               // disabled={tabValue === "1"}
             >
-              Update
+              {location.state?.userId ? "Update" : "Create"} User
+
             </Button>
           </center>
         </TabPanel>
