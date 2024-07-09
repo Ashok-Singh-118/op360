@@ -20,7 +20,7 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import React, { useEffect, useState } from "react";
-import { blue, deepOrange, green, orange, red, yellow } from "@mui/material/colors";
+import { blue, deepOrange, green, orange, red,  } from "@mui/material/colors";
 import { formatDate } from "@fullcalendar/core";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -320,7 +320,7 @@ const JobPerformer = () => {
               date: getFormattedDate(
                 activity.scheduledActivityStartTime
               ).toString(),
-              color:(activityStatus==='Not Started')?'blue':(activityStatus==='Started'||activityStatus==='Sent For Approval')?'yellow':(activityStatus==='Completed')?'green':'red'
+              color:(activityStatus==='Not Started')?'blue':(activityStatus==='Started'||activityStatus==='Sent For Approval')?'green':(activityStatus==='Completed')?'green':'red'
             },
           ];
           if (scheduledStart > twelveHoursLater) {
