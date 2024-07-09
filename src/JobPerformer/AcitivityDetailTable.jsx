@@ -3,7 +3,7 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Rating } from "primereact/rating";
 import { Tag } from "primereact/tag";
-import { Box, Button, ButtonGroup, IconButton, InputAdornment, Modal, TextField, Tooltip } from "@mui/material";
+import { Box, Button, ButtonGroup, Chip, IconButton, InputAdornment, Modal, TextField, Tooltip } from "@mui/material";
 import { PrimeReactProvider } from "primereact/api";
 import SearchIcon from '@mui/icons-material/Search';
 import DownloadIcon from '@mui/icons-material/Download';// import "primeflex/primeflex.css";
@@ -226,10 +226,13 @@ const handleFilterChange=(event)=>{
     textAlign: 'center',
   }));
   const BoldTableCell = styled(TableCell)(({ theme }) => ({
-    fontWeight: 'bold',
-    //backgroundColor:'#1e88e5',
+    // fontWeight: 'bold',
+    backgroundColor:'black',
+    color:'white'
   }));
-
+  const StyledDateTime=styled(Typography)(({theme})=>({
+    fontSize:'12px'
+  }))
   /*
   Mime type signature:
   */
@@ -337,7 +340,7 @@ const handleCloseModal = () => {
            }}
         />
         </Box>
-      <TableContainer sx={{ maxHeight: 300 }}  component={Paper}>
+      <TableContainer sx={{ maxHeight: 500 }}  component={Paper}>
       
         <Table stickyHeader  >
           <TableHead>
@@ -347,8 +350,8 @@ const handleCloseModal = () => {
               <BoldTableCell>Scheduled Start Time</BoldTableCell>
               <BoldTableCell>Scheduled End Time</BoldTableCell>
               <BoldTableCell>Activity Status</BoldTableCell>
-              <BoldTableCell>Activity Start</BoldTableCell>
-              <BoldTableCell>Activity End</BoldTableCell>
+              <BoldTableCell>Actual Start</BoldTableCell>
+              <BoldTableCell>Actual End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
               <BoldTableCell>Action</BoldTableCell>
@@ -357,18 +360,18 @@ const handleCloseModal = () => {
           <TableBody>
             {filteredRows.map((row,index) => (row.performerType==='Performer' &&
               <TableRow key={index}>
-                <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip>
+                <TableCell><Tooltip title={row.jobid}><Chip label={row.jobname} color="secondary" variant="outlined"/></Tooltip>
                 </TableCell>
                 
                 <TableCell>{row.activityStatus === 'Started' && (row.logbook!==undefined && row.logbook!==null &&row.logbook!=='')?
-                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}>{row.activityName}</Tooltip></Button> :
-                  <Tooltip title={row.logbook}><Typography>{row.activityName}</Typography></Tooltip>
+                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}><Chip variant="outlined"color="success" label={row.activityName}/></Tooltip></Button> :
+                  <Tooltip title={row.logbook}><Chip variant="outlined"color="success" label={row.activityName}/></Tooltip>
                 }</TableCell>
-                <TableCell>{row.scheduledStartTime}</TableCell>
-                <TableCell>{row.scheduledEndTime}</TableCell>
-                <TableCell>{row.activityStatus}</TableCell>
-                <TableCell>{row.activityActualstart}</TableCell>
-                <TableCell>{row.activityActualend}</TableCell>
+                <TableCell>{<StyledDateTime>{row.scheduledStartTime}</StyledDateTime>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.scheduledEndTime}</StyledDateTime>}</TableCell>
+                <TableCell>{<Chip label={row.activityStatus} variant="outlined" color="info"></Chip>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.activityActualstart}</StyledDateTime>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.activityActualend}</StyledDateTime>}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
                 <Tooltip title="Upload File">
                   <IconButton component="label" variant="contained" color="primary" disabled={uploadFileDisabled.some((row)=>{if(row.activityId===uploadFileDisabled.activityId &&row.jobid===uploadFileDisabled.jobid) return true;else return false;})}>
@@ -432,7 +435,7 @@ const handleCloseModal = () => {
         />
         </Box>
       
-      <TableContainer sx={{ maxHeight: 300 }}  component={Paper}>
+      <TableContainer sx={{ maxHeight: 500 }}  component={Paper}>
       
         <Table stickyHeader  >
           <TableHead>
@@ -442,8 +445,8 @@ const handleCloseModal = () => {
               <BoldTableCell>Scheduled Start Time</BoldTableCell>
               <BoldTableCell>Scheduled End Time</BoldTableCell>
               <BoldTableCell>Activity Status</BoldTableCell>
-              <BoldTableCell>Activity Start</BoldTableCell>
-              <BoldTableCell>Activity End</BoldTableCell>
+              <BoldTableCell>Actual Start</BoldTableCell>
+              <BoldTableCell>Actual End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
               <BoldTableCell>Action</BoldTableCell>
@@ -453,18 +456,19 @@ const handleCloseModal = () => {
           <TableBody>
             {filteredRows.map((row,index) => (row.performerType==='Group' &&
               <TableRow key={index}>
-                <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
+                <TableCell><Tooltip title={row.jobid}><Chip label={row.jobname} color="secondary" variant="outlined"/></Tooltip>
+                </TableCell>
                 
                 
                 <TableCell>{row.activityStatus === 'Started' && (row.logbook!==undefined && row.logbook!==null &&row.logbook!=='')?
-                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}>{row.activityName}</Tooltip></Button> :
-                  <Tooltip title={row.logbook}><Typography>{row.activityName}</Typography></Tooltip>
+                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}><Chip variant="outlined"color="success" label={row.activityName}/></Tooltip></Button> :
+                  <Tooltip title={row.logbook}><Chip variant="outlined"color="success" label={row.activityName}/></Tooltip>
                 }</TableCell>
-                <TableCell>{row.scheduledStartTime}</TableCell>
-                <TableCell>{row.scheduledEndTime}</TableCell>
-                <TableCell>{row.activityStatus}</TableCell>
-                <TableCell>{row.activityActualstart}</TableCell>
-                <TableCell>{row.activityActualend}</TableCell>
+                <TableCell>{<StyledDateTime>{row.scheduledStartTime}</StyledDateTime>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.scheduledEndTime}</StyledDateTime>}</TableCell>
+                <TableCell>{<Chip label={row.activityStatus} variant="outlined" color="info"></Chip>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.activityActualstart}</StyledDateTime>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.activityActualend}</StyledDateTime>}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
                 <Tooltip title="Upload File">
                   <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.some((row)=>{if(row.activityId===uploadFileDisabled.activityId &&row.jobid===uploadFileDisabled.jobid) return true;else return false;})}>
@@ -527,7 +531,7 @@ const handleCloseModal = () => {
            }}
         />
         </Box>
-      <TableContainer  sx={{ maxHeight: 300 }} component={Paper}>
+      <TableContainer  sx={{ maxHeight: 500 }} component={Paper}>
       
         <Table stickyHeader  >
           <TableHead>
@@ -537,8 +541,8 @@ const handleCloseModal = () => {
               <BoldTableCell>Scheduled Start Time</BoldTableCell>
               <BoldTableCell>Scheduled End Time</BoldTableCell>
               <BoldTableCell>Activity Status</BoldTableCell>
-              <BoldTableCell>Activity Start</BoldTableCell>
-              <BoldTableCell>Activity End</BoldTableCell>
+              <BoldTableCell>Actual Start</BoldTableCell>
+              <BoldTableCell>Actual End</BoldTableCell>
               <BoldTableCell>Attachment</BoldTableCell>
               
               <BoldTableCell>Action</BoldTableCell>
@@ -548,17 +552,18 @@ const handleCloseModal = () => {
           <TableBody>
             {filteredRows.map((row,index) => (row.performerType==='Department' &&
               <TableRow key={index}>
-                <TableCell><Tooltip title={row.jobid}><Typography>{row.jobname}</Typography></Tooltip></TableCell>
+                <TableCell><Tooltip title={row.jobid}><Chip label={row.jobname} color="secondary" variant="outlined"/></Tooltip>
+                </TableCell>
                 
                 <TableCell>{row.activityStatus === 'Started' && (row.logbook!==undefined && row.logbook!==null &&row.logbook!=='')?
-                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}>{row.activityName}</Tooltip></Button> :
-                  <Tooltip title={row.logbook}><Typography>{row.activityName}</Typography></Tooltip>
+                  <Button onClick={()=>{handleLinkClick(row)}}><Tooltip title={row.logbook}><Chip variant="outlined"color="success" label={row.activityName}/></Tooltip></Button> :
+                  <Tooltip title={row.logbook}><Chip variant="outlined"color="success" label={row.activityName}/></Tooltip>
                 }</TableCell>
-                <TableCell>{row.scheduledStartTime}</TableCell>
-                <TableCell>{row.scheduledEndTime}</TableCell>
-                <TableCell>{row.activityStatus}</TableCell>
-                <TableCell>{row.activityActualstart}</TableCell>
-                <TableCell>{row.activityActualend}</TableCell>
+                <TableCell>{<StyledDateTime>{row.scheduledStartTime}</StyledDateTime>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.scheduledEndTime}</StyledDateTime>}</TableCell>
+                <TableCell>{<Chip label={row.activityStatus} variant="outlined" color="info"></Chip>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.activityActualstart}</StyledDateTime>}</TableCell>
+                <TableCell>{<StyledDateTime>{row.activityActualend}</StyledDateTime>}</TableCell>
                 <TableCell >{row.activityStatus === 'Started' &&
                 <Tooltip title="Upload File">
                   <IconButton component="label" variant="contained" color="primary"  disabled={uploadFileDisabled.some((row)=>{if(row.activityId===uploadFileDisabled.activityId &&row.jobid===uploadFileDisabled.jobid) return true;else return false;})}>
