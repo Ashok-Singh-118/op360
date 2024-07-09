@@ -9,7 +9,7 @@ import TableCell from '@mui/material/TableCell';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import {Button, InputAdornment, TextField, Tooltip } from "@mui/material";
+import {Button, Chip, InputAdornment, TextField, Tooltip } from "@mui/material";
 import Collapse from '@mui/material/Collapse';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
@@ -257,14 +257,14 @@ const handleFilterChange=(event)=>{
                   </IconButton>
                 </TableCell>
                 <TableCell align="right">
-                  <Tooltip title={row.jobID}><Typography>{row.jobName}</Typography></Tooltip>
+                  <Tooltip title={row.jobID}><Chip label={row.jobName} variant='outlined' color='success'/></Tooltip>
                 </TableCell>
-                <TableCell align="left">{row.groupId}</TableCell>
+                <TableCell align="left"><Chip label={row.groupId}  variant='outlined' color='warning'/></TableCell>
                 
                 <TableCell align="right">{convertToDate(row.scheduledJobStartTime)}</TableCell>
                 <TableCell align="right">{convertToDate(row.scheduledJobEndTime)}</TableCell>
-                <TableCell align="right">{row.priority}</TableCell>
-                <TableCell align="right">{row.jobStatus}</TableCell>
+                <TableCell align="right"><Chip label={row.priority} color='warning'/></TableCell>
+                <TableCell align="right"><Chip label={row.jobStatus} variant='outlined'/></TableCell>
                 <TableCell align="right">
                     {row.reviewStarted && row.jobStatus!=='Review Started' &&
                     row.jobStatus!=='Completed' && row.jobStatus!=='Rejected' &&
