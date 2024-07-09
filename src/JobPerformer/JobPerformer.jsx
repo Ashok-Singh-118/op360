@@ -157,9 +157,9 @@ const JobPerformer = () => {
     }
   };
   const handleCalendarEventClick=(inf)=>{
-    setTableType(inf.event.extendedProps.performerType)
+    setTableType(inf.event.extendedProps.performerType==='Performer'?'Individual':inf.event.extendedProps.performerType)
     handleDateClick(inf.event.extendedProps.date)
-    
+    console.log("handleCalendarEventClick:",inf.event.extendedProps.performerType)
   }
   const handleSetDateBasedRows=()=>{
     console.log("Handle set date based rows")
