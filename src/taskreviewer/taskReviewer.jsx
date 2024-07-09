@@ -41,11 +41,12 @@ export default function TaskReviewer() {
     const fetchAllTasks = async () => {
       const options = {
         method: "GET",
-        headers: { accept: "application/json" },
+        headers: { accept: "application/json" ,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        }
       };
 
-      await fetch("http://localhost:8095/tasks/alltasks", options)
+      await fetch("http://localhost:8095/tasks/alltasks?tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
           // setAllTasks(data);

@@ -20,7 +20,7 @@ export default function MyCheckBoxList(props) {
       list.map((page, index) => {
         return {
           key: index + 1,
-          value: page,
+          value: page.page,
         };
       })
     );
