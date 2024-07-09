@@ -15,104 +15,313 @@ import { InputNumber } from 'primereact/inputnumber';
 import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
+import { useEffect } from 'react';
+import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveUser } from '../Admin/UserModuleAPi';
+import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
+import dayjs from 'dayjs';
+import { decryptTokenId } from '../helper/AuthService';
+import { useLocation } from 'react-router-dom';
+
 
 
 export default function AddOrUpdateUser() {
   const [tabValue, setTabValue] = React.useState('1');
+  const [allGroups,setAllGroups]=useState([])
+  const [allDepartments,setAllDepartments]=useState([])
+ const [allGroupMap,setAllGroupMap]=useState([])
+ const [allDepartmentMap,setAllDepartmentMap]=useState([])
+ const location=useLocation();
+
+ const user=sessionStorage.getItem("username")
+const current_Admin=decryptTokenId(user)
+const currentDate=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
+const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
+const encryptedTenant= sessionStorage.getItem("tenantId");
+const tenant= decryptTokenId(encryptedTenant)
+
+
+const init = async () => {
+  console.log('Current Admin : ',current_Admin)
+  console.log('Current Tenant : ',tenant)
+  console.log('Current Date : ',currentDate)
+  console.log('Password Expiry Date : ',passwordExpiryDate)
+
+  // Initialize a default user object
+  let current_user = createUser({
+    userId: "",
+    userName: "",
+    password: "user_123",
+    phone: "",
+    g360HomePage: "",
+    workFlowHomePage: "",
+    g360Admin: false,
+    active: true,
+    createdOn: currentDate,
+    modifiedOn: currentDate, // This is set when a new user is created
+    createdBy: current_Admin,
+    modifiedBy: current_Admin,
+    department: "",
+    firstLoginRequired: true,
+    passwordExpiryDuration: 90,
+    passwordExpiryDate: passwordExpiryDate,
+    lastLogIn: null,
+    tenantId: tenant,
+    group: [],
+    allotedPages: [],
+    g360AllottedPageList: [],
+    workflowAllottedPageList: [],
+    allG360PageList: new Set(),
+    allWorkflowPageList: new Set()
+  });
+  
+  console.log('Current User',current_user)
+
+  // If user data is passed through location state, use it
+  if (location.state) {
+    current_user = location.state; // On row click, the user data will be populated, else default state
+  }
+
+  const groupDetails = await getAllGroupDetails();
+  const departmentDetails = await getAllDepartmentDetails();
+  const copyUserDetails = { ...current_user };
+
+  // Process department details
+  if (departmentDetails) {
+    const allDepartments = [];
+    setAllDepartmentMap(departmentDetails);
+
+    departmentDetails.forEach((data) => {
+      allDepartments.push(data.deptName);
+    });
+    setAllDepartments(allDepartments);
+
+    const foundDepartment = departmentDetails.find(
+      (dept) => dept?.deptId?.trim() === copyUserDetails.department
+    );
+    if (foundDepartment) {
+      copyUserDetails.department = foundDepartment;
+    }
+  }
+
+  // Process group details
+  if (groupDetails) {
+    const allGroupNames = [];
+    groupDetails.forEach((data) => allGroupNames.push(data.groupName));
+
+    setAllGroups(allGroupNames);
+    setAllGroupMap(groupDetails);
+
+    const currentUserGroupList = [];
+    copyUserDetails.group.forEach((data) => {
+      const foundGrp = groupDetails.find(
+        (group) => group?.groupId?.trim() === data?.trim()
+      );
+      if (foundGrp?.groupName) {
+        currentUserGroupList.push(foundGrp.groupName);
+      }
+    });
+
+    copyUserDetails.group = currentUserGroupList;
+  }
+
+  // Fetch all page details and update user object
+  const allPages = await fetchAllPageDetails();
+  if (allPages) {
+    copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
+    copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
+  }
+  console.log('FInal UserDetails before Edit : ',copyUserDetails)
+
+  // Finalize and set the user details
+  setUserDetails(copyUserDetails);
+};
+
+
+  // const getAllCurrentDepartments=async()=>
+  // {
+  //   console.log('getAllCurrentDepartments() called')
+  //   const departments=await getAllDepartments();
+  //   console.log('Current Departments : ',departments)
+  //   if(departments)
+  //     {
+  //       setAllDepartments(departments)
+
+  //     }
+  // }
+
+  const getUserByUserId=async()=>
+  {
+    console.log('getUserByUserId() called')
+    //!currently assuming the user to be abhishek
+    const allUsers=await fetchAllUsers();
+    const currentUser= allUsers.find((data)=>data.userId==='abhishek.bhowmick@greenwave.co.in')
+    console.log(currentUser)
+    setUserDetails(currentUser)
+    return currentUser;
+  }
+
+  useEffect(()=>
+  {
+    init();
+    // getAllCurrentDepartments();
+    
+
+  },[])
+
 
   const handleChange = (event, newValue) => {
     const newTab=parseInt(tabValue)+1
     setTabValue(newTab.toString());
   };
 
-function createUser(
-    userId,
-    userName,
-    password,
-    phone,
-    g360HomePage,
-    workFlowHomePage,
-    g360Admin,
-    active,
-    createdOn,
-    modifiedOn,
-    createdBy,
-    modifiedBy,
-    department,
-    firstLoginRequired,
-    passwordExpiryDuration,
-    passwordExpiryDate,
-    lastLogIn,
-    tenantId,
-    aliasName,
-    source,
-    group ,
-    allotedPages,
-    g360AllottedPageList,
-    workflowAllottedPageList ,
-    allG360PageList ,
-    allWorkflowPageList
-) {
-    return {
-        userId: userId,
-        userName: userName,
-        password: password,
-        phone: phone,
-        g360HomePage: g360HomePage,
-        workFlowHomePage: workFlowHomePage,
-        g360Admin: g360Admin,
-        active: active,
-        createdOn: createdOn,
-        modifiedOn: modifiedOn,
-        createdBy: createdBy,
-        modifiedBy: modifiedBy,
-        department: department,
-        firstLoginRequired: firstLoginRequired,
-        passwordExpiryDuration: passwordExpiryDuration,
-        passwordExpiryDate: passwordExpiryDate,
-        lastLogIn: lastLogIn,
-        tenantId: tenantId,
-        aliasName: aliasName,
-        source: source,
-        group: group,
-        allotedPages: allotedPages,
-        g360AllottedPageList: g360AllottedPageList,
-        workflowAllottedPageList: workflowAllottedPageList,
-        allG360PageList: allG360PageList,
-        allWorkflowPageList:allWorkflowPageList
-    };
+// function createUser(
+//     userId,
+//     userName,
+//     password,
+//     phone,
+//     g360HomePage,
+//     workFlowHomePage,
+//     g360Admin,
+//     active,
+//     createdOn,
+//     modifiedOn,
+//     createdBy,
+//     modifiedBy,
+//     department,
+//     firstLoginRequired,
+//     passwordExpiryDuration,
+//     passwordExpiryDate,
+//     lastLogIn,
+//     tenantId,
+//     aliasName,
+//     source,
+//     group ,
+//     allotedPages,
+//     g360AllottedPageList,
+//     workflowAllottedPageList ,
+//     allG360PageList ,
+//     allWorkflowPageList
+// ) {
+//     return {
+//         userId: userId,
+//         userName: userName,
+//         password: password,
+//         phone: phone,
+//         g360HomePage: g360HomePage,
+//         workFlowHomePage: workFlowHomePage,
+//         g360Admin: g360Admin,
+//         active: active,
+//         createdOn: createdOn,
+//         modifiedOn: modifiedOn,
+//         createdBy: createdBy,
+//         modifiedBy: modifiedBy,
+//         department: department,
+//         firstLoginRequired: firstLoginRequired,
+//         passwordExpiryDuration: passwordExpiryDuration,
+//         passwordExpiryDate: passwordExpiryDate,
+//         lastLogIn: lastLogIn,
+//         tenantId: tenantId,
+//         aliasName: aliasName,
+//         source: source,
+//         group: group,
+//         allotedPages: allotedPages,
+//         g360AllottedPageList: g360AllottedPageList,
+//         workflowAllottedPageList: workflowAllottedPageList,
+//         allG360PageList: allG360PageList,
+//         allWorkflowPageList:allWorkflowPageList
+//     };
+// }
+
+function createUser({
+  userId,
+  userName,
+  password ,
+  phone,
+  g360HomePage,
+  workFlowHomePage,
+  g360Admin,
+  active ,
+  createdOn,
+  modifiedOn,
+  createdBy ,
+  modifiedBy ,
+  department ,
+  firstLoginRequired ,
+  passwordExpiryDuration ,
+  passwordExpiryDate ,
+  lastLogIn,
+  tenantId,
+  group,
+  allotedPages ,
+  g360AllottedPageList,
+  workflowAllottedPageList,
+  allG360PageList,
+  allWorkflowPageList 
+}) {
+  return {
+    userId: userId || '',
+    userName: userName || '',
+    password: password || 'user_123',
+    phone: phone || '',
+    g360HomePage: g360HomePage || '',
+    workFlowHomePage: workFlowHomePage || '',
+    g360Admin: g360Admin || false,
+    active: active|| true,
+    createdOn: createdOn,
+    modifiedOn: modifiedOn,
+    createdBy: createdBy || '',
+    modifiedBy: modifiedBy || '',
+    department: department || '',
+    firstLoginRequired: firstLoginRequired|| true,
+    passwordExpiryDuration: passwordExpiryDuration,
+    passwordExpiryDate: passwordExpiryDate ,
+    lastLogIn: lastLogIn || null,
+    tenantId: tenantId || '',
+    group: group || [],
+    allotedPages: allotedPages || [],
+    g360AllottedPageList: g360AllottedPageList || [],
+    workflowAllottedPageList: workflowAllottedPageList || [],
+    allG360PageList: allG360PageList || new Set(),
+    allWorkflowPageList: allWorkflowPageList || new Set()
+  };
 }
 
 
+
+// console.log(user);
+
+
+//!remember only one department is associated with a user
+//! the pages will change
 const [userDetails, setUserDetails] = useState(createUser(
-    'user@gmail.com',
-    'JohnDoe',
-    'password123',
-    '1234567890',
-    'http://g360homepage.com',
-    'http://workflowhomepage.com',
+    '',
+    '',
+    'user_123',
+    '',
+    '',
+    '',
+    false,
     true,
+    currentDate,
+    currentDate,//! this is done when a new user is created
+    current_Admin,
+    current_Admin,
+    '',
     true,
-    '2024-07-05',
-    '2024-07-05',
-    'Admin',
-    'Admin',
-    'Software',
-    true,
-    30,
-    '2024-08-05',
-    '2024-08-05',
-    'tenant123',
-    'JDoe',
-    'internal',
-    ['Admin','Automation'],
-    
-    ['Admin'],
+    90,
+    passwordExpiryDate,
+    null,
+    tenant,
     [],
-    ['Admin'],
     [],
-    ['Activity Reviewer', 'Admin','Asset Master']
+    [],
+    [],
+    [],
+    []
+  
 ));
+
+
 
 
 const handleInputChange = (e) => {
@@ -128,6 +337,7 @@ const handleInputChange = (e) => {
 
 
 const handleBack = () => {
+  
     if (parseInt(tabValue) > 1) {
       setTabValue((parseInt(tabValue)  - 1).toString());
     }
@@ -137,11 +347,43 @@ const handleBack = () => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
+  const handleUpdateUser=async()=>
+  {
+    console.log('handleUpdateUser() called')
+    const currentUser={...userDetails}//will take care of department later on 
+    const groupIdArray=[]
+    currentUser.group.forEach(data=>
+    {
+      const foundGroupId=allGroupMap.find(group=>group.groupName===data)
+      if(foundGroupId)
+      {
+        groupIdArray.push(foundGroupId.groupId)
+      }
+    }
+    )
+    console.log('Current Group ID Array : ',groupIdArray)
+    currentUser.group=groupIdArray
+    
+    console.log('Final User : ',currentUser)
+    const success=await saveUser(currentUser)
+   
+    if(success)
+    {
+      console.log('User has been updated successfully !')
+    }
+    else{
+      console.log('Error updating user')
+    }
+
+    
+    
+  }
 
 
-  const inactiveStyle = !userDetails.active
-  ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
-  : {};
+
+  // const inactiveStyle = !userDetails.active
+  // ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
+  // : {};
   return (
     <Box sx={{ width: "100%", typography: "body1" }}>
       <TabContext value={tabValue}>
@@ -228,7 +470,7 @@ const handleBack = () => {
                 textOverflow: 'ellipsis',
               }}
                 value={userDetails.group}
-                options={["Admin", "Automation", "Engineer"]}
+                options={allGroups}
                 onChange={(e) => {
                   setUserDetails((prevState) => ({
                     ...prevState,
@@ -255,7 +497,7 @@ const handleBack = () => {
                   department: e.value,
                 }));
               }}
-              options={["Admin", "Administrator", "Software"]}
+              options={allDepartments}
               placeholder="Select a department"
             />
           </div>
@@ -349,59 +591,97 @@ const handleBack = () => {
 
 
 <TabPanel value="3">
-  <div>
+<div>
   <h3>OP360 Pages</h3>
-    <ListBox 
-      filter 
-      multiple
-      value={userDetails.workflowAllottedPageList} 
-      onChange={(e) => {
-        setUserDetails((prevState) => ({
+  <ListBox 
+    filter 
+    multiple
+    value={userDetails.workflowAllottedPageList.map(item => item.page)} 
+    onChange={(e) => {
+      setUserDetails((prevState) => {
+        const updatedDetails = {
           ...prevState,
-          workflowAllottedPageList: e.value,
-        }));
-      }} 
-      options={userDetails.allWorkflowPageList} 
-      itemTemplate={(option) => (
-        <div>
-          <input 
-            type="checkbox" 
-            checked={userDetails.workflowAllottedPageList.includes(option)} 
-            readOnly 
-            style={{ marginRight: '0.5rem' }} 
-          />
-          {option}
-        </div>
-      )}
-    />
-  </div>
+          workflowAllottedPageList: e.value.map(val => {
+            return prevState.allWorkflowPageList.find(item => item.page === val);
+          }),
+        };
+        const newAllottedPages = [
+          ...new Set([
+            ...updatedDetails.workflowAllottedPageList,
+            ...updatedDetails.g360AllottedPageList
+          ])
+        ];
+        return {
+          ...updatedDetails,
+          allotedPages: newAllottedPages
+        };
+      });
+    }}
+    options={userDetails?.allWorkflowPageList ? Array.from(userDetails.allWorkflowPageList).map(item => item.page) : []}
 
-  <div>
-  <h3>G360 Pages</h3>
-    <ListBox 
-      filter 
-      multiple
-      value={userDetails.g360AllottedPageList} 
-      onChange={(e) => {
-        setUserDetails((prevState) => ({
-          ...prevState,
-          g360AllottedPageList: e.value,
-        }));
-      }} 
-      options={userDetails.allG360PageList} 
-      itemTemplate={(option) => (
+    itemTemplate={(option) => {
+      const item = userDetails.allWorkflowPageList.find(item => item.page === option);
+      return (
         <div>
           <input 
             type="checkbox" 
-            checked={userDetails.g360AllottedPageList.includes(option)} 
+            checked={userDetails.workflowAllottedPageList.some(selectedItem => selectedItem.page === item.page)} 
             readOnly 
             style={{ marginRight: '0.5rem' }} 
           />
-          {option}
+          {item.aliasName}
         </div>
-      )}
-    />
-  </div>
+      );
+    }}
+  />
+</div>
+
+
+<div>
+  <h3>G360 Pages</h3>
+  <ListBox 
+    filter 
+    multiple
+    value={userDetails.g360AllottedPageList.map(item => item.page)} 
+    onChange={(e) => {
+      setUserDetails((prevState) => {
+        const updatedDetails = {
+          ...prevState,
+          g360AllottedPageList: e.value.map(val => {
+            return prevState.allG360PageList.find(item => item.page === val);
+          }),
+        };
+        const newAllottedPages = [
+          ...new Set([
+            ...updatedDetails.workflowAllottedPageList,
+            ...updatedDetails.g360AllottedPageList
+          ])
+        ];
+        return {
+          ...updatedDetails,
+          allotedPages: newAllottedPages
+        };
+      });
+    }}
+    options={userDetails?.allG360PageList ? Array.from(userDetails.allG360PageList).map(item => item.page) : []}
+
+    itemTemplate={(option) => {
+      const item = userDetails.allG360PageList.find(item => item.page === option);
+      return (
+        <div>
+          <input 
+            type="checkbox" 
+            checked={userDetails.g360AllottedPageList.some(selectedItem => selectedItem.page === item.page)} 
+            readOnly 
+            style={{ marginRight: '0.5rem' }} 
+          />
+          {item.aliasName}
+        </div>
+      );
+    }}
+  />
+</div>
+
 </TabPanel>
 
 
@@ -410,16 +690,20 @@ const handleBack = () => {
 
             <h3>OP360 Homepage</h3>
             <Dropdown
-              value={userDetails.workFlowHomePage}
-              onChange={(e) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  workFlowHomePage: e.value,
-                }));
-              }}
-              options={userDetails.workflowAllottedPageList}
-              placeholder="Select an OP360 Homepage"
-            />
+  value={userDetails.workFlowHomePage}
+  onChange={(e) => {
+    setUserDetails((prevState) => ({
+      ...prevState,
+      workFlowHomePage: e.value,
+    }));
+  }}
+  options={userDetails.workflowAllottedPageList.map(item => ({
+    label: item.aliasName,
+    value: item.page
+  }))}
+  placeholder="Select an OP360 Homepage"
+/>
+
             </div>
 
 
@@ -427,16 +711,19 @@ const handleBack = () => {
 
 <h3>G360 Homepage</h3>
 <Dropdown
-  value={userDetails.g360HomePage}
-  onChange={(e) => {
-    setUserDetails((prevState) => ({
-      ...prevState,
-      g360HomePage: e.value,
-    }));
-  }}
-  options={userDetails.g360AllottedPageList}
-  placeholder="Select a G360 Homepage"
-/>
+    value={userDetails.g360HomePage}
+    onChange={(e) => {
+      setUserDetails((prevState) => ({
+        ...prevState,
+        g360HomePage: e.value,
+      }));
+    }}
+    options={userDetails.g360AllottedPageList.map(item => ({
+      label: item.aliasName,
+      value: item.page
+    }))}
+    placeholder="Select a G360 Homepage"
+  />
 
             </div>
         </TabPanel>
@@ -466,8 +753,8 @@ const handleBack = () => {
 <div style={{ display: 'flex', flexDirection: 'row',alignItems:'center' ,marginBottom:'20px' }}>
   <div style={{ minWidth: '170px', fontWeight: 'bold', marginBottom: '5px' }}>UserGroups</div>
   <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-    {userDetails.workflowAllottedPageList.map((group, index) => (
-      <Chip key={index} label={group}/>
+    {userDetails.group.map((page, index) => (
+      <Chip key={index} label={page}/>
     ))}
   </div>
 </div>
@@ -477,7 +764,7 @@ const handleBack = () => {
   <div style={{ minWidth: '170px', fontWeight: 'bold', marginBottom: '5px' }}>Alloted Pages</div>
   <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
     {userDetails.allotedPages.map((group, index) => (
-      <Chip key={index} label={group}/>
+      <Chip key={index} label={group.page}/>
     ))}
   </div>
 </div>
@@ -510,8 +797,20 @@ const handleBack = () => {
   ) : (
     <CancelIcon style={{ color: 'red' }} />
   )}
+
+ 
 </div>
 
+<center>
+  <Button
+    variant="contained"
+    color="primary"
+    onClick={handleUpdateUser}
+    // disabled={tabValue === "1"}
+  >
+    Update
+    </Button>
+  </center>
 
 
 </TabPanel>

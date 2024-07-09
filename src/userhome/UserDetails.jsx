@@ -114,7 +114,7 @@ export default function UserDetails(props) {
                     rounded
                     size="small"
                     style={{ marginRight: "0.2rem", marginBottom: "0.5rem" }}
-                    label={page}
+                    label={page.page}
                   ></Chip>
                 ))
               : ""}

@@ -99,6 +99,7 @@ export default function ReportConfigurator() {
     extendTokenExpiration();
     const fetchData = async () => {
       const data = await getActiveFormInfoApi();
+      console.log("getActiveFormInfoApi : ", data);
       setForm(data);
     };
     fetchData();
@@ -125,8 +126,10 @@ export default function ReportConfigurator() {
   }, [selectedLogbookInfo]);
 
   useEffect(() => {
-    setIsFormValid(reportName && reportData && selectedUsers);
-  }, [reportName, reportData, selectedUsers]);
+    setIsFormValid(
+      reportName && reportData && selectedUsers && selectedCells.length > 0
+    );
+  }, [reportName, reportData, selectedUsers, selectedCells]);
 
   const saveLogbookConfig = async () => {
     if (reportConfig === null || reportConfig === "") {
@@ -435,7 +438,7 @@ export default function ReportConfigurator() {
                               }
                             }
                             setSelectedCells(checkedCells);
-                            console.log("selectedCells : ", selectedCells);
+                            console.log("checkedCells : ", checkedCells);
                             const reportDataList = checkedCells.map((cell) => ({
                               cellId: cell.cellId,
                               reportAliasId:

@@ -166,6 +166,7 @@ export default function Admin() {
       )
         .then((resp) => resp.json())
         .then((data) => {
+          
           setAllGroups(data.payload);
 
           console.log("userGroups", allGroups);

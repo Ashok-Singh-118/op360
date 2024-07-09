@@ -417,14 +417,12 @@ const handleSnackBarClose = (event, reason) => {
     const fetched_approverList = [];
 
       allUsersData.forEach((user) => {
-        if (
-          user.allotedPages.some((page) => page.toLowerCase() === "performer")
-        )
+        if (user.allotedPages.some((data)=>data.page.toLowerCase()==='performer'))
         {
           fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
           
   }
-  if (user.allotedPages.includes("Activity Reviewer")) {
+  if (user.allotedPages.some((data)=>data.page.toLowerCase()==='activity reviewer')){
           fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
         }
 

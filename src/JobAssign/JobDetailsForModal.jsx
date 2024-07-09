@@ -289,7 +289,7 @@ const JobDetailForModal = ({
     if (userList) {
       let approverList = [];
       userList.forEach((user) => {
-        if (user.allotedPages.includes("Job Reviewer"))
+        if (user.allotedPages.some((data)=>data.page.toLowerCase()==='job reviewer'))
           approverList.push(
             createUserDropdown("(" + user.userName + ")", user.userId)
           );
