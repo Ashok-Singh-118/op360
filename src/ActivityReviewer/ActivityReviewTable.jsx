@@ -9,7 +9,7 @@ import TableCell from "@mui/material/TableCell";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
-import { Button, TextField, InputAdornment, Chip } from "@mui/material";
+import { Button, TextField, InputAdornment, Chip, Tooltip } from "@mui/material";
 import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
@@ -353,11 +353,6 @@ export default function ActivityReviewTable({
           <TableHead>
             <TableRow>
               <TableCell align="left" sx={styles.jobHead}></TableCell>
-              <TableCell align="left" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Job ID
-                </Typography>
-              </TableCell>
               <TableCell align="right" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Job Name
@@ -402,8 +397,7 @@ export default function ActivityReviewTable({
                       )}
                     </IconButton>
                   </TableCell>
-                  <TableCell align="left">{row.jobID}</TableCell>
-                  <TableCell align="right">{row.jobName}</TableCell>
+                  <TableCell align="right"><Tooltip title={row.jobID}><Chip label={row.jobName} variant="outlined" color="success"/></Tooltip></TableCell>
                   <TableCell align="right">
                     {convertToDate(row.scheduledJobStartTime)}
                   </TableCell>
@@ -411,7 +405,7 @@ export default function ActivityReviewTable({
                     {convertToDate(row.scheduledJobEndTime)}
                   </TableCell>
                   <TableCell align="right">{<Tag security={(row.priority=="Normal") ? "danger" : "warning"} rounded value={row.priority}/>}</TableCell>
-                  <TableCell align="right">{row.jobStatus}</TableCell>
+                  <TableCell align="right">{<Chip label={row.jobStatus} color="warning" variant="outlined"/>}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell
