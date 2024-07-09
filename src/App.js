@@ -39,6 +39,7 @@ import AdminRoutes from "./AdminRoutes";
 import AssetCreation from "./Asset/AssetCreation";
 import Restricted from "./Restricted/Restricted";
 import AddOrUpdateUser from "./UserModuleUpdated/AddOrUpdateUser";
+import UserOverview from "./UserModuleUpdated/UserOverview";
 
 function App() {
   return (
@@ -52,7 +53,7 @@ function App() {
           <Route path="Asset" element={<AssetCreation />} />
           <Route path="restricted" element={<Restricted />} />
           <Route path="addOrUpdateUser" element={<AddOrUpdateUser />} />
-          
+          <Route path="usersoverview" element={<UserOverview />} />
         </Routes>
       </Router> 
     </div>

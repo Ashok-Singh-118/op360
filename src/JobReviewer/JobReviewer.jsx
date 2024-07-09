@@ -107,7 +107,7 @@ const JobReviewer = () => {
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
-    }, 10000);
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
   return (
