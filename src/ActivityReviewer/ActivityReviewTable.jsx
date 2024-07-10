@@ -12,7 +12,7 @@ import Box from "@mui/material/Box";
 import { Button, TextField, InputAdornment, Chip, Tooltip } from "@mui/material";
 import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import axios from "axios";
 import ConfirmationDialog from "./ConfirmationDialog";
 import SearchIcon from "@mui/icons-material/Search";
@@ -69,7 +69,6 @@ export default function ActivityReviewTable({
   };
 
   const handleFilterChange = (event) => {
-    console.log("Filter::" + event.target.value);
     setFilter(event.target.value.trim());
   };
   const filteredRows = rows.filter((row) => {
@@ -94,14 +93,7 @@ export default function ActivityReviewTable({
   };
 
   function handleLinkClick(row, activity) {
-    // console.log("handleClick Reviewer",{
-    //   jobId: "row.jobID",
-    //   activityId: "activity.activityId",
-    //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-    //   formName: "activity.logbook",
-    //   versionNumber: null,
-    //   transactionData:null,//for the first time the transaction data is null
-    // })
+    
     navigate("/workflow/LogbookForm", {
       state: {
         jobId: row.jobID,
@@ -133,7 +125,6 @@ export default function ActivityReviewTable({
     setRemarks(event.target.value);
   };
   const handleReview = (job, activity) => {
-    console.log("Handle review")
     setDisabled([...isDisabled, activity]);
     var options = {
       timeZone: "Asia/Kolkata",
@@ -170,14 +161,12 @@ export default function ActivityReviewTable({
         ...job.task,
         activityList: [{ ...updatedActivity }],
       },
-    }; //console.log("Job====>"+JSON.stringify(updatedJob))
-    //console.log("Date==="+new Date())
+    }; 
     updateJobAndActivity(updatedJob);
     setRemarks(null);
   };
 
   const handleApproveReject = (job, activity, approveOrRejectValue) => {
-    console.log("Handle approve or reject")
     setDisabled([...isDisabled, activity]);
     var options = {
       timeZone: "Asia/Kolkata",
@@ -228,7 +217,6 @@ export default function ActivityReviewTable({
     setRenderTrigger(renderTrigger+1)
   };
   const handleDownloadBlob = (file) => {
-    console.log("File Download method invoked" + file);
     if (file === undefined) return;
     // Decode the Base64 string
     const byteCharacters = atob(file);
@@ -247,20 +235,16 @@ export default function ActivityReviewTable({
         [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
       )
     ) {
-      console.log("PNG");
       downloadFile(byteArray, "image.png", "image/png");
     }
     // Check for JPEG signature bytes
     else if (checkSignature(byteArray, [0xff, 0xd8, 0xff])) {
-      console.log("JPEG");
       downloadFile(byteArray, "image.jpg", "image/jpeg");
     }
     // Check for PDF signature bytes
     else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-      console.log("PDF");
       downloadFile(byteArray, "document.pdf", "application/pdf");
     } else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
-      console.log("Excel");
       downloadFile(
         byteArray,
         "spreadsheet.xlsx",
@@ -269,7 +253,6 @@ export default function ActivityReviewTable({
     }
     // Check for Word (DOC, DOCX) signature bytes
     else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
-      console.log("Word");
       downloadFile(
         byteArray,
         "document.docx",
@@ -278,7 +261,6 @@ export default function ActivityReviewTable({
     }
     // Check for Excel (XLS, XLSX) signature bytes
     else {
-      console.log("Unknown");
       downloadFile(byteArray, "file", "application/octet-stream");
     }
   };
@@ -390,11 +372,9 @@ export default function ActivityReviewTable({
                       size="small"
                       onClick={() => handleRowClick(index)}
                     >
-                      {openRows[index] ? (
-                        <KeyboardArrowUpIcon />
-                      ) : (
+                      {openRows[index] ?  (
                         <KeyboardArrowDownIcon />
-                      )}
+                      ):(<KeyboardArrowRightIcon/>)}
                     </IconButton>
                   </TableCell>
                   <TableCell align="right"><Tooltip title={row.jobID}><Chip label={row.jobName} variant="outlined" color="success"/></Tooltip></TableCell>

@@ -159,10 +159,9 @@ const JobPerformer = () => {
   const handleCalendarEventClick=(inf)=>{
     setTableType(inf.event.extendedProps.performerType==='Performer'?'Individual':inf.event.extendedProps.performerType)
     handleDateClick(inf.event.extendedProps.date)
-    console.log("handleCalendarEventClick:",inf.event.extendedProps.performerType)
+    
   }
   const handleSetDateBasedRows=()=>{
-    console.log("Handle set date based rows")
     if(selectedDate===null||selectedDate===undefined || selectedDate==='')
         return
       let matchingObjects = allActivityDetails.filter((activity) => {
@@ -381,13 +380,11 @@ const JobPerformer = () => {
   setUploadFileDisabled([])
   
   await handleUseeffectFunctions();
-  console.log("Trigger rendered::",JSON.stringify(isDisabledButton))
   
   }
   useEffect(() => {
     const interval = setInterval(() => {
       
-  console.log("On interval::",JSON.stringify(isDisabledButton))
       handleUseeffectFunctions();
     }, 5000);
 

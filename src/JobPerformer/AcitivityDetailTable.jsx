@@ -166,7 +166,6 @@ const handleFilterChange=(event)=>{
   }
   
   const handleStartButtonClick = async(data) => {
-    console.log("Handle Start Button click")
     setDisabled([...isDisabled,data])
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
@@ -204,19 +203,14 @@ const handleFilterChange=(event)=>{
     });
 
     setFileContent(null)
-    console.time("Update Processing")
-    console.log("Operation Started")
     await updateJobAndActivity(foundJob)
     // await updateJobAndActivity(foundJob).then(()=>{
     //  delay(6).then(
     //   ()=>{
-      console.log("Operation ended");
-      console.timeEnd("Update Processing");
       setRenderTrigger((renderTrigger )=>renderTrigger+ 1);
   // })
   // })
   
-    console.log("Trigger")
   };
   
   const PaddedPaper = styled(Paper)(({ theme }) => ({

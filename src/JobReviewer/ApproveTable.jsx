@@ -11,8 +11,9 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import {Button, Chip, InputAdornment, TextField, Tooltip } from "@mui/material";
 import Collapse from '@mui/material/Collapse';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+ //import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import  axios  from 'axios'
 import SearchIcon from '@mui/icons-material/Search';
 
@@ -37,7 +38,6 @@ const styles = {
 };
 
 export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDisabled,renderTrigger,setRenderTrigger}) {
-  ////console.log("ROWS:::"+JSON.stringify(rows))
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks,setRemarks]=useState(null)
   const [openDialog,setOpenDialog]=useState(false)
@@ -57,12 +57,9 @@ export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDis
   
   
   const convertToDate=(date)=>{
-    console.log("Convert to date:",date)
     const dateParts = date.split(/[T\-:]/);
           let formattedDate = dateParts[0]+"-"+dateParts[1]+"-"+dateParts[2]+","+dateParts[3]+":"+dateParts[4]
-            
-          console.log("Formatted Date",formattedDate)
-          return formattedDate;
+      
   }
 
   function handleLinkClick(row,activity) {
@@ -132,23 +129,13 @@ const handleFilterChange=(event)=>{
     setValueHandleConfirm(approveOrRejectValue)
   }
 
-  
-
-  // const handleRowClick = (index) => {
-  //   const newOpenRows = [...openRows];
-  //   newOpenRows[index] = !newOpenRows[index];
-  //   setOpenRows(newOpenRows);
-  //   setTimelineEvent(rows.index)
-    
-  // };
+ 
   const handleRowClick = (index) => {
-    ////console.log("Handle row click");
     const newRows = Array(rows.length).fill(false);
     let newOpenRows = null;
     newOpenRows = openRows.length === 0 ? newRows : openRows;
     newOpenRows = newOpenRows.map((row, i) => (i === index ? !row : false));
     let timeline = [];
-    console.log(rows[index].task.activityList)
     rows[index].task.activityList.forEach(item => {
         const sequence = item.sequence; // Extracting sequence from activityId
         const activityStatus = item.activityStatus;
@@ -159,7 +146,6 @@ const handleFilterChange=(event)=>{
             sequenceObject.activity.push({ activityName: item.activityName,activityStatus: item.actvityStatus });
         } else {
             // If sequence object does not exist, create a new sequence object
-            console.log("Activitystatus:"+activityStatus)
             timeline.push({
                 sequence,
                 activity: [{ activityName: item.activityName, activityStatus:item.actvityStatus }],
@@ -167,7 +153,6 @@ const handleFilterChange=(event)=>{
             });
         }
     });
-    console.log("Event:::"+JSON.stringify(timeline))
     setTimelineEvent(timeline);
     setOpenRows(newOpenRows);
 };
@@ -253,7 +238,7 @@ const handleFilterChange=(event)=>{
                     size="small"
                     onClick={() => handleRowClick(index)}
                   >
-                    {openRows[index] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+                    {openRows[index] ?  <KeyboardArrowDownIcon />:<KeyboardArrowRightIcon/>}
                   </IconButton>
                 </TableCell>
                 <TableCell align="right">

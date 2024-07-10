@@ -45,7 +45,6 @@ const JobReviewer = () => {
 
   const fetchAllotedPages=async()=>{
     const allotedPages=await fetchAllotedPagesByUserId()
-    console.log("Path in performer:",currentPathName)
     if(!allotedPages.includes(currentPathName)) 
       navigate("/restricted")
    }
@@ -77,7 +76,6 @@ const JobReviewer = () => {
 
       const responseApprovedCount = await fetchApprovedJobsCount(reviewer)
       let approvedJobCount = responseApprovedCount.data;
-      console.log("ApprovedJob count:", approvedJobCount);
       setApprovedCount(approvedJobCount);
     } catch(error) {
       console.log("Error in fetchData",error)
