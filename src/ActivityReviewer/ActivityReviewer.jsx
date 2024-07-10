@@ -49,9 +49,7 @@ export default function ActivityReviewer() {
    
   const fetchData = async () => {
     try {
-      console.log(object)
       const response=await getActivitiesToReview(reviewer)
-      console.log("Fetched activities:",response.data)
       const data = response.data;
       setJobs(data);
       
