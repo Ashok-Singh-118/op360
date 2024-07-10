@@ -31,7 +31,7 @@ export async function fetchApprovedJobsCount(reviewer){
       const reviewer=decryptTokenId(user)
 
     const responseApprovedCount = await axios.get(
-      `http://localhost:8084/tasks/getCompletedJobCount/${tenantid}/${reviewer}`,
+      `http://localhost:8099/jobperform/getCompletedJobCount/${tenantid}/${reviewer}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
