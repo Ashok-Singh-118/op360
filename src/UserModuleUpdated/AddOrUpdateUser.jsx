@@ -618,7 +618,7 @@ const handleBack = () => {
             </div>
             <div style={{ display: "flex" }}>
             <Dropdown
-              value={userDetails.department}
+              value={allDepartments.find(data=>data.deptId===userDetails.department)}
               onChange={(e) => {
                 setUserDetails((prevState) => ({
                   ...prevState,
