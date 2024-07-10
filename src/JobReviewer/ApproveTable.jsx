@@ -59,7 +59,7 @@ export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDis
   const convertToDate=(date)=>{
     const dateParts = date.split(/[T\-:]/);
           let formattedDate = dateParts[0]+"-"+dateParts[1]+"-"+dateParts[2]+","+dateParts[3]+":"+dateParts[4]
-      
+          return formattedDate;
   }
 
   function handleLinkClick(row,activity) {
