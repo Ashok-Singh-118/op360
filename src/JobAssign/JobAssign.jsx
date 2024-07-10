@@ -824,8 +824,8 @@ const JobAssign = () => {
         );
 
         const isBlankPerformerAvailable=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='individuals'&&data.performer==='')
-        const isBlankGroup=currentActivityDetailsObject.find(data=>data?.filterSelection.toLowerCase()==='usergroup'&&data.groupOrDeptName==='')
-        const isBlankDepartment=currentActivityDetailsObject.find(data=>data?.filterSelection.toLowerCase()==='department'&&data.groupOrDeptName==='')
+        const isBlankGroup=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='usergroup'&&data.groupOrDeptName==='')
+        const isBlankDepartment=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='department'&&data.groupOrDeptName==='')
         if (isBlankPerformerAvailable ||isBlankDepartment||isBlankGroup|| blankapprover) {
           setValidationForActivityDetails(true);
           return;

@@ -683,7 +683,7 @@ const handleBack = () => {
           {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
 
 
-          <Dialog header={"Add New " + (isGroupOrDepartmentEdit === 1 ? 'Group' : 'Department')}visible={isDialogOpen} style={{ width: '80vw' }} onHide={() => 
+          <Dialog header={"Add New " + (isGroupOrDepartmentEdit === 1 ? 'Group' : 'Department')}visible={isDialogOpen} style={{ width: '20vw' }} onHide={() => 
           {
              setIsDialogOpen(false);
               }}>
@@ -768,7 +768,9 @@ const handleBack = () => {
             <label for="phoneNumber">Phone Number</label>
           </FloatLabel>
           <br/>
-
+          <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
+              Status
+            </div>
           <ToggleButton
               // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
               // style={{background:'red !important'}}
@@ -786,9 +788,12 @@ const handleBack = () => {
               }}
             />
 <br/>
-            <Button variant='contained' color='success' onClick={handleGroupSave}>
+<br/>
+<center>
+            <Button  variant='contained' color='success' onClick={handleGroupSave}>
               Add
             </Button>
+            </center>
               </div>}
 
 

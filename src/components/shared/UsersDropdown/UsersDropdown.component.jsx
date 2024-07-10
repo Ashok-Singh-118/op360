@@ -110,7 +110,7 @@
                 }}
                 />
             </ListSubheader>
-            {displayedOptions.length > 0 &&
+            {displayedOptions?.length > 0 &&
                             displayedOptions.map((itm, index) => (
                             <MenuItem key={index} value={itm.userValue}
                             component={motion.div}

@@ -278,9 +278,9 @@ const JobDetailForModal = ({
     };
   }
 
-  async function getAllApprover() {
+  const  getAllApprover=async() =>{
     console.log("getAllApprover()");
-    let userList = await fetchAllUsers();
+    const userList = await fetchAllUsers();
     console.log("User List from API : ", userList);
     if (userList) {
       setAllUsersData(userList);
@@ -288,8 +288,8 @@ const JobDetailForModal = ({
 
     if (userList) {
       let approverList = [];
-      userList.forEach((user) => {
-        if (user.allotedPages.some((data)=>data.page.toLowerCase()==='job reviewer'))
+      userList?.forEach((user) => {
+        if (user.allotedPages.some((data)=>data?.page?.toLowerCase()==='job reviewer'))
           approverList.push(
             createUserDropdown("(" + user.userName + ")", user.userId)
           );
