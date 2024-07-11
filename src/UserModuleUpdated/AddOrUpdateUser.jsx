@@ -39,8 +39,10 @@ export default function AddOrUpdateUser() {
 const [newGroup,setNewGroup]=useState(createGroup())
 const [newDepartment,setNewDepartment]=useState(createDepartment())
 //this is used while updatimg group or department
-const [updateGroupValue,setUpdateGroupValue]=useState('')
-const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')
+// const [updateGroupValue,setUpdateGroupValue]=useState('')
+// const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')//!this is for the controlling the button render
+
+const [editMode,setEditMode]=useState(true)
 
  const [isGroupOrDepartmentEdit,setIsGroupOrDepartmentEdit]=useState(0) //1 means group ,2 means department
  const [isDialogOpen,setIsDialogOpen]=useState(false)
@@ -435,8 +437,8 @@ const handleBack = () => {
     console.log('handleDialogOpen() called')
    
     const new_grp= new createGroup('','','','',false,tenant);
-    setUpdateGroupValue(createGroup("", "", "", "", "", ""));
-    setUpdateDepartmentValue(createDepartment('','',''))
+    // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
+    // setUpdateDepartmentValue(createDepartment('','',''))
     setNewGroup(new_grp);
     setIsGroupOrDepartmentEdit(1)
     setIsDialogOpen(true)
@@ -456,7 +458,7 @@ const handleBack = () => {
     {
       console.log('handleGroupSave() called')
       
-      const success=saveNewGroup(newGroup);
+      const success= await saveNewGroup(newGroup);
       console.log('The new Group Object ',newGroup)
       if(success)
       {
@@ -498,6 +500,27 @@ const handleBack = () => {
         }
         
       }
+
+      const updateGroupRow=async()=>
+      {
+        console.log('updateGroupRow() called',newGroup)
+        const success= await saveNewGroup(newGroup)
+        if(success)
+        {
+          console.log('Group has been saved successfully !')
+        // const allGroupNames = [];
+        const groupDetails = await getAllGroupDetails();
+        console.log('Update Group : ',groupDetails)
+        setAllGroupMap(groupDetails)
+        }
+        else
+        {
+          console.error('Error updating group')
+        }
+        
+      }
+
+
 
       const renderHeader = () => {
         return (
@@ -717,18 +740,19 @@ const handleBack = () => {
               (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
             }
             visible={isDialogOpen}
-            style={{ width: "50vw" }}
+            style={{ width: "90vw" }}
             onHide={() => {
               setIsDialogOpen(false);
-              setUpdateGroupValue(createGroup("", "", "", "", "", ""));
-              setUpdateDepartmentValue(createDepartment('','',''))
+              // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
+              // setUpdateDepartmentValue(createDepartment('','',''))
+              setEditMode(true)
             }}
           >
             {isGroupOrDepartmentEdit === 1 && (
-              <div style>
+              <div style={{display:'flex'}}>
               <div id="edit-group">
                 <br />
-                {/* {updateGroupValue.groupName} */}
+                {/* {updateGroupValue.groupName}
                 <Dropdown
                   value={allGroupMap.find(
                     (data) => data.groupId === updateGroupValue.groupId
@@ -747,10 +771,10 @@ const handleBack = () => {
                   options={allGroupMap}
                   placeholder="Update or Delete Group"
                   optionLabel="groupName"
-                />
+                /> */}
 
-                <br />
-                <br />
+                {/* <br /> */}
+                {/* <br /> */}
                 <FloatLabel>
                   <InputText
                     id="groupId"
@@ -854,7 +878,7 @@ const handleBack = () => {
                 <br />
                 <br />
                 <center>
-                  {updateGroupValue?.groupId === "" && (
+                  {editMode && (
                     <Button
                       variant="contained"
                       color="success"
@@ -864,17 +888,17 @@ const handleBack = () => {
                     </Button>
                   )}
 
-                  {updateGroupValue?.groupId !== "" && (
+                  {!editMode && (
                     <Button
                       variant="contained"
                       color="success"
-                      // onClick={handleGroupSave}
+                       onClick={updateGroupRow}
                     >
                       Update
                     </Button>
                   )}
 
-                  {updateGroupValue?.groupId !== "" && (
+                  {!editMode && (
                     <Button
                       variant="contained"
                       color="error"
@@ -886,10 +910,24 @@ const handleBack = () => {
                 </center>
               </div>
               <div id="group-table">
-              <DataTable value={allGroupMap} removableSort tableStyle={{ minWidth: '50rem' }}
-            
+              <DataTable className='UserGroupdataTableStyle'  value={allGroupMap} removableSort tableStyle={{ minWidth: '10rem',    height: "4rem !important" }}
+              style={{height:'30rem',cursor:'pointer'}}
               header={header}
                                    globalFilter={globalFilter}
+                                   onRowClick={(e) => {
+                                    const current_row=e.data
+                                    console.log("Event:",e)
+                                    const selectedGroup = allGroupMap.find(
+                                      (data) => data.groupId === current_row.groupId
+                                    );
+                                    if (selectedGroup) {
+                                      // setUpdateGroupValue(selectedGroup);
+                                      setNewGroup(selectedGroup);
+                                    }
+                                    setEditMode(false)
+                                    console.log("Group Event:", current_row);
+                                    console.log("Selected Group:", selectedGroup);
+                                  }}
               
               >
                 <Column field="groupId" header="Group Id" sortable style={{ width: '25%' }}></Column>
@@ -904,7 +942,7 @@ const handleBack = () => {
 
             {isGroupOrDepartmentEdit === 2 && (
               <div id="edit-department">
-                <br />
+                {/* <br />
                 <Dropdown
                   value={allDepartments.find(
                     (data) => data.deptId === updateDepartmentValue.deptId
@@ -924,7 +962,7 @@ const handleBack = () => {
                   placeholder="Update or Delete Department"
                   optionLabel="deptName"
                 />
-                <br />
+                <br /> */}
                 <br />
 
                 <FloatLabel>
@@ -965,7 +1003,7 @@ const handleBack = () => {
                   <label for="deptName">Department Name</label>
                 </FloatLabel>
                 <br />
-                {updateDepartmentValue?.deptId === "" &&
+                {editMode&&
                 <Button
                   variant="contained"
                   color="success"
@@ -974,7 +1012,7 @@ const handleBack = () => {
                   Add
                 </Button>}
 
-                {updateDepartmentValue?.deptId !== "" && (
+                {!editMode&& (
                     <Button
                       variant="contained"
                       color="success"
@@ -984,7 +1022,7 @@ const handleBack = () => {
                     </Button>
                   )}
 
-                  {updateDepartmentValue?.deptId && (
+                  {!editMode && (
                     <Button
                       variant="contained"
                       color="error"
