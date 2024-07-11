@@ -7,7 +7,7 @@ export async function fetchJobsToReview(reviewer){
       const user=sessionStorage.getItem("username")
       const tenantId=decryptTokenId(tenant)
       const reviewer=decryptTokenId(user)
-
+      console.time("Fetched data")
         const response = await axios.get(
             `http://localhost:8099/jobs/jobreview/${reviewer}/${tenantId}`,
             {
@@ -17,6 +17,8 @@ export async function fetchJobsToReview(reviewer){
               },
             }
           );
+          console.timeEnd("Fetched data")
+      
           return response
     }
     catch(error){
