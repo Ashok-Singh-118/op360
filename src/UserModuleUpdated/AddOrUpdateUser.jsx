@@ -23,6 +23,8 @@ import { decryptTokenId } from '../helper/AuthService';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Dialog } from 'primereact/dialog';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
 
 import HomeIcon from '@mui/icons-material/Home';
 
@@ -36,6 +38,9 @@ export default function AddOrUpdateUser() {
 //  const [allDepartmentMap,setAllDepartmentMap]=useState([]) 
 const [newGroup,setNewGroup]=useState(createGroup())
 const [newDepartment,setNewDepartment]=useState(createDepartment())
+//this is used while updatimg group or department
+const [updateGroupValue,setUpdateGroupValue]=useState('')
+const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')
 
  const [isGroupOrDepartmentEdit,setIsGroupOrDepartmentEdit]=useState(0) //1 means group ,2 means department
  const [isDialogOpen,setIsDialogOpen]=useState(false)
@@ -48,6 +53,10 @@ const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SS
 const encryptedTenant= sessionStorage.getItem("tenantId");
 const tenant= decryptTokenId(encryptedTenant)
 const navigate=useNavigate()
+
+
+
+const [globalFilter, setGlobalFilter] = useState(null);
 
 
 
@@ -100,6 +109,7 @@ const init = async () => {
   const groupDetails = await getAllGroupDetails();
   const departmentDetails = await getAllDepartmentDetails();
   console.log('Department Details : ',departmentDetails)
+  console.log('Group Details : ',groupDetails)
   const copyUserDetails = { ...current_user };
 
   // Process department details
@@ -425,6 +435,8 @@ const handleBack = () => {
     console.log('handleDialogOpen() called')
    
     const new_grp= new createGroup('','','','',false,tenant);
+    setUpdateGroupValue(createGroup("", "", "", "", "", ""));
+    setUpdateDepartmentValue(createDepartment('','',''))
     setNewGroup(new_grp);
     setIsGroupOrDepartmentEdit(1)
     setIsDialogOpen(true)
@@ -443,6 +455,7 @@ const handleBack = () => {
     const handleGroupSave=async()=>
     {
       console.log('handleGroupSave() called')
+      
       const success=saveNewGroup(newGroup);
       console.log('The new Group Object ',newGroup)
       if(success)
@@ -486,7 +499,22 @@ const handleBack = () => {
         
       }
 
-
+      const renderHeader = () => {
+        return (
+          <div className="table-header">
+            {/* <h5 className="mx-0 my-1">Groups</h5> */}
+            <span className="p-input-icon-right">
+              <i className="pi pi-search" />
+              <InputText
+                type="search"
+                onInput={(e) => setGlobalFilter(e.target.value)}
+                placeholder="Search.."
+              />
+            </span>
+          </div>
+        );
+      };
+      const header = renderHeader();
     
 
 
@@ -496,18 +524,17 @@ const handleBack = () => {
   return (
     <Box sx={{ width: "100%", typography: "body1" }}>
       <TabContext value={tabValue}>
-       
-        <IconButton color="success" onClick={()=>
-            {
-              navigate('/usersoverview')
-            }
-          }>
-                <HomeIcon />
-              </IconButton>
+        <IconButton
+          color="success"
+          onClick={() => {
+            navigate("/usersoverview");
+          }}
+        >
+          <HomeIcon />
+        </IconButton>
 
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
           <TabList>
-          
             <Tab label="User Information" value="1" />
             <Tab label="Authentication" value="2" />
             <Tab label="Page Allocation" value="3" />
@@ -576,34 +603,31 @@ const handleBack = () => {
           <br />
 
           <div>
-           
-              <div
-                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
-              >
-                Select Groups
-              </div>
-              <div style={{ display: "flex" }}>
-                <MultiSelect
-                  // style={{
-                  //    maxWidth: '250px',
-                  //   whiteSpace: "nowrap",
-                  //   overflow: "hidden",
-                  //   textOverflow: "ellipsis",
-                  // }}
-                   className="w-full md:w-15rem"
-                  value={userDetails.group}
-                  options={allGroups}
-                  onChange={(e) => {
-                    setUserDetails((prevState) => ({
-                      ...prevState,
-                      group: e.value,
-                    }));
-                  }}
-                  placeholder="Select Groups"
-                  filter={true}
-                  display="chip"
-                />
-             
+            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
+              Select Groups
+            </div>
+            <div style={{ display: "flex" }}>
+              <MultiSelect
+                // style={{
+                //    maxWidth: '250px',
+                //   whiteSpace: "nowrap",
+                //   overflow: "hidden",
+                //   textOverflow: "ellipsis",
+                // }}
+                className="w-full md:w-15rem"
+                value={userDetails.group}
+                options={allGroups}
+                onChange={(e) => {
+                  setUserDetails((prevState) => ({
+                    ...prevState,
+                    group: e.value,
+                  }));
+                }}
+                placeholder="Select Groups"
+                filter={true}
+                display="chip"
+              />
+
               <IconButton color="success" onClick={handleGroupDialogOpen}>
                 <AddCircleOutlineIcon />
               </IconButton>
@@ -617,22 +641,27 @@ const handleBack = () => {
               Select a Department
             </div>
             <div style={{ display: "flex" }}>
-            <Dropdown
-              value={allDepartments.find(data=>data.deptId===userDetails.department)}
-              onChange={(e) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  department: e.value,
-                }));
-              }}
-              options={allDepartments}
-              placeholder="Select a department"
-              optionLabel='deptName'
-            />
-            <IconButton color="success" onClick={handleDepartmentDialogOpen}>
+              <Dropdown
+                value={allDepartments.find(
+                  (data) => data.deptId === userDetails?.department?.deptId
+                )}
+                // value={userDetails.department}
+                onChange={(e) => {
+                  setUserDetails((prevState) => ({
+                    ...prevState,
+                    department: e.value,
+                  }));
+                  console.log("Current UserDetails : ", userDetails);
+                }}
+                options={allDepartments}
+                placeholder="Select a department"
+                optionLabel="deptName"
+              />
+
+              <IconButton color="success" onClick={handleDepartmentDialogOpen}>
                 <AddCircleOutlineIcon />
               </IconButton>
-              </div>
+            </div>
           </div>
 
           <br />
@@ -682,168 +711,291 @@ const handleBack = () => {
 
           {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
 
+          <Dialog
+            header={
+              "Add New " +
+              (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
+            }
+            visible={isDialogOpen}
+            style={{ width: "50vw" }}
+            onHide={() => {
+              setIsDialogOpen(false);
+              setUpdateGroupValue(createGroup("", "", "", "", "", ""));
+              setUpdateDepartmentValue(createDepartment('','',''))
+            }}
+          >
+            {isGroupOrDepartmentEdit === 1 && (
+              <div style>
+              <div id="edit-group">
+                <br />
+                {/* {updateGroupValue.groupName} */}
+                <Dropdown
+                  value={allGroupMap.find(
+                    (data) => data.groupId === updateGroupValue.groupId
+                  )}
+                  onChange={(e) => {
+                    const selectedGroup = allGroupMap.find(
+                      (data) => data.groupId === e.value.groupId
+                    );
+                    if (selectedGroup) {
+                      setUpdateGroupValue(selectedGroup);
+                      setNewGroup(selectedGroup);
+                    }
+                    console.log("Group Event:", e.value);
+                    console.log("Selected Group:", selectedGroup);
+                  }}
+                  options={allGroupMap}
+                  placeholder="Update or Delete Group"
+                  optionLabel="groupName"
+                />
 
-          <Dialog header={"Add New " + (isGroupOrDepartmentEdit === 1 ? 'Group' : 'Department')}visible={isDialogOpen} style={{ width: '20vw' }} onHide={() => 
-          {
-             setIsDialogOpen(false);
-              }}>
-             { isGroupOrDepartmentEdit===1&&<div id='edit-group'>
-              <br/>
-              <FloatLabel>
-            <InputText
-              id="groupId"
-              // type="number"
-              value={newGroup.groupId}
-              onChange={(event) => {
-                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                setNewGroup((prevState) => ({
-                  ...prevState,
-                  groupId: event.target.value,
-                }));
-              }}
-
-              //   invalid={true}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            <label for="groupId">Group Id</label>
-          </FloatLabel>
-          <br/>
-          <br/>
-          <FloatLabel>
-            <InputText
-              id="groupName"
-              // type="number"
-              value={newGroup.groupName}
-              onChange={(event) => {
-                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                setNewGroup((prevState) => ({
-                  ...prevState,
-                  groupName: event.target.value,
-                }));
-              }}
-
-              //   invalid={true}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            <label for="groupName">Group Name</label>
-          </FloatLabel>
-              <br/>
-              <br/>
-          <FloatLabel>
-            <InputText
-              id="homePage"
-              // type="number"
-              value={newGroup.homePage}
-              onChange={(event) => {
-                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                setNewGroup((prevState) => ({
-                  ...prevState,
-                  homePage: event.target.value,
-                }));
-              }}
-
-              //   invalid={true}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            <label for="homePage">HomePage</label>
-          </FloatLabel>
-          <br/>
-          <br/>
-          <FloatLabel>
-            <InputText
-              id="phoneNumber"
-               type="number"
-              value={newGroup.phoneNumber}
-              onChange={(event) => {
-                 const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                setNewGroup((prevState) => ({
-                  ...prevState,
-                  phoneNumber: formattedValue,
-                }));
-              }}
-
-              //   invalid={true}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            <label for="phoneNumber">Phone Number</label>
-          </FloatLabel>
-          <br/>
-          <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
-              Status
-            </div>
-          <ToggleButton
-              // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-              // style={{background:'red !important'}}
-              // style={inactiveStyle}
-              onLabel="Active"
-              offLabel="Inactive"
-              onIcon="pi pi-check"
-              offIcon="pi pi-times"
-              checked={newGroup.active}
-              onChange={(e) => {
-                setNewGroup((prevState) => ({
-                  ...prevState,
-                  active: e.value,
-                }));
-              }}
-            />
-<br/>
-<br/>
-<center>
-            <Button  variant='contained' color='success' onClick={handleGroupSave}>
-              Add
-            </Button>
-            </center>
-              </div>}
-
-
-
-              { isGroupOrDepartmentEdit===2&&<div id='edit-department'>
-<br/>
+                <br />
+                <br />
                 <FloatLabel>
-            <InputText
-              id="deptId"
-              // type="number"
-              value={newDepartment.deptId}
-              onChange={(event) => {
-                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                setNewDepartment((prevState) => ({
-                  ...prevState,
-                  deptId: event.target.value,
-                }));
-              }}
+                  <InputText
+                    id="groupId"
+                    // type="number"
+                    value={newGroup.groupId}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setNewGroup((prevState) => ({
+                        ...prevState,
+                        groupId: event.target.value,
+                      }));
+                    }}
 
-              //   invalid={true}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            <label for="deptId">Department Id</label>
-          </FloatLabel>
-          <br/>
-          <FloatLabel>
-            <InputText
-              id="deptName"
-              // type="number"
-              value={newGroup.deptName}
-              onChange={(event) => {
-                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                setNewDepartment((prevState) => ({
-                  ...prevState,
-                  deptName: event.target.value,
-                }));
-              }}
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="groupId">Group Id</label>
+                </FloatLabel>
+                <br />
+                <br />
+                <FloatLabel>
+                  <InputText
+                    id="groupName"
+                    // type="number"
+                    value={newGroup.groupName}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setNewGroup((prevState) => ({
+                        ...prevState,
+                        groupName: event.target.value,
+                      }));
+                    }}
 
-              //   invalid={true}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            <label for="deptName">Department Name</label>
-          </FloatLabel>
-          <br/>
-          <Button variant='contained' color='success' onClick={handleDepartmentSave}>
-              Add
-            </Button>     
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="groupName">Group Name</label>
+                </FloatLabel>
+                <br />
+                <br />
+                <FloatLabel>
+                  <InputText
+                    id="homePage"
+                    // type="number"
+                    value={newGroup.homePage}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setNewGroup((prevState) => ({
+                        ...prevState,
+                        homePage: event.target.value,
+                      }));
+                    }}
 
-</div>}
-</Dialog>
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="homePage">HomePage</label>
+                </FloatLabel>
+                <br />
+                <br />
+                <FloatLabel>
+                  <InputText
+                    id="phoneNumber"
+                    type="number"
+                    value={newGroup.phoneNumber}
+                    onChange={(event) => {
+                      const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setNewGroup((prevState) => ({
+                        ...prevState,
+                        phoneNumber: formattedValue,
+                      }));
+                    }}
+
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="phoneNumber">Phone Number</label>
+                </FloatLabel>
+                <br />
+                <div
+                  style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
+                >
+                  Status
+                </div>
+                <ToggleButton
+                  // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                  // style={{background:'red !important'}}
+                  // style={inactiveStyle}
+                  onLabel="Active"
+                  offLabel="Inactive"
+                  onIcon="pi pi-check"
+                  offIcon="pi pi-times"
+                  checked={newGroup.active}
+                  onChange={(e) => {
+                    setNewGroup((prevState) => ({
+                      ...prevState,
+                      active: e.value,
+                    }));
+                  }}
+                />
+                <br />
+                <br />
+                <center>
+                  {updateGroupValue?.groupId === "" && (
+                    <Button
+                      variant="contained"
+                      color="success"
+                      onClick={handleGroupSave}
+                    >
+                      Add
+                    </Button>
+                  )}
+
+                  {updateGroupValue?.groupId !== "" && (
+                    <Button
+                      variant="contained"
+                      color="success"
+                      // onClick={handleGroupSave}
+                    >
+                      Update
+                    </Button>
+                  )}
+
+                  {updateGroupValue?.groupId !== "" && (
+                    <Button
+                      variant="contained"
+                      color="error"
+                      // onClick={handleGroupSave}
+                    >
+                      Delete
+                    </Button>
+                  )}
+                </center>
+              </div>
+              <div id="group-table">
+              <DataTable value={allGroupMap} removableSort tableStyle={{ minWidth: '50rem' }}
+            
+              header={header}
+                                   globalFilter={globalFilter}
+              
+              >
+                <Column field="groupId" header="Group Id" sortable style={{ width: '25%' }}></Column>
+                <Column field="groupName" header="Group Name" sortable style={{ width: '25%' }}></Column>
+                <Column field="phoneNumber" header="Phone Number" sortable style={{ width: '25%' }}></Column>
+                <Column field="homePage" header="Home page" sortable style={{ width: '25%' }}></Column>
+                <Column field="active" header="Status" sortable style={{ width: '25%' }}></Column>
+            </DataTable>
+              </div>
+              </div>
+            )}
+
+            {isGroupOrDepartmentEdit === 2 && (
+              <div id="edit-department">
+                <br />
+                <Dropdown
+                  value={allDepartments.find(
+                    (data) => data.deptId === updateDepartmentValue.deptId
+                  )}
+                  onChange={(e) => {
+                    const selectedDepartment = allDepartments.find(
+                      (data) => data.deptId === e.value.deptId
+                    );
+                    if (selectedDepartment) {
+                      setUpdateDepartmentValue(selectedDepartment);
+                      setNewDepartment(selectedDepartment);
+                    }
+                    console.log("Department Event:", e.value);
+                    console.log("Selected Department:", selectedDepartment);
+                  }}
+                  options={allDepartments}
+                  placeholder="Update or Delete Department"
+                  optionLabel="deptName"
+                />
+                <br />
+                <br />
+
+                <FloatLabel>
+                  <InputText
+                    id="deptId"
+                    // type="number"
+                    value={newDepartment.deptId}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setNewDepartment((prevState) => ({
+                        ...prevState,
+                        deptId: event.target.value,
+                      }));
+                    }}
+
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="deptId">Department Id</label>
+                </FloatLabel>
+                <br />
+                <FloatLabel>
+                  <InputText
+                    id="deptName"
+                    // type="number"
+                    value={newDepartment.deptName}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setNewDepartment((prevState) => ({
+                        ...prevState,
+                        deptName: event.target.value,
+                      }));
+                    }}
+
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="deptName">Department Name</label>
+                </FloatLabel>
+                <br />
+                {updateDepartmentValue?.deptId === "" &&
+                <Button
+                  variant="contained"
+                  color="success"
+                  onClick={handleDepartmentSave}
+                >
+                  Add
+                </Button>}
+
+                {updateDepartmentValue?.deptId !== "" && (
+                    <Button
+                      variant="contained"
+                      color="success"
+                      // onClick={handleGroupSave}
+                    >
+                      Update
+                    </Button>
+                  )}
+
+                  {updateDepartmentValue?.deptId && (
+                    <Button
+                      variant="contained"
+                      color="error"
+                      // onClick={handleGroupSave}
+                    >
+                      Delete
+                    </Button>
+                  )}
+              </div>
+            )}
+          </Dialog>
         </TabPanel>
 
         <TabPanel value="2">
@@ -1233,7 +1385,6 @@ const handleBack = () => {
               // disabled={tabValue === "1"}
             >
               {location.state?.userId ? "Update" : "Create"} User
-
             </Button>
           </center>
         </TabPanel>
