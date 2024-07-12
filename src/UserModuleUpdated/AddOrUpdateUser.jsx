@@ -16,7 +16,7 @@ import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useEffect } from 'react';
-import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser } from '../Admin/UserModuleAPi';
+import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
@@ -40,7 +40,7 @@ const [newGroup,setNewGroup]=useState(createGroup())
 const [newDepartment,setNewDepartment]=useState(createDepartment())
 //this is used while updatimg group or department
 // const [updateGroupValue,setUpdateGroupValue]=useState('')
-// const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')//!this is for the controlling the button render
+// const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')
 
 const [editMode,setEditMode]=useState(true)
 
@@ -51,7 +51,7 @@ const [editMode,setEditMode]=useState(true)
  const user=sessionStorage.getItem("username")
 const current_Admin=decryptTokenId(user)
 const currentDate=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
-const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
+// const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
 const encryptedTenant= sessionStorage.getItem("tenantId");
 const tenant= decryptTokenId(encryptedTenant)
 const navigate=useNavigate()
@@ -67,7 +67,7 @@ const init = async () => {
   console.log('Current Admin : ',current_Admin)
   console.log('Current Tenant : ',tenant)
   console.log('Current Date : ',currentDate)
-  console.log('Password Expiry Date : ',passwordExpiryDate)
+  // console.log('Password Expiry Date : ',passwordExpiryDate)
 
   // Initialize a default user object
   let current_user = createUser({
@@ -80,13 +80,13 @@ const init = async () => {
     g360Admin: false,
     active: true,
     createdOn: currentDate,
-    modifiedOn: currentDate, // This is set when a new user is created
+    modifiedOn: null, // This is set when a new user is created
     createdBy: current_Admin,
-    modifiedBy: current_Admin,
+    modifiedBy: null,
     department: "",
     firstLoginRequired: true,
     passwordExpiryDuration: 90,
-    passwordExpiryDate: passwordExpiryDate,
+    passwordExpiryDate: null,
     lastLogIn: null,
     tenantId: tenant,
     group: [],
@@ -357,11 +357,11 @@ const [userDetails, setUserDetails] = useState(createUser(
     currentDate,
     currentDate,//! this is done when a new user is created
     current_Admin,
-    current_Admin,
+    null,
     '',
     true,
     90,
-    passwordExpiryDate,
+    null,
     null,
     tenant,
     [],
@@ -399,9 +399,9 @@ const handleBack = () => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
-  const handleUpdateUser=async()=>
+  const handleSaveOrUpdateUser=async()=>
   {
-    console.log('handleUpdateUser() called')
+    console.log('handleSaveOrUpdateUser() called')
     const currentUser={...userDetails}//will take care of department later on 
     const groupIdArray=[]
     currentUser.group.forEach(data=>
@@ -416,6 +416,15 @@ const handleBack = () => {
     console.log('Current Group ID Array : ',groupIdArray)
     currentUser.group=groupIdArray
     currentUser.department=currentUser.department.deptId
+    currentUser.passwordExpiryDate=dayjs().add(currentUser.passwordExpiryDuration, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');//!adding the
+    if(location.state)//!i.e existing useris getting updated
+    {
+
+    currentUser.modifiedOn=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
+    currentUser.modifiedBy=current_Admin
+    if(currentUser?.modifiedOn)
+         currentUser.passwordExpiryDate=dayjs(currentUser?.modifiedOn).add(currentUser.passwordExpiryDuration, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
+    }
     
     console.log('Final User : ',currentUser)
     const success=await saveUser(currentUser)
@@ -436,7 +445,7 @@ const handleBack = () => {
   {
     console.log('handleDialogOpen() called')
    
-    const new_grp= new createGroup('','','','',false,tenant);
+    const new_grp= new createGroup('','','','',true,tenant);
     // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
     // setUpdateDepartmentValue(createDepartment('','',''))
     setNewGroup(new_grp);
@@ -482,7 +491,7 @@ const handleBack = () => {
     const handleDepartmentSave=async()=>
       {
         console.log('handleDepartmentSave() called')
-        const success=saveNewDepartment(newDepartment);
+        const success=await saveNewDepartment(newDepartment);
         console.log('The new Department Object ',newDepartment)
         if(success)
         {
@@ -492,7 +501,7 @@ const handleBack = () => {
           {
           setAllDepartments(departmentDetails)
           }
-          setIsDialogOpen(false)
+          // setIsDialogOpen(false)
         }
         else{
           console.error('Error Saving Department')
@@ -510,6 +519,7 @@ const handleBack = () => {
           console.log('Group has been saved successfully !')
         // const allGroupNames = [];
         const groupDetails = await getAllGroupDetails();
+        setNewGroup(createGroup('','','',true,tenant))
         console.log('Update Group : ',groupDetails)
         setAllGroupMap(groupDetails)
         }
@@ -519,6 +529,24 @@ const handleBack = () => {
         }
         
       }
+
+
+     const handleDepartmentRowUpdate=async()=>
+     {
+      console.log('handleDepartmentRowUpdate() called')
+      const success=await updateDepartmentDetails(newDepartment);
+      if(success)
+      {
+        console.log('Department has been updated successfully !')
+        const departmentDetails = await getAllDepartmentDetails();
+        if (departmentDetails) {
+          setAllDepartments(departmentDetails);
+        } else {
+          console.error("Error getting department details");
+        }
+      }
+      
+     }
 
 
 
@@ -538,6 +566,7 @@ const handleBack = () => {
         );
       };
       const header = renderHeader();
+
     
 
 
@@ -666,7 +695,7 @@ const handleBack = () => {
             <div style={{ display: "flex" }}>
               <Dropdown
                 value={allDepartments.find(
-                  (data) => data.deptId === userDetails?.department?.deptId
+                  (data) => data.deptId === userDetails?.department
                 )}
                 // value={userDetails.department}
                 onChange={(e) => {
@@ -941,6 +970,7 @@ const handleBack = () => {
             )}
 
             {isGroupOrDepartmentEdit === 2 && (
+              <div style={{display:'flex'}}>
               <div id="edit-department">
                 {/* <br />
                 <Dropdown
@@ -1016,7 +1046,7 @@ const handleBack = () => {
                     <Button
                       variant="contained"
                       color="success"
-                      // onClick={handleGroupSave}
+                       onClick={handleDepartmentRowUpdate}
                     >
                       Update
                     </Button>
@@ -1031,6 +1061,34 @@ const handleBack = () => {
                       Delete
                     </Button>
                   )}
+              </div>
+              <div>
+                 
+                    <DataTable className='UserGroupdataTableStyle'  value={allDepartments} removableSort tableStyle={{ minWidth: '50rem',    height: "4rem !important" }}
+              style={{height:'30rem',cursor:'pointer'}}
+              header={header}
+                                   globalFilter={globalFilter}
+                                   onRowClick={(e) => {
+                                    const current_row=e.data
+                                    console.log("Event:",e)
+                                    const selectedDepartment = allDepartments.find(
+                                      (data) => data.deptId === current_row.deptId
+                                    );
+                                    if (selectedDepartment) {
+                                      // setUpdateGroupValue(selectedGroup);
+                                      setNewDepartment(selectedDepartment);
+                                    }
+                                    setEditMode(false)
+                                    console.log("Group Event:", current_row);
+                                    console.log("Selected Department:", selectedDepartment);
+                                  }}
+              
+              >
+                <Column field="deptId" header="Department Id" sortable style={{ width: '25%' }}></Column>
+                <Column field="deptName" header="Department Name" sortable style={{ width: '25%' }}></Column>
+               
+            </DataTable>
+              </div>
               </div>
             )}
           </Dialog>
@@ -1294,7 +1352,7 @@ const handleBack = () => {
             <div style={{ minWidth: "170px", fontWeight: "bold" }}>
               User Department
             </div>
-            <div>{userDetails.department.deptName}</div>
+            <div>{userDetails?.department?.deptName}</div>
           </div>
 
           <div
@@ -1419,7 +1477,7 @@ const handleBack = () => {
             <Button
               variant="contained"
               color="primary"
-              onClick={handleUpdateUser}
+              onClick={handleSaveOrUpdateUser}
               // disabled={tabValue === "1"}
             >
               {location.state?.userId ? "Update" : "Create"} User

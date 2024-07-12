@@ -273,6 +273,36 @@ export const getAllUserGroupsData = async () => {
         // return null;
       }
     }
+
+
+    export const updateDepartmentDetails= async (department) => {//!need to change it with put
+      try {
+        const response = await axios.post(`http://localhost:8082/usermodule/savedepartmentdetails`,department,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+        });
+        console.log("Department that was updated : ",response)
+        if(response.status===200)
+        {
+          // console.log("Current response for All Users  : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+          console.log('Department has been updated or created')
+      
+        return true;
+        }
+      } catch (error) {
+        console.error("Error Updating department:", error);
+        // return null;
+      }
+    }
   
 
 
