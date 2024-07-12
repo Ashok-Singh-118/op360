@@ -694,9 +694,18 @@ const handleBack = () => {
             </div>
             <div style={{ display: "flex" }}>
               <Dropdown
-                value={allDepartments.find(
-                  (data) => data.deptId === userDetails?.department
-                )}
+                // value={allDepartments.find(
+                //   (data) => data.deptId === userDetails?.department
+                // )}
+                value={
+                  location.state
+                    ? allDepartments.find(
+                        (data) => data.deptId === userDetails?.department
+                      )
+                    : allDepartments.find(
+                        (data) => data.deptId === userDetails?.department?.deptId
+                      )
+                }
                 // value={userDetails.department}
                 onChange={(e) => {
                   setUserDetails((prevState) => ({
