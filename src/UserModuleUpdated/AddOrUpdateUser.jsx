@@ -41,6 +41,7 @@ const [newDepartment,setNewDepartment]=useState(createDepartment())
 //this is used while updatimg group or department
 // const [updateGroupValue,setUpdateGroupValue]=useState('')
 // const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')
+const [tabValidations,setTabValidations]=useState(false);
 
 const [editMode,setEditMode]=useState(true)
 
@@ -417,7 +418,7 @@ const handleBack = () => {
     currentUser.group=groupIdArray
     currentUser.department=currentUser.department.deptId
     currentUser.passwordExpiryDate=dayjs().add(currentUser.passwordExpiryDuration, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');//!adding the
-    if(location.state)//!i.e existing useris getting updated
+    if(location.state)//!i.e existing user is getting updated
     {
 
     currentUser.modifiedOn=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
