@@ -10,7 +10,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { MultiSelect } from 'primereact/multiselect';
 import { Dropdown } from 'primereact/dropdown';
 import { ToggleButton } from 'primereact/togglebutton';
-import { Button, Chip, IconButton } from '@mui/material';
+import { Button, Chip, Icon, IconButton } from '@mui/material';
 import { InputNumber } from 'primereact/inputnumber';
 import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -27,6 +27,9 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 
 import HomeIcon from '@mui/icons-material/Home';
+import ReplayIcon from '@mui/icons-material/Replay';
+import SnackbarComponent from '../components/shared/snackbar/customSnackbar';
+// import IconButton from '@mui/material/IconButton';
 
 
 
@@ -44,6 +47,10 @@ const [newDepartment,setNewDepartment]=useState(createDepartment())
 const [tabValidations,setTabValidations]=useState(false);
 
 const [editMode,setEditMode]=useState(true)
+
+const [snackbarOpen,setSnackbarOpen]=useState(false)
+const [snackbarMessage,setSnackbarMessage]=useState('')
+const [snackbarSeverity,setSnackbarSeverity]=useState('')
 
  const [isGroupOrDepartmentEdit,setIsGroupOrDepartmentEdit]=useState(0) //1 means group ,2 means department
  const [isDialogOpen,setIsDialogOpen]=useState(false)
@@ -105,7 +112,7 @@ const init = async () => {
     const data = location.state; // On row click, the user data will be populated, else default state
     let updatedUser = { ...data };
     delete updatedUser.avatarBgColor; 
-    current_user = location.state;
+    current_user = updatedUser
 }
 
 
@@ -125,12 +132,12 @@ const init = async () => {
     // });
     // setAllDepartments(allDepartments);
 
-    // const foundDepartment = departmentDetails.find(
-    //   (dept) => dept?.deptId?.trim() === copyUserDetails.department
-    // );
-    // if (foundDepartment) {
-    //   copyUserDetails.department = foundDepartment;
-    // }
+    const foundDepartment = departmentDetails.find(
+      (dept) => dept?.deptId?.trim() === copyUserDetails.department
+    );
+    if (foundDepartment) {
+      copyUserDetails.department = foundDepartment;
+    }
     setAllDepartments(departmentDetails)
   }
 
@@ -200,9 +207,59 @@ const init = async () => {
   },[])
 
 
+  const checkTabVablidationsforFirstTab=()=>
+  {
+    console.log('checkTabVablidationsforFirstTab() called')
+    if(userDetails.userId.length===0 
+      || userDetails.userName.length===0 
+      // || userDetails.phone.length===0
+      || userDetails.group.length===0
+      || userDetails.department.length===0 
+      || !validateEmail(userDetails.userId) 
+    )
+    {
+      return false;
+    }
+    return true;
+  }
   const handleChange = (event, newValue) => {
-    const newTab=parseInt(tabValue)+1
-    setTabValue(newTab.toString());
+    setTabValidations(false)
+   
+    const currentTab=parseInt(tabValue)
+    // if(validTab1)
+    // {
+    const nextTab=currentTab+1
+
+    
+    if(currentTab===1 )
+    {
+      const validTab1=checkTabVablidationsforFirstTab()
+      console.log('Tab 1 was valid ? ',validTab1)
+      console.log('Current User Details : ',userDetails)
+      if(validTab1)
+      {
+        setTabValue(nextTab.toString());
+      }
+      else
+      {
+       setTabValidations(true)
+       setSnackbarSeverity('error')
+          setSnackbarMessage('Fill the required data !')
+          setSnackbarOpen(true)
+      return;
+      }
+    }
+
+
+    
+
+    // if(currentTab===1 && validTab1)
+    // {
+    //   setTabValidations(true)
+    setTabValue(nextTab.toString());
+    // return;
+    // }
+    // }
   };
 
 // function createUser(
@@ -433,9 +490,17 @@ const handleBack = () => {
     if(success)
     {
       console.log('User has been updated successfully !')
+      setSnackbarSeverity('success')
+          setSnackbarMessage('Data has been saved successfully !')
+          setSnackbarOpen(true)
+          navigate("/usersoverview");
+          
     }
     else{
       console.log('Error updating user')
+      setSnackbarSeverity('error')
+      setSnackbarMessage('Error !')
+      setSnackbarOpen(true)
     }
 
     
@@ -475,15 +540,28 @@ const handleBack = () => {
         console.log('Group has been saved successfully !')
         const allGroupNames = [];
         const groupDetails = await getAllGroupDetails();
+        if(groupDetails)
+        {
         groupDetails.forEach((data) => allGroupNames.push(data.groupName));
         console.log('Updated Group List : ',allGroupNames)
     
         setAllGroups(allGroupNames);
+        setAllGroupMap(groupDetails)
+
+
+        setSnackbarSeverity('success')
+        setSnackbarMessage('Group has been saved successfully !')
+        setSnackbarOpen(true)
+        resetGrouporDepartment();
+        }
         // setAllGroupMap(groupDetails);
-        setIsDialogOpen(false)
+        // setIsDialogOpen(false)
       }
       else{
         console.error('Error Saving Group')
+        setSnackbarSeverity('error')
+        setSnackbarMessage('Error !')
+        setSnackbarOpen(true)
       }
       
     }
@@ -501,11 +579,19 @@ const handleBack = () => {
           if(departmentDetails)
           {
           setAllDepartments(departmentDetails)
+          setSnackbarSeverity('success')
+          setSnackbarMessage('Department has been saved successfully !')
+          setSnackbarOpen(true)
+          resetGrouporDepartment();
+          // setEditMode(true)
           }
           // setIsDialogOpen(false)
         }
         else{
           console.error('Error Saving Department')
+          setSnackbarSeverity('error')
+          setSnackbarMessage('Error !')
+          setSnackbarOpen(true)
 
         }
         
@@ -523,10 +609,17 @@ const handleBack = () => {
         setNewGroup(createGroup('','','',true,tenant))
         console.log('Update Group : ',groupDetails)
         setAllGroupMap(groupDetails)
+        setSnackbarSeverity('success')
+        setSnackbarMessage('Group has been saved successfully !')
+        setSnackbarOpen(true)
+        resetGrouporDepartment();
         }
         else
         {
           console.error('Error updating group')
+          setSnackbarSeverity('error')
+          setSnackbarMessage('Error !')
+          setSnackbarOpen(true)
         }
         
       }
@@ -542,10 +635,31 @@ const handleBack = () => {
         const departmentDetails = await getAllDepartmentDetails();
         if (departmentDetails) {
           setAllDepartments(departmentDetails);
+          setSnackbarSeverity('success')
+          setSnackbarMessage('Department has been saved successfully !')
+          setSnackbarOpen(true)
+          resetGrouporDepartment();
         } else {
           console.error("Error getting department details");
+          setSnackbarSeverity('error')
+          setSnackbarMessage('Error !')
+          setSnackbarOpen(true)
         }
       }
+      else{
+      setSnackbarSeverity('error')
+          setSnackbarMessage('Error !')
+          setSnackbarOpen(true)
+      }
+      
+     }
+
+     const resetGrouporDepartment=()=>
+     {
+      console.log('Reset Group or Department called ')
+      setNewGroup(createGroup('','','','',true,tenant))
+      setNewDepartment(createDepartment('','',tenant))
+      setEditMode(true)
       
      }
 
@@ -603,9 +717,10 @@ const handleBack = () => {
               id="userId"
               value={userDetails.userId}
               onChange={handleInputChange}
-              invalid={!validateEmail(userDetails.userId)}
+              invalid={!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )}
             />
             {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            {/* {!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )} */}
             <label for="Email Id">Email Id</label>
           </FloatLabel>
           {!validateEmail(userDetails.userId) && (
@@ -626,11 +741,15 @@ const handleBack = () => {
                   userName: event.target.value,
                 }));
               }}
-              //   invalid={true}
+              invalid= {tabValidations && userDetails.userName.length === 0}
             />
             {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+           
             <label for="UserName">UserName</label>
           </FloatLabel>
+         
+
+          {/* { 'Hello'+tabValidations} */}
 
           <br />
 
@@ -679,6 +798,7 @@ const handleBack = () => {
                 placeholder="Select Groups"
                 filter={true}
                 display="chip"
+                invalid= {tabValidations && userDetails.group.length === 0}
               />
 
               <IconButton color="success" onClick={handleGroupDialogOpen}>
@@ -699,11 +819,7 @@ const handleBack = () => {
                 //   (data) => data.deptId === userDetails?.department
                 // )}
                 value={
-                  location.state
-                    ? allDepartments.find(
-                        (data) => data.deptId === userDetails?.department
-                      )
-                    : allDepartments.find(
+                  allDepartments.find(
                         (data) => data.deptId === userDetails?.department?.deptId
                       )
                 }
@@ -713,11 +829,12 @@ const handleBack = () => {
                     ...prevState,
                     department: e.value,
                   }));
-                  console.log("Current UserDetails : ", userDetails);
+                  // console.log("Current UserDetails : ", userDetails);
                 }}
                 options={allDepartments}
                 placeholder="Select a department"
                 optionLabel="deptName"
+                invalid={tabValidations && userDetails.department.length === 0}
               />
 
               <IconButton color="success" onClick={handleDepartmentDialogOpen}>
@@ -922,10 +1039,14 @@ const handleBack = () => {
                       variant="contained"
                       color="success"
                       onClick={handleGroupSave}
+                      disabled={newGroup.groupId.length===0 || newGroup.groupName.length===0}
                     >
                       Add
                     </Button>
                   )}
+                  {!editMode && <IconButton onClick={resetGrouporDepartment}>
+                    <ReplayIcon/>
+                    </IconButton>}
 
                   {!editMode && (
                     <Button
@@ -1048,9 +1169,15 @@ const handleBack = () => {
                   variant="contained"
                   color="success"
                   onClick={handleDepartmentSave}
+                  disabled={newDepartment.deptId.length===0 || newDepartment.deptName.length===0}
                 >
                   Add
                 </Button>}
+
+                {!editMode && <IconButton onClick={resetGrouporDepartment}>
+                    <ReplayIcon/>
+                    </IconButton>}
+
 
                 {!editMode&& (
                     <Button
@@ -1152,6 +1279,7 @@ const handleBack = () => {
                       passwordExpiryDuration: e.value,
                     }));
                   }}
+                  min={0}
                   showButtons
                   style={{ marginLeft: "0.5rem" }}
                 />
@@ -1524,6 +1652,15 @@ const handleBack = () => {
           </Button>
         )}
       </div>
+
+      <SnackbarComponent
+      openPopup={snackbarOpen}
+      setOpenPopup={setSnackbarOpen}
+      dialogMessage={snackbarMessage}
+      snackbarSeverity={snackbarSeverity}
+      />
+
+     
     </Box>
   );
 }
