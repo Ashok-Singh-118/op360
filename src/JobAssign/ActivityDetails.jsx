@@ -798,11 +798,26 @@ const handleFilterChange=(row,index,radioValue)=>
     // updatedRow.groupOrDeptName=row.activityDepartment
     // updatedRow.performer=true
     }
-    else{
-  
+    else if(radioValue==='usergroup')
+    {
+      if(updatedRow.activityUserGroupList.length>0)
+      {
+      updatedRow.groupOrDeptName= updatedRow.activityUserGroupList[0]
+      updatedRow.performerType= "Group"
+      updatedRow.groupOrDept= true
+       updatedRow.performer=''
+       updatedRow.performerType= ""
+       updatedRow.filterSelection='usergroup'
+      }
+      
+    }
+    else{ 
+    console.log('User has selected individuals ! ')
     updatedRow.filterSelection=radioValue;
     updatedRow.groupOrDeptName=''
     updatedRow.performer=''
+    updatedRow.groupOrDept= false
+    updatedRow.performerType= ""
     }
     // updatedRow.available=false
 
@@ -895,16 +910,15 @@ const handleFilterChange=(row,index,radioValue)=>
                   {row.activityName}
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                {
-  row.filterSelection === "individuals" && row.available && row.performer.length > 0 ? (
-    <CheckCircleIcon sx={{ color: "#4477CE" }} />
-  ) : row.performer?.length === 0 ? (
-    <div>-</div>
-  ) : (
-    <CancelIcon sx={{ color: "red" }} />
-  )
-}
-
+                  {row.filterSelection === "individuals" &&
+                  row.available &&
+                  row.performer.length > 0 ? (
+                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                  ) : row.performer?.length === 0 ? (
+                    <div>-</div>
+                  ) : (
+                    <CancelIcon sx={{ color: "red" }} />
+                  )}
 
                   {/* {
                       row.filterSelection!=='individuals'&&row.groupOrDeptName?.length>0&& (
@@ -948,7 +962,7 @@ const handleFilterChange=(row,index,radioValue)=>
                     </Select>
                   </FormControl> */}
                   <FormControl>
-                    <FormLabel>Filter By</FormLabel>
+                    {/* <FormLabel>Filter By</FormLabel> */}
                     {/* {row.filterSelection+'hello'} */}
                     <RadioGroup
                       row
@@ -1027,10 +1041,12 @@ const handleFilterChange=(row,index,radioValue)=>
                         {
                           row?.activityDepartment && (
                             // departmentMap.map((itm, index) =>
-                            <MenuItem key={index} value={row?.groupOrDeptName}
-                            component={motion.div}
-                            whileHover={{ scale: 1.1, originX: 0 }}
-                            transition={{ type: "spring", stiffness: 300 }}
+                            <MenuItem
+                              key={index}
+                              value={row?.groupOrDeptName}
+                              component={motion.div}
+                              whileHover={{ scale: 1.1, originX: 0 }}
+                              transition={{ type: "spring", stiffness: 300 }}
                             >
                               {row?.groupOrDeptName}
                             </MenuItem>
@@ -1056,11 +1072,11 @@ const handleFilterChange=(row,index,radioValue)=>
                         // id="demo-simple-select"
                         value={row.groupOrDeptName}
                         label="UserGroups"
-                        onChange={(event) => {
-                          handleGroupChange(event, row, index);
-                        }}
+                        // onChange={(event) => {
+                        //   handleGroupChange(event, row, index);
+                        // }}
                       >
-                        {row.activityUserGroupList?.length > 0 &&
+                        {/* {row.activityUserGroupList?.length > 0 &&
                           row?.activityUserGroupList?.map((itm, index) => (
                             <MenuItem key={index} value={itm}
                             component={motion.div}
@@ -1069,7 +1085,18 @@ const handleFilterChange=(row,index,radioValue)=>
                             >
                               {itm}
                             </MenuItem>
-                          ))}
+                          ))} */}
+                        {row.activityUserGroupList?.length > 0 && (
+                          <MenuItem
+                            key={0}
+                            value={row.activityUserGroupList[0]}
+                            // component={motion.div}
+                            // whileHover={{ scale: 1.1, originX: 0 }}
+                            // transition={{ type: "spring", stiffness: 300 }}
+                          >
+                            {row.activityUserGroupList[0]}
+                          </MenuItem>
+                        )}
                       </Select>
                     </FormControl>
                   )}
