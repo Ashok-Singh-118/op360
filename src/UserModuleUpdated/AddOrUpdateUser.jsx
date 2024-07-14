@@ -456,11 +456,14 @@ const handleBack = () => {
     // Regular expression for basic email validation
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
+  const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
   const handleSaveOrUpdateUser=async()=>
   {
     console.log('handleSaveOrUpdateUser() called')
     const currentUser={...userDetails}//will take care of department later on 
+    currentUser.userId=currentUser.userId.trim();
+    currentUser.userName=currentUser.userName.trim();
     const groupIdArray=[]
     currentUser.group.forEach(data=>
     {
@@ -493,6 +496,7 @@ const handleBack = () => {
       setSnackbarSeverity('success')
           setSnackbarMessage('Data has been saved successfully !')
           setSnackbarOpen(true)
+          await delay(1000);
           navigate("/usersoverview");
           
     }
@@ -532,9 +536,14 @@ const handleBack = () => {
     const handleGroupSave=async()=>
     {
       console.log('handleGroupSave() called')
+      const trimmedGroup = {
+        ...newGroup,
+        groupId: typeof newGroup.groupId === 'string' ? newGroup.groupId.trim() : newGroup.groupId,
+        groupName: typeof newGroup.groupName === 'string' ? newGroup.groupName.trim() : newGroup.groupName
+    };
+    console.log('The new Group Object ',trimmedGroup)
+      const success= await saveNewGroup(trimmedGroup);
       
-      const success= await saveNewGroup(newGroup);
-      console.log('The new Group Object ',newGroup)
       if(success)
       {
         console.log('Group has been saved successfully !')
@@ -570,8 +579,15 @@ const handleBack = () => {
     const handleDepartmentSave=async()=>
       {
         console.log('handleDepartmentSave() called')
-        const success=await saveNewDepartment(newDepartment);
-        console.log('The new Department Object ',newDepartment)
+        const trimmedDepartment = {
+          ...newDepartment,
+          deptId: typeof newDepartment.deptId === 'string' ? newDepartment.deptId.trim() : newDepartment.deptId,
+          deptName: typeof newDepartment.deptName === 'string' ? newDepartment.deptName.trim() : newDepartment.deptName
+      };
+  
+      console.log('The new Department Object ',trimmedDepartment)
+        const success=await saveNewDepartment(trimmedDepartment);
+       
         if(success)
         {
           console.log('Department has been saved successfully !')
@@ -600,7 +616,12 @@ const handleBack = () => {
       const updateGroupRow=async()=>
       {
         console.log('updateGroupRow() called',newGroup)
-        const success= await saveNewGroup(newGroup)
+        const trimmedGroup = {
+          ...newGroup,
+          groupId: typeof newGroup.groupId === 'string' ? newGroup.groupId.trim() : newGroup.groupId,
+          groupName: typeof newGroup.groupName === 'string' ? newGroup.groupName.trim() : newGroup.groupName
+      };
+        const success= await saveNewGroup(trimmedGroup)
         if(success)
         {
           console.log('Group has been saved successfully !')
@@ -628,7 +649,12 @@ const handleBack = () => {
      const handleDepartmentRowUpdate=async()=>
      {
       console.log('handleDepartmentRowUpdate() called')
-      const success=await updateDepartmentDetails(newDepartment);
+      const trimmedDepartment = {
+        ...newDepartment,
+        deptId: typeof newDepartment.deptId === 'string' ? newDepartment.deptId.trim() : newDepartment.deptId,
+        deptName: typeof newDepartment.deptName === 'string' ? newDepartment.deptName.trim() : newDepartment.deptName
+    };
+      const success=await updateDepartmentDetails(trimmedDepartment);
       if(success)
       {
         console.log('Department has been updated successfully !')
