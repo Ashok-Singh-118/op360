@@ -122,6 +122,7 @@ const JobPerformer = () => {
     return scheduledDate;
   };
   const handleDateClick = (obj) => {
+    console.log("Inside handle date click function ")
     let match = calenderData.find((dateObj) => {
       // Compare the date strings to find a match
       return dateObj.date === obj?.dateStr;
@@ -132,10 +133,11 @@ const JobPerformer = () => {
         return dateObj.date === obj;
       });
     if(!match){
-      
+      console.log("No data found for the given date")
       setDateBasedRows([]);
       setshowCalendar(true);
       setSelectedDate(null);
+      
     }
 
     if (match) {
@@ -347,6 +349,13 @@ const JobPerformer = () => {
           if (priority === "Minor") minorActivityCount = minorActivityCount + 1;
         });
       });
+      console.log("Calendar details:",calenderDetails)
+      if(calenderDetails.length===0){
+        console.log("Empty date based data")
+        setDateBasedRows([]);
+        setshowCalendar(true);
+        setSelectedDate(null);
+      }
       setUpcomingActivityDetails(upcomingActivity);
       setCurrentActivityDetails(currentActivity);
       setPendingActivityDetails(pendingActivity);
