@@ -131,6 +131,13 @@ const JobPerformer = () => {
         // Compare the date strings to find a match
         return dateObj.date === obj;
       });
+    if(!match){
+      
+      setDateBasedRows([]);
+      setshowCalendar(true);
+      setSelectedDate(null);
+    }
+
     if (match) {
       let matchingObjects = allActivityDetails.filter((activity) => {
         const scheduledStartDateTime =
