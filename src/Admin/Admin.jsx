@@ -656,8 +656,8 @@ export default function Admin() {
   };
 
   const renderGroups = (rowData) => {
-    const groups = rowData.group[0];
-    const fullGroupDate = rowData.group;
+    const groups = rowData?.group[0]?.groupName;
+    const fullGroupDate = rowData.group?.map(group => group.groupName);
     let groupsStr = fullGroupDate.join(",");
     let groupArray = fullGroupDate.length;
     console.log(`arrayLenght${groupArray}`);
