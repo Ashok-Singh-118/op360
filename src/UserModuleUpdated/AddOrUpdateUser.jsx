@@ -16,7 +16,7 @@ import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useEffect } from 'react';
-import { fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
+import { checkGroupAssociation, fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
@@ -47,6 +47,9 @@ const [newDepartment,setNewDepartment]=useState(createDepartment())
 const [tabValidations,setTabValidations]=useState(false);
 
 const [editMode,setEditMode]=useState(true)
+
+
+ const [dataAlreadyExists,setDataAlreadyExists]=useState({userId:false,group:false,department:false,})
 
 const [snackbarOpen,setSnackbarOpen]=useState(false)
 const [snackbarMessage,setSnackbarMessage]=useState('')
@@ -210,6 +213,7 @@ const init = async () => {
   const checkTabVablidationsforFirstTab=()=>
   {
     console.log('checkTabVablidationsforFirstTab() called')
+    
     if(userDetails.userId.length===0 
       || userDetails.userName.length===0 
       // || userDetails.phone.length===0
@@ -222,36 +226,51 @@ const init = async () => {
     }
     return true;
   }
-  const handleChange = (event, newValue) => {
-    setTabValidations(false)
-   
-    const currentTab=parseInt(tabValue)
+  const handleChange = async (event, newValue) => {
+    setTabValidations(false);
+  
+    const currentTab = parseInt(tabValue);
     // if(validTab1)
     // {
-    const nextTab=currentTab+1
+    const nextTab = currentTab + 1;
 
-    
-    if(currentTab===1 )
-    {
-      const validTab1=checkTabVablidationsforFirstTab()
-      console.log('Tab 1 was valid ? ',validTab1)
-      console.log('Current User Details : ',userDetails)
-      if(validTab1)
-      {
-        setTabValue(nextTab.toString());
-      }
-      else
-      {
-       setTabValidations(true)
-       setSnackbarSeverity('error')
-          setSnackbarMessage('Fill the required data !')
-          setSnackbarOpen(true)
-      return;
+    if (currentTab === 1 && userDetails.userId.length !== 0) {
+      console.log("Entered for User Check ! ");
+      const allUsers = await fetchAllUsers();
+      const userExists = allUsers.find(
+        (data) => data.userId.toLowerCase() === userDetails.userId.toLowerCase()
+      );
+      if (userExists) {
+        const dataFound = { ...dataAlreadyExists, userId: true };
+        setDataAlreadyExists(dataFound);
+        setSnackbarSeverity("error");
+        setSnackbarMessage("User ID already exists !");
+        setSnackbarOpen(true);
+        return;
       }
     }
 
+    //otherwise reset
 
-    
+    const dataFound = { ...dataAlreadyExists, userId: false };
+    setDataAlreadyExists(dataFound);
+    const hasDataExistsTrueProperty = Object.values(dataFound).some(
+      (value) => value === true
+    );
+
+    const validTab1 = checkTabVablidationsforFirstTab();
+    console.log("Tab 1 was valid ? ", validTab1);
+    console.log("Current User Details : ", userDetails);
+
+    if (validTab1 && hasDataExistsTrueProperty) {
+      setTabValue(nextTab.toString());
+    } else {
+      setTabValidations(true);
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Fill the required data !");
+      setSnackbarOpen(true);
+      return;
+    }
 
     // if(currentTab===1 && validTab1)
     // {
@@ -542,7 +561,24 @@ const handleBack = () => {
         groupName: typeof newGroup.groupName === 'string' ? newGroup.groupName.trim() : newGroup.groupName
     };
     console.log('The new Group Object ',trimmedGroup)
-      const success= await saveNewGroup(trimmedGroup);
+
+
+    //check for group already exists or not 
+    const groupExists = allGroupMap.some(data=>data.groupId.toLowerCase()===trimmedGroup.groupId.toLowerCase())
+    
+    if(groupExists)
+    {
+      console.log('Group already exists')
+      const dataFound={...dataAlreadyExists,group:true}
+      setDataAlreadyExists(dataFound)
+      setSnackbarSeverity('error')
+      setSnackbarMessage('Group already exists !')
+      setSnackbarOpen(true)
+      return;
+    }
+    const dataFound={...dataAlreadyExists,group:false}
+    setDataAlreadyExists(dataFound)
+    const success= await saveNewGroup(trimmedGroup);
       
       if(success)
       {
@@ -586,6 +622,24 @@ const handleBack = () => {
       };
   
       console.log('The new Department Object ',trimmedDepartment)
+      //Check for Department already exists or not 
+      const deptExists = allDepartments.some(data=>data.deptId.toLowerCase()===trimmedDepartment.deptId.toLowerCase())
+    
+      if(deptExists)
+      {
+        console.log('Department already exists')
+        const dataFound={...dataAlreadyExists,department:true}
+        setDataAlreadyExists(dataFound)
+
+        setSnackbarSeverity('error')
+        setSnackbarMessage('Department already exists !')
+        setSnackbarOpen(true)
+        return;
+      }
+
+        const dataFound={...dataAlreadyExists,department:false}
+        setDataAlreadyExists(dataFound)
+
         const success=await saveNewDepartment(trimmedDepartment);
        
         if(success)
@@ -690,6 +744,19 @@ const handleBack = () => {
      }
 
 
+     const deleteGroupRow=async()=>
+     {
+      console.log('deleteGroupRow() called')
+      let groupExists=false;
+      // const groupAlreadyAssociated=
+     }
+
+
+     const deleteDepartmentRow=async()=>
+      {
+       console.log('deleteDepartmentRow() called')
+      }
+
 
       const renderHeader = () => {
         return (
@@ -743,7 +810,9 @@ const handleBack = () => {
               id="userId"
               value={userDetails.userId}
               onChange={handleInputChange}
-              invalid={!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )}
+              invalid={!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 ) || dataAlreadyExists.userId}
+              disabled={location.state?.userId?true:false}
+
             />
             {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
             {/* {!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )} */}
@@ -927,7 +996,10 @@ const handleBack = () => {
               setIsDialogOpen(false);
               // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
               // setUpdateDepartmentValue(createDepartment('','',''))
+              const dataFound={...dataAlreadyExists,group:false,department:false}//! in the event the user closes it in error state
+              setDataAlreadyExists(dataFound)
               setEditMode(true)
+
             }}
           >
             {isGroupOrDepartmentEdit === 1 && (
@@ -969,6 +1041,7 @@ const handleBack = () => {
                         groupId: event.target.value,
                       }));
                     }}
+                    invalid={dataAlreadyExists.group}
 
                     //   invalid={true}
                   />
@@ -1088,7 +1161,7 @@ const handleBack = () => {
                     <Button
                       variant="contained"
                       color="error"
-                      // onClick={handleGroupSave}
+                      onClick={deleteGroupRow}
                     >
                       Delete
                     </Button>
@@ -1164,6 +1237,8 @@ const handleBack = () => {
                         deptId: event.target.value,
                       }));
                     }}
+                    invalid={dataAlreadyExists.department}
+
 
                     //   invalid={true}
                   />
