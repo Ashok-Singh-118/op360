@@ -16,7 +16,7 @@ import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useEffect } from 'react';
-import { checkGroupAssociation, fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
+import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
@@ -748,13 +748,66 @@ const handleBack = () => {
      {
       console.log('deleteGroupRow() called')
       let groupExists=false;
-      // const groupAlreadyAssociated=
+      groupExists=await checkGroupAssociation(newGroup.groupId)
+      if(groupExists)
+      {
+        setSnackbarSeverity('error')
+        setSnackbarMessage('Group already associated !')
+        setSnackbarOpen(true)
+        return
+      }
+      else{
+        console.log('Group is free and can be deleted')
+        const newGroupList=await deleteGroupById(newGroup.groupId)
+        if(newGroupList)
+        {
+          setAllGroupMap(newGroupList)
+          setSnackbarSeverity('success')
+        setSnackbarMessage('Group Deleted syccessfully')
+        setSnackbarOpen(true)
+        resetGrouporDepartment()
+        }
+        else{
+          setSnackbarSeverity('error')
+          setSnackbarMessage('Error !')
+          setSnackbarOpen(true)
+
+        }
+      }
      }
 
 
      const deleteDepartmentRow=async()=>
       {
        console.log('deleteDepartmentRow() called')
+      
+      let deptExists=false;
+      deptExists=await checkDepartmentAssociation(newDepartment.deptId)
+      if(deptExists)
+      {
+        setSnackbarSeverity('error')
+        setSnackbarMessage('Department already associated !')
+        setSnackbarOpen(true)
+        return
+      }
+      else{
+        console.log('Department is free and can be deleted')
+        const newDeptList=await deleteDepartmentById(newDepartment.deptId)
+        if(newDeptList)
+        {
+          // setAllDepartments(newDeptList) //!correct the response
+          setSnackbarSeverity('success')
+        setSnackbarMessage('Department deleted syccessfully')
+        setSnackbarOpen(true)
+        resetGrouporDepartment();
+        }
+        else{
+          setSnackbarSeverity('error')
+          setSnackbarMessage('Error !')
+          setSnackbarOpen(true)
+
+        }
+      }
       }
 
 
@@ -1295,7 +1348,7 @@ const handleBack = () => {
                     <Button
                       variant="contained"
                       color="error"
-                      // onClick={handleGroupSave}
+                       onClick={deleteDepartmentRow}
                     >
                       Delete
                     </Button>

@@ -683,6 +683,7 @@ setAllDepartmentsList(departmentMap)
       updatedObject.groupOrDeptName='';
       updatedObject.performerType='Performer'
       updatedObject.groupOrDept=false
+      updatedObject.filterSelection='individuals'
    
     let start = dayjs(updatedObject.scheduledActivityStartTime).format(
       "YYYY-MM-DD HH:mm:ss.SSS"

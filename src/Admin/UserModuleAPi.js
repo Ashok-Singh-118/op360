@@ -305,19 +305,22 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const checkGroupAssociation= async () => {//!need to change the endpoint haven't checked the tenant
+    export const checkGroupAssociation= async (groupId) => {
       try {
-        const response = await axios.get(`http://localhost:8082/usermodule/`,
+        const response = await axios.get(`http://localhost:8082/usermodule/checkgroupexists/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
+          params:{
+            groupId:groupId
+          }
         });
-        console.log("Current Response for All Pages : ",response)
+        console.log(" Response for Group Association ?  : ",response)
         if(response.data)
         {
-          console.log("Current response for All Pages  : ",response.data.payload)
+          console.log("Data Response for Group Association  : ",response.data.payload)
           // let approverList=[];
           // response.data.payload.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
@@ -328,7 +331,101 @@ export const getAllUserGroupsData = async () => {
         return response.data.payload;
         }
       } catch (error) {
-        console.error("Error fetching Pages List:", error);
+        console.error("Error fetching Group Association:", error);
+        // return null;
+      }
+    }
+
+    export const deleteGroupById= async (groupId) => {
+      try {
+        const response = await axios.delete(`http://localhost:8082/usermodule/deletegroupbygroupid/${getTenantID()}`,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+          params:{
+            groupId:groupId
+          }
+        });
+        console.log(" Response for Group Deleted ?  : ",response)
+        if(response.data)
+        {
+          console.log("Data payload Response for Group   : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data.payload;
+        }
+      } catch (error) {
+        console.error("Error deleting group:", error);
+        // return null;
+      }
+    }
+
+
+    export const checkDepartmentAssociation= async (deptId) => {
+      try {
+        const response = await axios.get(`http://localhost:8082/usermodule/checkdeptexists/${getTenantID()}`,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+          params:{
+            deptId:deptId
+          }
+        });
+        console.log(" Response for Department association ?  : ",response)
+        if(response.data)
+        {
+          console.log("Data Response for Department Association  : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data.payload;
+        }
+      } catch (error) {
+        console.error("Error fetching Department Association:", error);
+        // return null;
+      }
+    }
+
+    export const deleteDepartmentById= async (deptId) => {
+      try {
+        const response = await axios.delete(`http://localhost:8082/usermodule/deletedepartmentbyid/${getTenantID()}`,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+          params:{
+            deptId:deptId
+          }
+        });
+        console.log(" Response for Department Deleted ?  : ",response)
+        if(response.data)
+        {
+          console.log("Data payload Response for Department   : ",response.data.payload)
+          // let approverList=[];
+          // response.data.payload.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data.payload;
+        }
+      } catch (error) {
+        console.error("Error deleting Department:", error);
         // return null;
       }
     }
