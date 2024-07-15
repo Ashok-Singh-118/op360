@@ -262,7 +262,7 @@ const init = async () => {
     console.log("Tab 1 was valid ? ", validTab1);
     console.log("Current User Details : ", userDetails);
 
-    if (validTab1 && hasDataExistsTrueProperty) {
+    if (validTab1 && !hasDataExistsTrueProperty) {
       setTabValue(nextTab.toString());
     } else {
       setTabValidations(true);
