@@ -35,7 +35,7 @@ import SnackbarComponent from '../components/shared/snackbar/customSnackbar';
 
 export default function AddOrUpdateUser() {
   const [tabValue, setTabValue] = React.useState('1');
-  const [allGroups,setAllGroups]=useState([])
+  // const [allGroups,setAllGroups]=useState([])
   const [allDepartments,setAllDepartments]=useState([])
  const [allGroupMap,setAllGroupMap]=useState([])
 //  const [allDepartmentMap,setAllDepartmentMap]=useState([]) 
@@ -146,23 +146,23 @@ const init = async () => {
 
   // Process group details
   if (groupDetails) {
-    const allGroupNames = [];
-    groupDetails.forEach((data) => allGroupNames.push(data.groupName));
+    // const allGroupNames = [];
+    // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
 
-    setAllGroups(allGroupNames);
+    // setAllGroups(allGroupNames);
     setAllGroupMap(groupDetails);
 
-    const currentUserGroupList = [];
-    copyUserDetails.group.forEach((data) => {
-      const foundGrp = groupDetails.find(
-        (group) => group?.groupId?.trim() === data?.trim()
-      );
-      if (foundGrp?.groupName) {
-        currentUserGroupList.push(foundGrp.groupName);
-      }
-    });
+    // const currentUserGroupList = [];
+    // copyUserDetails.group.forEach((data) => {
+    //   const foundGrp = groupDetails.find(
+    //     (group) => group?.groupId?.trim() === data?.trim()
+    //   );
+    //   if (foundGrp?.groupName) {
+    //     currentUserGroupList.push(foundGrp.groupName);
+    //   }
+    // });
 
-    copyUserDetails.group = currentUserGroupList;
+    // copyUserDetails.group = currentUserGroupList;
   }
 
   // Fetch all page details and update user object
@@ -234,7 +234,7 @@ const init = async () => {
     // {
     const nextTab = currentTab + 1;
 
-    if (currentTab === 1 && userDetails.userId.length !== 0) {
+    if (currentTab === 1 && userDetails.userId.length !== 0 && !location.state?.userId) {
       console.log("Entered for User Check ! ");
       const allUsers = await fetchAllUsers();
       const userExists = allUsers.find(
@@ -483,19 +483,19 @@ const handleBack = () => {
     const currentUser={...userDetails}//will take care of department later on 
     currentUser.userId=currentUser.userId.trim();
     currentUser.userName=currentUser.userName.trim();
-    const groupIdArray=[]
-    currentUser.group.forEach(data=>
-    {
-      const foundGroupId=allGroupMap.find(group=>group.groupName===data)
-      if(foundGroupId)
-      {
-        groupIdArray.push(foundGroupId.groupId)
-      }
-    }
-    )
-    console.log('Current Group ID Array : ',groupIdArray)
-    currentUser.group=groupIdArray
-    currentUser.department=currentUser.department.deptId
+    // const groupIdArray=[]
+    // currentUser.group.forEach(data=>
+    // {
+    //   const foundGroupId=allGroupMap.find(group=>group.groupName===data)
+    //   if(foundGroupId)
+    //   {
+    //     groupIdArray.push(foundGroupId.groupId)
+    //   }
+    // }
+    // )
+    // console.log('Current Group ID Array : ',groupIdArray)
+    // currentUser.group=groupIdArray
+    // currentUser.department=currentUser.department.deptId
     currentUser.passwordExpiryDate=dayjs().add(currentUser.passwordExpiryDuration, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');//!adding the
     if(location.state)//!i.e existing user is getting updated
     {
@@ -564,7 +564,7 @@ const handleBack = () => {
 
 
     //check for group already exists or not 
-    const groupExists = allGroupMap.some(data=>data.groupId.toLowerCase()===trimmedGroup.groupId.toLowerCase())
+    const groupExists = allGroupMap.some(data=>data.groupId.toLowerCase()===trimmedGroup.groupId.toLowerCase() || data.groupName.toLowerCase()===trimmedGroup.groupName.toLowerCase())
     
     if(groupExists)
     {
@@ -572,7 +572,7 @@ const handleBack = () => {
       const dataFound={...dataAlreadyExists,group:true}
       setDataAlreadyExists(dataFound)
       setSnackbarSeverity('error')
-      setSnackbarMessage('Group already exists !')
+      setSnackbarMessage('Group ID or Name already exists !')
       setSnackbarOpen(true)
       return;
     }
@@ -590,7 +590,7 @@ const handleBack = () => {
         groupDetails.forEach((data) => allGroupNames.push(data.groupName));
         console.log('Updated Group List : ',allGroupNames)
     
-        setAllGroups(allGroupNames);
+        // setAllGroups(allGroupNames);
         setAllGroupMap(groupDetails)
 
 
@@ -623,7 +623,7 @@ const handleBack = () => {
   
       console.log('The new Department Object ',trimmedDepartment)
       //Check for Department already exists or not 
-      const deptExists = allDepartments.some(data=>data.deptId.toLowerCase()===trimmedDepartment.deptId.toLowerCase())
+      const deptExists = allDepartments.some(data=>data.deptId.toLowerCase()===trimmedDepartment.deptId.toLowerCase() || data.deptName.toLowerCase()===trimmedDepartment.deptName.toLowerCase())
     
       if(deptExists)
       {
@@ -632,7 +632,7 @@ const handleBack = () => {
         setDataAlreadyExists(dataFound)
 
         setSnackbarSeverity('error')
-        setSnackbarMessage('Department already exists !')
+        setSnackbarMessage('Department ID or Name already exists !')
         setSnackbarOpen(true)
         return;
       }
@@ -883,7 +883,7 @@ const handleBack = () => {
                 // }}
                 className="w-full md:w-15rem"
                 value={userDetails.group}
-                options={allGroups}
+                options={allGroupMap}
                 onChange={(e) => {
                   setUserDetails((prevState) => ({
                     ...prevState,
@@ -894,6 +894,7 @@ const handleBack = () => {
                 filter={true}
                 display="chip"
                 invalid= {tabValidations && userDetails.group.length === 0}
+                optionLabel='groupName'
               />
 
               <IconButton color="success" onClick={handleGroupDialogOpen}>
@@ -1619,7 +1620,7 @@ const handleBack = () => {
               }}
             >
               {userDetails.group.map((page, index) => (
-                <Chip key={index} label={page} />
+                <Chip key={index} label={page.groupName} />
               ))}
             </div>
           </div>

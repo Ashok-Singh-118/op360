@@ -60,7 +60,7 @@ import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
 import {motion,AnimatePresence, stagger} from "framer-motion";
 import { duration } from "moment/moment";
-import { getAllUserGroupsData } from "../Admin/UserModuleAPi";
+import { getAllGroupDetails, getAllUserGroupsData } from "../Admin/UserModuleAPi";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -283,15 +283,15 @@ const JobAssign = () => {
     }
   };
   const fetchAllUserGroupData = async () => {
-    let allgroup_data = await getAllUserGroupsData();
-    console.log("All User Group Data : ", allgroup_data);
+    let allgroup_data = await getAllGroupDetails();
+    console.log("All User Group Details Data : ", allgroup_data);
     setAllGroupedUsersData(allgroup_data);
   };
 
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
     // fetchDepartmentMapDetails();
-    // fetchAllUserGroupData();//!no longer needed because it will come from the response
+     fetchAllUserGroupData();
     fetchAllCalendarEvents();
   }, []);
 
@@ -685,7 +685,7 @@ const JobAssign = () => {
 
     const currentCopyActivityDetailsObject=JSON.parse(JSON.stringify(currentActivityDetailsObject))
     const updatedCopyActivityDetailsObject = currentCopyActivityDetailsObject.map(item => {
-      const { filterSelection, ...rest } = item;
+      const { filterSelection,groupWiseList,departmentWiseList, ...rest } = item;
       return rest;
   });//! this is necessary to remove the property which was used in the ActivityDetails  page 
 

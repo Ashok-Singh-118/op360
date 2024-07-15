@@ -5,6 +5,7 @@ import {
   FormControlLabel,
   FormLabel,
   InputLabel,
+  ListSubheader,
   MenuItem,
   Paper,
   Radio,
@@ -33,6 +34,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import MuiAlert from '@mui/material/Alert';
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import {motion,AnimatePresence, stagger} from "framer-motion";
+import { useMemo } from "react";
 
 
 
@@ -224,28 +226,176 @@ const handleSnackBarClose = (event, reason) => {
   // }
 
 
-  const fetchCurrentActivityList=(activityList)=>
-  {
-    //let current_duration =0;
-    let current_starttime=dayjs(fromdate);
+  // const fetchCurrentActivityList=(activityList)=>
+  // {
+  //   //let current_duration =0;
+  //   let current_starttime=dayjs(fromdate);
 
-    // let current_performerType=null;
-    // let current_groupOrDept=null;
-    // let boolean_current_groupOrDept=false;
-    // current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
-    // current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
+  //   // let current_performerType=null;
+  //   // let current_groupOrDept=null;
+  //   // let boolean_current_groupOrDept=false;
+  //   // current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
+  //   // current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
 
-    // boolean_current_groupOrDept=current_performerType==='Performer'?false:true
+  //   // boolean_current_groupOrDept=current_performerType==='Performer'?false:true
     
-    const newList = activityList.map(obj => {
-      // Apply the function constructor to create a new Activity object
+  //   const newList = activityList.map(obj => {
+  //     // Apply the function constructor to create a new Activity object
+  //     const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+  //     const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+  //     current_starttime=current_starttime.add(obj.duration,'minute');
+  //     //const duration = endTime.diff(startTime, 'millisecond');
+      
+      
+  //     const newActivity=createActivity(
+  //       obj.taskId || null,
+  //       // obj.taskName || null,
+  //       null,
+  //       obj.jobId || null,
+  //       obj.activityId || null,
+  //       obj.activityName || null,
+  //       obj.sequence || null,
+  //       obj.logbook || null,
+  //       obj.duration || null,
+  //       obj.xPos || null,
+  //       obj.yPos || null,
+  //       obj.performer || "",
+  //       obj.approver || "",
+  //       // obj.scheduledActivityStartTime || null,
+  //       // obj.scheduledActivityEndTime || null,        
+  //       startTime,
+  //       endTIme,
+  //       obj.actualActivityStartTime || null,
+  //       obj.actualActivityEndTime || null,
+  //       obj.notBelongToPerformer || false,
+  //       obj.notBelongToApprover || false,
+  //        obj.actvityStatus || "Not Started",
+  //       // "Not Started",
+  //       obj.isActvityBtnDisableOnCompletion || false,
+  //       obj.isActvityBtnDisbleForActvtOrder || false,
+  //       obj.actAbrv || null,
+  //       obj.available || true,
+  //       obj.performerAvlReasons || [],
+  //       obj.assetAvailable || true,
+  //       obj.assetAvlReasons || [],
+  //       obj.actualActvtyStrt || null,
+  //       obj.actualActvtEnd || null,
+  //       obj.reviewerActivityStartTime || null,
+  //       obj.reviewerActivityStopTime || null,
+  //       obj.remarks || null,
+  //       obj.assetId || "",
+  //       obj.assetName || "",
+  //       obj.assetIDList || [],
+  //       obj.assetNameList || [],
+  //       obj.groupOrDept || false,
+  //       obj.groupOrDeptName || '',
+  //       obj.performerType || null,
+  //       // boolean_current_groupOrDept,
+  //       // current_groupOrDept,
+  //       // current_performerType,
+  //       obj.getGroupOrDeptWisePerformer || null,
+  //       obj.completedActivity || 0,
+  //       obj.pendingActivity || 0,
+  //       obj.rejectedActivity || 0,
+  //       obj.date || null,
+  //       obj.actvtCount || 0,
+  //       obj.actFile || null,
+  //       obj.buffer || 0,
+  //       obj.delayDueToBuffer || null,
+  //       obj.enforce || false,
+  //       obj.selectedAssetList || null,
+  //       obj.selectedAssetIdsList || null,
+  //       obj.activityUserGroupList||[],
+  //       obj.activityDepartment||'',
+  //       obj.filterSelection||'usergroup'
+  //     );
+
+  //     const currentGroupPerformerList=[]
+  //     const currentDepartmentPerformerList=[]
+
+  //     // console.log('All UserGroup Data : ',allGroupedUsersData)
+      
+  //     console.log('Current activityUserGroupList[0] data : ',)
+  //     // const currentActivityGroup=
+  //     // const currentGroupId=all
+  //     if(newActivity.activityUserGroupList.length>0)
+  //     {
+  //       const currentActivityGroup = newActivity.activityUserGroupList[0];
+  //       const currentActivityDepartment=newActivity.department
+
+  //       allUsersData.forEach((user) => {
+  //         if (
+  //           user?.allotedPages?.some(
+  //             (data) =>
+  //               data.page.toLowerCase() === "activity reviewer") &&
+  //               (user?.group.some(
+  //                 (group) => group?.groupName === currentActivityGroup
+  //               )
+  //           )
+  //         ) {
+  //           currentGroupPerformerList.push(
+  //             createUserDropdown("(" + user.userName + ")", user.userId)
+  //           );
+
+  //           if (
+  //             user.allotedPages.some(
+  //               (data) =>
+  //                 data.page.toLowerCase() === "activity reviewer") &&
+  //              ( user?.department?.deptName===currentActivityDepartment
+  //             ))
+  //             {
+  //               currentDepartmentPerformerList.push(
+  //                 createUserDropdown("(" + user.userName + ")", user.userId)
+  //               );
+  //             }
+
+  //         }
+  //       });
+  //     }
+
+  //     //***********Property injected ***********/
+  //    const filteredGroupWiseList = [
+  //      {
+  //        groupHeader: 
+  //          [newActivity.activityUserGroupList[0]],
+  //        groupValue:"Anyone"
+  //      },
+  //      {
+  //       groupHeader:'Individuals',
+  //       groupValue:currentGroupPerformerList
+  //      }
+  //    ];
+
+  //    const filteredDepartmentList = [
+  //     {
+  //       groupHeader: 
+  //         newActivity?.department?.deptName,
+  //       groupValue:"Anyone"
+  //     },
+  //     {
+  //      groupHeader:'Individuals',
+  //      groupValue:currentDepartmentPerformerList
+  //     }
+  //   ];
+  
+  //   newActivity.groupWiseList=filteredGroupWiseList
+  //   newActivity.departmentWiseList=filteredDepartmentList
+  //   return newActivity;
+  // });
+  
+  // return newList;
+  // }
+
+  const fetchCurrentActivityList = (activityList) => {
+    let current_starttime = dayjs(fromdate);
+  
+    const newList = activityList.map((obj) => {
       const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      current_starttime=current_starttime.add(obj.duration,'minute');
-      //const duration = endTime.diff(startTime, 'millisecond');
-      return createActivity(
+      const endTime = current_starttime.add(obj.duration, 'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      current_starttime = current_starttime.add(obj.duration, 'minute');
+  
+      const newActivity = createActivity(
         obj.taskId || null,
-        // obj.taskName || null,
         null,
         obj.jobId || null,
         obj.activityId || null,
@@ -257,16 +407,13 @@ const handleSnackBarClose = (event, reason) => {
         obj.yPos || null,
         obj.performer || "",
         obj.approver || "",
-        // obj.scheduledActivityStartTime || null,
-        // obj.scheduledActivityEndTime || null,        
         startTime,
-        endTIme,
+        endTime,
         obj.actualActivityStartTime || null,
         obj.actualActivityEndTime || null,
         obj.notBelongToPerformer || false,
         obj.notBelongToApprover || false,
-         obj.actvityStatus || "Not Started",
-        // "Not Started",
+        obj.actvityStatus || "Not Started",
         obj.isActvityBtnDisableOnCompletion || false,
         obj.isActvityBtnDisbleForActvtOrder || false,
         obj.actAbrv || null,
@@ -286,9 +433,6 @@ const handleSnackBarClose = (event, reason) => {
         obj.groupOrDept || false,
         obj.groupOrDeptName || '',
         obj.performerType || null,
-        // boolean_current_groupOrDept,
-        // current_groupOrDept,
-        // current_performerType,
         obj.getGroupOrDeptWisePerformer || null,
         obj.completedActivity || 0,
         obj.pendingActivity || 0,
@@ -301,13 +445,72 @@ const handleSnackBarClose = (event, reason) => {
         obj.enforce || false,
         obj.selectedAssetList || null,
         obj.selectedAssetIdsList || null,
-        obj.activityUserGroupList||[],
-        obj.activityDepartment||'',
-        obj.filterSelection||'individuals'
+        obj.activityUserGroupList || [],
+        obj.activityDepartment || '',
+        obj.filterSelection || 'usergroup'
       );
-  });
-  return newList;
-  }
+  
+      const currentGroupPerformerList = [];
+      const currentDepartmentPerformerList = [];
+  
+      if (newActivity.activityUserGroupList.length > 0) {
+        const currentActivityGroup = newActivity.activityUserGroupList[0];
+        const currentActivityDepartment = newActivity.activityDepartment;
+  
+        allUsersData.forEach((user) => {
+          if (
+            user?.allotedPages?.some((data) => data.page.toLowerCase() === "activity reviewer") &&
+            user?.group.some((group) => group?.groupName === currentActivityGroup)
+          ) {
+            currentGroupPerformerList.push(createUserDropdown(`(${user.userName})`, user.userId));
+          }
+  
+          if (
+            user.allotedPages.some((data) => data.page.toLowerCase() === "activity reviewer") &&
+            user?.department?.deptName === currentActivityDepartment
+          ) {
+            currentDepartmentPerformerList.push(createUserDropdown(`(${user.userName})`, user.userId));
+          }
+        });
+      }
+      if(newActivity.activityUserGroupList.length>0)
+        currentGroupPerformerList.unshift(createUserDropdown('(Anyone)', newActivity.activityUserGroupList[0]))
+      if(newActivity.activityDepartment)
+        currentDepartmentPerformerList.unshift(createUserDropdown('(Anyone)', newActivity.activityDepartment))
+  
+      // const filteredGroupWiseList = [
+      //   {
+      //     listHeader: newActivity.activityUserGroupList[0],
+      //     listValue: ["Anyone"],
+      //   },
+      //   {
+      //     listHeader: "Individuals",
+      //     listValue: currentGroupPerformerList,
+      //   },
+      // ];
+  
+      // const filteredDepartmentList = [
+      //   {
+      //     listHeader: newActivity.activityDepartment,
+      //     listValue: ["Anyone"],
+      //   },
+      //   {
+      //     listHeader: "Individuals",
+      //     listValue: currentDepartmentPerformerList,
+      //   },
+      // ];
+  
+      newActivity.groupWiseList = currentGroupPerformerList;
+      newActivity.departmentWiseList = currentDepartmentPerformerList;
+  
+      console.log('newActivity:', newActivity); 
+  
+      return newActivity;
+    });
+  
+    return newList;
+  };
+  
 
   function createUserDropdown(userName, userValue) {
     return {
@@ -830,6 +1033,93 @@ const handleFilterChange=(row,index,radioValue)=>
     // row.filterGroupOrDepartementList=
   }
 
+  // const renderSelectGroup = useMemo(() => {
+  //   return (listitem) => {
+  //     const items = listitem.map((item, index) => ({
+  //       id: item.groupHeader + "=>" + item.groupValue,
+  //       value: item,
+  //       header: listitem.groupSubHeader,
+  //     }));
+
+  //     return [
+  //       <ListSubheader key={listitem.groupSubHeader}>
+  //         {listitem.groupSubHeader}
+  //       </ListSubheader>,
+  //       ...items.map((item, index) => (
+  //         <MenuItem key={item.id} value={item.id}>
+  //           {item.value}
+  //         </MenuItem>
+  //       )),
+  //     ];
+  //   };
+  // }, []);
+
+  const handlePerformerDropdownChange=async(event,row,index)=>
+  {
+    console.log('handlePerformerDropdownChange() called ')
+    const selectedPerformer=event.target.value
+    console.group()
+    console.log('event.target.value : ',event.target.value)
+    console.log('row : ',row)
+    console.log('index : ',index)
+    console.groupEnd()
+
+    // if(index===0)//!this is the event the user is selecting anyone from groups and department
+    // {
+      if(row.filterSelection==='department')
+      {
+        console.log('User has selected anyone from department')
+        const updatedRow={...row}
+        // updatedRow.filterSelection=radioValue;
+       
+        updatedRow.groupOrDeptName= selectedPerformer
+        updatedRow.performerType= "Department"
+        updatedRow.groupOrDept= true
+        updatedRow.performer=''
+        if(index!==0)
+        {
+          await handlePerformerChange(event,row,index)
+          return;
+        }
+       
+        const updatedActivityList=[...currentActivityDetailsObject]
+        updatedActivityList[index]=updatedRow;
+        console.log('Updated Activity List : ',updatedActivityList)
+        setCurrentActivityDetailsObject(updatedActivityList)
+        
+      }
+      else if(row.filterSelection==='usergroup')
+      {
+        console.log('User has selected anyone from usergroup')
+        const updatedRow={...row}
+        // updatedRow.filterSelection=radioValue;
+       
+        updatedRow.groupOrDeptName= event.target.value
+        updatedRow.performerType= "Group"
+        updatedRow.groupOrDept= true
+        if(index!==0)
+        {
+          await handlePerformerChange(event,row,index)
+          return;
+        }
+       
+        const updatedActivityList=[...currentActivityDetailsObject]
+        updatedActivityList[index]=updatedRow;
+        console.log('Updated Activity List : ',updatedActivityList)
+        setCurrentActivityDetailsObject(updatedActivityList)
+      }
+      // else{
+      //   console.log('User has selected someone from individuals')
+      //   handlePerformerChange(event,row,index)
+
+      // }
+    // }
+
+
+
+
+  }
+
 
   return (
     <>
@@ -989,15 +1279,15 @@ const handleFilterChange=(row,index,radioValue)=>
                         control={<Radio />}
                         label="Department"
                       />
-                      <FormControlLabel
+                      {/* <FormControlLabel
                         value="individuals"
                         control={<Radio />}
                         label="Individuals"
-                      />
+                      />*/}
                     </RadioGroup>
                   </FormControl>
 
-                  {row?.filterSelection === "individuals" && (
+                  {/* {row?.filterSelection === "individuals" && (
                     <UsersDropdown
                       usersDropdownList={allPerformersList}
                       selectedOption={row.performer}
@@ -1017,88 +1307,128 @@ const handleFilterChange=(row,index,radioValue)=>
                       style={{ minWidth: "400px" }}
                       // disabled={!toggleChecked}
                     />
-                  )}
+                  )} */}
 
                   {row?.filterSelection?.toLowerCase() === "department" && (
-                    <FormControl
-                      style={{ minWidth: "400px" }}
-                      error={
-                        validationForActivityDetails &&
-                        row?.filterSelection?.toLowerCase() === "department" &&
-                        row.groupOrDeptName === ""
-                      }
-                    >
-                      <InputLabel>Select Departments</InputLabel>
-                      <Select
-                        // labelId="demo-simple-select-label"
-                        // id="demo-simple-select"
-                        value={row.groupOrDeptName}
-                        label="Departments"
-                        // onChange={(event) => {
-                        //  handleDepartmentchange(event,row,index)
-                        // }}
-                      >
-                        {
-                          row?.activityDepartment && (
-                            // departmentMap.map((itm, index) =>
-                            <MenuItem
-                              key={index}
-                              value={row?.groupOrDeptName}
-                              component={motion.div}
-                              whileHover={{ scale: 1.1, originX: 0 }}
-                              transition={{ type: "spring", stiffness: 300 }}
-                            >
-                              {row?.groupOrDeptName}
-                            </MenuItem>
-                          )
-                          // )
+
+<UsersDropdown
+usersDropdownList={row.departmentWiseList}
+selectedOption={row.groupOrDept?row.groupOrDeptName:row.approver}
+dropdownLabel={"Select From Department"}
+handleDropdownChange={(event) => {
+  handlePerformerDropdownChange(event, row, index);
+}}
+error={
+                          validationForActivityDetails &&
+                          row?.filterSelection?.toLowerCase() === "department" &&
+                          row.groupOrDeptName === ""
                         }
-                      </Select>
-                    </FormControl>
+currentRow={row}
+style={{ minWidth: "400px", marginTop: "20px" }}
+/>
+//                     <FormControl
+//                       style={{ minWidth: "400px" }}
+//                       error={
+//                         validationForActivityDetails &&
+//                         row?.filterSelection?.toLowerCase() === "department" &&
+//                         row.groupOrDeptName === ""
+//                       }
+//                     >
+//                       <InputLabel>Select Departments</InputLabel>
+//                       <Select
+//                         // labelId="demo-simple-select-label"
+//                         // id="demo-simple-select"
+//                         value={row.groupOrDeptName}
+//                         label="Departments"
+//                         // onChange={(event) => {
+//                         //  handleDepartmentchange(event,row,index)
+//                         // }}
+//                       >
+//                         {/* {row?.groupWiseList &&
+//                           row.groupWiseList.map(
+//                             (itm, index) =>
+//                               index > 0 && (
+//                                 <MenuItem
+//                                   key={index}
+//                                   value={row?.groupOrDeptName}
+//                                   component={motion.div}
+//                                   whileHover={{ scale: 1.1, originX: 0 }}
+//                                   transition={{
+//                                     type: "spring",
+//                                     stiffness: 300,
+//                                   }}
+//                                 >
+//                                   {row?.groupOrDeptName}
+//                                 </MenuItem>
+//                               )
+//                           )} */}
+//                       </Select>
+//                       {/* {
+//   <ListSubheader key={row.departmentWiseList[0].listHeader}>
+//     {row.departmentWiseList[0].listHeaderr}
+//   </ListSubheader>,
+//   ...items.map((item, index) => (
+//     <MenuItem key={item.id} value={item.id}>
+//       {item.value}
+//     </MenuItem>
+//   ))
+// } */}
+//                     </FormControl>
                   )}
 
                   {row?.filterSelection?.toLowerCase() === "usergroup" && (
-                    <FormControl
-                      style={{ minWidth: "400px" }}
-                      error={
-                        validationForActivityDetails &&
-                        row?.filterSelection?.toLowerCase() === "usergroup" &&
-                        row.groupOrDeptName === ""
-                      }
-                    >
-                      <InputLabel>Select Groups</InputLabel>
-                      <Select
-                        // labelId="demo-simple-select-label"
-                        // id="demo-simple-select"
-                        value={row.groupOrDeptName}
-                        label="UserGroups"
-                        // onChange={(event) => {
-                        //   handleGroupChange(event, row, index);
-                        // }}
-                      >
-                        {/* {row.activityUserGroupList?.length > 0 &&
-                          row?.activityUserGroupList?.map((itm, index) => (
-                            <MenuItem key={index} value={itm}
-                            component={motion.div}
-                            whileHover={{ scale: 1.1, originX: 0 }}
-                            transition={{ type: "spring", stiffness: 300 }}
-                            >
-                              {itm}
-                            </MenuItem>
-                          ))} */}
-                        {row.activityUserGroupList?.length > 0 && (
-                          <MenuItem
-                            key={0}
-                            value={row.activityUserGroupList[0]}
-                            // component={motion.div}
-                            // whileHover={{ scale: 1.1, originX: 0 }}
-                            // transition={{ type: "spring", stiffness: 300 }}
-                          >
-                            {row.activityUserGroupList[0]}
-                          </MenuItem>
-                        )}
-                      </Select>
-                    </FormControl>
+                    // <FormControl
+                    //   style={{ minWidth: "400px" }}
+                    //   error={
+                    //     validationForActivityDetails &&
+                    //     row?.filterSelection?.toLowerCase() === "usergroup" &&
+                    //     row.groupOrDeptName === ""
+                    //   }
+                    // >
+                    //   <InputLabel>Select Groups</InputLabel>
+                    //   <Select
+                    //     // labelId="demo-simple-select-label"
+                    //     // id="demo-simple-select"
+                    //     value={row.groupOrDeptName}
+                    //     label="UserGroups"
+                    //     // onChange={(event) => {
+                    //     //   handleGroupChange(event, row, index);
+                    //     // }}
+                    //   >
+                    //     {/* {row.activityUserGroupList?.length > 0 &&
+                    //       row?.activityUserGroupList?.map((itm, index) => (
+                    //         <MenuItem key={index} value={itm}
+                    //         component={motion.div}
+                    //         whileHover={{ scale: 1.1, originX: 0 }}
+                    //         transition={{ type: "spring", stiffness: 300 }}
+                    //         >
+                    //           {itm}
+                    //         </MenuItem>
+                    //       ))} */}
+                    //     {row.activityUserGroupList?.length > 0 && (
+                    //       <MenuItem
+                    //         key={0}
+                    //         value={row.activityUserGroupList[0]}
+                    //         // component={motion.div}
+                    //         // whileHover={{ scale: 1.1, originX: 0 }}
+                    //         // transition={{ type: "spring", stiffness: 300 }}
+                    //       >
+                    //         {row.activityUserGroupList[0]}
+                    //       </MenuItem>
+                    //     )}
+                    //   </Select>
+                    // </FormControl>
+                    <UsersDropdown
+                    usersDropdownList={row.groupWiseList}
+                    selectedOption={row.groupOrDept?row.groupOrDeptName:row.approver}
+                    dropdownLabel={"Select from Groups"}
+                    handleDropdownChange={(event) => {
+                      handlePerformerDropdownChange(event, row, index);
+                    }}
+                    
+                    currentRow={row}
+                    style={{ minWidth: "400px", marginTop: "20px" }}
+                  />
                   )}
                 </StyledTableCell>
                 <StyledTableCell align="center">
