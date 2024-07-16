@@ -453,26 +453,38 @@ const handleSnackBarClose = (event, reason) => {
       const currentGroupPerformerList = [];
       const currentDepartmentPerformerList = [];
   
-      if (newActivity.activityUserGroupList.length > 0) {
+     
         const currentActivityGroup = newActivity.activityUserGroupList[0];
         const currentActivityDepartment = newActivity.activityDepartment;
   
         allUsersData.forEach((user) => {
-          if (
-            user?.allotedPages?.some((data) => data.page.toLowerCase() === "activity reviewer") &&
-            user?.group.some((group) => group?.groupName === currentActivityGroup)
-          ) {
-            currentGroupPerformerList.push(createUserDropdown(`(${user.userName})`, user.userId));
+          if (newActivity.activityUserGroupList.length > 0) {//** an activity can have association with a group or a department and since a blank asset can also be added which means no logbook and thereby no groups or departments */
+            if (
+              user?.allotedPages?.some(
+                (data) => data.page.toLowerCase() === "activity reviewer"
+              ) &&
+              user?.group.some(
+                (group) => group?.groupName === currentActivityGroup
+              )
+            ) {
+              currentGroupPerformerList.push(
+                createUserDropdown(`(${user.userName})`, user.userId)
+              );
+            }
           }
-  
+
           if (
-            user.allotedPages.some((data) => data.page.toLowerCase() === "activity reviewer") &&
+            user.allotedPages.some(
+              (data) => data.page.toLowerCase() === "activity reviewer"
+            ) &&
             user?.department?.deptName === currentActivityDepartment
           ) {
-            currentDepartmentPerformerList.push(createUserDropdown(`(${user.userName})`, user.userId));
+            currentDepartmentPerformerList.push(
+              createUserDropdown(`(${user.userName})`, user.userId)
+            );
           }
         });
-      }
+      
       if(newActivity.activityUserGroupList.length>0)
         currentGroupPerformerList.unshift(createUserDropdown('(Anyone)', newActivity.activityUserGroupList[0]))
       if(newActivity.activityDepartment)
