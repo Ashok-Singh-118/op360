@@ -1207,7 +1207,7 @@ const handleFilterChange=(row,index,radioValue)=>
                 //   {row.cellId}
               >
                 <StyledTableCell align="center" component="th" scope="row">
-                  {index + 1}
+                  {row.sequence}
                 </StyledTableCell>
                 <StyledTableCell align="center">
                   {row.activityName}

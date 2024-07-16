@@ -508,6 +508,7 @@ const handleBack = () => {
     
     console.log('Final User : ',currentUser)
     const success=await saveUser(currentUser)
+    console.log('JSON String :',JSON.stringify(currentUser))
    
     if(success)
     {
