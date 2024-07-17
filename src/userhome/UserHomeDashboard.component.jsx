@@ -66,14 +66,14 @@ export default function UserHomeDashboard() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-          console.log("userbyuseri", data.payload);
+          console.log("userbyuseri", data);
 
-          setCurrentUser(data.payload);
+          setCurrentUser(data);
 
           console.log(currentUser);
 
           setContent(
-            <UserDetails user={data.payload} transactions={transactions} />
+            <UserDetails user={data} transactions={transactions} />
           );
         })
         .catch((e) => {
@@ -101,9 +101,9 @@ export default function UserHomeDashboard() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data.payload);
+          console.log(data);
 
-          setTransactions(data.payload);
+          setTransactions(data);
 
           console.log("transactions", transactions);
         })
@@ -157,7 +157,7 @@ export default function UserHomeDashboard() {
   //     )
   //       .then((resp) => resp.json())
   //       .then((data) => {
-  //         console.log("changepassword", data.payload);
+  //         console.log("changepassword", data);
 
   //         console.log(data);
 
