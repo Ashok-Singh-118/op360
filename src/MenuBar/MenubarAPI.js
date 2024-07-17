@@ -22,7 +22,7 @@ export async function getCurrentUser() {
         .then((resp) => resp.json())
         .then((data) => {
           console.log("Data:", data);
-           currentUserName = data.payload.userName;
+           currentUserName = data.userName;
           
         });
         return currentUserName

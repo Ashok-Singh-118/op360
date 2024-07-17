@@ -26,7 +26,7 @@ export const getAllUserGroupsData = async () => {
     );
     console.log("Current Response for All UserGroups : ",response)
     //The current response is giving all the groups information not to the selected option
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error for fetching the task dropdown value : ", error);
     // return null;
@@ -45,15 +45,15 @@ export const getAllUserGroupsData = async () => {
       console.log("Current Response for All Users : ",response)
       if(response.data)
       {
-        console.log("Current response for All Users  : ",response.data.payload)
+        console.log("Current response for All Users  : ",response.data)
         // let approverList=[];
-        // response.data.payload.forEach(user=>{if(
+        // response.data.forEach(user=>{if(
         //   user.allotedPages.includes("JobReviewer"))
         //   approverList.push(user.userId
         //     )})
         // console.log("Current response for All Approvers  : ",approverList)
     
-      return response.data.payload;
+      return response.data;
       }
     } catch (error) {
       console.error("Error fetching Approver List:", error);
@@ -81,9 +81,9 @@ export const getAllUserGroupsData = async () => {
       await fetch(usersDataUrl, options)
         .then((resp) => resp.json())
         .then((data) => {
-          let userDataPayload = data.payload;
+          let userDataPayload = data;
           // console.log("userDataPayload", userDataPayload);
-          // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+          // data.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
           let modifiedPayload = userDataPayload.map((row, idx) => {
             row = { ...row, avatarBgColor: newColors[idx % 2] };
             return row;
@@ -108,15 +108,15 @@ export const getAllUserGroupsData = async () => {
         console.log("Current Response for All Users : ",response)
         if(response.data)
         {
-          console.log("Current response for All Users  : ",response.data.payload)
+          console.log("Current response for All Users  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
       
-        return response.data.payload;
+        return response.data;
         }
       } catch (error) {
         console.error("Error fetching Approver List:", error);
@@ -136,18 +136,18 @@ export const getAllUserGroupsData = async () => {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
       });
-      console.log("Current Response for All Users : ",response)
+      console.log("Current Response for All Departments : ",response)
       if(response.data)
       {
-        console.log("Current response for All Users  : ",response.data.payload)
+        console.log("Current response for All Departments  : ",response.data)
         // let approverList=[];
-        // response.data.payload.forEach(user=>{if(
+        // response.data.forEach(user=>{if(
         //   user.allotedPages.includes("JobReviewer"))
         //   approverList.push(user.userId
         //     )})
         // console.log("Current response for All Approvers  : ",approverList)
     
-      return response.data.payload;
+      return response.data;
       }
     } catch (error) {
       console.error("Error fetching Approver List:", error);
@@ -168,9 +168,9 @@ export const getAllUserGroupsData = async () => {
         console.log("Current Response for All Users : ",response)
         if(response.status===200)
         {
-          // console.log("Current response for All Users  : ",response.data.payload)
+          // console.log("Current response for All Users  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
@@ -198,15 +198,15 @@ export const getAllUserGroupsData = async () => {
         console.log("Current Response for All Pages : ",response)
         if(response.data)
         {
-          console.log("Current response for All Pages  : ",response.data.payload)
+          console.log("Current response for All Pages  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
       
-        return response.data.payload;
+        return response.data;
         }
       } catch (error) {
         console.error("Error fetching Pages List:", error);
@@ -227,9 +227,9 @@ export const getAllUserGroupsData = async () => {
         console.log("Current Response for All Users : ",response)
         if(response.status===200)
         {
-          // console.log("Current response for All Users  : ",response.data.payload)
+          // console.log("Current response for All Users  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
@@ -257,9 +257,9 @@ export const getAllUserGroupsData = async () => {
         console.log("Current Response for All Users : ",response)
         if(response.status===200)
         {
-          // console.log("Current response for All Users  : ",response.data.payload)
+          // console.log("Current response for All Users  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
@@ -287,9 +287,9 @@ export const getAllUserGroupsData = async () => {
         console.log("Department that was updated : ",response)
         if(response.status===200)
         {
-          // console.log("Current response for All Users  : ",response.data.payload)
+          // console.log("Current response for All Users  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
@@ -320,15 +320,15 @@ export const getAllUserGroupsData = async () => {
         console.log(" Response for Group Association ?  : ",response)
         if(response.data)
         {
-          console.log("Data Response for Group Association  : ",response.data.payload)
+          console.log("Data Response for Group Association  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
       
-        return response.data.payload;
+        return response.data;
         }
       } catch (error) {
         console.error("Error fetching Group Association:", error);
@@ -351,15 +351,15 @@ export const getAllUserGroupsData = async () => {
         console.log(" Response for Group Deleted ?  : ",response)
         if(response.data)
         {
-          console.log("Data payload Response for Group   : ",response.data.payload)
+          console.log("Data payload Response for Group   : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
       
-        return response.data.payload;
+        return response.data;
         }
       } catch (error) {
         console.error("Error deleting group:", error);
@@ -383,15 +383,15 @@ export const getAllUserGroupsData = async () => {
         console.log(" Response for Department association ?  : ",response)
         if(response.data)
         {
-          console.log("Data Response for Department Association  : ",response.data.payload)
+          console.log("Data Response for Department Association  : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
       
-        return response.data.payload;
+        return response.data;
         }
       } catch (error) {
         console.error("Error fetching Department Association:", error);
@@ -414,15 +414,15 @@ export const getAllUserGroupsData = async () => {
         console.log(" Response for Department Deleted ?  : ",response)
         if(response.data)
         {
-          console.log("Data payload Response for Department   : ",response.data.payload)
+          console.log("Data payload Response for Department   : ",response.data)
           // let approverList=[];
-          // response.data.payload.forEach(user=>{if(
+          // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
       
-        return response.data.payload;
+        return response.data;
         }
       } catch (error) {
         console.error("Error deleting Department:", error);

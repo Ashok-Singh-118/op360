@@ -25,6 +25,7 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Dialog } from 'primereact/dialog';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
+import MergeIcon from '@mui/icons-material/Merge';
 
 import HomeIcon from '@mui/icons-material/Home';
 import ReplayIcon from '@mui/icons-material/Replay';
@@ -811,11 +812,27 @@ const handleBack = () => {
       }
       }
 
+      const handleMergeGroups=()=>
+      {
+        console.log('handleMergeGroups() called')
+      }
+
 
       const renderHeader = () => {
         return (
-          <div className="table-header">
+          <div className="table-header" style={{display:'flex ',justifyContent:'space-between'}}>
             {/* <h5 className="mx-0 my-1">Groups</h5> */}
+           
+            <div >
+              <Button
+                variant="contained"
+                color="success"
+                endIcon={<MergeIcon />}
+                onClick={handleMergeGroups}
+              >
+                Merge Groups
+              </Button>
+            </div>
             <span className="p-input-icon-right">
               <i className="pi pi-search" />
               <InputText
