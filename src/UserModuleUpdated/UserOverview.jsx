@@ -112,9 +112,9 @@ export default function UserOverview() {
       await fetch(usersDataUrl+"/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
-          let userDataPayload = data.payload;
+          let userDataPayload = data;
           // console.log("userDataPayload", userDataPayload);
-          // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+          // data.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
           let modifiedPayload = userDataPayload.map((row, idx) => {
             row = { ...row, avatarBgColor: newColors[idx % 2] };
             return row;
@@ -143,7 +143,7 @@ export default function UserOverview() {
       await fetch(getTransactionsByUserId + user.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
-          setTransactions(data.payload);
+          setTransactions(data);
 
           console.log("transactions", transactions);
         });
@@ -170,7 +170,7 @@ export default function UserOverview() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-          setAllGroups(data.payload);
+          setAllGroups(data);
 
           console.log("userGroups", allGroups);
         });
@@ -200,7 +200,7 @@ export default function UserOverview() {
           (data) => {
             console.log(data.status_code);
 
-            setGroupsByUserId(data.payload);
+            setGroupsByUserId(data);
           },
           () => console.log(groupsByUserId)
         );
@@ -225,7 +225,7 @@ export default function UserOverview() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-          setAllDepartments(data.payload);
+          setAllDepartments(data);
 
           console.log(data);
         });
@@ -247,11 +247,11 @@ export default function UserOverview() {
       await fetch("http://localhost:8082/usermodule/getallpagemap?tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data.payload);
+          console.log(data);
 
-          setAllOp360Pages(data.payload.Op360);
+          setAllOp360Pages(data.Op360);
 
-          setAllG360Pages(data.payload.G360);
+          setAllG360Pages(data.G360);
         });
     };
 
@@ -278,7 +278,7 @@ export default function UserOverview() {
 
       await fetch("http://localhost:8082/usermodule/addgroup", options)
         .then((resp) => resp.json())
-        .then((data) => console.log(data.payload));
+        .then((data) => console.log(data));
     };
 
     addGroup();
@@ -315,7 +315,7 @@ export default function UserOverview() {
         options
       )
         .then((resp) => resp.json())
-        .then((data) => console.log(data.payload));
+        .then((data) => console.log(data));
     };
 
     addDepartment();
@@ -341,7 +341,7 @@ export default function UserOverview() {
         options
       )
         .then((resp) => resp.json())
-        .then((data) => console.log(data.payload));
+        .then((data) => console.log(data));
     };
 
     addDepartment();
@@ -445,7 +445,7 @@ export default function UserOverview() {
         .then((resp) => resp.json())
         .then((data) => {
           data.status_code === 200
-            ? console.log(data.payload)
+            ? console.log(data)
             : console.log(data.error);
 
           console.log(data);
@@ -560,9 +560,9 @@ export default function UserOverview() {
       await fetch("http://localhost:8082/usermodule/changepassword", options)
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data.payload);
+          console.log(data);
 
-          if (data.payload.status_code === 200) toast.current.show({});
+          if (data.status_code === 200) toast.current.show({});
         });
     };
 
@@ -628,13 +628,13 @@ export default function UserOverview() {
       )
         .then((resp) => resp.json())
         .then((data) => {
-          console.log(data.payload);
+          console.log(data);
 
-          transactions = [...data.payload];
+          transactions = [...data];
 
-          setTransactions(data.payload);
+          setTransactions(data);
 
-          // console.log(data.payload);
+          // console.log(data);
 
           // console.log(transactions);
         });

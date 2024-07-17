@@ -16,7 +16,7 @@ import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useEffect } from 'react';
-import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
+import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, getUserDetailsByUserID, saveMergedGroups, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
@@ -30,6 +30,7 @@ import MergeIcon from '@mui/icons-material/Merge';
 import HomeIcon from '@mui/icons-material/Home';
 import ReplayIcon from '@mui/icons-material/Replay';
 import SnackbarComponent from '../components/shared/snackbar/customSnackbar';
+import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 // import IconButton from '@mui/material/IconButton';
 
 
@@ -45,9 +46,21 @@ const [newDepartment,setNewDepartment]=useState(createDepartment())
 //this is used while updatimg group or department
 // const [updateGroupValue,setUpdateGroupValue]=useState('')
 // const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')
+const [allUsers,setAllUsers]=useState([]);
 const [tabValidations,setTabValidations]=useState(false);
 
 const [editMode,setEditMode]=useState(true)
+
+const [selectedGroups,setSelectedGroups]=useState([])
+const [isMergeGroupActive,setIsMergeGroupActive]=useState(false)
+
+//** For Merge Dialog */
+const [mergeGroupDialogActive,setMergeGroupDialogActive]=useState(false)
+const [mergeGroupDetails,setMergeGroupDetails]=useState(createGroup('','','','',true,''));
+const [selectedGroupUsersList,setSelectedGroupUsersList]=useState([])
+const [selectedUsersToMerge,setSelectedUsersToMerge]=useState([])
+
+
 
 
  const [dataAlreadyExists,setDataAlreadyExists]=useState({userId:false,group:false,department:false,})
@@ -172,7 +185,7 @@ const init = async () => {
     copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
     copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
   }
-  console.log('FInal UserDetails before Edit : ',copyUserDetails)
+  console.log('Final UserDetails before Edit : ',copyUserDetails)
 
   // Finalize and set the user details
   setUserDetails(copyUserDetails);
@@ -202,9 +215,19 @@ const init = async () => {
     return currentUser;
   }
 
+  const  getAllUsers=async() =>{
+    console.log("getAllUsers()");
+    const userList = await fetchAllUsers();
+    console.log("User List from API : ", userList);
+    if (userList) {
+      setAllUsers(userList);
+    }
+  }
+
   useEffect(()=>
   {
     init();
+    getAllUsers();
     // getAllCurrentDepartments();
     
 
@@ -237,7 +260,7 @@ const init = async () => {
 
     if (currentTab === 1 && userDetails.userId.length !== 0 && !location.state?.userId) {
       console.log("Entered for User Check ! ");
-      const allUsers = await fetchAllUsers();
+      // const allUsers = await fetchAllUsers();
       const userExists = allUsers.find(
         (data) => data.userId.toLowerCase() === userDetails.userId.toLowerCase()
       );
@@ -578,6 +601,19 @@ const handleBack = () => {
       setSnackbarOpen(true)
       return;
     }
+
+
+    const isGroupInvolved=await checkGroupAssociation(trimmedGroup.groupId.toLowerCase())
+    if(isGroupInvolved)
+      {
+        console.log('Group already exists')
+        const dataFound={...dataAlreadyExists,group:true}
+        setDataAlreadyExists(dataFound)
+        setSnackbarSeverity('error')
+        setSnackbarMessage('Group ID or Name already exists !')
+        setSnackbarOpen(true)
+        return;
+      }
     const dataFound={...dataAlreadyExists,group:false}
     setDataAlreadyExists(dataFound)
     const success= await saveNewGroup(trimmedGroup);
@@ -585,12 +621,12 @@ const handleBack = () => {
       if(success)
       {
         console.log('Group has been saved successfully !')
-        const allGroupNames = [];
+        // const allGroupNames = [];
         const groupDetails = await getAllGroupDetails();
         if(groupDetails)
         {
-        groupDetails.forEach((data) => allGroupNames.push(data.groupName));
-        console.log('Updated Group List : ',allGroupNames)
+        // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
+        // console.log('Updated Group List : ',allGroupNames)
     
         // setAllGroups(allGroupNames);
         setAllGroupMap(groupDetails)
@@ -638,6 +674,19 @@ const handleBack = () => {
         setSnackbarOpen(true)
         return;
       }
+
+
+      const isDepartmentInvolved=await checkGroupAssociation(trimmedDepartment.groupId.toLowerCase())
+      if(isDepartmentInvolved)
+        {
+          console.log('Department already exists')
+          const dataFound={...dataAlreadyExists,department:true}
+          setDataAlreadyExists(dataFound)
+          setSnackbarSeverity('error')
+          setSnackbarMessage('Department ID or Name already exists !')
+          setSnackbarOpen(true)
+          return;
+        }
 
         const dataFound={...dataAlreadyExists,department:false}
         setDataAlreadyExists(dataFound)
@@ -759,8 +808,16 @@ const handleBack = () => {
         return
       }
       else{
+        console.log('Group Exists',groupExists)
+        if(groupExists ?? true)
+        {
+          setSnackbarSeverity('error')
+        setSnackbarMessage('Error!')
+        setSnackbarOpen(true)
+        return
+        }
         console.log('Group is free and can be deleted')
-        const newGroupList=await deleteGroupById(newGroup.groupId)
+        const newGroupList=await deleteGroupById(newGroup)
         if(newGroupList)
         {
           setAllGroupMap(newGroupList)
@@ -793,11 +850,18 @@ const handleBack = () => {
         return
       }
       else{
+        if (deptExists ?? true)
+          {
+            setSnackbarSeverity('error')
+          setSnackbarMessage('Error!')
+          setSnackbarOpen(true)
+          return
+          }
         console.log('Department is free and can be deleted')
-        const newDeptList=await deleteDepartmentById(newDepartment.deptId)
+        const newDeptList=await deleteDepartmentById(newDepartment)
         if(newDeptList)
         {
-          // setAllDepartments(newDeptList) //!correct the response
+           setAllDepartments(newDeptList) //!correct the response
           setSnackbarSeverity('success')
         setSnackbarMessage('Department deleted syccessfully')
         setSnackbarOpen(true)
@@ -812,10 +876,129 @@ const handleBack = () => {
       }
       }
 
-      const handleMergeGroups=()=>
+      const handleMergeGroups=()=>//****** This is when the dialog is open ****/
       {
         console.log('handleMergeGroups() called')
+        setSelectedGroups([])
+        setEditMode(true)
+        setNewGroup(createGroup('','','','',true,tenant))
+        setIsMergeGroupActive(true)
       }
+
+
+     const handleFinalMergeUsersWithGroup=async()=>
+     {
+      console.log('handleFinalMergeUsersWithGroup() called')
+      console.group()
+      console.log('New Group Details to Merge : ',mergeGroupDetails)
+      console.log('Selected Groups to Merge : ',selectedGroups)
+      console.log('Selected Users to Merge : ',selectedUsersToMerge)
+      console.groupEnd()
+
+      //** First the group name or Id need to be checked then  */
+      const trimmedGroup = {
+        ...mergeGroupDetails,
+        groupId: typeof mergeGroupDetails.groupId === 'string' ? mergeGroupDetails.groupId.trim() : newGroup.groupId,
+        groupName: typeof mergeGroupDetails.groupName === 'string' ? mergeGroupDetails.groupName.trim() : newGroup.groupName
+    };
+    console.log('The new Group Object ',trimmedGroup)
+
+
+    //check for group already exists or not 
+    const groupExists = allGroupMap.some(data=>data.groupId.toLowerCase()===trimmedGroup.groupId.toLowerCase() || data.groupName.toLowerCase()===trimmedGroup.groupName.toLowerCase())
+    
+    if(groupExists)
+    {
+      console.log('Group already exists')
+      // const dataFound={...dataAlreadyExists,group:true}
+      // setDataAlreadyExists(dataFound)
+      setSnackbarSeverity('error')
+      setSnackbarMessage('Group ID or Name already exists !')
+      setSnackbarOpen(true)
+      return;
+    }
+
+    const isGroupInvolved=await checkGroupAssociation(trimmedGroup.groupId.toLowerCase())
+    if(isGroupInvolved)
+      {
+        console.log('Group already exists')
+        setSnackbarSeverity('error')
+        setSnackbarMessage('Group ID or Name already exists !')
+        setSnackbarOpen(true)
+        return;
+      }
+
+
+
+      const success= await saveNewGroup(trimmedGroup);
+      
+      if(success)
+      {
+        console.log('Group has been saved successfully !')
+        // const allGroupNames = [];
+        const groupDetails = await getAllGroupDetails();
+        if(groupDetails)
+        {
+        // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
+        // console.log('Updated Group List : ',allGroupNames)
+    
+        // setAllGroups(allGroupNames);
+        setAllGroupMap(groupDetails)
+        //* Once the group has been saved then only the api for merging the groups would be called
+        const selectedUserIds=selectedUsersToMerge.map((user)=> {return user.userId})
+        const mergeSuccess=saveMergedGroups(trimmedGroup.groupId,selectedUserIds)
+        if (mergeSuccess) {
+          setSnackbarSeverity("success");
+          setSnackbarMessage("Group have been merged successfully !");
+          setSnackbarOpen(true);
+          setSelectedGroupUsersList([]);
+          setSelectedUsersToMerge([]);
+          setMergeGroupDialogActive(false);
+          setIsMergeGroupActive(false);
+          if(location?.state?.userId)
+          {
+            const updatedUser=await getUserDetailsByUserID(location?.state?.userId)
+            if(updatedUser)
+            {
+                setUserDetails(updatedUser)
+            }
+            else{
+              console.error('Error updating user Details')
+              setSnackbarSeverity("error");
+          setSnackbarMessage("Error !");
+          setSnackbarOpen(true);
+          return;
+            }
+          }
+          
+        } else {
+          console.error("Error in merging group");
+          setSnackbarSeverity("error");
+          setSnackbarMessage("Error !");
+          setSnackbarOpen(true);
+          
+        }
+
+
+        // setSnackbarSeverity('success')
+        // setSnackbarMessage('Group has been saved successfully !')
+        // setSnackbarOpen(true)
+        // resetGrouporDepartment();
+        }
+        // setAllGroupMap(groupDetails);
+        // setIsDialogOpen(false)
+      }
+      else{
+        console.error('Error Saving Group')
+        setSnackbarSeverity('error')
+        setSnackbarMessage('Error !')
+        setSnackbarOpen(true)
+      }
+
+
+
+
+     }
 
 
       const renderHeader = () => {
@@ -824,14 +1007,73 @@ const handleBack = () => {
             {/* <h5 className="mx-0 my-1">Groups</h5> */}
            
             <div >
-              <Button
+             {!isMergeGroupActive && <Button
                 variant="contained"
                 color="success"
                 endIcon={<MergeIcon />}
                 onClick={handleMergeGroups}
               >
                 Merge Groups
-              </Button>
+              </Button>}
+              {isMergeGroupActive && 
+              <div style={{marginLeft:'20rem'}}>
+              { <IconButton
+                //  variant="contained"
+                color="success"
+                
+                onClick={()=>
+                {
+                  console.log('Clicked Merged Button')
+                  //* This is the moment a new Dialog will pop up where a new Group will be added and merged API will be called
+                  if(selectedGroups.length<2)
+                  {
+                    console.log('At least 2 groups to merge')
+                    setSnackbarSeverity('error')
+                    setSnackbarMessage('Please select at least 2 groups to merge')
+                    setSnackbarOpen(true)
+                    return
+                  }
+
+                  //
+                  setMergeGroupDetails(createGroup('','','','',true,tenant))
+                  const selectedGroupsUsersList=[]
+                  const allGroupIds=selectedGroups.map((group)=> {return group.groupId})
+                  console.log('Group Id List ',allGroupIds)
+                  console.log('All Users : ',allUsers)
+                  allUsers.forEach(user => {
+                    const found = user.group.some(group => allGroupIds.includes(group.groupId));
+                    console.log('Found?', found);
+                    if (found) {
+                      selectedGroupsUsersList.push(user);
+                    }
+                  });
+                  
+                  console.log('Final User List for Selected Groups : ',selectedGroupsUsersList)
+                  setSelectedGroupUsersList(selectedGroupsUsersList)
+                  setSelectedUsersToMerge(selectedGroupsUsersList)
+                  setMergeGroupDialogActive(true)
+                  console.log('Selected Groups to merge : ',selectedGroups)
+
+                }
+                }
+              >
+                <MergeIcon />
+              </IconButton>}
+              { <IconButton
+                // variant="contained"
+                color="error"
+                // endIcon={<CancelIcon />}
+                onClick={()=>
+                {
+                  setIsMergeGroupActive(false)
+                  setSelectedGroups([])
+                }
+                }
+              >
+                <CancelIcon />
+              </IconButton>}
+              </div>
+      }
             </div>
             <span className="p-input-icon-right">
               <i className="pi pi-search" />
@@ -1054,8 +1296,150 @@ const handleBack = () => {
               }}
             />
           </div>
+              {/********  This is Merge Group Dialog *********/}
+              <Dialog header="Merge Group" visible={mergeGroupDialogActive} style={{ width: "40vw" }}
+               onHide={() => {
+                setMergeGroupDialogActive(false);
+                setMergeGroupDetails(createGroup('','','','',true,tenant))//** resetting  */
+                setSelectedGroupUsersList([])
+                setSelectedUsersToMerge([])
+               }}
+              >
+              <div className="p-grid p-fluid">
+              <div id="merge-groupdetails-dialog">
+                <br />
+               
+                <FloatLabel>
+                  <InputText
+                    id="groupId"
+                    // type="number"
+                    value={mergeGroupDetails.groupId}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setMergeGroupDetails((prevState) => ({
+                        ...prevState,
+                        groupId: event.target.value,
+                      }));
+                    }}
+                    // invalid={dataAlreadyExists.group}
+
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="groupId">Group Id</label>
+                </FloatLabel>
+                <br />
+                <br />
+                <FloatLabel>
+                  <InputText
+                    id="groupName"
+                    // type="number"
+                    value={mergeGroupDetails.groupName}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setMergeGroupDetails((prevState) => ({
+                        ...prevState,
+                        groupName: event.target.value,
+                      }));
+                    }}
+
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="groupName">Group Name</label>
+                </FloatLabel>
+                <br />
+                <br />
+                <FloatLabel>
+                  <InputText
+                    id="homePage"
+                    // type="number"
+                    value={mergeGroupDetails.homePage}
+                    onChange={(event) => {
+                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setMergeGroupDetails((prevState) => ({
+                        ...prevState,
+                        homePage: event.target.value,
+                      }));
+                    }}
+
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="homePage">HomePage</label>
+                </FloatLabel>
+                <br />
+                <br />
+                <FloatLabel>
+                  <InputText
+                    id="phoneNumber"
+                    type="number"
+                    value={mergeGroupDetails.phoneNumber}
+                    onChange={(event) => {
+                      const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                      setMergeGroupDetails((prevState) => ({
+                        ...prevState,
+                        phoneNumber: formattedValue,
+                      }));
+                    }}
+
+                    //   invalid={true}
+                  />
+                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                  <label for="phoneNumber">Phone Number</label>
+                </FloatLabel>
+                <br />
+                <div
+                  style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
+                >
+                  Status
+                </div>
+                <ToggleButton
+                  // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                  // style={{background:'red !important'}}
+                  // style={inactiveStyle}
+                  onLabel="Active"
+                  offLabel="Inactive"
+                  onIcon="pi pi-check"
+                  offIcon="pi pi-times"
+                  checked={mergeGroupDetails.active}
+                  onChange={(e) => {
+                    setMergeGroupDetails((prevState) => ({
+                      ...prevState,
+                      active: e.value,
+                    }));
+                  }}
+                />
+                <br />
+                <br />
+                <FloatLabel className="w-full md:w-20rem">
+                <MultiSelect value={selectedUsersToMerge} onChange={(e) => setSelectedUsersToMerge(e.value)} options={selectedGroupUsersList} optionLabel="userName"  className="w-full" />
+                <label htmlFor="userName">Select Users</label>
+            </FloatLabel>
+                <center>
+                  {
+                    <Button
+                      variant="contained"
+                      color="success"
+                      onClick={handleFinalMergeUsersWithGroup}
+                      disabled={mergeGroupDetails.groupId.length===0 || mergeGroupDetails.groupName.length===0 || selectedUsersToMerge.length<1}
+                    >
+                    Add Users
+                    </Button>
+                  }
+                 
+                </center>
+              </div>
+              </div>
+              </Dialog>
+
+
+
+
+
 
           {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+          {/********** This is Group and Department dialog  ************/}
 
           <Dialog
             header={
@@ -1242,10 +1626,12 @@ const handleBack = () => {
               </div>
               <div id="group-table">
               <DataTable className='UserGroupdataTableStyle'  value={allGroupMap} removableSort tableStyle={{ minWidth: '10rem',    height: "4rem !important" }}
-              style={{height:'30rem',cursor:'pointer'}}
+              style={{height:'30rem',cursor:'pointer'}} //** The style is defineed in index.css */
               header={header}
                                    globalFilter={globalFilter}
                                    onRowClick={(e) => {
+                                    if(isMergeGroupActive)
+                                      return
                                     const current_row=e.data
                                     console.log("Event:",e)
                                     const selectedGroup = allGroupMap.find(
@@ -1259,8 +1645,11 @@ const handleBack = () => {
                                     console.log("Group Event:", current_row);
                                     console.log("Selected Group:", selectedGroup);
                                   }}
+
+                                  selectionMode={'checkbox'} selection={selectedGroups} onSelectionChange={(e) => setSelectedGroups(e.value)}
               
               >
+               { isMergeGroupActive && <Column selectionMode="multiple" headerStyle={{ width: '3rem' }}></Column>}
                 <Column field="groupId" header="Group Id" sortable style={{ width: '25%' }}></Column>
                 <Column field="groupName" header="Group Name" sortable style={{ width: '25%' }}></Column>
                 <Column field="phoneNumber" header="Phone Number" sortable style={{ width: '25%' }}></Column>
@@ -1831,9 +2220,7 @@ const handleBack = () => {
       setOpenPopup={setSnackbarOpen}
       dialogMessage={snackbarMessage}
       snackbarSeverity={snackbarSeverity}
-      />
-
-     
+      /> 
     </Box>
   );
 }

@@ -25,8 +25,11 @@ export const getAllUserGroupsData = async () => {
       }
     );
     console.log("Current Response for All UserGroups : ",response)
+    if(response.status===200)
+    {
     //The current response is giving all the groups information not to the selected option
     return response.data;
+    }
   } catch (error) {
     console.error("Error for fetching the task dropdown value : ", error);
     // return null;
@@ -43,7 +46,7 @@ export const getAllUserGroupsData = async () => {
         },
       });
       console.log("Current Response for All Users : ",response)
-      if(response.data)
+      if(response.status===200)
       {
         console.log("Current response for All Users  : ",response.data)
         // let approverList=[];
@@ -106,7 +109,7 @@ export const getAllUserGroupsData = async () => {
           },
         });
         console.log("Current Response for All Users : ",response)
-        if(response.data)
+        if(response.status===200)
         {
           console.log("Current response for All Users  : ",response.data)
           // let approverList=[];
@@ -137,7 +140,7 @@ export const getAllUserGroupsData = async () => {
         },
       });
       console.log("Current Response for All Departments : ",response)
-      if(response.data)
+      if(response.status===200)
       {
         console.log("Current response for All Departments  : ",response.data)
         // let approverList=[];
@@ -196,7 +199,7 @@ export const getAllUserGroupsData = async () => {
           },
         });
         console.log("Current Response for All Pages : ",response)
-        if(response.data)
+        if(response.status===200)
         {
           console.log("Current response for All Pages  : ",response.data)
           // let approverList=[];
@@ -307,6 +310,7 @@ export const getAllUserGroupsData = async () => {
 
     export const checkGroupAssociation= async (groupId) => {
       try {
+        // console.log('URL : ',`http://localhost:8082/usermodule/checkgroupexists/${getTenantID()}?groupId=${groupId}`)
         const response = await axios.get(`http://localhost:8082/usermodule/checkgroupexists/${getTenantID()}`,
          {
           headers: {
@@ -318,7 +322,7 @@ export const getAllUserGroupsData = async () => {
           }
         });
         console.log(" Response for Group Association ?  : ",response)
-        if(response.data)
+        if(response.status===200)
         {
           console.log("Data Response for Group Association  : ",response.data)
           // let approverList=[];
@@ -336,20 +340,21 @@ export const getAllUserGroupsData = async () => {
       }
     }
 
-    export const deleteGroupById= async (groupId) => {
+    export const deleteGroupById= async (group) => {
+      console.log('The group that will be deleted : ',group)
       try {
-        const response = await axios.delete(`http://localhost:8082/usermodule/deletegroupbygroupid/${getTenantID()}`,
+        const response = await axios.delete(`http://localhost:8082/usermodule/deletegroupbygroupid/${getTenantID()}`,group,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
-          params:{
-            groupId:groupId
-          }
+          // params:{
+          //   groupId:groupId
+          // }
         });
         console.log(" Response for Group Deleted ?  : ",response)
-        if(response.data)
+        if(response.status===200)
         {
           console.log("Data payload Response for Group   : ",response.data)
           // let approverList=[];
@@ -381,7 +386,7 @@ export const getAllUserGroupsData = async () => {
           }
         });
         console.log(" Response for Department association ?  : ",response)
-        if(response.data)
+        if(response.status===200)
         {
           console.log("Data Response for Department Association  : ",response.data)
           // let approverList=[];
@@ -399,20 +404,20 @@ export const getAllUserGroupsData = async () => {
       }
     }
 
-    export const deleteDepartmentById= async (deptId) => {
+    export const deleteDepartmentById= async (dept) => {
       try {
-        const response = await axios.delete(`http://localhost:8082/usermodule/deletedepartmentbyid/${getTenantID()}`,
+        const response = await axios.delete(`http://localhost:8082/usermodule/deletedepartmentbyid/${getTenantID()}`,dept,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
-          params:{
-            deptId:deptId
-          }
+          // params:{
+          //   deptId:deptId
+          // }
         });
         console.log(" Response for Department Deleted ?  : ",response)
-        if(response.data)
+        if(response.status===200)
         {
           console.log("Data payload Response for Department   : ",response.data)
           // let approverList=[];
@@ -426,6 +431,69 @@ export const getAllUserGroupsData = async () => {
         }
       } catch (error) {
         console.error("Error deleting Department:", error);
+        // return null;
+      }
+    }
+
+
+    export const saveMergedGroups= async (groupId,userIdList) => {
+      try {
+        const response = await axios.post(`http://localhost:8082/usermodule/mapgroupwithusers/${getTenantID()}?`,userIdList,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+          params:
+          {
+             groupId:groupId
+          }
+        });
+        console.log("Current Response for Merged Group Save : ",response)
+        if(response.status===200)
+        {
+          // console.log("Current response for All Users  : ",response.data)
+          // let approverList=[];
+          // response.data.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+          console.log('Group has been merged successfully !')
+      
+        return true;
+        }
+      } catch (error) {
+        console.error("Error fetching Approver List:", error);
+        // return null;
+      }
+    }
+
+
+    export const getUserDetailsByUserID= async (userId) => {
+      try {
+        const response = await axios.get(`http://localhost:8082/usermodule/userbyuseridandtenantid/${userId}/${getTenantID()}`,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          }
+        });
+        console.log(" Response for User  : ",response)
+        if(response.status===200)
+        {
+          console.log("User Details  : ",response.data)
+          // let approverList=[];
+          // response.data.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data;
+        }
+      } catch (error) {
+        console.error("Error fetching User Details:", error);
         // return null;
       }
     }
