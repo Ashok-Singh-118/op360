@@ -9,13 +9,13 @@ import {
   allLogbookReportsApi,
   getLogbookReportsApi,
 } from "./LogbookReportsApi";
-import { extendTokenExpiration } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import axios from "axios";
 import { Chip, Container, Divider, Typography } from "@mui/material";
 
 export default function ReportView() {
   // const creator = "info@greenwave.co.in";
-  const creator = sessionStorage.getItem("username");
+  const creator = decryptTokenId(sessionStorage.getItem("username"));
   const [allLogbookReportNames, setAllLogbookReportNames] = useState([]);
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);

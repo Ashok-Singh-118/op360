@@ -176,6 +176,7 @@ export default function ReportConfigurator() {
       sharedUserListString
     );
     console.log("saveLogbookConfig : ", data);
+    await window.location.reload();
   };
 
   const fetchUser = async () => {
