@@ -19,6 +19,7 @@ import Divider from "@mui/material/Divider";
 import { getAssetLogbooks, getpendingJobDetails } from "./SelfJobCreationAPI";
 import HelpIcon from "@mui/icons-material/Help";
 import SendIcon from '@mui/icons-material/Send';
+import InfoIcon from '@mui/icons-material/Info';
 const style = {
   position: "absolute",
   top: "50%",
@@ -228,6 +229,7 @@ export default function SelectAssetModal({
                   setSelectedNodeFn={(node) => {
                     //setSelectedNode is a function right ...
                     console.log("selected node", node);
+                    setLogbookDropdownList([])
                     setSelectedNode(node);
                     handleNodeSelection(node);
                   }}
@@ -262,7 +264,7 @@ export default function SelectAssetModal({
                 logbookDropdownList.length === 0 &&
                 firstRender && (
                   <Chip
-                    icon={<HelpIcon />}
+                    icon={<InfoIcon />}
                     label="No Logbook Found for Current Selection"
                   />
                 )}
