@@ -81,7 +81,7 @@ export const getAssetLogbooks = async (assetId) => {
       if(response.data)
       {
         console.log("Current response for All active forms: ",response.data)
-      return response.data.payload;
+      return response.data;
       }
     } catch (error) {
       console.error("Error fetching active forms :", error);

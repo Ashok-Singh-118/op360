@@ -162,7 +162,7 @@ export default function SelfJobCreation() {
     userId=decryptTokenId(userId)
     console.log("Current UserId : ", userId);
     const formList = await getAllActiveForms(userId);
-    console.log('Response of Logbook froms :',formList)
+    console.log('Response of Logbook forms :',formList)
     let map = new Map();
     if (formList) {
       formList.forEach((form) => {

@@ -110,6 +110,7 @@ export default function SelectAssetModal({
         console.log("LogbookList Size is 1");
         const currentLogbook = scanStrAssetDetails.logbooksList[0];
         console.log("Current Logbook : ", currentLogbook);
+        console.log("Current Active Forms Map : ",allActiveFormsMap)
         if (allActiveFormsMap.get(currentLogbook)) {
           console.log(
             "Form Id found in map : ",
@@ -125,7 +126,9 @@ export default function SelectAssetModal({
         let newDropdownList = [];
         scanStrAssetDetails.logbooksList.forEach((formId) => {
           console.log("Current formId : ", formId);
-          if (allActiveFormsMap.has(formId)) {
+         console.log( 'allActiveFormsMap?.has(formId): ',  allActiveFormsMap?.has(formId))
+
+          if (allActiveFormsMap?.has(formId)) {
             let formName = allActiveFormsMap.get(formId).FormName;
             newDropdownList.push(new formConstructor(formName, formId));
           }
