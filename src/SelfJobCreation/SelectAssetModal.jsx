@@ -229,12 +229,12 @@ export default function SelectAssetModal({
               {assetTreeData && (
                 <AssetTree
                   data={assetTreeData}
-                  setSelectedNodeFn={(node) => {
+                  setSelectedNodeFn={async(node) => {
                     //setSelectedNode is a function right ...
                     console.log("selected node", node);
                     setLogbookDropdownList([])
                     setSelectedNode(node);
-                    handleNodeSelection(node);
+                   await handleNodeSelection(node);
                   }}
                 />
               )}
