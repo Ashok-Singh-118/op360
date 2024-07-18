@@ -306,6 +306,7 @@ export default function SelfJobCreation() {
     if (checked) {
       // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
       setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem("username")));
+      setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
     } else {
       setCurrentLogbookApprover("");
     }
