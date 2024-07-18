@@ -343,7 +343,7 @@ export const getAllUserGroupsData = async () => {
     export const deleteGroupById= async (group) => {
       console.log('The group that will be deleted : ',group)
       try {
-        const response = await axios.delete(`http://localhost:8082/usermodule/deletegroupbygroupid/${getTenantID()}`,group,
+        const response = await axios.delete(`http://localhost:8082/usermodule/deletegroupbygroupid/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -352,6 +352,7 @@ export const getAllUserGroupsData = async () => {
           // params:{
           //   groupId:groupId
           // }
+          data: group
         });
         console.log(" Response for Group Deleted ?  : ",response)
         if(response.status===200)
@@ -406,12 +407,14 @@ export const getAllUserGroupsData = async () => {
 
     export const deleteDepartmentById= async (dept) => {
       try {
-        const response = await axios.delete(`http://localhost:8082/usermodule/deletedepartmentbyid/${getTenantID()}`,dept,
+        const response = await axios.delete(`http://localhost:8082/usermodule/deletedepartmentbyid/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
+          data:
+          dept
           // params:{
           //   deptId:deptId
           // }

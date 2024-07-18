@@ -628,7 +628,7 @@ export default function EventModal({
     <CustomDialog
     open={confirmationDialog}
     setOpen={setConfirmationDialog}
-    proceedButtonText={"Proceed"}
+    proceedButtonText={"Delete"}
     cancelButtonText={"Cancel"}
     proceedButtonClick={handleEventDeleteClick}
 

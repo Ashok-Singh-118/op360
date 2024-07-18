@@ -31,6 +31,7 @@ import HomeIcon from '@mui/icons-material/Home';
 import ReplayIcon from '@mui/icons-material/Replay';
 import SnackbarComponent from '../components/shared/snackbar/customSnackbar';
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
 // import IconButton from '@mui/material/IconButton';
 
 
@@ -59,6 +60,9 @@ const [mergeGroupDialogActive,setMergeGroupDialogActive]=useState(false)
 const [mergeGroupDetails,setMergeGroupDetails]=useState(createGroup('','','','',true,''));
 const [selectedGroupUsersList,setSelectedGroupUsersList]=useState([])
 const [selectedUsersToMerge,setSelectedUsersToMerge]=useState([])
+
+
+const [confirmDialog,setConfirmDialog]=useState(false)
 
 
 
@@ -1617,7 +1621,7 @@ const handleBack = () => {
                     <Button
                       variant="contained"
                       color="error"
-                      onClick={deleteGroupRow}
+                      onClick={()=>{setConfirmDialog(true)}}
                     >
                       Delete
                     </Button>
@@ -1755,7 +1759,7 @@ const handleBack = () => {
                     <Button
                       variant="contained"
                       color="error"
-                       onClick={deleteDepartmentRow}
+                      onClick={()=>{setConfirmDialog(true)}}
                     >
                       Delete
                     </Button>
@@ -2221,6 +2225,17 @@ const handleBack = () => {
       dialogMessage={snackbarMessage}
       snackbarSeverity={snackbarSeverity}
       /> 
+
+<div>
+    <CustomDialog
+    open={confirmDialog}
+    setOpen={setConfirmDialog}
+    proceedButtonText={"Delete"}
+    cancelButtonText={"Cancel"}
+    proceedButtonClick={isGroupOrDepartmentEdit === 1 ? deleteGroupRow : isGroupOrDepartmentEdit === 2 ? deleteDepartmentRow: undefined}
+    />
+
+    </div>      
     </Box>
   );
 }
