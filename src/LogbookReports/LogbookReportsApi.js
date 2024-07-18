@@ -75,10 +75,10 @@ export const allLogbookReportsApi = async (creator) => {
         },
       }
     );
-    console.log("data.payload : ", response.data.payload);
+    console.log("data.payload : ", response.data);
     //let numberOfReportDate = response.data.payload;
     //console.log("number", numberOfReport.length);
-    return response.data.payload;
+    return response.data;
     // await fetch(
     //   `${baseUrl}/logbookreport/distinctreportnames?creator=${creator}`,
     //   {
