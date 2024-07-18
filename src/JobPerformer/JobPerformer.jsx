@@ -201,7 +201,8 @@ const JobPerformer = () => {
       const responsedata = responseUserGroup.data;
       let dept = responsedata.department;
       let groups = responseUserGroupName.data;
-      let userlist = performer.concat(",", dept.trim(), ",", groups.join(","));
+      console.log("Department::",dept)
+      let userlist = performer.concat(",", dept.deptId.trim(), ",", groups.join(","));
       const response=await fetchJobs(userlist)
 
       let data = response.data;
