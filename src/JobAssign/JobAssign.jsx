@@ -823,10 +823,15 @@ const JobAssign = () => {
           (data) => data.available === false
         );
 
-        const isBlankPerformerAvailable=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='individuals'&&data.performer==='')
-        const isBlankGroup=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='usergroup'&&data.groupOrDeptName==='')
-        const isBlankDepartment=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='department'&&data.groupOrDeptName==='')
-        if (isBlankPerformerAvailable ||isBlankDepartment||isBlankGroup|| blankapprover) {
+        const isBlankPerformerAvailable=currentActivityDetailsObject.find(data=>data?.groupOrDept===false && data.performer==='')
+        const isBlankGroupOrDept=currentActivityDetailsObject.find(data=>data?.groupOrDept===true &&data.groupOrDeptName==='')
+        // const isBlankDepartment=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='department'&&data.groupOrDeptName==='')
+
+        console.log('isBlankPerformerAvailable ? ',isBlankPerformerAvailable)
+        console.log('isBlankGroupOrDept ? ',isBlankGroupOrDept)
+        // console.log('isBlankDepartment ? ',isBlankDepartment)
+
+        if (isBlankPerformerAvailable ||isBlankGroupOrDept|| blankapprover) {
           setValidationForActivityDetails(true);
           return;
         } else if (assetunAvailable || (isBlankPerformerAvailable&& performerunAvailable) ){

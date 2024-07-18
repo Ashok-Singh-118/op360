@@ -695,7 +695,7 @@ setAllDepartmentsList(departmentMap)
       updatedObject.groupOrDeptName='';
       updatedObject.performerType='Performer'
       updatedObject.groupOrDept=false
-      updatedObject.filterSelection='individuals'
+      // updatedObject.filterSelection='individuals'
    
     let start = dayjs(updatedObject.scheduledActivityStartTime).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
@@ -729,6 +729,7 @@ setAllDepartmentsList(departmentMap)
 
     updatedList[index] = updatedObject;
     setCurrentActivityDetailsObject(updatedList);
+    console.log('Updated ActivityDetails Object : ',updatedList)
     setUserEditedActivityDetails(true);
     setIsLoading(false)
   };
@@ -844,7 +845,8 @@ const handleCopyToAllPerformers=async(event)=>
 
   const isfirstRowGroup=currentActivityDetailsObject[0].filterSelection==='usergroup'
   const isfirstRowDepartment=currentActivityDetailsObject[0].filterSelection==='department'
-  const isfirstRowIndividuals=currentActivityDetailsObject[0].filterSelection==='individuals'
+  // const isfirstRowIndividuals=currentActivityDetailsObject[0].filterSelection==='individuals'
+  const isfirstRowIndividuals=currentActivityDetailsObject[0].groupOrDept?false:true
   
   if(isfirstRowIndividuals)
   {
@@ -877,7 +879,7 @@ const handleCopyToAllPerformers=async(event)=>
           data.available = false;
         }
         data.performer = currentperformer;
-        data.filterSelection='individuals'
+        // data.filterSelection='individuals'
         data.approver = currentapprover;
         data.groupOrDeptName=''
         data.performerType= "Performer"
@@ -1008,6 +1010,7 @@ const handleFilterChange=(row,index,radioValue)=>
       updatedRow.groupOrDept= true
       updatedRow.filterSelection=radioValue;//! only in case of department there is one value 
       updatedRow.performer=''
+      updatedRow.available=false
 
       
 
@@ -1023,18 +1026,19 @@ const handleFilterChange=(row,index,radioValue)=>
       updatedRow.groupOrDept= true
        updatedRow.performer=''
        updatedRow.performerType= ""
-       updatedRow.filterSelection='usergroup'
+       updatedRow.filterSelection=radioValue
+       updatedRow.available=false
       }
       
     }
-    else{ 
-    console.log('User has selected individuals ! ')
-    updatedRow.filterSelection=radioValue;
-    updatedRow.groupOrDeptName=''
-    updatedRow.performer=''
-    updatedRow.groupOrDept= false
-    updatedRow.performerType= ""
-    }
+    // else{ 
+    // console.log('User has selected individuals ! ')
+    // updatedRow.filterSelection=radioValue;
+    // updatedRow.groupOrDeptName=''
+    // updatedRow.performer=''
+    // updatedRow.groupOrDept= false
+    // updatedRow.performerType= ""
+    // }
     // updatedRow.available=false
 
     const updatedActivityList=[...currentActivityDetailsObject]
@@ -1074,7 +1078,7 @@ const handleFilterChange=(row,index,radioValue)=>
     console.group()
     console.log('event.target.value : ',event.target.value)
     console.log('row : ',row)
-    console.log('index : ',index)
+    console.log('Current Row Index : ',index)
     console.groupEnd()
 
     // if(index===0)//!this is the event the user is selecting anyone from groups and department
@@ -1083,15 +1087,21 @@ const handleFilterChange=(row,index,radioValue)=>
       {
         console.log('User has selected anyone from department')
         const updatedRow={...row}
+        const performerIndex=updatedRow.departmentWiseList.findIndex(data=>data.userValue===selectedPerformer)//**This is the point user has selected group or dept if the index is 0 */
         // updatedRow.filterSelection=radioValue;
-       
+         updatedRow.filterSelection='department'
+        if(performerIndex===0)
+          {
         updatedRow.groupOrDeptName= selectedPerformer
         updatedRow.performerType= "Department"
         updatedRow.groupOrDept= true
         updatedRow.performer=''
-        if(index!==0)
+        updatedRow.available=false
+       
+          }
+        else
         {
-          await handlePerformerChange(event,row,index)
+          await handlePerformerChange(event,updatedRow,index)
           return;
         }
        
@@ -1103,16 +1113,23 @@ const handleFilterChange=(row,index,radioValue)=>
       }
       else if(row.filterSelection==='usergroup')
       {
-        console.log('User has selected anyone from usergroup')
+        console.log('User has selected from usergroup')
         const updatedRow={...row}
         // updatedRow.filterSelection=radioValue;
-       
+        const performerIndex=updatedRow.groupWiseList.findIndex(data=>data.userValue===selectedPerformer)
+         updatedRow.filterSelection='usergroup'
+         console.log('Performer Index : ',performerIndex)
+       if(performerIndex===0)
+       {
         updatedRow.groupOrDeptName= event.target.value
         updatedRow.performerType= "Group"
         updatedRow.groupOrDept= true
-        if(index!==0)
+        updatedRow.performer=''
+        updatedRow.available=false
+       }
+        else
         {
-          await handlePerformerChange(event,row,index)
+          await handlePerformerChange(event,updatedRow,index)
           return;
         }
        
@@ -1213,7 +1230,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   {row.activityName}
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                  {row.filterSelection === "individuals" &&
+                  {/* {row.filterSelection === "individuals" &&
                   row.available &&
                   row.performer.length > 0 ? (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
@@ -1221,7 +1238,18 @@ const handleFilterChange=(row,index,radioValue)=>
                     <div>-</div>
                   ) : (
                     <CancelIcon sx={{ color: "red" }} />
-                  )}
+                  )} */}
+                 {
+  row.available && row.performer!=='' && !row.groupOrDept? (
+    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+  ) : (row.performer!==''&& !row.groupOrDept &&
+    <CancelIcon sx={{ color: "red" }} />
+  )
+}
+{
+  row.performer==='' && <div>-</div>
+}
+
 
                   {/* {
                       row.filterSelection!=='individuals'&&row.groupOrDeptName?.length>0&& (
@@ -1326,7 +1354,7 @@ const handleFilterChange=(row,index,radioValue)=>
 
 <UsersDropdown
 usersDropdownList={row.departmentWiseList}
-selectedOption={row.groupOrDept?row.groupOrDeptName:row.approver}
+selectedOption={row.groupOrDept?row.groupOrDeptName:row.performer}
 dropdownLabel={"Select From Department"}
 handleDropdownChange={(event) => {
   handlePerformerDropdownChange(event, row, index);
@@ -1433,7 +1461,7 @@ style={{ minWidth: "400px", marginTop: "20px" }}
                     // </FormControl>
                     <UsersDropdown
                     usersDropdownList={row.groupWiseList}
-                    selectedOption={row.groupOrDept?row.groupOrDeptName:row.approver}
+                    selectedOption={row.groupOrDept?row.groupOrDeptName:row.performer}
                     dropdownLabel={"Select from Groups"}
                     handleDropdownChange={(event) => {
                       handlePerformerDropdownChange(event, row, index);
