@@ -78,10 +78,10 @@ export const handleSaveTask = async (dataLocal) => {
 
   export const getActivityConnections = async (taskId) => {//!need to import later on
     try {
-      // const tenantId=getTenantID();
-      console.log("Connect : ",`http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}`)
+       const tenantId=getTenantID();
+      console.log("Connect : ",`http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}&tenantId=${tenantId}`)
   
-      const response = await axios.get(`http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}`, {
+      const response = await axios.get(`http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}&tenantId=${tenantId}`, {
         headers: {
           // //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
