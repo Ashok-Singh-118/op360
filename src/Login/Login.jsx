@@ -64,13 +64,13 @@ function Login() {
     sessionStorage.clear();
     const loggedIn = await login(username, password);
     let token = "";
-    if (loggedIn) {
+    if (loggedIn !== null) {
       if (
         sessionStorage.getItem("token") !== null &&
         sessionStorage.getItem("token") !== ""
       ) {
         token = sessionStorage.getItem("token");
-        navigate("/workflow/userprofile");
+        navigate(`/workflow/${loggedIn}`);
       }
       const startTime = Date.now();
       while (token === null && Date.now() - startTime < 2000) {

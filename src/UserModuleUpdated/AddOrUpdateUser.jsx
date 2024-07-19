@@ -184,11 +184,11 @@ const init = async () => {
   }
 
   // Fetch all page details and update user object
-  const allPages = await fetchAllPageDetails();
-  if (allPages) {
-    copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
-    copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
-  }
+  // const allPages = await fetchAllPageDetails();
+  // if (allPages) {
+  //   copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
+  //   copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
+  // }
   console.log('Final UserDetails before Edit : ',copyUserDetails)
 
   // Finalize and set the user details
@@ -545,7 +545,7 @@ const handleBack = () => {
           setSnackbarMessage('Data has been saved successfully !')
           setSnackbarOpen(true)
           await delay(1000);
-          navigate("/usersoverview");
+          navigate("/workflow/admin");
           
     }
     else{
@@ -680,7 +680,7 @@ const handleBack = () => {
       }
 
 
-      const isDepartmentInvolved=await checkGroupAssociation(trimmedDepartment.groupId.toLowerCase())
+      const isDepartmentInvolved=await checkDepartmentAssociation(trimmedDepartment.deptId.toLowerCase())
       if(isDepartmentInvolved)
         {
           console.log('Department already exists')
@@ -1012,7 +1012,7 @@ const handleBack = () => {
             {/* <h5 className="mx-0 my-1">Groups</h5> */}
            
             <div >
-             {!isMergeGroupActive && <Button
+             {!isMergeGroupActive && isGroupOrDepartmentEdit===1 && <Button
                 variant="contained"
                 color="success"
                 endIcon={<MergeIcon />}
@@ -1106,7 +1106,7 @@ const handleBack = () => {
         <IconButton
           color="success"
           onClick={() => {
-            navigate("/usersoverview");
+            navigate("/workflow/admin");
           }}
         >
           <HomeIcon />
@@ -1249,7 +1249,7 @@ const handleBack = () => {
                 options={allDepartments}
                 placeholder="Select a department"
                 optionLabel="deptName"
-                invalid={tabValidations && userDetails.department.length === 0}
+                invalid={tabValidations && userDetails?.department?.deptId.length === 0}
               />
 
               <IconButton color="success" onClick={handleDepartmentDialogOpen}>

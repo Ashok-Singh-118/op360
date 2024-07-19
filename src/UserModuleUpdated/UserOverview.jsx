@@ -485,7 +485,7 @@ export default function UserOverview() {
       life: 3000,
     });
     console.log("Current Event : ",event)
-    navigate('/addOrUpdateUser',{state:event.data})
+    navigate('/workflow/userDetails',{state:event.data})
     
 
     // if (isLoginButtonClicked === false && isChangePasswordClicked === false) {

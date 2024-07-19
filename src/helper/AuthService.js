@@ -59,14 +59,14 @@ export const login = async (username, password) => {
       await sessionStorage.setItem("tenantId", encryptedTenantId);
       await sessionStorage.setItem("username", encryptedUserName);
 
-      return true;
+      return res.homePage;
     } else {
       const errorResponse = await response.json();
       throw new Error(errorResponse.message || "Failed to login");
     }
   } catch (error) {
     console.error("Login error:", error);
-    return false;
+    return null;
   }
 };
 
