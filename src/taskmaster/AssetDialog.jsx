@@ -35,7 +35,7 @@ export default function AssetDialog(props) {
     setAssetData,
     selectedActivity,
     groups,
-    department
+    department,
   } = props;
 
   console.log("TREE DATA", treeData);
@@ -46,8 +46,8 @@ export default function AssetDialog(props) {
 
   console.log(logbooks);
 
-  if(logbooks.includes(null))
-    logbooks = logbooks.filter(logbook => logbook != null);
+  if (logbooks.includes(null))
+    logbooks = logbooks.filter((logbook) => logbook != null);
 
   useEffect(() => {
     console.log(selectedLogbook);
@@ -65,46 +65,32 @@ export default function AssetDialog(props) {
 
     if (selectedAssets === null) setSelectedAssets([]);
 
-    if(groups && groups.includes(','))
-      {
-          
-          let groupsList = groups.split(',');
+    if (groups && groups.includes(",")) {
+      let groupsList = groups.split(",");
 
-          let group = '';
+      let group = "";
 
-          for(let i = 0;i<groupsList.length;i++){
-
-              if(i === groupsList.length - 1)
-                group += groupsList[i];
-              
-              else group += groupsList[i] + ','
-
-          }
-
-                    
+      for (let i = 0; i < groupsList.length; i++) {
+        if (i === groupsList.length - 1) group += groupsList[i];
+        else group += groupsList[i] + ",";
       }
+    }
   }, []);
 
   useEffect(() => {
-    setSelectedLogbook(
-      selectedActivity ?  selectedActivity.logbook  : ""
-    );
+    setSelectedLogbook(selectedActivity ? selectedActivity.logbook : "");
 
     if (selectedActivity && selectedActivity.logbook) setCount(1);
   }, [selectedActivity]);
 
   const logbookDropdoenHandler = (event) => {
-  
     if (count === 0 || !selectedLogbook) {
       setSelectedLogbook(event.target.value);
       setCount(count + 1);
-    }
-     else {
-      
+    } else {
       if (selectedLogbook === event.target.value) {
         setSelectedLogbook(event.target.value);
-      } 
-      else {
+      } else {
         toast.current.show({
           severity: "warn",
           summary: "Selected logbook : " + selectedLogbook,
@@ -116,29 +102,26 @@ export default function AssetDialog(props) {
 
     console.log(
       "Prev Selected logbook",
-     typeof selectedLogbook,
+      typeof selectedLogbook,
       "DropDown Select",
       event.target.value
     );
   };
 
   useEffect(() => {
-     
-    if(typeof setLogbooks === 'function')
-    setLogbooks([]);
-
+    if (typeof setLogbooks === "function") setLogbooks([]);
 
     if (selectedAssets) {
-    //  console.log('Entered while selecting a node ! ')
+      //  console.log('Entered while selecting a node ! ')
       if (typeof setAssetData === "function")
         setAssetData(
           selectedAssets.map((asset) => {
             return {
               assetName: asset.assetName,
-              assetId : asset.id,
+              assetId: asset.id,
               logbook: selectedLogbook,
-              groups : groups,
-              department : department
+              groups: groups,
+              department: department,
             };
           })
         );
@@ -166,8 +149,7 @@ export default function AssetDialog(props) {
               setSelectedNodeFn={(node) => {
                 console.log("selected node", node);
 
-                if(typeof setLogbooks === 'function')
-                setLogbooks([]);
+                if (typeof setLogbooks === "function") setLogbooks([]);
 
                 setSelectedNode(null);
                 setSelectedNode(node);
@@ -178,13 +160,16 @@ export default function AssetDialog(props) {
                 // setSelectedLogbook('');
               }}
             />
+            <AssetTree></AssetTree>
           </Paper>
         </Grid>
         <Grid item xs={12}>
           <Paper sx={{ padding: "0.8rem" }}>
             <Typography>Select Logbook</Typography>
             <Dropdown
-              options={logbooks && logbooks.length ? logbooks : ['no logbooks found']}
+              options={
+                logbooks && logbooks.length ? logbooks : ["no logbooks found"]
+              }
               name="Select Logbooks"
               // optionLabel="lookbookname"
               value={selectedLogbook}
@@ -300,7 +285,7 @@ export default function AssetDialog(props) {
             setSelectedAssets(
               selectedAssets.concat({
                 assetName: selectedAsset.assetName,
-                assetId : selectedAsset.id,
+                assetId: selectedAsset.id,
                 lookbookname: selectedLogbook,
               })
             );
@@ -318,77 +303,76 @@ export default function AssetDialog(props) {
       />
 
       {/* {!selectedActivity && ( */}
-        <Button
-          type="button"
-          label="Reset Form"
-          size="small"
-          outlined 
-          rounded
-          icon="pi pi-refresh"
-          style={{ marginLeft: "1rem" }}
-          severity="warning"
-          onClick={() => {
-            if (selectedActivity) {
-              if (
-                selectedActivity.assetNameList.length === 1 &&
-                selectedActivity.assetNameList[0] === ""
-              ) {
-                setAssetData([]);
-              } else {
-                setAssetData(
-                  selectedActivity.assetNameList.map((assetName) => {
-                    return {
-                      assetName: assetName,
-                      logbook: selectedActivity.logbook,
-                    };
-                  })
-                );
-
-                console.log(selectedActivity);
-
-                setSelectedLogbook(
-                  selectedActivity
-                    ? { lookbookname: selectedActivity.logbook }
-                    : ""
-                );
-
-                // setSelectedAssets([]);
-
-                setCount(1);
-
-                setAssetData(
-                  selectedActivity && selectedActivity.assetNameList
-                    ? selectedActivity.assetNameList.map((assetName) => {
-                        return {
-                          assetName: assetName,
-                          lookbookname: selectedActivity.logbook,
-                        };
-                      })
-                    : ""
-                );
-              }
-
-              setSelectedAssets();
-            } else {
-              setSelectedAssets([]);
-
-              setSelectedLogbook('');
-
-              setCount(0);
-
+      <Button
+        type="button"
+        label="Reset Form"
+        size="small"
+        outlined
+        rounded
+        icon="pi pi-refresh"
+        style={{ marginLeft: "1rem" }}
+        severity="warning"
+        onClick={() => {
+          if (selectedActivity) {
+            if (
+              selectedActivity.assetNameList.length === 1 &&
+              selectedActivity.assetNameList[0] === ""
+            ) {
               setAssetData([]);
+            } else {
+              setAssetData(
+                selectedActivity.assetNameList.map((assetName) => {
+                  return {
+                    assetName: assetName,
+                    logbook: selectedActivity.logbook,
+                  };
+                })
+              );
+
+              console.log(selectedActivity);
+
+              setSelectedLogbook(
+                selectedActivity
+                  ? { lookbookname: selectedActivity.logbook }
+                  : ""
+              );
+
+              // setSelectedAssets([]);
+
+              setCount(1);
+
+              setAssetData(
+                selectedActivity && selectedActivity.assetNameList
+                  ? selectedActivity.assetNameList.map((assetName) => {
+                      return {
+                        assetName: assetName,
+                        lookbookname: selectedActivity.logbook,
+                      };
+                    })
+                  : ""
+              );
             }
 
-            toast.current.show({
-              severity: "info",
-              summary: "Info",
-              detail: "Form Reset",
-              life: 3000,
-            });
-          }}
-          //style={{ position: "relative", top: "3rem", left: "25rem" }}
-        />
-      
+            setSelectedAssets();
+          } else {
+            setSelectedAssets([]);
+
+            setSelectedLogbook("");
+
+            setCount(0);
+
+            setAssetData([]);
+          }
+
+          toast.current.show({
+            severity: "info",
+            summary: "Info",
+            detail: "Form Reset",
+            life: 3000,
+          });
+        }}
+        //style={{ position: "relative", top: "3rem", left: "25rem" }}
+      />
 
       {console.log("AssetData", assetData)}
 
@@ -400,15 +384,16 @@ export default function AssetDialog(props) {
         <Column field="logbook" header="Logbook" />
         <Column field="groups" header="Groups" />
         <Column field="department" header="Department" />
-        <Column header="Delete"
+        <Column
+          header="Delete"
           body={(rowData) => (
             <Button
               type="button"
               //label="Delete asset"
               size="small"
               severity="danger"
-              //outlined 
-              rounded 
+              //outlined
+              rounded
               icon="pi pi-trash"
               onClick={(index) => {
                 const fildata = assetData.filter(
@@ -423,7 +408,7 @@ export default function AssetDialog(props) {
                       return {
                         assetName: asset.assetName,
                         lookbookname: selectedLogbook,
-                        assetId : asset.id
+                        assetId: asset.id,
                       };
                     })
                   );
@@ -441,7 +426,7 @@ export default function AssetDialog(props) {
 
                   setCount(0);
 
-                  setSelectedLogbook('');
+                  setSelectedLogbook("");
                 }
               }}
             />

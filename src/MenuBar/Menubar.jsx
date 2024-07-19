@@ -127,14 +127,11 @@ export default function MiniDrawer({ children }) {
     fetchData();
     alReportsSize();
     const fetchUserDetailsByUserId = async () => {
-      
-
-      const currentuser=await getCurrentUser()
-      console.log("Current user:",currentuser)
-      setnewCurrentUser(currentuser)
-    }
+      const currentuser = await getCurrentUser();
+      console.log("Current user:", currentuser);
+      setnewCurrentUser(currentuser);
+    };
     fetchUserDetailsByUserId();
-    
   }, []);
   React.useEffect(() => {
     console.log("Opened child:", openedChild);
@@ -143,7 +140,6 @@ export default function MiniDrawer({ children }) {
   }, [openedChild]);
   const fetchData = async (role) => {
     try {
-      
       // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
       //   method: "GET",
       //   headers: {

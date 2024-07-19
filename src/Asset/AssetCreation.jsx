@@ -222,7 +222,15 @@ export default function AssetCreation({ assetGroupId }) {
     }
     fetchLogBookList();
   }, []);
-
+  // useEffect(() => {
+  //   const filteredLogbooks = logbookIdListMap
+  //     .filter((logbook) => selectedNode.logbook?.includes(logbook.formID))
+  //     .map((logbook) => ({
+  //       label: logbook.formName,
+  //       value: logbook.formID,
+  //     }));
+  //   setLogbookOptions(filteredLogbooks);
+  // }, [selectedNode]);
   useEffect(() => {
     async function filterLogBookList() {
       setSelectedLogbooks([]);
@@ -260,6 +268,8 @@ export default function AssetCreation({ assetGroupId }) {
 
       setSelectedLogbooks(options?.map((option) => option.value));
 
+      console.log("Lpgbook options ", options);
+
       setLogbookOptions(options);
 
       console.log("Filter Logbook:", validLogbooks);
@@ -269,56 +279,82 @@ export default function AssetCreation({ assetGroupId }) {
     filterLogBookList();
   }, [selectedGroups, selectedDept]);
 
-  useEffect(() => {
-    async function filterLogBookList() {
-      setEditedLogbooks([]);
+  // useEffect(() => {
 
-      const filteredLogbooks = await Promise.all(
-        logbookIdListMap.map(async (logbook) => {
-          const userGroups = logbook.userGroup
-            ? logbook.userGroup.split(",").map((group) => group.trim())
-            : [];
-          console.log("userGroups array:", userGroups);
+  //   filterLogBookList();
+  // }, []);
 
-          const isInEditedGroups = await Promise.all(
-            userGroups.map(async (group) =>
-              editedGroups.includes(await getGroupByGroupId(group))
-            )
-          ).then((results) => results.some(Boolean));
+  async function filterLogBookListForedited() {
+    setEditedLogbooks([]);
+    console.log(
+      "GroupA : ",
+      editedGroups.length !== 0 && editedGroups !== null
+        ? editedGroups
+        : selectedNode?.groups !== null
+        ? selectedNode?.groups
+        : []
+    );
+    console.log(
+      "DepA : ",
+      editedDepertment !== "" && editedDepertment !== null
+        ? editedDepertment
+        : selectedNode?.department !== null
+        ? selectedNode?.department
+        : ""
+    );
+    const filteredLogbooks = await Promise.all(
+      logbookIdListMap.map(async (logbook) => {
+        const userGroups = logbook.userGroup
+          ? logbook.userGroup.split(",").map((group) => group.trim())
+          : [];
+        console.log("userGroups array:", userGroups);
 
-          const isInEditedDepertment =
-            logbook.department?.trim() === editedDepertment;
+        const isInEditedGroups = await Promise.all(
+          userGroups.map(async (group) =>
+            (editedGroups.length !== 0 && editedGroups !== null
+              ? editedGroups
+              : selectedNode?.groups !== null
+              ? selectedNode?.groups
+              : []
+            ).includes(await getGroupByGroupId(group))
+          )
+        ).then((results) => results.some(Boolean));
 
-          return isInEditedGroups || isInEditedDepertment ? logbook : null;
-        })
-      );
+        const isInEditedDepertment =
+          logbook.department?.trim() ===
+          (editedDepertment !== "" && editedDepertment !== null
+            ? editedDepertment
+            : selectedNode?.department !== null
+            ? selectedNode?.department
+            : "");
 
-      const validLogbooks = filteredLogbooks.filter(
-        (logbook) => logbook !== null
-      );
+        return isInEditedGroups || isInEditedDepertment ? logbook : null;
+      })
+    );
 
-      console.log("Filter", validLogbooks);
+    const validLogbooks = filteredLogbooks.filter(
+      (logbook) => logbook !== null
+    );
 
-      const options = validLogbooks?.map((logbook) => ({
-        label: logbook.formName,
-        value: logbook.formID,
-      }));
+    console.log("Filter", validLogbooks);
 
-      setEditedLogbooks(options?.map((option) => option.value));
-      const test = options?.map((option) => option.value);
-      console.log("Test", test);
+    const options = validLogbooks?.map((logbook) => ({
+      label: logbook.formName,
+      value: logbook.formID,
+    }));
 
-      if (test?.length !== 0) {
-        setSelectedNode({ ...selectedNode, logbooks: test });
-      }
+    setEditedLogbooks(options?.map((option) => option.value));
+    const test = options?.map((option) => option.value);
+    console.log("Test", test);
 
-      setLogbookOptions(options);
-
-      console.log("Filter Logbook:", validLogbooks);
+    if (test?.length !== 0) {
+      setSelectedNode({ ...selectedNode, logbook: test });
     }
 
-    filterLogBookList();
-  }, [editedGroups, editedDepertment]);
+    setLogbookOptions(options);
+
+    console.log("Filter Logbook:", validLogbooks);
+  }
 
   //   async function filterLogBookListForEdit() {
   //     // console.log("Logs : ", logbookIdListMap);
@@ -328,7 +364,7 @@ export default function AssetCreation({ assetGroupId }) {
   //     const filteredLogbooks = logbookIdListMap.filter(
   //       (logbook) =>
   //         selectedNode.groups.includes(logbook.selectedGrp?.trim()) ||
-  //         logbook.department?.trim() === selectedNode.depertment
+  //         logbook.department?.trim() === selectedNode.department
   //     );
   //     const options = filteredLogbooks?.map((logbook) => ({
   //       label: logbook.formName,
@@ -340,7 +376,7 @@ export default function AssetCreation({ assetGroupId }) {
   //     console.log("Test ", test);
   //     const abc = [];
   //     if (test?.length !== 0) {
-  //       //   selectedNode.logbooks = test;
+  //       //   selectedNode.logbook = test;
   //     }
   //     // setLogbookOptions(options);
 
@@ -477,10 +513,10 @@ export default function AssetCreation({ assetGroupId }) {
         setEditedUnit(selectedNode.unit);
         setIsEditingUnit(true);
         break;
-      case "Depertment":
+      case "Department":
         // await filterLogBookListForEdit();
 
-        setEditedDepertment(selectedNode.depertment);
+        setEditedDepertment(selectedNode.department);
         setIsEditingDepertment(true);
         break;
       case "Groups":
@@ -488,8 +524,9 @@ export default function AssetCreation({ assetGroupId }) {
         setEditedGroups(selectedNode.groups);
         setIsEditingGroups(true);
         break;
-      case "Logbooks":
-        setEditedLogbooks(selectedNode.logbooks);
+      case "logbook":
+        await filterLogBookListForedited();
+        setEditedLogbooks(selectedNode.logbook);
         setIsEditingLogbooks(true);
         break;
       default:
@@ -528,7 +565,7 @@ export default function AssetCreation({ assetGroupId }) {
 
       const success = await handlePostData([localData]);
       console.log("success ?", success);
-      if (success) {
+      if (success === 200) {
         setData(updatedData);
 
         setIsEditing(false);
@@ -590,15 +627,15 @@ export default function AssetCreation({ assetGroupId }) {
       case "Unit":
         setIsEditingUnit(false);
         break;
-      case "Depertment":
-        console.log("Singh : ", selectedLogbooksLocal.logbooks);
+      case "Department":
+        console.log("Singh : ", selectedLogbooksLocal.logbook);
 
         setIsEditingDepertment(false);
         break;
       case "Groups":
         setIsEditingGroups(false);
         break;
-      case "Logbooks":
+      case "logbook":
         setIsEditingLogbooks(false);
         break;
       default:
@@ -693,18 +730,18 @@ export default function AssetCreation({ assetGroupId }) {
           node.unit = editedUnit1;
           setSelectedNode(node);
           break;
-        case "Depertment":
-          node.depertment = editedDepertment1;
-          node.logbooks = selectedNode.logbooks;
+        case "Department":
+          node.department = editedDepertment1;
+          node.logbook = selectedNode.logbook;
           setSelectedNode(node);
           break;
         case "Groups":
           node.groups = editedGroups1;
-          node.logbooks = selectedNode.logbooks;
+          node.logbook = selectedNode.logbook;
           setSelectedNode(node);
           break;
-        case "Logbooks":
-          node.logbooks = editedLogbooks1;
+        case "logbook":
+          node.logbook = editedLogbooks1;
           setSelectedNode(node);
           break;
         default:
@@ -790,7 +827,7 @@ export default function AssetCreation({ assetGroupId }) {
 
   const handleNodeClick = (node) => {
     console.log("left click ", node.assetName);
-
+    console.log("SelNode : ", node);
     setSelectedNode(node);
     setSelectedLogbooksLocal(node);
     setClickedNode(node);
@@ -915,8 +952,8 @@ export default function AssetCreation({ assetGroupId }) {
         warranty_support_end_date: supportEndDate.format("YYYY-MM-DD"),
         category: selectedCategory,
         groups: selectedGroups,
-        depertment: selectedDept,
-        logbooks: selectedLogbooks,
+        department: selectedDept,
+        logbook: selectedLogbooks,
         image_file: img_file,
         children: [],
       };
@@ -1437,7 +1474,7 @@ export default function AssetCreation({ assetGroupId }) {
                               showClear
                               filter
                               variant="filled"
-                              placeholder="Select a Depertment"
+                              placeholder="Select a Department"
                               className="w-full md:w-14rem"
                             />
                             {/* {departmentList} */}
@@ -1457,7 +1494,7 @@ export default function AssetCreation({ assetGroupId }) {
                                 // optionLabel="name"
                                 display="chip"
                                 filter
-                                placeholder="Select Logbooks"
+                                placeholder="Select logbook"
                                 className="w-full md:w-20rem"
                               />
                               {!loading ? <></> : <CircularProgress />}
@@ -2416,7 +2453,7 @@ export default function AssetCreation({ assetGroupId }) {
                                       marginBottom: "0px",
                                     }}
                                   >
-                                    Depertment:
+                                    Department:
                                   </p>
                                 </div>
                                 <div>
@@ -2432,14 +2469,14 @@ export default function AssetCreation({ assetGroupId }) {
                                         showClear
                                         filter
                                         variant="filled"
-                                        placeholder="Select a Depertment"
+                                        placeholder="Select a Department"
                                         className="w-full md:w-14rem"
                                       />
 
                                       <Tooltip title="Save">
                                         <IconButton
                                           onClick={() =>
-                                            handleSaveName("Depertment")
+                                            handleSaveName("Department")
                                           }
                                           edge="end"
                                         >
@@ -2450,7 +2487,7 @@ export default function AssetCreation({ assetGroupId }) {
                                       <Tooltip title="Cancel">
                                         <IconButton
                                           onClick={() =>
-                                            handleCancelNameEdit("Depertment")
+                                            handleCancelNameEdit("Department")
                                           }
                                           edge="end"
                                         >
@@ -2462,9 +2499,9 @@ export default function AssetCreation({ assetGroupId }) {
                                     <>
                                       <div
                                         className="value-comp"
-                                        onClick={() => handleEdit("Depertment")}
+                                        onClick={() => handleEdit("Department")}
                                       >
-                                        {selectedNode.depertment ?? "NA"}
+                                        {selectedNode.department ?? "NA"}
                                       </div>
                                     </>
                                   )}
@@ -2486,7 +2523,7 @@ export default function AssetCreation({ assetGroupId }) {
                                       marginBottom: "0px",
                                     }}
                                   >
-                                    Logbooks:
+                                    logbook:
                                   </p>
                                 </div>
                                 <div>
@@ -2501,14 +2538,14 @@ export default function AssetCreation({ assetGroupId }) {
                                         // optionLabel="name"
                                         display="chip"
                                         filter
-                                        placeholder="Select Logbooks"
+                                        placeholder="Select logbook"
                                         className="w-full md:w-20rem"
                                       />
 
                                       <Tooltip title="Save">
                                         <IconButton
                                           onClick={() =>
-                                            handleSaveName("Logbooks")
+                                            handleSaveName("logbook")
                                           }
                                           edge="end"
                                         >
@@ -2519,7 +2556,7 @@ export default function AssetCreation({ assetGroupId }) {
                                       <Tooltip title="Cancel">
                                         <IconButton
                                           onClick={() =>
-                                            handleCancelNameEdit("Logbooks")
+                                            handleCancelNameEdit("logbook")
                                           }
                                           edge="end"
                                         >
@@ -2531,27 +2568,34 @@ export default function AssetCreation({ assetGroupId }) {
                                     <>
                                       <div
                                         className="value-comp"
-                                        onClick={() => handleEdit("Logbooks")}
+                                        onClick={() => handleEdit("logbook")}
                                       >
-                                        {selectedNode.logbooks?.length === 0 ||
-                                        selectedNode.logbooks === null ? (
+                                        {selectedNode.logbook?.length === 0 ||
+                                        selectedNode.logbook === null ? (
                                           "NA"
                                         ) : (
                                           <Stack direction="row" spacing={1}>
-                                            {selectedNode.logbooks?.map(
+                                            {selectedNode.logbook?.map(
                                               (option, index) => {
+                                                console.log(
+                                                  "OPTION : ",
+                                                  option
+                                                );
+                                                console.log("INDEX : ", index);
                                                 const trimmedOption = option;
                                                 const foundOption =
-                                                  logbookOptions.find(
+                                                  logbookIdListMap?.find(
                                                     (opt) =>
-                                                      opt.value ===
+                                                      opt.formID ===
                                                       trimmedOption
                                                   );
                                                 if (foundOption) {
                                                   return (
                                                     <Chip
                                                       key={index}
-                                                      label={foundOption.label}
+                                                      label={
+                                                        foundOption.formName
+                                                      }
                                                     />
                                                   );
                                                 }

@@ -54,7 +54,7 @@
     "react-select": "^5.8.0",
     "react-timelines": "^2.6.1",
     "react-toastify": "^10.0.5",
-    "reactflow": "^11.10.4",
+    "reactflow": "^11.11.4",
     "smart-webcomponents-react": "^19.1.33",
     "sort-by": "^1.2.0",
     "source-map-loader": "^5.0.0",

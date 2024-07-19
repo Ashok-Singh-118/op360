@@ -171,13 +171,12 @@ const handleDepartmentFilter = async (
   if (set) {
     setLogbook([...set]);
     setLogbookList([...set]);
-  }
-  else {
+  } else {
     setLogbook([]);
     setLogbookList([]);
   }
   console.log("logbook based on department", set);
-  console.log("val", val)
+  console.log("val", val);
   setDepartment(val);
 };
 
@@ -384,6 +383,7 @@ const LogbookAsset = () => {
       return prevData;
     });
     setSelectedNode(node);
+    console.log("LGbook : ", node);
     setLogbook(node.logbook);
   };
 
@@ -886,9 +886,7 @@ const LogbookAsset = () => {
                                       )
                                     }
                                   >
-                                    <MenuItem value="">
-                                      Select
-                                    </MenuItem>
+                                    <MenuItem value="">Select</MenuItem>
                                     {departmentList.map((itm, index) => (
                                       <MenuItem key={index} value={itm}>
                                         {itm}

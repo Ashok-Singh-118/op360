@@ -43,6 +43,8 @@ import AssetMasterTest from "./Asset/AssetMasterTest";
 import TaskCreation from "./Task/TaskCreation";
 import UserOverview from "./UserModuleUpdated/UserOverview";
 import AddOrUpdateUser from "./UserModuleUpdated/AddOrUpdateUser";
+import DeleteEdgeDrop from "./Task/DeleteEdgeDrop";
+import TaskMaster from "./Task/TaskMasterTest";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -67,7 +69,7 @@ export default function WrappedRoutes() {
               <Route path="/admin" element={<UserOverview />} />
               <Route path="/userDetails" element={<AddOrUpdateUser />} />
               <Route path="/userprofile" element={<UserHomeDashboard />} />
-              <Route path="/taskmaster" element={<TaskHome />} />
+              <Route path="/taskmaster" element={<TaskMaster />} />
               <Route path="/taskreview" element={<TaskReviewer />} />
               {/* <Route path="/login" element={<Login />} /> */}
               <Route path="/logbook" element={<LogBookSelection />} />
@@ -111,6 +113,8 @@ export default function WrappedRoutes() {
               <Route path="/workflow/#" element={<BlankPage />} />
               <Route path="Asset" element={<AssetCreation />} />
               <Route path="AssetTest" element={<AssetMasterTest/>} />
+              <Route path="TaskTest" element={<TaskMaster/>} />
+              <Route path="/reactFlow" element={<DeleteEdgeDrop />} />
             </Routes>
           </>
         </Menubar>

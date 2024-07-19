@@ -1,9 +1,16 @@
 import axios from "axios";
+import { decryptTokenId } from "../helper/AuthService";
 
 const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
-
+const getTenantID=()=>
+  {
+    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const tenant= decryptTokenId(encryptedTenant)
+    console.log('Current Tenant ID : ',tenant)
+    return tenant;
+  }
 export const getAllFormInfo = async () => {
   try {
     const response = await axios.get(
@@ -22,7 +29,7 @@ export const getAllFormInfo = async () => {
         },
       }
     );
-    return response.data;
+    return response.data.payload;
   } catch (error) {
     console.error("Error fetching forminfo with versions:", error);
     return null;
@@ -31,8 +38,9 @@ export const getAllFormInfo = async () => {
 
 export const getAllActiveFormInfo = async () => {
   try {
+    const tenantId=getTenantID();
     const response = await axios.get(
-      "http://localhost:8079/logbook/activeforminfo",
+      `http://localhost:8079/logbook/activeforminfo?tenantId=${tenantId}`,
       // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
       // "http://192.168.7.28:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
       // "http://192.168.7.28:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
@@ -77,7 +85,7 @@ export const getAllTransactions = async (
         },
       }
     );
-    return response.data;
+    return response.data.payload;
   } catch (error) {
     console.error("Error fetching logbook Transactions", error);
     return null;
@@ -112,7 +120,7 @@ export const getAllCellInfoByFormNameAndVersion = async (
         },
       }
     );
-    return response.data;
+    return response.data.payload;
   } catch (error) {
     console.error("Error fetching forminfo with versions:", error);
     return null;
@@ -135,7 +143,7 @@ export const getQueryResult = async (body) => {
         },
       }
     );
-    return response.data;
+    return response.data.payload;
   } catch (error) {
     console.error("Error fetching dropdowns from SQL:", error);
     return null;
@@ -158,7 +166,7 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
         },
       }
     );
-    return response.data;
+    return response.data.payload;
   } catch (error) {
     console.error(
       "Error fetching getqueryresultforglobalcellupdate() from SQL:",
@@ -185,7 +193,7 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
         },
       }
     );
-    return response.data;
+    return response.data.payload;
   } catch (error) {
     console.error("Error fetching CellEdited History", error);
     return null;

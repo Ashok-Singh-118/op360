@@ -128,7 +128,11 @@ export default function TaskHome() {
     };
 
     const fetchData = async () => {
-      await fetch("http://localhost:8082/usermodule/allusersbytenantid/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        "http://localhost:8082/usermodule/allusersbytenantid/" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           if (data) {
@@ -158,7 +162,8 @@ export default function TaskHome() {
 
     const fetchAllGroups = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/getallgroupdetails/" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -211,7 +216,11 @@ export default function TaskHome() {
     };
 
     const fetchAllAssetGroups = async () => {
-      await fetch("http://localhost:8088/api/assetgroups/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        "http://localhost:8088/api/assetgroups/" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           setAllAssetGroups(data);
@@ -236,7 +245,8 @@ export default function TaskHome() {
     const fetchAllActivityConnections = async () => {
       await fetch(
         "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          taskId,options
+          taskId,
+        options
       )
         .then((resp) => resp.json())
         .then((data) => {

@@ -64,7 +64,7 @@ export default function AddTaskFormDialog(props) {
   const [description, setDescription] = useState("");
   const [logbooks, setLogbooks] = useState([]);
   const [asset, setAsset] = useState({});
-  const [selectedLogbook, setSelectedLogbook] = useState('');
+  const [selectedLogbook, setSelectedLogbook] = useState("");
   const [logbookDropdownVisible, setLogbookDropdownVisible] = useState(false);
   const [clicked, setClicked] = useState(false);
   // const [groups, setGroups] = useState([]);
@@ -80,7 +80,7 @@ export default function AddTaskFormDialog(props) {
   const [enforce, setEnforce] = useState(false);
   const [assetDialogVisible, setAssetDialogVisible] = useState(false);
   const [taskUpdated, setTaskUpdated] = useState(false);
-  const [selectedLogbooks, setSelectedLogbooks] = useState('');
+  const [selectedLogbooks, setSelectedLogbooks] = useState("");
   const [selectedAssets, setSelectedAssets] = useState([]);
   const [activities, setActivities] = useState([]);
   const [count, setCount] = useState(0);
@@ -104,8 +104,8 @@ export default function AddTaskFormDialog(props) {
   const [taskValid, setTaskValid] = useState(false);
   const [edges, setEdges] = useState([]);
   const [connections, setConnections] = useState([]);
-  const [groups,setGroups] = useState('');
-  const [department,setDepartment] = useState('')
+  const [groups, setGroups] = useState("");
+  const [department, setDepartment] = useState("");
 
   const stepperRef = useRef(null);
   const dataRef = useRef(null);
@@ -155,33 +155,33 @@ export default function AddTaskFormDialog(props) {
       if (selectedNode) assetName = selectedNode.assetName + "";
 
       console.log(assetName);
-      setLogbooks('');
+      setLogbooks("");
       if (selectedNode)
         await fetch(
           "http://localhost:8088/api/logbookbyasset/" +
-            selectedNode.id+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+            selectedNode.id +
+            "/" +
+            decryptTokenId(sessionStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())
           .then((data) => {
-
             let logbooks = [];
 
-            if(data)
-             logbooks =  data.map((ele) => ele.LogbookName);
+            if (data) logbooks = data.map((ele) => ele.LogbookName);
 
             // if(logbooks && logbooks.length)
             setLogbooks(logbooks);
 
             console.log("logbooks", logbooks);
 
-            if(data && data.length){
-            let groups = data[0].groups;
+            if (data && data.length) {
+              let groups = data[0].groups;
 
-            let department = data[0].department;
+              let department = data[0].department;
 
-            setGroups(groups);
-            setDepartment(department);
+              setGroups(groups);
+              setDepartment(department);
             }
 
             // if(data &&  data.logbooksList && data.logbooksList.length === 0)
@@ -204,7 +204,10 @@ export default function AddTaskFormDialog(props) {
     const fetchAssetTreeByAssetGroup = async () => {
       if (assetGroup)
         await fetch(
-          "http://localhost:8088/api/assetGroups/" + assetGroup.groupId+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+          "http://localhost:8088/api/assetGroups/" +
+            assetGroup.groupId +
+            "/" +
+            decryptTokenId(sessionStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())
@@ -436,7 +439,6 @@ export default function AddTaskFormDialog(props) {
 
     console.log(selectedAssets);
 
-
     activity.taskId = task ? task.taskId : "";
 
     activity.activityId =
@@ -459,9 +461,9 @@ export default function AddTaskFormDialog(props) {
 
     activity.logbook = selectedLogbook;
 
-    activity.groups = '';
+    activity.groups = "";
 
-    activity.department = '';
+    activity.department = "";
 
     let assets = "";
 
@@ -489,7 +491,7 @@ export default function AddTaskFormDialog(props) {
       }
     }
 
-    console.log('ASSETIDS',assetIds);
+    console.log("ASSETIDS", assetIds);
 
     activity.assetId = assetIds;
 
@@ -532,7 +534,7 @@ export default function AddTaskFormDialog(props) {
       body: JSON.stringify(activity),
     };
 
-    console.log(options.body);  
+    console.log(options.body);
 
     const addActivity = async () => {
       await fetch("http://localhost:8095/tasks/saveActivity", options)
@@ -552,7 +554,7 @@ export default function AddTaskFormDialog(props) {
 
     setCount(0);
     setSelectedAssets([]);
-    setSelectedLogbook('');
+    setSelectedLogbook("");
   };
 
   const validateActivity = (activity) => {
@@ -696,7 +698,6 @@ export default function AddTaskFormDialog(props) {
   };
 
   const addConnections = (connections) => {
-
     console.log(connections);
 
     const saveConnections = async () => {
@@ -733,17 +734,14 @@ export default function AddTaskFormDialog(props) {
   //====================commented out for testing====================//
 
   // useEffect(() => {
-    
+
   //   console.log(activityNodePositions);
 
   //   saveNodePositions(activityNodePositions);
 
   // }, [nodeDataCreated]);
 
-
-
   const saveNodePositions = (nodes) => {
-
     console.log(nodes);
     console.log(!nodes.length);
 
@@ -775,10 +773,6 @@ export default function AddTaskFormDialog(props) {
 
     saveNodes();
   };
-
-
-  
-
 
   console.log(location);
 
@@ -962,11 +956,11 @@ export default function AddTaskFormDialog(props) {
       },
     };
 
-
     const fetchAllActivityConnections = async () => {
       await fetch(
         "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          task.taskId, options
+          task.taskId,
+        options
       )
         .then((resp) => resp.json())
         .then((data) => {
@@ -1010,7 +1004,7 @@ export default function AddTaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(activityConnections),
       };
@@ -1517,7 +1511,6 @@ export default function AddTaskFormDialog(props) {
       setAllActivitiesConnected(true);
 
       return;
-
     } else if (
       task &&
       task.activityList &&
@@ -1531,7 +1524,7 @@ export default function AddTaskFormDialog(props) {
     }
 
     checkAllconnections(activityConnections);
-  }, [task,<ActivityDetails/>]);
+  }, [task, <ActivityDetails />]);
 
   const checkAllconnections = (connections) => {
     if (connections && connections.length) {

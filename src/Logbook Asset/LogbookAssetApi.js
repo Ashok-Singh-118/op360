@@ -120,8 +120,11 @@ export const handlePostData = async (dataLocal) => {
       }
     );
     console.log(response.status);
+    return response.status;
+
   } catch (error) {
     console.error("Error posting data:", error);
+    
   }
 };
 
@@ -167,7 +170,8 @@ export const getAllAssetGroups = async () => {//!need to import later on
 
 export const getGroupByGroupId = async (groupId) => {
   try {
-    const response = await axios.get(`${API_SERVER_2}/usermodule/getGroupByGroupId?groupId=${groupId}`, {
+    const tenantId=getTenantID();
+    const response = await axios.get(`${API_SERVER_2}/usermodule/getGroupByGroupId?groupId=${groupId}&tenantId=${tenantId}`, {
       headers: {
         // Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,

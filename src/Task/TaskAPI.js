@@ -1,0 +1,121 @@
+import axios from "axios";
+import { decryptTokenId } from "../helper/AuthService";
+const getTenantID=()=>
+  {
+    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const tenant= decryptTokenId(encryptedTenant)
+    console.log('Current Tenant ID : ',tenant)
+    return tenant;
+  }
+export const handleSaveTask = async (dataLocal) => {
+    try {
+      // const response = await axios.post("http://192.168.7.4:9999/saveTree/", {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   body: JSON.stringify(dataLocal),
+      // });
+      console.log("dataLocal : ", dataLocal);
+     // console.log("URL : ", POST_DATA);
+      const response = await axios.post(
+       `http://localhost:8095/tasks/saveTask`,
+        // "http://192.168.7.28:8081/logbook/forminfo/getresultforquery",
+        // JSON.stringify(body),
+        dataLocal,
+        {
+          headers: {
+            // Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            // Accept: "application/json",
+            // "Content-type": "text/plain",
+          },
+        }
+      );
+      console.log("status : ",response.status);
+      return response.status;
+  
+    } catch (error) {
+      console.error("Error posting data:", error);
+      
+    }
+  };
+
+
+  export const handleSaveActivityConnections = async (dataLocal) => {
+    try {
+      // const response = await axios.post("http://192.168.7.4:9999/saveTree/", {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   body: JSON.stringify(dataLocal),
+      // });
+      console.log("dataLocal : ", dataLocal);
+     // console.log("URL : ", POST_DATA);
+      const response = await axios.post(
+       `http://localhost:8095/tasks/saveAllActivityConnections`,
+        // "http://192.168.7.28:8081/logbook/forminfo/getresultforquery",
+        // JSON.stringify(body),
+        dataLocal,
+        {
+          headers: {
+            // Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            // Accept: "application/json",
+            // "Content-type": "text/plain",
+          },
+        }
+      );
+      console.log("status : ",response.status);
+      return response.status;
+  
+    } catch (error) {
+      console.error("Error posting data:", error);
+      
+    }
+  };
+
+  export const getActivityConnections = async (taskId) => {//!need to import later on
+    try {
+      // const tenantId=getTenantID();
+      console.log("Connect : ",`http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}`)
+  
+      const response = await axios.get(`http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}`, {
+        headers: {
+          // //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      if(response.data)
+      {
+        console.log("ConnectionList  : ",response.data)
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error fetching Asset Groups List with versions:", error);
+      // return null;
+    }
+  };
+
+  export const getAllTaskByTenantId = async () => {//!need to import later on
+    try {
+       const tenantId=getTenantID();
+      console.log("getAllTaskByTenantId : ",`http://localhost:8095/tasks/alltasks?tenantId=${tenantId}`)
+  
+      const response = await axios.get(`http://localhost:8095/tasks/alltasks?tenantId=${tenantId}`, {
+        headers: {
+          // //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      if(response.data)
+      {
+        console.log("ConnectionList  : ",response.data)
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error fetching Asset Groups List with versions:", error);
+      // return null;
+    }
+  };
