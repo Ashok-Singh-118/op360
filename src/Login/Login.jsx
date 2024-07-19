@@ -27,6 +27,7 @@ import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { fetchAllPageDetails } from "../Admin/UserModuleAPi";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -70,7 +71,17 @@ function Login() {
         sessionStorage.getItem("token") !== ""
       ) {
         token = sessionStorage.getItem("token");
-        navigate(`/workflow/${loggedIn}`);
+        // navigate(`/workflow/${loggedIn}`);
+        
+const allPages = await fetchAllPageDetails();
+        console.log("allPages : ", allPages);
+        console.log("User page name : ", loggedIn);
+        const requiredPage = allPages.find(
+          (data) => data.page.toLowerCase() === loggedIn.toLowerCase()
+        ).pageUrl;
+        console.log("requiredPage : ", requiredPage);
+        if (requiredPage) navigate(requiredPage);
+ 
       }
       const startTime = Date.now();
       while (token === null && Date.now() - startTime < 2000) {
