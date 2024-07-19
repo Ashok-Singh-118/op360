@@ -50,7 +50,7 @@ export const getAllDepartments = async () => {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error fetching department list:", error);
     return null;
@@ -65,7 +65,7 @@ export const getAllGroup = async () => {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error fetching group list:", error);
     return null;
@@ -177,7 +177,7 @@ export const getGroupByGroupId = async (groupId) => {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
-    return response.data.payload.groupName;
+    return response.datagroupName;
   } catch (error) {
     console.error("Error fetching group list:", error);
     return null;
