@@ -19,8 +19,8 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   //   )
   //     .then((response) => response.json())
   //     .then((data) => {
-  //       console.log("getLogbookReportsApi : ", data.payload);
-  //       return data.payload;
+  //       console.log("getLogbookReportsApi : ", data);
+  //       return data;
   //     });
   // } catch (error) {
   //   console.log(error);
@@ -45,9 +45,9 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
         },
       }
     );
-    console.log("data.payload : ", response.data.payload);
-    return response.data.payload;
-    // setAllLogbookReports(response.data.payload);
+    console.log("data : ", response.data);
+    return response.data;
+    // setAllLogbookReports(response.data);
     //   await fetch(
     //     `http://localhost:8079/logbookreport/reportData?fromdate=${getFormattedDate(
     //       fromDate
@@ -55,8 +55,8 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
     //   )
     //     .then((response) => response.json())
     //     .then((data) => {
-    //       console.log("data.payload : ", data.payload);
-    //       setAllLogbookReports(data.payload);
+    //       console.log("data : ", data);
+    //       setAllLogbookReports(data);
     //     });
   } catch (error) {
     console.log(error);
@@ -75,8 +75,8 @@ export const allLogbookReportsApi = async (creator) => {
         },
       }
     );
-    console.log("data.payload : ", response.data);
-    //let numberOfReportDate = response.data.payload;
+    console.log("data : ", response.data);
+    //let numberOfReportDate = response.data;
     //console.log("number", numberOfReport.length);
     return response.data;
     // await fetch(
@@ -89,8 +89,8 @@ export const allLogbookReportsApi = async (creator) => {
     // )
     //   .then((response) => response.json())
     //   .then((data) => {
-    //     console.log("data.payload : ", data.payload);
-    //     return data.payload;
+    //     console.log("data : ", data);
+    //     return data;
     //   });
   } catch (error) {
     console.log(error);
@@ -139,8 +139,8 @@ export const fetchAllFormInfoApi = async () => {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
-    console.log("response.data.payload : ", response.data.payload);
-    return response.data.payload;
+    console.log("response.data : ", response.data);
+    return response.data;
   } catch (error) {
     console.error(error);
     throw new Error("Error fetching all form info");
@@ -160,7 +160,7 @@ export const fetchFormInfoApi = async (formName) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(error);
     throw new Error("Error fetching form info by form name");
@@ -180,7 +180,7 @@ export const fetchCellInfoApi = async (formName, version) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(error);
     throw new Error("Error fetching cell info by form name and version");
@@ -204,7 +204,7 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(error);
   }
@@ -222,7 +222,7 @@ export const forminfoByformNameAndVersionApi = async (formName, version) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(error);
   }
@@ -335,8 +335,8 @@ export const getTransactionByJobidAndActivityidApi = async (
       }
     );
     console.log("response.data : => ", response.data);
-    console.log("response.data.payload : ==> ", response.data.payload);
-    return response.data.payload;
+    console.log("response.data : ==> ", response.data);
+    return response.data;
   } catch (error) {
     console.error(error);
     throw error;
@@ -385,7 +385,7 @@ export const getActiveFormInfoApi = async () => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(error);
     throw error;
@@ -412,7 +412,8 @@ export const getUsersApi = async () => {
         },
       }
     );
-    return response.data.payload;
+    console.log("/usermodule/allusersbytenantid/", response.data);
+    return response.data;
   } catch (error) {
     console.error(error);
     throw error;
@@ -436,8 +437,8 @@ export const getUserWiseReportApi = async (creator) => {
         },
       }
     );
-    console.log("response.data.payload", response.data.payload);
-    return response.data.payload;
+    console.log("response.data", response.data);
+    return response.data;
   } catch (error) {
     console.error(error);
     throw error;
@@ -456,7 +457,7 @@ export const getUserWiseReportInfoApi = async (reportName) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(error);
     throw error;
@@ -510,7 +511,7 @@ export const getEditableFormInfoApi = async (selectedCity) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(error);
     throw error;
