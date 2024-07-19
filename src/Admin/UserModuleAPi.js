@@ -191,7 +191,7 @@ export const getAllUserGroupsData = async () => {
 
     export const fetchAllPageDetails= async () => {
       try {
-        const response = await axios.get(`http://localhost:8082/usermodule/getallpagemap?tenantId=${getTenantID()}`,
+        const response = await axios.get(`http://localhost:8082/usermodule/getallpagedetails`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
