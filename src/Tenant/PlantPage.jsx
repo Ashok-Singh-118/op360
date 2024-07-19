@@ -112,18 +112,18 @@ export default function PlantPage() {
   }, []);
 
   const fetchUser = async () => {
-    console.log("expire : ", localStorage.getItem("expire"));
+    // console.log("expire : ", sessionStorage.getItem("expire"));
     try {
-      const response = await fetch(`http://${DB_IP}/users/user`, {
+      const response = await fetch(`http://${UserGroup}/users/user`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       });
       if (response.status === 403) {
-        localStorage.clear();
-        navigate("/login");
+        // sessionStorage.clear();
+        // navigate("/login");
         return;
       }
       const data = await response.json();
@@ -305,7 +305,7 @@ export default function PlantPage() {
         return;
       }
       fetchPlantData();
-      navigate("/admin/plantConfigure");
+      // navigate("/admin/plantConfigure");
     } catch (error) {
       console.log(error);
     }

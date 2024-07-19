@@ -10,7 +10,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { MultiSelect } from 'primereact/multiselect';
 import { Dropdown } from 'primereact/dropdown';
 import { ToggleButton } from 'primereact/togglebutton';
-import { Button, Chip, Icon, IconButton } from '@mui/material';
+import { Button, Chip, Container, Icon, IconButton } from '@mui/material';
 import { InputNumber } from 'primereact/inputnumber';
 import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -1007,6 +1007,7 @@ const handleBack = () => {
 
       const renderHeader = () => {
         return (
+          
           <div className="table-header" style={{display:'flex ',justifyContent:'space-between'}}>
             {/* <h5 className="mx-0 my-1">Groups</h5> */}
            
@@ -1099,6 +1100,7 @@ const handleBack = () => {
   // ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
   // : {};
   return (
+    <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
     <Box sx={{ width: "100%", typography: "body1" }}>
       <TabContext value={tabValue}>
         <IconButton
@@ -2237,5 +2239,6 @@ const handleBack = () => {
 
     </div>      
     </Box>
+    </Container>
   );
 }

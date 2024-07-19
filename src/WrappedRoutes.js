@@ -41,6 +41,8 @@ import { Container } from "@mui/material";
 import AssetCreation from "./Asset/AssetCreation";
 import AssetMasterTest from "./Asset/AssetMasterTest";
 import TaskCreation from "./Task/TaskCreation";
+import UserOverview from "./UserModuleUpdated/UserOverview";
+import AddOrUpdateUser from "./UserModuleUpdated/AddOrUpdateUser";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -61,7 +63,9 @@ export default function WrappedRoutes() {
         <Menubar>
           <>
             <Routes>
-              <Route path="/admin" element={<Admin />} />
+              {/* <Route path="/admin" element={<Admin />} /> */}
+              <Route path="/admin" element={<UserOverview />} />
+              <Route path="/userDetails" element={<AddOrUpdateUser />} />
               <Route path="/userprofile" element={<UserHomeDashboard />} />
               <Route path="/taskmaster" element={<TaskHome />} />
               <Route path="/taskreview" element={<TaskReviewer />} />

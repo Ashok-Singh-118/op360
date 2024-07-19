@@ -40,6 +40,8 @@ import AssetCreation from "./Asset/AssetCreation";
 import Restricted from "./Restricted/Restricted";
 import AddOrUpdateUser from "./UserModuleUpdated/AddOrUpdateUser";
 import UserOverview from "./UserModuleUpdated/UserOverview";
+import Tenant from "./Tenant/Tenant";
+import PlantPage from "./Tenant/PlantPage";
 
 function App() {
   return (
@@ -52,8 +54,10 @@ function App() {
           <Route path="*" element={<NotFound />} />
           <Route path="Asset" element={<AssetCreation />} />
           <Route path="restricted" element={<Restricted />} />
-          <Route path="addOrUpdateUser" element={<AddOrUpdateUser />} />
-          <Route path="usersoverview" element={<UserOverview />} />
+          <Route path="/tenant" element={<Tenant />} />
+              <Route path="/plant" element={<PlantPage />} />
+         
+          {/* <Route path="usersoverview" element={<UserOverview />} /> */}
         </Routes>
       </Router> 
     </div>

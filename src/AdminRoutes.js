@@ -34,8 +34,7 @@ export default function AdminRoutes() {
         <Menubar>
           <>
             <Routes>
-              <Route path="/tenant" element={<Tenant />} />
-              <Route path="/plant" element={<PlantPage />} />
+              
               <Route
                 path="/*"
                 element={

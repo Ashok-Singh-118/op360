@@ -60,7 +60,7 @@ const Tenant = () => {
   const validatePassword = (password) =>
     /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{6,}$/.test(password);
 
-  const homePageNames = ["/home", "/dashboard", "/reports"];
+  const homePageNames = ["/workflow/admin"];
   const allCustomerAccountEmailList = [
     "customer1@example.com",
     "customer2@example.com",
@@ -222,10 +222,10 @@ const Tenant = () => {
               </Grid>
               <Grid item xs={6}>
                 <FormControl fullWidth error={formErrors.designation}>
-                  <InputLabel id="designation-label">Designation</InputLabel>
+                  <InputLabel id="designation-label">Salutation</InputLabel>
                   <Select
                     labelId="designation-label"
-                    label="Designation"
+                    label="Salutation"
                     id="designation"
                     value={formData.designation}
                     onChange={(e) => {
@@ -247,9 +247,10 @@ const Tenant = () => {
                       }
                     }}
                   >
-                    <MenuItem value="Operator">Operator</MenuItem>
-                    <MenuItem value="Supervisor">Supervisor</MenuItem>
-                    <MenuItem value="Lab Tester">Lab Tester</MenuItem>
+                    <MenuItem value="Mr.">Mr.</MenuItem>
+                    <MenuItem value="Mrs.">Mrs.</MenuItem>
+                    <MenuItem value="Ms.">Ms.</MenuItem>
+                    <MenuItem value="Dr.">Dr.</MenuItem>
                   </Select>
                   {formErrors.designation && (
                     <FormHelperText>Designation must be filled</FormHelperText>
