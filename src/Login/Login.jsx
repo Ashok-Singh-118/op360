@@ -72,16 +72,15 @@ function Login() {
       ) {
         token = sessionStorage.getItem("token");
         // navigate(`/workflow/${loggedIn}`);
-        
-const allPages = await fetchAllPageDetails();
+
+        const allPages = await fetchAllPageDetails();
         console.log("allPages : ", allPages);
-        console.log("User page name : ", loggedIn);
+        console.log("User page name : ", loggedIn.workFlowHomePage);
         const requiredPage = allPages.find(
-          (data) => data.page.toLowerCase() === loggedIn.toLowerCase()
+          (data) => data.page.toLowerCase() === loggedIn.workFlowHomePage
         ).pageUrl;
         console.log("requiredPage : ", requiredPage);
         if (requiredPage) navigate(requiredPage);
- 
       }
       const startTime = Date.now();
       while (token === null && Date.now() - startTime < 2000) {

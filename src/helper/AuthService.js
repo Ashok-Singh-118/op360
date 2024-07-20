@@ -16,8 +16,12 @@ const secretKey =
 // const encrypted = aes.encrypt("some-plain-text");
 
 export const decryptTokenId = (encryptedTokenId) => {
-  if (encryptedTokenId === null || encryptedTokenId === undefined || encryptedTokenId === '')
-    return
+  if (
+    encryptedTokenId === null ||
+    encryptedTokenId === undefined ||
+    encryptedTokenId === ""
+  )
+    return;
   const decryptedBytes = AES.decrypt(encryptedTokenId, secretKey);
   const decrypted = decryptedBytes.toString(Utf8);
   console.log("Decrypted tenantid:", decrypted);
@@ -59,7 +63,9 @@ export const login = async (username, password) => {
       await sessionStorage.setItem("tenantId", encryptedTenantId);
       await sessionStorage.setItem("username", encryptedUserName);
 
-      return res.homePage;
+      console.log("res : : ", res);
+
+      return res.user;
     } else {
       const errorResponse = await response.json();
       throw new Error(errorResponse.message || "Failed to login");
