@@ -15,6 +15,11 @@ import {
   Alert,
   Snackbar,
   Slide,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
 } from "@mui/material";
 import GoogleIcon from "@mui/icons-material/Google";
 import GitHubIcon from "@mui/icons-material/GitHub";
@@ -22,12 +27,13 @@ import loginImage from "../Image/bg-login.png";
 import Operations360logo from "../Image/logo.png";
 import bgimage from "../Image/bgimage.jpg";
 import { useState } from "react";
-import { login } from "../helper/AuthService";
+import { login, passwordUpdateHandler } from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { fetchAllPageDetails } from "../Admin/UserModuleAPi";
+import { InputText } from "primereact/inputtext";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -37,7 +43,14 @@ function Login() {
   const [snackbarText, setSnackbarText] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isPasswordExpired, setIsPasswordExpired] = useState(false);
+  const [changePasswordDialogOpen, setChangePasswordDialogOpen] =
+    useState(false);
   const navigate = useNavigate();
+
+  const [loggedInUser, setLoggedInUser] = useState(null);
+  const [newPassword, setNewPassword] = useState();
+  const [confirmPassword, setConfirmPassword] = useState();
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -66,23 +79,40 @@ function Login() {
     const loggedIn = await login(username, password);
     let token = "";
     if (loggedIn !== null) {
+      setLoggedInUser(loggedIn);
       if (
         sessionStorage.getItem("token") !== null &&
         sessionStorage.getItem("token") !== ""
       ) {
         token = sessionStorage.getItem("token");
-        // navigate(`/workflow/${loggedIn}`);
 
-        const allPages = await fetchAllPageDetails();
-        console.log("allPages : ", allPages);
-        console.log("User page name : ", loggedIn.workFlowHomePage);
-        const requiredPage = allPages.find(
-          (data) => data.page.toLowerCase() === loggedIn.workFlowHomePage
-        ).pageUrl;
-        console.log("requiredPage : ", requiredPage);
-        if (requiredPage) navigate(requiredPage);
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        let mm = today.getMonth() + 1; // Months start at 0!
+        let dd = today.getDate();
+        if (dd < 10) dd = "0" + dd;
+        if (mm < 10) mm = "0" + mm;
+        const formattedToday = yyyy + "-" + mm + "-" + dd;
+
+        const todayDate = new Date(formattedToday);
+        const expiryDate = new Date(loggedIn.passwordExpiryDate);
+
+        const isPasswordExpired =
+          todayDate > expiryDate || loggedIn.firstLoginRequired;
+        setIsPasswordExpired(isPasswordExpired);
+
+        if (isPasswordExpired) {
+          setChangePasswordDialogOpen(true);
+        } else {
+          const allPages = await fetchAllPageDetails();
+          const requiredPage = allPages.find(
+            (data) => data.page.toLowerCase() === loggedIn.workFlowHomePage
+          ).pageUrl;
+          if (requiredPage) navigate(requiredPage);
+        }
       }
       const startTime = Date.now();
+
       while (token === null && Date.now() - startTime < 2000) {
         token = sessionStorage.getItem("token");
       }
@@ -100,6 +130,94 @@ function Login() {
     }
     setLoading(false);
   };
+
+  const renderChangePassword = (loggedInUser) => (
+    <Dialog
+      open={changePasswordDialogOpen}
+      onClose={() => setChangePasswordDialogOpen(false)}
+      aria-labelledby="form-dialog-title"
+    >
+      <DialogTitle id="form-dialog-title">Change Password</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Your password has expired. Please enter a new password.
+        </DialogContentText>
+        <div className="flex flex-wrap align-items-center mb-3 gap-2">
+          <label htmlFor="new password" className="p-sr-only">
+            New Password
+          </label>
+          <InputText
+            id="newPassword"
+            placeholder="New Password"
+            required
+            className="p-invalid mr-2 p-inputtext-sm"
+            onChange={(e) => {
+              let pswrd = e.target.value.trim();
+              setNewPassword(pswrd);
+            }}
+            value={newPassword}
+          />
+        </div>
+
+        <div className="flex flex-wrap align-items-center mb-3 gap-2">
+          <label htmlFor="confirm password" className="p-sr-only">
+            Confirm Password
+          </label>
+          <InputText
+            id="confirm password"
+            placeholder="Confirm Password"
+            className="p-invalid mr-2 p-inputtext-sm"
+            onChange={(e) => {
+              let pswrd = e.target.value.trim();
+              setConfirmPassword(pswrd);
+            }}
+            value={confirmPassword}
+          />
+        </div>
+      </DialogContent>
+      <DialogActions>
+        <Button
+          onClick={() => setChangePasswordDialogOpen(false)}
+          color="primary"
+        >
+          Cancel
+        </Button>
+        <Button
+          onClick={async () => {
+            const response = await passwordUpdateHandler(
+              loggedInUser.userId,
+              // loggedInUser.password,
+              password,
+              confirmPassword,
+              loggedInUser.tenantId
+            );
+            console.log("response : : ", response);
+            if (response) {
+              // navigate("/");
+              const allPages = await fetchAllPageDetails();
+              const requiredPage = allPages.find(
+                (data) =>
+                  data.page.toLowerCase() === loggedInUser.workFlowHomePage
+              ).pageUrl;
+              if (requiredPage) navigate(requiredPage);
+            } else {
+              handleClick();
+              setSnackbarText("Error Changing password");
+              setsnackbarSeverity("error");
+              return;
+            }
+            setChangePasswordDialogOpen(false);
+            setNewPassword("");
+            setConfirmPassword("");
+          }}
+          color="primary"
+          disabled={newPassword !== confirmPassword}
+        >
+          Change Password
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
 
   return (
     <Container maxWidth="lg" sx={{ padding: "0" }}>
@@ -235,6 +353,7 @@ function Login() {
           {snackbarText}
         </Alert>
       </Snackbar>
+      {renderChangePassword(loggedInUser)}
     </Container>
   );
 }

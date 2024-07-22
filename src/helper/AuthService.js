@@ -1,27 +1,17 @@
+import axios from "axios";
 import AES from "crypto-js/aes";
 import Utf8 from "crypto-js/enc-utf8";
+import { Navigate } from "react-router-dom";
 
 // const DB_IP = process.env.REACT_APP_SERVERIP;
 
 const AUTH_API = "localhost:8097";
+const USERMODULE_API = "localhost:8082";
 const secretKey =
   "a8F4m9Jk1Tz2Xy7L6R5Pk3D8Ws0Nv4Gh2Uz9Bk6Qw5Ty1Vz8Jk4Mn2Qw3Er5Tg7";
 
-// const AesEncryption = require("aes-encryption");
-// const aes = new AesEncryption();
-// aes.setSecretKey(
-//   "a8F4m9Jk1Tz2Xy7L6R5Pk3D8Ws0Nv4Gh2Uz9Bk6Qw5Ty1Vz8Jk4Mn2Qw3Er5Tg7"
-// );
-// // Note: secretKey must be 64 length of only valid HEX characters, 0-9, A, B, C, D, E and F
-// const encrypted = aes.encrypt("some-plain-text");
-
 export const decryptTokenId = (encryptedTokenId) => {
-  if (
-    encryptedTokenId === null ||
-    encryptedTokenId === undefined ||
-    encryptedTokenId === ""
-  )
-    return;
+  if (!encryptedTokenId) return;
   const decryptedBytes = AES.decrypt(encryptedTokenId, secretKey);
   const decrypted = decryptedBytes.toString(Utf8);
   console.log("Decrypted tenantid:", decrypted);
@@ -29,25 +19,15 @@ export const decryptTokenId = (encryptedTokenId) => {
 };
 
 export const login = async (username, password) => {
-  // if (localStorage.getItem("token") !== null) {
-  //   localStorage.removeItem("token");
-  // }
   console.log(`http://${AUTH_API}/auth/signin`);
   try {
-    const response = await fetch(
-      // `http://${DB_IP}/auth/signin`
-      `http://${AUTH_API}/auth/signin`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-      }
-    );
+    const response = await axios.post(`http://${AUTH_API}/auth/signin`, {
+      username,
+      password,
+    });
 
-    if (response.ok) {
-      const res = await response.json();
+    if (response.status === 200) {
+      const res = response.data;
       console.log("token : ", res);
 
       const encryptedTenantId = AES.encrypt(res.tenantId, secretKey).toString();
@@ -67,8 +47,7 @@ export const login = async (username, password) => {
 
       return res.user;
     } else {
-      const errorResponse = await response.json();
-      throw new Error(errorResponse.message || "Failed to login");
+      throw new Error("Failed to login");
     }
   } catch (error) {
     console.error("Login error:", error);
@@ -92,37 +71,63 @@ export const extendTokenExpiration = async () => {
   try {
     const token = sessionStorage.getItem("token");
     if (!token) {
-      await sessionStorage.clear();
+      sessionStorage.clear();
       window.location.href = "/";
       return;
     }
-    const response = await fetch(
-      `http://${AUTH_API}/auth/extendTokenExpiration?token=${sessionStorage.getItem(
-        "token"
-      )}`
+    const response = await axios.get(
+      `http://${AUTH_API}/auth/extendTokenExpiration`,
+      {
+        params: { token },
+      }
     );
     if (response.status === 403) {
-      await sessionStorage.clear();
+      sessionStorage.clear();
       window.location.href = "/";
       return;
     }
-    if (!response.ok) {
+    if (!response.data) {
       window.location.href = "/";
       return;
     }
-    const newToken = await response.text();
-    sessionStorage.removeItem("token");
+    const newToken = response.data;
     sessionStorage.setItem("token", newToken);
   } catch (error) {
     console.error(error);
+    window.location.href = "/";
   }
 };
 
-// export const handleFetchResponse = (response, redirectTo) => {
-//   const navigate = useNavigate();
-//   if (response.status === 403) {
-//     navigate(redirectTo);
-//     return;
-//   }
-//   return response.json();
-// };
+export const passwordUpdateHandler = async (
+  userId,
+  oldPassword,
+  newPassword,
+  tenantId
+) => {
+  try {
+    const response = await axios.get(
+      `http://${USERMODULE_API}/usermodule/changepassworduserdashboard`,
+      {
+        params: {
+          userId,
+          oldPassword,
+          newPassword,
+          tenantId,
+        },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+    console.log("=====Change=====", response.data);
+    // setTimeout(() => {
+    //   window.location.href = "/";
+    // }, 1000);
+    // window.location.reload();
+    return response.data;
+  } catch (error) {
+    console.error("Error updating password:", error);
+  }
+  return null;
+};
