@@ -106,7 +106,7 @@ function Login() {
         } else {
           const allPages = await fetchAllPageDetails();
           const requiredPage = allPages.find(
-            (data) => data.page.toLowerCase() === loggedIn.workFlowHomePage
+            (data) => data.aliasName.toLowerCase() === loggedIn.workFlowHomePage
           ).pageUrl;
           if (requiredPage) navigate(requiredPage);
         }
@@ -197,7 +197,8 @@ function Login() {
               const allPages = await fetchAllPageDetails();
               const requiredPage = allPages.find(
                 (data) =>
-                  data.page.toLowerCase() === loggedInUser.workFlowHomePage
+                  data.aliasName.toLowerCase() ===
+                  loggedInUser.workFlowHomePage.toLowerCase()
               ).pageUrl;
               if (requiredPage) navigate(requiredPage);
             } else {
