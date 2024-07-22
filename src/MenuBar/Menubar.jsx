@@ -121,7 +121,8 @@ export default function MiniDrawer({ children }) {
   const alReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
     console.log("All reports:", allReports);
-    setAllReportsLength(allReports.length);
+    console.log("All reports length::",allReports?.length)
+    setAllReportsLength(allReports?.length);
   };
   React.useEffect(() => {
     fetchData();
