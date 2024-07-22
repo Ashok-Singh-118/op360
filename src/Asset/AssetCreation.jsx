@@ -174,17 +174,50 @@ export default function AssetCreation({ assetGroupId }) {
     setOpen(false);
   };
 
-  //   useEffect(() => {
-  //     fetchUser();
-  //     // fetchDivs();
-  //     fetchProjectAndPlantDetails();
-  //     // sendUrllist(urllist);
-  //   }, []);
+  useEffect(() => {
+    async function getDistinctUserGroupNames() {
+      if (
+        selectedDept !== "" &&
+        selectedDept !== null &&
+        selectedDept !== undefined
+      ) {
+        setSelectedGroups([]);
+        const userGroups = logbookIdListMap
+          .filter(
+            (item) =>
+              item.department.trim().toLowerCase() ===
+              selectedDept.toLowerCase()
+          )
+          .map((item) => item.userGroup)
+          .reduce((acc, userGroup) => {
+            userGroup
+              .split(",")
+              .forEach((group) => acc.add(group.trim().toLowerCase()));
+            return acc;
+          }, new Set());
+
+        const groupNamesPromises = [...userGroups].map(async (groupId) => {
+          console.log("LgBook USERgrp ID : ", groupId);
+          const response = await getGroupByGroupId(groupId);
+          console.log("From API : ", response ? response.groupName : null);
+          return response ? response.groupName : null;
+        });
+
+        const groupNames = await Promise.all(groupNamesPromises);
+        return [...new Set(groupNames.filter((name) => name !== null))];
+      }
+    }
+
+    getDistinctUserGroupNames().then((groupNames) => {
+      console.log(groupNames);
+      setGroupList(groupNames);
+    });
+  }, [selectedDept]);
 
   useEffect(() => {
     async function fetchGroupList() {
       let getAllGrp = await getAllGroup();
-      setGroupList(getAllGrp);
+      // setGroupList(getAllGrp);
       console.log("Ashok : ", getAllGrp);
       let getAllDepartment = await getAllDepartments();
       setDepartmentList(getAllDepartment);
@@ -231,53 +264,70 @@ export default function AssetCreation({ assetGroupId }) {
   //     }));
   //   setLogbookOptions(filteredLogbooks);
   // }, [selectedNode]);
-  useEffect(() => {
-    async function filterLogBookList() {
-      setSelectedLogbooks([]);
-      setLoading(true);
 
-      const filteredLogbooks = await Promise.all(
-        logbookIdListMap.map(async (logbook) => {
-          const userGroups = logbook.userGroup
-            ? logbook.userGroup.split(",").map((group) => group.trim())
-            : [];
-          console.log("userGroups array:", userGroups);
+  // useEffect(() => {
+  //   async function filterLogBookList() {
+  //     setSelectedLogbooks([]);
+  //     setLoading(true);
 
-          const isInSelectedGroups = await Promise.all(
-            userGroups.map(async (group) =>
-              selectedGroups.includes(await getGroupByGroupId(group))
-            )
-          ).then((results) => results.some(Boolean));
+  //     console.log("AllisWell : ", logbookIdListMap);
 
-          const isInSelectedDept = logbook.department?.trim() === selectedDept;
+  //     const filteredLogbooks = await Promise.all(
+  //       logbookIdListMap.map(async (logbook) => {
+  //         const userGroups = logbook.userGroup
+  //           ? logbook.userGroup.split(",").map((group) => group.trim())
+  //           : [];
+  //         console.log("userGroups array:", userGroups);
 
-          return isInSelectedGroups || isInSelectedDept ? logbook : null;
-        })
-      );
+  //         const isInSelectedGroups = await Promise.all(
+  //           userGroups.map(async (group) => {
+  //             const groupByGroupId = await getGroupByGroupId(group);
+  //             console.log("Suraj:", group);
+  //             console.log("Ashok : ", logbook);
+  //             console.log("groupByGroupId : ", groupByGroupId);
+  //             console.log("selectedGroups : ", selectedGroups);
+  //             console.log("check : ", selectedGroups.includes(groupByGroupId));
+  //             return selectedGroups.includes(groupByGroupId);
+  //           })
+  //         ).then((results) => results.some(Boolean));
 
-      const validLogbooks = filteredLogbooks.filter(
-        (logbook) => logbook !== null
-      );
+  //         const isInSelectedDept = logbook.department?.trim() === selectedDept;
+  //         // console.log("UserGroupName:", isInSelectedGroups);
+  //         // console.log("UserDeptName:", isInSelectedDept);
+  //         console.log(
+  //           "LastLogbook",
+  //           isInSelectedGroups || isInSelectedDept ? logbook : null
+  //         );
 
-      console.log("Filter", validLogbooks);
+  //         return isInSelectedGroups || isInSelectedDept ? logbook : null;
+  //       })
+  //     );
 
-      const options = validLogbooks?.map((logbook) => ({
-        label: logbook.formName,
-        value: logbook.formID,
-      }));
+  //     console.log("ABCD : ", filteredLogbooks);
 
-      setSelectedLogbooks(options?.map((option) => option.value));
+  //     const validLogbooks = filteredLogbooks.filter(
+  //       (logbook) => logbook !== null
+  //     );
 
-      console.log("Lpgbook options ", options);
+  //     console.log("Filter", validLogbooks);
 
-      setLogbookOptions(options);
+  //     const options = validLogbooks?.map((logbook) => ({
+  //       label: logbook.formName,
+  //       value: logbook.formID,
+  //     }));
 
-      console.log("Filter Logbook:", validLogbooks);
-      setLoading(false);
-    }
+  //     setSelectedLogbooks(options?.map((option) => option.value));
 
-    filterLogBookList();
-  }, [selectedGroups, selectedDept]);
+  //     console.log("Lpgbook options ", options);
+
+  //     setLogbookOptions(options);
+
+  //     console.log("Filter Logbook:", validLogbooks);
+  //     setLoading(false);
+  //   }
+
+  //   filterLogBookList();
+  // }, [selectedGroups, selectedDept]);
 
   // useEffect(() => {
 

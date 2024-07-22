@@ -177,7 +177,7 @@ export const getGroupByGroupId = async (groupId) => {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
-    return response.datagroupName;
+    return response.data;
   } catch (error) {
     console.error("Error fetching group list:", error);
     return null;

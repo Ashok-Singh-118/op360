@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Box,
+  CircularProgress,
   Divider,
   Fab,
   Grid,
@@ -33,6 +34,7 @@ import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import {
   getAssetGroupTree,
   getAssetGroupsList,
+  getGroupByGroupId,
 } from "../Logbook Asset/LogbookAssetApi";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import ActivityFlow from "./ActivityFlow";
@@ -94,7 +96,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [assetId, setAssetId] = useState("");
   const [delOpen, setDelOpen] = useState(false);
   const [showCreation, setShowCreation] = useState(true);
-
+  const [loading, setLoading] = useState(false);
   const [assetLogbookData, setAssetLogbookData] = useState([]);
   const [taskDetails, setTaskDetails] = useState(null);
   const [activityList, setActivityList] = useState([]);
@@ -103,6 +105,8 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [activityLogbook, setActivityLogbook] = useState("");
   const [activityDepartment, setActivityDepartment] = useState("");
   const [activityGroups, setActivityGroups] = useState([]);
+  const [groupList, setGroupList] = useState([]);
+  const [selectedGroups, setSelectedGroups] = useState("");
 
   const [flowNode, setFlowNode] = useState("");
   const [treeData, setTreeData] = useState(null);
@@ -186,17 +190,104 @@ export default function TaskCreation({ dbTaskDetails }) {
   }, []);
 
   useEffect(() => {
-    async function filterLogbooksById() {
+    async function filterGroupsById() {
       setSelectedLogbooks([]);
-      const selectedFormNames = allActiveLogbooks
-        .filter((logbook) => selectedNode?.logbook?.includes(logbook.formID))
-        .map((logbook) => logbook.formName);
+      const groupNames = selectedNode?.groups ? selectedNode.groups : [];
 
       //console.log(selectedFormNames);
-      setLogbookOptions(selectedFormNames);
+      setGroupList(groupNames);
     }
-    filterLogbooksById();
+
+    filterGroupsById();
   }, [selectedNode]);
+
+  useEffect(() => {
+    //   async function filterLogbooksById() {
+    //     if(selectedGroups!==""&&selectedGroups!==null&&selectedGroups!==undefined){
+    //     setSelectedLogbooks([]);
+    //     const selectedFormNames = allActiveLogbooks
+    //       .filter((logbook) => {selectedNode?.department?.trim()===logbook?.department?.trim()
+    //         && logbook?.userGroup?.includes(selectedGroups?.trim())
+    //       })
+    //       .map((logbook) => logbook.formName);
+
+    //     //console.log(selectedFormNames);
+    //     setLogbookOptions(selectedFormNames);
+    //   }
+    // }
+    //   filterLogbooksById();
+
+    async function filterLogBookList() {
+      // console.log("AllisWell : ", logbookIdListMap);
+      if (
+        selectedGroups !== "" &&
+        selectedGroups !== null &&
+        selectedGroups !== undefined
+      ) {
+        setSelectedLogbooks([]);
+        setLoading(true);
+        const filteredLogbooks = await Promise.all(
+          allActiveLogbooks.map(async (logbook) => {
+            const userGroups = logbook.userGroup
+              ? logbook.userGroup.split(",").map((group) => group.trim())
+              : [];
+            console.log("userGroups array:", userGroups);
+
+            const isInSelectedGroups = await Promise.all(
+              userGroups.map(async (group) => {
+                const groupByGroupIds = await getGroupByGroupId(group);
+                const groupByGroupId = groupByGroupIds?.groupName
+                  ? groupByGroupIds.groupName
+                  : "";
+                console.log(
+                  "Group Names : ",
+                  groupByGroupId ? groupByGroupId : ""
+                );
+                // console.log("Suraj:", group);
+                // console.log("Ashok : ", logbook);
+                // console.log("groupByGroupId : ", groupByGroupId);
+                // console.log("selectedGroups : ", selectedGroups);
+                // console.log("check : ", selectedGroups.includes(groupByGroupId));
+                return selectedGroups.includes(groupByGroupId);
+              })
+            ).then((results) => results.some(Boolean));
+            console.log("LAST ATTEMPT : ", selectedNode?.department);
+            const isInSelectedDept =
+              logbook.department?.trim() === selectedNode?.department?.trim();
+            // console.log("UserGroupName:", isInSelectedGroups);
+            // console.log("UserDeptName:", isInSelectedDept);
+            console.log(
+              "LastLogbook",
+              isInSelectedGroups && isInSelectedDept ? logbook : null
+            );
+
+            return isInSelectedGroups && isInSelectedDept ? logbook : null;
+          })
+        );
+
+        console.log("ABCD : ", filteredLogbooks);
+
+        const validLogbooks = filteredLogbooks.filter(
+          (logbook) => logbook !== null
+        );
+
+        console.log("Filter", validLogbooks);
+
+        const options = validLogbooks?.map((logbook) => ({
+          label: logbook.formName,
+          value: logbook.formName,
+        }));
+
+        setSelectedLogbooks(options?.map((option) => option.value));
+
+        console.log("Lpgbook options ", options);
+
+        setLogbookOptions(options);
+        setLoading(false);
+      }
+    }
+    filterLogBookList();
+  }, [selectedGroups]);
 
   useEffect(() => {
     if (
@@ -504,10 +595,22 @@ export default function TaskCreation({ dbTaskDetails }) {
     //   status: "Not Ready",
     // });
     console.log("NewTask : ", newTask);
-    // await handleSaveTask(newTask);
-    setTaskDetails(newTask);
+    //  await handleSaveTask(newTask);
+    const apiStatus = await handleSaveTask(newTask);
+    if (
+      apiStatus !== null &&
+      apiStatus !== undefined &&
+      apiStatus !== "" &&
+      apiStatus === 200
+    ) {
+      setTaskDetails(newTask);
 
-    stepperRef.current.nextCallback();
+      stepperRef.current.nextCallback();
+    } else {
+      setSnackbarOpen(true);
+      setSnackbarText("Databas Error !");
+      setsnackbarSeverity("error");
+    }
   };
   function isTaskNamePresent(taskList, selectedTaskName) {
     for (let task of taskList) {
@@ -595,13 +698,25 @@ export default function TaskCreation({ dbTaskDetails }) {
     };
 
     console.log("New Json : ", parsed);
-    await handleSaveActivityConnections(edgesList);
-    await handleSaveTask(parsed);
-    setSnackbarOpen(true);
-    setSnackbarText("Acvities Saved Successfully");
-    setsnackbarSeverity("success");
+    const apiStatus1 = await handleSaveActivityConnections(edgesList);
+    // await handleSaveTask(parsed);
+    const apiStatus = await handleSaveTask(parsed);
+    if (
+      apiStatus !== null &&
+      apiStatus !== undefined &&
+      apiStatus !== "" &&
+      apiStatus === 200 &&
+      apiStatus1 !== null &&
+      apiStatus1 !== undefined &&
+      apiStatus1 !== "" &&
+      apiStatus1 === 200
+    ) {
+      setSnackbarOpen(true);
+      setSnackbarText("Acvities Saved Successfully");
+      setsnackbarSeverity("success");
 
-    stepperRef.current.nextCallback();
+      stepperRef.current.nextCallback();
+    }
   };
 
   const deleteGroup = async () => {
@@ -669,7 +784,8 @@ export default function TaskCreation({ dbTaskDetails }) {
       assetId: selectedNode.id,
       logbook: selectedLogbooks,
       asset: selectedNode.assetName,
-      groups: selectedNode.groups,
+      // groups: selectedNode.groups,
+      groups: selectedGroups,
       department: selectedNode.department,
     };
 
@@ -976,14 +1092,27 @@ export default function TaskCreation({ dbTaskDetails }) {
   const handleSaveForApproval = async () => {
     const updatedData = { ...taskDetails, status: "Pending" };
     console.log("status chnage : ", updatedData);
-    await handleSaveTask(updatedData);
-    // setTaskDetails({ ...taskDetails, status: "Pending" });
-    setSnackbarOpen(true);
-    setSnackbarText("Approval Sented Successfully");
-    setsnackbarSeverity("success");
-    setTaskDetails();
-    setActivityList();
-    setShowCreation(false);
+
+    const apiStatus = await handleSaveTask(updatedData);
+    if (
+      apiStatus !== null &&
+      apiStatus !== undefined &&
+      apiStatus !== "" &&
+      apiStatus === 200
+    ) {
+      // setTaskDetails({ ...taskDetails, status: "Pending" });
+      setSnackbarOpen(true);
+      setSnackbarText("Approval Sented Successfully");
+      setsnackbarSeverity("success");
+
+      setTaskDetails();
+      setActivityList();
+      setShowCreation(false);
+    } else {
+      setSnackbarOpen(true);
+      setSnackbarText("Databas Error !");
+      setsnackbarSeverity("error");
+    }
   };
 
   const handleOnCancelClick = () => {
@@ -1607,18 +1736,40 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <div>
                           <Dropdown
                             //emptyMessage=""
-                            value={selectedLogbooks}
-                            onChange={(e) => setSelectedLogbooks(e.value)}
-                            options={logbookOptions}
+                            value={selectedGroups}
+                            onChange={(e) => setSelectedGroups(e.value)}
+                            options={groupList}
                             // disabled={loading}
                             // optionLabel="name"
                             display="chip"
                             filter
                             showClear
                             variant="filled"
-                            placeholder="Select Logbooks"
+                            placeholder="Select a Group"
                             className="w-full md:w-25rem"
                           />
+                          <br></br>
+                          <br></br>
+                          <div
+                            className="Test1"
+                            style={{ display: "inline-flex" }}
+                          >
+                            <Dropdown
+                              //emptyMessage=""
+                              value={selectedLogbooks}
+                              onChange={(e) => setSelectedLogbooks(e.value)}
+                              options={logbookOptions}
+                              disabled={loading}
+                              // optionLabel="name"
+                              display="chip"
+                              filter
+                              showClear
+                              variant="filled"
+                              placeholder="Select a Logbook"
+                              className="w-full md:w-25rem"
+                            />
+                            {!loading ? <></> : <CircularProgress />}
+                          </div>
                           <br></br>
                           <br></br>
                           <Button
