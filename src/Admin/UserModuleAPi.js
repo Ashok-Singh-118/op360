@@ -216,6 +216,33 @@ export const getAllUserGroupsData = async () => {
         // return null;
       }
     }
+    export const fetchAllPageDetailsMap= async () => {
+      try {
+        const response = await axios.get(`http://localhost:8082/usermodule/getallpagemap`,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },
+        });
+        console.log("Current Response for All Pages map : ",response)
+        if(response.status===200)
+        {
+          console.log("Current response for All Pages map : ",response.data)
+          // let approverList=[];
+          // response.data.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data;
+        }
+      } catch (error) {
+        console.error("Error fetching Pages List map:", error);
+        // return null;
+      }
+    }
 
 
     export const saveNewGroup= async (group) => {

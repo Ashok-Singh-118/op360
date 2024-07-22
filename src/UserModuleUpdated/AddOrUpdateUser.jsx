@@ -16,7 +16,7 @@ import { ListBox } from 'primereact/listbox';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useEffect } from 'react';
-import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetails, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, getUserDetailsByUserID, saveMergedGroups, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
+import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetails, fetchAllPageDetailsMap, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, getUserDetailsByUserID, saveMergedGroups, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
 import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
 import dayjs from 'dayjs';
 import { decryptTokenId } from '../helper/AuthService';
@@ -184,11 +184,11 @@ const init = async () => {
   }
 
   // Fetch all page details and update user object
-  // const allPages = await fetchAllPageDetails();
-  // if (allPages) {
-  //   copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
-  //   copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
-  // }
+  const allPages = await fetchAllPageDetailsMap();
+  if (allPages) {
+    copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
+    copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
+  }
   console.log('Final UserDetails before Edit : ',copyUserDetails)
 
   // Finalize and set the user details
