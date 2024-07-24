@@ -89,7 +89,6 @@ const JobPerformer = () => {
   const [statsModal,setStatsModal]=useState(false)
   //State to call use effect on change
   const [renderTrigger,setRenderTrigger]=useState(0)
-  const [renderIntervalCalls,setRenderIntervalCalls]=useState(true)
   
   //const performer='ashok.singh@greenwave.co.in'
   const user = sessionStorage.getItem("username");
@@ -391,7 +390,6 @@ const JobPerformer = () => {
  }
   useEffect(() => {
     handleCallUseEffectOnValueChange()
-    setRenderIntervalCalls(true)
   }, [renderTrigger]);
  const handleCallUseEffectOnValueChange=async()=>{
   setDisabledButton([])
@@ -402,7 +400,7 @@ const JobPerformer = () => {
   }
   useEffect(() => {
     const interval = setInterval(() => {
-      if(renderIntervalCalls===true)
+
         handleUseeffectFunctions();
     }, 5000);
 
@@ -565,7 +563,6 @@ const JobPerformer = () => {
                                 setTableType={setTableType}
                                   filter={filter}
                                   renderTrigger={renderTrigger}
-                                  setRenderTrigger={setRenderTrigger}
                                   setFilter={setFilter}
                                   activityDetails={currentActivityDetails}
                                   setActivityDetails={setCurrentActivityDetails}
@@ -574,7 +571,6 @@ const JobPerformer = () => {
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
                                   
-                              setRenderIntervalCalls={setRenderIntervalCalls}
                                 />
                               </TabPanel>
                               <TabPanel value="2">
@@ -582,8 +578,6 @@ const JobPerformer = () => {
                                   filter={filter}
                                   tableType={tableType}
                                 setTableType={setTableType}
-                                  
-                              setRenderIntervalCalls={setRenderIntervalCalls}
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
                                   setFilter={setFilter}
@@ -600,8 +594,6 @@ const JobPerformer = () => {
                                 <AcitivityDetailTable
                                 tableType={tableType}
                                 setTableType={setTableType}
-                                
-                              setRenderIntervalCalls={setRenderIntervalCalls}
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
                                 filter={filter}
@@ -624,8 +616,6 @@ const JobPerformer = () => {
                             <AcitivityDetailTable 
                             tableType={tableType}
                             setTableType={setTableType}
-                            
-                            setRenderIntervalCalls={setRenderIntervalCalls}
                               setRenderTrigger={setRenderTrigger}
                               renderTrigger={renderTrigger}
                               filter={filter}

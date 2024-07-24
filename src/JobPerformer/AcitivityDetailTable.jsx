@@ -23,7 +23,7 @@ import { updateJobAndActivity } from "./JobPerformerAPI";
 import { purple } from "@mui/material/colors";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
-export default function ActivityDetailTable({ tableType,setTableType,setRenderIntervalCalls,tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled,renderTrigger,setRenderTrigger}) {
+export default function ActivityDetailTable({ tableType,setTableType,tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled,renderTrigger,setRenderTrigger}) {
   const [fileContent,setFileContent]=useState(null)
   const [fileUrl, setFileUrl] = useState(null);
   const [fileType, setFileType] = useState(null);
@@ -166,8 +166,6 @@ const handleFilterChange=(event)=>{
   }
   
   const handleStartButtonClick = async(data) => {
-    
-    setRenderIntervalCalls(false)
     setDisabled([...isDisabled,data])
       let startTime=data.activityActualstart!=='-'&&data.activityActualstart!==null?parseDateTime(data.activityActualstart):null
       let stopTime=data.activityActualend!=='-'&&data.activityActualend!==null?parseDateTime(data.activityActualend):null
