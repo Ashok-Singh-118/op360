@@ -627,11 +627,11 @@ const handleSave = (
   newCellObjKeys.forEach((item, index) => {
     if (
       newCellObj[item].value &&
-      transactionData.logbookData[item].value !== newCellObj[item].value
+      transactionData?.logbookData[item].value !== newCellObj[item].value
     ) {
       cellValChanges[item] = {
         ...(cellValChanges[item] || {}),
-        oldValue: transactionData.logbookData[item].value,
+        oldValue: transactionData?.logbookData[item].value,
         newValue: newCellObj[item].value,
         remarks: "NA",
       };

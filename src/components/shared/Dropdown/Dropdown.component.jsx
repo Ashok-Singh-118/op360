@@ -38,10 +38,10 @@ function Dropdown({ elem, onCellValueChange }) {
       >
         {elem.show && (
           <MenuItem value="" disabled>
-            {elem.labelStr}
+            {elem?.labelStr}
           </MenuItem>
         )}
-        {elem.drpItems.map((itm, index) => (
+        {elem?.drpItems?.map((itm, index) => (
           <MenuItem key={index} value={itm.itemValue}>
             {itm.itemLabel}
           </MenuItem>

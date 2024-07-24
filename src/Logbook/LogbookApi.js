@@ -29,7 +29,7 @@ export const getAllFormInfo = async () => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error fetching forminfo with versions:", error);
     return null;
@@ -85,7 +85,7 @@ export const getAllTransactions = async (
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error fetching logbook Transactions", error);
     return null;
@@ -120,7 +120,7 @@ export const getAllCellInfoByFormNameAndVersion = async (
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error fetching forminfo with versions:", error);
     return null;
@@ -143,7 +143,7 @@ export const getQueryResult = async (body) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error fetching dropdowns from SQL:", error);
     return null;
@@ -166,7 +166,7 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error(
       "Error fetching getqueryresultforglobalcellupdate() from SQL:",
@@ -193,7 +193,7 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
         },
       }
     );
-    return response.data.payload;
+    return response.data;
   } catch (error) {
     console.error("Error fetching CellEdited History", error);
     return null;

@@ -76,10 +76,10 @@ function delay(seconds) {
 }
 
 function handleLinkClick(row)  {
-    
+    console.log("jobId for logbook:", row.jobid)
   navigate("/workflow/LogbookForm",  {
     state:{
-      jobId: row.jobId,
+      jobId: row.jobid,
       activityId: row.activityId,
       userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
       formName: row.logbook,
