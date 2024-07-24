@@ -218,6 +218,7 @@ const JobAssign = () => {
     setRepeatHour(0);
     setRepeatMinute(0);
     setIsRepeatChecked(false);
+    setIsLoading(false)
 
     setValidationForJobDetailsForModal(false);
     setValidationForActivityDetails(false);
@@ -1353,7 +1354,7 @@ try{
       <>
         <Snackbar
           open={snackbarOpen}
-          //autoHideDuration={6000}
+          autoHideDuration={6000}
 
           onClose={(event, reason) => handleSnackBarClose(event, reason)}
           anchorOrigin={{ vertical: "top", horizontal: "right" }}

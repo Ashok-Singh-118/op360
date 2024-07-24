@@ -487,7 +487,7 @@ const handleSnackBarClose = (event, reason) => {
       
       if(newActivity.activityUserGroupList.length>0)
         currentGroupPerformerList.unshift(createUserDropdown('(Anyone)', newActivity.activityUserGroupList[0]))
-      if(newActivity.activityDepartment)
+      if(newActivity.activityDepartment??false)
         currentDepartmentPerformerList.unshift(createUserDropdown('(Anyone)', newActivity.activityDepartment))
   
       // const filteredGroupWiseList = [
