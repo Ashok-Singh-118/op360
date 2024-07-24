@@ -89,7 +89,7 @@ const AssetMasterTest = () => {
   const deleteGroup = async () => {
     const success = await deleteAnAssetGroup(assetGroupId);
     console.log("delete status ", success);
-    if (success === true) {
+    if (success?.status === 200) {
       setsnackbarSeverity();
       setSnackbarText("Asset Deleted Successfully");
       setSnackbarOpen(true);

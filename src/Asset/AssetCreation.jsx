@@ -181,6 +181,8 @@ export default function AssetCreation({ assetGroupId }) {
         selectedDept !== null &&
         selectedDept !== undefined
       ) {
+        console.log("Inside the Condition : ", logbookIdListMap);
+        setLoading(true);
         setSelectedGroups([]);
         const userGroups = logbookIdListMap
           .filter(
@@ -204,21 +206,22 @@ export default function AssetCreation({ assetGroupId }) {
         });
 
         const groupNames = await Promise.all(groupNamesPromises);
+        setLoading(false);
         return [...new Set(groupNames.filter((name) => name !== null))];
       }
     }
 
     getDistinctUserGroupNames().then((groupNames) => {
-      console.log(groupNames);
+      console.log("KOLKATA : ", groupNames);
       setGroupList(groupNames);
     });
   }, [selectedDept]);
 
   useEffect(() => {
     async function fetchGroupList() {
-      let getAllGrp = await getAllGroup();
+      // let getAllGrp = await getAllGroup();
       // setGroupList(getAllGrp);
-      console.log("Ashok : ", getAllGrp);
+      // console.log("Ashok : ", getAllGrp);
       let getAllDepartment = await getAllDepartments();
       setDepartmentList(getAllDepartment);
       if (
@@ -277,16 +280,16 @@ export default function AssetCreation({ assetGroupId }) {
   //         const userGroups = logbook.userGroup
   //           ? logbook.userGroup.split(",").map((group) => group.trim())
   //           : [];
-  //         console.log("userGroups array:", userGroups);
+  //         // console.log("userGroups array:", userGroups);
 
   //         const isInSelectedGroups = await Promise.all(
   //           userGroups.map(async (group) => {
   //             const groupByGroupId = await getGroupByGroupId(group);
-  //             console.log("Suraj:", group);
-  //             console.log("Ashok : ", logbook);
-  //             console.log("groupByGroupId : ", groupByGroupId);
-  //             console.log("selectedGroups : ", selectedGroups);
-  //             console.log("check : ", selectedGroups.includes(groupByGroupId));
+  //             // console.log("Suraj:", group);
+  //             // console.log("Ashok : ", logbook);
+  //             // console.log("groupByGroupId : ", groupByGroupId);
+  //             // console.log("selectedGroups : ", selectedGroups);
+  //             // console.log("check : ", selectedGroups.includes(groupByGroupId));
   //             return selectedGroups.includes(groupByGroupId);
   //           })
   //         ).then((results) => results.some(Boolean));
@@ -294,10 +297,10 @@ export default function AssetCreation({ assetGroupId }) {
   //         const isInSelectedDept = logbook.department?.trim() === selectedDept;
   //         // console.log("UserGroupName:", isInSelectedGroups);
   //         // console.log("UserDeptName:", isInSelectedDept);
-  //         console.log(
-  //           "LastLogbook",
-  //           isInSelectedGroups || isInSelectedDept ? logbook : null
-  //         );
+  //         // console.log(
+  //         //   "LastLogbook",
+  //         //   isInSelectedGroups || isInSelectedDept ? logbook : null
+  //         // );
 
   //         return isInSelectedGroups || isInSelectedDept ? logbook : null;
   //       })
@@ -318,11 +321,11 @@ export default function AssetCreation({ assetGroupId }) {
 
   //     setSelectedLogbooks(options?.map((option) => option.value));
 
-  //     console.log("Lpgbook options ", options);
+  //     // console.log("Lpgbook options ", options);
 
   //     setLogbookOptions(options);
 
-  //     console.log("Filter Logbook:", validLogbooks);
+  //     //console.log("Filter Logbook:", validLogbooks);
   //     setLoading(false);
   //   }
 
@@ -333,6 +336,51 @@ export default function AssetCreation({ assetGroupId }) {
 
   //   filterLogBookList();
   // }, []);
+  const filterUserGroupListForedited = async () => {
+    const response = await getDistinctUserGroupNames();
+    console.log("Distinct Group Names : ", response);
+
+    if (response) {
+      setGroupList(response);
+    }
+  };
+
+  async function getDistinctUserGroupNames() {
+    if (
+      selectedNode?.department !== null &&
+      selectedNode?.department !== undefined &&
+      selectedNode?.department !== ""
+    ) {
+      const selectedDept = selectedNode?.department;
+      console.log("Inside the Condition : ", logbookIdListMap);
+      setLoading(true);
+      setSelectedGroups([]);
+      const userGroups = logbookIdListMap
+        .filter(
+          (item) =>
+            item.department.trim().toLowerCase() === selectedDept.toLowerCase()
+        )
+        .map((item) => item.userGroup)
+        .reduce((acc, userGroup) => {
+          userGroup
+            .split(",")
+            .forEach((group) => acc.add(group.trim().toLowerCase()));
+          return acc;
+        }, new Set());
+
+      const groupNamesPromises = [...userGroups].map(async (groupId) => {
+        console.log("LgBook USERgrp ID : ", groupId);
+        const response = await getGroupByGroupId(groupId);
+        console.log("From API : ", response ? response.groupName : null);
+        return response ? response.groupName : null;
+      });
+
+      const groupNames = await Promise.all(groupNamesPromises);
+      setLoading(false);
+      return [...new Set(groupNames.filter((name) => name !== null))];
+    }
+    return [];
+  }
 
   async function filterLogBookListForedited() {
     setEditedLogbooks([]);
@@ -570,8 +618,10 @@ export default function AssetCreation({ assetGroupId }) {
         setIsEditingDepertment(true);
         break;
       case "Groups":
-        // await filterLogBookListForEdit();
-        setEditedGroups(selectedNode.groups);
+        await filterUserGroupListForedited();
+        // console.log("DB groupList : ", groupList);
+        console.log("DB Group : ", selectedNode?.groups);
+        setEditedGroups(selectedNode?.groups);
         setIsEditingGroups(true);
         break;
       case "logbook":
@@ -615,7 +665,7 @@ export default function AssetCreation({ assetGroupId }) {
 
       const success = await handlePostData([localData]);
       console.log("success ?", success);
-      if (success === 200) {
+      if (success?.status === 200) {
         setData(updatedData);
 
         setIsEditing(false);
@@ -786,6 +836,7 @@ export default function AssetCreation({ assetGroupId }) {
           setSelectedNode(node);
           break;
         case "Groups":
+          console.log("EDITED : ", editedGroups1);
           node.groups = editedGroups1;
           node.logbook = selectedNode.logbook;
           setSelectedNode(node);
@@ -934,6 +985,21 @@ export default function AssetCreation({ assetGroupId }) {
       setIsError(true);
       return;
     }
+    if (selectedDept.trim() === "") {
+      // toast.current.show({
+      //   severity: "error",
+      //   summary: "Error",
+      //   detail: "Please enter a node name.",
+      // });
+      setsnackbarSeverity("error");
+      setSnackbarText("Please Choose a Depertmenet !");
+      setSnackbarOpen(true);
+      setCategoryError(true);
+      setIsError(true);
+      setIsError(true);
+      return;
+    }
+
     console.log("selectedImageBytes => ", selectedImageBytes);
     let img_file = null;
     if (selectedImageBytes != null) {
@@ -1018,22 +1084,36 @@ export default function AssetCreation({ assetGroupId }) {
       });
 
       // Clear input fields after adding a child node
-      setChildNodeName("");
-      setMake("");
-      setModel("");
-      setCapacity("");
-      setwarrantyEndDate(dayjs());
-      setSupportEndDate(dayjs());
-      setSelectedImage(null);
-      setSelectedImageBytes();
-      setDescription("");
-      await handlePostData([dataLocal]);
-      setVisible(false);
 
-      setsnackbarSeverity();
-      setSnackbarText("Assest added Successfully");
-      setSnackbarOpen(true);
-      setCategoryError(true);
+      const response = await handlePostData([dataLocal]);
+      if (response?.status === 200) {
+        setChildNodeName("");
+        setMake("");
+        setModel("");
+        setCapacity("");
+        setwarrantyEndDate(dayjs());
+        setSupportEndDate(dayjs());
+        setSelectedImage(null);
+        setSelectedImageBytes();
+        setDescription("");
+        setChildNodeId("");
+        setSelectedDept("");
+        setSelectedGroups("");
+        setSelectedUnit("");
+        setSerialNo("");
+        setLocation("");
+        setVisible(false);
+
+        setsnackbarSeverity();
+        setSnackbarText("Asset added Successfully");
+        setSnackbarOpen(true);
+        setCategoryError(true);
+      } else {
+        setsnackbarSeverity("error");
+        setSnackbarText("Error !");
+        setSnackbarOpen(true);
+      }
+
       // setIsError(true);
       // setIsError(true);
     }
@@ -1490,6 +1570,40 @@ export default function AssetCreation({ assetGroupId }) {
                             <br />
 
                             <Dropdown
+                              value={selectedDept}
+                              onChange={(e) => setSelectedDept(e.value)}
+                              options={departmentList}
+                              //optionLabel="name"
+                              showClear
+                              filter
+                              variant="filled"
+                              placeholder="Select a Department"
+                              className="w-full md:w-14rem"
+                            />
+                            <br />
+                            <br />
+                            <div
+                              className="Test1"
+                              style={{ display: "inline-flex" }}
+                            >
+                              <MultiSelect
+                                value={selectedGroups}
+                                onChange={(e) => setSelectedGroups(e.value)}
+                                options={groupList}
+                                // optionLabel="name"
+                                disabled={loading}
+                                display="chip"
+                                filter
+                                placeholder="Select Groups"
+                                className="w-full md:w-20rem"
+                              />
+                              {!loading ? <></> : <CircularProgress />}
+                            </div>
+
+                            <br />
+                            <br />
+
+                            <Dropdown
                               value={selectedCategory}
                               onChange={(e) => setSelectedCategory(e.value)}
                               options={["Area", "Building", "Equipment"]}
@@ -1501,41 +1615,15 @@ export default function AssetCreation({ assetGroupId }) {
                               className="w-full md:w-14rem"
                             />
 
-                            <br />
-                            <br />
-
-                            <MultiSelect
-                              value={selectedGroups}
-                              onChange={(e) => setSelectedGroups(e.value)}
-                              options={groupList}
-                              // optionLabel="name"
-                              display="chip"
-                              filter
-                              placeholder="Select Groups"
-                              className="w-full md:w-20rem"
-                            />
-                            <br />
-                            <br />
-                            <Dropdown
-                              value={selectedDept}
-                              onChange={(e) => setSelectedDept(e.value)}
-                              options={departmentList}
-                              //optionLabel="name"
-                              showClear
-                              filter
-                              variant="filled"
-                              placeholder="Select a Department"
-                              className="w-full md:w-14rem"
-                            />
                             {/* {departmentList} */}
                             <br />
                             <br />
                             {/* {loading ? } */}
-                            <div
+                            {/* <div
                               className="Test1"
                               style={{ display: "inline-flex" }}
                             >
-                              <MultiSelect
+                              {/* <MultiSelect
                                 //emptyMessage=""
                                 value={selectedLogbooks}
                                 onChange={(e) => setSelectedLogbooks(e.value)}
@@ -1546,11 +1634,10 @@ export default function AssetCreation({ assetGroupId }) {
                                 filter
                                 placeholder="Select logbook"
                                 className="w-full md:w-20rem"
-                              />
-                              {!loading ? <></> : <CircularProgress />}
-                            </div>
+                              /> */}
+                            {/* </div>
                             <br />
-                            <br />
+                            <br /> */}
                             <Dropdown
                               value={selectedUnit}
                               onChange={(e) => setSelectedUnit(e.value)}
@@ -2566,7 +2653,7 @@ export default function AssetCreation({ assetGroupId }) {
                                   marginBottom: "15px",
                                 }}
                               >
-                                <div style={{ marginBottom: "0px" }}>
+                                {/* <div style={{ marginBottom: "0px" }}>
                                   <p
                                     style={{
                                       fontWeight: "bold",
@@ -2657,7 +2744,7 @@ export default function AssetCreation({ assetGroupId }) {
                                       </div>
                                     </>
                                   )}
-                                </div>
+                                </div> */}
                               </div>
 
                               <div

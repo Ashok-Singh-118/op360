@@ -138,7 +138,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
         const nodesData = dbTaskDetails.activityList?.map((activity) => ({
           id: activity.activityId,
-          data: { label: activity.activityName },
+          data: { label: activity.activityName, sequence: activity.sequence },
           position: { x: activity.xPos, y: activity.yPos },
         }));
 
@@ -191,7 +191,9 @@ export default function TaskCreation({ dbTaskDetails }) {
 
   useEffect(() => {
     async function filterGroupsById() {
-      setSelectedLogbooks([]);
+      setSelectedGroups("");
+      setSelectedLogbooks("");
+      setLogbookOptions([]);
       const groupNames = selectedNode?.groups ? selectedNode.groups : [];
 
       //console.log(selectedFormNames);
@@ -224,7 +226,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         selectedGroups !== null &&
         selectedGroups !== undefined
       ) {
-        setSelectedLogbooks([]);
+        setSelectedLogbooks("");
         setLoading(true);
         const filteredLogbooks = await Promise.all(
           allActiveLogbooks.map(async (logbook) => {
@@ -595,6 +597,12 @@ export default function TaskCreation({ dbTaskDetails }) {
     //   status: "Not Ready",
     // });
     console.log("NewTask : ", newTask);
+
+    if (isTaskNameMatched) {
+      console.log("No DB transaction ");
+      stepperRef.current.nextCallback();
+      return;
+    }
     //  await handleSaveTask(newTask);
     const apiStatus = await handleSaveTask(newTask);
     if (
@@ -631,7 +639,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
     console.log("AllISWEll2 : ", activityList);
     console.log("AllISWEll 3 : ", taskDetails);
-
+    console.log("NodeLIst : ", nodes);
     const updatedActivityList = activityList.map((activity) => {
       const matchingNode = nodes.find(
         (node) => node.id === activity.activityId
@@ -648,7 +656,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
       return activity;
     });
-
+    console.log("ACtivity Sequence : ", updatedActivityList);
     setActivityList(updatedActivityList);
     setTaskDetails({
       ...taskDetails,
@@ -782,7 +790,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const handleAddAssetLogbookClick = () => {
     const newAssetLogbook = {
       assetId: selectedNode.id,
-      logbook: selectedLogbooks,
+      logbook: selectedLogbooks === undefined ? "" : selectedLogbooks,
       asset: selectedNode.assetName,
       // groups: selectedNode.groups,
       groups: selectedGroups,
@@ -790,6 +798,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     };
 
     if (assetLogbookData?.length === 0) {
+      console.log("newAssetLogbook : ", newAssetLogbook);
       setAssetLogbookData([...assetLogbookData, newAssetLogbook]);
       setSnackbarOpen(true);
       setSnackbarText("Added successfully");
@@ -815,10 +824,13 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
 
     const logbookExists = assetLogbookData.some(
-      (asset) => asset.logbook === selectedLogbooks
+      (asset) =>
+        asset.logbook ===
+        (selectedLogbooks === undefined ? "" : selectedLogbooks)
     );
     if (logbookExists) {
       setAssetLogbookData([...assetLogbookData, newAssetLogbook]);
+
       setSnackbarOpen(true);
       setSnackbarText("Added successfully");
       setsnackbarSeverity("success");
@@ -853,6 +865,13 @@ export default function TaskCreation({ dbTaskDetails }) {
     ) {
       setSnackbarOpen(true);
       setSnackbarText("Activity Name Should Not be Empty !");
+      setsnackbarSeverity("error");
+      return;
+    }
+
+    if (assetLogbookData?.length === 0) {
+      setSnackbarOpen(true);
+      setSnackbarText("Please add atleast one Asset !");
       setsnackbarSeverity("error");
       return;
     }
@@ -1010,19 +1029,33 @@ export default function TaskCreation({ dbTaskDetails }) {
         foundActivity.assetLogbookData !== null &&
         foundActivity.assetLogbookData !== undefined
       ) {
+        console.log("Chor dhora First : ", assetLogbookData);
         setAssetLogbookData(foundActivity.assetLogbookData);
       } else {
-        const assetLogbookData = foundActivity.assetIDList.map(
-          (assetId, index) => ({
-            assetId: assetId,
-            logbook: foundActivity.logbook,
-            asset: foundActivity.assetNameList[index],
-            groups: [foundActivity.userGroup],
-            department: foundActivity.userDept,
-          })
-        );
-        if (assetLogbookData !== undefined && assetLogbookData !== null)
+        const assetLogbookData = foundActivity
+          ? foundActivity.assetIDList.map((assetId, index) => ({
+              assetId: assetId,
+              logbook: foundActivity.logbook,
+              asset: foundActivity.assetNameList[index],
+              groups: [foundActivity.userGroup],
+              department: foundActivity.userDept,
+            }))
+          : [];
+
+        if (assetLogbookData.length > 0) {
+          // console.log(" first if ", assetLogbookData);
+          if (assetLogbookData[0].assetId !== "") {
+            // console.log("Inside If : ", assetLogbookData);
+
+            setAssetLogbookData(assetLogbookData);
+          } else {
+            // console.log("Inside if else");
+            setAssetLogbookData([]);
+          }
+        } else {
+          // console.log("Inside Else: ", assetLogbookData);
           setAssetLogbookData(assetLogbookData);
+        }
       }
     }
   };
@@ -1086,6 +1119,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
       console.log("updated Act : ", updatedActivityList);
       setActivityList(updatedActivityList);
+      handleOnCancelClick();
     }
   };
 
@@ -1123,6 +1157,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     setBuffer(0);
     setAssetLogbookData([]);
     setSelectedLogbooks("");
+    setChecked();
     setButtonShow(true);
   };
   const actionTemplate = (rowData) => {
@@ -1334,7 +1369,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           onClick={() => stepperRef.current.prevCallback()}
                         />
                         <Button
-                          label="Proceed"
+                          label="Save and Proceed"
                           icon="pi pi-arrow-right"
                           iconPos="right"
                           onClick={handleSaveDraftActivity}
@@ -1444,6 +1479,34 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
+                                <Typography>
+                                  {taskDetails ? taskDetails.assetGroup : ""}
+                                </Typography>
+                              </Grid>
+
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
+                                <Typography sx={{ ml: 7 }}>
+                                  Total Duration
+                                </Typography>
+                              </Grid>
+
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
+                                {/* const totalDuration = 
+                                activityList.reduce((accumulator, activity) 
+                                => accumulator + activity.duration, 0) */}
+
                                 <Typography>
                                   {taskDetails ? taskDetails.assetGroup : ""}
                                 </Typography>
@@ -1710,6 +1773,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     onHide={() => {
                       if (!assetDlg) return;
                       setAssetDlg(false);
+                      setSelectedGroups("");
                     }}
                   >
                     <div>
@@ -1773,7 +1837,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           <br></br>
                           <br></br>
                           <Button
-                            label="Add"
+                            label="ADD"
                             icon="pi pi-plus"
                             onClick={handleAddAssetLogbookClick}
                           />

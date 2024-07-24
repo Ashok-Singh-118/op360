@@ -16,6 +16,7 @@ import { Button } from "primereact/button";
 import { useRef } from "react";
 import { Toast } from "primereact/toast";
 import { useNavigate } from "react-router-dom";
+import { decryptTokenId } from "../helper/AuthService";
 
 export default function TaskDetailsDialog(props) {
   const { task, visible, onHide } = props;
@@ -30,25 +31,32 @@ export default function TaskDetailsDialog(props) {
   }));
 
   const navigate = useNavigate();
-
+  const getTenantID = () => {
+    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const tenant = decryptTokenId(encryptedTenant);
+    console.log("Current Tenant ID : ", tenant);
+    return tenant;
+  };
   const updateTaskStatus = (task) => {
-
     console.log(task);
 
     const options = {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const update = async () => {
+      const tenantId = getTenantID();
       await fetch(
         "http://localhost:8095/tasks/updateTaskStatus?taskId=" +
           task.taskId +
           "&status=" +
-          task.status,
+          task.status +
+          "&tenantId=" +
+          tenantId,
         options
       )
         .then((resp) => resp.json())
@@ -76,7 +84,7 @@ export default function TaskDetailsDialog(props) {
           } else {
           }
         })
-        .catch(e => console.log(e));
+        .catch((e) => console.log(e));
     };
 
     update();
@@ -265,7 +273,7 @@ export default function TaskDetailsDialog(props) {
 
               updateTaskStatus(task);
 
-              navigate('/workflow/taskreview');
+              navigate("/workflow/taskreview");
             }}
           />
         </Grid>

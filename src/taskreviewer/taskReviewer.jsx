@@ -41,12 +41,17 @@ export default function TaskReviewer() {
     const fetchAllTasks = async () => {
       const options = {
         method: "GET",
-        headers: { accept: "application/json" ,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        }
+        headers: {
+          accept: "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
       };
 
-      await fetch("http://localhost:8095/tasks/alltasks?tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        "http://localhost:8095/tasks/alltasks?tenantId=" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           // setAllTasks(data);
@@ -54,10 +59,11 @@ export default function TaskReviewer() {
           console.log(data);
 
           const filteredTask =
-            data && data.payload
-              ? data.payload.filter(
+            data && data
+              ? data.filter(
                   (task) =>
-                    task.reviewer === decryptTokenId(sessionStorage.getItem("username")) &&
+                    task.reviewer ===
+                      decryptTokenId(sessionStorage.getItem("username")) &&
                     task.status === "Pending"
                 )
               : [];
@@ -71,7 +77,12 @@ export default function TaskReviewer() {
     setDataLoading(true);
     fetchAllTasks();
   }, []);
-
+  const getTenantID = () => {
+    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const tenant = decryptTokenId(encryptedTenant);
+    console.log("Current Tenant ID : ", tenant);
+    return tenant;
+  };
   useEffect(() => {
     const options = {
       method: "GET",
@@ -82,13 +93,14 @@ export default function TaskReviewer() {
     };
 
     const fetchAllActivityConnections = async () => {
+      const tenantId = getTenantID();
       await fetch(
-        `http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`,
+        `http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}&tenantId=${tenantId}`,
         options
       )
         .then((resp) => resp.json())
         .then((data) => {
-          setActivityConnections(data.payload);
+          setActivityConnections(data);
 
           console.log(data);
         })
