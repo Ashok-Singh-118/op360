@@ -187,7 +187,7 @@ const handleFilterChange=(event)=>{
                         ...activity, 
                         actualActivityStartTime: (startTime), 
                         actualActivityEndTime: (stopTime),
-                        actvityStatus: data.activityStatus==='Not Started'?'Started':data.performer===data.approver?'Completed':'Sent For Approval',
+                        actvityStatus: (data.activityStatus==='Not Started'|| data.activityStatus==='Rejected')?'Started':data.performer===data.approver?'Completed':'Sent For Approval',
                         activityFileData:fileContent!=null?Array.from(fileContent):activity.activityFileData
                     };
                 }else return null
@@ -196,7 +196,7 @@ const handleFilterChange=(event)=>{
             // If a matching activity is found, update the job object with the filtered activity list
             if (matchingActivity.length > 0) {
                 job.task.activityList = matchingActivity;
-                job.jobStatus=job.jobStatus==='Not Started'?'Started':job.jobStatus
+                job.jobStatus=job.jobStatus==='Not Started' ?'Started':job.jobStatus
                 foundJob = job;
             }
         }
