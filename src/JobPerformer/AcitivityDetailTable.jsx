@@ -395,10 +395,16 @@ const handleCloseModal = () => {
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid))||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
+                    <>{row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>}
+                     {console.log("Disabled Status : ",isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid))||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed')}
+                     {console.log("ID : ",row.activityId)}
+                     {console.log("ACtivity Status : ",row.activityStatus)}
+                      </>
+
                     
-                  }
+                  
                     </Button>
+                   
                 </TableCell>
               </TableRow>
             ))}
@@ -492,9 +498,11 @@ const handleCloseModal = () => {
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid) )||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
-                    
-                  }
+                    <>{row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>}
+                    {console.log("Disabled Status : ",isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid))||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed')}
+                    {console.log("ID : ",row.activityId)}
+                    {console.log("ACtivity Status : ",row.activityStatus)}
+                      </>
                     </Button>
                 </TableCell>
               </TableRow>
@@ -585,9 +593,11 @@ const handleCloseModal = () => {
                     variant="contained"
                     onClick={() => handleStartButtonClick(row)}
                     disabled={isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid))||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed'}>
-                    {row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>
-                    
-                    }
+                   <>{row.activityStatus === 'Started' ? <Typography>Stop</Typography>:<Typography>Start</Typography>}
+                   {console.log("Disabled Status : ",isDisabled.some((isDisabledRow)=>(row.activityId===isDisabledRow.activityId &&row.jobid===isDisabledRow.jobid))||row.activityStatus === 'Sent For Approval' || row.activityStatus === 'Review Started' || row.activityStatus === 'Completed')}
+                   {console.log("ID : ",row.activityId)}
+                   {console.log("ACtivity Status : ",row.activityStatus)}
+                      </>
                     </Button>
                 </TableCell>
               </TableRow>

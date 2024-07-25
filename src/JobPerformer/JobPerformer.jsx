@@ -130,10 +130,10 @@ const JobPerformer = () => {
     if(!match)
       match=calenderData.find((dateObj) => {
         // Compare the date strings to find a match
+        
         return dateObj.date === obj;
       });
     if(!match){
-      console.log("No data found for the given date")
       setDateBasedRows([]);
       setshowCalendar(true);
       setSelectedDate(null);
@@ -145,7 +145,7 @@ const JobPerformer = () => {
         const scheduledStartDateTime =
           activity.scheduledStartTime.split(",")[0];
         const scheduledStartDate = scheduledStartDateTime.split("-");
-
+        
         // Extract the date components for comparison
         const matchDate = new Date(match.date);
 
@@ -159,21 +159,26 @@ const JobPerformer = () => {
 
         return yearMatches && monthMatches && dayMatches;
       });
-
+      
+     (obj?.dateStr)? setSelectedDate(obj.dateStr):setSelectedDate(obj);
       setDateBasedRows(matchingObjects);
       setshowCalendar(false);
-      setSelectedDate(obj.dateStr);
     }
   };
   const handleCalendarEventClick=(inf)=>{
+    console.log("handleCalendarEventClick::",inf.event.start)
     setTableType(inf.event.extendedProps.performerType==='Performer'?'Individual':inf.event.extendedProps.performerType)
-    handleDateClick(inf.event.extendedProps.date)
+    inf.event.extendedProps.performerType===undefined||inf.event.extendedProps.performerType===null?handleDateClick(inf.event.start):handleDateClick(inf.event.extendedProps.date)
     
   }
-  const handleSetDateBasedRows=()=>{
+  const handleSetDateBasedRows=(allActivityDetails)=>{
+
+    console.log("handleSetDateBasedRows called for the use effect");
+    console.log("seleceted Date : ",selectedDate)
     if(selectedDate===null||selectedDate===undefined || selectedDate==='')
         return
-      let matchingObjects = allActivityDetails.filter((activity) => {
+      
+    let matchingObjects = allActivityDetails.filter((activity) => {
       const scheduledStartDateTime =
         activity.scheduledStartTime.split(",")[0];
       const scheduledStartDate = scheduledStartDateTime.split("-");
@@ -189,7 +194,9 @@ const JobPerformer = () => {
 
       return yearMatches && monthMatches && dayMatches;
     });
+console.log("Matching Object : ",matchingObjects)
     if(matchingObjects){
+      console.log("Matching Objects for UseEffect : ",matchingObjects)
       setDateBasedRows(matchingObjects)
     }
   }
@@ -291,6 +298,7 @@ const JobPerformer = () => {
           };
           allActivities=[...allActivities,jobDetail]
           setAllActivityDetails(allActivities)
+
           const currentDate = new Date();
 
           const scheduledStart = new Date(scheduledStartTime);
@@ -367,7 +375,7 @@ const JobPerformer = () => {
       setApprovedActivityCount(approvedCount);
       setRejectedActivityCount(rejectedCount);
       setUpcomingActivityCount(upcomingCount);
-      handleSetDateBasedRows()
+      handleSetDateBasedRows(allActivities)
       //changed
     } catch (error) {
       console.error(error)
@@ -402,7 +410,7 @@ const JobPerformer = () => {
     const interval = setInterval(() => {
 
         handleUseeffectFunctions();
-    }, 5000);
+    }, 500000000000);
 
     return () => clearInterval(interval);
   }, [jobData]);
@@ -410,6 +418,8 @@ const JobPerformer = () => {
   //setInterval(()=>{
   // setInitialStates()
   //},10000)
+
+  useEffect(()=>console.log("Seleccted date in use effect:",selectedDate),[selectedDate])
 
   return (
     <div>
@@ -563,6 +573,7 @@ const JobPerformer = () => {
                                 setTableType={setTableType}
                                   filter={filter}
                                   renderTrigger={renderTrigger}
+                                  setRenderTrigger={setRenderTrigger}
                                   setFilter={setFilter}
                                   activityDetails={currentActivityDetails}
                                   setActivityDetails={setCurrentActivityDetails}
