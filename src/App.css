@@ -28,6 +28,11 @@ body{
   background: #00000002 !important;
 }
 
+/* Button Style */
+.disabledFocus.p-button.p-button-danger:enabled:focus{
+/* box-shadow: none !important; */
+}
+
 /* MenuSection Style */
 .menuTreeSectionStyle .MuiTreeItem-content .MuiTreeItem-label{
 background-color: rgb(255, 0, 0) !important;
@@ -65,7 +70,10 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.5rem 0.5rem;
   text-align: center;
 }
-
+.dataTableStyle{
+  border: 1px solid #e5e7eb;
+  font-size: 0.87rem;
+}
 .UserGroupdataTableStyle .p-datatable-wrapper {
   height: 25rem !important;
 }
