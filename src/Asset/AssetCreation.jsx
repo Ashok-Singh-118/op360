@@ -147,7 +147,7 @@ export default function AssetCreation({ assetGroupId }) {
   const [selectedLogbooksLocal, setSelectedLogbooksLocal] = useState(null);
   const [filteredLogbooks, setFilteredLogbooks] = useState([]);
   const [logbookOptions, setLogbookOptions] = useState([]);
-  const [selectedDept, setSelectedDept] = useState(null);
+  const [selectedDept, setSelectedDept] = useState("");
   const [autogenId, setAutogenId] = useState(false);
   const [disabledText, setDisabledText] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState("");
