@@ -70,8 +70,9 @@ export const getAllTransactions = async (
   console.log("Selected Form Details : ", selectedFormName, selectedVersion);
   console.log("Details : ", jobId, activityId);
   try {
+      
     const response = await axios.get(
-      "http://localhost:8079/logbook/forminfo/getalltransactions",
+      `http://localhost:8079/logbook/forminfo/getalltransactions`,
       {
         params: {
           jobId: jobId,
@@ -96,7 +97,10 @@ export const getAllCellInfoByFormNameAndVersion = async (
   formName,
   versionNumber
 ) => {
-  const url = `http://localhost:8079/logbook/forminfo/${formName}/versions/${versionNumber}`;
+  const tenant=sessionStorage.getItem("tenantId")
+    const tenantid=decryptTokenId(tenant)
+    
+  const url = `http://localhost:8079/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantid}`;
   // console.log(url);
   try {
     const response = await axios.get(

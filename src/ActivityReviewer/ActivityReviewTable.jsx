@@ -20,6 +20,7 @@ import { useNavigate } from "react-router-dom";
 import { Tag } from "primereact/tag";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { render } from "@testing-library/react";
+import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
 
 const styles = {
   typography: {
@@ -92,16 +93,24 @@ export default function ActivityReviewTable({
     setValueHandleConfirm(null);
   };
 
-  function handleLinkClick(row, activity) {
-    
+  async function handleLinkClick(row, activity) {
+    const logbooktransaction=await getAllTransactions(row.jobID,activity.activityId,activity.logbook,1)
+    console.log("Logbook transaction::",logbooktransaction)
+    console.log("Transaction::",row.jobID,activity.activityId,activity.logbook,1)
+    const activeForms=await getAllActiveFormInfo()
+    let version=0
+    activeForms.map((obj)=>{if(obj.formName===activity.logbook)version=obj.versionNumber
+      })
+    console.log("Form version",version)
+    console.log("ACtive forms:",activeForms)
     navigate("/workflow/LogbookForm", {
       state: {
         jobId: row.jobID,
         activityId: activity.activityId,
         userId: sessionStorage.getItem("username"), //Later on it will be changed dynamically
         formName: activity.logbook,
-        versionNumber: 1,
-        transactionData: null, //for the first time the transaction data is null
+        versionNumber: version,
+        transactionData: logbooktransaction, //for the first time the transaction data is null
       },
     });
 

@@ -21,6 +21,7 @@ import { styled } from '@mui/material/styles';
 import  axios  from 'axios'
 import { updateJobAndActivity } from "./JobPerformerAPI";
 import { purple } from "@mui/material/colors";
+import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({ tableType,setTableType,tenantId,activityDetails,filter,setFilter, setActivityDetails, jobDetails, isDisabled,setDisabled,uploadFileDisabled,setUploadFileDisabled,renderTrigger,setRenderTrigger}) {
@@ -75,8 +76,14 @@ function delay(seconds) {
   });
 }
 
-function handleLinkClick(row)  {
+async function handleLinkClick(row)  {
     console.log("jobId for logbook:", row.jobid)
+    const logbooktransaction=await getAllTransactions(row.jobid,row.activityId,row.logbook,1)
+    const activeForms=await getAllActiveFormInfo()
+    let version=0
+    activeForms.map((obj)=>{if(obj.formName===row.logbook)version=obj.versionNumber
+      })
+    console.log("Form version",version)
   navigate("/workflow/LogbookForm",  {
     state:{
       jobId: row.jobid,
@@ -84,7 +91,7 @@ function handleLinkClick(row)  {
       userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
       formName: row.logbook,
       versionNumber: 1,
-      transactionData:null,//for the first time the transaction data is null
+      transactionData:logbooktransaction,//for the first time the transaction data is null
     }
 
   });
