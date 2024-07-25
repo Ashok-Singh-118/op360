@@ -106,7 +106,9 @@ function Login() {
         } else {
           const allPages = await fetchAllPageDetails();
           const requiredPage = allPages.find(
-            (data) => data.aliasName.toLowerCase() === loggedIn.workFlowHomePage.toLowerCase()
+            (data) =>
+              data.aliasName.toLowerCase() ===
+              loggedIn.workFlowHomePage.toLowerCase()
           ).pageUrl;
           if (requiredPage) navigate(requiredPage);
         }
@@ -140,7 +142,9 @@ function Login() {
       <DialogTitle id="form-dialog-title">Change Password</DialogTitle>
       <DialogContent>
         <DialogContentText>
-          Your password has expired. Please enter a new password.
+          {loggedInUser?.firstLoginRequired
+            ? "This is your first login. Please set a new password."
+            : "Your password has expired. Please set a new password."}
         </DialogContentText>
         <div className="flex flex-wrap align-items-center mb-3 gap-2">
           <label htmlFor="new password" className="p-sr-only">

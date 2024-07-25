@@ -1508,7 +1508,13 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 => accumulator + activity.duration, 0) */}
 
                                 <Typography>
-                                  {taskDetails ? taskDetails.assetGroup : ""}
+                                  {taskDetails
+                                    ? taskDetails.activityList.reduce(
+                                        (total, activity) =>
+                                          (total += activity.duration),
+                                        0
+                                      )
+                                    : ""}
                                 </Typography>
                               </Grid>
                             </Grid>

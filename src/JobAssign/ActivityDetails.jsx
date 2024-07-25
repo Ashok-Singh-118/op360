@@ -1466,6 +1466,11 @@ style={{ minWidth: "400px", marginTop: "20px" }}
                     handleDropdownChange={(event) => {
                       handlePerformerDropdownChange(event, row, index);
                     }}
+                    error={
+                          validationForActivityDetails &&
+
+                          row.groupOrDeptName === ""
+                        }
                     
                     currentRow={row}
                     style={{ minWidth: "400px", marginTop: "20px" }}

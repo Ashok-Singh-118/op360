@@ -50,6 +50,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import {motion,AnimatePresence, stagger} from "framer-motion";  
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
+import { getAllTransactions } from "../Logbook/LogbookApi";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -381,6 +382,13 @@ export default function SelfJobCreation() {
 
     console.log("New Auto Job Object : ", newAutoJob);
     const success = await createNewAutoJob(newAutoJob);
+    const currentTransactionData=await getAllTransactions(
+      generateJobId,
+      generateActivityId,
+      currentLogbookInfo.FormName,
+      currentLogbookInfo.VersionNumber
+    );
+    console.log('Current Transaction Data : ',currentTransactionData)
     if (success) {
       navigate("/workflow/LogbookForm", {
         state: {
@@ -390,7 +398,7 @@ export default function SelfJobCreation() {
           userId: decryptTokenId(sessionStorage.getItem("username")),
           formName: currentLogbookInfo.FormName,
           versionNumber: currentLogbookInfo.VersionNumber,
-          transactionData: null, //for the first time the transaction data is null
+          transactionData: currentTransactionData??[], 
         },
       });
     } else {
