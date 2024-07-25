@@ -19,6 +19,7 @@ import CustomDialog from "../components/shared/dialog/dialog.component";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 
 import "./assetStyle.css";
+import { ProgressBar } from "primereact/progressbar";
 
 const AssetMasterTest = () => {
   const [snackbarText, setSnackbarText] = useState("Data saved !");
@@ -26,6 +27,7 @@ const AssetMasterTest = () => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [showCreation, setShowCreation] = useState(false);
   const [assetGroupId, setAssetGroupId] = useState("");
+  const [assetGroupName, setAssetGroupName] = useState("");
   const [delOpen, setDelOpen] = useState(false);
   // const [groups, setGroups] = useState([
   //   {
@@ -55,7 +57,7 @@ const AssetMasterTest = () => {
   // ]);
 
   const [groups, setGroups] = useState([]);
-
+  const [loader, setLoader] = useState();
   const [globalFilter, setGlobalFilter] = useState(null);
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -63,8 +65,10 @@ const AssetMasterTest = () => {
   useEffect(() => {
     console.log("UseEffect Called");
     async function fetchAssetAllGroups() {
+      setLoader(true);
       let data = await getAssetGroupsList();
       setGroups(data);
+      setLoader(false);
       console.log("Asset Group data : ", data);
     }
     fetchAssetAllGroups();
@@ -72,12 +76,21 @@ const AssetMasterTest = () => {
 
   const renderHeader = () => {
     return (
-      <div className="table-header">
-        <h5 className="mx-0 my-1">Manage Groups</h5>
+      <div
+        className="table-header"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          margin: "0rem 0.8rem",
+        }}
+      >
+        <h4 className="mx-0 my-1">Manage Groups</h4>
         <span className="p-input-icon-left">
           <i className="pi pi-search" />
           <InputText
             type="search"
+            className="p-inputtext-sm"
             onInput={(e) => setGlobalFilter(e.target.value)}
             placeholder="Keyword Search"
           />
@@ -113,6 +126,7 @@ const AssetMasterTest = () => {
         onClick={() => {
           console.log("Suraj ", rowData.groupId);
           setAssetGroupId(rowData.groupId);
+          setAssetGroupName(rowData.groupName);
           setShowCreation(true);
         }}
         label={rowData.groupId}
@@ -123,7 +137,11 @@ const AssetMasterTest = () => {
     return (
       <Button
         icon="pi pi-trash"
-        className="p-button-danger"
+        className="p-button-danger disabledFocus"
+        rounded
+        //size="small"
+        text
+        raised
         onClick={() => {
           console.log("Suraj ", rowData.groupId);
           setAssetGroupId(rowData.groupId);
@@ -148,9 +166,22 @@ const AssetMasterTest = () => {
           <div>
             <DataTable
               removableSort
+              stripedRows
+              size="normal"
+              emptyMessage={
+                loader ? (
+                  <ProgressBar
+                    mode="indeterminate"
+                    style={{ height: "6px" }}
+                  ></ProgressBar>
+                ) : (
+                  "No Data Available"
+                )
+              }
               // tableStyle={{ minWidth: "50rem" }}
               value={groups}
               header={header}
+              className="UserInfoTableStyle dataTableStyle"
               globalFilter={globalFilter}
             >
               <Column
@@ -196,8 +227,8 @@ const AssetMasterTest = () => {
               //className="fab-animation"
               style={{
                 position: "fixed",
-                bottom: 16,
-                right: 16,
+                bottom: 50,
+                right: 50,
                 animation: "fadeIn 0.5s ease-in-out",
               }}
               onClick={() => {
@@ -227,7 +258,7 @@ const AssetMasterTest = () => {
         </Container>
       ) : (
         <div>
-          <AssetCreation assetGroupId={assetGroupId}></AssetCreation>
+          <AssetCreation assetGroupId={assetGroupId} assetGroupName={assetGroupName} ></AssetCreation>
         </div>
       )}
     </>
