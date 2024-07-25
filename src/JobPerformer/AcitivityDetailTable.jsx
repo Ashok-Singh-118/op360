@@ -90,7 +90,7 @@ async function handleLinkClick(row)  {
       activityId: row.activityId,
       userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
       formName: row.logbook,
-      versionNumber: 1,
+      versionNumber: version,
       transactionData:logbooktransaction,//for the first time the transaction data is null
     }
 
