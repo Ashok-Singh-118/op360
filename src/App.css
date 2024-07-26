@@ -46,6 +46,10 @@ background-color: rgb(255, 0, 0) !important;
 .menuTreeSectionStyle .MuiTreeItem-content{
   padding: 0;
 }
+/* React Flow Name Hide */
+.react-flow__attribution{
+  display: none;
+}
 /* DatePIcker */
 .p-datepicker table td {
   padding: 0.2rem;
@@ -103,7 +107,9 @@ background-color: rgb(255, 0, 0) !important;
 .fc .fc-toolbar-title {
   font-size: 1.2rem;
 }
-
+.noPadding.p-card .p-card-body{
+  padding: 0 !important;
+}
 /* MenuBar Style */
 .MuiListItem-root{
     padding-top: 2px !important;  
@@ -117,6 +123,8 @@ background-color: rgb(255, 0, 0) !important;
   /* min-height: 10px !important; */
   /* display: none !important; */
 }
+/* primereact card */
+
 /* custom scrollbar */
 ::-webkit-scrollbar {
   width: 1rem;

@@ -8,6 +8,7 @@ import {
   Grid,
   IconButton,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { Card, Container } from "react-bootstrap";
@@ -66,6 +67,13 @@ import { connect } from "formik";
 import { TabPanel, TabView } from "primereact/tabview";
 import TaskMaster from "./TaskMasterTest";
 import { animate } from "framer-motion";
+import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
+
+//import Primeflex
+import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
+import "primereact/resources/primereact.min.css"; // Core CSS
+import "primeicons/primeicons.css"; // Icons
+import "primeflex/primeflex.css"; // Flex utilities (optional)
 
 export default function TaskCreation({ dbTaskDetails }) {
   const stepperRef = useRef(null);
@@ -108,6 +116,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [activityGroups, setActivityGroups] = useState([]);
   const [groupList, setGroupList] = useState([]);
   const [selectedGroups, setSelectedGroups] = useState("");
+  const [activeStep, setActiveStep] = useState(0);
 
   const [flowNode, setFlowNode] = useState("");
   const [treeData, setTreeData] = useState(null);
@@ -513,7 +522,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setsnackbarSeverity("error");
       return;
     }
-
+    setActiveStep(activeStep + 1);
     console.log("dbTaskDetails : ", dbTaskDetails);
     if (
       dbTaskDetails === null ||
@@ -637,7 +646,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setsnackbarSeverity("error");
       return;
     }
-
+    setActiveStep(activeStep + 1);
     console.log("AllISWEll2 : ", activityList);
     console.log("AllISWEll 3 : ", taskDetails);
     console.log("NodeLIst : ", nodes);
@@ -844,12 +853,19 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
   const renderHeader = () => {
     return (
-      <div className="table-header">
+      <div className="table-header"  style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        margin: "0rem 0.8rem",
+      }}>
         {/* <h5 className="mx-0 my-1">Manage Groups</h5> */}
+        <h4 className="mx-0 my-1">Activity Overview</h4>
         <span className="p-input-icon-left">
           <i className="pi pi-search" />
           <InputText
             type="search"
+            className="p-inputtext-sm"
             onInput={(e) => setGlobalFilter(e.target.value)}
             placeholder="Keyword Search"
           />
@@ -1204,7 +1220,7 @@ export default function TaskCreation({ dbTaskDetails }) {
               style={{
                 background: "white",
                 marginLeft: "4%",
-                borderRadius:"1rem",
+                borderRadius: "1rem",
                 boxShadow:
                   "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
               }}
@@ -1213,22 +1229,13 @@ export default function TaskCreation({ dbTaskDetails }) {
                 <div>
                   <div
                     style={{
-                      padding: "0.4rem 0.7rem",
+                      padding: "0.2rem 1.1rem",
                       display: "flex",
+                      justifyContent: "space-between",
                       alignItems: "center",
                       columnGap: "0.3rem",
                     }}
                   >
-                    <IconButton
-                      color="info"
-                      aria-label="home"
-                      onClick={() => {
-                        setShowCreation(false);
-                      }}
-                    >
-                      <HomeIcon />
-                    </IconButton>
-
                     <Typography sx={{ fontWeight: 600, fontSize: "0.8rem" }}>
                       {dbTaskDetails ? (
                         <div
@@ -1238,13 +1245,49 @@ export default function TaskCreation({ dbTaskDetails }) {
                             columnGap: "0.6rem",
                           }}
                         >
-                          <Typography>Edit Task </Typography>
+                          <Typography fontWeight="bold" fontSize="0.85rem">
+                            Edit Task{" "}
+                          </Typography>
                           <Chip label={dbTaskDetails.taskName} />
                         </div>
                       ) : (
-                        "Create Task"
+                        <Typography fontWeight="bold" fontSize="0.85rem">
+                          Create Task{" "}
+                        </Typography>
                       )}
                     </Typography>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        columnGap: "0.6rem",
+                      }}
+                    >
+                      {activeStep === 1 ? (
+                        <Button
+                          rounded
+                          size="small"
+                          severity="help"
+                          onClick={() => setDlgVisible(true)}
+                        >
+                          Add Activity
+                        </Button>
+                      ) : null}
+                      <div class="fadeoutdown animation-duration-300 ">
+                        <Tooltip title="Close" placement="top">
+                          <IconButton
+                            color="error"
+                            aria-label="home"
+                            size="large"
+                            onClick={() => {
+                              setShowCreation(false);
+                            }}
+                          >
+                            <CancelRoundedIcon />
+                          </IconButton>
+                        </Tooltip>
+                      </div>
+                    </div>
                   </div>
                   <Divider />
                   <Stepper
@@ -1252,6 +1295,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     style={{ flexBasis: "50rem" }}
                     linear
                     className="forBorderRadius"
+                    activeIndex={activeStep}
                   >
                     <StepperPanel header="Task Creation">
                       <div
@@ -1336,6 +1380,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           label="Save as Draft & Proceed"
                           icon="pi pi-arrow-right"
                           iconPos="right"
+                          size="small"
                           rounded
                           onClick={handleSaveDraftTask}
                         />
@@ -1369,7 +1414,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           {/* </div> */}
                         </div>
                         <div>
-                          <Fab
+                          {/* <Fab
                             color="primary"
                             aria-label="add"
                             //className="fab-animation"
@@ -1382,19 +1427,26 @@ export default function TaskCreation({ dbTaskDetails }) {
                             onClick={() => setDlgVisible(true)}
                           >
                             <AddIcon />
-                          </Fab>
+                          </Fab> */}
                         </div>
                       </div>
                       <div className="flex pt-4 justify-content-between">
                         <Button
                           label="Back"
+                          size="small"
                           severity="secondary"
+                          rounded
                           icon="pi pi-arrow-left"
-                          onClick={() => stepperRef.current.prevCallback()}
+                          onClick={() => {
+                            stepperRef.current.prevCallback();
+                            setActiveStep(activeStep - 1);
+                          }}
                         />
                         <Button
                           label="Save and Proceed"
+                          size="small"
                           icon="pi pi-arrow-right"
+                          rounded
                           iconPos="right"
                           onClick={handleSaveDraftActivity}
                           //onClick={() => stepperRef.current.nextCallback()}
@@ -1407,15 +1459,33 @@ export default function TaskCreation({ dbTaskDetails }) {
                       // style={{ height: "65vh" }}
                       >
                         <Container maxWidth="lg" sx={{}}>
-                          <PrimeCard>
+                          <PrimeCard
+                            style={{
+                              marginTop: "0",
+                              padding: "0",
+                              marginBottom: "1rem",
+                            }}
+                          >
                             <Grid
                               container
                               style={{
                                 marginTop: "0",
+                                padding: "0",
+                                marginBottom: "1rem",
                               }}
-                              sx={{ mt: 1 }}
                               spacing={2}
                             >
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={12}
+                              >
+                                <Typography fontWeight="600" fontSize="0.85rem">
+                                  Task Overview
+                                </Typography>
+                              </Grid>
                               <Grid
                                 sx={{
                                   border: "1px solid #dbdbdb",
@@ -1531,25 +1601,37 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 activityList.reduce((accumulator, activity) 
                                 => accumulator + activity.duration, 0) */}
 
-                                <Typography>
-                                  {taskDetails
-                                    ? taskDetails.activityList.reduce(
-                                        (total, activity) =>
-                                          (total += activity.duration),
-                                        0
-                                      )
-                                    : ""}
-                                </Typography>
+                                <Chip
+                                  color="info"
+                                  size="small"
+                                  label={
+                                    taskDetails
+                                      ? taskDetails.activityList.reduce(
+                                          (total, activity) =>
+                                            (total += activity.duration),
+                                          0
+                                        )
+                                      : ""
+                                  }
+                                />
                               </Grid>
                             </Grid>
                           </PrimeCard>
                           <div>
-                            <PrimeCard>
+                            <PrimeCard
+                            className="noPadding"
+                              style={{
+                                marginTop: "0",
+                                padding: "0",
+                              }}
+                            >
                               <DataTable
                                 paginator
                                 rows={10}
                                 rowsPerPageOptions={[5, 10, 25, 50]}
                                 removableSort
+                                className="UserInfoTableStyle dataTableStyle"
+                                stripedRows
                                 // tableStyle={{ minWidth: "50rem" }}
                                 value={activityList}
                                 header={header}
@@ -1603,12 +1685,20 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <Button
                           label="Back"
                           severity="secondary"
+                          rounded
+                          size="small"
                           icon="pi pi-arrow-left"
-                          onClick={() => stepperRef.current.prevCallback()}
+                          onClick={() => {
+                            stepperRef.current.prevCallback();
+                            setActiveStep(activeStep - 1);
+                          }}
                         />
                         <Button
                           label="Send for Approval"
-                          icon="pi pi-arrow-right"
+                          icon="pi pi-send"
+                          rounded
+                          severity="success"
+                          size="small"
                           iconPos="right"
                           onClick={handleSaveForApproval}
                           //onClick={() => stepperRef.current.nextCallback()}
@@ -1628,9 +1718,34 @@ export default function TaskCreation({ dbTaskDetails }) {
                 }}
               > */}
                   <Sidebar
-                    header={"Activity Creation For : " + taskName}
+                    header={
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.4rem",
+                        }}
+                      >
+                        <div className="font-bold">
+                          <Typography fontWeight="700">
+                            Activity Creation For
+                          </Typography>
+                        </div>
+                        <Chip label={activityName} />
+                        <Tooltip title="Delete Activity" placement="bottom">
+                          <Button
+                            rounded
+                            text
+                            icon="pi pi-trash"
+                            severity="danger"
+                            // onClick={updateNodeName}
+                          ></Button>
+                        </Tooltip>
+                      </div>
+                    }
                     visible={dlgVisible}
                     position="right"
+                    style={{ width: "28rem" }}
                     onHide={() => {
                       if (!dlgVisible) return;
                       setDlgVisible(false);
@@ -1638,9 +1753,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                   >
                     <center>
                       <div>
-                        <br></br>
                         <TextField
                           id="outlined-basic"
+                          style={{ marginTop: "10px" }}
                           label="Activity Name"
                           variant="outlined"
                           value={activityName}
@@ -1659,8 +1774,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <br></br>
                         <Button
                           label="Add Logbook & Asset"
-                          text
-                          raised
+                          rounded
+                          size="small"
+                          severity="help"
                           //onClick={() => setAssetDlg(true)}
                           onClick={handleAddAssetClick}
                         />
@@ -1669,6 +1785,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <div>
                           {assetLogbookData?.length !== 0 && (
                             <DataTable
+                              showGridlines
+                              className="UserInfoTableStyle dataTableStyle"
                               value={assetLogbookData}
                               header={"Existing Assets and Logbooks"}
                             >
@@ -1688,8 +1806,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </DataTable>
                           )}
                         </div>
-                        <br></br>
-                        <br></br>
+
                         <div className="flex-auto">
                           <label
                             htmlFor="minmax-buttons"
@@ -1751,43 +1868,60 @@ export default function TaskCreation({ dbTaskDetails }) {
                           />
                         </div>
                         <br></br>
-                        <ToggleButton
-                          onLabel="Yes"
-                          offLabel="No"
-                          onIcon="pi pi-check"
-                          offIcon="pi pi-times"
-                          checked={checked}
-                          onChange={(e) => setChecked(e.value)}
-                          className="w-9rem"
-                        />
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "1rem",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <label className="font-bold block">Enforce</label>
+                          <ToggleButton
+                            onLabel="Yes"
+                            offLabel="No"
+                            size="small"
+                            onIcon="pi pi-check"
+                            offIcon="pi pi-times"
+                            checked={checked}
+                            onChange={(e) => setChecked(e.value)}
+                            className="w-6rem"
+                          />
+                        </div>
                         <br></br>
-                        <br></br>
+
                         {buttonShow ? (
                           <Button
                             label="Add Activity"
                             icon="pi pi-check"
                             severity="success"
+                            rounded
                             onClick={addNode}
                           />
                         ) : (
-                          <div>
+                          <div
+                            style={{
+                              display: "flex",
+                              columnGap: "0.8rem",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
                             <Button
                               label="Update"
                               icon="pi pi-file-edit"
-                              severity="info"
+                              rounded
+                              size="small"
+                              severity="success"
                               onClick={updateNodeName}
                             ></Button>
                             <Button
                               label="Cancel"
                               icon="pi pi-times"
+                              rounded
+                              size="small"
                               severity="help"
                               onClick={handleOnCancelClick}
-                            ></Button>
-                            <Button
-                              label="Delete"
-                              icon="pi pi-trash"
-                              severity="warning"
-                              // onClick={updateNodeName}
                             ></Button>
                           </div>
                         )}

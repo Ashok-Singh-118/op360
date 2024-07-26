@@ -32,7 +32,7 @@ import TouchRipple from "@mui/material/ButtonBase/TouchRipple";
 import { Gauge, gaugeClasses } from "@mui/x-charts";
 import { decryptTokenId } from "../helper/AuthService";
 import TaskCreation from "./TaskCreation";
-
+import { motion } from "framer-motion";
 export default function TaskMaster() {
   const [allTasks, setAllTasks] = useState([]);
   const [publishedTasks, setAllPublishedTasks] = useState([]);
@@ -1168,7 +1168,20 @@ export default function TaskMaster() {
         </Container>
       ) : (
         <>
-          <TaskCreation dbTaskDetails={taskDetails}></TaskCreation>
+          {/* <motion.div
+           className="box"
+      initial={{ opacity: 0, scale: 0.5 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{
+        duration: 0.8,
+        delay: 0.5,
+        ease: [0, 0.71, 0.2, 1.01]
+      }}
+          > */}
+          <div class="fadeindown animation-duration-300 ">
+            <TaskCreation dbTaskDetails={taskDetails}></TaskCreation>
+          </div>
+          {/* </motion.div> */}
         </>
       )}
     </>
