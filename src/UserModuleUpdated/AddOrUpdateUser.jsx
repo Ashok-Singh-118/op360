@@ -137,6 +137,7 @@ const init = async () => {
 }
 
 
+
   const groupDetails = await getAllGroupDetails();
   const departmentDetails = await getAllDepartmentDetails();
   console.log('Department Details : ',departmentDetails)
@@ -190,6 +191,10 @@ const init = async () => {
     copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
   }
   console.log('Final UserDetails before Edit : ',copyUserDetails)
+  if(!location.state)
+    {
+      copyUserDetails.department= new createDepartment('','',tenant);
+    }
 
   // Finalize and set the user details
   setUserDetails(copyUserDetails);
@@ -449,7 +454,7 @@ function createDepartment(deptId, deptName, tenantId) {
 
 
 //!remember only one department is associated with a user
-//! the pages will change
+
 const [userDetails, setUserDetails] = useState(createUser(
     '',
     '',
@@ -474,8 +479,7 @@ const [userDetails, setUserDetails] = useState(createUser(
     [],
     [],
     [],
-    []
-  
+    [] 
 ));
 
 
@@ -1249,7 +1253,7 @@ const handleBack = () => {
                 options={allDepartments}
                 placeholder="Select a department"
                 optionLabel="deptName"
-                invalid={tabValidations && userDetails?.department?.deptId.length === 0}
+                invalid={tabValidations && userDetails?.department?.deptId?.length === 0}
               />
 
               <IconButton color="success" onClick={handleDepartmentDialogOpen}>
