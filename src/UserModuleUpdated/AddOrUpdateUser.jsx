@@ -548,7 +548,7 @@ const handleBack = () => {
       setSnackbarSeverity('success')
           setSnackbarMessage('Data has been saved successfully !')
           setSnackbarOpen(true)
-          await delay(1000);
+          await delay(400);
           navigate("/workflow/admin");
           
     }
