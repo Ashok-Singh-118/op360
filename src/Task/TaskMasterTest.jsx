@@ -14,16 +14,19 @@ import { useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
 import {
   Avatar,
+  Badge,
   Chip,
   Container,
   Divider,
   Fab,
   Grid,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { ProgressBar } from "primereact/progressbar";
 //
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
 import "primereact/resources/primereact.min.css"; // Core CSS
 import "primeicons/primeicons.css"; // Icons
@@ -671,9 +674,22 @@ export default function TaskMaster() {
               {creatorNameParts}
             </Avatar> */}
           </>
-          <div style={{ display: "grid", justifyItems: "center" }}>
-            <Typography>{creatorName}</Typography>
-            <Chip size="small" label={creationTime} />
+          <div
+            style={{
+              display: "grid",
+              justifyItems: "center",
+              padding: "0.2rem",
+            }}
+          >
+            <Badge
+              badgeContent={
+                <Tooltip title={creationTime} placement="top">
+                  <InfoOutlinedIcon className="iconStyle" />
+                </Tooltip>
+              }
+            >
+              <Typography>{creatorName}</Typography>
+            </Badge>
           </div>
         </div>
       </>
@@ -1059,7 +1075,7 @@ export default function TaskMaster() {
       }}/> */}
 
           <DataTable
-            //size="small"
+            size="small"
             className="UserInfoTableStyle"
             showGridlines
             value={values}
@@ -1086,13 +1102,11 @@ export default function TaskMaster() {
             selection={selectedTask}
             onSelectionChange={(e) => setSelectedTask(e.value)}
             onRowClick={onRowClickHandler}
-            tableStyle={{ fontSize: "0.8rem" }}
             removableSort
           >
             <Column
               field="taskName"
               bodyStyle={{
-                fontSize: "0.8rem",
                 minWidth: "6rem",
               }}
               sortable
@@ -1112,7 +1126,6 @@ export default function TaskMaster() {
             <Column field="description" header="Description"></Column>
             <Column
               bodyStyle={{
-                fontSize: "0.8rem",
                 minWidth: "6rem",
               }}
               body={renderSatus}

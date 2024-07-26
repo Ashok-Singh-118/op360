@@ -34,7 +34,11 @@ body{
 .disabledFocus.p-button.p-button-danger:enabled:focus{
 /* box-shadow: none !important; */
 }
+.iconStyle.MuiSvgIcon-root{
+  width: 0.85rem !important;
+  height: 0.85rem !important;
 
+}
 /* MenuSection Style */
 .menuTreeSectionStyle .MuiTreeItem-content .MuiTreeItem-label{
 background-color: rgb(255, 0, 0) !important;
@@ -57,13 +61,14 @@ background-color: rgb(255, 0, 0) !important;
 .p-datepicker table th{
   padding: 0.2rem;
 }
+
 /* Date Table */
 .p-datatable .p-datatable-header {
   padding: 0.5rem 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.87rem;
 }
 .UserInfoTableStyle.p-datatable .p-datatable-thead > tr > th {
-  font-size: 0.8rem;
+  font-size: 0.87rem;
   text-align: center;
   padding: 0.5rem 0.5rem;
 }
