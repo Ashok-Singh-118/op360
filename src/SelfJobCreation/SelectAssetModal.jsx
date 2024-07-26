@@ -119,7 +119,8 @@ export default function SelectAssetModal({
             "Form Id found in map : ",
             allActiveFormsMap.get(currentLogbook)
           );
-          setCurrentLogbookInfo(currentLogbook);
+          setCurrentLogbookInfo(allActiveFormsMap.get(currentLogbook));
+          console.log('Selected Logbook : ',currentLogbook);
           setOpenSelectAssetModal(false);
           // setSelectedForm(allActiveFormsMap.get(currentLogbook))
         }
@@ -132,7 +133,7 @@ export default function SelectAssetModal({
          console.log( 'allActiveFormsMap?.has(formId): ',  allActiveFormsMap?.has(formId))
 
           if (allActiveFormsMap?.has(formId)) {
-            let formName = allActiveFormsMap.get(formId).FormName;
+            let formName = allActiveFormsMap.get(formId).formName;
             newDropdownList.push(new formConstructor(formName, formId));
           }
         });
@@ -257,7 +258,7 @@ export default function SelectAssetModal({
                   >
                     {logbookDropdownList &&
                       logbookDropdownList.map((data, index) => (
-                        <MenuItem key={index} value={data.formId}>
+                        <MenuItem key={index} value={data.formID}>
                           {data.formName}
                         </MenuItem>
                       ))}
