@@ -20,7 +20,7 @@ import Checkbox from "@mui/material/Checkbox";
 import debounce from "lodash.debounce";
 import {
   createNewAutoJob,
-  getAllActiveForms,
+  
   getAssetLogbooks,
   getpendingJobDetails,
 } from "./SelfJobCreationAPI";
@@ -48,9 +48,9 @@ import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import { decryptTokenId } from "../helper/AuthService";
 import {motion,AnimatePresence, stagger} from "framer-motion";  
-import { fetchAllUsers } from "../Admin/UserModuleAPi";
+import { fetchAllUsers, getUserDetailsByUserID } from "../Admin/UserModuleAPi";
 import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
-import { getAllTransactions } from "../Logbook/LogbookApi";
+import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -76,7 +76,7 @@ export default function SelfJobCreation() {
 
   //for Logbook Properties
   const logBookProps = ["Logbook Name", "Logbook Id", "Logbook Version"];
-  const logBookPropsValue = ["FormName", "FormId", "VersionNumber"];
+  const logBookPropsValue = ["formName", "formID", "versionNumber"];
 
   const [allActiveFormsMap, setAllActiveFormsMap] = useState([]);
 
@@ -162,12 +162,38 @@ export default function SelfJobCreation() {
     let userId = sessionStorage.getItem("username");
     userId=decryptTokenId(userId)
     console.log("Current UserId : ", userId);
-    const formList = await getAllActiveForms(userId);
-    console.log('Response of Logbook forms :',formList)
+
+    const userDetails=await getUserDetailsByUserID(userId)
+
+    let currentUserGroupDetails=[];
+    if(userDetails)
+    {
+    currentUserGroupDetails=userDetails.group.map((data)=>
+    {
+      return data.groupId
+    })}
+
+
+    let finalFormList =[]
+    const allForms= await getAllActiveFormInfo();
+    
+    if (allForms) {
+      allForms.forEach((logbook) => {
+          if(currentUserGroupDetails.some(data=>logbook.userGroup.split(",").includes(data)) ||
+                 userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
+                )
+                 {
+                  finalFormList.push(logbook)
+                 }
+      });
+  }
+  
+    console.log('Final Logbook forms :',finalFormList)
     let map = new Map();
-    if (formList) {
-      formList.forEach((form) => {
-        map.set(form.FormId, form);
+    if (finalFormList) {
+      finalFormList.forEach((form) => {
+        console.log("Form : ",form)
+        map.set(form.formID, form);
       });
       setAllActiveFormsMap(map);
       console.log("Form Map : ", map);
@@ -371,9 +397,9 @@ export default function SelfJobCreation() {
       currentAutoJobName,
       currentAssetInfo.nodeName,
       currentAssetInfo.aliasName,
-      currentLogbookInfo.FormId,
-      currentLogbookInfo.FormName,
-      currentLogbookInfo.VersionNumber,
+      currentLogbookInfo.formID,
+      currentLogbookInfo.formName,
+      currentLogbookInfo.versionNumber,
       // "info@greenwave.co.in",
       decryptTokenId(sessionStorage.getItem("username")),
       currentLogbookApprover,
@@ -385,8 +411,8 @@ export default function SelfJobCreation() {
     const currentTransactionData=await getAllTransactions(
       generateJobId,
       generateActivityId,
-      currentLogbookInfo.FormName,
-      currentLogbookInfo.VersionNumber
+      currentLogbookInfo.formName,
+      currentLogbookInfo.versionNumber
     );
     console.log('Current Transaction Data : ',currentTransactionData)
     if (success) {
@@ -396,8 +422,8 @@ export default function SelfJobCreation() {
           activityId: generateActivityId,
           // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
           userId: decryptTokenId(sessionStorage.getItem("username")),
-          formName: currentLogbookInfo.FormName,
-          versionNumber: currentLogbookInfo.VersionNumber,
+          formName: currentLogbookInfo.formName,
+          versionNumber: currentLogbookInfo.versionNumber,
           transactionData: currentTransactionData??[], 
         },
       });
@@ -558,7 +584,7 @@ export default function SelfJobCreation() {
                           whileHover={{ scale: 1.1, originX: 0 }}
                           transition={{ type: "spring", stiffness: 300 }}
                         >
-                          {values.FormName}
+                          {values.formName}
                         </MenuItem>
                       ))}
                   </Select>
@@ -695,7 +721,7 @@ export default function SelfJobCreation() {
 
               <br/>
               {currentLogbookApprover.length > 0 &&
-                currentLogbookInfo.FormId && (
+                currentLogbookInfo.formID && (
                   <Button
                     variant="contained"
                     color="success"

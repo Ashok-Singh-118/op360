@@ -62,32 +62,32 @@ export const getAssetLogbooks = async (assetId) => {
     }
   };
 
-  export const getAllActiveForms = async (userId) => {//! Logbook API need to be changed
-    try {
-      console.log('UserId : ',userId)
-      const tenantId=getTenantID();
-      const response = await axios.get(`http://localhost:8079/logbook/getLogbooksByUserIdAndTenantId/${userId}/${tenantId}`, {
-        headers: {
-          //Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`
-        },
-        // params:
-        // {
-        //     userId:userId,
-        //     tenantId:tenantId
-        // }
-      });
+  // export const getAllActiveForms = async (userId) => {//! Logbook API need to be changed
+  //   try {
+  //     console.log('UserId : ',userId)
+  //     const tenantId=getTenantID();
+  //     const response = await axios.get(`http://localhost:8079/logbook/getLogbooksByUserIdAndTenantId/${userId}/${tenantId}`, {
+  //       headers: {
+  //         //Authorization: "Basic " + encoded,
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`
+  //       },
+  //       // params:
+  //       // {
+  //       //     userId:userId,
+  //       //     tenantId:tenantId
+  //       // }
+  //     });
       
-      if(response.data)
-      {
-        console.log("Current response for All active forms: ",response.data)
-      return response.data;
-      }
-    } catch (error) {
-      console.error("Error fetching active forms :", error);
-      // return null;
-    }
-  };
+  //     if(response.data)
+  //     {
+  //       console.log("Current response for All active forms: ",response.data)
+  //     return response.data;
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching active forms :", error);
+  //     // return null;
+  //   }
+  // };
 
   export const updateJobTime = async (assetDetails) => {
     try {

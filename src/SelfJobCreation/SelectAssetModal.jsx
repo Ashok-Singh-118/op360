@@ -78,13 +78,16 @@ export default function SelectAssetModal({
   }
 
   const handleNodeSelection = async (node) => {
-    console.log("handleNodeSelection() called ", node.id);
+    console.log("handleNodeSelection() called ", node );
     // const logbookAssetPropsValues=["aliasName","nodeName"]
     //aliasName is the node.assetName and nodeName is the node.id
+   
     setFirstRender(true);
     const assetId = node.id;
-    const scanStrAssetDetails = await getAssetLogbooks(assetId);
-    console.log("Selected Asset Details : ", scanStrAssetDetails);
+    // const scanStrAssetDetails = await getAssetLogbooks(assetId);
+    // console.log("Selected Asset Details : ", scanStrAssetDetails);
+     //*Selected node is the Asset itself
+    const scanStrAssetDetails = node;
     if (scanStrAssetDetails) {
       setCurrentAssetInfo(scanStrAssetDetails);
     }
@@ -102,13 +105,13 @@ export default function SelectAssetModal({
       setPendingJobDetailsForSelectedAsset(pendingJobDetails);
       setOpenPendingJobDlg(true);
     } else if (
-      scanStrAssetDetails.logbooksList &&
-      scanStrAssetDetails.logbooksList.length > 0
+      scanStrAssetDetails.logbook &&
+      scanStrAssetDetails.logbook.length > 0
     ) {
       //setOpenMultipleLogbookModal(true)
-      if (scanStrAssetDetails.logbooksList.length === 1) {
+      if (scanStrAssetDetails.logbook.length === 1) {
         console.log("LogbookList Size is 1");
-        const currentLogbook = scanStrAssetDetails.logbooksList[0];
+        const currentLogbook = scanStrAssetDetails.logbook[0];
         console.log("Current Logbook : ", currentLogbook);
         console.log("Current Active Forms Map : ",allActiveFormsMap)
         if (allActiveFormsMap.get(currentLogbook)) {
@@ -124,7 +127,7 @@ export default function SelectAssetModal({
         console.log("Logbook List size is greater than 1");
         console.log("allActiveFormsMap : ", allActiveFormsMap);
         let newDropdownList = [];
-        scanStrAssetDetails.logbooksList.forEach((formId) => {
+        scanStrAssetDetails.logbook.forEach((formId) => {
           console.log("Current formId : ", formId);
          console.log( 'allActiveFormsMap?.has(formId): ',  allActiveFormsMap?.has(formId))
 
@@ -234,7 +237,7 @@ export default function SelectAssetModal({
                     console.log("selected node", node);
                     setLogbookDropdownList([])
                     setSelectedNode(node);
-                   await handleNodeSelection(node);
+                    handleNodeSelection(node);
                   }}
                 />
               )}
