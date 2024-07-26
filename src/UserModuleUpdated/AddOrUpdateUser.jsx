@@ -1105,374 +1105,406 @@ const handleBack = () => {
   // : {};
   return (
     <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
-    <Box sx={{ width: "100%", typography: "body1" }}>
-      <TabContext value={tabValue}>
-        <IconButton
-          color="success"
-          onClick={() => {
-            navigate("/workflow/admin");
-          }}
-        >
-          <HomeIcon />
-        </IconButton>
-
-        <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-          <TabList>
-            <Tab label="User Information" value="1" />
-            <Tab label="Authentication" value="2" />
-            <Tab label="Page Allocation" value="3" />
-            <Tab label="HomePage" value="4" />
-            <Tab label="Review & Confirm" value="5" />
-          </TabList>
-        </Box>
-
-        <TabPanel value="1">
-          <br />
-          <FloatLabel>
-            <InputText
-              id="userId"
-              value={userDetails.userId}
-              onChange={handleInputChange}
-              invalid={!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 ) || dataAlreadyExists.userId}
-              disabled={location.state?.userId?true:false}
-
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            {/* {!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )} */}
-            <label for="Email Id">Email Id</label>
-          </FloatLabel>
-          {!validateEmail(userDetails.userId) && (
-            <small className="p-error">
-              Please enter a valid email address
-            </small>
-          )}
-          <br />
-          <br />
-
-          <FloatLabel>
-            <InputText
-              id="phone"
-              value={userDetails.userName}
-              onChange={(event) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  userName: event.target.value,
-                }));
-              }}
-              invalid= {tabValidations && userDetails.userName.length === 0}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-           
-            <label for="UserName">UserName</label>
-          </FloatLabel>
-         
-
-          {/* { 'Hello'+tabValidations} */}
-
-          <br />
-
-          <FloatLabel>
-            <InputText
-              id="phone"
-              type="number"
-              value={userDetails.phone}
-              onChange={(event) => {
-                const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  phone: formattedValue,
-                }));
-              }}
-
-              //   invalid={true}
-            />
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            <label for="phone">Phone Number</label>
-          </FloatLabel>
-
-          <br />
-
-          <div>
-            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
-              Select Groups
-            </div>
-            <div style={{ display: "flex" }}>
-              <MultiSelect
-                // style={{
-                //    maxWidth: '250px',
-                //   whiteSpace: "nowrap",
-                //   overflow: "hidden",
-                //   textOverflow: "ellipsis",
-                // }}
-                className="w-full md:w-15rem"
-                value={userDetails.group}
-                options={allGroupMap}
-                onChange={(e) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    group: e.value,
-                  }));
-                }}
-                placeholder="Select Groups"
-                filter={true}
-                display="chip"
-                invalid= {tabValidations && userDetails.group.length === 0}
-                optionLabel='groupName'
-              />
-
-              <IconButton color="success" onClick={handleGroupDialogOpen}>
-                <AddCircleOutlineIcon />
-              </IconButton>
-            </div>
-          </div>
-
-          <br />
-
-          <div>
-            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
-              Select a Department
-            </div>
-            <div style={{ display: "flex" }}>
-              <Dropdown
-                // value={allDepartments.find(
-                //   (data) => data.deptId === userDetails?.department
-                // )}
-                value={
-                  allDepartments.find(
-                        (data) => data.deptId === userDetails?.department?.deptId
-                      )
-                }
-                // value={userDetails.department}
-                onChange={(e) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    department: e.value,
-                  }));
-                  // console.log("Current UserDetails : ", userDetails);
-                }}
-                options={allDepartments}
-                placeholder="Select a department"
-                optionLabel="deptName"
-                invalid={tabValidations && userDetails?.department?.deptId?.length === 0}
-              />
-
-              <IconButton color="success" onClick={handleDepartmentDialogOpen}>
-                <AddCircleOutlineIcon />
-              </IconButton>
-            </div>
-          </div>
-
-          <br />
-
-          <div>
-            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
-              G360 Admin
-            </div>
-            <ToggleButton
-              onLabel="Yes"
-              offLabel="No"
-              onIcon="pi pi-check"
-              offIcon="pi pi-times"
-              checked={userDetails.g360Admin}
-              onChange={(e) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  g360Admin: e.value,
-                }));
-              }}
-            />
-          </div>
-
-          <br />
-
-          <div>
-            <div style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}>
-              Status
-            </div>
-            <ToggleButton
-              // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-              // style={{background:'red !important'}}
-              // style={inactiveStyle}
-              onLabel="Active"
-              offLabel="Inactive"
-              onIcon="pi pi-check"
-              offIcon="pi pi-times"
-              checked={userDetails.active}
-              onChange={(e) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  active: e.value,
-                }));
-              }}
-            />
-          </div>
-              {/********  This is Merge Group Dialog *********/}
-              <Dialog header="Merge Group" visible={mergeGroupDialogActive} style={{ width: "40vw" }}
-               onHide={() => {
-                setMergeGroupDialogActive(false);
-                setMergeGroupDetails(createGroup('','','','',true,tenant))//** resetting  */
-                setSelectedGroupUsersList([])
-                setSelectedUsersToMerge([])
-               }}
-              >
-              <div className="p-grid p-fluid">
-              <div id="merge-groupdetails-dialog">
-                <br />
-               
-                <FloatLabel>
-                  <InputText
-                    id="groupId"
-                    // type="number"
-                    value={mergeGroupDetails.groupId}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setMergeGroupDetails((prevState) => ({
-                        ...prevState,
-                        groupId: event.target.value,
-                      }));
-                    }}
-                    // invalid={dataAlreadyExists.group}
-
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="groupId">Group Id</label>
-                </FloatLabel>
-                <br />
-                <br />
-                <FloatLabel>
-                  <InputText
-                    id="groupName"
-                    // type="number"
-                    value={mergeGroupDetails.groupName}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setMergeGroupDetails((prevState) => ({
-                        ...prevState,
-                        groupName: event.target.value,
-                      }));
-                    }}
-
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="groupName">Group Name</label>
-                </FloatLabel>
-                <br />
-                <br />
-                <FloatLabel>
-                  <InputText
-                    id="homePage"
-                    // type="number"
-                    value={mergeGroupDetails.homePage}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setMergeGroupDetails((prevState) => ({
-                        ...prevState,
-                        homePage: event.target.value,
-                      }));
-                    }}
-
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="homePage">HomePage</label>
-                </FloatLabel>
-                <br />
-                <br />
-                <FloatLabel>
-                  <InputText
-                    id="phoneNumber"
-                    type="number"
-                    value={mergeGroupDetails.phoneNumber}
-                    onChange={(event) => {
-                      const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setMergeGroupDetails((prevState) => ({
-                        ...prevState,
-                        phoneNumber: formattedValue,
-                      }));
-                    }}
-
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="phoneNumber">Phone Number</label>
-                </FloatLabel>
-                <br />
-                <div
-                  style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
-                >
-                  Status
-                </div>
-                <ToggleButton
-                  // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-                  // style={{background:'red !important'}}
-                  // style={inactiveStyle}
-                  onLabel="Active"
-                  offLabel="Inactive"
-                  onIcon="pi pi-check"
-                  offIcon="pi pi-times"
-                  checked={mergeGroupDetails.active}
-                  onChange={(e) => {
-                    setMergeGroupDetails((prevState) => ({
-                      ...prevState,
-                      active: e.value,
-                    }));
-                  }}
-                />
-                <br />
-                <br />
-                <FloatLabel className="w-full md:w-20rem">
-                <MultiSelect value={selectedUsersToMerge} onChange={(e) => setSelectedUsersToMerge(e.value)} options={selectedGroupUsersList} optionLabel="userName"  className="w-full" />
-                <label htmlFor="userName">Select Users</label>
-            </FloatLabel>
-                <center>
-                  {
-                    <Button
-                      variant="contained"
-                      color="success"
-                      onClick={handleFinalMergeUsersWithGroup}
-                      disabled={mergeGroupDetails.groupId.length===0 || mergeGroupDetails.groupName.length===0 || selectedUsersToMerge.length<1}
-                    >
-                    Add Users
-                    </Button>
-                  }
-                 
-                </center>
-              </div>
-              </div>
-              </Dialog>
-
-
-
-
-
-
-          {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-          {/********** This is Group and Department dialog  ************/}
-
-          <Dialog
-            header={
-              "Add New " +
-              (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
-            }
-            visible={isDialogOpen}
-            style={{ width: "90vw" }}
-            onHide={() => {
-              setIsDialogOpen(false);
-              // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
-              // setUpdateDepartmentValue(createDepartment('','',''))
-              const dataFound={...dataAlreadyExists,group:false,department:false}//! in the event the user closes it in error state
-              setDataAlreadyExists(dataFound)
-              setEditMode(true)
-
+      <Box sx={{ width: "100%", typography: "body1" }}>
+        <TabContext value={tabValue}>
+          <IconButton
+            color="success"
+            onClick={() => {
+              navigate("/workflow/admin");
             }}
           >
-            {isGroupOrDepartmentEdit === 1 && (
-              <div style={{display:'flex'}}>
-              <div id="edit-group">
-                <br />
-                {/* {updateGroupValue.groupName}
+            <HomeIcon />
+          </IconButton>
+
+          <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+            <TabList>
+              <Tab label="User Information" value="1" />
+              <Tab label="Authentication" value="2" />
+              <Tab label="Page Allocation" value="3" />
+              <Tab label="HomePage" value="4" />
+              <Tab label="Review & Confirm" value="5" />
+            </TabList>
+          </Box>
+
+          <TabPanel value="1">
+            <br />
+            <FloatLabel>
+              <InputText
+                id="userId"
+                value={userDetails.userId}
+                onChange={handleInputChange}
+                invalid={
+                  !validateEmail(userDetails.userId) ||
+                  (tabValidations && userDetails.userId.length === 0) ||
+                  dataAlreadyExists.userId
+                }
+                disabled={location.state?.userId ? true : false}
+              />
+              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+              {/* {!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )} */}
+              <label for="Email Id">Email Id</label>
+            </FloatLabel>
+            {!validateEmail(userDetails.userId) && (
+              <small className="p-error">
+                Please enter a valid email address
+              </small>
+            )}
+            <br />
+            <br />
+
+            <FloatLabel>
+              <InputText
+                id="phone"
+                value={userDetails.userName}
+                onChange={(event) => {
+                  setUserDetails((prevState) => ({
+                    ...prevState,
+                    userName: event.target.value,
+                  }));
+                }}
+                invalid={tabValidations && userDetails.userName.length === 0}
+              />
+              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+
+              <label for="UserName">UserName</label>
+            </FloatLabel>
+
+            {/* { 'Hello'+tabValidations} */}
+
+            <br />
+
+            <FloatLabel>
+              <InputText
+                id="phone"
+                type="text"
+                value={userDetails.phone}
+                onChange={(event) => {
+                  const inputValue = event.target.value;
+                  const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
+                  const formattedValue = numericValue.slice(0, 10); // Limit to 10 digits
+                  setUserDetails((prevState) => ({
+                    ...prevState,
+                    phone: formattedValue,
+                  }));
+                }}
+              />
+
+              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+              <label for="phone">Phone Number</label>
+            </FloatLabel>
+
+            <br />
+
+            <div>
+              <div
+                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
+              >
+                Select Groups
+              </div>
+              <div style={{ display: "flex" }}>
+                <MultiSelect
+                  // style={{
+                  //    maxWidth: '250px',
+                  //   whiteSpace: "nowrap",
+                  //   overflow: "hidden",
+                  //   textOverflow: "ellipsis",
+                  // }}
+                  className="w-full md:w-15rem"
+                  value={userDetails.group}
+                  options={allGroupMap}
+                  onChange={(e) => {
+                    setUserDetails((prevState) => ({
+                      ...prevState,
+                      group: e.value,
+                    }));
+                  }}
+                  placeholder="Select Groups"
+                  filter={true}
+                  display="chip"
+                  invalid={tabValidations && userDetails.group.length === 0}
+                  optionLabel="groupName"
+                />
+
+                <IconButton color="success" onClick={handleGroupDialogOpen}>
+                  <AddCircleOutlineIcon />
+                </IconButton>
+              </div>
+            </div>
+
+            <br />
+
+            <div>
+              <div
+                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
+              >
+                Select a Department
+              </div>
+              <div style={{ display: "flex" }}>
+                <Dropdown
+                  // value={allDepartments.find(
+                  //   (data) => data.deptId === userDetails?.department
+                  // )}
+                  value={allDepartments.find(
+                    (data) => data.deptId === userDetails?.department?.deptId
+                  )}
+                  // value={userDetails.department}
+                  onChange={(e) => {
+                    setUserDetails((prevState) => ({
+                      ...prevState,
+                      department: e.value,
+                    }));
+                    // console.log("Current UserDetails : ", userDetails);
+                  }}
+                  options={allDepartments}
+                  placeholder="Select a department"
+                  optionLabel="deptName"
+                  invalid={
+                    tabValidations &&
+                    userDetails?.department?.deptId?.length === 0
+                  }
+                />
+
+                <IconButton
+                  color="success"
+                  onClick={handleDepartmentDialogOpen}
+                >
+                  <AddCircleOutlineIcon />
+                </IconButton>
+              </div>
+            </div>
+
+            <br />
+
+            <div>
+              <div
+                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
+              >
+                G360 Admin
+              </div>
+              <ToggleButton
+                onLabel="Yes"
+                offLabel="No"
+                onIcon="pi pi-check"
+                offIcon="pi pi-times"
+                checked={userDetails.g360Admin}
+                onChange={(e) => {
+                  setUserDetails((prevState) => ({
+                    ...prevState,
+                    g360Admin: e.value,
+                  }));
+                }}
+              />
+            </div>
+
+            <br />
+
+            <div>
+              <div
+                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
+              >
+                Status
+              </div>
+              <ToggleButton
+                // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                // style={{background:'red !important'}}
+                // style={inactiveStyle}
+                onLabel="Active"
+                offLabel="Inactive"
+                onIcon="pi pi-check"
+                offIcon="pi pi-times"
+                checked={userDetails.active}
+                onChange={(e) => {
+                  setUserDetails((prevState) => ({
+                    ...prevState,
+                    active: e.value,
+                  }));
+                }}
+              />
+            </div>
+            {/********  This is Merge Group Dialog *********/}
+            <Dialog
+              header="Merge Group"
+              visible={mergeGroupDialogActive}
+              style={{ width: "40vw" }}
+              onHide={() => {
+                setMergeGroupDialogActive(false);
+                setMergeGroupDetails(createGroup("", "", "", "", true, tenant)); //** resetting  */
+                setSelectedGroupUsersList([]);
+                setSelectedUsersToMerge([]);
+              }}
+            >
+              <div className="p-grid p-fluid">
+                <div id="merge-groupdetails-dialog">
+                  <br />
+
+                  <FloatLabel>
+                    <InputText
+                      id="groupId"
+                      // type="number"
+                      value={mergeGroupDetails.groupId}
+                      onChange={(event) => {
+                        // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                        setMergeGroupDetails((prevState) => ({
+                          ...prevState,
+                          groupId: event.target.value,
+                        }));
+                      }}
+                      // invalid={dataAlreadyExists.group}
+
+                      //   invalid={true}
+                    />
+                    {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                    <label for="groupId">Group Id</label>
+                  </FloatLabel>
+                  <br />
+                  <br />
+                  <FloatLabel>
+                    <InputText
+                      id="groupName"
+                      // type="number"
+                      value={mergeGroupDetails.groupName}
+                      onChange={(event) => {
+                        // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                        setMergeGroupDetails((prevState) => ({
+                          ...prevState,
+                          groupName: event.target.value,
+                        }));
+                      }}
+
+                      //   invalid={true}
+                    />
+                    {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                    <label for="groupName">Group Name</label>
+                  </FloatLabel>
+                  <br />
+                  <br />
+                  <FloatLabel>
+                    <InputText
+                      id="homePage"
+                      // type="number"
+                      value={mergeGroupDetails.homePage}
+                      onChange={(event) => {
+                        // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                        setMergeGroupDetails((prevState) => ({
+                          ...prevState,
+                          homePage: event.target.value,
+                        }));
+                      }}
+
+                      //   invalid={true}
+                    />
+                    {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                    <label for="homePage">HomePage</label>
+                  </FloatLabel>
+                  <br />
+                  <br />
+                  <FloatLabel>
+                    <InputText
+                      id="phoneNumber"
+                      type="text"
+                      value={mergeGroupDetails.phoneNumber}
+                      onChange={(event) => {
+                        const inputValue = event.target.value;
+                        const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
+                        const formattedValue = numericValue.slice(0, 10); // Limit to 10 digits
+                  
+                        setMergeGroupDetails((prevState) => ({
+                          ...prevState,
+                          phoneNumber: formattedValue,
+                        }));
+                      }}
+
+                      //   invalid={true}
+                    />
+                    {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                    <label for="phoneNumber">Phone Number</label>
+                  </FloatLabel>
+                  <br />
+                  <div
+                    style={{
+                      margin: 0,
+                      paddingBottom: "5px",
+                      fontSize: ".9rem",
+                    }}
+                  >
+                    Status
+                  </div>
+                  <ToggleButton
+                    // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                    // style={{background:'red !important'}}
+                    // style={inactiveStyle}
+                    onLabel="Active"
+                    offLabel="Inactive"
+                    onIcon="pi pi-check"
+                    offIcon="pi pi-times"
+                    checked={mergeGroupDetails.active}
+                    onChange={(e) => {
+                      setMergeGroupDetails((prevState) => ({
+                        ...prevState,
+                        active: e.value,
+                      }));
+                    }}
+                  />
+                  <br />
+                  <br />
+                  <FloatLabel className="w-full md:w-20rem">
+                    <MultiSelect
+                      value={selectedUsersToMerge}
+                      onChange={(e) => setSelectedUsersToMerge(e.value)}
+                      options={selectedGroupUsersList}
+                      optionLabel="userName"
+                      className="w-full"
+                    />
+                    <label htmlFor="userName">Select Users</label>
+                  </FloatLabel>
+                  <center>
+                    {
+                      <Button
+                        variant="contained"
+                        color="success"
+                        onClick={handleFinalMergeUsersWithGroup}
+                        disabled={
+                          mergeGroupDetails.groupId.length === 0 ||
+                          mergeGroupDetails.groupName.length === 0 ||
+                          selectedUsersToMerge.length < 1
+                        }
+                      >
+                        Add Users
+                      </Button>
+                    }
+                  </center>
+                </div>
+              </div>
+            </Dialog>
+
+            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+            {/********** This is Group and Department dialog  ************/}
+
+            <Dialog
+              header={
+                "Add New " +
+                (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
+              }
+              visible={isDialogOpen}
+              style={{ width: "90vw" }}
+              onHide={() => {
+                setIsDialogOpen(false);
+                // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
+                // setUpdateDepartmentValue(createDepartment('','',''))
+                const dataFound = {
+                  ...dataAlreadyExists,
+                  group: false,
+                  department: false,
+                }; //! in the event the user closes it in error state
+                setDataAlreadyExists(dataFound);
+                setEditMode(true);
+              }}
+            >
+              {isGroupOrDepartmentEdit === 1 && (
+                <div style={{ display: "flex" }}>
+                  <div id="edit-group">
+                    <br />
+                    {/* {updateGroupValue.groupName}
                 <Dropdown
                   value={allGroupMap.find(
                     (data) => data.groupId === updateGroupValue.groupId
@@ -1493,187 +1525,236 @@ const handleBack = () => {
                   optionLabel="groupName"
                 /> */}
 
-                {/* <br /> */}
-                {/* <br /> */}
-                <FloatLabel>
-                  <InputText
-                    id="groupId"
-                    // type="number"
-                    value={newGroup.groupId}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setNewGroup((prevState) => ({
-                        ...prevState,
-                        groupId: event.target.value,
-                      }));
-                    }}
-                    invalid={dataAlreadyExists.group}
+                    {/* <br /> */}
+                    {/* <br /> */}
+                    <FloatLabel>
+                      <InputText
+                        id="groupId"
+                        // type="number"
+                        value={newGroup.groupId}
+                        onChange={(event) => {
+                          // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                          setNewGroup((prevState) => ({
+                            ...prevState,
+                            groupId: event.target.value,
+                          }));
+                        }}
+                        invalid={dataAlreadyExists.group}
 
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="groupId">Group Id</label>
-                </FloatLabel>
-                <br />
-                <br />
-                <FloatLabel>
-                  <InputText
-                    id="groupName"
-                    // type="number"
-                    value={newGroup.groupName}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setNewGroup((prevState) => ({
-                        ...prevState,
-                        groupName: event.target.value,
-                      }));
-                    }}
+                        //   invalid={true}
+                      />
+                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                      <label for="groupId">Group Id</label>
+                    </FloatLabel>
+                    <br />
+                    <br />
+                    <FloatLabel>
+                      <InputText
+                        id="groupName"
+                        // type="number"
+                        value={newGroup.groupName}
+                        onChange={(event) => {
+                          // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                          setNewGroup((prevState) => ({
+                            ...prevState,
+                            groupName: event.target.value,
+                          }));
+                        }}
 
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="groupName">Group Name</label>
-                </FloatLabel>
-                <br />
-                <br />
-                <FloatLabel>
-                  <InputText
-                    id="homePage"
-                    // type="number"
-                    value={newGroup.homePage}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setNewGroup((prevState) => ({
-                        ...prevState,
-                        homePage: event.target.value,
-                      }));
-                    }}
+                        //   invalid={true}
+                      />
+                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                      <label for="groupName">Group Name</label>
+                    </FloatLabel>
+                    <br />
+                    <br />
+                    <FloatLabel>
+                      <InputText
+                        id="homePage"
+                        // type="number"
+                        value={newGroup.homePage}
+                        onChange={(event) => {
+                          // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                          setNewGroup((prevState) => ({
+                            ...prevState,
+                            homePage: event.target.value,
+                          }));
+                        }}
 
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="homePage">HomePage</label>
-                </FloatLabel>
-                <br />
-                <br />
-                <FloatLabel>
-                  <InputText
-                    id="phoneNumber"
-                    type="number"
-                    value={newGroup.phoneNumber}
-                    onChange={(event) => {
-                      const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setNewGroup((prevState) => ({
-                        ...prevState,
-                        phoneNumber: formattedValue,
-                      }));
-                    }}
+                        //   invalid={true}
+                      />
+                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                      <label for="homePage">HomePage</label>
+                    </FloatLabel>
+                    <br />
+                    <br />
+                    <FloatLabel>
+                      <InputText
+                        id="phoneNumber"
+                        type="text"
+                        value={newGroup.phoneNumber}
+                        onChange={(event) => {
+                          const inputValue = event.target.value;
+                  const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
+                  const formattedValue = numericValue.slice(0, 10); // Limit to 10 digits
+                          setNewGroup((prevState) => ({
+                            ...prevState,
+                            phoneNumber: formattedValue,
+                          }));
+                        }}
 
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="phoneNumber">Phone Number</label>
-                </FloatLabel>
-                <br />
-                <div
-                  style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
-                >
-                  Status
+                        //   invalid={true}
+                      />
+                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                      <label for="phoneNumber">Phone Number</label>
+                    </FloatLabel>
+                    <br />
+                    <div
+                      style={{
+                        margin: 0,
+                        paddingBottom: "5px",
+                        fontSize: ".9rem",
+                      }}
+                    >
+                      Status
+                    </div>
+                    <ToggleButton
+                      // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                      // style={{background:'red !important'}}
+                      // style={inactiveStyle}
+                      onLabel="Active"
+                      offLabel="Inactive"
+                      onIcon="pi pi-check"
+                      offIcon="pi pi-times"
+                      checked={newGroup.active}
+                      onChange={(e) => {
+                        setNewGroup((prevState) => ({
+                          ...prevState,
+                          active: e.value,
+                        }));
+                      }}
+                    />
+                    <br />
+                    <br />
+                    <center>
+                      {editMode && (
+                        <Button
+                          variant="contained"
+                          color="success"
+                          onClick={handleGroupSave}
+                          disabled={
+                            newGroup.groupId.length === 0 ||
+                            newGroup.groupName.length === 0
+                          }
+                        >
+                          Add
+                        </Button>
+                      )}
+                      {!editMode && (
+                        <IconButton onClick={resetGrouporDepartment}>
+                          <ReplayIcon />
+                        </IconButton>
+                      )}
+
+                      {!editMode && (
+                        <Button
+                          variant="contained"
+                          color="success"
+                          onClick={updateGroupRow}
+                        >
+                          Update
+                        </Button>
+                      )}
+
+                      {!editMode && (
+                        <Button
+                          variant="contained"
+                          color="error"
+                          onClick={() => {
+                            setConfirmDialog(true);
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      )}
+                    </center>
+                  </div>
+                  <div id="group-table">
+                    <DataTable
+                      className="UserGroupdataTableStyle"
+                      value={allGroupMap}
+                      removableSort
+                      tableStyle={{
+                        minWidth: "10rem",
+                        height: "4rem !important",
+                      }}
+                      style={{ height: "30rem", cursor: "pointer" }} //** The style is defineed in index.css */
+                      header={header}
+                      globalFilter={globalFilter}
+                      onRowClick={(e) => {
+                        if (isMergeGroupActive) return;
+                        const current_row = e.data;
+                        console.log("Event:", e);
+                        const selectedGroup = allGroupMap.find(
+                          (data) => data.groupId === current_row.groupId
+                        );
+                        if (selectedGroup) {
+                          // setUpdateGroupValue(selectedGroup);
+                          setNewGroup(selectedGroup);
+                        }
+                        setEditMode(false);
+                        console.log("Group Event:", current_row);
+                        console.log("Selected Group:", selectedGroup);
+                      }}
+                      selectionMode={"checkbox"}
+                      selection={selectedGroups}
+                      onSelectionChange={(e) => setSelectedGroups(e.value)}
+                    >
+                      {isMergeGroupActive && (
+                        <Column
+                          selectionMode="multiple"
+                          headerStyle={{ width: "3rem" }}
+                        ></Column>
+                      )}
+                      <Column
+                        field="groupId"
+                        header="Group Id"
+                        sortable
+                        style={{ width: "25%" }}
+                      ></Column>
+                      <Column
+                        field="groupName"
+                        header="Group Name"
+                        sortable
+                        style={{ width: "25%" }}
+                      ></Column>
+                      <Column
+                        field="phoneNumber"
+                        header="Phone Number"
+                        sortable
+                        style={{ width: "25%" }}
+                      ></Column>
+                      <Column
+                        field="homePage"
+                        header="Home page"
+                        sortable
+                        style={{ width: "25%" }}
+                      ></Column>
+                      <Column
+                        field="active"
+                        header="Status"
+                        sortable
+                        style={{ width: "25%" }}
+                      ></Column>
+                    </DataTable>
+                  </div>
                 </div>
-                <ToggleButton
-                  // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-                  // style={{background:'red !important'}}
-                  // style={inactiveStyle}
-                  onLabel="Active"
-                  offLabel="Inactive"
-                  onIcon="pi pi-check"
-                  offIcon="pi pi-times"
-                  checked={newGroup.active}
-                  onChange={(e) => {
-                    setNewGroup((prevState) => ({
-                      ...prevState,
-                      active: e.value,
-                    }));
-                  }}
-                />
-                <br />
-                <br />
-                <center>
-                  {editMode && (
-                    <Button
-                      variant="contained"
-                      color="success"
-                      onClick={handleGroupSave}
-                      disabled={newGroup.groupId.length===0 || newGroup.groupName.length===0}
-                    >
-                      Add
-                    </Button>
-                  )}
-                  {!editMode && <IconButton onClick={resetGrouporDepartment}>
-                    <ReplayIcon/>
-                    </IconButton>}
+              )}
 
-                  {!editMode && (
-                    <Button
-                      variant="contained"
-                      color="success"
-                       onClick={updateGroupRow}
-                    >
-                      Update
-                    </Button>
-                  )}
-
-                  {!editMode && (
-                    <Button
-                      variant="contained"
-                      color="error"
-                      onClick={()=>{setConfirmDialog(true)}}
-                    >
-                      Delete
-                    </Button>
-                  )}
-                </center>
-              </div>
-              <div id="group-table">
-              <DataTable className='UserGroupdataTableStyle'  value={allGroupMap} removableSort tableStyle={{ minWidth: '10rem',    height: "4rem !important" }}
-              style={{height:'30rem',cursor:'pointer'}} //** The style is defineed in index.css */
-              header={header}
-                                   globalFilter={globalFilter}
-                                   onRowClick={(e) => {
-                                    if(isMergeGroupActive)
-                                      return
-                                    const current_row=e.data
-                                    console.log("Event:",e)
-                                    const selectedGroup = allGroupMap.find(
-                                      (data) => data.groupId === current_row.groupId
-                                    );
-                                    if (selectedGroup) {
-                                      // setUpdateGroupValue(selectedGroup);
-                                      setNewGroup(selectedGroup);
-                                    }
-                                    setEditMode(false)
-                                    console.log("Group Event:", current_row);
-                                    console.log("Selected Group:", selectedGroup);
-                                  }}
-
-                                  selectionMode={'checkbox'} selection={selectedGroups} onSelectionChange={(e) => setSelectedGroups(e.value)}
-              
-              >
-               { isMergeGroupActive && <Column selectionMode="multiple" headerStyle={{ width: '3rem' }}></Column>}
-                <Column field="groupId" header="Group Id" sortable style={{ width: '25%' }}></Column>
-                <Column field="groupName" header="Group Name" sortable style={{ width: '25%' }}></Column>
-                <Column field="phoneNumber" header="Phone Number" sortable style={{ width: '25%' }}></Column>
-                <Column field="homePage" header="Home page" sortable style={{ width: '25%' }}></Column>
-                <Column field="active" header="Status" sortable style={{ width: '25%' }}></Column>
-            </DataTable>
-              </div>
-              </div>
-            )}
-
-            {isGroupOrDepartmentEdit === 2 && (
-              <div style={{display:'flex'}}>
-              <div id="edit-department">
-                {/* <br />
+              {isGroupOrDepartmentEdit === 2 && (
+                <div style={{ display: "flex" }}>
+                  <div id="edit-department">
+                    {/* <br />
                 <Dropdown
                   value={allDepartments.find(
                     (data) => data.deptId === updateDepartmentValue.deptId
@@ -1694,555 +1775,584 @@ const handleBack = () => {
                   optionLabel="deptName"
                 />
                 <br /> */}
-                <br />
+                    <br />
 
-                <FloatLabel>
-                  <InputText
-                    id="deptId"
-                    // type="number"
-                    value={newDepartment.deptId}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setNewDepartment((prevState) => ({
-                        ...prevState,
-                        deptId: event.target.value,
-                      }));
-                    }}
-                    invalid={dataAlreadyExists.department}
+                    <FloatLabel>
+                      <InputText
+                        id="deptId"
+                        // type="number"
+                        value={newDepartment.deptId}
+                        onChange={(event) => {
+                          // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                          setNewDepartment((prevState) => ({
+                            ...prevState,
+                            deptId: event.target.value,
+                          }));
+                        }}
+                        invalid={dataAlreadyExists.department}
 
+                        //   invalid={true}
+                      />
+                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                      <label for="deptId">Department Id</label>
+                    </FloatLabel>
+                    <br />
+                    <FloatLabel>
+                      <InputText
+                        id="deptName"
+                        // type="number"
+                        value={newDepartment.deptName}
+                        onChange={(event) => {
+                          // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                          setNewDepartment((prevState) => ({
+                            ...prevState,
+                            deptName: event.target.value,
+                          }));
+                        }}
 
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="deptId">Department Id</label>
-                </FloatLabel>
-                <br />
-                <FloatLabel>
-                  <InputText
-                    id="deptName"
-                    // type="number"
-                    value={newDepartment.deptName}
-                    onChange={(event) => {
-                      // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                      setNewDepartment((prevState) => ({
-                        ...prevState,
-                        deptName: event.target.value,
-                      }));
-                    }}
+                        //   invalid={true}
+                      />
+                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                      <label for="deptName">Department Name</label>
+                    </FloatLabel>
+                    <br />
+                    {editMode && (
+                      <Button
+                        variant="contained"
+                        color="success"
+                        onClick={handleDepartmentSave}
+                        disabled={
+                          newDepartment.deptId.length === 0 ||
+                          newDepartment.deptName.length === 0
+                        }
+                      >
+                        Add
+                      </Button>
+                    )}
 
-                    //   invalid={true}
-                  />
-                  {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                  <label for="deptName">Department Name</label>
-                </FloatLabel>
-                <br />
-                {editMode&&
-                <Button
-                  variant="contained"
-                  color="success"
-                  onClick={handleDepartmentSave}
-                  disabled={newDepartment.deptId.length===0 || newDepartment.deptName.length===0}
-                >
-                  Add
-                </Button>}
+                    {!editMode && (
+                      <IconButton onClick={resetGrouporDepartment}>
+                        <ReplayIcon />
+                      </IconButton>
+                    )}
 
-                {!editMode && <IconButton onClick={resetGrouporDepartment}>
-                    <ReplayIcon/>
-                    </IconButton>}
+                    {!editMode && (
+                      <Button
+                        variant="contained"
+                        color="success"
+                        onClick={handleDepartmentRowUpdate}
+                      >
+                        Update
+                      </Button>
+                    )}
 
-
-                {!editMode&& (
-                    <Button
-                      variant="contained"
-                      color="success"
-                       onClick={handleDepartmentRowUpdate}
+                    {!editMode && (
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={() => {
+                          setConfirmDialog(true);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                  </div>
+                  <div>
+                    <DataTable
+                      className="UserGroupdataTableStyle"
+                      value={allDepartments}
+                      removableSort
+                      tableStyle={{
+                        minWidth: "50rem",
+                        height: "4rem !important",
+                      }}
+                      style={{ height: "30rem", cursor: "pointer" }}
+                      header={header}
+                      globalFilter={globalFilter}
+                      onRowClick={(e) => {
+                        const current_row = e.data;
+                        console.log("Event:", e);
+                        const selectedDepartment = allDepartments.find(
+                          (data) => data.deptId === current_row.deptId
+                        );
+                        if (selectedDepartment) {
+                          // setUpdateGroupValue(selectedGroup);
+                          setNewDepartment(selectedDepartment);
+                        }
+                        setEditMode(false);
+                        console.log("Group Event:", current_row);
+                        console.log("Selected Department:", selectedDepartment);
+                      }}
                     >
-                      Update
-                    </Button>
-                  )}
-
-                  {!editMode && (
-                    <Button
-                      variant="contained"
-                      color="error"
-                      onClick={()=>{setConfirmDialog(true)}}
-                    >
-                      Delete
-                    </Button>
-                  )}
-              </div>
-              <div>
-                 
-                    <DataTable className='UserGroupdataTableStyle'  value={allDepartments} removableSort tableStyle={{ minWidth: '50rem',    height: "4rem !important" }}
-              style={{height:'30rem',cursor:'pointer'}}
-              header={header}
-                                   globalFilter={globalFilter}
-                                   onRowClick={(e) => {
-                                    const current_row=e.data
-                                    console.log("Event:",e)
-                                    const selectedDepartment = allDepartments.find(
-                                      (data) => data.deptId === current_row.deptId
-                                    );
-                                    if (selectedDepartment) {
-                                      // setUpdateGroupValue(selectedGroup);
-                                      setNewDepartment(selectedDepartment);
-                                    }
-                                    setEditMode(false)
-                                    console.log("Group Event:", current_row);
-                                    console.log("Selected Department:", selectedDepartment);
-                                  }}
-              
-              >
-                <Column field="deptId" header="Department Id" sortable style={{ width: '25%' }}></Column>
-                <Column field="deptName" header="Department Name" sortable style={{ width: '25%' }}></Column>
-               
-            </DataTable>
-              </div>
-              </div>
-            )}
-          </Dialog>
-        </TabPanel>
-
-        <TabPanel value="2">
-          <div>
-            <div
-              style={{
-                marginBottom: "1rem",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <div style={{ marginRight: "1rem" }}>
-                First Log in required password change
-              </div>
-              <div>
-                <ToggleButton
-                  onLabel="Yes"
-                  offLabel="No"
-                  onIcon="pi pi-check"
-                  offIcon="pi pi-times"
-                  checked={userDetails.firstLoginRequired}
-                  onChange={(e) => {
-                    setUserDetails((prevState) => ({
-                      ...prevState,
-                      firstLoginRequired: e.value,
-                    }));
-                  }}
-                />
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                marginTop: "1rem",
-              }}
-            >
-              <div style={{ marginRight: "1rem" }}>
-                Password Expiry Duration (days)
-              </div>
-              <div>
-                <InputNumber
-                  value={userDetails.passwordExpiryDuration}
-                  onValueChange={(e) => {
-                    setUserDetails((prevState) => ({
-                      ...prevState,
-                      passwordExpiryDuration: e.value,
-                    }));
-                  }}
-                  min={0}
-                  showButtons
-                  style={{ marginLeft: "0.5rem" }}
-                />
-              </div>
-            </div>
-          </div>
-        </TabPanel>
-
-        <TabPanel value="3">
-          <div>
-            <h3>OP360 Pages</h3>
-            <ListBox
-              filter
-              multiple
-              value={userDetails.workflowAllottedPageList.map(
-                (item) => item.page
+                      <Column
+                        field="deptId"
+                        header="Department Id"
+                        sortable
+                        style={{ width: "25%" }}
+                      ></Column>
+                      <Column
+                        field="deptName"
+                        header="Department Name"
+                        sortable
+                        style={{ width: "25%" }}
+                      ></Column>
+                    </DataTable>
+                  </div>
+                </div>
               )}
-              onChange={(e) => {
-                setUserDetails((prevState) => {
-                  const updatedDetails = {
+            </Dialog>
+          </TabPanel>
+
+          <TabPanel value="2">
+            <div>
+              <div
+                style={{
+                  marginBottom: "1rem",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                <div style={{ marginRight: "1rem" }}>
+                  First Log in required password change
+                </div>
+                <div>
+                  <ToggleButton
+                    onLabel="Yes"
+                    offLabel="No"
+                    onIcon="pi pi-check"
+                    offIcon="pi pi-times"
+                    checked={userDetails.firstLoginRequired}
+                    onChange={(e) => {
+                      setUserDetails((prevState) => ({
+                        ...prevState,
+                        firstLoginRequired: e.value,
+                      }));
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginTop: "1rem",
+                }}
+              >
+                <div style={{ marginRight: "1rem" }}>
+                  Password Expiry Duration (days)
+                </div>
+                <div>
+                  <InputNumber
+                    value={userDetails.passwordExpiryDuration}
+                    onValueChange={(e) => {
+                      setUserDetails((prevState) => ({
+                        ...prevState,
+                        passwordExpiryDuration: e.value,
+                      }));
+                    }}
+                    min={0}
+                    showButtons
+                    style={{ marginLeft: "0.5rem" }}
+                  />
+                </div>
+              </div>
+            </div>
+          </TabPanel>
+
+          <TabPanel value="3">
+            <div>
+              <h3>OP360 Pages</h3>
+              <ListBox
+                filter
+                multiple
+                value={userDetails.workflowAllottedPageList.map(
+                  (item) => item.page
+                )}
+                onChange={(e) => {
+                  setUserDetails((prevState) => {
+                    const updatedDetails = {
+                      ...prevState,
+                      workflowAllottedPageList: e.value.map((val) => {
+                        return prevState.allWorkflowPageList.find(
+                          (item) => item.page === val
+                        );
+                      }),
+                    };
+                    const newAllottedPages = [
+                      ...new Set([
+                        ...updatedDetails.workflowAllottedPageList,
+                        ...updatedDetails.g360AllottedPageList,
+                      ]),
+                    ];
+                    return {
+                      ...updatedDetails,
+                      allotedPages: newAllottedPages,
+                    };
+                  });
+                }}
+                options={
+                  userDetails?.allWorkflowPageList
+                    ? Array.from(userDetails.allWorkflowPageList).map(
+                        (item) => item.page
+                      )
+                    : []
+                }
+                itemTemplate={(option) => {
+                  const item = userDetails.allWorkflowPageList.find(
+                    (item) => item.page === option
+                  );
+                  return (
+                    <div>
+                      <input
+                        type="checkbox"
+                        checked={userDetails.workflowAllottedPageList.some(
+                          (selectedItem) => selectedItem.page === item.page
+                        )}
+                        readOnly
+                        style={{ marginRight: "0.5rem" }}
+                      />
+                      {item.aliasName}
+                    </div>
+                  );
+                }}
+              />
+            </div>
+
+            <div>
+              <h3>G360 Pages</h3>
+              <ListBox
+                filter
+                multiple
+                value={userDetails.g360AllottedPageList.map(
+                  (item) => item.page
+                )}
+                onChange={(e) => {
+                  setUserDetails((prevState) => {
+                    const updatedDetails = {
+                      ...prevState,
+                      g360AllottedPageList: e.value.map((val) => {
+                        return prevState.allG360PageList.find(
+                          (item) => item.page === val
+                        );
+                      }),
+                    };
+                    const newAllottedPages = [
+                      ...new Set([
+                        ...updatedDetails.workflowAllottedPageList,
+                        ...updatedDetails.g360AllottedPageList,
+                      ]),
+                    ];
+                    return {
+                      ...updatedDetails,
+                      allotedPages: newAllottedPages,
+                    };
+                  });
+                }}
+                options={
+                  userDetails?.allG360PageList
+                    ? Array.from(userDetails.allG360PageList).map(
+                        (item) => item.page
+                      )
+                    : []
+                }
+                itemTemplate={(option) => {
+                  const item = userDetails.allG360PageList.find(
+                    (item) => item.page === option
+                  );
+                  return (
+                    <div>
+                      <input
+                        type="checkbox"
+                        checked={userDetails.g360AllottedPageList.some(
+                          (selectedItem) => selectedItem.page === item.page
+                        )}
+                        readOnly
+                        style={{ marginRight: "0.5rem" }}
+                      />
+                      {item.aliasName}
+                    </div>
+                  );
+                }}
+              />
+            </div>
+          </TabPanel>
+
+          <TabPanel value="4">
+            <div>
+              <h3>OP360 Homepage</h3>
+              <Dropdown
+                value={userDetails.workFlowHomePage}
+                onChange={(e) => {
+                  setUserDetails((prevState) => ({
                     ...prevState,
-                    workflowAllottedPageList: e.value.map((val) => {
-                      return prevState.allWorkflowPageList.find(
-                        (item) => item.page === val
-                      );
-                    }),
-                  };
-                  const newAllottedPages = [
-                    ...new Set([
-                      ...updatedDetails.workflowAllottedPageList,
-                      ...updatedDetails.g360AllottedPageList,
-                    ]),
-                  ];
-                  return {
-                    ...updatedDetails,
-                    allotedPages: newAllottedPages,
-                  };
-                });
-              }}
-              options={
-                userDetails?.allWorkflowPageList
-                  ? Array.from(userDetails.allWorkflowPageList).map(
-                      (item) => item.page
-                    )
-                  : []
-              }
-              itemTemplate={(option) => {
-                const item = userDetails.allWorkflowPageList.find(
-                  (item) => item.page === option
-                );
-                return (
-                  <div>
-                    <input
-                      type="checkbox"
-                      checked={userDetails.workflowAllottedPageList.some(
-                        (selectedItem) => selectedItem.page === item.page
-                      )}
-                      readOnly
-                      style={{ marginRight: "0.5rem" }}
-                    />
-                    {item.aliasName}
-                  </div>
-                );
-              }}
-            />
-          </div>
+                    workFlowHomePage: e.value,
+                  }));
+                }}
+                options={userDetails.workflowAllottedPageList.map((item) => ({
+                  label: item.aliasName,
+                  value: item.page,
+                }))}
+                placeholder="Select an OP360 Homepage"
+              />
+            </div>
 
-          <div>
-            <h3>G360 Pages</h3>
-            <ListBox
-              filter
-              multiple
-              value={userDetails.g360AllottedPageList.map((item) => item.page)}
-              onChange={(e) => {
-                setUserDetails((prevState) => {
-                  const updatedDetails = {
+            <div>
+              <h3>G360 Homepage</h3>
+              <Dropdown
+                value={userDetails.g360HomePage}
+                onChange={(e) => {
+                  setUserDetails((prevState) => ({
                     ...prevState,
-                    g360AllottedPageList: e.value.map((val) => {
-                      return prevState.allG360PageList.find(
-                        (item) => item.page === val
-                      );
-                    }),
-                  };
-                  const newAllottedPages = [
-                    ...new Set([
-                      ...updatedDetails.workflowAllottedPageList,
-                      ...updatedDetails.g360AllottedPageList,
-                    ]),
-                  ];
-                  return {
-                    ...updatedDetails,
-                    allotedPages: newAllottedPages,
-                  };
-                });
-              }}
-              options={
-                userDetails?.allG360PageList
-                  ? Array.from(userDetails.allG360PageList).map(
-                      (item) => item.page
-                    )
-                  : []
-              }
-              itemTemplate={(option) => {
-                const item = userDetails.allG360PageList.find(
-                  (item) => item.page === option
-                );
-                return (
-                  <div>
-                    <input
-                      type="checkbox"
-                      checked={userDetails.g360AllottedPageList.some(
-                        (selectedItem) => selectedItem.page === item.page
-                      )}
-                      readOnly
-                      style={{ marginRight: "0.5rem" }}
-                    />
-                    {item.aliasName}
-                  </div>
-                );
-              }}
-            />
-          </div>
-        </TabPanel>
-
-        <TabPanel value="4">
-          <div>
-            <h3>OP360 Homepage</h3>
-            <Dropdown
-              value={userDetails.workFlowHomePage}
-              onChange={(e) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  workFlowHomePage: e.value,
-                }));
-              }}
-              options={userDetails.workflowAllottedPageList.map((item) => ({
-                label: item.aliasName,
-                value: item.page,
-              }))}
-              placeholder="Select an OP360 Homepage"
-            />
-          </div>
-
-          <div>
-            <h3>G360 Homepage</h3>
-            <Dropdown
-              value={userDetails.g360HomePage}
-              onChange={(e) => {
-                setUserDetails((prevState) => ({
-                  ...prevState,
-                  g360HomePage: e.value,
-                }));
-              }}
-              options={userDetails.g360AllottedPageList.map((item) => ({
-                label: item.aliasName,
-                value: item.page,
-              }))}
-              placeholder="Select a G360 Homepage"
-            />
-          </div>
-        </TabPanel>
-
-        <TabPanel value="5">
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>Email</div>
-            <div>{userDetails.userId}</div>
-          </div>
-
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
-              UserName
+                    g360HomePage: e.value,
+                  }));
+                }}
+                options={userDetails.g360AllottedPageList.map((item) => ({
+                  label: item.aliasName,
+                  value: item.page,
+                }))}
+                placeholder="Select a G360 Homepage"
+              />
             </div>
-            <div>{userDetails.userName}</div>
-          </div>
+          </TabPanel>
 
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
-              Phone Number
-            </div>
-            <div>{userDetails.phone}</div>
-          </div>
-
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
-              User Department
-            </div>
-            <div>{userDetails?.department?.deptName}</div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              marginBottom: "20px",
-            }}
-          >
+          <TabPanel value="5">
             <div
               style={{
-                minWidth: "170px",
-                fontWeight: "bold",
-                marginBottom: "5px",
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
               }}
             >
-              UserGroups
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>Email</div>
+              <div>{userDetails.userId}</div>
             </div>
+
+            <div
+              style={{
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+                UserName
+              </div>
+              <div>{userDetails.userName}</div>
+            </div>
+
+            <div
+              style={{
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+                Phone Number
+              </div>
+              <div>{userDetails.phone}</div>
+            </div>
+
+            <div
+              style={{
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+                User Department
+              </div>
+              <div>{userDetails?.department?.deptName}</div>
+            </div>
+
             <div
               style={{
                 display: "flex",
                 flexDirection: "row",
-                flexWrap: "wrap",
+                alignItems: "center",
+                marginBottom: "20px",
               }}
             >
-              {userDetails.group.map((page, index) => (
-                <Chip key={index} label={page.groupName} />
-              ))}
+              <div
+                style={{
+                  minWidth: "170px",
+                  fontWeight: "bold",
+                  marginBottom: "5px",
+                }}
+              >
+                UserGroups
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                }}
+              >
+                {userDetails.group.map((page, index) => (
+                  <Chip key={index} label={page.groupName} />
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              marginBottom: "20px",
-            }}
-          >
-            <div
-              style={{
-                minWidth: "170px",
-                fontWeight: "bold",
-                marginBottom: "5px",
-              }}
-            >
-              Alloted Pages
-            </div>
             <div
               style={{
                 display: "flex",
                 flexDirection: "row",
-                flexWrap: "wrap",
+                alignItems: "center",
+                marginBottom: "20px",
               }}
             >
-              {userDetails?.allotedPages?.map((group, index) => (
-                <Chip key={index} label={group?.page} />
-              ))}
+              <div
+                style={{
+                  minWidth: "170px",
+                  fontWeight: "bold",
+                  marginBottom: "5px",
+                }}
+              >
+                Alloted Pages
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                }}
+              >
+                {userDetails?.allotedPages?.map((group, index) => (
+                  <Chip key={index} label={group?.page} />
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
-              Green360 Homepage
+            <div
+              style={{
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+                Green360 Homepage
+              </div>
+              <div>{userDetails.g360HomePage}</div>
             </div>
-            <div>{userDetails.g360HomePage}</div>
-          </div>
 
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
-              OP360 Homepage
+            <div
+              style={{
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+                OP360 Homepage
+              </div>
+              <div>{userDetails.workFlowHomePage}</div>
             </div>
-            <div>{userDetails.workFlowHomePage}</div>
-          </div>
 
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>
-              Green360 Admin
+            <div
+              style={{
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+                Green360 Admin
+              </div>
+              {userDetails.g360Admin ? (
+                <CheckCircleOutlineIcon style={{ color: "green" }} />
+              ) : (
+                <CancelIcon style={{ color: "red" }} />
+              )}
             </div>
-            {userDetails.g360Admin ? (
-              <CheckCircleOutlineIcon style={{ color: "green" }} />
-            ) : (
-              <CancelIcon style={{ color: "red" }} />
-            )}
-          </div>
 
-          <div
-            style={{
-              marginBottom: "20px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <div style={{ minWidth: "170px", fontWeight: "bold" }}>Status</div>
-            {userDetails.active ? (
-              <CheckCircleOutlineIcon style={{ color: "green" }} />
-            ) : (
-              <CancelIcon style={{ color: "red" }} />
-            )}
-          </div>
+            <div
+              style={{
+                marginBottom: "20px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ minWidth: "170px", fontWeight: "bold" }}>
+                Status
+              </div>
+              {userDetails.active ? (
+                <CheckCircleOutlineIcon style={{ color: "green" }} />
+              ) : (
+                <CancelIcon style={{ color: "red" }} />
+              )}
+            </div>
 
-          <center>
+            <center>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleSaveOrUpdateUser}
+                // disabled={tabValue === "1"}
+              >
+                {location.state?.userId ? "Update" : "Create"} User
+              </Button>
+            </center>
+          </TabPanel>
+        </TabContext>
+        {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: tabValue === "1" ? "flex-end" : "space-between",
+            marginTop: "1rem",
+          }}
+        >
+          {tabValue !== "1" && (
             <Button
               variant="contained"
               color="primary"
-              onClick={handleSaveOrUpdateUser}
-              // disabled={tabValue === "1"}
+              onClick={handleBack}
+              disabled={tabValue === "1"}
             >
-              {location.state?.userId ? "Update" : "Create"} User
+              Back
             </Button>
-          </center>
-        </TabPanel>
-      </TabContext>
-      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: tabValue === "1" ? "flex-end" : "space-between",
-          marginTop: "1rem",
-        }}
-      >
-        {tabValue !== "1" && (
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleBack}
-            disabled={tabValue === "1"}
-          >
-            Back
-          </Button>
-        )}
-        {tabValue !== "5" && (
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleChange}
-            disabled={tabValue === "5"}
-          >
-            Next
-          </Button>
-        )}
-      </div>
+          )}
+          {tabValue !== "5" && (
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleChange}
+              disabled={tabValue === "5"}
+            >
+              Next
+            </Button>
+          )}
+        </div>
 
-      <SnackbarComponent
-      openPopup={snackbarOpen}
-      setOpenPopup={setSnackbarOpen}
-      dialogMessage={snackbarMessage}
-      snackbarSeverity={snackbarSeverity}
-      /> 
+        <SnackbarComponent
+          openPopup={snackbarOpen}
+          setOpenPopup={setSnackbarOpen}
+          dialogMessage={snackbarMessage}
+          snackbarSeverity={snackbarSeverity}
+        />
 
-<div>
-    <CustomDialog
-    open={confirmDialog}
-    setOpen={setConfirmDialog}
-    proceedButtonText={"Delete"}
-    cancelButtonText={"Cancel"}
-    proceedButtonClick={isGroupOrDepartmentEdit === 1 ? deleteGroupRow : isGroupOrDepartmentEdit === 2 ? deleteDepartmentRow: undefined}
-    />
-
-    </div>      
-    </Box>
+        <div>
+          <CustomDialog
+            open={confirmDialog}
+            setOpen={setConfirmDialog}
+            proceedButtonText={"Delete"}
+            cancelButtonText={"Cancel"}
+            proceedButtonClick={
+              isGroupOrDepartmentEdit === 1
+                ? deleteGroupRow
+                : isGroupOrDepartmentEdit === 2
+                ? deleteDepartmentRow
+                : undefined
+            }
+          />
+        </div>
+      </Box>
     </Container>
   );
 }
