@@ -1,5 +1,6 @@
 import {
   Avatar,
+  Badge,
   Box,
   Button,
   ButtonGroup,
@@ -89,6 +90,7 @@ const JobPerformer = () => {
   const [statsModal,setStatsModal]=useState(false)
   //State to call use effect on change
   const [renderTrigger,setRenderTrigger]=useState(0)
+  const [badgeValue,setBadgeValue]=useState({individualbadgeValue:0,groupbadgeValue:0,departmentbadgeValue:0})
   
   //const performer='ashok.singh@greenwave.co.in'
   const user = sessionStorage.getItem("username");
@@ -420,7 +422,10 @@ console.log("Matching Object : ",matchingObjects)
   //},10000)
 
 
-  
+  useEffect(()=>{
+    console.log("Badge value::",badgeValue)
+  },[badgeValue])
+
   useEffect(()=>console.log("Seleccted date in use effect:",selectedDate),[selectedDate])
 
   return (
@@ -470,7 +475,8 @@ console.log("Matching Object : ",matchingObjects)
                     }
                     {!showCalendar &&
                     <ButtonGroup variant="outlined" aria-label="Basic button group" sx={{marginLeft:'30vw'}}>
-                      {tableType==="Individual" &&
+                      <Badge  badgeContent={badgeValue.individualbadgeValue} color="success">
+                        {tableType==="Individual" &&
                         <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Individual')}}>
                           Individual
                         </Button>
@@ -480,6 +486,9 @@ console.log("Matching Object : ",matchingObjects)
                           Individual
                         </Button>
                         }
+                        </Badge>
+                        <Badge badgeContent={badgeValue.groupbadgeValue} color="success">
+                    
                         {tableType==="Group" &&
                         <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Group')}}>
                           Group
@@ -489,7 +498,9 @@ console.log("Matching Object : ",matchingObjects)
                         <Button component="label" color="primary" onClick={()=>{setTableType('Group')}}>
                           Group
                         </Button>
-                    } 
+                    } </Badge>
+                    <Badge badgeContent={badgeValue.departmentbadgeValue} color="success">
+                    
                     {tableType==="Department" &&
                         <Button component="label"  variant="contained" color="primary" onClick={()=>{setTableType('Department')}}>
                           Department
@@ -502,6 +513,7 @@ console.log("Matching Object : ",matchingObjects)
                           Department
                         </Button>
                       }
+                      </Badge>
                       </ButtonGroup>
                     }
                     &nbsp;&nbsp;
@@ -573,6 +585,7 @@ console.log("Matching Object : ",matchingObjects)
                                 <AcitivityDetailTable
                                 tableType={tableType}
                                 setTableType={setTableType}
+                                setBadgeValue={setBadgeValue}
                                   filter={filter}
                                   renderTrigger={renderTrigger}
                                   setRenderTrigger={setRenderTrigger}
@@ -590,6 +603,7 @@ console.log("Matching Object : ",matchingObjects)
                                 <AcitivityDetailTable
                                   filter={filter}
                                   tableType={tableType}
+                                  setBadgeValue={setBadgeValue}
                                 setTableType={setTableType}
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
@@ -606,6 +620,7 @@ console.log("Matching Object : ",matchingObjects)
                               <TabPanel value="3">
                                 <AcitivityDetailTable
                                 tableType={tableType}
+                                setBadgeValue={setBadgeValue}
                                 setTableType={setTableType}
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
@@ -629,6 +644,7 @@ console.log("Matching Object : ",matchingObjects)
                             <AcitivityDetailTable 
                             tableType={tableType}
                             setTableType={setTableType}
+                            setBadgeValue={setBadgeValue}
                               setRenderTrigger={setRenderTrigger}
                               renderTrigger={renderTrigger}
                               filter={filter}
