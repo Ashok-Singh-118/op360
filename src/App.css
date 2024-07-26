@@ -14,7 +14,9 @@ body{
   .pageHeader{
     position: relative;
   }
-  
+  .forBorderRadius.p-stepper .p-stepper-panels{
+    border-radius: 1rem;
+  }
 
 
   /* Common Style */

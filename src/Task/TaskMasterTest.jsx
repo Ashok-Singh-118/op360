@@ -759,12 +759,21 @@ export default function TaskMaster() {
 
   const renderHeader = () => {
     return (
-      <div className="table-header">
+      <div
+        className="table-header"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          margin: "0rem 0.8rem",
+        }}
+      >
         <h4 className="mx-0 my-1">Manage Tasks</h4>
         <span className="p-input-icon-right">
           <i className="pi pi-search" />
           <InputText
             type="search"
+            className="p-inputtext-sm"
             onInput={(e) => setGlobalFilter(e.target.value)}
             placeholder="Keyword Search"
           />
@@ -1144,8 +1153,8 @@ export default function TaskMaster() {
             //className="fab-animation"
             style={{
               position: "fixed",
-              bottom: 16,
-              right: 16,
+              bottom: 50,
+              right: 50,
               animation: "fadeIn 0.5s ease-in-out",
             }}
             onClick={() => {
