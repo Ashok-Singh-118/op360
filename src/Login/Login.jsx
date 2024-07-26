@@ -227,11 +227,11 @@ function Login() {
   return (
     <Container maxWidth="lg" sx={{ padding: "0" }}>
       <Box
-        sx={{
-          width: "100vw",
-          height: "100vh",
-          backgroundSize: "cover",
-        }}
+      // sx={{
+      //   width: "100vw",
+      //   height: "100vh",
+      //   backgroundSize: "cover",
+      // }}
       >
         <Box
           sx={{

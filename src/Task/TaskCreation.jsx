@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Box,
+  Chip,
   CircularProgress,
   Divider,
   Fab,
@@ -1199,12 +1200,20 @@ export default function TaskCreation({ dbTaskDetails }) {
       {showCreation ? (
         <>
           <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
-            <div style={{ background: "white", marginLeft: "4%" }}>
+            <div
+              style={{
+                background: "white",
+                marginLeft: "4%",
+                borderRadius:"1rem",
+                boxShadow:
+                  "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
+              }}
+            >
               <Card>
                 <div>
                   <div
                     style={{
-                      padding: "0.3rem 0.7rem",
+                      padding: "0.4rem 0.7rem",
                       display: "flex",
                       alignItems: "center",
                       columnGap: "0.3rem",
@@ -1221,7 +1230,20 @@ export default function TaskCreation({ dbTaskDetails }) {
                     </IconButton>
 
                     <Typography sx={{ fontWeight: 600, fontSize: "0.8rem" }}>
-                      Create Task
+                      {dbTaskDetails ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.6rem",
+                          }}
+                        >
+                          <Typography>Edit Task </Typography>
+                          <Chip label={dbTaskDetails.taskName} />
+                        </div>
+                      ) : (
+                        "Create Task"
+                      )}
                     </Typography>
                   </div>
                   <Divider />
@@ -1229,11 +1251,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                     ref={stepperRef}
                     style={{ flexBasis: "50rem" }}
                     linear
+                    className="forBorderRadius"
                   >
                     <StepperPanel header="Task Creation">
                       <div
                         //  className="flex flex-column h-12rem"
-                        style={{ height: "65vh" }}
+                        style={{ height: "63vh" }}
                       >
                         {/* <center> */}
                         {/* <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium"> */}
@@ -1313,6 +1336,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           label="Save as Draft & Proceed"
                           icon="pi pi-arrow-right"
                           iconPos="right"
+                          rounded
                           onClick={handleSaveDraftTask}
                         />
                       </div>
@@ -1321,7 +1345,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                       <div>
                         <div
                           // className="flex flex-column h-12rem"
-                          style={{ height: "65vh", backgroundColor: "#F8F8F8" }}
+                          style={{ height: "62vh", backgroundColor: "#F8F8F8" }}
                         >
                           {/* <div className="border-2 border-dashed surface-border border-round surface-ground flex-auto flex justify-content-center align-items-center font-medium"> */}
                           <ReactFlow
