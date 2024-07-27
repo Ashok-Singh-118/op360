@@ -40,6 +40,7 @@ import JobDetailForModal from "./JobDetailsForModal";
 import RepeatJob from "./RepeatJob";
 import dayjs from "dayjs";
 import {
+  geAllJobsByTenant,
   getAllCalendarAssignedEvents,
   getAllDepartmentMap,
   getOnEventClickJob,
@@ -178,7 +179,9 @@ const JobAssign = () => {
 
   //for showing something is getting processed
   const [isLoading, setIsLoading] = useState(false);
-  //for framer motion
+  
+
+  const [allJobs,setAllJobs]=useState([])
 
   const handleReset = () => {
     setActiveStep(0);
@@ -289,11 +292,21 @@ const JobAssign = () => {
     setAllGroupedUsersData(allgroup_data);
   };
 
+  const fetchAllJobs=async()=>
+  {
+    const jobs=await geAllJobsByTenant();
+    if(jobs)
+    {
+      setAllJobs(jobs);
+    }
+  }
+
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
     // fetchDepartmentMapDetails();
      fetchAllUserGroupData();
     fetchAllCalendarEvents();
+    fetchAllJobs();
   }, []);
 
   useEffect(() => {
@@ -741,7 +754,7 @@ const JobAssign = () => {
     return true;
   };
 
-  const handleNext = () => {
+  const handleNext = async() => {
     // let newSkipped = skipped;
     // if (isStepSkipped(activeStep)) {
     //   newSkipped = new Set(newSkipped.values());
@@ -798,6 +811,15 @@ const JobAssign = () => {
         setSnackbarOpen(true);
         return;
       } else {
+        const foundJobName=allJobs.some(data=>data?.jobName?.trim()?.toLowerCase()===currentJobName?.toLowerCase()?.trim())
+        if(foundJobName)
+        {
+          setValidationForJobDetailsForModal(true)
+          setSeverityText("Job Name already exists ! ");
+          setSeverityType("error");
+          setSnackbarOpen(true);
+          return;
+        }
         setActiveStep((prevActiveStep) => prevActiveStep + 1);
       }
     }
@@ -1894,7 +1916,13 @@ try{
                           >
                             Save
                           </Button>
-                          {isSaveDisabled && <CircularProgress />}
+                          {/* {isSaveDisabled && <CircularProgress />} */}
+                          {isSaveDisabled && <RotatingLines
+                        visible={true}
+                        height="25"
+                        width="25"
+                        strokeWidth="5"
+                      />}
                         </Box>
                       </React.Fragment>
                     )}

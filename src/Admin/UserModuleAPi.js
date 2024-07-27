@@ -64,39 +64,39 @@ export const getAllUserGroupsData = async () => {
     }
   };
 
-  export const fetchTransactions = (userId) => {
+  // export const fetchTransactions = (userId) => {
 
-    const usersDataUrl =
-    "http://localhost:8082/usermodule/gettransactionbyuserid?userId="+userId;
+  //   const usersDataUrl =
+  //   "http://localhost:8082/usermodule/gettransactionbyuserid?userId="+userId;
 
-    const newColors = ["#ff6f00", "#0097a7"];
+  //   const newColors = ["#ff6f00", "#0097a7"];
 
 
-    const fetchData = async () => {
-      const options = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+  //   const fetchData = async () => {
+  //     const options = {
+  //       method: "GET",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     };
 
-      await fetch(usersDataUrl, options)
-        .then((resp) => resp.json())
-        .then((data) => {
-          let userDataPayload = data;
-          // console.log("userDataPayload", userDataPayload);
-          // data.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
-          let modifiedPayload = userDataPayload.map((row, idx) => {
-            row = { ...row, avatarBgColor: newColors[idx % 2] };
-            return row;
-          });
-          // setRows(modifiedPayload);
-        });
-    };
+  //     await fetch(usersDataUrl, options)
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         let userDataPayload = data;
+  //         // console.log("userDataPayload", userDataPayload);
+  //         // data.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+  //         let modifiedPayload = userDataPayload.map((row, idx) => {
+  //           row = { ...row, avatarBgColor: newColors[idx % 2] };
+  //           return row;
+  //         });
+  //         // setRows(modifiedPayload);
+  //       });
+  //   };
 
-    fetchData();
-  }
+  //   fetchData();
+  // }
 
 
   export const getAllGroupDetails= async () => {
@@ -108,10 +108,10 @@ export const getAllUserGroupsData = async () => {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
         });
-        console.log("Current Response for All Users : ",response)
+        console.log("Current Response for getAllGroupDetails : ",response)
         if(response.status===200)
         {
-          console.log("Current response for All Users  : ",response.data)
+          console.log("Current response for getAllGroupDetails  : ",response.data)
           // let approverList=[];
           // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))
@@ -122,7 +122,7 @@ export const getAllUserGroupsData = async () => {
         return response.data;
         }
       } catch (error) {
-        console.error("Error fetching Approver List:", error);
+        console.error("Error fetching getAllGroupDetailst:", error);
         // return null;
       }
     
@@ -153,7 +153,7 @@ export const getAllUserGroupsData = async () => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error fetching Approver List:", error);
+      console.error("Error fetching getAllDepartmentDetails:", error);
       // return null;
     }
   }
@@ -168,7 +168,7 @@ export const getAllUserGroupsData = async () => {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
         });
-        console.log("Current Response for All Users : ",response)
+        console.log("Current Response for saveUser : ",response)
         if(response.status===200)
         {
           // console.log("Current response for All Users  : ",response.data)
@@ -183,7 +183,7 @@ export const getAllUserGroupsData = async () => {
         return true;
         }
       } catch (error) {
-        console.error("Error fetching Approver List:", error);
+        console.error("Error fetching saveUser:", error);
         // return null;
       }
     }
@@ -254,7 +254,7 @@ export const getAllUserGroupsData = async () => {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
         });
-        console.log("Current Response for All Users : ",response)
+        console.log("Current Response for saveNewGroup : ",response)
         if(response.status===200)
         {
           // console.log("Current response for All Users  : ",response.data)
@@ -264,12 +264,12 @@ export const getAllUserGroupsData = async () => {
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
-          console.log('User has been updated or created')
+          console.log('saveNewGroup success')
       
         return true;
         }
       } catch (error) {
-        console.error("Error fetching Approver List:", error);
+        console.error("Error in saveNewGroup:", error);
         // return null;
       }
     }
@@ -284,7 +284,7 @@ export const getAllUserGroupsData = async () => {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`
           },
         });
-        console.log("Current Response for All Users : ",response)
+        console.log("Current Response for saveNewDepartment : ",response)
         if(response.status===200)
         {
           // console.log("Current response for All Users  : ",response.data)
@@ -294,12 +294,12 @@ export const getAllUserGroupsData = async () => {
           //   approverList.push(user.userId
           //     )})
           // console.log("Current response for All Approvers  : ",approverList)
-          console.log('User has been updated or created')
+          console.log('saveNewDepartment success')
       
         return true;
         }
       } catch (error) {
-        console.error("Error fetching Approver List:", error);
+        console.error("Error fetching saveNewDepartment : ", error);
         // return null;
       }
     }
@@ -384,7 +384,7 @@ export const getAllUserGroupsData = async () => {
         console.log(" Response for Group Deleted ?  : ",response)
         if(response.status===200)
         {
-          console.log("Data payload Response for Group   : ",response.data)
+          console.log("Data  Response for Group   : ",response.data)
           // let approverList=[];
           // response.data.forEach(user=>{if(
           //   user.allotedPages.includes("JobReviewer"))

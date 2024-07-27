@@ -317,6 +317,28 @@ export const deleteJobDetails = async (job) => {
   }
 };
 
+export const geAllJobsByTenant = async () => {//taskname will later be converted to jobname
+  try {
+    console.log('getOnEventClickJob() called ')
+    const tenantId=getTenantID();
+    const response = await axios.get(`${JOB_API}/jobs/allJobs/${tenantId}`, {
+      headers: {
+        //Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+      },
+      // params: { start: start, stop: stop,jobname:jobname }
+    });
+    if(response.data)
+    {
+      console.log("Current response for All Jobs  : ",response.data)
+    return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching All JobDetails:", error);
+     return null;
+  }
+};
+
 
 
 
