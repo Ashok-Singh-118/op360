@@ -62,6 +62,8 @@ import { decryptTokenId } from "../helper/AuthService";
 import {motion,AnimatePresence, stagger} from "framer-motion";
 import { duration } from "moment/moment";
 import { getAllGroupDetails, getAllUserGroupsData } from "../Admin/UserModuleAPi";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -182,6 +184,8 @@ const JobAssign = () => {
   
 
   const [allJobs,setAllJobs]=useState([])
+  const location=useLocation()
+  const navigate=useNavigate()
 
   const handleReset = () => {
     setActiveStep(0);
@@ -300,9 +304,24 @@ const JobAssign = () => {
       setAllJobs(jobs);
     }
   }
+  const userHasPageAccess= async()=>
+  {
+    console.log('userHasPageAccess() called ')
+   const allotedPages= await fetchAllotedPagesByUserId()
+   if(allotedPages)
+   {
+    const current_path=location.pathname
+    const index=allotedPages.findIndex(data=>data.toLowerCase()===current_path)
+    if(index===-1)
+    {
+      navigate("/restricted")
+    }
+   }
+  }
 
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
+    userHasPageAccess();
     // fetchDepartmentMapDetails();
      fetchAllUserGroupData();
     fetchAllCalendarEvents();

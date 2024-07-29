@@ -42,7 +42,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import SelectAssetModal from "./SelectAssetModal";
 import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
@@ -51,6 +51,7 @@ import {motion,AnimatePresence, stagger} from "framer-motion";
 import { fetchAllUsers, getUserDetailsByUserID } from "../Admin/UserModuleAPi";
 import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
 import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -118,6 +119,7 @@ export default function SelfJobCreation() {
 
   //add on
   const [currentAutoJobName,setCurrentAutoJobNAme]=useState(`Auto job created by ${currentLogbookApprover}`)
+  const location =useLocation();
 
 
 
@@ -199,8 +201,24 @@ export default function SelfJobCreation() {
       console.log("Form Map : ", map);
     }
   };
+
+  const userHasPageAccess= async()=>
+    {
+      console.log('userHasPageAccess() called ')
+     const allotedPages= await fetchAllotedPagesByUserId()
+     if(allotedPages)
+     {
+      const current_path=location.pathname
+      const index=allotedPages.findIndex(data=>data.toLowerCase()===current_path)
+      if(index===-1)
+      {
+        navigate("/restricted")
+      }
+     }
+    }
   useEffect(() => {
     console.log("UseEffect called");
+    userHasPageAccess()
     fetchAllActiveForms();
     getAllUsers();
     fetchDataForAssetGroup();
