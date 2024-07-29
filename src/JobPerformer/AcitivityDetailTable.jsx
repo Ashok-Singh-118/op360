@@ -88,18 +88,19 @@ export default function ActivityDetailTable({
   }
   
   async function handleLinkClick(row) {
-    console.log("jobId for logbook:", row.jobid);
-    const logbooktransaction = await getAllTransactions(
-      row.jobid,
-      row.activityId,
-      row.logbook,
-      1
-    );
     const activeForms = await getAllActiveFormInfo();
     let version = 0;
     activeForms.map((obj) => {
       if (obj.formName === row.logbook) version = obj.versionNumber;
     });
+    console.log("jobId for logbook:", row.jobid);
+    const logbooktransaction = await getAllTransactions(
+      row.jobid,
+      row.activityId,
+      row.logbook,
+      version
+    );
+    
     console.log("Form version", version);
     navigate("/workflow/LogbookForm", {
       state: {

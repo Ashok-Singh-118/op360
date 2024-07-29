@@ -94,13 +94,13 @@ export default function ActivityReviewTable({
   };
 
   async function handleLinkClick(row, activity) {
-    const logbooktransaction=await getAllTransactions(row.jobID,activity.activityId,activity.logbook,1)
-    console.log("Logbook transaction::",logbooktransaction)
-    console.log("Transaction::",row.jobID,activity.activityId,activity.logbook,1)
     const activeForms=await getAllActiveFormInfo()
     let version=0
     activeForms.map((obj)=>{if(obj.formName===activity.logbook)version=obj.versionNumber
       })
+    const logbooktransaction=await getAllTransactions(row.jobID,activity.activityId,activity.logbook,1)
+    console.log("Logbook transaction::",logbooktransaction)
+    console.log("Transaction::",row.jobID,activity.activityId,activity.logbook,1)
     console.log("Form version",version)
     console.log("ACtive forms:",activeForms)
     navigate("/workflow/LogbookForm", {

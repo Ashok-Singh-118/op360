@@ -21,7 +21,7 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import React, { useEffect, useState } from "react";
-import { blue, deepOrange, green, orange, red,  } from "@mui/material/colors";
+import { blue, deepOrange, green, orange, red } from "@mui/material/colors";
 import { formatDate } from "@fullcalendar/core";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -31,7 +31,11 @@ import listPlugin from "@fullcalendar/list";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
 import axios from "axios";
-import { fetchJobs, getgroupnamesbyuserid, getuserbyuseridandtenantid } from "./JobPerformerAPI";
+import {
+  fetchJobs,
+  getgroupnamesbyuserid,
+  getuserbyuseridandtenantid,
+} from "./JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
 import Stats from "./Stats";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
@@ -64,14 +68,14 @@ const styles = {
   },
 };
 const JobPerformer = () => {
-  const currentPathName=useLocation().pathname
-  const navigate=useNavigate()
+  const currentPathName = useLocation().pathname;
+  const navigate = useNavigate();
   const [showCalendar, setshowCalendar] = useState(true);
   const [tabvalue, setTabvalue] = useState("1");
   const [currentActivityDetails, setCurrentActivityDetails] = useState([]);
   const [pendingActivityDetails, setPendingActivityDetails] = useState([]);
   const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]);
-  const [allActivityDetails,setAllActivityDetails]=useState([])
+  const [allActivityDetails, setAllActivityDetails] = useState([]);
   const [upcomingActivityCount, setUpcomingActivityCount] = useState(0);
   const [approvedActivityCount, setApprovedActivityCount] = useState(0);
   const [rejectedActivityCount, setRejectedActivityCount] = useState(0);
@@ -83,18 +87,27 @@ const JobPerformer = () => {
   const [dateBasedRows, setDateBasedRows] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filter, setFilter] = useState("");
-  const [showpipispinner,setShowpipispinner]=useState(true)
-  const [isDisabledButton,setDisabledButton]=useState([])
-  const [uploadFileDisabled,setUploadFileDisabled]=useState([])
-  const [tableType,setTableType]=useState("Individual")  
-  const [statsModal,setStatsModal]=useState(false)
+  const [showpipispinner, setShowpipispinner] = useState(true);
+  const [isDisabledButton, setDisabledButton] = useState([]);
+  const [uploadFileDisabled, setUploadFileDisabled] = useState([]);
+  const [tableType, setTableType] = useState("Individual");
+  const [statsModal, setStatsModal] = useState(false);
   //State to call use effect on change
-  const [renderTrigger,setRenderTrigger]=useState(0)
-  const [badgeValue,setBadgeValue]=useState({individualbadgeValue:0,groupbadgeValue:0,departmentbadgeValue:0})
+  const [renderTrigger, setRenderTrigger] = useState(0);
   
+  //State to set badge values for performer,group and department type
+  const [badgeValue, setBadgeValue] = useState({
+    individualbadgeValue: 0,
+    groupbadgeValue: 0,
+    departmentbadgeValue: 0,
+  });
+
+  //State to set last 10 job details
+  const [jobDetails,setJobDetails]=useState(null)
+
   //const performer='ashok.singh@greenwave.co.in'
   const user = sessionStorage.getItem("username");
-  const performer=decryptTokenId(user)
+  const performer = decryptTokenId(user);
   // const tenantid=sessionStorage.getItem("tenantId")
   const setInitialStates = () => {
     //setshowCalendar(true);
@@ -124,22 +137,21 @@ const JobPerformer = () => {
     return scheduledDate;
   };
   const handleDateClick = (obj) => {
-    console.log("Inside handle date click function ")
+    console.log("Inside handle date click function ");
     let match = calenderData.find((dateObj) => {
       // Compare the date strings to find a match
       return dateObj.date === obj?.dateStr;
     });
-    if(!match)
-      match=calenderData.find((dateObj) => {
+    if (!match)
+      match = calenderData.find((dateObj) => {
         // Compare the date strings to find a match
-        
+
         return dateObj.date === obj;
       });
-    if(!match){
+    if (!match) {
       setDateBasedRows([]);
       setshowCalendar(true);
       setSelectedDate(null);
-      
     }
 
     if (match) {
@@ -147,7 +159,7 @@ const JobPerformer = () => {
         const scheduledStartDateTime =
           activity.scheduledStartTime.split(",")[0];
         const scheduledStartDate = scheduledStartDateTime.split("-");
-        
+
         // Extract the date components for comparison
         const matchDate = new Date(match.date);
 
@@ -161,31 +173,38 @@ const JobPerformer = () => {
 
         return yearMatches && monthMatches && dayMatches;
       });
-      
-     (obj?.dateStr)? setSelectedDate(obj.dateStr):setSelectedDate(obj);
+
+      obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj);
       setDateBasedRows(matchingObjects);
       setshowCalendar(false);
     }
   };
-  const handleCalendarEventClick=(inf)=>{
-    console.log("handleCalendarEventClick::",inf.event.start)
-    setTableType(inf.event.extendedProps.performerType==='Performer'?'Individual':inf.event.extendedProps.performerType)
-    inf.event.extendedProps.performerType===undefined||inf.event.extendedProps.performerType===null?handleDateClick(inf.event.start):handleDateClick(inf.event.extendedProps.date)
-    
-  }
-  const handleSetDateBasedRows=(allActivityDetails)=>{
-
+  const handleCalendarEventClick = (inf) => {
+    console.log("handleCalendarEventClick::", inf.event.start);
+    setTableType(
+      inf.event.extendedProps.performerType === "Performer"
+        ? "Individual"
+        : inf.event.extendedProps.performerType
+    );
+    inf.event.extendedProps.performerType === undefined ||
+    inf.event.extendedProps.performerType === null
+      ? handleDateClick(inf.event.start)
+      : handleDateClick(inf.event.extendedProps.date);
+  };
+  const handleSetDateBasedRows = (allActivityDetails) => {
     console.log("handleSetDateBasedRows called for the use effect");
-    console.log("seleceted Date : ",selectedDate)
-    if(selectedDate===null||selectedDate===undefined || selectedDate==='')
-        return
-      
+    console.log("seleceted Date : ", selectedDate);
+    if (
+      selectedDate === null ||
+      selectedDate === undefined ||
+      selectedDate === ""
+    )
+      return;
+
     let matchingObjects = allActivityDetails.filter((activity) => {
-      const scheduledStartDateTime =
-        activity.scheduledStartTime.split(",")[0];
+      const scheduledStartDateTime = activity.scheduledStartTime.split(",")[0];
       const scheduledStartDate = scheduledStartDateTime.split("-");
-      
-      
+
       // Check if the date components match
       const yearMatches =
         Number(scheduledStartDate[2]) === Number(selectedDate.split("-")[0]);
@@ -196,23 +215,28 @@ const JobPerformer = () => {
 
       return yearMatches && monthMatches && dayMatches;
     });
-console.log("Matching Object : ",matchingObjects)
-    if(matchingObjects){
-      console.log("Matching Objects for UseEffect : ",matchingObjects)
-      setDateBasedRows(matchingObjects)
+    console.log("Matching Object : ", matchingObjects);
+    if (matchingObjects) {
+      console.log("Matching Objects for UseEffect : ", matchingObjects);
+      setDateBasedRows(matchingObjects);
     }
-  }
+  };
 
   const fetchData = async () => {
     try {
-      const responseUserGroup=await getuserbyuseridandtenantid()
-      const responseUserGroupName=await getgroupnamesbyuserid()
+      const responseUserGroup = await getuserbyuseridandtenantid();
+      const responseUserGroupName = await getgroupnamesbyuserid();
       const responsedata = responseUserGroup.data;
       let dept = responsedata.department;
       let groups = responseUserGroupName.data;
-      console.log("Department::",dept)
-      let userlist = performer.concat(",", dept.deptId.trim(), ",", groups.join(","));
-      const response=await fetchJobs(userlist)
+      console.log("Department::", dept);
+      let userlist = performer.concat(
+        ",",
+        dept.deptId.trim(),
+        ",",
+        groups.join(",")
+      );
+      const response = await fetchJobs(userlist);
 
       let data = response.data;
       setJobData(data);
@@ -251,7 +275,7 @@ console.log("Matching Object : ",matchingObjects)
       let upcomingActivity = [];
       let pendingActivity = [];
       let currentActivity = [];
-      let allActivities=[]
+      let allActivities = [];
       let calenderDetails = [];
       let approvedCount = 0;
       let rejectedCount = 0;
@@ -281,7 +305,7 @@ console.log("Matching Object : ",matchingObjects)
             scheduledStartTime: getFormattedDateTime(scheduledStartTime),
             scheduledEndTime: getFormattedDateTime(scheduledEndTime),
             activityName: activityName,
-            approver:item.approver,
+            approver: item.approver,
             activityId: activityId,
             performerType: activity.performerType,
             logbook: logbook,
@@ -298,8 +322,8 @@ console.log("Matching Object : ",matchingObjects)
             performer: activity.performer,
             attachmentData: activity.activityFileData,
           };
-          allActivities=[...allActivities,jobDetail]
-          setAllActivityDetails(allActivities)
+          allActivities = [...allActivities, jobDetail];
+          setAllActivityDetails(allActivities);
 
           const currentDate = new Date();
 
@@ -323,23 +347,30 @@ console.log("Matching Object : ",matchingObjects)
             scheduledStart.getTime() < twelveHoursLater.getTime()
           ) {
             currentActivity = [...currentActivity, jobDetail];
-            
           }
           calenderDetails = [
             ...calenderDetails,
             {
               title: activityName,
-              
-              extendedProps:{
-                performerType:activity.performerType,
+
+              extendedProps: {
+                performerType: activity.performerType,
                 date: getFormattedDate(
                   activity.scheduledActivityStartTime
-                ).toString()
+                ).toString(),
               },
               date: getFormattedDate(
                 activity.scheduledActivityStartTime
               ).toString(),
-              color:(activityStatus==='Not Started')?'blue':(activityStatus==='Started'||activityStatus==='Sent For Approval')?'green':(activityStatus==='Completed')?'green':'red'
+              color:
+                activityStatus === "Not Started"
+                  ? "blue"
+                  : activityStatus === "Started" ||
+                    activityStatus === "Sent For Approval"
+                  ? "green"
+                  : activityStatus === "Completed"
+                  ? "green"
+                  : "red",
             },
           ];
           if (scheduledStart > twelveHoursLater) {
@@ -360,9 +391,9 @@ console.log("Matching Object : ",matchingObjects)
           if (priority === "Minor") minorActivityCount = minorActivityCount + 1;
         });
       });
-      console.log("Calendar details:",calenderDetails)
-      if(calenderDetails.length===0){
-        console.log("Empty date based data")
+      console.log("Calendar details:", calenderDetails);
+      if (calenderDetails.length === 0) {
+        console.log("Empty date based data");
         setDateBasedRows([]);
         setshowCalendar(true);
         setSelectedDate(null);
@@ -377,41 +408,37 @@ console.log("Matching Object : ",matchingObjects)
       setApprovedActivityCount(approvedCount);
       setRejectedActivityCount(rejectedCount);
       setUpcomingActivityCount(upcomingCount);
-      handleSetDateBasedRows(allActivities)
+      handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
-      console.error(error)
+      console.error(error);
     }
   };
-  const handleUseeffectFunctions=async()=>{
-    await fetchData()
-    setShowpipispinner(false)
-    
-  }
+  const handleUseeffectFunctions = async () => {
+    await fetchData();
+    setShowpipispinner(false);
+  };
   useEffect(() => {
-    fetchAllotedPages()
-    
+    fetchAllotedPages();
+
     handleUseeffectFunctions();
   }, []);
- const fetchAllotedPages=async()=>{
-  const allotedPages=await fetchAllotedPagesByUserId()
-  if(!allotedPages.includes(currentPathName)) 
-    navigate("/restricted")
- }
+  const fetchAllotedPages = async () => {
+    const allotedPages = await fetchAllotedPagesByUserId();
+    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+  };
   useEffect(() => {
-    handleCallUseEffectOnValueChange()
+    handleCallUseEffectOnValueChange();
   }, [renderTrigger]);
- const handleCallUseEffectOnValueChange=async()=>{
-  setDisabledButton([])
-  setUploadFileDisabled([])
-  
-  await handleUseeffectFunctions();
-  
-  }
+  const handleCallUseEffectOnValueChange = async () => {
+    setDisabledButton([]);
+    setUploadFileDisabled([]);
+
+    await handleUseeffectFunctions();
+  };
   useEffect(() => {
     const interval = setInterval(() => {
-
-        handleUseeffectFunctions();
+      handleUseeffectFunctions();
     }, 500000000000);
 
     return () => clearInterval(interval);
@@ -421,117 +448,185 @@ console.log("Matching Object : ",matchingObjects)
   // setInitialStates()
   //},10000)
 
-
-  useEffect(()=>{
-    console.log("Badge value::",badgeValue)
-  },[badgeValue])
-
-  useEffect(()=>console.log("Seleccted date in use effect:",selectedDate),[selectedDate])
-
+ 
   return (
     <div>
       <Grid container>
-        
         <Grid item xs={12}>
           <Container maxWidth="lg">
-          
-          <Grid container spacing={1} mt={3}>
-          <Grid item xs={12}>
+            <Grid container spacing={1} mt={3}>
+              <Grid item xs={12}>
                 <PaddedPaper
                   elevation={3}
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
-                  <Box sx={{display:'flex', flexDirection:'row'}}>
-                    {!showCalendar &&
-                    <Chip variant='outlined' label={<Typography>Jobs To Perform {selectedDate}</Typography>}/>
-                    }
-                    {showCalendar &&
-                    <Chip variant="outlined" label='Calendar View'/>
-                    }
-                    <Box className="tooltipbox" sx={{display:'flex', flexDirection:'column'}}>
-                    <BootstrapTooltip
-                      title="Calendar View On/Off"
-                      placement="top"
-                    >
-                      <Switch
-                        color="primary" 
-                        checked={showCalendar}
-                        onChange={(event) => {
-                          setshowCalendar(event.target.checked);
-                          if (event.target.checked === true) {
-                            setDateBasedRows([]);
-                            setSelectedDate(null);
-                          }
-                        }}
-                        inputProps={{ "aria-label": "controlled" }}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      // alignItems: "center",
+                    }}
+                  >
+                    {!showCalendar && (
+                      <Chip
+                        variant="outlined"
+                        label={
+                          <Typography>
+                            Jobs To Perform {selectedDate}
+                          </Typography>
+                        }
                       />
-                    </BootstrapTooltip>
-                            
+                    )}
+                    {showCalendar && (
+                      <Chip variant="outlined" label="Calendar View" />
+                    )}
+                    <Box
+                      className="tooltipbox"
+                      sx={{ display: "flex", flexDirection: "column" }}
+                    >
+                      <BootstrapTooltip
+                        title="Calendar View On/Off"
+                        placement="top"
+                      >
+                        <Switch
+                          color="primary"
+                          checked={showCalendar}
+                          onChange={(event) => {
+                            setshowCalendar(event.target.checked);
+                            if (event.target.checked === true) {
+                              setDateBasedRows([]);
+                              setSelectedDate(null);
+                            }
+                          }}
+                          inputProps={{ "aria-label": "controlled" }}
+                        />
+                      </BootstrapTooltip>
                     </Box>
-                    {showCalendar&&
-                    <Button component="label" variant="contained" color="primary" sx={{marginLeft:'50vw'}} onClick={()=>setStatsModal(true)}>
-                    View Stats
-                  </Button>
-                    }
-                    {!showCalendar &&
-                    <ButtonGroup variant="outlined" aria-label="Basic button group" sx={{marginLeft:'30vw'}}>
-                      <Badge  badgeContent={badgeValue.individualbadgeValue} color="success">
-                        {tableType==="Individual" &&
-                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Individual')}}>
-                          Individual
+                    {/* {showCalendar && (
+                      <> */}
+                        <Button
+                          component="label"
+                          variant="contained"
+                          color="warning"
+                          onClick={() => setStatsModal(true)}
+                        >
+                          View Stats
                         </Button>
-                        }
-                        {tableType!=="Individual" &&
-                        <Button component="label"  color="primary" onClick={()=>{setTableType('Individual')}}>
-                          Individual
+                        <Button
+                          component="label"
+                          variant="contained"
+                          color="secondary"
+                        >
+                          View Jobs
                         </Button>
-                        }
-                        </Badge>
-                        <Badge badgeContent={badgeValue.groupbadgeValue} color="success">
-                    
-                        {tableType==="Group" &&
-                        <Button component="label" variant="contained" color="primary" onClick={()=>{setTableType('Group')}}>
-                          Group
-                        </Button>
-                    } 
-                    {tableType!=="Group" &&
-                        <Button component="label" color="primary" onClick={()=>{setTableType('Group')}}>
-                          Group
-                        </Button>
-                    } </Badge>
-                    <Badge badgeContent={badgeValue.departmentbadgeValue} color="success">
-                    
-                    {tableType==="Department" &&
-                        <Button component="label"  variant="contained" color="primary" onClick={()=>{setTableType('Department')}}>
-                          Department
-                        </Button>
-                      }
-                      
+                      {/* </>
+                    )} */}
+                    {!showCalendar && (
+                      <ButtonGroup
+                        variant="outlined"
+                        aria-label="Basic button group"
                         
-                    {tableType!=="Department" &&
-                        <Button component="label"  color="primary" onClick={()=>{setTableType('Department')}}>
-                          Department
-                        </Button>
-                      }
-                      </Badge>
+                      >
+                        <Badge
+                          badgeContent={badgeValue.individualbadgeValue}
+                          color="error"
+                        >
+                          {tableType === "Individual" && (
+                            <Button
+                              component="label"
+                              variant="contained"
+                              color="primary"
+                              onClick={() => {
+                                setTableType("Individual");
+                              }}
+                            >
+                              Individual
+                            </Button>
+                          )}
+                          {tableType !== "Individual" && (
+                            <Button
+                              component="label"
+                              color="primary"
+                              onClick={() => {
+                                setTableType("Individual");
+                              }}
+                            >
+                              Individual
+                            </Button>
+                          )}
+                        </Badge>
+                        <Badge
+                          badgeContent={badgeValue.groupbadgeValue}
+                          color="error"
+                        >
+                          {tableType === "Group" && (
+                            <Button
+                              component="label"
+                              variant="contained"
+                              color="primary"
+                              onClick={() => {
+                                setTableType("Group");
+                              }}
+                            >
+                              Group
+                            </Button>
+                          )}
+                          {tableType !== "Group" && (
+                            <Button
+                              component="label"
+                              color="primary"
+                              onClick={() => {
+                                setTableType("Group");
+                              }}
+                            >
+                              Group
+                            </Button>
+                          )}{" "}
+                        </Badge>
+                        <Badge
+                          badgeContent={badgeValue.departmentbadgeValue}
+                          color="error"
+                        >
+                          {tableType === "Department" && (
+                            <Button
+                              component="label"
+                              variant="contained"
+                              color="primary"
+                              onClick={() => {
+                                setTableType("Department");
+                              }}
+                            >
+                              Department
+                            </Button>
+                          )}
+
+                          {tableType !== "Department" && (
+                            <Button
+                              component="label"
+                              color="primary"
+                              onClick={() => {
+                                setTableType("Department");
+                              }}
+                            >
+                              Department
+                            </Button>
+                          )}
+                        </Badge>
                       </ButtonGroup>
-                    }
+                    )}
                     &nbsp;&nbsp;
-                    
-                     </Box>       
-                  </PaddedPaper>
-                  </Grid>
+                  </Box>
+                </PaddedPaper>
+              </Grid>
               <Grid item xs={12}>
                 <PaddedPaper
                   elevation={3}
                   // sx={{ display: "flex", justifyContent: "center" }}
                 >
                   <Box sx={{ width: "100%", typography: "body1" }}>
-                    
-                    
                     {showCalendar ? (
                       <Box>
-                        
                         <FullCalendar
                           themeSystem="bootstrap5"
                           eventBackgroundColor="red"
@@ -554,7 +649,9 @@ console.log("Matching Object : ",matchingObjects)
                           selectMirror={true}
                           dayMaxEvents={true}
                           // select={handleDateClick}
-                            eventClick={(event)=>handleCalendarEventClick(event)}
+                          eventClick={(event) =>
+                            handleCalendarEventClick(event)
+                          }
                           // eventsSet={(events) => setCurrentEvents(events)}
                           //initialEvents={calenderData}
                           events={calenderData}
@@ -579,13 +676,12 @@ console.log("Matching Object : ",matchingObjects)
                                   <Tab label="Pending Job" value="2" />
                                   <Tab label="Upcoming Job" value="3" />
                                 </TabList>
-                                
                               </Box>
                               <TabPanel value="1">
                                 <AcitivityDetailTable
-                                tableType={tableType}
-                                setTableType={setTableType}
-                                setBadgeValue={setBadgeValue}
+                                  tableType={tableType}
+                                  setTableType={setTableType}
+                                  setBadgeValue={setBadgeValue}
                                   filter={filter}
                                   renderTrigger={renderTrigger}
                                   setRenderTrigger={setRenderTrigger}
@@ -593,10 +689,10 @@ console.log("Matching Object : ",matchingObjects)
                                   activityDetails={currentActivityDetails}
                                   setActivityDetails={setCurrentActivityDetails}
                                   jobDetails={jobData}
-                                  isDisabled={isDisabledButton} setDisabled={setDisabledButton}
+                                  isDisabled={isDisabledButton}
+                                  setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
-                                  
                                 />
                               </TabPanel>
                               <TabPanel value="2">
@@ -604,47 +700,47 @@ console.log("Matching Object : ",matchingObjects)
                                   filter={filter}
                                   tableType={tableType}
                                   setBadgeValue={setBadgeValue}
-                                setTableType={setTableType}
+                                  setTableType={setTableType}
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
                                   setFilter={setFilter}
                                   activityDetails={pendingActivityDetails}
                                   setActivityDetails={setPendingActivityDetails}
                                   jobDetails={jobData}
-                                  isDisabled={isDisabledButton} setDisabled={setDisabledButton}
+                                  isDisabled={isDisabledButton}
+                                  setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
-                               
                                 />
                               </TabPanel>
                               <TabPanel value="3">
                                 <AcitivityDetailTable
-                                tableType={tableType}
-                                setBadgeValue={setBadgeValue}
-                                setTableType={setTableType}
+                                  tableType={tableType}
+                                  setBadgeValue={setBadgeValue}
+                                  setTableType={setTableType}
                                   setRenderTrigger={setRenderTrigger}
                                   renderTrigger={renderTrigger}
-                                filter={filter}
+                                  filter={filter}
                                   setFilter={setFilter}
                                   activityDetails={upcomingActivityDetails}
                                   setActivityDetails={
                                     setUpcomingActivityDetails
                                   }
                                   jobDetails={jobData}
-                                  isDisabled={isDisabledButton} setDisabled={setDisabledButton}
+                                  isDisabled={isDisabledButton}
+                                  setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
-                               
                                 />
                               </TabPanel>
                             </TabContext>
                           </Box>
                         ) : (
                           <Box>
-                            <AcitivityDetailTable 
-                            tableType={tableType}
-                            setTableType={setTableType}
-                            setBadgeValue={setBadgeValue}
+                            <AcitivityDetailTable
+                              tableType={tableType}
+                              setTableType={setTableType}
+                              setBadgeValue={setBadgeValue}
                               setRenderTrigger={setRenderTrigger}
                               renderTrigger={renderTrigger}
                               filter={filter}
@@ -656,7 +752,6 @@ console.log("Matching Object : ",matchingObjects)
                               setDisabled={setDisabledButton}
                               uploadFileDisabled={uploadFileDisabled}
                               setUploadFileDisabled={setUploadFileDisabled}
-                           
                             />
                           </Box>
                         )}
@@ -670,8 +765,7 @@ console.log("Matching Object : ",matchingObjects)
         </Grid>
         <Stats open={statsModal} setOpen={setStatsModal} />
       </Grid>
-      
-      </div>
+    </div>
   );
 };
 

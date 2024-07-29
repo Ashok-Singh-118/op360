@@ -22,6 +22,7 @@ import ConfirmationDialog from './ConfirmationDialog';
 import Timeline from './Timeline';
 import CustomTimeline from './Timeline';
 import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
+import { getAllActiveFormInfo, getAllTransactions } from '../Logbook/LogbookApi';
 
 const styles = {
   typography: {
@@ -62,15 +63,16 @@ export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDis
           return formattedDate;
   }
 
-  function handleLinkClick(row,activity) {
-    // console.log("handleClick Reviewer",{
-    //   jobId: "row.jobID",
-    //   activityId: "activity.activityId",
-    //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-    //   formName: "activity.logbook",
-    //   versionNumber: null,
-    //   transactionData:null,//for the first time the transaction data is null
-    // })
+  async function handleLinkClick(row,activity) {
+    const activeForms=await getAllActiveFormInfo()
+    let version=0
+    activeForms.map((obj)=>{if(obj.formName===activity.logbook)version=obj.versionNumber
+      })
+    console.log("Form version",version)
+    const logbooktransaction=await getAllTransactions(row.jobID,activity.activityId,activity.logbook,version)
+    console.log("Logbook transaction::",logbooktransaction)
+    console.log("Transaction::",row.jobID,activity.activityId,activity.logbook,1)
+    console.log("ACtive forms:",activeForms)
     navigate("/workflow/LogbookForm",  {
       state:{
         jobId: row.jobID,
