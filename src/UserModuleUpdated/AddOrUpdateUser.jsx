@@ -1,205 +1,223 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Tab from '@mui/material/Tab';
-import TabContext from '@mui/lab/TabContext';
-import TabList from '@mui/lab/TabList';
-import TabPanel from '@mui/lab/TabPanel';
-import { useState } from 'react';
+import * as React from "react";
+import Box from "@mui/material/Box";
+import Tab from "@mui/material/Tab";
+import TabContext from "@mui/lab/TabContext";
+import TabList from "@mui/lab/TabList";
+import TabPanel from "@mui/lab/TabPanel";
+import { useState } from "react";
 import { InputText } from "primereact/inputtext";
 import { FloatLabel } from "primereact/floatlabel";
-import { MultiSelect } from 'primereact/multiselect';
-import { Dropdown } from 'primereact/dropdown';
-import { ToggleButton } from 'primereact/togglebutton';
-import { Button, Chip, Container, Icon, IconButton } from '@mui/material';
-import { InputNumber } from 'primereact/inputnumber';
-import { ListBox } from 'primereact/listbox';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import CancelIcon from '@mui/icons-material/Cancel';
-import { useEffect } from 'react';
-import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetails, fetchAllPageDetailsMap, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, getUserDetailsByUserID, saveMergedGroups, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails } from '../Admin/UserModuleAPi';
-import { getAllDepartments } from '../Logbook Asset/LogbookAssetApi';
-import dayjs from 'dayjs';
-import { decryptTokenId } from '../helper/AuthService';
-import { useLocation, useNavigate } from 'react-router-dom';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { Dialog } from 'primereact/dialog';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
-import MergeIcon from '@mui/icons-material/Merge';
-
-import HomeIcon from '@mui/icons-material/Home';
-import ReplayIcon from '@mui/icons-material/Replay';
-import SnackbarComponent from '../components/shared/snackbar/customSnackbar';
-import ArrowRightIcon from '@mui/icons-material/ArrowRight';
-import CustomDialog from '../components/shared/confirmationDialog/dialog.component';
+import { MultiSelect } from "primereact/multiselect";
+import { Dropdown } from "primereact/dropdown";
+import { ToggleButton } from "primereact/togglebutton";
+import {
+  Button,
+  Card,
+  Chip,
+  Container,
+  Grid,
+  Icon,
+  IconButton,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import { Button as PrimeReactButton } from "primereact/button";
+import { InputNumber } from "primereact/inputnumber";
+import { ListBox } from "primereact/listbox";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CancelIcon from "@mui/icons-material/Cancel";
+import { useEffect } from "react";
+import {
+  checkDepartmentAssociation,
+  checkGroupAssociation,
+  deleteDepartmentById,
+  deleteGroupById,
+  fetchAllPageDetails,
+  fetchAllPageDetailsMap,
+  fetchAllUsers,
+  getAllDepartmentDetails,
+  getAllGroupDetails,
+  getUserDetailsByUserID,
+  saveMergedGroups,
+  saveNewDepartment,
+  saveNewGroup,
+  saveUser,
+  updateDepartmentDetails,
+} from "../Admin/UserModuleAPi";
+import { getAllDepartments } from "../Logbook Asset/LogbookAssetApi";
+import dayjs from "dayjs";
+import { decryptTokenId } from "../helper/AuthService";
+import { useLocation, useNavigate } from "react-router-dom";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import { Dialog } from "primereact/dialog";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import MergeIcon from "@mui/icons-material/Merge";
+import SaveIcon from "@mui/icons-material/Save";
+import HomeIcon from "@mui/icons-material/Home";
+import ReplayIcon from "@mui/icons-material/Replay";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import ArrowRightIcon from "@mui/icons-material/ArrowRight";
+import CustomDialog from "../components/shared/confirmationDialog/dialog.component";
 // import IconButton from '@mui/material/IconButton';
 
-
-
 export default function AddOrUpdateUser() {
-  const [tabValue, setTabValue] = React.useState('1');
+  const [tabValue, setTabValue] = React.useState("1");
   // const [allGroups,setAllGroups]=useState([])
-  const [allDepartments,setAllDepartments]=useState([])
- const [allGroupMap,setAllGroupMap]=useState([])
-//  const [allDepartmentMap,setAllDepartmentMap]=useState([]) 
-const [newGroup,setNewGroup]=useState(createGroup())
-const [newDepartment,setNewDepartment]=useState(createDepartment())
-//this is used while updatimg group or department
-// const [updateGroupValue,setUpdateGroupValue]=useState('')
-// const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')
-const [allUsers,setAllUsers]=useState([]);
-const [tabValidations,setTabValidations]=useState(false);
+  const [allDepartments, setAllDepartments] = useState([]);
+  const [allGroupMap, setAllGroupMap] = useState([]);
+  //  const [allDepartmentMap,setAllDepartmentMap]=useState([])
+  const [newGroup, setNewGroup] = useState(createGroup());
+  const [newDepartment, setNewDepartment] = useState(createDepartment());
+  //this is used while updatimg group or department
+  // const [updateGroupValue,setUpdateGroupValue]=useState('')
+  // const [updateDepartmentValue,setUpdateDepartmentValue]=useState('')
+  const [allUsers, setAllUsers] = useState([]);
+  const [tabValidations, setTabValidations] = useState(false);
 
-const [editMode,setEditMode]=useState(true)
+  const [editMode, setEditMode] = useState(true);
 
-const [selectedGroups,setSelectedGroups]=useState([])
-const [isMergeGroupActive,setIsMergeGroupActive]=useState(false)
+  const [selectedGroups, setSelectedGroups] = useState([]);
+  const [isMergeGroupActive, setIsMergeGroupActive] = useState(false);
 
-//** For Merge Dialog */
-const [mergeGroupDialogActive,setMergeGroupDialogActive]=useState(false)
-const [mergeGroupDetails,setMergeGroupDetails]=useState(createGroup('','','','',true,''));
-const [selectedGroupUsersList,setSelectedGroupUsersList]=useState([])
-const [selectedUsersToMerge,setSelectedUsersToMerge]=useState([])
+  //** For Merge Dialog */
+  const [mergeGroupDialogActive, setMergeGroupDialogActive] = useState(false);
+  const [mergeGroupDetails, setMergeGroupDetails] = useState(
+    createGroup("", "", "", "", true, "")
+  );
+  const [selectedGroupUsersList, setSelectedGroupUsersList] = useState([]);
+  const [selectedUsersToMerge, setSelectedUsersToMerge] = useState([]);
 
+  const [confirmDialog, setConfirmDialog] = useState(false);
 
-const [confirmDialog,setConfirmDialog]=useState(false)
-
-
-
-
- const [dataAlreadyExists,setDataAlreadyExists]=useState({userId:false,group:false,department:false,})
-
-const [snackbarOpen,setSnackbarOpen]=useState(false)
-const [snackbarMessage,setSnackbarMessage]=useState('')
-const [snackbarSeverity,setSnackbarSeverity]=useState('')
-
- const [isGroupOrDepartmentEdit,setIsGroupOrDepartmentEdit]=useState(0) //1 means group ,2 means department
- const [isDialogOpen,setIsDialogOpen]=useState(false)
- const location=useLocation();
-
- const user=sessionStorage.getItem("username")
-const current_Admin=decryptTokenId(user)
-const currentDate=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
-// const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
-const encryptedTenant= sessionStorage.getItem("tenantId");
-const tenant= decryptTokenId(encryptedTenant)
-const navigate=useNavigate()
-
-
-
-const [globalFilter, setGlobalFilter] = useState(null);
-
-
-
-
-const init = async () => {
-  console.log('Current Admin : ',current_Admin)
-  console.log('Current Tenant : ',tenant)
-  console.log('Current Date : ',currentDate)
-  // console.log('Password Expiry Date : ',passwordExpiryDate)
-
-  // Initialize a default user object
-  let current_user = createUser({
-    userId: "",
-    userName: "",
-    password: "user_123",
-    phone: "",
-    g360HomePage: "",
-    workFlowHomePage: "",
-    g360Admin: false,
-    active: true,
-    createdOn: currentDate,
-    modifiedOn: null, // This is set when a new user is created
-    createdBy: current_Admin,
-    modifiedBy: null,
-    department: "",
-    firstLoginRequired: true,
-    passwordExpiryDuration: 90,
-    passwordExpiryDate: null,
-    lastLogIn: null,
-    tenantId: tenant,
-    group: [],
-    allotedPages: [],
-    g360AllottedPageList: [],
-    workflowAllottedPageList: [],
-    allG360PageList: new Set(),
-    allWorkflowPageList: new Set()
+  const [dataAlreadyExists, setDataAlreadyExists] = useState({
+    userId: false,
+    group: false,
+    department: false,
   });
-  
-  console.log('Current User',current_user)
 
-  // If user data is passed through location state, use it
-  if (location.state) {
-    const data = location.state; // On row click, the user data will be populated, else default state
-    let updatedUser = { ...data };
-    delete updatedUser.avatarBgColor; 
-    current_user = updatedUser
-}
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("");
 
+  const [isGroupOrDepartmentEdit, setIsGroupOrDepartmentEdit] = useState(0); //1 means group ,2 means department
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const location = useLocation();
 
+  const user = sessionStorage.getItem("username");
+  const current_Admin = decryptTokenId(user);
+  const currentDate = dayjs().format("YYYY-MM-DD HH:mm:ss.SSS");
+  // const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
+  const encryptedTenant = sessionStorage.getItem("tenantId");
+  const tenant = decryptTokenId(encryptedTenant);
+  const navigate = useNavigate();
 
-  const groupDetails = await getAllGroupDetails();
-  const departmentDetails = await getAllDepartmentDetails();
-  console.log('Department Details : ',departmentDetails)
-  console.log('Group Details : ',groupDetails)
-  const copyUserDetails = { ...current_user };
+  const [globalFilter, setGlobalFilter] = useState(null);
 
-  // Process department details
-  if (departmentDetails) {
-    // const allDepartments = [];
-    // setAllDepartmentMap(departmentDetails);
+  const init = async () => {
+    console.log("Current Admin : ", current_Admin);
+    console.log("Current Tenant : ", tenant);
+    console.log("Current Date : ", currentDate);
+    // console.log('Password Expiry Date : ',passwordExpiryDate)
 
-    // departmentDetails.forEach((data) => {
-    //   allDepartments.push(data.deptName);
-    // });
-    // setAllDepartments(allDepartments);
+    // Initialize a default user object
+    let current_user = createUser({
+      userId: "",
+      userName: "",
+      password: "user_123",
+      phone: "",
+      g360HomePage: "",
+      workFlowHomePage: "",
+      g360Admin: false,
+      active: true,
+      createdOn: currentDate,
+      modifiedOn: null, // This is set when a new user is created
+      createdBy: current_Admin,
+      modifiedBy: null,
+      department: "",
+      firstLoginRequired: true,
+      passwordExpiryDuration: 90,
+      passwordExpiryDate: null,
+      lastLogIn: null,
+      tenantId: tenant,
+      group: [],
+      allotedPages: [],
+      g360AllottedPageList: [],
+      workflowAllottedPageList: [],
+      allG360PageList: new Set(),
+      allWorkflowPageList: new Set(),
+    });
 
-    const foundDepartment = departmentDetails.find(
-      (dept) => dept?.deptId?.trim() === copyUserDetails.department
-    );
-    if (foundDepartment) {
-      copyUserDetails.department = foundDepartment;
-    }
-    setAllDepartments(departmentDetails)
-  }
+    console.log("Current User", current_user);
 
-  // Process group details
-  if (groupDetails) {
-    // const allGroupNames = [];
-    // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
-
-    // setAllGroups(allGroupNames);
-    setAllGroupMap(groupDetails);
-
-    // const currentUserGroupList = [];
-    // copyUserDetails.group.forEach((data) => {
-    //   const foundGrp = groupDetails.find(
-    //     (group) => group?.groupId?.trim() === data?.trim()
-    //   );
-    //   if (foundGrp?.groupName) {
-    //     currentUserGroupList.push(foundGrp.groupName);
-    //   }
-    // });
-
-    // copyUserDetails.group = currentUserGroupList;
-  }
-
-  // Fetch all page details and update user object
-  const allPages = await fetchAllPageDetailsMap();
-  if (allPages) {
-    copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
-    copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
-  }
-  console.log('Final UserDetails before Edit : ',copyUserDetails)
-  if(!location.state)
-    {
-      copyUserDetails.department= new createDepartment('','',tenant);
+    // If user data is passed through location state, use it
+    if (location.state) {
+      const data = location.state; // On row click, the user data will be populated, else default state
+      let updatedUser = { ...data };
+      delete updatedUser.avatarBgColor;
+      current_user = updatedUser;
     }
 
-  // Finalize and set the user details
-  setUserDetails(copyUserDetails);
-};
+    const groupDetails = await getAllGroupDetails();
+    const departmentDetails = await getAllDepartmentDetails();
+    console.log("Department Details : ", departmentDetails);
+    console.log("Group Details : ", groupDetails);
+    const copyUserDetails = { ...current_user };
 
+    // Process department details
+    if (departmentDetails) {
+      // const allDepartments = [];
+      // setAllDepartmentMap(departmentDetails);
+
+      // departmentDetails.forEach((data) => {
+      //   allDepartments.push(data.deptName);
+      // });
+      // setAllDepartments(allDepartments);
+
+      const foundDepartment = departmentDetails.find(
+        (dept) => dept?.deptId?.trim() === copyUserDetails.department
+      );
+      if (foundDepartment) {
+        copyUserDetails.department = foundDepartment;
+      }
+      setAllDepartments(departmentDetails);
+    }
+
+    // Process group details
+    if (groupDetails) {
+      // const allGroupNames = [];
+      // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
+
+      // setAllGroups(allGroupNames);
+      setAllGroupMap(groupDetails);
+
+      // const currentUserGroupList = [];
+      // copyUserDetails.group.forEach((data) => {
+      //   const foundGrp = groupDetails.find(
+      //     (group) => group?.groupId?.trim() === data?.trim()
+      //   );
+      //   if (foundGrp?.groupName) {
+      //     currentUserGroupList.push(foundGrp.groupName);
+      //   }
+      // });
+
+      // copyUserDetails.group = currentUserGroupList;
+    }
+
+    // Fetch all page details and update user object
+    const allPages = await fetchAllPageDetailsMap();
+    if (allPages) {
+      copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
+      copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
+    }
+    console.log("Final UserDetails before Edit : ", copyUserDetails);
+    if (!location.state) {
+      copyUserDetails.department = new createDepartment("", "", tenant);
+    }
+
+    // Finalize and set the user details
+    setUserDetails(copyUserDetails);
+  };
 
   // const getAllCurrentDepartments=async()=>
   // {
@@ -213,61 +231,61 @@ const init = async () => {
   //     }
   // }
 
-  const getUserByUserId=async()=>
-  {
-    console.log('getUserByUserId() called')
+  const getUserByUserId = async () => {
+    console.log("getUserByUserId() called");
     //!currently assuming the user to be abhishek
-    const allUsers=await fetchAllUsers();
-    const currentUser= allUsers.find((data)=>data.userId==='abhishek.bhowmick@greenwave.co.in')
-    console.log(currentUser)
-    setUserDetails(currentUser)
+    const allUsers = await fetchAllUsers();
+    const currentUser = allUsers.find(
+      (data) => data.userId === "abhishek.bhowmick@greenwave.co.in"
+    );
+    console.log(currentUser);
+    setUserDetails(currentUser);
     return currentUser;
-  }
+  };
 
-  const  getAllUsers=async() =>{
+  const getAllUsers = async () => {
     console.log("getAllUsers()");
     const userList = await fetchAllUsers();
     console.log("User List from API : ", userList);
     if (userList) {
       setAllUsers(userList);
     }
-  }
+  };
 
-  useEffect(()=>
-  {
+  useEffect(() => {
     init();
     getAllUsers();
     // getAllCurrentDepartments();
-    
+  }, []);
 
-  },[])
+  const checkTabVablidationsforFirstTab = () => {
+    console.log("checkTabVablidationsforFirstTab() called");
 
-
-  const checkTabVablidationsforFirstTab=()=>
-  {
-    console.log('checkTabVablidationsforFirstTab() called')
-    
-    if(userDetails.userId.length===0 
-      || userDetails.userName.length===0 
+    if (
+      userDetails.userId.length === 0 ||
+      userDetails.userName.length === 0 ||
       // || userDetails.phone.length===0
-      || userDetails.group.length===0
-      || userDetails.department.length===0 
-      || !validateEmail(userDetails.userId) 
-    )
-    {
+      userDetails.group.length === 0 ||
+      userDetails.department.length === 0 ||
+      !validateEmail(userDetails.userId)
+    ) {
       return false;
     }
     return true;
-  }
+  };
   const handleChange = async (event, newValue) => {
     setTabValidations(false);
-  
+
     const currentTab = parseInt(tabValue);
     // if(validTab1)
     // {
     const nextTab = currentTab + 1;
 
-    if (currentTab === 1 && userDetails.userId.length !== 0 && !location.state?.userId) {
+    if (
+      currentTab === 1 &&
+      userDetails.userId.length !== 0 &&
+      !location.state?.userId
+    ) {
       console.log("Entered for User Check ! ");
       // const allUsers = await fetchAllUsers();
       const userExists = allUsers.find(
@@ -314,207 +332,201 @@ const init = async () => {
     // }
   };
 
-// function createUser(
-//     userId,
-//     userName,
-//     password,
-//     phone,
-//     g360HomePage,
-//     workFlowHomePage,
-//     g360Admin,
-//     active,
-//     createdOn,
-//     modifiedOn,
-//     createdBy,
-//     modifiedBy,
-//     department,
-//     firstLoginRequired,
-//     passwordExpiryDuration,
-//     passwordExpiryDate,
-//     lastLogIn,
-//     tenantId,
-//     aliasName,
-//     source,
-//     group ,
-//     allotedPages,
-//     g360AllottedPageList,
-//     workflowAllottedPageList ,
-//     allG360PageList ,
-//     allWorkflowPageList
-// ) {
-//     return {
-//         userId: userId,
-//         userName: userName,
-//         password: password,
-//         phone: phone,
-//         g360HomePage: g360HomePage,
-//         workFlowHomePage: workFlowHomePage,
-//         g360Admin: g360Admin,
-//         active: active,
-//         createdOn: createdOn,
-//         modifiedOn: modifiedOn,
-//         createdBy: createdBy,
-//         modifiedBy: modifiedBy,
-//         department: department,
-//         firstLoginRequired: firstLoginRequired,
-//         passwordExpiryDuration: passwordExpiryDuration,
-//         passwordExpiryDate: passwordExpiryDate,
-//         lastLogIn: lastLogIn,
-//         tenantId: tenantId,
-//         aliasName: aliasName,
-//         source: source,
-//         group: group,
-//         allotedPages: allotedPages,
-//         g360AllottedPageList: g360AllottedPageList,
-//         workflowAllottedPageList: workflowAllottedPageList,
-//         allG360PageList: allG360PageList,
-//         allWorkflowPageList:allWorkflowPageList
-//     };
-// }
+  // function createUser(
+  //     userId,
+  //     userName,
+  //     password,
+  //     phone,
+  //     g360HomePage,
+  //     workFlowHomePage,
+  //     g360Admin,
+  //     active,
+  //     createdOn,
+  //     modifiedOn,
+  //     createdBy,
+  //     modifiedBy,
+  //     department,
+  //     firstLoginRequired,
+  //     passwordExpiryDuration,
+  //     passwordExpiryDate,
+  //     lastLogIn,
+  //     tenantId,
+  //     aliasName,
+  //     source,
+  //     group ,
+  //     allotedPages,
+  //     g360AllottedPageList,
+  //     workflowAllottedPageList ,
+  //     allG360PageList ,
+  //     allWorkflowPageList
+  // ) {
+  //     return {
+  //         userId: userId,
+  //         userName: userName,
+  //         password: password,
+  //         phone: phone,
+  //         g360HomePage: g360HomePage,
+  //         workFlowHomePage: workFlowHomePage,
+  //         g360Admin: g360Admin,
+  //         active: active,
+  //         createdOn: createdOn,
+  //         modifiedOn: modifiedOn,
+  //         createdBy: createdBy,
+  //         modifiedBy: modifiedBy,
+  //         department: department,
+  //         firstLoginRequired: firstLoginRequired,
+  //         passwordExpiryDuration: passwordExpiryDuration,
+  //         passwordExpiryDate: passwordExpiryDate,
+  //         lastLogIn: lastLogIn,
+  //         tenantId: tenantId,
+  //         aliasName: aliasName,
+  //         source: source,
+  //         group: group,
+  //         allotedPages: allotedPages,
+  //         g360AllottedPageList: g360AllottedPageList,
+  //         workflowAllottedPageList: workflowAllottedPageList,
+  //         allG360PageList: allG360PageList,
+  //         allWorkflowPageList:allWorkflowPageList
+  //     };
+  // }
 
-function createUser({
-  userId,
-  userName,
-  password ,
-  phone,
-  g360HomePage,
-  workFlowHomePage,
-  g360Admin,
-  active ,
-  createdOn,
-  modifiedOn,
-  createdBy ,
-  modifiedBy ,
-  department ,
-  firstLoginRequired ,
-  passwordExpiryDuration ,
-  passwordExpiryDate ,
-  lastLogIn,
-  tenantId,
-  group,
-  allotedPages ,
-  g360AllottedPageList,
-  workflowAllottedPageList,
-  allG360PageList,
-  allWorkflowPageList 
-}) {
-  return {
-    userId: userId || '',
-    userName: userName || '',
-    password: password || 'user_123',
-    phone: phone || '',
-    g360HomePage: g360HomePage || '',
-    workFlowHomePage: workFlowHomePage || '',
-    g360Admin: g360Admin || false,
-    active: active|| true,
-    createdOn: createdOn,
-    modifiedOn: modifiedOn,
-    createdBy: createdBy || '',
-    modifiedBy: modifiedBy || '',
-    department: department || '',
-    firstLoginRequired: firstLoginRequired|| true,
-    passwordExpiryDuration: passwordExpiryDuration,
-    passwordExpiryDate: passwordExpiryDate ,
-    lastLogIn: lastLogIn || null,
-    tenantId: tenantId || '',
-    group: group || [],
-    allotedPages: allotedPages || [],
-    g360AllottedPageList: g360AllottedPageList || [],
-    workflowAllottedPageList: workflowAllottedPageList || [],
-    allG360PageList: allG360PageList || new Set(),
-    allWorkflowPageList: allWorkflowPageList || new Set()
-  };
-}
+  function createUser({
+    userId,
+    userName,
+    password,
+    phone,
+    g360HomePage,
+    workFlowHomePage,
+    g360Admin,
+    active,
+    createdOn,
+    modifiedOn,
+    createdBy,
+    modifiedBy,
+    department,
+    firstLoginRequired,
+    passwordExpiryDuration,
+    passwordExpiryDate,
+    lastLogIn,
+    tenantId,
+    group,
+    allotedPages,
+    g360AllottedPageList,
+    workflowAllottedPageList,
+    allG360PageList,
+    allWorkflowPageList,
+  }) {
+    return {
+      userId: userId || "",
+      userName: userName || "",
+      password: password || "user_123",
+      phone: phone || "",
+      g360HomePage: g360HomePage || "",
+      workFlowHomePage: workFlowHomePage || "",
+      g360Admin: g360Admin || false,
+      active: active || true,
+      createdOn: createdOn,
+      modifiedOn: modifiedOn,
+      createdBy: createdBy || "",
+      modifiedBy: modifiedBy || "",
+      department: department || "",
+      firstLoginRequired: firstLoginRequired || true,
+      passwordExpiryDuration: passwordExpiryDuration,
+      passwordExpiryDate: passwordExpiryDate,
+      lastLogIn: lastLogIn || null,
+      tenantId: tenantId || "",
+      group: group || [],
+      allotedPages: allotedPages || [],
+      g360AllottedPageList: g360AllottedPageList || [],
+      workflowAllottedPageList: workflowAllottedPageList || [],
+      allG360PageList: allG360PageList || new Set(),
+      allWorkflowPageList: allWorkflowPageList || new Set(),
+    };
+  }
 
-function createGroup(groupId, groupName, phoneNumber, homePage, active, tenantId) {
-  return {
-    groupId: groupId || '',
-    groupName: groupName || '',
-    phoneNumber: phoneNumber || '',
-    homePage: homePage || '',
-    active: active || false, // Set a default boolean value for 'active'
-    tenantId: tenantId || ''
-  };
-}
+  function createGroup(
+    groupId,
+    groupName,
+    phoneNumber,
+    homePage,
+    active,
+    tenantId
+  ) {
+    return {
+      groupId: groupId || "",
+      groupName: groupName || "",
+      phoneNumber: phoneNumber || "",
+      homePage: homePage || "",
+      active: active || false, // Set a default boolean value for 'active'
+      tenantId: tenantId || "",
+    };
+  }
 
+  function createDepartment(deptId, deptName, tenantId) {
+    return {
+      deptId: deptId || "",
+      deptName: deptName || "",
+      tenantId: tenantId || "",
+    };
+  }
 
+  // console.log(user);
 
+  //!remember only one department is associated with a user
 
-function createDepartment(deptId, deptName, tenantId) {
-  return {
-    deptId: deptId || '',
-    deptName: deptName || '',
-    tenantId: tenantId || ''
-  };
-}
+  const [userDetails, setUserDetails] = useState(
+    createUser(
+      "",
+      "",
+      "user_123",
+      "",
+      "",
+      "",
+      false,
+      true,
+      currentDate,
+      currentDate, //! this is done when a new user is created
+      current_Admin,
+      null,
+      "",
+      true,
+      90,
+      null,
+      null,
+      tenant,
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    )
+  );
 
-
-
-// console.log(user);
-
-
-//!remember only one department is associated with a user
-
-const [userDetails, setUserDetails] = useState(createUser(
-    '',
-    '',
-    'user_123',
-    '',
-    '',
-    '',
-    false,
-    true,
-    currentDate,
-    currentDate,//! this is done when a new user is created
-    current_Admin,
-    null,
-    '',
-    true,
-    90,
-    null,
-    null,
-    tenant,
-    [],
-    [],
-    [],
-    [],
-    [],
-    [] 
-));
-
-
-
-
-const handleInputChange = (e) => {
+  const handleInputChange = (e) => {
     const { value } = e.target;
     setUserDetails((prevState) => ({
-        ...prevState,
-        userId: value
+      ...prevState,
+      userId: value,
     }));
-};
+  };
 
-
-
-
-
-const handleBack = () => {
-  
+  const handleBack = () => {
     if (parseInt(tabValue) > 1) {
-      setTabValue((parseInt(tabValue)  - 1).toString());
+      setTabValue((parseInt(tabValue) - 1).toString());
     }
   };
   const validateEmail = (email) => {
     // Regular expression for basic email validation
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
-  const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  const handleSaveOrUpdateUser=async()=>
-  {
-    console.log('handleSaveOrUpdateUser() called')
-    const currentUser={...userDetails}//will take care of department later on 
-    currentUser.userId=currentUser.userId.trim();
-    currentUser.userName=currentUser.userName.trim();
+  const handleSaveOrUpdateUser = async () => {
+    console.log("handleSaveOrUpdateUser() called");
+    const currentUser = { ...userDetails }; //will take care of department later on
+    currentUser.userId = currentUser.userId.trim();
+    currentUser.userName = currentUser.userName.trim();
     // const groupIdArray=[]
     // currentUser.group.forEach(data=>
     // {
@@ -528,433 +540,425 @@ const handleBack = () => {
     // console.log('Current Group ID Array : ',groupIdArray)
     // currentUser.group=groupIdArray
     // currentUser.department=currentUser.department.deptId
-    currentUser.passwordExpiryDate=dayjs().add(currentUser.passwordExpiryDuration, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');//!adding the
-    if(location.state)//!i.e existing user is getting updated
-    {
-
-    currentUser.modifiedOn=dayjs().format('YYYY-MM-DD HH:mm:ss.SSS')
-    currentUser.modifiedBy=current_Admin
-    if(currentUser?.modifiedOn)
-         currentUser.passwordExpiryDate=dayjs(currentUser?.modifiedOn).add(currentUser.passwordExpiryDuration, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
-    }
-    
-    console.log('Final User : ',currentUser)
-    const success=await saveUser(currentUser)
-    console.log('JSON String :',JSON.stringify(currentUser))
-   
-    if(success)
-    {
-      console.log('User has been updated successfully !')
-      setSnackbarSeverity('success')
-          setSnackbarMessage('Data has been saved successfully !')
-          setSnackbarOpen(true)
-          await delay(400);
-          navigate("/workflow/admin");
-          
-    }
-    else{
-      console.log('Error updating user')
-      setSnackbarSeverity('error')
-      setSnackbarMessage('Error !')
-      setSnackbarOpen(true)
+    currentUser.passwordExpiryDate = dayjs()
+      .add(currentUser.passwordExpiryDuration, "day")
+      .format("YYYY-MM-DD HH:mm:ss.SSS"); //!adding the
+    if (location.state) {
+      //!i.e existing user is getting updated
+      currentUser.modifiedOn = dayjs().format("YYYY-MM-DD HH:mm:ss.SSS");
+      currentUser.modifiedBy = current_Admin;
+      if (currentUser?.modifiedOn)
+        currentUser.passwordExpiryDate = dayjs(currentUser?.modifiedOn)
+          .add(currentUser.passwordExpiryDuration, "day")
+          .format("YYYY-MM-DD HH:mm:ss.SSS");
     }
 
-    
-    
-  }
+    console.log("Final User : ", currentUser);
+    const success = await saveUser(currentUser);
+    console.log("JSON String :", JSON.stringify(currentUser));
 
-  const handleGroupDialogOpen=()=>
-  {
-    console.log('handleDialogOpen() called')
-   
-    const new_grp= new createGroup('','','','',true,tenant);
+    if (success) {
+      console.log("User has been updated successfully !");
+      setSnackbarSeverity("success");
+      setSnackbarMessage("Data has been saved successfully !");
+      setSnackbarOpen(true);
+      await delay(400);
+      navigate("/workflow/admin");
+    } else {
+      console.log("Error updating user");
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Error !");
+      setSnackbarOpen(true);
+    }
+  };
+
+  const handleGroupDialogOpen = () => {
+    console.log("handleDialogOpen() called");
+
+    const new_grp = new createGroup("", "", "", "", true, tenant);
     // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
     // setUpdateDepartmentValue(createDepartment('','',''))
     setNewGroup(new_grp);
-    setIsGroupOrDepartmentEdit(1)
-    setIsDialogOpen(true)
-  }
+    setIsGroupOrDepartmentEdit(1);
+    setIsDialogOpen(true);
+  };
 
-  const handleDepartmentDialogOpen=()=>
-    {
-      console.log('handleDepartmentDialogOpen() called')
-      
-      const newDepartment= new createDepartment('','',tenant);
-      setNewDepartment(newDepartment);
-      setIsGroupOrDepartmentEdit(2)
-      setIsDialogOpen(true)
-    }
+  const handleDepartmentDialogOpen = () => {
+    console.log("handleDepartmentDialogOpen() called");
 
-    const handleGroupSave=async()=>
-    {
-      console.log('handleGroupSave() called')
-      const trimmedGroup = {
-        ...newGroup,
-        groupId: typeof newGroup.groupId === 'string' ? newGroup.groupId.trim() : newGroup.groupId,
-        groupName: typeof newGroup.groupName === 'string' ? newGroup.groupName.trim() : newGroup.groupName
+    const newDepartment = new createDepartment("", "", tenant);
+    setNewDepartment(newDepartment);
+    setIsGroupOrDepartmentEdit(2);
+    setIsDialogOpen(true);
+  };
+
+  const handleGroupSave = async () => {
+    console.log("handleGroupSave() called");
+    const trimmedGroup = {
+      ...newGroup,
+      groupId:
+        typeof newGroup.groupId === "string"
+          ? newGroup.groupId.trim()
+          : newGroup.groupId,
+      groupName:
+        typeof newGroup.groupName === "string"
+          ? newGroup.groupName.trim()
+          : newGroup.groupName,
     };
-    console.log('The new Group Object ',trimmedGroup)
+    console.log("The new Group Object ", trimmedGroup);
 
+    //check for group already exists or not
+    const groupExists = allGroupMap.some(
+      (data) =>
+        data.groupId.toLowerCase() === trimmedGroup.groupId.toLowerCase() ||
+        data.groupName.toLowerCase() === trimmedGroup.groupName.toLowerCase()
+    );
 
-    //check for group already exists or not 
-    const groupExists = allGroupMap.some(data=>data.groupId.toLowerCase()===trimmedGroup.groupId.toLowerCase() || data.groupName.toLowerCase()===trimmedGroup.groupName.toLowerCase())
-    
-    if(groupExists)
-    {
-      console.log('Group already exists')
-      const dataFound={...dataAlreadyExists,group:true}
-      setDataAlreadyExists(dataFound)
-      setSnackbarSeverity('error')
-      setSnackbarMessage('Group ID or Name already exists !')
-      setSnackbarOpen(true)
+    if (groupExists) {
+      console.log("Group already exists");
+      const dataFound = { ...dataAlreadyExists, group: true };
+      setDataAlreadyExists(dataFound);
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Group ID or Name already exists !");
+      setSnackbarOpen(true);
       return;
     }
 
+    const isGroupInvolved = await checkGroupAssociation(
+      trimmedGroup.groupId.toLowerCase()
+    );
+    if (isGroupInvolved) {
+      console.log("Group already exists");
+      const dataFound = { ...dataAlreadyExists, group: true };
+      setDataAlreadyExists(dataFound);
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Group ID or Name already exists !");
+      setSnackbarOpen(true);
+      return;
+    }
+    const dataFound = { ...dataAlreadyExists, group: false };
+    setDataAlreadyExists(dataFound);
+    const success = await saveNewGroup(trimmedGroup);
 
-    const isGroupInvolved=await checkGroupAssociation(trimmedGroup.groupId.toLowerCase())
-    if(isGroupInvolved)
-      {
-        console.log('Group already exists')
-        const dataFound={...dataAlreadyExists,group:true}
-        setDataAlreadyExists(dataFound)
-        setSnackbarSeverity('error')
-        setSnackbarMessage('Group ID or Name already exists !')
-        setSnackbarOpen(true)
-        return;
-      }
-    const dataFound={...dataAlreadyExists,group:false}
-    setDataAlreadyExists(dataFound)
-    const success= await saveNewGroup(trimmedGroup);
-      
-      if(success)
-      {
-        console.log('Group has been saved successfully !')
-        // const allGroupNames = [];
-        const groupDetails = await getAllGroupDetails();
-        if(groupDetails)
-        {
+    if (success) {
+      console.log("Group has been saved successfully !");
+      // const allGroupNames = [];
+      const groupDetails = await getAllGroupDetails();
+      if (groupDetails) {
         // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
         // console.log('Updated Group List : ',allGroupNames)
-    
+
         // setAllGroups(allGroupNames);
-        setAllGroupMap(groupDetails)
+        setAllGroupMap(groupDetails);
 
-
-        setSnackbarSeverity('success')
-        setSnackbarMessage('Group has been saved successfully !')
-        setSnackbarOpen(true)
+        setSnackbarSeverity("success");
+        setSnackbarMessage("Group has been saved successfully !");
+        setSnackbarOpen(true);
         resetGrouporDepartment();
-        }
-        // setAllGroupMap(groupDetails);
-        // setIsDialogOpen(false)
       }
-      else{
-        console.error('Error Saving Group')
-        setSnackbarSeverity('error')
-        setSnackbarMessage('Error !')
-        setSnackbarOpen(true)
-      }
-      
+      // setAllGroupMap(groupDetails);
+      // setIsDialogOpen(false)
+    } else {
+      console.error("Error Saving Group");
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Error !");
+      setSnackbarOpen(true);
+    }
+  };
+
+  const handleDepartmentSave = async () => {
+    console.log("handleDepartmentSave() called");
+    const trimmedDepartment = {
+      ...newDepartment,
+      deptId:
+        typeof newDepartment.deptId === "string"
+          ? newDepartment.deptId.trim()
+          : newDepartment.deptId,
+      deptName:
+        typeof newDepartment.deptName === "string"
+          ? newDepartment.deptName.trim()
+          : newDepartment.deptName,
+    };
+
+    console.log("The new Department Object ", trimmedDepartment);
+    //Check for Department already exists or not
+    const deptExists = allDepartments.some(
+      (data) =>
+        data.deptId.toLowerCase() === trimmedDepartment.deptId.toLowerCase() ||
+        data.deptName.toLowerCase() === trimmedDepartment.deptName.toLowerCase()
+    );
+
+    if (deptExists) {
+      console.log("Department already exists");
+      const dataFound = { ...dataAlreadyExists, department: true };
+      setDataAlreadyExists(dataFound);
+
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Department ID or Name already exists !");
+      setSnackbarOpen(true);
+      return;
     }
 
+    const isDepartmentInvolved = await checkDepartmentAssociation(
+      trimmedDepartment.deptId.toLowerCase()
+    );
+    if (isDepartmentInvolved) {
+      console.log("Department already exists");
+      const dataFound = { ...dataAlreadyExists, department: true };
+      setDataAlreadyExists(dataFound);
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Department ID or Name already exists !");
+      setSnackbarOpen(true);
+      return;
+    }
 
-    const handleDepartmentSave=async()=>
-      {
-        console.log('handleDepartmentSave() called')
-        const trimmedDepartment = {
-          ...newDepartment,
-          deptId: typeof newDepartment.deptId === 'string' ? newDepartment.deptId.trim() : newDepartment.deptId,
-          deptName: typeof newDepartment.deptName === 'string' ? newDepartment.deptName.trim() : newDepartment.deptName
-      };
-  
-      console.log('The new Department Object ',trimmedDepartment)
-      //Check for Department already exists or not 
-      const deptExists = allDepartments.some(data=>data.deptId.toLowerCase()===trimmedDepartment.deptId.toLowerCase() || data.deptName.toLowerCase()===trimmedDepartment.deptName.toLowerCase())
-    
-      if(deptExists)
-      {
-        console.log('Department already exists')
-        const dataFound={...dataAlreadyExists,department:true}
-        setDataAlreadyExists(dataFound)
+    const dataFound = { ...dataAlreadyExists, department: false };
+    setDataAlreadyExists(dataFound);
 
-        setSnackbarSeverity('error')
-        setSnackbarMessage('Department ID or Name already exists !')
-        setSnackbarOpen(true)
+    const success = await saveNewDepartment(trimmedDepartment);
+
+    if (success) {
+      console.log("Department has been saved successfully !");
+      const departmentDetails = await getAllDepartmentDetails();
+      if (departmentDetails) {
+        setAllDepartments(departmentDetails);
+        setSnackbarSeverity("success");
+        setSnackbarMessage("Department has been saved successfully !");
+        setSnackbarOpen(true);
+        resetGrouporDepartment();
+        // setEditMode(true)
+      }
+      // setIsDialogOpen(false)
+    } else {
+      console.error("Error Saving Department");
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Error !");
+      setSnackbarOpen(true);
+    }
+  };
+
+  const updateGroupRow = async () => {
+    console.log("updateGroupRow() called", newGroup);
+    const trimmedGroup = {
+      ...newGroup,
+      groupId:
+        typeof newGroup.groupId === "string"
+          ? newGroup.groupId.trim()
+          : newGroup.groupId,
+      groupName:
+        typeof newGroup.groupName === "string"
+          ? newGroup.groupName.trim()
+          : newGroup.groupName,
+    };
+    const success = await saveNewGroup(trimmedGroup);
+    if (success) {
+      console.log("Group has been saved successfully !");
+      // const allGroupNames = [];
+      const groupDetails = await getAllGroupDetails();
+      setNewGroup(createGroup("", "", "", true, tenant));
+      console.log("Update Group : ", groupDetails);
+      setAllGroupMap(groupDetails);
+      setSnackbarSeverity("success");
+      setSnackbarMessage("Group has been saved successfully !");
+      setSnackbarOpen(true);
+      resetGrouporDepartment();
+    } else {
+      console.error("Error updating group");
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Error !");
+      setSnackbarOpen(true);
+    }
+  };
+
+  const handleDepartmentRowUpdate = async () => {
+    console.log("handleDepartmentRowUpdate() called");
+    const trimmedDepartment = {
+      ...newDepartment,
+      deptId:
+        typeof newDepartment.deptId === "string"
+          ? newDepartment.deptId.trim()
+          : newDepartment.deptId,
+      deptName:
+        typeof newDepartment.deptName === "string"
+          ? newDepartment.deptName.trim()
+          : newDepartment.deptName,
+    };
+    const success = await updateDepartmentDetails(trimmedDepartment);
+    if (success) {
+      console.log("Department has been updated successfully !");
+      const departmentDetails = await getAllDepartmentDetails();
+      if (departmentDetails) {
+        setAllDepartments(departmentDetails);
+        setSnackbarSeverity("success");
+        setSnackbarMessage("Department has been saved successfully !");
+        setSnackbarOpen(true);
+        resetGrouporDepartment();
+      } else {
+        console.error("Error getting department details");
+        setSnackbarSeverity("error");
+        setSnackbarMessage("Error !");
+        setSnackbarOpen(true);
+      }
+    } else {
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Error !");
+      setSnackbarOpen(true);
+    }
+  };
+
+  const resetGrouporDepartment = () => {
+    console.log("Reset Group or Department called ");
+    setNewGroup(createGroup("", "", "", "", true, tenant));
+    setNewDepartment(createDepartment("", "", tenant));
+    setEditMode(true);
+  };
+
+  const deleteGroupRow = async () => {
+    console.log("deleteGroupRow() called");
+    let groupExists = false;
+    groupExists = await checkGroupAssociation(newGroup.groupId);
+    if (groupExists) {
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Group already associated !");
+      setSnackbarOpen(true);
+      return;
+    } else {
+      console.log("Group Exists", groupExists);
+      if (groupExists ?? true) {
+        setSnackbarSeverity("error");
+        setSnackbarMessage("Error!");
+        setSnackbarOpen(true);
         return;
       }
-
-
-      const isDepartmentInvolved=await checkDepartmentAssociation(trimmedDepartment.deptId.toLowerCase())
-      if(isDepartmentInvolved)
-        {
-          console.log('Department already exists')
-          const dataFound={...dataAlreadyExists,department:true}
-          setDataAlreadyExists(dataFound)
-          setSnackbarSeverity('error')
-          setSnackbarMessage('Department ID or Name already exists !')
-          setSnackbarOpen(true)
-          return;
-        }
-
-        const dataFound={...dataAlreadyExists,department:false}
-        setDataAlreadyExists(dataFound)
-
-        const success=await saveNewDepartment(trimmedDepartment);
-       
-        if(success)
-        {
-          console.log('Department has been saved successfully !')
-          const departmentDetails = await getAllDepartmentDetails();
-          if(departmentDetails)
-          {
-          setAllDepartments(departmentDetails)
-          setSnackbarSeverity('success')
-          setSnackbarMessage('Department has been saved successfully !')
-          setSnackbarOpen(true)
-          resetGrouporDepartment();
-          // setEditMode(true)
-          }
-          // setIsDialogOpen(false)
-        }
-        else{
-          console.error('Error Saving Department')
-          setSnackbarSeverity('error')
-          setSnackbarMessage('Error !')
-          setSnackbarOpen(true)
-
-        }
-        
-      }
-
-      const updateGroupRow=async()=>
-      {
-        console.log('updateGroupRow() called',newGroup)
-        const trimmedGroup = {
-          ...newGroup,
-          groupId: typeof newGroup.groupId === 'string' ? newGroup.groupId.trim() : newGroup.groupId,
-          groupName: typeof newGroup.groupName === 'string' ? newGroup.groupName.trim() : newGroup.groupName
-      };
-        const success= await saveNewGroup(trimmedGroup)
-        if(success)
-        {
-          console.log('Group has been saved successfully !')
-        // const allGroupNames = [];
-        const groupDetails = await getAllGroupDetails();
-        setNewGroup(createGroup('','','',true,tenant))
-        console.log('Update Group : ',groupDetails)
-        setAllGroupMap(groupDetails)
-        setSnackbarSeverity('success')
-        setSnackbarMessage('Group has been saved successfully !')
-        setSnackbarOpen(true)
+      console.log("Group is free and can be deleted");
+      const newGroupList = await deleteGroupById(newGroup);
+      if (newGroupList) {
+        setAllGroupMap(newGroupList);
+        setSnackbarSeverity("success");
+        setSnackbarMessage("Group Deleted syccessfully");
+        setSnackbarOpen(true);
         resetGrouporDepartment();
-        }
-        else
-        {
-          console.error('Error updating group')
-          setSnackbarSeverity('error')
-          setSnackbarMessage('Error !')
-          setSnackbarOpen(true)
-        }
-        
+      } else {
+        setSnackbarSeverity("error");
+        setSnackbarMessage("Error !");
+        setSnackbarOpen(true);
       }
+    }
+  };
 
+  const deleteDepartmentRow = async () => {
+    console.log("deleteDepartmentRow() called");
 
-     const handleDepartmentRowUpdate=async()=>
-     {
-      console.log('handleDepartmentRowUpdate() called')
-      const trimmedDepartment = {
-        ...newDepartment,
-        deptId: typeof newDepartment.deptId === 'string' ? newDepartment.deptId.trim() : newDepartment.deptId,
-        deptName: typeof newDepartment.deptName === 'string' ? newDepartment.deptName.trim() : newDepartment.deptName
-    };
-      const success=await updateDepartmentDetails(trimmedDepartment);
-      if(success)
-      {
-        console.log('Department has been updated successfully !')
-        const departmentDetails = await getAllDepartmentDetails();
-        if (departmentDetails) {
-          setAllDepartments(departmentDetails);
-          setSnackbarSeverity('success')
-          setSnackbarMessage('Department has been saved successfully !')
-          setSnackbarOpen(true)
-          resetGrouporDepartment();
-        } else {
-          console.error("Error getting department details");
-          setSnackbarSeverity('error')
-          setSnackbarMessage('Error !')
-          setSnackbarOpen(true)
-        }
+    let deptExists = false;
+    deptExists = await checkDepartmentAssociation(newDepartment.deptId);
+    if (deptExists) {
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Department already associated !");
+      setSnackbarOpen(true);
+      return;
+    } else {
+      if (deptExists ?? true) {
+        setSnackbarSeverity("error");
+        setSnackbarMessage("Error!");
+        setSnackbarOpen(true);
+        return;
       }
-      else{
-      setSnackbarSeverity('error')
-          setSnackbarMessage('Error !')
-          setSnackbarOpen(true)
-      }
-      
-     }
-
-     const resetGrouporDepartment=()=>
-     {
-      console.log('Reset Group or Department called ')
-      setNewGroup(createGroup('','','','',true,tenant))
-      setNewDepartment(createDepartment('','',tenant))
-      setEditMode(true)
-      
-     }
-
-
-     const deleteGroupRow=async()=>
-     {
-      console.log('deleteGroupRow() called')
-      let groupExists=false;
-      groupExists=await checkGroupAssociation(newGroup.groupId)
-      if(groupExists)
-      {
-        setSnackbarSeverity('error')
-        setSnackbarMessage('Group already associated !')
-        setSnackbarOpen(true)
-        return
-      }
-      else{
-        console.log('Group Exists',groupExists)
-        if(groupExists ?? true)
-        {
-          setSnackbarSeverity('error')
-        setSnackbarMessage('Error!')
-        setSnackbarOpen(true)
-        return
-        }
-        console.log('Group is free and can be deleted')
-        const newGroupList=await deleteGroupById(newGroup)
-        if(newGroupList)
-        {
-          setAllGroupMap(newGroupList)
-          setSnackbarSeverity('success')
-        setSnackbarMessage('Group Deleted syccessfully')
-        setSnackbarOpen(true)
-        resetGrouporDepartment()
-        }
-        else{
-          setSnackbarSeverity('error')
-          setSnackbarMessage('Error !')
-          setSnackbarOpen(true)
-
-        }
-      }
-     }
-
-
-     const deleteDepartmentRow=async()=>
-      {
-       console.log('deleteDepartmentRow() called')
-      
-      let deptExists=false;
-      deptExists=await checkDepartmentAssociation(newDepartment.deptId)
-      if(deptExists)
-      {
-        setSnackbarSeverity('error')
-        setSnackbarMessage('Department already associated !')
-        setSnackbarOpen(true)
-        return
-      }
-      else{
-        if (deptExists ?? true)
-          {
-            setSnackbarSeverity('error')
-          setSnackbarMessage('Error!')
-          setSnackbarOpen(true)
-          return
-          }
-        console.log('Department is free and can be deleted')
-        const newDeptList=await deleteDepartmentById(newDepartment)
-        if(newDeptList)
-        {
-           setAllDepartments(newDeptList) //!correct the response
-          setSnackbarSeverity('success')
-        setSnackbarMessage('Department deleted syccessfully')
-        setSnackbarOpen(true)
+      console.log("Department is free and can be deleted");
+      const newDeptList = await deleteDepartmentById(newDepartment);
+      if (newDeptList) {
+        setAllDepartments(newDeptList); //!correct the response
+        setSnackbarSeverity("success");
+        setSnackbarMessage("Department deleted syccessfully");
+        setSnackbarOpen(true);
         resetGrouporDepartment();
-        }
-        else{
-          setSnackbarSeverity('error')
-          setSnackbarMessage('Error !')
-          setSnackbarOpen(true)
-
-        }
+      } else {
+        setSnackbarSeverity("error");
+        setSnackbarMessage("Error !");
+        setSnackbarOpen(true);
       }
-      }
+    }
+  };
 
-      const handleMergeGroups=()=>//****** This is when the dialog is open ****/
-      {
-        console.log('handleMergeGroups() called')
-        setSelectedGroups([])
-        setEditMode(true)
-        setNewGroup(createGroup('','','','',true,tenant))
-        setIsMergeGroupActive(true)
-      }
-
-
-     const handleFinalMergeUsersWithGroup=async()=>
-     {
-      console.log('handleFinalMergeUsersWithGroup() called')
-      console.group()
-      console.log('New Group Details to Merge : ',mergeGroupDetails)
-      console.log('Selected Groups to Merge : ',selectedGroups)
-      console.log('Selected Users to Merge : ',selectedUsersToMerge)
-      console.groupEnd()
-
-      //** First the group name or Id need to be checked then  */
-      const trimmedGroup = {
-        ...mergeGroupDetails,
-        groupId: typeof mergeGroupDetails.groupId === 'string' ? mergeGroupDetails.groupId.trim() : newGroup.groupId,
-        groupName: typeof mergeGroupDetails.groupName === 'string' ? mergeGroupDetails.groupName.trim() : newGroup.groupName
-    };
-    console.log('The new Group Object ',trimmedGroup)
-
-
-    //check for group already exists or not 
-    const groupExists = allGroupMap.some(data=>data.groupId.toLowerCase()===trimmedGroup.groupId.toLowerCase() || data.groupName.toLowerCase()===trimmedGroup.groupName.toLowerCase())
-    
-    if(groupExists)
+  const handleMergeGroups = () =>
+    //****** This is when the dialog is open ****/
     {
-      console.log('Group already exists')
+      console.log("handleMergeGroups() called");
+      setSelectedGroups([]);
+      setEditMode(true);
+      setNewGroup(createGroup("", "", "", "", true, tenant));
+      setIsMergeGroupActive(true);
+    };
+
+  const handleFinalMergeUsersWithGroup = async () => {
+    console.log("handleFinalMergeUsersWithGroup() called");
+    console.group();
+    console.log("New Group Details to Merge : ", mergeGroupDetails);
+    console.log("Selected Groups to Merge : ", selectedGroups);
+    console.log("Selected Users to Merge : ", selectedUsersToMerge);
+    console.groupEnd();
+
+    //** First the group name or Id need to be checked then  */
+    const trimmedGroup = {
+      ...mergeGroupDetails,
+      groupId:
+        typeof mergeGroupDetails.groupId === "string"
+          ? mergeGroupDetails.groupId.trim()
+          : newGroup.groupId,
+      groupName:
+        typeof mergeGroupDetails.groupName === "string"
+          ? mergeGroupDetails.groupName.trim()
+          : newGroup.groupName,
+    };
+    console.log("The new Group Object ", trimmedGroup);
+
+    //check for group already exists or not
+    const groupExists = allGroupMap.some(
+      (data) =>
+        data.groupId.toLowerCase() === trimmedGroup.groupId.toLowerCase() ||
+        data.groupName.toLowerCase() === trimmedGroup.groupName.toLowerCase()
+    );
+
+    if (groupExists) {
+      console.log("Group already exists");
       // const dataFound={...dataAlreadyExists,group:true}
       // setDataAlreadyExists(dataFound)
-      setSnackbarSeverity('error')
-      setSnackbarMessage('Group ID or Name already exists !')
-      setSnackbarOpen(true)
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Group ID or Name already exists !");
+      setSnackbarOpen(true);
       return;
     }
 
-    const isGroupInvolved=await checkGroupAssociation(trimmedGroup.groupId.toLowerCase())
-    if(isGroupInvolved)
-      {
-        console.log('Group already exists')
-        setSnackbarSeverity('error')
-        setSnackbarMessage('Group ID or Name already exists !')
-        setSnackbarOpen(true)
-        return;
-      }
+    const isGroupInvolved = await checkGroupAssociation(
+      trimmedGroup.groupId.toLowerCase()
+    );
+    if (isGroupInvolved) {
+      console.log("Group already exists");
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Group ID or Name already exists !");
+      setSnackbarOpen(true);
+      return;
+    }
 
+    const success = await saveNewGroup(trimmedGroup);
 
-
-      const success= await saveNewGroup(trimmedGroup);
-      
-      if(success)
-      {
-        console.log('Group has been saved successfully !')
-        // const allGroupNames = [];
-        const groupDetails = await getAllGroupDetails();
-        if(groupDetails)
-        {
+    if (success) {
+      console.log("Group has been saved successfully !");
+      // const allGroupNames = [];
+      const groupDetails = await getAllGroupDetails();
+      if (groupDetails) {
         // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
         // console.log('Updated Group List : ',allGroupNames)
-    
+
         // setAllGroups(allGroupNames);
-        setAllGroupMap(groupDetails)
+        setAllGroupMap(groupDetails);
         //* Once the group has been saved then only the api for merging the groups would be called
-        const selectedUserIds=selectedUsersToMerge.map((user)=> {return user.userId})
-        const mergeSuccess=saveMergedGroups(trimmedGroup.groupId,selectedUserIds)
+        const selectedUserIds = selectedUsersToMerge.map((user) => {
+          return user.userId;
+        });
+        const mergeSuccess = saveMergedGroups(
+          trimmedGroup.groupId,
+          selectedUserIds
+        );
         if (mergeSuccess) {
           setSnackbarSeverity("success");
           setSnackbarMessage("Group have been merged successfully !");
@@ -963,159 +967,168 @@ const handleBack = () => {
           setSelectedUsersToMerge([]);
           setMergeGroupDialogActive(false);
           setIsMergeGroupActive(false);
-          if(location?.state?.userId)
-          {
-            const updatedUser=await getUserDetailsByUserID(location?.state?.userId)
-            if(updatedUser)
-            {
-                setUserDetails(updatedUser)
-            }
-            else{
-              console.error('Error updating user Details')
+          if (location?.state?.userId) {
+            const updatedUser = await getUserDetailsByUserID(
+              location?.state?.userId
+            );
+            if (updatedUser) {
+              setUserDetails(updatedUser);
+            } else {
+              console.error("Error updating user Details");
               setSnackbarSeverity("error");
-          setSnackbarMessage("Error !");
-          setSnackbarOpen(true);
-          return;
+              setSnackbarMessage("Error !");
+              setSnackbarOpen(true);
+              return;
             }
           }
-          
         } else {
           console.error("Error in merging group");
           setSnackbarSeverity("error");
           setSnackbarMessage("Error !");
           setSnackbarOpen(true);
-          
         }
-
 
         // setSnackbarSeverity('success')
         // setSnackbarMessage('Group has been saved successfully !')
         // setSnackbarOpen(true)
         // resetGrouporDepartment();
-        }
-        // setAllGroupMap(groupDetails);
-        // setIsDialogOpen(false)
       }
-      else{
-        console.error('Error Saving Group')
-        setSnackbarSeverity('error')
-        setSnackbarMessage('Error !')
-        setSnackbarOpen(true)
-      }
+      // setAllGroupMap(groupDetails);
+      // setIsDialogOpen(false)
+    } else {
+      console.error("Error Saving Group");
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Error !");
+      setSnackbarOpen(true);
+    }
+  };
 
+  const renderHeader = () => {
+    return (
+      <div
+        className="table-header"
+        style={{ display: "flex ", justifyContent: "space-between" }}
+      >
+        {/* <h5 className="mx-0 my-1">Groups</h5> */}
 
-
-
-     }
-
-
-      const renderHeader = () => {
-        return (
-          
-          <div className="table-header" style={{display:'flex ',justifyContent:'space-between'}}>
-            {/* <h5 className="mx-0 my-1">Groups</h5> */}
-           
-            <div >
-             {!isMergeGroupActive && isGroupOrDepartmentEdit===1 && <Button
-                variant="contained"
-                color="success"
-                endIcon={<MergeIcon />}
-                onClick={handleMergeGroups}
-              >
-                Merge Groups
-              </Button>}
-              {isMergeGroupActive && 
-              <div style={{marginLeft:'20rem'}}>
-              { <IconButton
-                //  variant="contained"
-                color="success"
-                
-                onClick={()=>
-                {
-                  console.log('Clicked Merged Button')
-                  //* This is the moment a new Dialog will pop up where a new Group will be added and merged API will be called
-                  if(selectedGroups.length<2)
-                  {
-                    console.log('At least 2 groups to merge')
-                    setSnackbarSeverity('error')
-                    setSnackbarMessage('Please select at least 2 groups to merge')
-                    setSnackbarOpen(true)
-                    return
-                  }
-
-                  //
-                  setMergeGroupDetails(createGroup('','','','',true,tenant))
-                  const selectedGroupsUsersList=[]
-                  const allGroupIds=selectedGroups.map((group)=> {return group.groupId})
-                  console.log('Group Id List ',allGroupIds)
-                  console.log('All Users : ',allUsers)
-                  allUsers.forEach(user => {
-                    const found = user.group.some(group => allGroupIds.includes(group.groupId));
-                    console.log('Found?', found);
-                    if (found) {
-                      selectedGroupsUsersList.push(user);
+        <div>
+          {!isMergeGroupActive && isGroupOrDepartmentEdit === 1 && (
+            <Button
+              variant="contained"
+              color="success"
+              endIcon={<MergeIcon />}
+              onClick={handleMergeGroups}
+            >
+              Merge Groups
+            </Button>
+          )}
+          {isMergeGroupActive && (
+            <div style={{ marginLeft: "20rem" }}>
+              {
+                <IconButton
+                  //  variant="contained"
+                  color="success"
+                  onClick={() => {
+                    console.log("Clicked Merged Button");
+                    //* This is the moment a new Dialog will pop up where a new Group will be added and merged API will be called
+                    if (selectedGroups.length < 2) {
+                      console.log("At least 2 groups to merge");
+                      setSnackbarSeverity("error");
+                      setSnackbarMessage(
+                        "Please select at least 2 groups to merge"
+                      );
+                      setSnackbarOpen(true);
+                      return;
                     }
-                  });
-                  
-                  console.log('Final User List for Selected Groups : ',selectedGroupsUsersList)
-                  setSelectedGroupUsersList(selectedGroupsUsersList)
-                  setSelectedUsersToMerge(selectedGroupsUsersList)
-                  setMergeGroupDialogActive(true)
-                  console.log('Selected Groups to merge : ',selectedGroups)
 
-                }
-                }
-              >
-                <MergeIcon />
-              </IconButton>}
-              { <IconButton
-                // variant="contained"
-                color="error"
-                // endIcon={<CancelIcon />}
-                onClick={()=>
-                {
-                  setIsMergeGroupActive(false)
-                  setSelectedGroups([])
-                }
-                }
-              >
-                <CancelIcon />
-              </IconButton>}
-              </div>
-      }
+                    //
+                    setMergeGroupDetails(
+                      createGroup("", "", "", "", true, tenant)
+                    );
+                    const selectedGroupsUsersList = [];
+                    const allGroupIds = selectedGroups.map((group) => {
+                      return group.groupId;
+                    });
+                    console.log("Group Id List ", allGroupIds);
+                    console.log("All Users : ", allUsers);
+                    allUsers.forEach((user) => {
+                      const found = user.group.some((group) =>
+                        allGroupIds.includes(group.groupId)
+                      );
+                      console.log("Found?", found);
+                      if (found) {
+                        selectedGroupsUsersList.push(user);
+                      }
+                    });
+
+                    console.log(
+                      "Final User List for Selected Groups : ",
+                      selectedGroupsUsersList
+                    );
+                    setSelectedGroupUsersList(selectedGroupsUsersList);
+                    setSelectedUsersToMerge(selectedGroupsUsersList);
+                    setMergeGroupDialogActive(true);
+                    console.log("Selected Groups to merge : ", selectedGroups);
+                  }}
+                >
+                  <MergeIcon />
+                </IconButton>
+              }
+              {
+                <IconButton
+                  // variant="contained"
+                  color="error"
+                  // endIcon={<CancelIcon />}
+                  onClick={() => {
+                    setIsMergeGroupActive(false);
+                    setSelectedGroups([]);
+                  }}
+                >
+                  <CancelIcon />
+                </IconButton>
+              }
             </div>
-            <span className="p-input-icon-right">
-              <i className="pi pi-search" />
-              <InputText
-                type="search"
-                onInput={(e) => setGlobalFilter(e.target.value)}
-                placeholder="Search.."
-              />
-            </span>
-          </div>
-        );
-      };
-      const header = renderHeader();
-
-    
-
+          )}
+        </div>
+        <span className="p-input-icon-right">
+          <i className="pi pi-search" />
+          <InputText
+            type="search"
+            onInput={(e) => setGlobalFilter(e.target.value)}
+            placeholder="Search.."
+          />
+        </span>
+      </div>
+    );
+  };
+  const header = renderHeader();
 
   // const inactiveStyle = !userDetails.active
   // ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
   // : {};
   return (
     <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
-      <Box sx={{ width: "100%", typography: "body1" }}>
-        <TabContext value={tabValue}>
-          <IconButton
-            color="success"
-            onClick={() => {
-              navigate("/workflow/admin");
-            }}
-          >
-            <HomeIcon />
-          </IconButton>
+      <div
+        style={{
+          background: "white",
 
+          borderRadius: "1rem",
+          boxShadow:
+            "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
+        }}
+      >
+        <TabContext value={tabValue}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <IconButton
+              color="info"
+              onClick={() => {
+                navigate("/workflow/admin");
+              }}
+            >
+              <HomeIcon />
+            </IconButton>
+            <Typography fontWeight="bold">User Details</Typography>
+          </div>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
             <TabList>
               <Tab label="User Information" value="1" />
@@ -1127,308 +1140,214 @@ const handleBack = () => {
           </Box>
 
           <TabPanel value="1">
-            <br />
-            <FloatLabel>
-              <InputText
-                id="userId"
-                value={userDetails.userId}
-                onChange={handleInputChange}
-                invalid={
-                  !validateEmail(userDetails.userId) ||
-                  (tabValidations && userDetails.userId.length === 0) ||
-                  dataAlreadyExists.userId
-                }
-                disabled={location.state?.userId ? true : false}
-              />
-              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-              {/* {!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )} */}
-              <label for="Email Id">Email Id</label>
-            </FloatLabel>
-            {!validateEmail(userDetails.userId) && (
-              <small className="p-error">
-                Please enter a valid email address
-              </small>
-            )}
-            <br />
-            <br />
-
-            <FloatLabel>
-              <InputText
-                id="phone"
-                value={userDetails.userName}
-                onChange={(event) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    userName: event.target.value,
-                  }));
-                }}
-                invalid={tabValidations && userDetails.userName.length === 0}
-              />
-              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-
-              <label for="UserName">UserName</label>
-            </FloatLabel>
-
-            {/* { 'Hello'+tabValidations} */}
-
-            <br />
-
-            <FloatLabel>
-              <InputText
-                id="phone"
-                type="text"
-                value={userDetails.phone}
-                onChange={(event) => {
-                  const inputValue = event.target.value;
-                  const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
-                  const formattedValue = numericValue.slice(0, 10); // Limit to 10 digits
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    phone: formattedValue,
-                  }));
-                }}
-              />
-
-              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-              <label for="phone">Phone Number</label>
-            </FloatLabel>
-
-            <br />
-
-            <div>
-              <div
-                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
-              >
-                Select Groups
-              </div>
-              <div style={{ display: "flex" }}>
-                <MultiSelect
-                  // style={{
-                  //    maxWidth: '250px',
-                  //   whiteSpace: "nowrap",
-                  //   overflow: "hidden",
-                  //   textOverflow: "ellipsis",
-                  // }}
-                  className="w-full md:w-15rem"
-                  value={userDetails.group}
-                  options={allGroupMap}
-                  onChange={(e) => {
-                    setUserDetails((prevState) => ({
-                      ...prevState,
-                      group: e.value,
-                    }));
-                  }}
-                  placeholder="Select Groups"
-                  filter={true}
-                  display="chip"
-                  invalid={tabValidations && userDetails.group.length === 0}
-                  optionLabel="groupName"
-                />
-
-                <IconButton color="success" onClick={handleGroupDialogOpen}>
-                  <AddCircleOutlineIcon />
-                </IconButton>
-              </div>
-            </div>
-
-            <br />
-
-            <div>
-              <div
-                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
-              >
-                Select a Department
-              </div>
-              <div style={{ display: "flex" }}>
-                <Dropdown
-                  // value={allDepartments.find(
-                  //   (data) => data.deptId === userDetails?.department
-                  // )}
-                  value={allDepartments.find(
-                    (data) => data.deptId === userDetails?.department?.deptId
+            <Container maxWidth="sm" style={{ marginTop: "1.8rem" }}>
+              <Grid container spacing={2}>
+                <Grid xs={4}>
+                  <Typography>Email Id </Typography>
+                </Grid>
+                <Grid xs={6}>
+                  <FloatLabel>
+                    <InputText
+                      id="userId"
+                      value={userDetails.userId}
+                      onChange={handleInputChange}
+                      invalid={
+                        !validateEmail(userDetails.userId) ||
+                        (tabValidations && userDetails.userId.length === 0) ||
+                        dataAlreadyExists.userId
+                      }
+                      disabled={location.state?.userId ? true : false}
+                    />
+                    {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                    {/* {!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )} */}
+                    {/* <label for="Email Id">Email Id</label> */}
+                  </FloatLabel>
+                </Grid>
+                <Grid xs={2}>
+                  {!validateEmail(userDetails.userId) && (
+                    <small className="p-error">
+                      Please enter a valid email address
+                    </small>
                   )}
-                  // value={userDetails.department}
-                  onChange={(e) => {
-                    setUserDetails((prevState) => ({
-                      ...prevState,
-                      department: e.value,
-                    }));
-                    // console.log("Current UserDetails : ", userDetails);
-                  }}
-                  options={allDepartments}
-                  placeholder="Select a department"
-                  optionLabel="deptName"
-                  invalid={
-                    tabValidations &&
-                    userDetails?.department?.deptId?.length === 0
-                  }
-                />
+                </Grid>
+              </Grid>
 
-                <IconButton
-                  color="success"
-                  onClick={handleDepartmentDialogOpen}
-                >
-                  <AddCircleOutlineIcon />
-                </IconButton>
-              </div>
-            </div>
-
-            <br />
-
-            <div>
-              <div
-                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
-              >
-                G360 Admin
-              </div>
-              <ToggleButton
-                onLabel="Yes"
-                offLabel="No"
-                onIcon="pi pi-check"
-                offIcon="pi pi-times"
-                checked={userDetails.g360Admin}
-                onChange={(e) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    g360Admin: e.value,
-                  }));
-                }}
-              />
-            </div>
-
-            <br />
-
-            <div>
-              <div
-                style={{ margin: 0, paddingBottom: "5px", fontSize: ".9rem" }}
-              >
-                Status
-              </div>
-              <ToggleButton
-                // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-                // style={{background:'red !important'}}
-                // style={inactiveStyle}
-                onLabel="Active"
-                offLabel="Inactive"
-                onIcon="pi pi-check"
-                offIcon="pi pi-times"
-                checked={userDetails.active}
-                onChange={(e) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    active: e.value,
-                  }));
-                }}
-              />
-            </div>
-            {/********  This is Merge Group Dialog *********/}
-            <Dialog
-              header="Merge Group"
-              visible={mergeGroupDialogActive}
-              style={{ width: "40vw" }}
-              onHide={() => {
-                setMergeGroupDialogActive(false);
-                setMergeGroupDetails(createGroup("", "", "", "", true, tenant)); //** resetting  */
-                setSelectedGroupUsersList([]);
-                setSelectedUsersToMerge([]);
-              }}
-            >
-              <div className="p-grid p-fluid">
-                <div id="merge-groupdetails-dialog">
-                  <br />
-
+              <br />
+              <Grid container spacing={2}>
+                <Grid xs={4}>
+                  <Typography>User Name </Typography>
+                </Grid>
+                <Grid xs={8}>
                   <FloatLabel>
                     <InputText
-                      id="groupId"
-                      // type="number"
-                      value={mergeGroupDetails.groupId}
+                      id="phone"
+                      value={userDetails.userName}
                       onChange={(event) => {
-                        // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                        setMergeGroupDetails((prevState) => ({
+                        setUserDetails((prevState) => ({
                           ...prevState,
-                          groupId: event.target.value,
+                          userName: event.target.value,
                         }));
                       }}
-                      // invalid={dataAlreadyExists.group}
-
-                      //   invalid={true}
+                      invalid={
+                        tabValidations && userDetails.userName.length === 0
+                      }
                     />
                     {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                    <label for="groupId">Group Id</label>
-                  </FloatLabel>
-                  <br />
-                  <br />
-                  <FloatLabel>
-                    <InputText
-                      id="groupName"
-                      // type="number"
-                      value={mergeGroupDetails.groupName}
-                      onChange={(event) => {
-                        // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                        setMergeGroupDetails((prevState) => ({
-                          ...prevState,
-                          groupName: event.target.value,
-                        }));
-                      }}
 
-                      //   invalid={true}
-                    />
-                    {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                    <label for="groupName">Group Name</label>
+                    {/* <label for="UserName">UserName</label> */}
                   </FloatLabel>
-                  <br />
-                  <br />
-                  <FloatLabel>
-                    <InputText
-                      id="homePage"
-                      // type="number"
-                      value={mergeGroupDetails.homePage}
-                      onChange={(event) => {
-                        // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                        setMergeGroupDetails((prevState) => ({
-                          ...prevState,
-                          homePage: event.target.value,
-                        }));
-                      }}
+                </Grid>
+              </Grid>
 
-                      //   invalid={true}
-                    />
-                    {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                    <label for="homePage">HomePage</label>
-                  </FloatLabel>
-                  <br />
-                  <br />
+              {/* { 'Hello'+tabValidations} */}
+
+              <br />
+              <Grid container spacing={2}>
+                <Grid xs={4}>
+                  <Typography>Phone Number </Typography>
+                </Grid>
+                <Grid xs={8}>
                   <FloatLabel>
                     <InputText
-                      id="phoneNumber"
+                      id="phone"
                       type="text"
-                      value={mergeGroupDetails.phoneNumber}
+                      value={userDetails.phone}
                       onChange={(event) => {
                         const inputValue = event.target.value;
                         const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
                         const formattedValue = numericValue.slice(0, 10); // Limit to 10 digits
-                  
-                        setMergeGroupDetails((prevState) => ({
+                        setUserDetails((prevState) => ({
                           ...prevState,
-                          phoneNumber: formattedValue,
+                          phone: formattedValue,
                         }));
                       }}
-
-                      //   invalid={true}
                     />
+
                     {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                    <label for="phoneNumber">Phone Number</label>
+                    {/* <label for="phone">Phone Number</label> */}
                   </FloatLabel>
-                  <br />
-                  <div
-                    style={{
-                      margin: 0,
-                      paddingBottom: "5px",
-                      fontSize: ".9rem",
+                </Grid>
+              </Grid>
+
+              <br />
+              <Grid container spacing={2}>
+                <Grid xs={4}>
+                  <Typography>User Groups </Typography>
+                </Grid>
+                <Grid xs={6}>
+                  {" "}
+                  <MultiSelect
+                    // style={{
+                    //    maxWidth: '250px',
+                    //   whiteSpace: "nowrap",
+                    //   overflow: "hidden",
+                    //   textOverflow: "ellipsis",
+                    // }}
+                    className="w-full md:w-16rem"
+                    value={userDetails.group}
+                    options={allGroupMap}
+                    onChange={(e) => {
+                      setUserDetails((prevState) => ({
+                        ...prevState,
+                        group: e.value,
+                      }));
                     }}
-                  >
-                    Status
-                  </div>
+                    placeholder="Select Groups"
+                    filter={true}
+                    display="chip"
+                    invalid={tabValidations && userDetails.group.length === 0}
+                    optionLabel="groupName"
+                  />
+                </Grid>
+                <Grid xs={2}>
+                  <Tooltip title="Add Group" placement="right">
+                    <PrimeReactButton
+                      icon="pi pi-plus"
+                      rounded
+                      text
+                      raised
+                      severity="info"
+                      onClick={handleGroupDialogOpen}
+                      aria-label="Notification"
+                    />
+                  </Tooltip>
+                </Grid>
+              </Grid>
+
+              <br />
+              <Grid container spacing={2}>
+                <Grid xs={4}>
+                  <Typography>User Departments </Typography>
+                </Grid>
+                <Grid xs={6}>
+                  <Dropdown
+                    className="w-full md:w-16rem"
+                    // value={allDepartments.find(
+                    //   (data) => data.deptId === userDetails?.department
+                    // )}
+                    value={allDepartments.find(
+                      (data) => data.deptId === userDetails?.department?.deptId
+                    )}
+                    // value={userDetails.department}
+                    onChange={(e) => {
+                      setUserDetails((prevState) => ({
+                        ...prevState,
+                        department: e.value,
+                      }));
+                      // console.log("Current UserDetails : ", userDetails);
+                    }}
+                    options={allDepartments}
+                    placeholder="Select a department"
+                    optionLabel="deptName"
+                    invalid={
+                      tabValidations &&
+                      userDetails?.department?.deptId?.length === 0
+                    }
+                  />
+                </Grid>
+                <Grid xs={2}>
+                  {" "}
+                  <Tooltip title="Add Departmant" placement="right">
+                    <PrimeReactButton
+                      icon="pi pi-plus"
+                      rounded
+                      text
+                      raised
+                      severity="info"
+                      onClick={handleDepartmentDialogOpen}
+                      aria-label="Notification"
+                    />
+                  </Tooltip>
+                </Grid>
+              </Grid>
+
+              <br />
+              <Grid container spacing={2}>
+                <Grid xs={4}>
+                  <Typography>G360 Admin </Typography>
+                </Grid>
+                <Grid xs={8}>
+                  <ToggleButton
+                    onLabel="Yes"
+                    offLabel="No"
+                    onIcon="pi pi-check"
+                    offIcon="pi pi-times"
+                    checked={userDetails.g360Admin}
+                    onChange={(e) => {
+                      setUserDetails((prevState) => ({
+                        ...prevState,
+                        g360Admin: e.value,
+                      }));
+                    }}
+                  />
+                </Grid>
+              </Grid>
+              <br />
+              <Grid container spacing={2}>
+                <Grid xs={4}>
+                  <Typography>Status </Typography>
+                </Grid>
+                <Grid xs={8}>
                   <ToggleButton
                     // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
                     // style={{background:'red !important'}}
@@ -1436,110 +1355,52 @@ const handleBack = () => {
                     onLabel="Active"
                     offLabel="Inactive"
                     onIcon="pi pi-check"
+                    size="small"
                     offIcon="pi pi-times"
-                    checked={mergeGroupDetails.active}
+                    checked={userDetails.active}
                     onChange={(e) => {
-                      setMergeGroupDetails((prevState) => ({
+                      setUserDetails((prevState) => ({
                         ...prevState,
                         active: e.value,
                       }));
                     }}
                   />
-                  <br />
-                  <br />
-                  <FloatLabel className="w-full md:w-20rem">
-                    <MultiSelect
-                      value={selectedUsersToMerge}
-                      onChange={(e) => setSelectedUsersToMerge(e.value)}
-                      options={selectedGroupUsersList}
-                      optionLabel="userName"
-                      className="w-full"
-                    />
-                    <label htmlFor="userName">Select Users</label>
-                  </FloatLabel>
-                  <center>
-                    {
-                      <Button
-                        variant="contained"
-                        color="success"
-                        onClick={handleFinalMergeUsersWithGroup}
-                        disabled={
-                          mergeGroupDetails.groupId.length === 0 ||
-                          mergeGroupDetails.groupName.length === 0 ||
-                          selectedUsersToMerge.length < 1
-                        }
-                      >
-                        Add Users
-                      </Button>
-                    }
-                  </center>
-                </div>
-              </div>
-            </Dialog>
+                </Grid>
+              </Grid>
 
-            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-            {/********** This is Group and Department dialog  ************/}
+              <br />
 
-            <Dialog
-              header={
-                "Add New " +
-                (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
-              }
-              visible={isDialogOpen}
-              style={{ width: "90vw" }}
-              onHide={() => {
-                setIsDialogOpen(false);
-                // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
-                // setUpdateDepartmentValue(createDepartment('','',''))
-                const dataFound = {
-                  ...dataAlreadyExists,
-                  group: false,
-                  department: false,
-                }; //! in the event the user closes it in error state
-                setDataAlreadyExists(dataFound);
-                setEditMode(true);
-              }}
-            >
-              {isGroupOrDepartmentEdit === 1 && (
-                <div style={{ display: "flex" }}>
-                  <div id="edit-group">
+              {/********  This is Merge Group Dialog *********/}
+              <Dialog
+                header="Merge Group"
+                visible={mergeGroupDialogActive}
+                style={{ width: "40vw" }}
+                onHide={() => {
+                  setMergeGroupDialogActive(false);
+                  setMergeGroupDetails(
+                    createGroup("", "", "", "", true, tenant)
+                  ); //** resetting  */
+                  setSelectedGroupUsersList([]);
+                  setSelectedUsersToMerge([]);
+                }}
+              >
+                <div className="p-grid p-fluid">
+                  <div id="merge-groupdetails-dialog">
                     <br />
-                    {/* {updateGroupValue.groupName}
-                <Dropdown
-                  value={allGroupMap.find(
-                    (data) => data.groupId === updateGroupValue.groupId
-                  )}
-                  onChange={(e) => {
-                    const selectedGroup = allGroupMap.find(
-                      (data) => data.groupId === e.value.groupId
-                    );
-                    if (selectedGroup) {
-                      setUpdateGroupValue(selectedGroup);
-                      setNewGroup(selectedGroup);
-                    }
-                    console.log("Group Event:", e.value);
-                    console.log("Selected Group:", selectedGroup);
-                  }}
-                  options={allGroupMap}
-                  placeholder="Update or Delete Group"
-                  optionLabel="groupName"
-                /> */}
 
-                    {/* <br /> */}
-                    {/* <br /> */}
                     <FloatLabel>
                       <InputText
                         id="groupId"
                         // type="number"
-                        value={newGroup.groupId}
+                        value={mergeGroupDetails.groupId}
                         onChange={(event) => {
                           // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                          setNewGroup((prevState) => ({
+                          setMergeGroupDetails((prevState) => ({
                             ...prevState,
                             groupId: event.target.value,
                           }));
                         }}
-                        invalid={dataAlreadyExists.group}
+                        // invalid={dataAlreadyExists.group}
 
                         //   invalid={true}
                       />
@@ -1552,10 +1413,10 @@ const handleBack = () => {
                       <InputText
                         id="groupName"
                         // type="number"
-                        value={newGroup.groupName}
+                        value={mergeGroupDetails.groupName}
                         onChange={(event) => {
                           // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                          setNewGroup((prevState) => ({
+                          setMergeGroupDetails((prevState) => ({
                             ...prevState,
                             groupName: event.target.value,
                           }));
@@ -1572,10 +1433,10 @@ const handleBack = () => {
                       <InputText
                         id="homePage"
                         // type="number"
-                        value={newGroup.homePage}
+                        value={mergeGroupDetails.homePage}
                         onChange={(event) => {
                           // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                          setNewGroup((prevState) => ({
+                          setMergeGroupDetails((prevState) => ({
                             ...prevState,
                             homePage: event.target.value,
                           }));
@@ -1592,12 +1453,13 @@ const handleBack = () => {
                       <InputText
                         id="phoneNumber"
                         type="text"
-                        value={newGroup.phoneNumber}
+                        value={mergeGroupDetails.phoneNumber}
                         onChange={(event) => {
                           const inputValue = event.target.value;
-                  const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
-                  const formattedValue = numericValue.slice(0, 10); // Limit to 10 digits
-                          setNewGroup((prevState) => ({
+                          const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
+                          const formattedValue = numericValue.slice(0, 10); // Limit to 10 digits
+
+                          setMergeGroupDetails((prevState) => ({
                             ...prevState,
                             phoneNumber: formattedValue,
                           }));
@@ -1626,9 +1488,9 @@ const handleBack = () => {
                       offLabel="Inactive"
                       onIcon="pi pi-check"
                       offIcon="pi pi-times"
-                      checked={newGroup.active}
+                      checked={mergeGroupDetails.active}
                       onChange={(e) => {
-                        setNewGroup((prevState) => ({
+                        setMergeGroupDetails((prevState) => ({
                           ...prevState,
                           active: e.value,
                         }));
@@ -1636,125 +1498,321 @@ const handleBack = () => {
                     />
                     <br />
                     <br />
+                    <FloatLabel className="w-full md:w-20rem">
+                      <MultiSelect
+                        value={selectedUsersToMerge}
+                        onChange={(e) => setSelectedUsersToMerge(e.value)}
+                        options={selectedGroupUsersList}
+                        optionLabel="userName"
+                        className="w-full"
+                      />
+                      <label htmlFor="userName">Select Users</label>
+                    </FloatLabel>
                     <center>
-                      {editMode && (
+                      {
                         <Button
                           variant="contained"
                           color="success"
-                          onClick={handleGroupSave}
+                          onClick={handleFinalMergeUsersWithGroup}
                           disabled={
-                            newGroup.groupId.length === 0 ||
-                            newGroup.groupName.length === 0
+                            mergeGroupDetails.groupId.length === 0 ||
+                            mergeGroupDetails.groupName.length === 0 ||
+                            selectedUsersToMerge.length < 1
                           }
                         >
-                          Add
+                          Add Users
                         </Button>
-                      )}
-                      {!editMode && (
-                        <IconButton onClick={resetGrouporDepartment}>
-                          <ReplayIcon />
-                        </IconButton>
-                      )}
-
-                      {!editMode && (
-                        <Button
-                          variant="contained"
-                          color="success"
-                          onClick={updateGroupRow}
-                        >
-                          Update
-                        </Button>
-                      )}
-
-                      {!editMode && (
-                        <Button
-                          variant="contained"
-                          color="error"
-                          onClick={() => {
-                            setConfirmDialog(true);
-                          }}
-                        >
-                          Delete
-                        </Button>
-                      )}
+                      }
                     </center>
                   </div>
-                  <div id="group-table">
-                    <DataTable
-                      className="UserGroupdataTableStyle"
-                      value={allGroupMap}
-                      removableSort
-                      tableStyle={{
-                        minWidth: "10rem",
-                        height: "4rem !important",
-                      }}
-                      style={{ height: "30rem", cursor: "pointer" }} //** The style is defineed in index.css */
-                      header={header}
-                      globalFilter={globalFilter}
-                      onRowClick={(e) => {
-                        if (isMergeGroupActive) return;
-                        const current_row = e.data;
-                        console.log("Event:", e);
-                        const selectedGroup = allGroupMap.find(
-                          (data) => data.groupId === current_row.groupId
-                        );
-                        if (selectedGroup) {
-                          // setUpdateGroupValue(selectedGroup);
-                          setNewGroup(selectedGroup);
-                        }
-                        setEditMode(false);
-                        console.log("Group Event:", current_row);
-                        console.log("Selected Group:", selectedGroup);
-                      }}
-                      selectionMode={"checkbox"}
-                      selection={selectedGroups}
-                      onSelectionChange={(e) => setSelectedGroups(e.value)}
-                    >
-                      {isMergeGroupActive && (
-                        <Column
-                          selectionMode="multiple"
-                          headerStyle={{ width: "3rem" }}
-                        ></Column>
-                      )}
-                      <Column
-                        field="groupId"
-                        header="Group Id"
-                        sortable
-                        style={{ width: "25%" }}
-                      ></Column>
-                      <Column
-                        field="groupName"
-                        header="Group Name"
-                        sortable
-                        style={{ width: "25%" }}
-                      ></Column>
-                      <Column
-                        field="phoneNumber"
-                        header="Phone Number"
-                        sortable
-                        style={{ width: "25%" }}
-                      ></Column>
-                      <Column
-                        field="homePage"
-                        header="Home page"
-                        sortable
-                        style={{ width: "25%" }}
-                      ></Column>
-                      <Column
-                        field="active"
-                        header="Status"
-                        sortable
-                        style={{ width: "25%" }}
-                      ></Column>
-                    </DataTable>
-                  </div>
                 </div>
-              )}
+              </Dialog>
 
-              {isGroupOrDepartmentEdit === 2 && (
-                <div style={{ display: "flex" }}>
-                  <div id="edit-department">
-                    {/* <br />
+              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+              {/********** This is Group and Department dialog  ************/}
+
+              <Dialog
+                header={
+                  "Add New " +
+                  (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
+                }
+                visible={isDialogOpen}
+                // style={{ width: "90vw" }}
+                onHide={() => {
+                  setIsDialogOpen(false);
+                  // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
+                  // setUpdateDepartmentValue(createDepartment('','',''))
+                  const dataFound = {
+                    ...dataAlreadyExists,
+                    group: false,
+                    department: false,
+                  }; //! in the event the user closes it in error state
+                  setDataAlreadyExists(dataFound);
+                  setEditMode(true);
+                }}
+              >
+                {isGroupOrDepartmentEdit === 1 && (
+                  <div>
+                    <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
+                      <Grid container spacing={2}>
+                        <Grid xs={4}>
+                          <div id="edit-group" >
+                            <br />
+                            {/* {updateGroupValue.groupName}
+                        <Dropdown
+                          value={allGroupMap.find(
+                            (data) => data.groupId === updateGroupValue.groupId
+                          )}
+                          onChange={(e) => {
+                            const selectedGroup = allGroupMap.find(
+                              (data) => data.groupId === e.value.groupId
+                            );
+                            if (selectedGroup) {
+                              setUpdateGroupValue(selectedGroup);
+                              setNewGroup(selectedGroup);
+                            }
+                            console.log("Group Event:", e.value);
+                            console.log("Selected Group:", selectedGroup);
+                          }}
+                          options={allGroupMap}
+                          placeholder="Update or Delete Group"
+                          optionLabel="groupName"
+                        /> */}
+
+                            {/* <br /> */}
+                            {/* <br /> */}
+                            <FloatLabel>
+                              <InputText
+                                id="groupId"
+                                // type="number"
+                                value={newGroup.groupId}
+                                onChange={(event) => {
+                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                  setNewGroup((prevState) => ({
+                                    ...prevState,
+                                    groupId: event.target.value,
+                                  }));
+                                }}
+                                invalid={dataAlreadyExists.group}
+
+                                //   invalid={true}
+                              />
+                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                              <label for="groupId">Group Id</label>
+                            </FloatLabel>
+                            <br />
+                            <br />
+                            <FloatLabel>
+                              <InputText
+                                id="groupName"
+                                // type="number"
+                                value={newGroup.groupName}
+                                onChange={(event) => {
+                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                  setNewGroup((prevState) => ({
+                                    ...prevState,
+                                    groupName: event.target.value,
+                                  }));
+                                }}
+
+                                //   invalid={true}
+                              />
+                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                              <label for="groupName">Group Name</label>
+                            </FloatLabel>
+                            <br />
+                            <br />
+                            <FloatLabel>
+                              <InputText
+                                id="homePage"
+                                // type="number"
+                                value={newGroup.homePage}
+                                onChange={(event) => {
+                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                  setNewGroup((prevState) => ({
+                                    ...prevState,
+                                    homePage: event.target.value,
+                                  }));
+                                }}
+
+                                //   invalid={true}
+                              />
+                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                              <label for="homePage">HomePage</label>
+                            </FloatLabel>
+                            <br />
+                            <br />
+                            <FloatLabel>
+                              <InputText
+                                id="phoneNumber"
+                                type="text"
+                                value={newGroup.phoneNumber}
+                                onChange={(event) => {
+                                  const inputValue = event.target.value;
+                                  const numericValue = inputValue.replace(
+                                    /\D/g,
+                                    ""
+                                  ); // Remove non-numeric characters
+                                  const formattedValue = numericValue.slice(
+                                    0,
+                                    10
+                                  ); // Limit to 10 digits
+                                  setNewGroup((prevState) => ({
+                                    ...prevState,
+                                    phoneNumber: formattedValue,
+                                  }));
+                                }}
+
+                                //   invalid={true}
+                              />
+                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                              <label for="phoneNumber">Phone Number</label>
+                            </FloatLabel>
+                            <br />
+                            <div
+                              style={{
+                                margin: 0,
+                                paddingBottom: "5px",
+                                fontSize: ".9rem",
+                              }}
+                            >
+                              Status
+                            </div>
+                            <ToggleButton
+                              // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                              // style={{background:'red !important'}}
+                              // style={inactiveStyle}
+                              onLabel="Active"
+                              offLabel="Inactive"
+                              onIcon="pi pi-check"
+                              offIcon="pi pi-times"
+                              checked={newGroup.active}
+                              onChange={(e) => {
+                                setNewGroup((prevState) => ({
+                                  ...prevState,
+                                  active: e.value,
+                                }));
+                              }}
+                            />
+                            <br />
+                            <br />
+                            <center>
+                              {editMode && (
+                                <Button
+                                  variant="contained"
+                                  color="success"
+                                  onClick={handleGroupSave}
+                                  disabled={
+                                    newGroup.groupId.length === 0 ||
+                                    newGroup.groupName.length === 0
+                                  }
+                                >
+                                  Add
+                                </Button>
+                              )}
+                              {!editMode && (
+                                <IconButton onClick={resetGrouporDepartment}>
+                                  <ReplayIcon />
+                                </IconButton>
+                              )}
+
+                              {!editMode && (
+                                <Button
+                                  variant="contained"
+                                  color="success"
+                                  onClick={updateGroupRow}
+                                >
+                                  Update
+                                </Button>
+                              )}
+
+                              {!editMode && (
+                                <Button
+                                  variant="contained"
+                                  color="error"
+                                  onClick={() => {
+                                    setConfirmDialog(true);
+                                  }}
+                                >
+                                  Delete
+                                </Button>
+                              )}
+                            </center>
+                          </div>
+                        </Grid>
+                        <Grid xs={8}>
+                          <div id="group-table">
+                            <DataTable
+                              paginator
+                              rows={5}
+                              rowsPerPageOptions={[5, 10, 25, 50]}
+                              className="UserInfoTableStyle dataTableStyle"
+                              value={allGroupMap}
+                              removableSort
+                              header={header}
+                              globalFilter={globalFilter}
+                              onRowClick={(e) => {
+                                if (isMergeGroupActive) return;
+                                const current_row = e.data;
+                                console.log("Event:", e);
+                                const selectedGroup = allGroupMap.find(
+                                  (data) => data.groupId === current_row.groupId
+                                );
+                                if (selectedGroup) {
+                                  // setUpdateGroupValue(selectedGroup);
+                                  setNewGroup(selectedGroup);
+                                }
+                                setEditMode(false);
+                                console.log("Group Event:", current_row);
+                                console.log("Selected Group:", selectedGroup);
+                              }}
+                              selectionMode={"checkbox"}
+                              selection={selectedGroups}
+                              onSelectionChange={(e) =>
+                                setSelectedGroups(e.value)
+                              }
+                            >
+                              {isMergeGroupActive && (
+                                <Column selectionMode="multiple"></Column>
+                              )}
+                              <Column
+                                field="groupId"
+                                header="Group Id"
+                                sortable
+                              ></Column>
+                              <Column
+                                field="groupName"
+                                header="Group Name"
+                                sortable
+                              ></Column>
+                              <Column
+                                field="phoneNumber"
+                                header="Phone Number"
+                                sortable
+                              ></Column>
+                              <Column
+                                field="homePage"
+                                header="Home page"
+                                sortable
+                              ></Column>
+                              <Column
+                                field="active"
+                                header="Status"
+                                sortable
+                              ></Column>
+                            </DataTable>
+                          </div>
+                        </Grid>
+                      </Grid>
+                    </Container>
+                  </div>
+                )}
+
+                {isGroupOrDepartmentEdit === 2 && (
+                  <div style={{ display: "flex" }}>
+                    <Card style={{ padding: "1rem" }}>
+                      <div id="edit-department">
+                        {/* <br />
                 <Dropdown
                   value={allDepartments.find(
                     (data) => data.deptId === updateDepartmentValue.deptId
@@ -1775,345 +1833,357 @@ const handleBack = () => {
                   optionLabel="deptName"
                 />
                 <br /> */}
-                    <br />
+                        <br />
 
-                    <FloatLabel>
-                      <InputText
-                        id="deptId"
-                        // type="number"
-                        value={newDepartment.deptId}
-                        onChange={(event) => {
-                          // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                          setNewDepartment((prevState) => ({
-                            ...prevState,
-                            deptId: event.target.value,
-                          }));
+                        <FloatLabel>
+                          <InputText
+                            id="deptId"
+                            // type="number"
+                            value={newDepartment.deptId}
+                            onChange={(event) => {
+                              // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                              setNewDepartment((prevState) => ({
+                                ...prevState,
+                                deptId: event.target.value,
+                              }));
+                            }}
+                            invalid={dataAlreadyExists.department}
+
+                            //   invalid={true}
+                          />
+                          {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                          <label for="deptId">Department Id</label>
+                        </FloatLabel>
+                        <br />
+                        <FloatLabel>
+                          <InputText
+                            id="deptName"
+                            // type="number"
+                            value={newDepartment.deptName}
+                            onChange={(event) => {
+                              // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                              setNewDepartment((prevState) => ({
+                                ...prevState,
+                                deptName: event.target.value,
+                              }));
+                            }}
+
+                            //   invalid={true}
+                          />
+                          {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                          <label for="deptName">Department Name</label>
+                        </FloatLabel>
+                        <br />
+                        {editMode && (
+                          <Button
+                            variant="contained"
+                            color="success"
+                            onClick={handleDepartmentSave}
+                            disabled={
+                              newDepartment.deptId.length === 0 ||
+                              newDepartment.deptName.length === 0
+                            }
+                          >
+                            Add
+                          </Button>
+                        )}
+
+                        {!editMode && (
+                          <IconButton onClick={resetGrouporDepartment}>
+                            <ReplayIcon />
+                          </IconButton>
+                        )}
+
+                        {!editMode && (
+                          <Button
+                            variant="contained"
+                            color="success"
+                            onClick={handleDepartmentRowUpdate}
+                          >
+                            Update
+                          </Button>
+                        )}
+
+                        {!editMode && (
+                          <Button
+                            variant="contained"
+                            color="error"
+                            onClick={() => {
+                              setConfirmDialog(true);
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        )}
+                      </div>
+                    </Card>
+                    <div>
+                      <DataTable
+                        value={allDepartments}
+                        removableSort
+                        paginator
+                        rows={5}
+                        rowsPerPageOptions={[5, 10, 25, 50]}
+                        className="UserInfoTableStyle dataTableStyle"
+                        header={header}
+                        globalFilter={globalFilter}
+                        onRowClick={(e) => {
+                          const current_row = e.data;
+                          console.log("Event:", e);
+                          const selectedDepartment = allDepartments.find(
+                            (data) => data.deptId === current_row.deptId
+                          );
+                          if (selectedDepartment) {
+                            // setUpdateGroupValue(selectedGroup);
+                            setNewDepartment(selectedDepartment);
+                          }
+                          setEditMode(false);
+                          console.log("Group Event:", current_row);
+                          console.log(
+                            "Selected Department:",
+                            selectedDepartment
+                          );
                         }}
-                        invalid={dataAlreadyExists.department}
-
-                        //   invalid={true}
-                      />
-                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                      <label for="deptId">Department Id</label>
-                    </FloatLabel>
-                    <br />
-                    <FloatLabel>
-                      <InputText
-                        id="deptName"
-                        // type="number"
-                        value={newDepartment.deptName}
-                        onChange={(event) => {
-                          // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                          setNewDepartment((prevState) => ({
-                            ...prevState,
-                            deptName: event.target.value,
-                          }));
-                        }}
-
-                        //   invalid={true}
-                      />
-                      {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                      <label for="deptName">Department Name</label>
-                    </FloatLabel>
-                    <br />
-                    {editMode && (
-                      <Button
-                        variant="contained"
-                        color="success"
-                        onClick={handleDepartmentSave}
-                        disabled={
-                          newDepartment.deptId.length === 0 ||
-                          newDepartment.deptName.length === 0
-                        }
                       >
-                        Add
-                      </Button>
-                    )}
-
-                    {!editMode && (
-                      <IconButton onClick={resetGrouporDepartment}>
-                        <ReplayIcon />
-                      </IconButton>
-                    )}
-
-                    {!editMode && (
-                      <Button
-                        variant="contained"
-                        color="success"
-                        onClick={handleDepartmentRowUpdate}
-                      >
-                        Update
-                      </Button>
-                    )}
-
-                    {!editMode && (
-                      <Button
-                        variant="contained"
-                        color="error"
-                        onClick={() => {
-                          setConfirmDialog(true);
-                        }}
-                      >
-                        Delete
-                      </Button>
-                    )}
+                        <Column
+                          field="deptId"
+                          header="Department Id"
+                          sortable
+                        ></Column>
+                        <Column
+                          field="deptName"
+                          header="Department Name"
+                          sortable
+                        ></Column>
+                      </DataTable>
+                    </div>
                   </div>
-                  <div>
-                    <DataTable
-                      className="UserGroupdataTableStyle"
-                      value={allDepartments}
-                      removableSort
-                      tableStyle={{
-                        minWidth: "50rem",
-                        height: "4rem !important",
-                      }}
-                      style={{ height: "30rem", cursor: "pointer" }}
-                      header={header}
-                      globalFilter={globalFilter}
-                      onRowClick={(e) => {
-                        const current_row = e.data;
-                        console.log("Event:", e);
-                        const selectedDepartment = allDepartments.find(
-                          (data) => data.deptId === current_row.deptId
-                        );
-                        if (selectedDepartment) {
-                          // setUpdateGroupValue(selectedGroup);
-                          setNewDepartment(selectedDepartment);
-                        }
-                        setEditMode(false);
-                        console.log("Group Event:", current_row);
-                        console.log("Selected Department:", selectedDepartment);
-                      }}
-                    >
-                      <Column
-                        field="deptId"
-                        header="Department Id"
-                        sortable
-                        style={{ width: "25%" }}
-                      ></Column>
-                      <Column
-                        field="deptName"
-                        header="Department Name"
-                        sortable
-                        style={{ width: "25%" }}
-                      ></Column>
-                    </DataTable>
-                  </div>
-                </div>
-              )}
-            </Dialog>
+                )}
+              </Dialog>
+            </Container>
           </TabPanel>
 
           <TabPanel value="2">
             <div>
-              <div
-                style={{
-                  marginBottom: "1rem",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                <div style={{ marginRight: "1rem" }}>
-                  First Log in required password change
-                </div>
-                <div>
-                  <ToggleButton
-                    onLabel="Yes"
-                    offLabel="No"
-                    onIcon="pi pi-check"
-                    offIcon="pi pi-times"
-                    checked={userDetails.firstLoginRequired}
-                    onChange={(e) => {
-                      setUserDetails((prevState) => ({
-                        ...prevState,
-                        firstLoginRequired: e.value,
-                      }));
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  marginTop: "1rem",
-                }}
-              >
-                <div style={{ marginRight: "1rem" }}>
-                  Password Expiry Duration (days)
-                </div>
-                <div>
-                  <InputNumber
-                    value={userDetails.passwordExpiryDuration}
-                    onValueChange={(e) => {
-                      setUserDetails((prevState) => ({
-                        ...prevState,
-                        passwordExpiryDuration: e.value,
-                      }));
-                    }}
-                    min={0}
-                    showButtons
-                    style={{ marginLeft: "0.5rem" }}
-                  />
-                </div>
-              </div>
+              <Container maxWidth="sm" style={{ marginTop: "1.8rem" }}>
+                <Grid container spacing={2}>
+                  <Grid xs={6} alignItems="center">
+                    <Typography>
+                      First Log in required password change
+                    </Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <Typography>
+                      <ToggleButton
+                        onLabel="Yes"
+                        offLabel="No"
+                        onIcon="pi pi-check"
+                        offIcon="pi pi-times"
+                        checked={userDetails.firstLoginRequired}
+                        onChange={(e) => {
+                          setUserDetails((prevState) => ({
+                            ...prevState,
+                            firstLoginRequired: e.value,
+                          }));
+                        }}
+                      />
+                    </Typography>
+                  </Grid>
+                </Grid>
+                <br />
+                <Grid container spacing={2} alignItems="center">
+                  <Grid xs={6}>
+                    <Typography>Password Expiry Duration (days)</Typography>
+                  </Grid>
+                  <Grid xs={6}>
+                    <InputNumber
+                      value={userDetails.passwordExpiryDuration}
+                      onValueChange={(e) => {
+                        setUserDetails((prevState) => ({
+                          ...prevState,
+                          passwordExpiryDuration: e.value,
+                        }));
+                      }}
+                      min={0}
+                      showButtons
+                    />
+                  </Grid>
+                </Grid>
+              </Container>
             </div>
           </TabPanel>
 
           <TabPanel value="3">
-            <div>
-              <h3>OP360 Pages</h3>
-              <ListBox
-                filter
-                multiple
-                value={userDetails.workflowAllottedPageList.map(
-                  (item) => item.page
-                )}
-                onChange={(e) => {
-                  setUserDetails((prevState) => {
-                    const updatedDetails = {
-                      ...prevState,
-                      workflowAllottedPageList: e.value.map((val) => {
-                        return prevState.allWorkflowPageList.find(
-                          (item) => item.page === val
-                        );
-                      }),
-                    };
-                    const newAllottedPages = [
-                      ...new Set([
-                        ...updatedDetails.workflowAllottedPageList,
-                        ...updatedDetails.g360AllottedPageList,
-                      ]),
-                    ];
-                    return {
-                      ...updatedDetails,
-                      allotedPages: newAllottedPages,
-                    };
-                  });
-                }}
-                options={
-                  userDetails?.allWorkflowPageList
-                    ? Array.from(userDetails.allWorkflowPageList).map(
+            <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
+              <Grid container spacing={2}>
+                <Grid xs={6}>
+                  <Typography>OP360 Pages</Typography>
+                  <ListBox
+                    listStyle={{ height: "250px" }}
+                    filter
+                    multiple
+                    value={userDetails.workflowAllottedPageList.map(
+                      (item) => item.page
+                    )}
+                    onChange={(e) => {
+                      setUserDetails((prevState) => {
+                        const updatedDetails = {
+                          ...prevState,
+                          workflowAllottedPageList: e.value.map((val) => {
+                            return prevState.allWorkflowPageList.find(
+                              (item) => item.page === val
+                            );
+                          }),
+                        };
+                        const newAllottedPages = [
+                          ...new Set([
+                            ...updatedDetails.workflowAllottedPageList,
+                            ...updatedDetails.g360AllottedPageList,
+                          ]),
+                        ];
+                        return {
+                          ...updatedDetails,
+                          allotedPages: newAllottedPages,
+                        };
+                      });
+                    }}
+                    options={
+                      userDetails?.allWorkflowPageList
+                        ? Array.from(userDetails.allWorkflowPageList).map(
+                            (item) => item.page
+                          )
+                        : []
+                    }
+                    itemTemplate={(option) => {
+                      const item = userDetails.allWorkflowPageList.find(
+                        (item) => item.page === option
+                      );
+                      return (
+                        <div>
+                          <input
+                            type="checkbox"
+                            checked={userDetails.workflowAllottedPageList.some(
+                              (selectedItem) => selectedItem.page === item.page
+                            )}
+                            readOnly
+                            style={{ marginRight: "0.5rem" }}
+                          />
+                          {item.aliasName}
+                        </div>
+                      );
+                    }}
+                  />
+                </Grid>
+                <Grid xs={6}>
+                  <div>
+                    <Typography>G360 Pages</Typography>
+                    <ListBox
+                      filter
+                      multiple
+                      value={userDetails.g360AllottedPageList.map(
                         (item) => item.page
-                      )
-                    : []
-                }
-                itemTemplate={(option) => {
-                  const item = userDetails.allWorkflowPageList.find(
-                    (item) => item.page === option
-                  );
-                  return (
-                    <div>
-                      <input
-                        type="checkbox"
-                        checked={userDetails.workflowAllottedPageList.some(
-                          (selectedItem) => selectedItem.page === item.page
-                        )}
-                        readOnly
-                        style={{ marginRight: "0.5rem" }}
-                      />
-                      {item.aliasName}
-                    </div>
-                  );
-                }}
-              />
-            </div>
-
-            <div>
-              <h3>G360 Pages</h3>
-              <ListBox
-                filter
-                multiple
-                value={userDetails.g360AllottedPageList.map(
-                  (item) => item.page
-                )}
-                onChange={(e) => {
-                  setUserDetails((prevState) => {
-                    const updatedDetails = {
-                      ...prevState,
-                      g360AllottedPageList: e.value.map((val) => {
-                        return prevState.allG360PageList.find(
-                          (item) => item.page === val
+                      )}
+                      onChange={(e) => {
+                        setUserDetails((prevState) => {
+                          const updatedDetails = {
+                            ...prevState,
+                            g360AllottedPageList: e.value.map((val) => {
+                              return prevState.allG360PageList.find(
+                                (item) => item.page === val
+                              );
+                            }),
+                          };
+                          const newAllottedPages = [
+                            ...new Set([
+                              ...updatedDetails.workflowAllottedPageList,
+                              ...updatedDetails.g360AllottedPageList,
+                            ]),
+                          ];
+                          return {
+                            ...updatedDetails,
+                            allotedPages: newAllottedPages,
+                          };
+                        });
+                      }}
+                      options={
+                        userDetails?.allG360PageList
+                          ? Array.from(userDetails.allG360PageList).map(
+                              (item) => item.page
+                            )
+                          : []
+                      }
+                      itemTemplate={(option) => {
+                        const item = userDetails.allG360PageList.find(
+                          (item) => item.page === option
                         );
-                      }),
-                    };
-                    const newAllottedPages = [
-                      ...new Set([
-                        ...updatedDetails.workflowAllottedPageList,
-                        ...updatedDetails.g360AllottedPageList,
-                      ]),
-                    ];
-                    return {
-                      ...updatedDetails,
-                      allotedPages: newAllottedPages,
-                    };
-                  });
-                }}
-                options={
-                  userDetails?.allG360PageList
-                    ? Array.from(userDetails.allG360PageList).map(
-                        (item) => item.page
-                      )
-                    : []
-                }
-                itemTemplate={(option) => {
-                  const item = userDetails.allG360PageList.find(
-                    (item) => item.page === option
-                  );
-                  return (
-                    <div>
-                      <input
-                        type="checkbox"
-                        checked={userDetails.g360AllottedPageList.some(
-                          (selectedItem) => selectedItem.page === item.page
-                        )}
-                        readOnly
-                        style={{ marginRight: "0.5rem" }}
-                      />
-                      {item.aliasName}
-                    </div>
-                  );
-                }}
-              />
-            </div>
+                        return (
+                          <div>
+                            <input
+                              type="checkbox"
+                              checked={userDetails.g360AllottedPageList.some(
+                                (selectedItem) =>
+                                  selectedItem.page === item.page
+                              )}
+                              readOnly
+                              style={{ marginRight: "0.5rem" }}
+                            />
+                            {item.aliasName}
+                          </div>
+                        );
+                      }}
+                    />
+                  </div>
+                </Grid>
+              </Grid>
+            </Container>
           </TabPanel>
 
           <TabPanel value="4">
-            <div>
-              <h3>OP360 Homepage</h3>
-              <Dropdown
-                value={userDetails.workFlowHomePage}
-                onChange={(e) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    workFlowHomePage: e.value,
-                  }));
-                }}
-                options={userDetails.workflowAllottedPageList.map((item) => ({
-                  label: item.aliasName,
-                  value: item.page,
-                }))}
-                placeholder="Select an OP360 Homepage"
-              />
-            </div>
-
-            <div>
-              <h3>G360 Homepage</h3>
-              <Dropdown
-                value={userDetails.g360HomePage}
-                onChange={(e) => {
-                  setUserDetails((prevState) => ({
-                    ...prevState,
-                    g360HomePage: e.value,
-                  }));
-                }}
-                options={userDetails.g360AllottedPageList.map((item) => ({
-                  label: item.aliasName,
-                  value: item.page,
-                }))}
-                placeholder="Select a G360 Homepage"
-              />
+            <div
+              style={{
+                display: "grid",
+                justifyItems: "stretch",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <div>
+                <Typography>OP360 Homepage</Typography>
+                <Dropdown
+                  className="w-full md:w-16rem"
+                  value={userDetails.workFlowHomePage}
+                  onChange={(e) => {
+                    setUserDetails((prevState) => ({
+                      ...prevState,
+                      workFlowHomePage: e.value,
+                    }));
+                  }}
+                  options={userDetails.workflowAllottedPageList.map((item) => ({
+                    label: item.aliasName,
+                    value: item.page,
+                  }))}
+                  placeholder="Select an OP360 Homepage"
+                />
+              </div>
+              <br />
+              <div>
+                <Typography>G360 Homepage</Typography>
+                <Dropdown
+                  className="w-full md:w-16rem"
+                  value={userDetails.g360HomePage}
+                  onChange={(e) => {
+                    setUserDetails((prevState) => ({
+                      ...prevState,
+                      g360HomePage: e.value,
+                    }));
+                  }}
+                  options={userDetails.g360AllottedPageList.map((item) => ({
+                    label: item.aliasName,
+                    value: item.page,
+                  }))}
+                  placeholder="Select a G360 Homepage"
+                />
+              </div>
             </div>
           </TabPanel>
 
@@ -2174,6 +2244,7 @@ const handleBack = () => {
                 flexDirection: "row",
                 alignItems: "center",
                 marginBottom: "20px",
+                columnGap: "0.5rem",
               }}
             >
               <div
@@ -2220,6 +2291,7 @@ const handleBack = () => {
                   display: "flex",
                   flexDirection: "row",
                   flexWrap: "wrap",
+                  columnGap: "0.5rem",
                 }}
               >
                 {userDetails?.allotedPages?.map((group, index) => (
@@ -2291,7 +2363,8 @@ const handleBack = () => {
             <center>
               <Button
                 variant="contained"
-                color="primary"
+                startIcon={<SaveIcon />}
+                color="success"
                 onClick={handleSaveOrUpdateUser}
                 // disabled={tabValue === "1"}
               >
@@ -2305,28 +2378,33 @@ const handleBack = () => {
           style={{
             display: "flex",
             justifyContent: tabValue === "1" ? "flex-end" : "space-between",
-            marginTop: "1rem",
+            padding: "1rem",
           }}
         >
           {tabValue !== "1" && (
-            <Button
+            <PrimeReactButton
               variant="contained"
-              color="primary"
+              size="small"
+              rounded
+              label="Back"
+              icon="pi pi-arrow-left"
+              severity="secondary"
               onClick={handleBack}
               disabled={tabValue === "1"}
-            >
-              Back
-            </Button>
+            />
           )}
           {tabValue !== "5" && (
-            <Button
+            <PrimeReactButton
+              rounded
+              size="small"
+              label="Next"
+              iconPos="right"
+              icon="pi pi-arrow-right"
               variant="contained"
               color="primary"
               onClick={handleChange}
               disabled={tabValue === "5"}
-            >
-              Next
-            </Button>
+            />
           )}
         </div>
 
@@ -2352,7 +2430,7 @@ const handleBack = () => {
             }
           />
         </div>
-      </Box>
+      </div>
     </Container>
   );
 }

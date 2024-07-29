@@ -39,6 +39,8 @@ body{
   height: 0.85rem !important;
 
 }
+/* tab style */
+
 /* MenuSection Style */
 .menuTreeSectionStyle .MuiTreeItem-content .MuiTreeItem-label{
 background-color: rgb(255, 0, 0) !important;

@@ -41,7 +41,7 @@ import EllipsisText from "../Dashboard/EllipsisText";
 
 import { decryptTokenId } from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
-
+import { ProgressBar } from "primereact/progressbar";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -73,7 +73,7 @@ export default function UserOverview() {
   let [allGroups, setAllGroups] = useState([]);
   let [groupsByUserId, setGroupsByUserId] = useState();
   let [allDepartments, setAllDepartments] = useState([]);
-
+  const [loader, setLoader] = useState();
   const toast = useRef(null);
   const [groupAdded, setGroupAdded] = useState(false);
   const [departmentAdded, setDepartmentAdded] = useState(false);
@@ -85,7 +85,7 @@ export default function UserOverview() {
   const [rowSelectionMode, setRowSelectionMode] = useState("single");
 
   //added by Suraj
-  const navigate=useNavigate();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (logDialogVisibile) setRowSelectionMode("none");
@@ -101,15 +101,19 @@ export default function UserOverview() {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoader(true);
       const options = {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
 
-      await fetch(usersDataUrl+"/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        usersDataUrl + "/" + decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           let userDataPayload = data;
@@ -119,7 +123,10 @@ export default function UserOverview() {
             row = { ...row, avatarBgColor: newColors[idx % 2] };
             return row;
           });
+
           setRows(modifiedPayload);
+          console.log("userDate", userDataPayload);
+          setLoader(false);
         });
     };
 
@@ -136,11 +143,17 @@ export default function UserOverview() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
 
-      await fetch(getTransactionsByUserId + user.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        getTransactionsByUserId +
+          user.userId +
+          "&tenantId=" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           setTransactions(data);
@@ -160,12 +173,13 @@ export default function UserOverview() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/getallgroupdetails/" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -185,14 +199,16 @@ export default function UserOverview() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
 
     const fetchGroupNamesByUserId = async () => {
       await fetch(
         "http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=" +
-          selectedUser.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
+          selectedUser.userId +
+          "&tenantId=" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -220,7 +236,8 @@ export default function UserOverview() {
 
     const fetchAllDepartments = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -244,7 +261,11 @@ export default function UserOverview() {
     };
 
     const fetchAllWorkflowPageList = async () => {
-      await fetch("http://localhost:8082/usermodule/getallpagemap?tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        "http://localhost:8082/usermodule/getallpagemap?tenantId=" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -259,7 +280,6 @@ export default function UserOverview() {
   }, []);
 
   const groupAddedController = (data) => {
-   
     console.log(data.groupName);
 
     data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
@@ -271,7 +291,7 @@ export default function UserOverview() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -303,7 +323,7 @@ export default function UserOverview() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
 
@@ -311,7 +331,9 @@ export default function UserOverview() {
         "http://localhost:8082/usermodule/adddept?departmentId=" +
           data.deptName +
           "&departmentName=" +
-          data.deptName+'&tenantId='+decryptTokenId(sessionStorage.getItem('tenantId')),
+          data.deptName +
+          "&tenantId=" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -337,7 +359,9 @@ export default function UserOverview() {
         "http://localhost:8082/usermodule/updatedept?departmentId=" +
           oldName.deptName +
           "&departmentName=" +
-          newName.deptName+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
+          newName.deptName +
+          "&tenantId=" +
+          decryptTokenId(sessionStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -426,7 +450,6 @@ export default function UserOverview() {
   };
 
   const handleUpdateUser = (data) => {
-
     data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
     const updateUser = async () => {
@@ -484,9 +507,8 @@ export default function UserOverview() {
       detail: `Name: ${event.data.userName}`,
       life: 3000,
     });
-    console.log("Current Event : ",event)
-    navigate('/workflow/userDetails',{state:event.data})
-    
+    console.log("Current Event : ", event);
+    navigate("/workflow/userDetails", { state: event.data });
 
     // if (isLoginButtonClicked === false && isChangePasswordClicked === false) {
     //   setDashBoardVisible(true);
@@ -663,7 +685,7 @@ export default function UserOverview() {
 
   const renderGroups = (rowData) => {
     const groups = rowData?.group[0]?.groupName;
-    const fullGroupDate = rowData.group?.map(group => group.groupName);
+    const fullGroupDate = rowData.group?.map((group) => group.groupName);
     let groupsStr = fullGroupDate.join(",");
     let groupArray = fullGroupDate.length;
     console.log(`arrayLenght${groupArray}`);
@@ -813,28 +835,14 @@ export default function UserOverview() {
           <DataTable
             value={rows}
             emptyMessage={
-              <>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    columnGap: "2rem",
-                  }}
-                >
-                  <Skeleton width={"15rem"} height={"2rem"} />
-
-                  <Skeleton width={"5rem"} height={"2rem"} />
-                  <Skeleton width={"15rem"} height={"2rem"} />
-                  <Skeleton width={"22rem"} height={"2rem"} />
-
-                  <Skeleton shape="circle" size="2rem"></Skeleton>
-                  <Skeleton
-                    style={{ marginLeft: "1rem" }}
-                    shape="circle"
-                    size="2rem"
-                  ></Skeleton>
-                </div>
-              </>
+              loader ? (
+                <ProgressBar
+                  mode="indeterminate"
+                  style={{ height: "6px" }}
+                ></ProgressBar>
+              ) : (
+                "No Data Available"
+              )
             }
             header={
               <div
@@ -849,7 +857,7 @@ export default function UserOverview() {
                 </Typography>
                 <CurrentUserStatus
                   className="currentUserStatus"
-                  usersCount={rows.length}
+                  usersCount={rows.filter(user => user.active).length}
                 ></CurrentUserStatus>
               </div>
             }
@@ -863,19 +871,19 @@ export default function UserOverview() {
             metaKeySelection={true}
             size={"small"}
             className="UserInfoTableStyle"
-            tableStyle={{ fontSize: "0.8rem" }}
+            tableStyle={{ fontSize: "0.9rem" }}
           >
             <Column
               header="User Name"
               body={userInfo}
               headerStyle={{
                 fontSize: "0.8rem",
-                width: "30rem",
+                width: "20rem",
               }}
               bodyStyle={{ textAlign: "center" }}
             ></Column>
             <Column
-              headerStyle={{ fontSize: "0.8rem", width: "20rem" }}
+              //headerStyle={{ fontSize: "0.8rem", width: "20rem" }}
               field="userId"
               header="Email ID"
               bodyStyle={{ textAlign: "center" }}
@@ -946,24 +954,24 @@ export default function UserOverview() {
         {/* <Button style={buttonStyle} label="" onClick={() => setVisible(true)}>
           <i className="pi pi-user-plus"></i>
         </Button> */}
+        <Tooltip title="Add User" placement="top">
+          <Fab
+            size="large"
+            variant="extended"
+            color="secondary"
+            aria-label="add"
+            sx={{ position: "fixed", left: "94%", bottom: "5%" }}
+            onClick={() => navigate("/workflow/userDetails")}
+          >
+            {/* <AddIcon /> */}
+            <i className="pi pi-user-plus"></i>
 
-        <Fab
-          size="large"
-          variant="extended"
-          color="secondary"
-          aria-label="add"
-          sx={{ position: "fixed", left: "94%", bottom: "5%" }}
-          onClick={() => navigate("/workflow/userDetails")}
-        >
-          {/* <AddIcon /> */}
-          <i className="pi pi-user-plus"></i>
-
-          <Badge
-            //badgeContent={overviewTableData.length}
-            color="primary"
-          ></Badge>
-        </Fab>
-
+            <Badge
+              //badgeContent={overviewTableData.length}
+              color="primary"
+            ></Badge>
+          </Fab>
+        </Tooltip>
         <AddUserDialog
           visible={visible}
           onHideHandler={() => setVisible(false)}
