@@ -42,6 +42,7 @@ import {
   getAllActiveFormInfo,
   getAllTransactions,
 } from "../Logbook/LogbookApi";
+import { decryptTokenId } from "../helper/AuthService";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({
@@ -100,16 +101,18 @@ export default function ActivityDetailTable({
       row.logbook,
       version
     );
+    console.log("Fetched Transaction Data in Performer : ",logbooktransaction)
     
     console.log("Form version", version);
+    console.log('UserId in performer : ',decryptTokenId(sessionStorage.getItem("username")))
     navigate("/workflow/LogbookForm", {
       state: {
         jobId: row.jobid,
         activityId: row.activityId,
-        userId: sessionStorage.getItem("username"), //Later on it will be changed dynamically
+        userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
         formName: row.logbook,
         versionNumber: version,
-        transactionData: logbooktransaction, //for the first time the transaction data is null
+        transactionData:logbooktransaction.length > 0 ? logbooktransaction[logbooktransaction.length-1]:{}, //for the first time the transaction data is null
       },
     });
 

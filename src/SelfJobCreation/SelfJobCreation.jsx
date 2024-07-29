@@ -450,7 +450,7 @@ export default function SelfJobCreation() {
           userId: currentLogbookApprover,
           formName: currentLogbookInfo.formName,
           versionNumber: currentLogbookInfo.versionNumber,
-          transactionData: currentTransactionData??[], 
+          transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
         },
       });
     } else {

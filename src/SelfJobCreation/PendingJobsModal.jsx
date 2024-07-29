@@ -54,7 +54,7 @@ export default function PendingJobsModal({
 
 ) {
     const navigate=useNavigate();
-    const [transactionData, setTransactionData] = useState(null);
+    const [transactionData, setTransactionData] = useState({});//Initially a blank object
 
 
     const fetchAllTransactionsData = async () => {
@@ -110,13 +110,14 @@ export default function PendingJobsModal({
 
      const handleContinuePreviousLogbook = async () => {
        console.log("handleContinuePreviousLogbook() called ");
+
        const currentData = {
          jobId: pendingJobDetailsForSelectedAsset.jobid,
          activityId: pendingJobDetailsForSelectedAsset.activityid,
          userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
          formName: pendingJobDetailsForSelectedAsset.formname,
          versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-         transactionData: transactionData,
+         transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
        };
        console.log("Current Data : ", currentData);
 
@@ -133,7 +134,7 @@ export default function PendingJobsModal({
              userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
              formName: pendingJobDetailsForSelectedAsset.formname,
              versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-             transactionData: transactionData,
+             transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
            },
          });
        } else {

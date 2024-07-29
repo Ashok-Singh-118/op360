@@ -624,22 +624,25 @@ const handleSave = (
   // console.log(newCellObjKeys);
 
   const cellValChanges = {};
+  let rows = [];
+
+  if(transactionData) {
   newCellObjKeys.forEach((item, index) => {
     if (
       newCellObj[item].value &&
-      transactionData?.logbookData[item].value !== newCellObj[item].value
+      transactionData.logbookData[item].value !== newCellObj[item].value
     ) {
       cellValChanges[item] = {
         ...(cellValChanges[item] || {}),
-        oldValue: transactionData?.logbookData[item].value,
+        oldValue: transactionData.logbookData[item].value,
         newValue: newCellObj[item].value,
         remarks: "NA",
       };
     }
   });
+
   // console.log(cellValChanges);
 
-  let rows = [];
   Object.keys(cellValChanges).forEach((item) => {
     rows.push(
       createCellChangesData(
@@ -650,7 +653,34 @@ const handleSave = (
       )
     );
   });
-  console.log(rows);
+}
+else {
+  newCellObjKeys.forEach((item, index) => {
+    if (newCellObj[item].value) {
+      cellValChanges[item] = {
+        ...(cellValChanges[item] || {}),
+        oldValue: "",
+        newValue: newCellObj[item].value,
+        remarks: "NA",
+      };
+    }
+  });
+
+  // console.log(cellValChanges);
+
+  Object.keys(cellValChanges).forEach((item) => {
+    rows.push(
+      createCellChangesData(
+        item,
+        cellValChanges[item].oldValue,
+        cellValChanges[item].newValue,
+        cellValChanges[item].remarks
+      )
+    );
+  });
+}
+
+  // console.log(rows);
   setCellChanges(rows);
   setNewTransacData(newCellObj);
   // console.log(transactionData);
@@ -694,6 +724,7 @@ const handleOpen = async (
   setOpen(true);
   setCellObj(elem);
   let cell_history = await getCellEditHistory(elem.cellId, jobId, activityId);
+  console.log('cell_history => ', cell_history)
   let rows = [];
   cell_history.forEach((item, index) => {
     rows.push(
@@ -1223,6 +1254,7 @@ function LogbookForm() {
   const formName = state.formName;
   const versionNumber = state.versionNumber;
   const transactionData = state.transactionData;
+  console.log('User Id in Logbook : ',state.userId)
 
   const [gridDataTest, setGridDataTest] = useState([]);
   const [colTot, setColTot] = useState();
@@ -1414,6 +1446,7 @@ function LogbookForm() {
         console.log("Logbook not found ! ");
       }
     }
+    console.log('Transaction Data : ',transactionData)
 
     fetchData();
   }, []);
