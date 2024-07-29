@@ -415,13 +415,21 @@ export default function SelfJobCreation() {
       currentLogbookInfo.versionNumber
     );
     console.log('Current Transaction Data : ',currentTransactionData)
+    if(!currentTransactionData)
+    {
+      console.error('Transaction Data fetch failed !')
+      setSnackbarMessage("Error !")
+      setSnackbarSeverity("error")
+      setSnackbarOpen(true)
+      return;
+    }
     if (success) {
       navigate("/workflow/LogbookForm", {
         state: {
           jobId: generateJobId,
           activityId: generateActivityId,
           // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-          userId: decryptTokenId(sessionStorage.getItem("username")),
+          userId: currentLogbookApprover,
           formName: currentLogbookInfo.formName,
           versionNumber: currentLogbookInfo.versionNumber,
           transactionData: currentTransactionData??[], 

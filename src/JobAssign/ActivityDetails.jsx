@@ -1044,7 +1044,7 @@ const handleFilterChange=(row,index,radioValue)=>
   </Tooltip>
 
 
-  <Tooltip title="Department">
+  {/* <Tooltip title="Department">
     <IconButton onClick={() =>
         handleFilterChange(row, index,'department')
       }
@@ -1053,7 +1053,7 @@ const handleFilterChange=(row,index,radioValue)=>
       >
       <ApartmentIcon />
     </IconButton>
-  </Tooltip>
+  </Tooltip> */}
     </ButtonGroup>
 
                   {row?.filterSelection === "individuals" && (
