@@ -181,8 +181,8 @@ export default function SelfJobCreation() {
     
     if (allForms) {
       allForms.forEach((logbook) => {
-          if(currentUserGroupDetails.some(data=>logbook.userGroup.split(",").includes(data)) ||
-                 userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
+          if(currentUserGroupDetails.some(data=>logbook.userGroup.split(",").includes(data)) 
+                // || userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
                 )
                  {
                   finalFormList.push(logbook)

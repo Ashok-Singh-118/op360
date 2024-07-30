@@ -626,7 +626,7 @@ const handleSave = (
   const cellValChanges = {};
   let rows = [];
 
-  if(transactionData) {
+  if(Object.keys(transactionData).length !== 0) {
   newCellObjKeys.forEach((item, index) => {
     if (
       newCellObj[item].value &&
@@ -1255,6 +1255,7 @@ function LogbookForm() {
   const versionNumber = state.versionNumber;
   const transactionData = state.transactionData;
   console.log('User Id in Logbook : ',state.userId)
+  console.log('transactionData ',transactionData)
 
   const [gridDataTest, setGridDataTest] = useState([]);
   const [colTot, setColTot] = useState();
@@ -1411,8 +1412,9 @@ function LogbookForm() {
         //     }
         //   }
         // }
-        // console.log("transactionData", transactionData);
-        if (transactionData) {
+      
+        if ( Object.keys(transactionData).length !== 0) {
+          console.log("transactionData => ", transactionData);
           data = data.map((item) => ({
             ...item,
             cellData: item.cellData.map((cell) => {
@@ -1529,7 +1531,7 @@ function LogbookForm() {
                   ...convertCssStringToMuiStyles(elem.cellCss),
                 }}
               >
-                {transactionData && elem.editable && (
+                {Object.keys(transactionData).length !== 0 && elem.editable && (
                   <AccessTimeIcon
                     onClick={(e) =>
                       handleOpen(
