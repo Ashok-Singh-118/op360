@@ -336,10 +336,10 @@ export default function TaskCreation({ dbTaskDetails }) {
             // console.log("UserDeptName:", isInSelectedDept);
             console.log(
               "LastLogbook",
-              isInSelectedGroups && isInSelectedDept ? logbook : null
+              isInSelectedGroups || isInSelectedDept ? logbook : null
             );
 
-            return isInSelectedGroups && isInSelectedDept ? logbook : null;
+            return isInSelectedGroups || isInSelectedDept ? logbook : null;
           })
         );
 
@@ -420,7 +420,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                   "check : ",
                   withoutAssetselectedGroups.groupId.includes(group)
                 );
-                return withoutAssetselectedGroups.groupId.includes(group);
+                return withoutAssetselectedGroups?.groupId.includes(group);
               })
             ).then((results) => results.some(Boolean));
             console.log("LAST ATTEMPT : ", selectedNode?.department);
