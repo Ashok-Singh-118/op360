@@ -34,11 +34,13 @@ import CustomTreeView from "../components/shared/tree/tree.component";
 import { TreeItem } from "@mui/x-tree-view";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import {
+  getAllDepartments,
+  getAllGroup,
   getAssetGroupTree,
   getAssetGroupsList,
   getGroupByGroupId,
 } from "../Logbook Asset/LogbookAssetApi";
-import { fetchAllUsers } from "../Admin/UserModuleAPi";
+import { fetchAllUsers, getAllGroupDetails } from "../Admin/UserModuleAPi";
 import ActivityFlow from "./ActivityFlow";
 import ReactFlow, {
   Background,
@@ -107,6 +109,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [showCreation, setShowCreation] = useState(true);
   const [loading, setLoading] = useState(false);
   const [assetLogbookData, setAssetLogbookData] = useState([]);
+  const [withoutAssetLogbookData, setWithoutAssetLogbookData] = useState([]);
   const [taskDetails, setTaskDetails] = useState(null);
   const [activityList, setActivityList] = useState([]);
   const [allAssets, setAllAssets] = useState("");
@@ -115,8 +118,20 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [activityDepartment, setActivityDepartment] = useState("");
   const [activityGroups, setActivityGroups] = useState([]);
   const [groupList, setGroupList] = useState([]);
+  const [withoutAssetGroupList, setWithoutAssetGroupList] = useState([]);
+  const [withoutAssetselectedGroups, setWithoutAssetSelectedGroups] =
+    useState("");
+  const [withoutAssetSelectedLogbooks, setWithoutAssetSelectedLogbooks] =
+    useState("");
+  const [withoutAssetLogbookOptions, setWithoutAssetLogbookOptions] = useState(
+    []
+  );
   const [selectedGroups, setSelectedGroups] = useState("");
   const [activeStep, setActiveStep] = useState(0);
+  const [departmentList, setDepartmentList] = useState([]);
+  const [selectedDept, setSelectedDept] = useState("");
+  const [logbookIdListMap, setLogbookIdListMap] = useState([]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const [flowNode, setFlowNode] = useState("");
   const [treeData, setTreeData] = useState(null);
@@ -129,6 +144,13 @@ export default function TaskCreation({ dbTaskDetails }) {
 
   useEffect(() => {
     async function fetchData() {
+      // let getAllDepartment = await getAllDepartments();
+      // setDepartmentList(getAllDepartment);
+      //let getAllGrp = await getAllGroup();
+      let getAllGrp = await getAllGroupDetails();
+      setWithoutAssetGroupList(getAllGrp);
+      let data = await getAllActiveFormInfo();
+      setLogbookIdListMap(data);
       if (
         dbTaskDetails !== null &&
         dbTaskDetails !== undefined &&
@@ -178,6 +200,48 @@ export default function TaskCreation({ dbTaskDetails }) {
       return connections;
     }
   }, []);
+  // useEffect(() => {
+  //   async function getDistinctUserGroupNames() {
+  //     if (
+  //       selectedDept !== "" &&
+  //       selectedDept !== null &&
+  //       selectedDept !== undefined
+  //     ) {
+  //       console.log("Inside the Condition : ", logbookIdListMap);
+  //       setLoading(true);
+  //       // setSelectedGroups([]);
+  //       const userGroups = logbookIdListMap
+  //         ?.filter(
+  //           (item) =>
+  //             item.department.trim().toLowerCase() ===
+  //             selectedDept.toLowerCase()
+  //         )
+  //         .map((item) => item.userGroup)
+  //         .reduce((acc, userGroup) => {
+  //           userGroup
+  //             .split(",")
+  //             .forEach((group) => acc.add(group.trim().toLowerCase()));
+  //           return acc;
+  //         }, new Set());
+
+  //       const groupNamesPromises = [...userGroups]?.map(async (groupId) => {
+  //         console.log("LgBook USERgrp ID : ", groupId);
+  //         const response = await getGroupByGroupId(groupId);
+  //         console.log("From API : ", response ? response.groupName : null);
+  //         return response ? response.groupName : null;
+  //       });
+
+  //       const groupNames = await Promise.all(groupNamesPromises);
+  //       setLoading(false);
+  //       return [...new Set(groupNames?.filter((name) => name !== null))];
+  //     }
+  //   }
+
+  //   getDistinctUserGroupNames().then((groupNames) => {
+  //     console.log("KOLKATA : ", groupNames);
+  //     setGroupList(groupNames);
+  //   });
+  // }, [selectedDept]);
 
   useEffect(() => {
     console.log("Node Deatils : ", nodes);
@@ -265,7 +329,8 @@ export default function TaskCreation({ dbTaskDetails }) {
             ).then((results) => results.some(Boolean));
             console.log("LAST ATTEMPT : ", selectedNode?.department);
             const isInSelectedDept =
-              logbook.department?.trim() === selectedNode?.department?.trim();
+              logbook.department?.trim() === selectedNode?.department?.trim() ||
+              logbook.department?.trim() === selectedDept?.trim();
             // console.log("UserGroupName:", isInSelectedGroups);
             // console.log("UserDeptName:", isInSelectedDept);
             console.log(
@@ -300,6 +365,101 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
     filterLogBookList();
   }, [selectedGroups]);
+  useEffect(() => {
+    //   async function filterLogbooksById() {
+    //     if(selectedGroups!==""&&selectedGroups!==null&&selectedGroups!==undefined){
+    //     setSelectedLogbooks([]);
+    //     const selectedFormNames = allActiveLogbooks
+    //       .filter((logbook) => {selectedNode?.department?.trim()===logbook?.department?.trim()
+    //         && logbook?.userGroup?.includes(selectedGroups?.trim())
+    //       })
+    //       .map((logbook) => logbook.formName);
+
+    //     //console.log(selectedFormNames);
+    //     setLogbookOptions(selectedFormNames);
+    //   }
+    // }
+    //   filterLogbooksById();
+
+    async function filterLogBookList() {
+      // console.log("AllisWell : ", logbookIdListMap);
+      if (
+        withoutAssetselectedGroups !== "" &&
+        withoutAssetselectedGroups !== null &&
+        withoutAssetselectedGroups !== undefined
+      ) {
+        console.log("Group Object : ", withoutAssetselectedGroups);
+        setWithoutAssetSelectedLogbooks("");
+        setLoading(true);
+        const filteredLogbooks = await Promise.all(
+          allActiveLogbooks.map(async (logbook) => {
+            const userGroups = logbook.userGroup
+              ? logbook.userGroup.split(",").map((group) => group.trim())
+              : [];
+            console.log("userGroups array:", userGroups);
+
+            const isInSelectedGroups = await Promise.all(
+              userGroups.map(async (group) => {
+                // const groupByGroupIds =
+                //   withoutAssetselectedGroups?.groupName === group;
+
+                // const groupByGroupId = groupByGroupIds?.groupName
+                //   ? groupByGroupIds?.groupName
+                //   : "";
+                // console.log(
+                //   "Group Names : ",
+                //   groupByGroupId ? groupByGroupId : ""
+                // );
+                // console.log("Suraj:", group);
+                // console.log("Ashok : ", logbook);
+                // console.log("groupByGroupId : ", groupByGroupId);
+                // console.log("selectedGroups : ", selectedGroups);
+                console.log("grup Id lg : ", group);
+                console.log(
+                  "check : ",
+                  withoutAssetselectedGroups.groupId.includes(group)
+                );
+                return withoutAssetselectedGroups.groupId.includes(group);
+              })
+            ).then((results) => results.some(Boolean));
+            console.log("LAST ATTEMPT : ", selectedNode?.department);
+            const isInSelectedDept =
+              logbook.department?.trim() === selectedNode?.department?.trim() ||
+              logbook.department?.trim() === selectedDept?.trim();
+            // console.log("UserGroupName:", isInSelectedGroups);
+            // console.log("UserDeptName:", isInSelectedDept);
+            console.log(
+              "LastLogbook",
+              isInSelectedGroups || isInSelectedDept ? logbook : null
+            );
+
+            return isInSelectedGroups || isInSelectedDept ? logbook : null;
+          })
+        );
+
+        console.log("ABCD : ", filteredLogbooks);
+
+        const validLogbooks = filteredLogbooks.filter(
+          (logbook) => logbook !== null
+        );
+
+        console.log("Filter", validLogbooks);
+
+        const options = validLogbooks?.map((logbook) => ({
+          label: logbook.formName,
+          value: logbook.formName,
+        }));
+
+        // setWithoutAssetSelectedLogbooks(options?.map((option) => option.value));
+
+        console.log("Lpgbook options ", options);
+
+        setWithoutAssetLogbookOptions(options);
+        setLoading(false);
+      }
+    }
+    filterLogBookList();
+  }, [withoutAssetselectedGroups]);
 
   useEffect(() => {
     if (
@@ -853,12 +1013,15 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
   const renderHeader = () => {
     return (
-      <div className="table-header"  style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        margin: "0rem 0.8rem",
-      }}>
+      <div
+        className="table-header"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          margin: "0rem 0.8rem",
+        }}
+      >
         {/* <h5 className="mx-0 my-1">Manage Groups</h5> */}
         <h4 className="mx-0 my-1">Activity Overview</h4>
         <span className="p-input-icon-left">
@@ -886,12 +1049,12 @@ export default function TaskCreation({ dbTaskDetails }) {
       return;
     }
 
-    if (assetLogbookData?.length === 0) {
-      setSnackbarOpen(true);
-      setSnackbarText("Please add atleast one Asset !");
-      setsnackbarSeverity("error");
-      return;
-    }
+    // if (assetLogbookData?.length === 0) {
+    //   setSnackbarOpen(true);
+    //   setSnackbarText("Please add atleast one Asset !");
+    //   setsnackbarSeverity("error");
+    //   return;
+    // }
     const duration = hours * 60 + minutes;
     if (duration === 0) {
       setSnackbarOpen(true);
@@ -948,6 +1111,17 @@ export default function TaskCreation({ dbTaskDetails }) {
       const activityLogbook =
         assetLogbookData?.length > 0 ? assetLogbookData[0].logbook : "";
       console.log("logbook : ", activityLogbook);
+      const withoutAssetactivityGroup =
+        withoutAssetLogbookData?.length > 0
+          ? withoutAssetLogbookData[0]?.groups
+          : "";
+      console.log("withou asset Groups : ", withoutAssetactivityGroup);
+
+      const withoutAssetactivityLogbook =
+        withoutAssetLogbookData?.length > 0
+          ? withoutAssetLogbookData[0]?.logbook
+          : "";
+      console.log("withou asset logbook : ", withoutAssetactivityLogbook);
 
       const newActivity = {
         taskId: taskDetails.taskId,
@@ -959,15 +1133,24 @@ export default function TaskCreation({ dbTaskDetails }) {
         sequence: newNode.data.sequence,
         assetName: assets,
         assetId: assetIds,
-        logbook: activityLogbook,
+        logbook:
+          activityLogbook === null ||
+          activityLogbook === undefined ||
+          activityLogbook === ""
+            ? withoutAssetactivityLogbook
+            : activityLogbook,
         enforce: checked,
         buffer: buffer,
         duration: duration,
         minutes: minutes,
         hours: hours,
         assetLogbookData: assetLogbookData,
+        withouAssetLogbookData: withoutAssetLogbookData,
         userDept: activityDepartment,
-        userGroup: activityGroups.join(),
+        userGroup:
+          activityGroups.length === 0
+            ? withoutAssetactivityGroup
+            : activityGroups.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -987,6 +1170,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     setMinutes(0);
     setBuffer(0);
     setAssetLogbookData([]);
+    setWithoutAssetLogbookData([]);
     setSelectedLogbooks("");
   };
   const checkConnections = () => {
@@ -1046,7 +1230,6 @@ export default function TaskCreation({ dbTaskDetails }) {
         foundActivity.assetLogbookData !== null &&
         foundActivity.assetLogbookData !== undefined
       ) {
-        console.log("Chor dhora First : ", assetLogbookData);
         setAssetLogbookData(foundActivity.assetLogbookData);
       } else {
         const assetLogbookData = foundActivity
@@ -1074,6 +1257,33 @@ export default function TaskCreation({ dbTaskDetails }) {
           setAssetLogbookData(assetLogbookData);
         }
       }
+      // if (
+      //   foundActivity.withouAssetLogbookData !== null &&
+      //   foundActivity.withouAssetLogbookData !== undefined
+      // ) {
+      //   setWithoutAssetLogbookData(foundActivity.withouAssetLogbookData);
+      // } else {
+      //   let WithoutAssetLogbookData = [];
+      //    WithoutAssetLogbookData = activityList.map((activity) => ({
+      //     groups: activity.userGroup,
+      //     logbook: activity.logbook,
+      //   }));
+
+      //   if (WithoutAssetLogbookData.length > 0) {
+      //     // console.log(" first if ", assetLogbookData);
+      //     if (assetLogbookData[0].assetId !== "") {
+      //       // console.log("Inside If : ", assetLogbookData);
+
+      //       setAssetLogbookData(assetLogbookData);
+      //     } else {
+      //       // console.log("Inside if else");
+      //       setAssetLogbookData([]);
+      //     }
+      //   } else {
+      //     // console.log("Inside Else: ", assetLogbookData);
+      //     setAssetLogbookData(assetLogbookData);
+      //   }
+      // }
     }
   };
   const updateNodeName = () => {
@@ -1210,6 +1420,102 @@ export default function TaskCreation({ dbTaskDetails }) {
     display: "flex",
     flexDirection: "column",
     justifyContent: "space-between",
+  };
+  const handleTabChange = (e) => {
+    console.log("Tab is Change");
+    setActiveIndex(e.index);
+  };
+
+  const handleWithoutAssetAddAssetLogbookClick = () => {
+    if (!withoutAssetselectedGroups) {
+      setSnackbarOpen(true);
+      setSnackbarText("Please selcet a group !");
+      setsnackbarSeverity("error");
+      return;
+    }
+
+    if (withoutAssetselectedGroups) {
+      const newData = {
+        groups: withoutAssetselectedGroups?.groupName,
+        logbook: withoutAssetSelectedLogbooks,
+      };
+
+      if (withoutAssetLogbookData?.length === 0) {
+        setWithoutAssetLogbookData([...withoutAssetLogbookData, newData]);
+
+        setSnackbarOpen(true);
+        setSnackbarText("added successfully !");
+        setsnackbarSeverity("success");
+        setWithoutAssetSelectedGroups(null);
+        setWithoutAssetSelectedLogbooks("");
+        return;
+      }
+
+      const groupExists = withoutAssetLogbookData.some(
+        (asset) =>
+          asset?.groups ===
+          (withoutAssetselectedGroups?.groupName === undefined ||
+          withoutAssetselectedGroups?.groupName === null
+            ? ""
+            : withoutAssetselectedGroups?.groupName)
+      );
+
+      if (groupExists) {
+        setSnackbarOpen(true);
+        setSnackbarText("Group should  not be same");
+        setsnackbarSeverity("error");
+        return;
+      }
+
+      const logbookExists = withoutAssetLogbookData.some(
+        (asset) =>
+          asset?.logbook ===
+          (withoutAssetSelectedLogbooks === undefined ||
+          withoutAssetSelectedLogbooks === null
+            ? ""
+            : withoutAssetSelectedLogbooks)
+      );
+
+      if (logbookExists) {
+        setWithoutAssetLogbookData([...withoutAssetLogbookData, newData]);
+
+        setSnackbarOpen(true);
+        setSnackbarText("added successfully !");
+        setsnackbarSeverity("success");
+        setWithoutAssetSelectedGroups(null);
+        setWithoutAssetSelectedLogbooks("");
+      } else {
+        setSnackbarOpen(true);
+        setSnackbarText("Logbook should be same");
+        setsnackbarSeverity("error");
+        return;
+      }
+
+      setWithoutAssetLogbookData([...withoutAssetLogbookData, newData]);
+      setSnackbarOpen(true);
+      setSnackbarText("added successfully !");
+      setsnackbarSeverity("success");
+      setWithoutAssetSelectedGroups(null);
+      setWithoutAssetSelectedLogbooks("");
+    }
+  };
+
+  // Function to handle deleting a logbook
+  const handleDelete = (rowData) => {
+    setWithoutAssetLogbookData(
+      withoutAssetLogbookData.filter((item) => item !== rowData)
+    );
+  };
+
+  // Action template for the delete button
+  const withoutAssetActionTemplate = (rowData) => {
+    return (
+      <Button
+        icon="pi pi-trash"
+        className="p-button-danger"
+        onClick={() => handleDelete(rowData)}
+      />
+    );
   };
   return (
     <>
@@ -1619,7 +1925,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           </PrimeCard>
                           <div>
                             <PrimeCard
-                            className="noPadding"
+                              className="noPadding"
                               style={{
                                 marginTop: "0",
                                 padding: "0",
@@ -1805,8 +2111,27 @@ export default function TaskCreation({ dbTaskDetails }) {
                               />
                             </DataTable>
                           )}
+                          {withoutAssetLogbookData?.length !== 0 && (
+                            <DataTable
+                              value={withoutAssetLogbookData}
+                              header={"Existing Assets and Logbooks"}
+                            >
+                              <Column
+                                field="groups"
+                                header="Group"
+                                sortable
+                                // style={{ width: "25%" }}
+                              />
+                              <Column
+                                field="logbook"
+                                header="Logbook"
+                                // body={groupIdTemplate}
+                                sortable
+                                // style={{ width: "25%" }}
+                              />
+                            </DataTable>
+                          )}
                         </div>
-
                         <div className="flex-auto">
                           <label
                             htmlFor="minmax-buttons"
@@ -1942,112 +2267,222 @@ export default function TaskCreation({ dbTaskDetails }) {
                   >
                     <div>
                       <Divider sx={{ marginBottom: "0.6rem", opacity: 0.8 }} />
-
-                      <PrimeCard
-                        // title="Advanced Card"
-                        subTitle="Asset Tree"
-                        // className="md:w-24rem"
-                      >
-                        {treeData !== null && (
-                          <CustomTreeView
-                            data={treeData}
-                            renderTree={renderTree}
-                            handleNodeClick={handleNodeClick}
-                            handleContextMenu={handleContextMenu}
-                          />
-                        )}
-                      </PrimeCard>
-                      <br></br>
-                      <PrimeCard
-                      //   className="md:w-24rem"
-                      >
-                        <div>
-                          <Dropdown
-                            //emptyMessage=""
-                            value={selectedGroups}
-                            onChange={(e) => setSelectedGroups(e.value)}
-                            options={groupList}
-                            // disabled={loading}
-                            // optionLabel="name"
-                            display="chip"
-                            filter
-                            showClear
-                            variant="filled"
-                            placeholder="Select a Group"
-                            className="w-full md:w-25rem"
-                          />
-                          <br></br>
-                          <br></br>
-                          <div
-                            className="Test1"
-                            style={{ display: "inline-flex" }}
-                          >
-                            <Dropdown
-                              //emptyMessage=""
-                              value={selectedLogbooks}
-                              onChange={(e) => setSelectedLogbooks(e.value)}
-                              options={logbookOptions}
-                              disabled={loading}
-                              // optionLabel="name"
-                              display="chip"
-                              filter
-                              showClear
-                              variant="filled"
-                              placeholder="Select a Logbook"
-                              className="w-full md:w-25rem"
-                            />
-                            {!loading ? <></> : <CircularProgress />}
-                          </div>
-                          <br></br>
-                          <br></br>
-                          <Button
-                            label="ADD"
-                            icon="pi pi-plus"
-                            onClick={handleAddAssetLogbookClick}
-                          />
-                        </div>
-                      </PrimeCard>
-
-                      <br></br>
                       <PrimeCard>
-                        <DataTable
-                          removableSort
-                          // tableStyle={{ minWidth: "50rem" }}
-                          value={assetLogbookData}
-                          header={header}
-                          globalFilter={globalFilter}
+                        <TabView
+                          activeIndex={activeIndex}
+                          onTabChange={handleTabChange}
                         >
-                          <Column
-                            field="asset"
-                            header="Asset"
-                            sortable
-                            // style={{ width: "25%" }}
-                          />
-                          <Column
-                            field="logbook"
-                            header="Logbook"
-                            // body={groupIdTemplate}
-                            sortable
-                            // style={{ width: "25%" }}
-                          />
-                          <Column
-                            field="groups"
-                            header="Groups"
-                            sortable
-                            //style={{ width: "25%" }}
-                          />
-                          <Column
+                          <TabPanel header="With Asset">
+                            <div>
+                              {" "}
+                              <PrimeCard
+                                // title="Advanced Card"
+                                subTitle="Asset Tree"
+                                // className="md:w-24rem"
+                              >
+                                {treeData !== null && (
+                                  <CustomTreeView
+                                    data={treeData}
+                                    renderTree={renderTree}
+                                    handleNodeClick={handleNodeClick}
+                                    handleContextMenu={handleContextMenu}
+                                  />
+                                )}
+                              </PrimeCard>
+                              <br></br>
+                              <PrimeCard
+                              //   className="md:w-24rem"
+                              >
+                                <div>
+                                  <Dropdown
+                                    //emptyMessage=""
+                                    value={selectedGroups}
+                                    onChange={(e) => setSelectedGroups(e.value)}
+                                    options={groupList}
+                                    // disabled={loading}
+                                    // optionLabel="name"
+                                    display="chip"
+                                    filter
+                                    showClear
+                                    variant="filled"
+                                    placeholder="Select a Group"
+                                    className="w-full md:w-25rem"
+                                  />
+                                  <br></br>
+                                  <br></br>
+                                  <div
+                                    className="Test1"
+                                    style={{ display: "inline-flex" }}
+                                  >
+                                    <Dropdown
+                                      //emptyMessage=""
+                                      value={selectedLogbooks}
+                                      onChange={(e) =>
+                                        setSelectedLogbooks(e.value)
+                                      }
+                                      options={logbookOptions}
+                                      disabled={loading}
+                                      // optionLabel="name"
+                                      display="chip"
+                                      filter
+                                      showClear
+                                      variant="filled"
+                                      placeholder="Select a Logbook"
+                                      className="w-full md:w-25rem"
+                                    />
+                                    {!loading ? <></> : <CircularProgress />}
+                                  </div>
+                                  <br></br>
+                                  <br></br>
+                                  <Button
+                                    label="ADD"
+                                    icon="pi pi-plus"
+                                    onClick={handleAddAssetLogbookClick}
+                                  />
+                                </div>
+                              </PrimeCard>
+                              <br></br>
+                              <PrimeCard>
+                                <DataTable
+                                  removableSort
+                                  // tableStyle={{ minWidth: "50rem" }}
+                                  value={assetLogbookData}
+                                  header={header}
+                                  globalFilter={globalFilter}
+                                >
+                                  <Column
+                                    field="asset"
+                                    header="Asset"
+                                    sortable
+                                    // style={{ width: "25%" }}
+                                  />
+                                  <Column
+                                    field="logbook"
+                                    header="Logbook"
+                                    // body={groupIdTemplate}
+                                    sortable
+                                    // style={{ width: "25%" }}
+                                  />
+                                  <Column
+                                    field="groups"
+                                    header="Group"
+                                    sortable
+                                    //style={{ width: "25%" }}
+                                  />
+                                  {/* <Column
                             field="department"
                             header="Department"
                             sortable
                             //style={{ width: "25%" }}
-                          />
-                          <Column
-                            field="Action"
-                            header="Action"
-                            body={actionTemplate}
-                          />
-                        </DataTable>
+                          /> */}
+                                  <Column
+                                    field="Action"
+                                    header="Action"
+                                    body={actionTemplate}
+                                  />
+                                </DataTable>
+                              </PrimeCard>
+                            </div>
+                          </TabPanel>
+
+                          <TabPanel header="Without Asset">
+                            <div>
+                              {" "}
+                              <PrimeCard
+                              //   className="md:w-24rem"
+                              >
+                                <div>
+                                  {/* <Dropdown
+                                    //emptyMessage=""
+                                    value={selectedDept}
+                                    onChange={(e) => setSelectedDept(e.value)}
+                                    options={departmentList}
+                                    // disabled={loading}
+                                    // optionLabel="name"
+                                    display="chip"
+                                    filter
+                                    showClear
+                                    variant="filled"
+                                    placeholder="Select a Department"
+                                    className="w-full md:w-25rem"
+                                  />
+                                  <br></br>
+                                  <br></br> */}
+                                  <Dropdown
+                                    //emptyMessage=""
+                                    value={withoutAssetselectedGroups}
+                                    onChange={(e) =>
+                                      setWithoutAssetSelectedGroups(e.value)
+                                    }
+                                    options={withoutAssetGroupList}
+                                    // disabled={loading}
+                                    optionLabel="groupName"
+                                    display="chip"
+                                    filter
+                                    showClear
+                                    variant="filled"
+                                    placeholder="Select a Group"
+                                    className="w-full md:w-25rem"
+                                  />
+                                  <br></br>
+                                  <br></br>
+                                  <div
+                                    className="Test1"
+                                    style={{ display: "inline-flex" }}
+                                  >
+                                    <Dropdown
+                                      value={withoutAssetSelectedLogbooks}
+                                      onChange={(e) =>
+                                        setWithoutAssetSelectedLogbooks(e.value)
+                                      }
+                                      options={withoutAssetLogbookOptions}
+                                      disabled={loading}
+                                      display="chip"
+                                      filter
+                                      showClear
+                                      variant="filled"
+                                      placeholder="Select a Logbook"
+                                      className="w-full md:w-25rem"
+                                    />
+                                    {!loading ? <></> : <CircularProgress />}
+                                  </div>
+                                  <br></br>
+                                  <br></br>
+                                  <Button
+                                    label="ADD"
+                                    icon="pi pi-plus"
+                                    onClick={
+                                      handleWithoutAssetAddAssetLogbookClick
+                                    }
+                                  />
+                                </div>
+                              </PrimeCard>
+                              <br></br>
+                              <DataTable
+                                removableSort
+                                value={withoutAssetLogbookData}
+                                header="Your Table Header"
+                                globalFilter={null}
+                              >
+                                <Column
+                                  field="groups"
+                                  header="Group"
+                                  sortable
+                                />
+                                <Column
+                                  field="logbook"
+                                  header="Logbook"
+                                  sortable
+                                />
+                                <Column
+                                  field="Action"
+                                  header="Action"
+                                  body={withoutAssetActionTemplate}
+                                />
+                              </DataTable>
+                            </div>
+                          </TabPanel>
+                        </TabView>
                       </PrimeCard>
                     </div>
                   </Dialog>
