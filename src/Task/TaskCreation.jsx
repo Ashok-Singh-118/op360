@@ -1116,7 +1116,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         withoutAssetLogbookData?.length > 0
           ? withoutAssetLogbookData[0]?.groups
           : "";
-      console.log("withou asset Groups : ", withoutAssetactivityGroup);
+      console.log("without asset Groups : ", withoutAssetactivityGroup);
 
       const withoutAssetactivityLogbook =
         withoutAssetLogbookData?.length > 0
@@ -1314,7 +1314,19 @@ export default function TaskCreation({ dbTaskDetails }) {
       const activityLogbook =
         assetLogbookData?.length > 0 ? assetLogbookData[0].logbook : "";
       console.log("logbook : ", activityLogbook);
-      const duration = hours + minutes + buffer;
+      const duration = hours + minutes * 60;
+      const withoutAssetactivityGroup =
+        withoutAssetLogbookData?.length > 0
+          ? withoutAssetLogbookData[0]?.groups
+          : "";
+      console.log("without asset Groups : ", withoutAssetactivityGroup);
+
+      const withoutAssetactivityLogbook =
+        withoutAssetLogbookData?.length > 0
+          ? withoutAssetLogbookData[0]?.logbook
+          : "";
+      console.log("withou asset logbook : ", withoutAssetactivityLogbook);
+
       const updatedActivity = {
         taskId: taskDetails.taskId,
         activityAbrv: activityAbbr,
@@ -1325,15 +1337,24 @@ export default function TaskCreation({ dbTaskDetails }) {
         sequence: tempNode !== null ? tempNode.data.sequence : 1,
         assetName: assets,
         assetId: assetIds,
-        logbook: activityLogbook,
+        logbook:
+          activityLogbook === null ||
+          activityLogbook === undefined ||
+          activityLogbook === ""
+            ? withoutAssetactivityLogbook
+            : activityLogbook,
         enforce: checked,
         buffer: buffer,
         duration: duration,
         minutes: minutes,
         hours: hours,
         assetLogbookData: assetLogbookData,
+        withoutAssetLogbookData: withoutAssetLogbookData,
         userDept: activityDepartment,
-        userGroup: activityGroups.join(),
+        userGroup:
+          activityGroups.length === 0
+            ? withoutAssetactivityGroup
+            : activityGroups.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
