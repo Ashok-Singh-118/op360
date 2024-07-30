@@ -174,53 +174,53 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
     setOpen(false);
   };
 
-  useEffect(() => {
-    async function getDistinctUserGroupNames() {
-      if (
-        selectedDept !== "" &&
-        selectedDept !== null &&
-        selectedDept !== undefined
-      ) {
-        console.log("Inside the Condition : ", logbookIdListMap);
-        setLoading(true);
-        setSelectedGroups([]);
-        const userGroups = logbookIdListMap
-          .filter(
-            (item) =>
-              item.department.trim().toLowerCase() ===
-              selectedDept.toLowerCase()
-          )
-          .map((item) => item.userGroup)
-          .reduce((acc, userGroup) => {
-            userGroup
-              .split(",")
-              .forEach((group) => acc.add(group.trim().toLowerCase()));
-            return acc;
-          }, new Set());
+  // useEffect(() => {
+  //   async function getDistinctUserGroupNames() {
+  //     if (
+  //       selectedDept !== "" &&
+  //       selectedDept !== null &&
+  //       selectedDept !== undefined
+  //     ) {
+  //       console.log("Inside the Condition : ", logbookIdListMap);
+  //       setLoading(true);
+  //       setSelectedGroups([]);
+  //       const userGroups = logbookIdListMap
+  //         .filter(
+  //           (item) =>
+  //             item.department.trim().toLowerCase() ===
+  //             selectedDept.toLowerCase()
+  //         )
+  //         .map((item) => item.userGroup)
+  //         .reduce((acc, userGroup) => {
+  //           userGroup
+  //             .split(",")
+  //             .forEach((group) => acc.add(group.trim().toLowerCase()));
+  //           return acc;
+  //         }, new Set());
 
-        const groupNamesPromises = [...userGroups].map(async (groupId) => {
-          console.log("LgBook USERgrp ID : ", groupId);
-          const response = await getGroupByGroupId(groupId);
-          console.log("From API : ", response ? response.groupName : null);
-          return response ? response.groupName : null;
-        });
+  //       const groupNamesPromises = [...userGroups].map(async (groupId) => {
+  //         console.log("LgBook USERgrp ID : ", groupId);
+  //         const response = await getGroupByGroupId(groupId);
+  //         console.log("From API : ", response ? response.groupName : null);
+  //         return response ? response.groupName : null;
+  //       });
 
-        const groupNames = await Promise.all(groupNamesPromises);
-        setLoading(false);
-        return [...new Set(groupNames.filter((name) => name !== null))];
-      }
-    }
+  //       const groupNames = await Promise.all(groupNamesPromises);
+  //       setLoading(false);
+  //       return [...new Set(groupNames.filter((name) => name !== null))];
+  //     }
+  //   }
 
-    getDistinctUserGroupNames().then((groupNames) => {
-      console.log("KOLKATA : ", groupNames);
-      setGroupList(groupNames);
-    });
-  }, [selectedDept]);
+  //   getDistinctUserGroupNames().then((groupNames) => {
+  //     console.log("KOLKATA : ", groupNames);
+  //     setGroupList(groupNames);
+  //   });
+  // }, [selectedDept]);
 
   useEffect(() => {
     async function fetchGroupList() {
-      // let getAllGrp = await getAllGroup();
-      // setGroupList(getAllGrp);
+      let getAllGrp = await getAllGroup();
+      setGroupList(getAllGrp);
       // console.log("Ashok : ", getAllGrp);
       let getAllDepartment = await getAllDepartments();
       setDepartmentList(getAllDepartment);
@@ -1568,7 +1568,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                               <br />
                               <br />
 
-                              <Dropdown
+                              {/* <Dropdown
                                 value={selectedDept}
                                 onChange={(e) => setSelectedDept(e.value)}
                                 options={departmentList}
@@ -1580,7 +1580,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                                 className="w-full md:w-14rem"
                               />
                               <br />
-                              <br />
+                              <br /> */}
                               <div
                                 className="Test1"
                                 style={{ display: "inline-flex" }}
@@ -3279,7 +3279,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                         </div>
                       )}
 
-                      {selectedNode && selectedNode.id.charAt(0) !== "M" && (
+                      {selectedNode && selectedNode.id.charAt(0) === "M" && (
                         <div className="dlg" style={{ overflow: "auto" }}>
                           <div
                             className="clicked-node"
@@ -3289,7 +3289,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                               sx={{
                                 //minWidth: 550,
 
-                                backgroundColor: "#aa0000",
+                                //backgroundColor: "#aa0000",
                                 borderRadius: "10px",
                                 boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
                               }}
@@ -3985,7 +3985,8 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                                             <Stack direction="row" spacing={1}>
                                               {selectedNode.groups?.map(
                                                 (option, index) => (
-                                                  <Chip size="small"
+                                                  <Chip
+                                                    size="small"
                                                     key={index}
                                                     label={option}
                                                   />
