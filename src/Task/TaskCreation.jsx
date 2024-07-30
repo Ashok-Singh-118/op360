@@ -325,13 +325,13 @@ export default function TaskCreation({ dbTaskDetails }) {
                 // console.log("groupByGroupId : ", groupByGroupId);
                 // console.log("selectedGroups : ", selectedGroups);
                 // console.log("check : ", selectedGroups.includes(groupByGroupId));
-                return selectedGroups.includes(groupByGroupId);
+                return selectedGroups?.trim() === groupByGroupId?.trim();
               })
             ).then((results) => results.some(Boolean));
             console.log("LAST ATTEMPT : ", selectedNode?.department);
-            const isInSelectedDept =
-              logbook.department?.trim() === selectedNode?.department?.trim() ||
-              logbook.department?.trim() === selectedDept?.trim();
+            const isInSelectedDept = false;
+            // logbook.department?.trim() === selectedNode?.department?.trim() ||
+            // logbook.department?.trim() === selectedDept?.trim();
             // console.log("UserGroupName:", isInSelectedGroups);
             // console.log("UserDeptName:", isInSelectedDept);
             console.log(
@@ -418,15 +418,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                 console.log("grup Id lg : ", group);
                 console.log(
                   "check : ",
-                  withoutAssetselectedGroups.groupId.includes(group)
+                  withoutAssetselectedGroups.groupId?.trim() === group
                 );
-                return withoutAssetselectedGroups?.groupId.includes(group);
+                return withoutAssetselectedGroups.groupId?.trim() === group;
               })
             ).then((results) => results.some(Boolean));
             console.log("LAST ATTEMPT : ", selectedNode?.department);
-            const isInSelectedDept =
-              logbook.department?.trim() === selectedNode?.department?.trim() ||
-              logbook.department?.trim() === selectedDept?.trim();
+            const isInSelectedDept = false;
+            // logbook.department?.trim() === selectedNode?.department?.trim() ||
+            // logbook.department?.trim() === selectedDept?.trim();
             // console.log("UserGroupName:", isInSelectedGroups);
             // console.log("UserDeptName:", isInSelectedDept);
             console.log(
