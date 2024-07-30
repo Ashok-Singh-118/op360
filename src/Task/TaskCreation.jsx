@@ -106,6 +106,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [reviewOptions, setReviewOptions] = useState([]);
   const [assetId, setAssetId] = useState("");
   const [delOpen, setDelOpen] = useState(false);
+  const [tabChangeOpen, setTabChangeOpen] = useState(false);
   const [showCreation, setShowCreation] = useState(true);
   const [loading, setLoading] = useState(false);
   const [assetLogbookData, setAssetLogbookData] = useState([]);
@@ -1422,8 +1423,40 @@ export default function TaskCreation({ dbTaskDetails }) {
     justifyContent: "space-between",
   };
   const handleTabChange = (e) => {
-    console.log("Tab is Change");
-    setActiveIndex(e.index);
+    console.log("Tab is Change : ", e.index);
+    // setDelOpen(true);
+    // const tabNo = e.index;
+    // setTabChangeOpen(true);
+    const currentIndex = activeIndex === 1 ? 0 : 1;
+    if (currentIndex === 1) {
+      if (assetLogbookData?.length !== 0) {
+        setTabChangeOpen(true);
+        //setActiveIndex(e.index);
+      } else {
+        setActiveIndex(e.index);
+      }
+    } else {
+      if (withoutAssetLogbookData?.length !== 0) {
+        setTabChangeOpen(true);
+        //setActiveIndex(e.index);
+      } else {
+        setActiveIndex(e.index);
+      }
+    }
+
+    // setDelOpen(true);
+    // setActiveIndex(e.index);
+  };
+  const tabchange = () => {
+    // console.log("Tab is Change  YES : ", );
+    const currentIndex = activeIndex === 1 ? 0 : 1;
+    if (currentIndex === 0) {
+      setWithoutAssetLogbookData([]);
+      setActiveIndex(currentIndex);
+    } else {
+      setAssetLogbookData([]);
+      setActiveIndex(currentIndex);
+    }
   };
 
   const handleWithoutAssetAddAssetLogbookClick = () => {
@@ -2113,8 +2146,10 @@ export default function TaskCreation({ dbTaskDetails }) {
                           )}
                           {withoutAssetLogbookData?.length !== 0 && (
                             <DataTable
+                              showGridlines
+                              className="UserInfoTableStyle dataTableStyle"
                               value={withoutAssetLogbookData}
-                              header={"Existing Assets and Logbooks"}
+                              header={"Existing Groups and Logbooks"}
                             >
                               <Column
                                 field="groups"
@@ -2497,6 +2532,14 @@ export default function TaskCreation({ dbTaskDetails }) {
                     setOpen={setDelOpen}
                     proceedButtonText={"YES"}
                     proceedButtonClick={deleteGroup}
+                    cancelButtonText={"NO"}
+                  ></CustomDialog>
+
+                  <CustomDialog
+                    open={tabChangeOpen}
+                    setOpen={setTabChangeOpen}
+                    proceedButtonText={"YES"}
+                    proceedButtonClick={tabchange}
                     cancelButtonText={"NO"}
                   ></CustomDialog>
                 </div>
