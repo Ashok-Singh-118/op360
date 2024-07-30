@@ -2429,7 +2429,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                                     marginBottom: "15px",
                                   }}
                                 >
-                                  <div style={{ marginBottom: "0px" }}>
+                                  {/* <div style={{ marginBottom: "0px" }}>
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
@@ -2491,7 +2491,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                                         </div>
                                       </>
                                     )}
-                                  </div>
+                                  </div> */}
                                 </div>
                                 {/* 
                                 <div
