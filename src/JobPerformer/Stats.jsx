@@ -289,34 +289,6 @@ export default function Stats({ open, setOpen }) {
             </PaddedPaper>
           </Grid>
         </Grid>
-        <Box sx={{witdh:'40%'}}>
-        <Grid container spacing={1} mt={1}>
-          <Grid item xs={12}>
-            <PaddedPaper
-              elevation={3}
-              sx={{ display: "flex", flexDirection: "row" }}
-            >
-              <Typography>Last 10 Jobs</Typography>
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={12}>
-            <PaddedPaper
-              elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
-            >
-              <HorizontalGraph
-                dataset={[
-                  { date: "Sent For Approval", value: 5 },
-                  { date: "Approved", value: 3 },
-                  { date: "Rejected", value: 7 },
-                  { date: "Not Started", value: 6 },
-                  { date: "Started", value: 9 },
-                ]}
-              />
-            </PaddedPaper>
-          </Grid>
-        </Grid>
-        </Box>
       </>
     </Modal>
   );

@@ -30,10 +30,12 @@ import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
+import JobDetails from "./JobDetails"
 import axios from "axios";
 import {
   fetchJobs,
   getgroupnamesbyuserid,
+  getLast10JobDetails,
   getuserbyuseridandtenantid,
 } from "./JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
@@ -104,6 +106,7 @@ const JobPerformer = () => {
 
   //State to set last 10 job details
   const [jobDetails,setJobDetails]=useState(null)
+  const [showLast10Jobs,setShowLast10Jobs]=useState(false)
 
   //const performer='ashok.singh@greenwave.co.in'
   const user = sessionStorage.getItem("username");
@@ -240,6 +243,8 @@ const JobPerformer = () => {
 
       let data = response.data;
       setJobData(data);
+      const responsejobs=await getLast10JobDetails(userlist)
+      setJobDetails(responsejobs)
       function getFormattedDateTime(currentDate) {
         var options = {
           //timeZone: 'Asia/Kolkata',
@@ -517,6 +522,7 @@ const JobPerformer = () => {
                           component="label"
                           variant="contained"
                           color="secondary"
+                          onClick={()=>setShowLast10Jobs(true)}
                         >
                           View Jobs
                         </Button>
@@ -584,7 +590,7 @@ const JobPerformer = () => {
                             </Button>
                           )}{" "}
                         </Badge>
-                        <Badge
+                        {/* <Badge
                           badgeContent={badgeValue.departmentbadgeValue}
                           color="error"
                         >
@@ -612,7 +618,7 @@ const JobPerformer = () => {
                               Department
                             </Button>
                           )}
-                        </Badge>
+                        </Badge> */}
                       </ButtonGroup>
                     )}
                     &nbsp;&nbsp;
@@ -764,6 +770,7 @@ const JobPerformer = () => {
           </Container>
         </Grid>
         <Stats open={statsModal} setOpen={setStatsModal} />
+        <JobDetails open={showLast10Jobs} setOpen={setShowLast10Jobs} jobDetails={jobDetails}/>
       </Grid>
     </div>
   );

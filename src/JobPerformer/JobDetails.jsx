@@ -1,6 +1,7 @@
 import {
   Modal,
   Paper,
+  styled,
   Table,
   TableBody,
   TableCell,
@@ -10,11 +11,16 @@ import {
 } from "@mui/material";
 import React from "react";
 
-export default function JobDetails(open, setOpen, jobDetails) {
+export default function JobDetails({open, setOpen, jobDetails}) {
   //Functions
   const handleClose = () => {
     setOpen(false);
   };
+  const BoldTableCell = styled(TableCell)(({ theme }) => ({
+    // fontWeight: 'bold',
+    backgroundColor: "black",
+    color: "white",
+  }));
 
   return (
     <div>
@@ -36,17 +42,17 @@ export default function JobDetails(open, setOpen, jobDetails) {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Job Name</TableCell>
-                <TableCell>Job ID</TableCell>
-                <TableCell>Status</TableCell>
+                <BoldTableCell>Job Name</BoldTableCell>
+                <BoldTableCell>Job ID</BoldTableCell>
+                <BoldTableCell>Status</BoldTableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {jobDetails.map((job, index) => (
+              {jobDetails?.map((job, index) => (
                 <TableRow key={index}>
-                  <TableCell>{job.jobname}</TableCell>
-                  <TableCell>{job.jobid}</TableCell>
-                  <TableCell>{job.status}</TableCell>
+                  <TableCell>{job.jobName}</TableCell>
+                  <TableCell>{job.jobID}</TableCell>
+                  <TableCell>{job.jobStatus}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
