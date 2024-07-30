@@ -336,14 +336,14 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
 
   //   filterLogBookList();
   // }, []);
-  const filterUserGroupListForedited = async () => {
-    const response = await getDistinctUserGroupNames();
-    console.log("Distinct Group Names : ", response);
+  // const filterUserGroupListForedited = async () => {
+  //   const response = await getDistinctUserGroupNames();
+  //   console.log("Distinct Group Names : ", response);
 
-    if (response) {
-      setGroupList(response);
-    }
-  };
+  //   if (response) {
+  //     setGroupList(response);
+  //   }
+  // };
 
   async function getDistinctUserGroupNames() {
     if (
@@ -618,7 +618,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
         setIsEditingDepertment(true);
         break;
       case "Groups":
-        await filterUserGroupListForedited();
+        // await filterUserGroupListForedited();
         // console.log("DB groupList : ", groupList);
         console.log("DB Group : ", selectedNode?.groups);
         setEditedGroups(selectedNode?.groups);
@@ -985,20 +985,20 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
       setIsError(true);
       return;
     }
-    if (selectedDept.trim() === "") {
-      // toast.current.show({
-      //   severity: "error",
-      //   summary: "Error",
-      //   detail: "Please enter a node name.",
-      // });
-      setsnackbarSeverity("error");
-      setSnackbarText("Please Choose a Depertmenet !");
-      setSnackbarOpen(true);
-      setCategoryError(true);
-      setIsError(true);
-      setIsError(true);
-      return;
-    }
+    // if (selectedDept.trim() === "") {
+    //   // toast.current.show({
+    //   //   severity: "error",
+    //   //   summary: "Error",
+    //   //   detail: "Please enter a node name.",
+    //   // });
+    //   setsnackbarSeverity("error");
+    //   setSnackbarText("Please Choose a Depertmenet !");
+    //   setSnackbarOpen(true);
+    //   setCategoryError(true);
+    //   setIsError(true);
+    //   setIsError(true);
+    //   return;
+    // }
 
     console.log("selectedImageBytes => ", selectedImageBytes);
     let img_file = null;
