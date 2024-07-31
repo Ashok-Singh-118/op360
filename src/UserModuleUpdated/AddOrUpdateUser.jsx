@@ -214,6 +214,7 @@ export default function AddOrUpdateUser() {
     if (!location.state) {
       copyUserDetails.department = new createDepartment("", "", tenant);
     }
+    copyUserDetails.department=copyUserDetails.department??createDepartment('','',tenant)
 
     // Finalize and set the user details
     setUserDetails(copyUserDetails);
@@ -260,6 +261,8 @@ export default function AddOrUpdateUser() {
 
   const checkTabVablidationsforFirstTab = () => {
     console.log("checkTabVablidationsforFirstTab() called");
+    console.log("Current User Details : ",userDetails)
+    console.log('Current Group : ',userDetails.department.length)
 
     if (
       userDetails.userId.length === 0 ||
