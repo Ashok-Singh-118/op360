@@ -48,6 +48,32 @@ export async function getLast10JobDetails(userlist) {
     console.error("Error in getuserbyuseridandtenantid", error);
   }
 }
+export async function getPerformerStats(userlist) {
+  try {
+    const tenant = sessionStorage.getItem("tenantId");
+    const tenantid = decryptTokenId(tenant);
+
+    
+    // const performer=sessionStorage.getItem("username")
+    const response = await axios.get(
+      `http://localhost:8099/jobperform/performerstats/${tenantid}/${userlist}`,
+      
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    
+    console.log("Response Performer Stats::",response.data)
+    return response.data;
+  } catch (error) {
+    console.error("Error in getuserbyuseridandtenantid", error);
+  }
+}
+
 export async function getgroupnamesbyuserid() {
   try {
     const tenant = sessionStorage.getItem("tenantId");

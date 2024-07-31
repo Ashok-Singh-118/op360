@@ -28,7 +28,7 @@ export default function HorizontalGraph({dataset}) {
 
     {!dataset &&
     <Box sx={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-    <Typography>No Activity in the past 7 days</Typography>
+    <Typography>No Job in the past 7 days</Typography>
      
      </Box>
 }

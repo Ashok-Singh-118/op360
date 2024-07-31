@@ -5,7 +5,7 @@ import { Typography, colors } from '@mui/material';
 
 
 
-export default function JobPieChart({dataset,label}) {
+export default function JobPieChart({dataset,label,nullvalue}) {
   const [itemData, setItemData] = React.useState();
 
   // Use dataset directly as the combinedData
@@ -22,16 +22,16 @@ const series = [
  
   },
 ];
-
+React.useEffect(()=>{console.log("Dataset piechart",JSON.stringify(dataset))},[])
 
   return (
     <Box >
-      {!dataset &&
+      {dataset?.every((obj)=>obj.value===0) &&
       <Box sx={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',padding: 2 }}>
-     <Typography>{label}</Typography>
+     <Typography>{nullvalue}</Typography>
       </Box>
       }
-      {dataset &&
+      {dataset?.length>0 && !dataset.every((obj)=>obj.value===0) &&
       <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <PieChart
             series={series}

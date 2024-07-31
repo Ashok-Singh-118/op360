@@ -36,6 +36,7 @@ import {
   fetchJobs,
   getgroupnamesbyuserid,
   getLast10JobDetails,
+  getPerformerStats,
   getuserbyuseridandtenantid,
 } from "./JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
@@ -96,6 +97,9 @@ const JobPerformer = () => {
   const [statsModal, setStatsModal] = useState(false);
   //State to call use effect on change
   const [renderTrigger, setRenderTrigger] = useState(0);
+
+  //State to show stats
+  const [stats,setStats]=useState(null)
   
   //State to set badge values for performer,group and department type
   const [badgeValue, setBadgeValue] = useState({
@@ -245,6 +249,9 @@ const JobPerformer = () => {
       setJobData(data);
       const responsejobs=await getLast10JobDetails(userlist)
       setJobDetails(responsejobs)
+      const responseStats=await getPerformerStats(userlist)
+      console.log("Response stats::",responseStats)
+      setStats(responseStats)
       function getFormattedDateTime(currentDate) {
         var options = {
           //timeZone: 'Asia/Kolkata',
@@ -769,7 +776,7 @@ const JobPerformer = () => {
             </Grid>
           </Container>
         </Grid>
-        <Stats open={statsModal} setOpen={setStatsModal} />
+        <Stats open={statsModal} setOpen={setStatsModal} data={stats}/>
         <JobDetails open={showLast10Jobs} setOpen={setShowLast10Jobs} jobDetails={jobDetails}/>
       </Grid>
     </div>

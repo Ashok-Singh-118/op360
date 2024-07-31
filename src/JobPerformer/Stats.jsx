@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import JobPieChart from "./JobPiechart";
 import HorizontalGraph from "./HorizontalGraph";
 import {
@@ -17,6 +17,7 @@ import { green, orange, red } from "@mui/material/colors";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+import { useState } from "react";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -24,9 +25,89 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
   color: theme.palette.text.secondary,
 }));
 
-export default function Stats({ open, setOpen }) {
+export default function Stats({ open, setOpen, data }) {
+  //States
+  const [pendingjobs, setPendingJobs] = useState(null);
+  const [approvedjobs, setApprovedJobs] = useState(null);
+  const [rejectedjobs, setRejectedJobs] = useState(null);
+
+  const [todaysActivities, setTodaysActivities] = useState(null);
+  const [approvedActivities, setApprovedActivities] = useState(null);
+  const [rejectedActivities, setRejectedActivities] = useState(null);
+
+  //Functions
   const handleClose = () => setOpen(false);
 
+  //Function to convert object to array(from this {2023-01-03:1,2023-01-04:1} to this [{date:2023-01-03,value:1,date:2023-01-04,value:2}])
+  const convertHorizontalGraphToArray = (obj) => {
+    const convertedArray = Object.keys(obj).map((date) => ({
+      date: date,
+      value: obj[date],
+    }));
+    return convertedArray;
+  };
+  const convertPieChartToArray = (obj) => {
+    const convertedArray = Object.keys(obj).map((key) => ({
+      label: key==='ontime'?'On Time':'Late',
+      value: obj[key],
+      color:key==='ontime'?'green':'red',
+    }));
+    return convertedArray;
+  };
+  
+  const renderdata = () => {
+    if (
+      data &&
+      Object.keys(data).length > 0 &&
+      Object.keys(data.approved).length > 0
+    )
+      setApprovedJobs(convertHorizontalGraphToArray(data.approved));
+    else setApprovedJobs(null);
+    if (
+      data &&
+      Object.keys(data).length > 0 &&
+      Object.keys(data.pending).length > 0
+    )
+      setPendingJobs(convertHorizontalGraphToArray(data.pending));
+    else setPendingJobs(null);
+    if (
+      data &&
+      Object.keys(data).length > 0 &&
+      Object.keys(data.rejected).length > 0
+    )
+      setRejectedJobs(convertHorizontalGraphToArray(data.rejected));
+    else setRejectedJobs(null);
+  
+    if (
+      data &&
+      Object.keys(data).length > 0 &&
+      Object.keys(data.approvedactivities).length > 0
+    )
+      setApprovedActivities(convertPieChartToArray(data.approvedactivities));
+    else setApprovedActivities(null);
+    if (
+      data &&
+      Object.keys(data).length > 0 &&
+      Object.keys(data.rejectedactivities).length > 0
+    )
+      setRejectedActivities(convertPieChartToArray(data.rejectedactivities));
+    else setRejectedActivities(null);
+    if (
+      data &&
+      Object.keys(data).length > 0 &&
+      Object.keys(data.todaysactivities).length > 0
+    )
+      setTodaysActivities(convertPieChartToArray(data.todaysactivities));
+    else setTodaysActivities(null);
+  
+  };
+  //Use effect
+  useEffect(() => {
+    renderdata();
+  }, [data]);
+  useEffect(() => {
+    console.log("Today;s activities::",todaysActivities)
+  }, [todaysActivities]);
   return (
     <Modal
       open={open}
@@ -59,7 +140,7 @@ export default function Stats({ open, setOpen }) {
                     startIcon={<InfoOutlinedIcon fontSize="small" />}
                     size="small"
                   >
-                    2
+                    {data?.criticalitycount?.low}
                   </Button>
                 </Tooltip>
                 <Tooltip title="Normal Priority Job">
@@ -69,7 +150,7 @@ export default function Stats({ open, setOpen }) {
                     startIcon={<WarningAmberOutlinedIcon fontSize="small" />}
                     size="small"
                   >
-                    5
+                    {data?.criticalitycount?.normal}
                   </Button>
                 </Tooltip>
                 <Tooltip title="Critical Priority Job">
@@ -79,7 +160,7 @@ export default function Stats({ open, setOpen }) {
                     startIcon={<CancelOutlinedIcon fontSize="small" />}
                     size="small"
                   >
-                    7
+                    {data?.criticalitycount?.critical}
                   </Button>
                 </Tooltip>
               </Stack>
@@ -115,7 +196,7 @@ export default function Stats({ open, setOpen }) {
                   marginLeft: 10,
                 }}
               >
-                5
+                {data?.activityCountBasedOnStatus?.notstarted}
               </Avatar>
             </PaddedPaper>
           </Grid>
@@ -133,7 +214,7 @@ export default function Stats({ open, setOpen }) {
                   marginLeft: 10,
                 }}
               >
-                0
+                {data?.activityCountBasedOnStatus?.notstarted}
               </Avatar>
             </PaddedPaper>
           </Grid>
@@ -151,7 +232,7 @@ export default function Stats({ open, setOpen }) {
                   marginLeft: 10,
                 }}
               >
-                0
+                {data?.jobCountBasedOnStatus?.approved}
               </Avatar>
             </PaddedPaper>
           </Grid>
@@ -169,7 +250,7 @@ export default function Stats({ open, setOpen }) {
                   marginLeft: 10,
                 }}
               >
-                0
+                {data?.activityCountBasedOnStatus?.approved}
               </Avatar>
             </PaddedPaper>
           </Grid>
@@ -187,7 +268,7 @@ export default function Stats({ open, setOpen }) {
                   marginLeft: 10,
                 }}
               >
-                2
+                {data?.jobCountBasedOnStatus?.rejected}
               </Avatar>
             </PaddedPaper>
           </Grid>
@@ -205,7 +286,7 @@ export default function Stats({ open, setOpen }) {
                   marginLeft: 10,
                 }}
               >
-                0
+                {data?.activityCountBasedOnStatus?.rejected}
               </Avatar>
             </PaddedPaper>
           </Grid>
@@ -214,16 +295,8 @@ export default function Stats({ open, setOpen }) {
               elevation={3}
               // sx={{ display: "flex", justifyContent: "center" }}
             >
-              <HorizontalGraph
-                dataset={[
-                  { date: "27", value: 5 },
-                  { date: "28", value: 3 },
-                  { date: "29", value: 7 },
-                  { date: "30", value: 6 },
-                  { date: "31", value: 9 },
-                  { date: "01", value: 8 },
-                ]}
-              />
+              {/* Pending Details */}
+              <HorizontalGraph dataset={pendingjobs} />
             </PaddedPaper>
           </Grid>
           <Grid item xs={2}>
@@ -232,11 +305,9 @@ export default function Stats({ open, setOpen }) {
               // sx={{ display: "flex", justifyContent: "center" }}
             >
               <JobPieChart
-                dataset={[
-                  { label: "On Time", value: 5, color: "green" },
-                  { label: "Late", value: 5, color: "red" },
-                ]}
+                dataset={todaysActivities}
                 label={"Today's Glance"}
+                nullvalue={"No activity to display"}
               />
             </PaddedPaper>
           </Grid>
@@ -245,16 +316,8 @@ export default function Stats({ open, setOpen }) {
               elevation={3}
               // sx={{ display: "flex", justifyContent: "center" }}
             >
-              <HorizontalGraph
-                dataset={[
-                  { date: "27", value: 5 },
-                  { date: "28", value: 3 },
-                  { date: "29", value: 2 },
-                  { date: "30", value: 6 },
-                  { date: "31", value: 1 },
-                  { date: "01", value: 8 },
-                ]}
-              />
+              {/* Approved Jobs */}
+              <HorizontalGraph dataset={approvedjobs} />
             </PaddedPaper>
           </Grid>
           <Grid item xs={2}>
@@ -264,10 +327,8 @@ export default function Stats({ open, setOpen }) {
             >
               <JobPieChart
                 label={"Approved Activity"}
-                dataset={[
-                  { label: "On Time", value: 10, color: "green" },
-                  { label: "Late", value: 3, color: "red" },
-                ]}
+                dataset={approvedActivities}
+                nullvalue={"No activity to display"}
               />
             </PaddedPaper>
           </Grid>
@@ -276,7 +337,7 @@ export default function Stats({ open, setOpen }) {
               elevation={3}
               // sx={{ display: "flex", justifyContent: "center" }}
             >
-              <HorizontalGraph />
+              <HorizontalGraph dataset={rejectedjobs} />
             </PaddedPaper>
           </Grid>
 
@@ -285,7 +346,7 @@ export default function Stats({ open, setOpen }) {
               elevation={3}
               // sx={{ display: "flex", justifyContent: "center" }}
             >
-              <JobPieChart label={"Rejected Activity"} />
+              <JobPieChart label={"Rejected Activity"} dataset={rejectedActivities}  nullvalue={"No activity to display"}/>
             </PaddedPaper>
           </Grid>
         </Grid>
