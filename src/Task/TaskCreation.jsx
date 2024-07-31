@@ -873,6 +873,12 @@ export default function TaskCreation({ dbTaskDetails }) {
     console.log("EdgesList : ", edgesList);
 
     console.log(
+      "EdgesList Strigyfy : ",
+      JSON.stringify({
+        edgesList,
+      })
+    );
+    console.log(
       "Final JSON",
       JSON.stringify({
         ...taskDetails,
@@ -1187,6 +1193,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     setAssetLogbookData([]);
     setWithoutAssetLogbookData([]);
     setSelectedLogbooks("");
+    handleOnCancelClick();
   };
   const checkConnections = () => {
     if (nodes.length === 1) {
@@ -1424,6 +1431,10 @@ export default function TaskCreation({ dbTaskDetails }) {
     setChecked();
     setButtonShow(true);
     setUpdatedActivityName("");
+    setWithoutAssetLogbookData([]);
+    setWithoutAssetLogbookData([]);
+    setSelectedGroups("");
+    setWithoutAssetSelectedGroups("");
   };
   const actionTemplate = (rowData) => {
     return (
