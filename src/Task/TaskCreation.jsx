@@ -614,10 +614,17 @@ export default function TaskCreation({ dbTaskDetails }) {
 
   async function fetchAllUsersForReview() {
     let data = await fetchAllUsers();
-    const options = data?.map((user) => ({
-      label: user.userName,
-      value: user.userId,
-    }));
+    const options = data
+      ?.filter((user) =>
+        user.allotedPages.some(
+          (pageObj) => pageObj.page === "Activity Reviewer"
+        )
+      )
+      .map((user) => ({
+        label: `${user.userName} (${user.userId})`,
+        value: user.userId,
+      }));
+    console.log("Reviewer List : ", options);
     setReviewOptions(options);
   }
   const renderTree = (nodes) => (
@@ -2101,7 +2108,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                             style={{ display: "flex", alignItems: "center" }}
                           >
                             <Typography fontWeight="700">
-                              Activity Name{" "}
+                              {"Activity Name      "}
                             </Typography>
                             <Chip label={updatedActivityName} />
                           </div>
