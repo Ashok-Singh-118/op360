@@ -87,6 +87,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [selectedNode, setSelectedNode] = useState(null);
   const [taskName, setTaskName] = useState("");
   const [activityName, setActivityName] = useState("");
+  const [updatedActivityName, setUpdatedActivityName] = useState("");
   const [activityAbbr, setActivityAbbr] = useState("");
   const [description, setDescription] = useState("");
   const [selectedReviwer, setSelectedReviwer] = useState("");
@@ -959,6 +960,12 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const handleAddAssetLogbookClick = () => {
+    if (!selectedGroups) {
+      setSnackbarOpen(true);
+      setSnackbarText("Please select a group !");
+      setsnackbarSeverity("error");
+      return;
+    }
     const newAssetLogbook = {
       assetId: selectedNode.id,
       logbook: selectedLogbooks === undefined ? "" : selectedLogbooks,
@@ -1211,6 +1218,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
   const onNodeClick = (event, node) => {
     setActivityName(node.data.label);
+    setUpdatedActivityName(node.data.label);
     setSelectedNodeId(node.id);
     console.log(`Node clicked: ${node.id}, Name: ${node.data.label}`);
     const foundActivity = activityList.find(
@@ -1234,7 +1242,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         setAssetLogbookData(foundActivity.assetLogbookData);
       } else {
         const assetLogbookData = foundActivity
-          ? foundActivity.assetIDList.map((assetId, index) => ({
+          ? foundActivity?.assetIDList?.map((assetId, index) => ({
               assetId: assetId,
               logbook: foundActivity.logbook,
               asset: foundActivity.assetNameList[index],
@@ -1243,7 +1251,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             }))
           : [];
 
-        if (assetLogbookData.length > 0) {
+        if (assetLogbookData?.length > 0) {
           // console.log(" first if ", assetLogbookData);
           if (assetLogbookData[0].assetId !== "") {
             // console.log("Inside If : ", assetLogbookData);
@@ -1408,6 +1416,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     setSelectedLogbooks("");
     setChecked();
     setButtonShow(true);
+    setUpdatedActivityName("");
   };
   const actionTemplate = (rowData) => {
     return (
@@ -1606,7 +1615,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           }}
                         >
                           <Typography fontWeight="bold" fontSize="0.85rem">
-                            Edit Task{" "}
+                            Task Name{" "}
                           </Typography>
                           <Chip label={dbTaskDetails.taskName} />
                         </div>
@@ -2079,29 +2088,35 @@ export default function TaskCreation({ dbTaskDetails }) {
               > */}
                   <Sidebar
                     header={
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.4rem",
-                        }}
-                      >
-                        <div className="font-bold">
-                          <Typography fontWeight="700">
-                            Activity Creation For
-                          </Typography>
+                      updatedActivityName && (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "10rem",
+                          }}
+                        >
+                          <div
+                            className="font-bold"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <Typography fontWeight="700">
+                              Activity Name{" "}
+                            </Typography>
+                            <Chip label={updatedActivityName} />
+                          </div>
+
+                          <Tooltip title="Delete Activity" placement="right">
+                            <Button
+                              rounded
+                              text
+                              icon="pi pi-trash"
+                              severity="danger"
+                              // onClick={updateNodeName}
+                            ></Button>
+                          </Tooltip>
                         </div>
-                        <Chip label={activityName} />
-                        <Tooltip title="Delete Activity" placement="bottom">
-                          <Button
-                            rounded
-                            text
-                            icon="pi pi-trash"
-                            severity="danger"
-                            // onClick={updateNodeName}
-                          ></Button>
-                        </Tooltip>
-                      </div>
+                      )
                     }
                     visible={dlgVisible}
                     position="right"
