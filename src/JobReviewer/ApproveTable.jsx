@@ -23,6 +23,7 @@ import Timeline from './Timeline';
 import CustomTimeline from './Timeline';
 import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
 import { getAllActiveFormInfo, getAllTransactions } from '../Logbook/LogbookApi';
+import { decryptTokenId } from '../helper/AuthService';
 
 const styles = {
   typography: {
@@ -77,10 +78,10 @@ export default function ApproveTable({ rows ,filter, setFilter,isDisabled,setDis
       state:{
         jobId: row.jobID,
         activityId: activity.activityId,
-        userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
+        userId: decryptTokenId(sessionStorage.getItem("username")),//Later on it will be changed dynamically
         formName: activity.logbook,
-        versionNumber: 1,
-        transactionData:null,//for the first time the transaction data is null
+        versionNumber: version,
+        transactionData:logbooktransaction.length > 0 ? logbooktransaction[logbooktransaction.length-1]:{}, //for the first time the transaction data is null
       }
   
     });
