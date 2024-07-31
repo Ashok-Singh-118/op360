@@ -181,8 +181,8 @@ export default function SelfJobCreation() {
     
     if (allForms) {
       allForms.forEach((logbook) => {
-          if(currentUserGroupDetails.some(data=>logbook.userGroup.split(",").includes(data)) ||
-                 userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
+          if(currentUserGroupDetails.some(data=>logbook.userGroup.split(",").includes(data)) 
+                // || userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
                 )
                  {
                   finalFormList.push(logbook)
@@ -317,6 +317,16 @@ export default function SelfJobCreation() {
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
     }
+
+    //While changing the logbook I have to check that 
+    //whether that particular user has already started any job previously with respect to that logbook
+    //then it will automatically navigate to the logbook with the required data...
+    //Starting new will approve the previous job and will initiate a new job whole new
+
+    
+
+
+
   };
 
   async function getAllUsers() {

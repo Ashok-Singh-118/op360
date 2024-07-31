@@ -87,6 +87,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [selectedNode, setSelectedNode] = useState(null);
   const [taskName, setTaskName] = useState("");
   const [activityName, setActivityName] = useState("");
+  const [updatedActivityName, setUpdatedActivityName] = useState("");
   const [activityAbbr, setActivityAbbr] = useState("");
   const [description, setDescription] = useState("");
   const [selectedReviwer, setSelectedReviwer] = useState("");
@@ -106,6 +107,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [reviewOptions, setReviewOptions] = useState([]);
   const [assetId, setAssetId] = useState("");
   const [delOpen, setDelOpen] = useState(false);
+  const [tabChangeOpen, setTabChangeOpen] = useState(false);
   const [showCreation, setShowCreation] = useState(true);
   const [loading, setLoading] = useState(false);
   const [assetLogbookData, setAssetLogbookData] = useState([]);
@@ -324,21 +326,21 @@ export default function TaskCreation({ dbTaskDetails }) {
                 // console.log("groupByGroupId : ", groupByGroupId);
                 // console.log("selectedGroups : ", selectedGroups);
                 // console.log("check : ", selectedGroups.includes(groupByGroupId));
-                return selectedGroups.includes(groupByGroupId);
+                return selectedGroups?.trim() === groupByGroupId?.trim();
               })
             ).then((results) => results.some(Boolean));
             console.log("LAST ATTEMPT : ", selectedNode?.department);
-            const isInSelectedDept =
-              logbook.department?.trim() === selectedNode?.department?.trim() ||
-              logbook.department?.trim() === selectedDept?.trim();
+            const isInSelectedDept = false;
+            // logbook.department?.trim() === selectedNode?.department?.trim() ||
+            // logbook.department?.trim() === selectedDept?.trim();
             // console.log("UserGroupName:", isInSelectedGroups);
             // console.log("UserDeptName:", isInSelectedDept);
             console.log(
               "LastLogbook",
-              isInSelectedGroups && isInSelectedDept ? logbook : null
+              isInSelectedGroups || isInSelectedDept ? logbook : null
             );
 
-            return isInSelectedGroups && isInSelectedDept ? logbook : null;
+            return isInSelectedGroups || isInSelectedDept ? logbook : null;
           })
         );
 
@@ -417,15 +419,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                 console.log("grup Id lg : ", group);
                 console.log(
                   "check : ",
-                  withoutAssetselectedGroups.groupId.includes(group)
+                  withoutAssetselectedGroups.groupId?.trim() === group
                 );
-                return withoutAssetselectedGroups.groupId.includes(group);
+                return withoutAssetselectedGroups.groupId?.trim() === group;
               })
             ).then((results) => results.some(Boolean));
             console.log("LAST ATTEMPT : ", selectedNode?.department);
-            const isInSelectedDept =
-              logbook.department?.trim() === selectedNode?.department?.trim() ||
-              logbook.department?.trim() === selectedDept?.trim();
+            const isInSelectedDept = false;
+            // logbook.department?.trim() === selectedNode?.department?.trim() ||
+            // logbook.department?.trim() === selectedDept?.trim();
             // console.log("UserGroupName:", isInSelectedGroups);
             // console.log("UserDeptName:", isInSelectedDept);
             console.log(
@@ -612,10 +614,17 @@ export default function TaskCreation({ dbTaskDetails }) {
 
   async function fetchAllUsersForReview() {
     let data = await fetchAllUsers();
-    const options = data?.map((user) => ({
-      label: user.userName,
-      value: user.userId,
-    }));
+    const options = data
+      ?.filter((user) =>
+        user.allotedPages.some(
+          (pageObj) => pageObj.page === "Activity Reviewer"
+        )
+      )
+      .map((user) => ({
+        label: `${user.userName} (${user.userId})`,
+        value: user.userId,
+      }));
+    console.log("Reviewer List : ", options);
     setReviewOptions(options);
   }
   const renderTree = (nodes) => (
@@ -958,6 +967,12 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const handleAddAssetLogbookClick = () => {
+    if (!selectedGroups) {
+      setSnackbarOpen(true);
+      setSnackbarText("Please select a group !");
+      setsnackbarSeverity("error");
+      return;
+    }
     const newAssetLogbook = {
       assetId: selectedNode.id,
       logbook: selectedLogbooks === undefined ? "" : selectedLogbooks,
@@ -1115,7 +1130,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         withoutAssetLogbookData?.length > 0
           ? withoutAssetLogbookData[0]?.groups
           : "";
-      console.log("withou asset Groups : ", withoutAssetactivityGroup);
+      console.log("without asset Groups : ", withoutAssetactivityGroup);
 
       const withoutAssetactivityLogbook =
         withoutAssetLogbookData?.length > 0
@@ -1210,6 +1225,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
   const onNodeClick = (event, node) => {
     setActivityName(node.data.label);
+    setUpdatedActivityName(node.data.label);
     setSelectedNodeId(node.id);
     console.log(`Node clicked: ${node.id}, Name: ${node.data.label}`);
     const foundActivity = activityList.find(
@@ -1233,7 +1249,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         setAssetLogbookData(foundActivity.assetLogbookData);
       } else {
         const assetLogbookData = foundActivity
-          ? foundActivity.assetIDList.map((assetId, index) => ({
+          ? foundActivity?.assetIDList?.map((assetId, index) => ({
               assetId: assetId,
               logbook: foundActivity.logbook,
               asset: foundActivity.assetNameList[index],
@@ -1242,7 +1258,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             }))
           : [];
 
-        if (assetLogbookData.length > 0) {
+        if (assetLogbookData?.length > 0) {
           // console.log(" first if ", assetLogbookData);
           if (assetLogbookData[0].assetId !== "") {
             // console.log("Inside If : ", assetLogbookData);
@@ -1313,7 +1329,19 @@ export default function TaskCreation({ dbTaskDetails }) {
       const activityLogbook =
         assetLogbookData?.length > 0 ? assetLogbookData[0].logbook : "";
       console.log("logbook : ", activityLogbook);
-      const duration = hours + minutes + buffer;
+      const duration = hours + minutes * 60;
+      const withoutAssetactivityGroup =
+        withoutAssetLogbookData?.length > 0
+          ? withoutAssetLogbookData[0]?.groups
+          : "";
+      console.log("without asset Groups : ", withoutAssetactivityGroup);
+
+      const withoutAssetactivityLogbook =
+        withoutAssetLogbookData?.length > 0
+          ? withoutAssetLogbookData[0]?.logbook
+          : "";
+      console.log("withou asset logbook : ", withoutAssetactivityLogbook);
+
       const updatedActivity = {
         taskId: taskDetails.taskId,
         activityAbrv: activityAbbr,
@@ -1324,15 +1352,24 @@ export default function TaskCreation({ dbTaskDetails }) {
         sequence: tempNode !== null ? tempNode.data.sequence : 1,
         assetName: assets,
         assetId: assetIds,
-        logbook: activityLogbook,
+        logbook:
+          activityLogbook === null ||
+          activityLogbook === undefined ||
+          activityLogbook === ""
+            ? withoutAssetactivityLogbook
+            : activityLogbook,
         enforce: checked,
         buffer: buffer,
         duration: duration,
         minutes: minutes,
         hours: hours,
         assetLogbookData: assetLogbookData,
+        withoutAssetLogbookData: withoutAssetLogbookData,
         userDept: activityDepartment,
-        userGroup: activityGroups.join(),
+        userGroup:
+          activityGroups.length === 0
+            ? withoutAssetactivityGroup
+            : activityGroups.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1386,6 +1423,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     setSelectedLogbooks("");
     setChecked();
     setButtonShow(true);
+    setUpdatedActivityName("");
   };
   const actionTemplate = (rowData) => {
     return (
@@ -1422,8 +1460,40 @@ export default function TaskCreation({ dbTaskDetails }) {
     justifyContent: "space-between",
   };
   const handleTabChange = (e) => {
-    console.log("Tab is Change");
-    setActiveIndex(e.index);
+    console.log("Tab is Change : ", e.index);
+    // setDelOpen(true);
+    // const tabNo = e.index;
+    // setTabChangeOpen(true);
+    const currentIndex = activeIndex === 1 ? 0 : 1;
+    if (currentIndex === 1) {
+      if (assetLogbookData?.length !== 0) {
+        setTabChangeOpen(true);
+        //setActiveIndex(e.index);
+      } else {
+        setActiveIndex(e.index);
+      }
+    } else {
+      if (withoutAssetLogbookData?.length !== 0) {
+        setTabChangeOpen(true);
+        //setActiveIndex(e.index);
+      } else {
+        setActiveIndex(e.index);
+      }
+    }
+
+    // setDelOpen(true);
+    // setActiveIndex(e.index);
+  };
+  const tabchange = () => {
+    // console.log("Tab is Change  YES : ", );
+    const currentIndex = activeIndex === 1 ? 0 : 1;
+    if (currentIndex === 0) {
+      setWithoutAssetLogbookData([]);
+      setActiveIndex(currentIndex);
+    } else {
+      setAssetLogbookData([]);
+      setActiveIndex(currentIndex);
+    }
   };
 
   const handleWithoutAssetAddAssetLogbookClick = () => {
@@ -1552,7 +1622,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           }}
                         >
                           <Typography fontWeight="bold" fontSize="0.85rem">
-                            Edit Task{" "}
+                            Task Name{" "}
                           </Typography>
                           <Chip label={dbTaskDetails.taskName} />
                         </div>
@@ -2025,29 +2095,35 @@ export default function TaskCreation({ dbTaskDetails }) {
               > */}
                   <Sidebar
                     header={
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.4rem",
-                        }}
-                      >
-                        <div className="font-bold">
-                          <Typography fontWeight="700">
-                            Activity Creation For
-                          </Typography>
+                      updatedActivityName && (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "10rem",
+                          }}
+                        >
+                          <div
+                            className="font-bold"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <Typography fontWeight="700">
+                              {"Activity Name      "}
+                            </Typography>
+                            <Chip label={updatedActivityName} />
+                          </div>
+
+                          <Tooltip title="Delete Activity" placement="right">
+                            <Button
+                              rounded
+                              text
+                              icon="pi pi-trash"
+                              severity="danger"
+                              // onClick={updateNodeName}
+                            ></Button>
+                          </Tooltip>
                         </div>
-                        <Chip label={activityName} />
-                        <Tooltip title="Delete Activity" placement="bottom">
-                          <Button
-                            rounded
-                            text
-                            icon="pi pi-trash"
-                            severity="danger"
-                            // onClick={updateNodeName}
-                          ></Button>
-                        </Tooltip>
-                      </div>
+                      )
                     }
                     visible={dlgVisible}
                     position="right"
@@ -2113,8 +2189,10 @@ export default function TaskCreation({ dbTaskDetails }) {
                           )}
                           {withoutAssetLogbookData?.length !== 0 && (
                             <DataTable
+                              showGridlines
+                              className="UserInfoTableStyle dataTableStyle"
                               value={withoutAssetLogbookData}
-                              header={"Existing Assets and Logbooks"}
+                              header={"Existing Groups and Logbooks"}
                             >
                               <Column
                                 field="groups"
@@ -2497,6 +2575,14 @@ export default function TaskCreation({ dbTaskDetails }) {
                     setOpen={setDelOpen}
                     proceedButtonText={"YES"}
                     proceedButtonClick={deleteGroup}
+                    cancelButtonText={"NO"}
+                  ></CustomDialog>
+
+                  <CustomDialog
+                    open={tabChangeOpen}
+                    setOpen={setTabChangeOpen}
+                    proceedButtonText={"YES"}
+                    proceedButtonClick={tabchange}
                     cancelButtonText={"NO"}
                   ></CustomDialog>
                 </div>
