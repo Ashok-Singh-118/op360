@@ -39,6 +39,7 @@ export default function ReportConfigurator() {
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [User, setuser] = useState([]);
   const [availableReport, setAvailableReport] = useState([]);
+  const [loader, setLoader] = useState();
   const [showReportConfig, setShowReportConfig] = useState(false);
   const [showReportConfigWithData, setShowReportConfigWithData] =
     useState(false);
@@ -189,9 +190,11 @@ export default function ReportConfigurator() {
   };
 
   const fetchUserWiseReport = async () => {
+    setLoader(true);
     const data = await getUserWiseReportApi(creator);
     console.log("fetchUserWiseReport : ", data);
     setAvailableReport(data);
+    setLoader(false);
   };
 
   const fetchUserWiseReportInfo = async (reportName) => {
@@ -226,13 +229,15 @@ export default function ReportConfigurator() {
                 tableStyle={{ fontSize: "0.8rem" }}
                 className="UserInfoTableStyle"
                 emptyMessage={
-                  <>
-                    <ProgressBar
-                      mode="indeterminate"
-                      style={{ height: "6px" }}
-                    ></ProgressBar>
-                  </>
-                }
+                loader ? (
+                  <ProgressBar
+                    mode="indeterminate"
+                    style={{ height: "6px" }}
+                  ></ProgressBar>
+                ) : (
+                  "No Data Available"
+                )
+              }
               >
                 <Column
                   field="reportName"

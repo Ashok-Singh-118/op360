@@ -7,7 +7,7 @@ import { Password } from "primereact/password";
 import { Card } from "primereact/card";
 import { InputText } from "primereact/inputtext";
 import { Toast } from "primereact/toast";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 
 export default function ChangePassword(props) {
   const [changePassowordDialogvisible, setChangePassowordDialogvisible] =
@@ -121,17 +121,17 @@ export default function ChangePassword(props) {
       >
         <Formik>
           <form onSubmit={formik.handleSubmit}>
-            <span className="p-float-label">
+            <span className="p-float-label" style={{ display: "grid" ,rowGap:"2rem"}}>
               <Toast ref={toast} />
-              <h3 style={{ textAlign: "center" }}>password</h3>
+              <Typography style={{ textAlign: "center" ,fontWeight:"bold"}}>Password</Typography>
               {/* <Password value={formik.values.password} defaultValue={user.password} style={{position : 'relative',left : 40}} onChange={(e) => formik.setFieldValue('password',e.target.value)} toggleMask /> */}
               {/* {console.log(formik.values)} */}
               <InputText
                 id="password"
                 name="value"
+                placeholder="Enter New Password"
                 value={formik.values.password}
                 defaultValue={props.user.password}
-                style={{ position: "relative", left: 50, height: 35 }}
                 type="password"
                 onChange={(event) => {
                   formik.setFieldValue("password", event.target.value);
@@ -141,14 +141,13 @@ export default function ChangePassword(props) {
 
                 // className={classNames({ 'p-invalid': isFormFieldInvalid('value') })}
               />
-              <br /> <br />
-              <h3 style={{ textAlign: "center" }}>confirm password</h3>
+
+              <Typography style={{ textAlign: "center",fontWeight:"bold"}}>Confirm Password</Typography>
               <InputText
                 id="confirm"
                 name="confirm"
                 value={formik.values.confirm}
                 defaultValue={formik.values.confirm}
-                style={{ position: "relative", left: 50, height: 35 }}
                 type="password"
                 onChange={(event) => {
                   formik.setFieldValue("confirm", event.target.value);
@@ -158,12 +157,10 @@ export default function ChangePassword(props) {
               />
               <Button
                 type="submit"
-                style={{
-                  position: "relative",
-                  top: 60,
-                  right: 120,
-                  width: 100,
-                }}
+                rounded
+                size="small"
+                icon="pi pi-lock"
+                severity="success"
                 label="Submit"
               />
             </span>
