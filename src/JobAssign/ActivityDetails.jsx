@@ -1241,7 +1241,7 @@ const handleFilterChange=(row,index,radioValue)=>
                 <StyledTableCell align="center">
                   <FormControl
                     fullWidth
-                    // error={validationForActivityDetails && row.assetName === ""}
+                    error={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
                   >
                     <InputLabel id="demo-simple-select-required-label">
                       Select Asset
