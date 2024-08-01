@@ -56,7 +56,7 @@ function Login() {
   const [loggedInUser, setLoggedInUser] = useState(null);
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState(true);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -65,6 +65,7 @@ function Login() {
     if (sessionStorage.getItem("password")) {
       setUsername(decryptTokenId(sessionStorage.getItem("username")));
       setPassword(decryptTokenId(sessionStorage.getItem("password")));
+      // setRemember(true);
       console.error(decryptTokenId(sessionStorage.getItem("username")));
       console.error(decryptTokenId(sessionStorage.getItem("password")));
       handleLogin(
