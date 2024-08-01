@@ -211,7 +211,14 @@ function Login() {
                   data.aliasName.toLowerCase() ===
                   loggedInUser.workFlowHomePage.toLowerCase()
               ).pageUrl;
-              if (requiredPage) navigate(requiredPage);
+              // if (requiredPage) navigate(requiredPage);
+              if (requiredPage || requiredPage !== "") {
+                navigate(requiredPage);
+              } else {
+                handleClick();
+                setSnackbarText("Error !");
+                setsnackbarSeverity("error");
+              }
             } else {
               handleClick();
               setSnackbarText("Error Changing password");
