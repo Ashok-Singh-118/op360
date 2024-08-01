@@ -370,7 +370,7 @@ export default function ActivityDetailTable({
     })
     console.log("Badge value use effect::",{individualbadgeValue:individualbadgeValue,groupbadgeValue:groupbadgeValue,departmentbadgeValue:departmentbadgeValue})
     setBadgeValue({individualbadgeValue:individualbadgeValue,groupbadgeValue:groupbadgeValue,departmentbadgeValue:departmentbadgeValue})
-  },[])
+  },[activityDetails])
 
   return (
     <Box sx={{ padding: "1rem" }}>
