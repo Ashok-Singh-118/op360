@@ -196,7 +196,7 @@ export default function Stats({ open, setOpen, data }) {
                   marginLeft: 10,
                 }}
               >
-                {data?.activityCountBasedOnStatus?.notstarted}
+                {data?.jobCountBasedOnStatus?.notstarted}
               </Avatar>
             </PaddedPaper>
           </Grid>

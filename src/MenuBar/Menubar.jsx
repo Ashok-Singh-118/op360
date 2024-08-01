@@ -276,7 +276,8 @@ export default function MiniDrawer({ children }) {
                 onClick={() => handleLinkClick(item.path, item.label)}
               >
                 {item.logo && (
-                  <ListItemIcon
+                  <ListItemIcon 
+                  
                     sx={{
                       minWidth: 0,
                       mr: open ? 3 : "auto",
