@@ -117,6 +117,28 @@ background-color: rgb(255, 0, 0) !important;
 .noPadding.p-card .p-card-body{
   padding: 0 !important;
 }
+
+/* toggle-button */
+.custom-toggle-button .p-button {
+  font-size: 10px; /* Adjust the font size as needed */
+  padding: 8px 12px; /* Adjust the padding as needed */
+  border-radius: 8px;
+}
+.toggle-button-active .p-button{
+  background-color: #43a047 !important;
+  border-color: #43a047 !important;
+  color: white !important;
+}
+.toggle-button-inactive .pi-times{
+  color: white !important;
+}
+.toggle-button-inactive .p-button{
+  background-color: #ff1744 !important;
+  border-color: #ff1744 !important;
+  color: white !important;
+}
+
+
 /* MenuBar Style */
 .MuiListItem-root{
     padding-top: 2px !important;  

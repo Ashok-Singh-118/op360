@@ -908,7 +908,7 @@ export default function UserOverview() {
             <Column
               headerStyle={{
                 fontSize: "0.75rem",
-                width: "18rem",
+                width: "12rem",
               }}
               field="group"
               header="User Group"
@@ -933,7 +933,7 @@ export default function UserOverview() {
             <Column
               headerStyle={{
                 fontSize: "0.75rem",
-                width: "15rem",
+                width: "12rem",
               }}
               header="Reset Password"
               bodyStyle={{ textAlign: "center" }}
