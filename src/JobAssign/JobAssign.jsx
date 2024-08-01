@@ -857,7 +857,7 @@ const JobAssign = () => {
         const blankapprover = currentActivityDetailsObject.find(
           (data) => data.approver === ""
         );
-        //  let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
+          const blankasset=currentActivityDetailsObject.find((data)=>data.assetName===''&&data.assetIDList.length>0)
         // const assetunAvailable = currentActivityDetailsObject.find(
         //   (data) => data.assetAvailable === false
         // );//* Wheteher the asset is available or not it should be involved
@@ -886,6 +886,14 @@ const JobAssign = () => {
           setSnackbarOpen(true);
           return;
         } 
+        else if(blankasset)
+        {
+          setValidationForActivityDetails(true);//The asset check is done but if and only if list of assets are there or not 
+          setSeverityType("error");
+          setSeverityText("Asset should be selected!");
+          setSnackbarOpen(true);
+          return;
+        }
       // } else {
       //   console.log(
       //     "Toggle is unchecked, the validations for performer will now not be active "

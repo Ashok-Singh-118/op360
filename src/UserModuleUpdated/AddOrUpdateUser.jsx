@@ -317,6 +317,14 @@ export default function AddOrUpdateUser() {
     console.log("Tab 1 was valid ? ", validTab1);
     console.log("Current User Details : ", userDetails);
 
+    if(currentTab===4 && userDetails.workFlowHomePage===''&&userDetails.allotedPages.length>0)
+      {
+        setSnackbarSeverity("error");
+        setSnackbarMessage("Select a Homepage !");
+        setSnackbarOpen(true);
+        return;
+      }
+
     if (validTab1 && !hasDataExistsTrueProperty) {
       setTabValue(nextTab.toString());
     } else {
@@ -327,9 +335,12 @@ export default function AddOrUpdateUser() {
       return;
     }
 
+   
+
     // if(currentTab===1 && validTab1)
     // {
     //   setTabValidations(true)
+    console.log('Previous Tab : ',currentTab)
     setTabValue(nextTab.toString());
     // return;
     // }
@@ -2178,6 +2189,7 @@ export default function AddOrUpdateUser() {
                     value: item.page,
                   }))}
                   placeholder="Select an OP360 Homepage"
+                  invalid={userDetails.workFlowHomePage==='' && userDetails.allotedPages.length>0}
                 />
               </div>
               <br />
