@@ -858,9 +858,9 @@ const JobAssign = () => {
           (data) => data.approver === ""
         );
         //  let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
-        const assetunAvailable = currentActivityDetailsObject.find(
-          (data) => data.assetAvailable === false
-        );
+        // const assetunAvailable = currentActivityDetailsObject.find(
+        //   (data) => data.assetAvailable === false
+        // );//* Wheteher the asset is available or not it should be involved
         const performerunAvailable = currentActivityDetailsObject.find(
           (data) => data.available === false
         );
@@ -876,9 +876,12 @@ const JobAssign = () => {
         if (isBlankPerformerAvailable ||isBlankGroupOrDept|| blankapprover) {
           setValidationForActivityDetails(true);
           return;
-        } else if (assetunAvailable || (isBlankPerformerAvailable&& performerunAvailable) ){
+        } 
+        // else if (assetunAvailable || (isBlankPerformerAvailable&& performerunAvailable) ){
+          else if (isBlankPerformerAvailable&& performerunAvailable){
           setSeverityType("error");
-          setSeverityText("Asset or Performer Not Available !");
+          // setSeverityText("Asset or Performer Not Available !");
+          setSeverityText(" Performer Not Available !");
           
           setSnackbarOpen(true);
           return;
