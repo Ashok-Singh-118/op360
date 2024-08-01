@@ -9,10 +9,16 @@ import TableCell from "@mui/material/TableCell";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
-import { Button, TextField, InputAdornment, Chip, Tooltip } from "@mui/material";
+import {
+  Button,
+  TextField,
+  InputAdornment,
+  Chip,
+  Tooltip,
+} from "@mui/material";
 import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import axios from "axios";
 import ConfirmationDialog from "./ConfirmationDialog";
 import SearchIcon from "@mui/icons-material/Search";
@@ -20,7 +26,10 @@ import { useNavigate } from "react-router-dom";
 import { Tag } from "primereact/tag";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { render } from "@testing-library/react";
-import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
+import {
+  getAllActiveFormInfo,
+  getAllTransactions,
+} from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
 
 const styles = {
@@ -44,7 +53,7 @@ export default function ActivityReviewTable({
   isDisabled,
   setDisabled,
   renderTrigger,
-  setRenderTrigger
+  setRenderTrigger,
 }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
   const [remarks, setRemarks] = useState(null);
@@ -95,15 +104,27 @@ export default function ActivityReviewTable({
   };
 
   async function handleLinkClick(row, activity) {
-    const activeForms=await getAllActiveFormInfo()
-    let version=0
-    activeForms.map((obj)=>{if(obj.formName===activity.logbook)version=obj.versionNumber
-      })
-    const logbooktransaction=await getAllTransactions(row.jobID,activity.activityId,activity.logbook,version)
-    console.log("Logbook transaction::",logbooktransaction)
-    console.log("Transaction::",row.jobID,activity.activityId,activity.logbook,1)
-    console.log("Form version",version)
-    console.log("ACtive forms:",activeForms)
+    const activeForms = await getAllActiveFormInfo();
+    let version = 0;
+    activeForms.map((obj) => {
+      if (obj.formName === activity.logbook) version = obj.versionNumber;
+    });
+    const logbooktransaction = await getAllTransactions(
+      row.jobID,
+      activity.activityId,
+      activity.logbook,
+      version
+    );
+    console.log("Logbook transaction::", logbooktransaction);
+    console.log(
+      "Transaction::",
+      row.jobID,
+      activity.activityId,
+      activity.logbook,
+      1
+    );
+    console.log("Form version", version);
+    console.log("ACtive forms:", activeForms);
     navigate("/workflow/LogbookForm", {
       state: {
         jobId: row.jobID,
@@ -111,8 +132,10 @@ export default function ActivityReviewTable({
         userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
         formName: activity.logbook,
         versionNumber: version,
-        transactionData:logbooktransaction.length > 0 ? logbooktransaction[logbooktransaction.length-1]:{}, //for the first time the transaction data is null
-      
+        transactionData:
+          logbooktransaction.length > 0
+            ? logbooktransaction[logbooktransaction.length - 1]
+            : {}, //for the first time the transaction data is null
       },
     });
 
@@ -172,7 +195,7 @@ export default function ActivityReviewTable({
         ...job.task,
         activityList: [{ ...updatedActivity }],
       },
-    }; 
+    };
     updateJobAndActivity(updatedJob);
     setRemarks(null);
   };
@@ -225,7 +248,7 @@ export default function ActivityReviewTable({
       },
     };
     updateJobAndActivity(updatedJob);
-    setRenderTrigger(renderTrigger+1)
+    setRenderTrigger(renderTrigger + 1);
   };
   const handleDownloadBlob = (file) => {
     if (file === undefined) return;
@@ -341,32 +364,36 @@ export default function ActivityReviewTable({
         />
       </Box>
 
-      <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
-        <Table aria-label="collapsible table" stickyHeader>
+      <TableContainer component={Paper}>
+        <Table
+          aria-label="collapsible table"
+          stickyHeader
+          sx={{ padding: "0 !important" }}
+        >
           <TableHead>
             <TableRow>
               <TableCell align="left" sx={styles.jobHead}></TableCell>
-              <TableCell align="right" sx={styles.jobHead}>
+              <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Job Name
                 </Typography>
               </TableCell>
-              <TableCell align="right" sx={styles.jobHead}>
+              <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Schedule Start Time
                 </Typography>
               </TableCell>
-              <TableCell align="right" sx={styles.jobHead}>
+              <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Schedule Stop Time
                 </Typography>
               </TableCell>
-              <TableCell align="right" sx={styles.jobHead}>
+              <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Priority
                 </Typography>
               </TableCell>
-              <TableCell align="right" sx={styles.jobHead}>
+              <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Status
                 </Typography>
@@ -374,281 +401,335 @@ export default function ActivityReviewTable({
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredRows.map((row, index) => (
-              <React.Fragment key={index}>
-                <TableRow sx={{ "& > *": { borderBottom: "unset" } }}>
-                  <TableCell>
-                    <IconButton
-                      aria-label="expand row"
-                      size="small"
-                      onClick={() => handleRowClick(index)}
-                    >
-                      {openRows[index] ?  (
-                        <KeyboardArrowDownIcon />
-                      ):(<KeyboardArrowRightIcon/>)}
-                    </IconButton>
-                  </TableCell>
-                  <TableCell align="right"><Tooltip title={row.jobID}><Chip label={row.jobName} variant="outlined" color="success"/></Tooltip></TableCell>
-                  <TableCell align="right">
-                    {convertToDate(row.scheduledJobStartTime)}
-                  </TableCell>
-                  <TableCell align="right">
-                    {convertToDate(row.scheduledJobEndTime)}
-                  </TableCell>
-                  <TableCell align="right">{<Tag security={(row.priority=="Normal") ? "danger" : "warning"} rounded value={row.priority}/>}</TableCell>
-                  <TableCell align="right">{<Chip label={row.jobStatus} color="warning" variant="outlined"/>}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell
-                    sx={{ paddingBottom: 0, paddingTop: 0 }}
-                    colSpan={12}
+            {filteredRows.map((row, index) => {
+              const isEvenRow = index % 2 === 0;
+              return (
+                <React.Fragment key={index}>
+                  <TableRow
+                    sx={{ "& > *": { borderBottom: "unset" } }}
+                    style={{
+                      backgroundColor: isEvenRow ? "#f3f4f6" : "white",
+                      padding: "0.5rem",
+                    }}
                   >
-                    <Collapse in={openRows[index]} timeout="auto" unmountOnExit>
-                      <Box sx={{ margin: 1 }}>
-                        <Table size="small" aria-label="purchases">
-                          <TableHead>
-                            <TableRow>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Order
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Activity Name
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Log book
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Schedule Start Time
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Schedule Stop Time
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Actual Start Time
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Actual Stop Time
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Status
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Attachment
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Remarks
-                              </TableCell>
-                              <TableCell
-                                sx={{
-                                  ...styles.activityHead,
-                                  ...styles.typography,
-                                }}
-                              >
-                                Action
-                              </TableCell>
-                            </TableRow>
-                          </TableHead>
-                          <TableBody>
-                            {row.task.activityList.map(
-                              (activity, activityIndex) => (
-                                <TableRow key={activityIndex}>
-                                  <TableCell>{activity.sequence}</TableCell>
-                                  <TableCell>{activity.activityName}</TableCell>
-                                  <TableCell>
-                                    {activity.activityStatus !==
-                                    "Not Started" ? (
-                                      <Button
-                                        onClick={() => {
-                                          handleLinkClick(row, activity);
-                                        }}
-                                      >
-                                        {activity.logbook}
-                                      </Button>
-                                    ) : (
-                                      <Typography>
-                                        {activity.logbook}
-                                      </Typography>
-                                    )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {convertToDate(
-                                      activity.scheduledActivityStartTime
-                                    )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {convertToDate(
-                                      activity.scheduledActivityEndTime
-                                    )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {activity.actualActivityStartTime === null
-                                      ? "-"
-                                      : convertToDate(
-                                          activity.actualActivityStartTime
+                    <TableCell sx={{ width: "0.5rem" }}>
+                      <IconButton
+                        aria-label="expand row"
+                        size="small"
+                        onClick={() => handleRowClick(index)}
+                      >
+                        {openRows[index] ? (
+                          <KeyboardArrowDownIcon />
+                        ) : (
+                          <KeyboardArrowRightIcon />
+                        )}
+                      </IconButton>
+                    </TableCell>
+                    <TableCell align="center">
+                      <Tooltip title={row.jobID} placement="top">
+                        <Typography fontWeight="600">{row.jobName}</Typography>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell align="center">
+                      {convertToDate(row.scheduledJobStartTime)}
+                    </TableCell>
+                    <TableCell align="center">
+                      {convertToDate(row.scheduledJobEndTime)}
+                    </TableCell>
+                    <TableCell align="center">
+                      {
+                        <Tag
+                          severity={
+                            row.priority == "Critical" ? "danger" : "warning"
+                          }
+                          rounded
+                          value={row.priority}
+                        />
+                      }
+                    </TableCell>
+                    <TableCell align="center">
+                      {
+                        /* <Chip
+                        label={row?.jobStatus}
+                        color={row?.jobStatus === "Started" ? "warning" : "danger"}
+                        color="warning"
+                        variant="outlined"
+                      /> */
+
+                        <Tag
+                          severity={
+                            row.jobStatus == "Started" ? "success" : "warning"
+                          }
+                          rounded
+                          value={row.jobStatus}
+                        />
+                      }
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell
+                      sx={{ paddingBottom: 0, paddingTop: 0 }}
+                      colSpan={12}
+                    >
+                      <Collapse
+                        in={openRows[index]}
+                        timeout="auto"
+                        unmountOnExit
+                      >
+                        <Box>
+                          <Table
+                            size="small"
+                            aria-label="purchases"
+                            sx={{ background: "" }}
+                          >
+                            <TableHead>
+                              <TableRow sx={{ width: "10px" }}>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Order
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Activity Name
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Log book
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Schedule Start Time
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Schedule Stop Time
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Actual Start Time
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Actual Stop Time
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Status
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Attachment
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Remarks
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Action
+                                </TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {row.task.activityList.map(
+                                (activity, activityIndex) => (
+                                  <TableRow key={activityIndex}>
+                                    <TableCell>{activity.sequence}</TableCell>
+                                    <TableCell>
+                                      {activity.activityName}
+                                    </TableCell>
+                                    <TableCell>
+                                      {activity.actvityStatus !==
+                                      "Not Started" ? (
+                                        <Button
+                                          onClick={() => {
+                                            handleLinkClick(row, activity);
+                                          }}
+                                        >
+                                          {activity.logbook}
+                                        </Button>
+                                      ) : (
+                                        <Typography>
+                                          {activity.logbook}
+                                        </Typography>
+                                      )}
+                                    </TableCell>
+                                    <TableCell>
+                                      {convertToDate(
+                                        activity.scheduledActivityStartTime
+                                      )}
+                                    </TableCell>
+                                    <TableCell>
+                                      {convertToDate(
+                                        activity.scheduledActivityEndTime
+                                      )}
+                                    </TableCell>
+                                    <TableCell>
+                                      {activity.actualActivityStartTime === null
+                                        ? "-"
+                                        : convertToDate(
+                                            activity.actualActivityStartTime
+                                          )}
+                                    </TableCell>
+                                    <TableCell>
+                                      {activity.actualActivityEndTime === null
+                                        ? "-"
+                                        : convertToDate(
+                                            activity.actualActivityEndTime
+                                          )}
+                                    </TableCell>
+                                    <TableCell>
+                                      {activity.actvityStatus}
+                                    </TableCell>
+                                    <TableCell>
+                                      {activity.actvityStatus ===
+                                        "Review Started" &&
+                                        activity.activityFileData !== null &&
+                                        activity.activityFileData !==
+                                          undefined && (
+                                          <Button
+                                            variant="contained"
+                                            onClick={() =>
+                                              handleDownloadBlob(
+                                                activity.activityFileData
+                                              )
+                                            }
+                                            //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                                          >
+                                            Download File
+                                          </Button>
                                         )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {activity.actualActivityEndTime === null
-                                      ? "-"
-                                      : convertToDate(
-                                          activity.actualActivityEndTime
-                                        )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {activity.actvityStatus}
-                                  </TableCell>
-                                  <TableCell>
-                                    {activity.actvityStatus ===
-                                      "Review Started" &&
-                                      activity.activityFileData !== null &&
-                                      activity.activityFileData !==
-                                        undefined && (
+                                    </TableCell>
+                                    <TableCell>
+                                      {activity.actvityStatus ===
+                                      "Review Started" ? (
+                                        <TextField
+                                          id="remarks"
+                                          label="Remarks"
+                                          variant="outlined"
+                                          onChange={handleRemarksChange}
+                                        ></TextField>
+                                      ) : (
+                                        <Typography>
+                                          {activity.remarks}
+                                        </Typography>
+                                      )}
+                                    </TableCell>
+                                    <TableCell>
+                                      {activity.actvityStatus ===
+                                        "Sent For Approval" && (
                                         <Button
                                           variant="contained"
                                           onClick={() =>
-                                            handleDownloadBlob(
-                                              activity.activityFileData
-                                            )
+                                            handleReview(row, activity)
                                           }
-                                          //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                                          disabled={isDisabled.includes(
+                                            activity
+                                          )}
                                         >
-                                          Download File
+                                          Start Review
                                         </Button>
                                       )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {activity.actvityStatus ===
-                                    "Review Started" ? (
-                                      <TextField
-                                        id="remarks"
-                                        label="Remarks"
-                                        variant="outlined"
-                                        onChange={handleRemarksChange}
-                                      ></TextField>
-                                    ) : (
-                                      <Typography>
-                                        {activity.remarks}
-                                      </Typography>
-                                    )}
-                                  </TableCell>
-                                  <TableCell>
-                                    {activity.actvityStatus ===
-                                      "Sent For Approval" && (
-                                      <Button
-                                        variant="contained"
-                                        onClick={() =>
-                                          handleReview(row, activity)
-                                        }
-                                        disabled={isDisabled.includes(activity)}
-                                      >
-                                        Start Review
-                                      </Button>
-                                    )}
-                                    {activity.actvityStatus ===
-                                      "Review Started" && (
-                                      <Box
-                                        sx={{
-                                          display: "flex",
-                                          flexDirection: "row",
-                                        }}
-                                      >
-                                        <Button
-                                          variant="contained"
-                                          color="success"
-                                          onClick={() =>
-                                            handleDialogOpen(
-                                              row,
-                                              activity,
-                                              "Completed"
-                                            )
-                                          }
-                                          disabled={isDisabled.includes(
-                                            activity
-                                          )}
+                                      {activity.actvityStatus ===
+                                        "Review Started" && (
+                                        <Box
+                                          sx={{
+                                            display: "flex",
+                                            flexDirection: "row",
+                                          }}
                                         >
-                                          Approve
-                                        </Button>
-                                        &nbsp;&nbsp;
-                                        <Button
-                                          variant="contained"
-                                          color="error"
-                                          onClick={() =>
-                                            handleDialogOpen(
-                                              row,
-                                              activity,
-                                              "Rejected"
-                                            )
-                                          }
-                                          disabled={isDisabled.includes(
-                                            activity
-                                          )}
-                                        >
-                                          Reject
-                                        </Button>
-                                      </Box>
-                                    )}
-                                  </TableCell>
-                                </TableRow>
-                              )
-                            )}
-                          </TableBody>
-                        </Table>
-                      </Box>
-                    </Collapse>
-                  </TableCell>
-                </TableRow>
-              </React.Fragment>
-            ))}
+                                          <Button
+                                            variant="contained"
+                                            color="success"
+                                            onClick={() =>
+                                              handleDialogOpen(
+                                                row,
+                                                activity,
+                                                "Completed"
+                                              )
+                                            }
+                                            disabled={isDisabled.includes(
+                                              activity
+                                            )}
+                                          >
+                                            Approve
+                                          </Button>
+                                          &nbsp;&nbsp;
+                                          <Button
+                                            variant="contained"
+                                            color="error"
+                                            onClick={() =>
+                                              handleDialogOpen(
+                                                row,
+                                                activity,
+                                                "Rejected"
+                                              )
+                                            }
+                                            disabled={isDisabled.includes(
+                                              activity
+                                            )}
+                                          >
+                                            Reject
+                                          </Button>
+                                        </Box>
+                                      )}
+                                    </TableCell>
+                                  </TableRow>
+                                )
+                              )}
+                            </TableBody>
+                          </Table>
+                        </Box>
+                      </Collapse>
+                    </TableCell>
+                  </TableRow>
+                </React.Fragment>
+              );
+            })}
           </TableBody>
         </Table>
         <ConfirmationDialog

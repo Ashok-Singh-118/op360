@@ -21,6 +21,7 @@ import { fetchApprovedJobsCount, fetchJobsToReview } from "./JobReviewerAPI";
 import { decrypt } from "crypto-js/aes";
 import { decryptTokenId } from "../helper/AuthService";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { Skeleton } from "primereact/skeleton";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -34,30 +35,29 @@ const JobReviewer = () => {
   const [approvedCount, setApprovedCount] = useState(0);
   const [rejectedCount, setRejectedCount] = useState(0);
   const [filter, setFilter] = useState("");
-  const currentPathName=useLocation().pathname
+  const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
   // const reviewer='info@greenwave.co.in'
   const user = sessionStorage.getItem("username");
-  const reviewer=decryptTokenId(user)
-  const [showpipispinner,setShowpipispinner]=useState(true)
-  const [isDisabled,setDisabled]=useState([])
-  const [renderTrigger,setRenderTrigger]=useState(0)
+  const reviewer = decryptTokenId(user);
+  const [showpipispinner, setShowpipispinner] = useState(true);
+  const [isDisabled, setDisabled] = useState([]);
+  const [renderTrigger, setRenderTrigger] = useState(0);
 
-  const fetchAllotedPages=async()=>{
-    const allotedPages=await fetchAllotedPagesByUserId()
-    if(!allotedPages.includes(currentPathName)) 
-      navigate("/restricted")
-   }
-   
+  const fetchAllotedPages = async () => {
+    const allotedPages = await fetchAllotedPagesByUserId();
+    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+  };
+
   const fetchData = async () => {
     try {
-      const response=await fetchJobsToReview(reviewer)
+      const response = await fetchJobsToReview(reviewer);
       const data = response.data;
       let jobDetails = data.map((job) => ({
         ...job,
         reviewStarted: isReviewStarted(job),
       }));
-      
+
       let pendingCountUpdate = 0;
       let approvedCountUpdate = 0;
       let rejectedCountUpdate = 0;
@@ -74,34 +74,34 @@ const JobReviewer = () => {
       setRejectedCount(rejectedCountUpdate);
       setJobs(jobDetails);
 
-      const responseApprovedCount = await fetchApprovedJobsCount(reviewer)
+      const responseApprovedCount = await fetchApprovedJobsCount(reviewer);
       let approvedJobCount = responseApprovedCount.data;
       setApprovedCount(approvedJobCount);
-    } catch(error) {
-      console.log("Error in fetchData",error)
+    } catch (error) {
+      console.log("Error in fetchData", error);
     }
   };
   const isReviewStarted = (row) => {
     const check = row.task.activityList.every((activity) => {
       return activity.actvityStatus === "Completed";
     });
-    
-    return check  // Return the result
+
+    return check; // Return the result
   };
-  const handleUseeffectFunctions=async()=>{
-    await fetchData()
-    setShowpipispinner(false)
-  }
+  const handleUseeffectFunctions = async () => {
+    await fetchData();
+    setShowpipispinner(false);
+  };
 
   React.useEffect(() => {
-    fetchAllotedPages()
+    fetchAllotedPages();
     handleUseeffectFunctions();
   }, []);
-  useEffect(()=>{
+  useEffect(() => {
     handleUseeffectFunctions();
 
-    setDisabled([])
-  },[renderTrigger])
+    setDisabled([]);
+  }, [renderTrigger]);
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -110,125 +110,158 @@ const JobReviewer = () => {
   }, []);
   return (
     <div>
-      {showpipispinner &&
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
-              <i className="pi pi-spin pi-spinner"  style={{ fontSize: '40px' }} />
-              </div>
-              
-            }
-      {!showpipispinner &&
-      <Grid container>
-        <Grid item xs={12}>
-          <Container maxWidth="lg">
-            <Grid container spacing={2} mt={3}>
-              <Grid item container xs={2} spacing={0.5}>
-                <Grid item xs={12}>
-                  <PaddedPaper
-                    elevation={3}
-                    sx={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <Typography>Pending</Typography>
-                    <Stack direction="row" spacing={2}>
-                      <Button
-                        variant="contained"
-                        color="warning"
-                        startIcon={<AutorenewOutlinedIcon fontSize="small" />}
-                        size="small"
-                      >
-                        {pendingCount}
-                      </Button>
-                    </Stack>
-                  </PaddedPaper>
-                </Grid>
-                <Grid item container spacing={0.5}>
+      {/* {showpipispinner && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          <i className="pi pi-spin pi-spinner" style={{ fontSize: "40px" }} />
+        </div>
+      )} */}
+      {/* {!showpipispinner && ( */}
+      <>
+        <Container maxWidth="lg">
+          <Grid container columnSpacing={2}>
+            <Grid item xs={4}>
+              {showpipispinner ? (
+                <Skeleton height="12rem"></Skeleton>
+              ) : (
+                <>
                   <Grid item xs={12}>
-                    <PaddedPaper elevation={12}>
-                      <Chart data={pendingCount} nullText={"No Pending Jobs"} />
+                    <PaddedPaper
+                      elevation={2}
+                      sx={{ display: "flex", justifyContent: "space-between" }}
+                    >
+                      <Typography>Pending</Typography>
+                      <Stack direction="row" spacing={2}>
+                        <Button
+                          variant="contained"
+                          color="warning"
+                          startIcon={<AutorenewOutlinedIcon fontSize="small" />}
+                          size="small"
+                        >
+                          {pendingCount}
+                        </Button>
+                      </Stack>
                     </PaddedPaper>
                   </Grid>
-                </Grid>
-              </Grid>
-
-              <Grid item container xs={2} spacing={0.5}>
-                <Grid item xs={12}>
-                  <PaddedPaper
-                    elevation={24}
-                    sx={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <Typography>Approved</Typography>
-                    <Stack direction="row" spacing={2}>
-                      <Button
-                        variant="contained"
-                        color="success"
-                        startIcon={<ThumbUpOutlinedIcon fontSize="small" />}
-                        size="small"
-                      >
-                        {approvedCount}
-                      </Button>
-                    </Stack>
-                  </PaddedPaper>
-                </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={12}>
-                    <PaddedPaper elevation={12}>
-                      <Chart data={approvedCount} nullText={"No Approved Jobs"}/>
-                    </PaddedPaper>
+                  <Grid item container mt={1}>
+                    <Grid item xs={12}>
+                      <PaddedPaper elevation={2}>
+                        <Chart
+                          data={pendingCount}
+                          nullText={"No Pending Jobs"}
+                        />
+                      </PaddedPaper>
+                    </Grid>
                   </Grid>
-                </Grid>
-              </Grid>
-
-              <Grid item container xs={2} spacing={0.5}>
-                <Grid item xs={12}>
-                  <PaddedPaper
-                    elevation={12}
-                    sx={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <Typography>Rejected</Typography>
-                    <Stack direction="row" spacing={2}>
-                      <Button
-                        variant="contained"
-                        color="error"
-                        startIcon={<ThumbDownOutlinedIcon fontSize="small" />}
-                        size="small"
-                      >
-                        {rejectedCount}
-                      </Button>
-                    </Stack>
-                  </PaddedPaper>
-                </Grid>
-                <Grid item container spacing={0.5}>
-                  <Grid item xs={12}>
-                    <PaddedPaper elevation={12}>
-                      <Chart data={rejectedCount} nullText={"No Rejected Jobs"}/>
-                    </PaddedPaper>
-                  </Grid>
-                </Grid>
-              </Grid>
+                </>
+              )}
             </Grid>
-            <Grid container spacing={2} mt={3}>
-              <Grid item xs={12}>
-                <PaddedPaper
-                  elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <Box sx={{ width: "100%", typography: "body1" }}>
-                    <ApprovedTable
-                    renderTrigger={renderTrigger}
-                    setRenderTrigger={setRenderTrigger}
-                      filter={filter}
-                      setFilter={setFilter}
-                      rows={jobs}
-                      isDisabled={isDisabled}
-                      setDisabled={setDisabled}
-                    />
-                  </Box>
-                </PaddedPaper>
-              </Grid>
+
+            <Grid item xs={4}>
+              {showpipispinner ? (
+                <Skeleton height="12rem"></Skeleton>
+              ) : (
+                <>
+                  <Grid item xs={12}>
+                    <PaddedPaper
+                      elevation={2}
+                      sx={{ display: "flex", justifyContent: "space-between" }}
+                    >
+                      <Typography>Approved</Typography>
+                      <Stack direction="row" spacing={2}>
+                        <Button
+                          variant="contained"
+                          color="success"
+                          startIcon={<ThumbUpOutlinedIcon fontSize="small" />}
+                          size="small"
+                        >
+                          {approvedCount}
+                        </Button>
+                      </Stack>
+                    </PaddedPaper>
+                  </Grid>
+                  <Grid item container mt={1}>
+                    <Grid item xs={12}>
+                      <PaddedPaper elevation={2}>
+                        <Chart
+                          data={approvedCount}
+                          nullText={"No Approved Jobs"}
+                        />
+                      </PaddedPaper>
+                    </Grid>
+                  </Grid>
+                </>
+              )}
             </Grid>
-          </Container>
-        </Grid>
-      </Grid>
-      }
+
+            <Grid item xs={4}>
+              {showpipispinner ? (
+                <Skeleton height="12rem"></Skeleton>
+              ) : (
+                <>
+                  <Grid item xs={12}>
+                    <PaddedPaper
+                      elevation={2}
+                      sx={{ display: "flex", justifyContent: "space-between" }}
+                    >
+                      <Typography>Rejected</Typography>
+                      <Stack direction="row" spacing={2}>
+                        <Button
+                          variant="contained"
+                          color="error"
+                          startIcon={<ThumbDownOutlinedIcon fontSize="small" />}
+                          size="small"
+                        >
+                          {rejectedCount}
+                        </Button>
+                      </Stack>
+                    </PaddedPaper>
+                  </Grid>
+                  <Grid item container mt={1}>
+                    <Grid item xs={12}>
+                      <PaddedPaper elevation={2}>
+                        <Chart
+                          data={rejectedCount}
+                          nullText={"No Rejected Jobs"}
+                        />
+                      </PaddedPaper>
+                    </Grid>
+                  </Grid>
+                </>
+              )}
+            </Grid>
+          </Grid>
+          <Grid container mt={3}>
+            <Grid item xs={12}>
+              {showpipispinner ? (
+                <Skeleton height="25rem"></Skeleton>
+              ) : (
+                <>
+                  <PaddedPaper elevation={3}>
+                    <Box sx={{ width: "100%", typography: "body1" }}>
+                      <ApprovedTable
+                        renderTrigger={renderTrigger}
+                        setRenderTrigger={setRenderTrigger}
+                        filter={filter}
+                        setFilter={setFilter}
+                        rows={jobs}
+                        isDisabled={isDisabled}
+                        setDisabled={setDisabled}
+                      />
+                    </Box>
+                  </PaddedPaper>
+                </>
+              )}
+            </Grid>
+          </Grid>
+        </Container>
+      </>
+      {/* )} */}
     </div>
   );
 };

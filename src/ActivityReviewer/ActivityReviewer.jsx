@@ -1,7 +1,13 @@
 import * as React from "react";
 import { useState } from "react";
 import Paper from "@mui/material/Paper";
-import { Grid, Container, Skeleton, TextField } from "@mui/material";
+import {
+  Grid,
+  Container,
+  Skeleton,
+  TextField,
+  CircularProgress,
+} from "@mui/material";
 import ActivityReviewTable from "./ActivityReviewTable";
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
 import { decryptTokenId } from "../helper/AuthService";
@@ -29,44 +35,40 @@ Row.propTypes = {
 */
 
 export default function ActivityReviewer() {
-  const currentPathName=useLocation().pathname
-  const navigate=useNavigate()
+  const currentPathName = useLocation().pathname;
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   // const reviewer='info@greenwave.co.in'
   const user = sessionStorage.getItem("username");
-  const reviewer=decryptTokenId(user)
+  const reviewer = decryptTokenId(user);
   const [filter, setFilter] = useState("");
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);
-  const [renderTrigger,setRenderTrigger]=useState(0)
+  const [renderTrigger, setRenderTrigger] = useState(0);
 
-  const fetchAllotedPages=async()=>{
-    const allotedPages=await fetchAllotedPagesByUserId()
-    console.log("Path in performer:",currentPathName)
-    if(!allotedPages.includes(currentPathName)) 
-      navigate("/restricted")
-   }
-   
+  const fetchAllotedPages = async () => {
+    const allotedPages = await fetchAllotedPagesByUserId();
+    console.log("Path in performer:", currentPathName);
+    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+  };
+
   const fetchData = async () => {
     try {
-      const response=await getActivitiesToReview(reviewer)
+      const response = await getActivitiesToReview(reviewer);
       const data = response.data;
       setJobs(data);
-      
     } catch {}
   };
   const handleUseeffectFunctions = async () => {
     await fetchData();
     setShowpipispinner(false);
-    
   };
-  const handleRenderUseEffectOnStateChange=async()=>{
+  const handleRenderUseEffectOnStateChange = async () => {
     await handleUseeffectFunctions();
-    setDisabled([])
-    
-  }
+    setDisabled([]);
+  };
   React.useEffect(() => {
-    fetchAllotedPages()
+    fetchAllotedPages();
     handleUseeffectFunctions();
   }, []);
   React.useEffect(() => {
@@ -89,46 +91,48 @@ export default function ActivityReviewer() {
             alignItems: "center",
           }}
         >
-          <i className="pi pi-spin pi-spinner" style={{ fontSize: "40px" }} />
+          <CircularProgress />
         </div>
       )}
       {!showpipispinner && (
-        <Grid container sx={{ padding: "0 !important" }}>
-          <Grid container spacing={5}>
-            <Grid item xs={12} mt={2}>
-              <Container maxWidth="lg">
-                <Paper
-                  elevation={4}
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    //height: "10vh",
-                    alignItems: "center",
-                  }}
-                >
-                  {/* <Typography
+        <Container maxWidth="lg" style={{ padding: "0 !important" }}>
+          <Grid container sx={{ padding: "0 !important" }}>
+            <Grid container spacing={5} style={{ padding: "0 !important" }}>
+              <Grid item xs={12} mt={2}>
+                <Container maxWidth="lg" style={{ padding: "0 !important" }}>
+                  <Paper
+                    elevation={4}
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      //height: "10vh",
+                      alignItems: "center",
+                    }}
+                  >
+                    {/* <Typography
                 variant="body1"
                 fontWeight="bold"
                 sx={{ fontFamily: "Arial, sans-serif" }}
               >
                 Activities To Review
               </Typography> */}
-                </Paper>
-                <Paper elevation={4}>
-                  <ActivityReviewTable
-                  renderTrigger={renderTrigger}
-                  setRenderTrigger={setRenderTrigger}
-                    filter={filter}
-                    setFilter={setFilter}
-                    rows={jobs}
-                    isDisabled={isDisabled}
-                    setDisabled={setDisabled}
-                  />
-                </Paper>
-              </Container>
+                  </Paper>
+                  <Paper elevation={1}>
+                    <ActivityReviewTable
+                      renderTrigger={renderTrigger}
+                      setRenderTrigger={setRenderTrigger}
+                      filter={filter}
+                      setFilter={setFilter}
+                      rows={jobs}
+                      isDisabled={isDisabled}
+                      setDisabled={setDisabled}
+                    />
+                  </Paper>
+                </Container>
+              </Grid>
             </Grid>
           </Grid>
-        </Grid>
+        </Container>
       )}
     </div>
   );
