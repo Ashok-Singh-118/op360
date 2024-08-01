@@ -18,6 +18,12 @@ export const decryptTokenId = (encryptedTokenId) => {
   return decrypted;
 };
 
+export const encryptTokenId = (value) => {
+  const encrypted = AES.encrypt(value, secretKey).toString();
+  console.log("Encrypted tenantid:", encrypted);
+  return encrypted;
+};
+
 export const login = async (username, password) => {
   console.log(`http://${AUTH_API}/auth/signin`);
   try {

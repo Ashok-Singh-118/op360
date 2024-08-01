@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Button,
   Container,
@@ -27,7 +27,12 @@ import loginImage from "../Image/bg-login.png";
 import Operations360logo from "../Image/logo.png";
 import bgimage from "../Image/bgimage.jpg";
 import { useState } from "react";
-import { login, passwordUpdateHandler } from "../helper/AuthService";
+import {
+  decryptTokenId,
+  encryptTokenId,
+  login,
+  passwordUpdateHandler,
+} from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTheme } from "@mui/material/styles";
@@ -51,9 +56,23 @@ function Login() {
   const [loggedInUser, setLoggedInUser] = useState(null);
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
+  const [remember, setRemember] = useState(true);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+  useEffect(() => {
+    if (sessionStorage.getItem("password")) {
+      setUsername(decryptTokenId(sessionStorage.getItem("username")));
+      setPassword(decryptTokenId(sessionStorage.getItem("password")));
+      console.error(decryptTokenId(sessionStorage.getItem("username")));
+      console.error(decryptTokenId(sessionStorage.getItem("password")));
+      handleLogin(
+        decryptTokenId(sessionStorage.getItem("username")),
+        decryptTokenId(sessionStorage.getItem("password"))
+      );
+    }
+  }, []);
 
   const handleClick = () => {
     setOpen(true);
@@ -66,8 +85,8 @@ function Login() {
     setOpen(false);
   };
 
-  const handleLogin = async (event) => {
-    event.preventDefault();
+  const handleLogin = async (username, password) => {
+    // event.preventDefault();
     if (!username || !password) {
       handleClick();
       setSnackbarText("User ID and password are required.");
@@ -76,6 +95,12 @@ function Login() {
     }
     setLoading(true);
     sessionStorage.clear();
+    // const loggedIn = sessionStorage.getItem("password")
+    //   ? await login(
+    //       decryptTokenId(sessionStorage.getItem("username")),
+    //       decryptTokenId(sessionStorage.getItem("password"))
+    //     )
+    //   : await login(username, password);
     const loggedIn = await login(username, password);
     let token = "";
     if (loggedIn !== null) {
@@ -104,6 +129,9 @@ function Login() {
         if (isPasswordExpired) {
           setChangePasswordDialogOpen(true);
         } else {
+          if (remember) {
+            sessionStorage.setItem("password", encryptTokenId(password));
+          }
           const allPages = await fetchAllPageDetails();
           const requiredPage = allPages.find(
             (data) =>
@@ -321,7 +349,7 @@ function Login() {
                     fullWidth
                     size="medium"
                     sx={{ mb: 3 }}
-                    onClick={handleLogin}
+                    onClick={() => handleLogin(username, password)}
                     autoFocus
                   >
                     Log In
