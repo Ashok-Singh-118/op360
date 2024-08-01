@@ -52,9 +52,6 @@ export async function getPerformerStats(userlist) {
   try {
     const tenant = sessionStorage.getItem("tenantId");
     const tenantid = decryptTokenId(tenant);
-
-    
-    // const performer=sessionStorage.getItem("username")
     const response = await axios.get(
       `http://localhost:8099/jobperform/performerstats/${tenantid}/${userlist}`,
       

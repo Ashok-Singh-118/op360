@@ -31,7 +31,12 @@ import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
 import { Container } from "react-bootstrap";
 import { Badge } from "primereact/badge";
-import { getCurrentUser, getMenuDetails } from "./MenubarAPI";
+import { getActivityStatusCount, getCurrentUser, getMenuDetails, getNotStartedJobsCount } from "./MenubarAPI";
+import {
+  getgroupnamesbyuserid,
+  getPerformerStats,
+  getuserbyuseridandtenantid,
+} from "../JobPerformer/JobPerformerAPI";
 
 library.add(fas);
 const drawerWidth = 240;
@@ -113,20 +118,26 @@ export default function MiniDrawer({ children }) {
   const tenant = sessionStorage.getItem("tenantId");
   const tenantId = decryptTokenId(tenant);
   const userid = decryptTokenId(user);
-  console.log(`Tenant id and user in menubar:${tenantId},${userid}`);
   const [menuShow, setMenuShow] = React.useState(true);
   const [newCurrentUser, setnewCurrentUser] = React.useState("");
   const [logbookReports, setLogbookReports] = React.useState(null);
   const [allReportsLength, setAllReportsLength] = React.useState(0);
+  const [performerBadge,setPerformerBadge]=React.useState(0)
+  const [assignerBadge,setAssignerBadge]=React.useState(0)
+
   const alReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
     console.log("All reports:", allReports);
-    console.log("All reports length::",allReports?.length)
+    console.log("All reports length::", allReports?.length);
     setAllReportsLength(allReports?.length);
   };
+
+  //UseEffects
   React.useEffect(() => {
     fetchData();
     alReportsSize();
+    fetchActivitiesCount()
+    fetchJobsCount()
     const fetchUserDetailsByUserId = async () => {
       const currentuser = await getCurrentUser();
       console.log("Current user:", currentuser);
@@ -139,6 +150,36 @@ export default function MiniDrawer({ children }) {
     const userNameForMenu = sessionStorage.getItem("username");
     console.log("UserName", userNameForMenu);
   }, [openedChild]);
+
+  //Functions
+
+  const fetchPerformerGroupAndDept = async () => {
+    const user = sessionStorage.getItem("username");
+    const performer = decryptTokenId(user);
+    const responseUserGroup = await getuserbyuseridandtenantid();
+    const responseUserGroupName = await getgroupnamesbyuserid();
+    const responsedata = responseUserGroup.data;
+    let dept = responsedata.department;
+    let groups = responseUserGroupName.data;
+    let userGroupDeptList = performer.concat(
+      ",",
+      dept.deptId.trim(),
+      ",",
+      groups.join(",")
+    );
+    return userGroupDeptList;
+  };
+  const fetchActivitiesCount = async() => {
+    const performerlist=await fetchPerformerGroupAndDept()
+    const activitydetails=await getActivityStatusCount(performerlist)
+
+    setPerformerBadge(activitydetails.notstarted)
+  };
+  const fetchJobsCount = async() => {
+    const jobcount=await getNotStartedJobsCount()
+    console.log("JobCount::",jobcount)
+    setAssignerBadge(jobcount)
+  };
   const fetchData = async (role) => {
     try {
       // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
@@ -249,7 +290,49 @@ export default function MiniDrawer({ children }) {
                 )}
                 <ListItemText
                   primary={
-                    item.label === "Reports" ? (
+                    item.label === "Performer" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.8rem",
+                        }}
+                      >
+                        Performer
+                        <Badge
+                          style={{
+                            minWidth: "1.1rem",
+                            height: "1.1rem",
+                            lineHeight: "1.1rem",
+                          }}
+                          size="normal"
+                          severity="info"
+                          value={performerBadge}
+                        ></Badge>
+                      </div>
+                    ):
+                    
+                    item.label === "Job Assign" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.8rem",
+                        }}
+                      >
+                        Job Assign
+                        <Badge
+                          style={{
+                            minWidth: "1.1rem",
+                            height: "1.1rem",
+                            lineHeight: "1.1rem",
+                          }}
+                          size="normal"
+                          severity="info"
+                          value={assignerBadge}
+                        ></Badge>
+                      </div>
+                    ) : item.label === "Reports" ? (
                       <div
                         style={{
                           display: "flex",

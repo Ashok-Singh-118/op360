@@ -55,3 +55,51 @@ export async function getMenuDetails() {
         console.log("Error in menubar:",error)
     }
 }
+
+export async function getActivityStatusCount(userlist) {
+  try {
+    const tenant = sessionStorage.getItem("tenantId");
+    const tenantid = decryptTokenId(tenant);
+
+    const response = await axios.get(
+      `http://localhost:8099/jobperform/activityStatusCount/${tenantid}/${userlist}`,
+      
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    
+    return response.data;
+  } catch (error) {
+    console.error("Error in getActivityStatusCount", error);
+  }
+}
+
+export async function getNotStartedJobsCount() {
+  try {
+    const tenant = sessionStorage.getItem("tenantId");
+    const tenantid = decryptTokenId(tenant);
+    const user = sessionStorage.getItem("username");
+    const userid = decryptTokenId(user);
+
+    const response = await axios.get(
+      `http://localhost:8099/jobassign/notStartedJobsCount/${tenantid}/${userid}`,
+      
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    
+    return response.data;
+  } catch (error) {
+    console.error("Error in getNotStartedJobsCount", error);
+  }
+}
