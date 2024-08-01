@@ -912,7 +912,7 @@ const handleFilterChange=(row,index,radioValue)=>
                 //   {row.cellId}
               >
                 <StyledTableCell align="center" component="th" scope="row">
-                  {index + 1}
+                  {row.sequence}
                 </StyledTableCell>
                 <StyledTableCell align="center">
                   {row.activityName}
@@ -1031,7 +1031,7 @@ const handleFilterChange=(row,index,radioValue)=>
     </IconButton>
   </Tooltip>
 
-
+{row.activityUserGroupList.length>0 &&
   <Tooltip title="Group"  >
     <IconButton 
     onClick={() =>
@@ -1041,7 +1041,7 @@ const handleFilterChange=(row,index,radioValue)=>
     >
       <GroupIcon />
     </IconButton>
-  </Tooltip>
+  </Tooltip>}
 
 
   {/* <Tooltip title="Department">

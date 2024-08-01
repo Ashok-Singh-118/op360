@@ -214,7 +214,8 @@ export default function AddOrUpdateUser() {
     if (!location.state) {
       copyUserDetails.department = new createDepartment("", "", tenant);
     }
-    copyUserDetails.department=copyUserDetails.department??createDepartment('','',tenant)
+    copyUserDetails.department =
+      copyUserDetails.department ?? createDepartment("", "", tenant);
 
     // Finalize and set the user details
     setUserDetails(copyUserDetails);
@@ -261,8 +262,8 @@ export default function AddOrUpdateUser() {
 
   const checkTabVablidationsforFirstTab = () => {
     console.log("checkTabVablidationsforFirstTab() called");
-    console.log("Current User Details : ",userDetails)
-    console.log('Current Group : ',userDetails.department.length)
+    console.log("Current User Details : ", userDetails);
+    console.log("Current Group : ", userDetails.department.length);
 
     if (
       userDetails.userId.length === 0 ||
@@ -1331,6 +1332,11 @@ export default function AddOrUpdateUser() {
                 </Grid>
                 <Grid xs={8}>
                   <ToggleButton
+                    className={`custom-toggle-button ${
+                      userDetails.g360Admin
+                        ? "toggle-button-active"
+                        : "toggle-button-inactive"
+                    }`}
                     onLabel="Yes"
                     offLabel="No"
                     onIcon="pi pi-check"
@@ -1352,6 +1358,11 @@ export default function AddOrUpdateUser() {
                 </Grid>
                 <Grid xs={8}>
                   <ToggleButton
+                    className={`custom-toggle-button ${
+                      userDetails.active
+                        ? "toggle-button-active"
+                        : "toggle-button-inactive"
+                    }`}
                     // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
                     // style={{background:'red !important'}}
                     // style={inactiveStyle}
@@ -1559,7 +1570,7 @@ export default function AddOrUpdateUser() {
                     <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
                       <Grid container spacing={2}>
                         <Grid xs={4}>
-                          <div id="edit-group" >
+                          <div id="edit-group">
                             <br />
                             {/* {updateGroupValue.groupName}
                         <Dropdown
@@ -2019,7 +2030,7 @@ export default function AddOrUpdateUser() {
           <TabPanel value="3">
             <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
               <Grid container spacing={2}>
-                <Grid xs={6}>
+                <Grid xs={5}>
                   <Typography>OP360 Pages</Typography>
                   <ListBox
                     listStyle={{ height: "250px" }}
@@ -2077,7 +2088,8 @@ export default function AddOrUpdateUser() {
                     }}
                   />
                 </Grid>
-                <Grid xs={6}>
+                <Grid xs={2}></Grid>
+                <Grid xs={5}>
                   <div>
                     <Typography>G360 Pages</Typography>
                     <ListBox
@@ -2151,7 +2163,7 @@ export default function AddOrUpdateUser() {
               }}
             >
               <div>
-                <Typography>OP360 Homepage</Typography>
+                <Typography style={{marginBottom: "0.4rem"}}>OP360 Homepage</Typography>
                 <Dropdown
                   className="w-full md:w-16rem"
                   value={userDetails.workFlowHomePage}
@@ -2170,7 +2182,7 @@ export default function AddOrUpdateUser() {
               </div>
               <br />
               <div>
-                <Typography>G360 Homepage</Typography>
+                <Typography style={{marginBottom: "0.4rem"}}>G360 Homepage</Typography>
                 <Dropdown
                   className="w-full md:w-16rem"
                   value={userDetails.g360HomePage}
@@ -2264,10 +2276,17 @@ export default function AddOrUpdateUser() {
                   display: "flex",
                   flexDirection: "row",
                   flexWrap: "wrap",
+                  columnGap: "0.5rem",
+                  rowGap: "0.5rem",
                 }}
               >
                 {userDetails.group.map((page, index) => (
-                  <Chip key={index} label={page.groupName} />
+                  <Chip
+                    variant="outlined"
+                    color="warning"
+                    key={index}
+                    label={page.groupName}
+                  />
                 ))}
               </div>
             </div>
@@ -2295,10 +2314,16 @@ export default function AddOrUpdateUser() {
                   flexDirection: "row",
                   flexWrap: "wrap",
                   columnGap: "0.5rem",
+                  rowGap: "0.5rem",
                 }}
               >
                 {userDetails?.allotedPages?.map((group, index) => (
-                  <Chip key={index} label={group?.page} />
+                  <Chip
+                    variant="outlined"
+                    color="info"
+                    key={index}
+                    label={group?.page}
+                  />
                 ))}
               </div>
             </div>

@@ -13,14 +13,37 @@ import { DataTable } from "primereact/datatable";
 import { Dialog } from "primereact/dialog";
 import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Button } from "primereact/button";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Toast } from "primereact/toast";
 import { useNavigate } from "react-router-dom";
 import { decryptTokenId } from "../helper/AuthService";
+import { InputText } from "primereact/inputtext";
 
 export default function TaskDetailsDialog(props) {
   const { task, visible, onHide } = props;
   const toast = useRef(null);
+
+  const [visibleRemarks, setVisibleRemarks] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+
+  const handleRejectClick = () => {
+    setVisibleRemarks(true);
+  };
+
+  const handleYesClick = () => {
+    console.log(inputValue);
+    task.status = "Rejected";
+    task.remarks = inputValue;
+    // task = { ...task, status: "Rejected", remarks: inputValue };
+    console.log("Updated Task : ", task);
+    updateTaskStatus(task);
+    setVisibleRemarks(false);
+    navigate("/workflow/taskreview");
+  };
+
+  const handleNoClick = () => {
+    setVisibleRemarks(false);
+  };
 
   const Item = styled(Paper)(({ theme }) => ({
     backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -50,15 +73,14 @@ export default function TaskDetailsDialog(props) {
 
     const update = async () => {
       const tenantId = getTenantID();
-      await fetch(
-        "http://localhost:8095/tasks/updateTaskStatus?taskId=" +
-          task.taskId +
-          "&status=" +
-          task.status +
-          "&tenantId=" +
-          tenantId,
-        options
-      )
+      await fetch("http://localhost:8095/tasks/updateTaskStatus", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+        body: JSON.stringify(task),
+      })
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -136,7 +158,7 @@ export default function TaskDetailsDialog(props) {
           </Typography>
         </Grid>
 
-        <Grid xs={6}>
+        {/* <Grid xs={6}>
           <Typography style={{ padding: "0.3rem" }}>Groups</Typography>
         </Grid>
 
@@ -175,7 +197,8 @@ export default function TaskDetailsDialog(props) {
                 );
               })
             : ""}
-        </Grid>
+       
+        </Grid> */}
       </Grid>
 
       <Grid container style={{ padding: "0rem", marginTop: "1rem" }}>
@@ -251,17 +274,17 @@ export default function TaskDetailsDialog(props) {
             rounded
             style={{ marginRight: "1rem" }}
             onClick={() => {
-              task.status = "Published";
-
+              // task.status = "Published";
+              task = { ...task, status: "Published" };
               updateTaskStatus(task);
 
-              // navigate('/workflow/taskreview');
+              navigate("/workflow/taskreview");
 
               // location.reload();
             }}
           />
 
-          <Button
+          {/* <Button
             type="button"
             label="Reject"
             severity="danger"
@@ -275,7 +298,51 @@ export default function TaskDetailsDialog(props) {
 
               navigate("/workflow/taskreview");
             }}
+          /> */}
+          <Button
+            type="button"
+            label="Reject"
+            severity="danger"
+            icon="pi pi-times"
+            size="small"
+            rounded
+            onClick={handleRejectClick}
           />
+          <Dialog
+            header="Confirm Rejection"
+            visible={visibleRemarks}
+            onHide={handleNoClick}
+          >
+            <div>
+              <p>Are you sure you want to reject this task?</p>
+              <InputText
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Enter reason for rejection"
+              />
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                marginTop: "1rem",
+              }}
+            >
+              <Button
+                label="No"
+                icon="pi pi-times"
+                onClick={handleNoClick}
+                className="p-button-text"
+              />
+              <Button
+                label="Yes"
+                icon="pi pi-check"
+                onClick={handleYesClick}
+                className="p-button-danger"
+                disabled={inputValue?.length === 0}
+              />
+            </div>
+          </Dialog>
         </Grid>
       </Grid>
     </Container>

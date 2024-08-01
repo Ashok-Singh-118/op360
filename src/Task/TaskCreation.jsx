@@ -118,7 +118,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [allAssetIds, setAllAssetIds] = useState("");
   const [activityLogbook, setActivityLogbook] = useState("");
   const [activityDepartment, setActivityDepartment] = useState("");
-  const [activityGroups, setActivityGroups] = useState([]);
+  // const [activityGroups, setActivityGroups] = useState([]);
   const [groupList, setGroupList] = useState([]);
   const [withoutAssetGroupList, setWithoutAssetGroupList] = useState([]);
   const [withoutAssetselectedGroups, setWithoutAssetSelectedGroups] =
@@ -463,30 +463,30 @@ export default function TaskCreation({ dbTaskDetails }) {
     filterLogBookList();
   }, [withoutAssetselectedGroups]);
 
-  useEffect(() => {
-    if (
-      assetLogbookData?.length !== 0 &&
-      assetLogbookData !== undefined &&
-      assetLogbookData !== null
-    ) {
-      const assets = assetLogbookData.map((asset) => asset.asset).join(", ");
-      const assetIds = assetLogbookData
-        .map((asset) => asset.assetId)
-        .join(", ");
-      setAllAssets(assets);
-      setAllAssetIds(assetIds);
+  // useEffect(() => {
+  //   if (
+  //     assetLogbookData?.length !== 0 &&
+  //     assetLogbookData !== undefined &&
+  //     assetLogbookData !== null
+  //   ) {
+  //     const assets = assetLogbookData.map((asset) => asset.asset).join(", ");
+  //     const assetIds = assetLogbookData
+  //       .map((asset) => asset.assetId)
+  //       .join(", ");
+  //     setAllAssets(assets);
+  //     setAllAssetIds(assetIds);
 
-      if (assetLogbookData.length > 0) {
-        setActivityLogbook(assetLogbookData[0]?.logbook);
-        setActivityDepartment(assetLogbookData[0]?.department);
-        setActivityGroups(
-          Array.isArray(assetLogbookData[0].groups)
-            ? assetLogbookData[0].groups
-            : assetLogbookData[0].groups.split(", ")
-        );
-      }
-    }
-  }, [assetLogbookData]);
+  //     if (assetLogbookData.length > 0) {
+  //       setActivityLogbook(assetLogbookData[0]?.logbook);
+  //       setActivityDepartment(assetLogbookData[0]?.department);
+  //       setActivityGroups(
+  //         Array.isArray(assetLogbookData[0].groups)
+  //           ? assetLogbookData[0].groups
+  //           : assetLogbookData[0].groups.split(", ")
+  //       );
+  //     }
+  //   }
+  // }, [assetLogbookData]);
 
   const calculateNodeSequences = (nodes, edges) => {
     const nodeLevels = {};
@@ -873,6 +873,12 @@ export default function TaskCreation({ dbTaskDetails }) {
     console.log("EdgesList : ", edgesList);
 
     console.log(
+      "EdgesList Strigyfy : ",
+      JSON.stringify({
+        edgesList,
+      })
+    );
+    console.log(
       "Final JSON",
       JSON.stringify({
         ...taskDetails,
@@ -988,6 +994,10 @@ export default function TaskCreation({ dbTaskDetails }) {
       setSnackbarOpen(true);
       setSnackbarText("Added successfully");
       setsnackbarSeverity("success");
+      setSelectedAssetGroup("");
+      setSelectedLogbooks("");
+      setSelectedNode(null);
+
       return;
     }
     if (
@@ -1008,21 +1018,37 @@ export default function TaskCreation({ dbTaskDetails }) {
       }
     }
 
+    const userGroup = assetLogbookData.some((asset) =>
+      (asset.groups?.trim() === selectedGroups?.trim()) === undefined ||
+      selectedGroups?.trim() === null
+        ? ""
+        : selectedLogbooks?.trim()
+    );
+
     const logbookExists = assetLogbookData.some(
       (asset) =>
-        asset.logbook ===
-        (selectedLogbooks === undefined ? "" : selectedLogbooks)
+        asset.logbook?.trim() ===
+        (selectedLogbooks?.trim() === undefined ||
+        selectedLogbooks?.trim() === null
+          ? ""
+          : selectedLogbooks?.trim())
     );
-    if (logbookExists) {
-      setAssetLogbookData([...assetLogbookData, newAssetLogbook]);
+    if (userGroup) {
+      if (logbookExists) {
+        setAssetLogbookData([...assetLogbookData, newAssetLogbook]);
 
-      setSnackbarOpen(true);
-      setSnackbarText("Added successfully");
-      setsnackbarSeverity("success");
+        setSnackbarOpen(true);
+        setSnackbarText("Added successfully");
+        setsnackbarSeverity("success");
+      } else {
+        setSnackbarOpen(true);
+        setSnackbarText("Logbook should be same");
+        setsnackbarSeverity("error");
+      }
     } else {
-      setSnackbarOpen(true);
-      setSnackbarText("Logbook should be same");
+      setSnackbarText("Group Should be same");
       setsnackbarSeverity("error");
+      setSnackbarOpen(true);
     }
     console.log("AssetLogbook : ", newAssetLogbook);
   };
@@ -1138,6 +1164,12 @@ export default function TaskCreation({ dbTaskDetails }) {
           : "";
       console.log("withou asset logbook : ", withoutAssetactivityLogbook);
 
+      const activityGroups = Array.isArray(assetLogbookData[0]?.groups)
+        ? assetLogbookData[0]?.groups
+        : typeof assetLogbookData[0]?.groups === "string"
+        ? assetLogbookData[0]?.groups.split(", ")
+        : "";
+
       const newActivity = {
         taskId: taskDetails.taskId,
         activityAbrv: activityAbbr,
@@ -1161,11 +1193,13 @@ export default function TaskCreation({ dbTaskDetails }) {
         hours: hours,
         assetLogbookData: assetLogbookData,
         withouAssetLogbookData: withoutAssetLogbookData,
-        userDept: activityDepartment,
+        userDept: "",
         userGroup:
-          activityGroups.length === 0
+          activityGroups === null ||
+          activityGroups === undefined ||
+          activityGroups === ""
             ? withoutAssetactivityGroup
-            : activityGroups.join(),
+            : activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1187,6 +1221,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     setAssetLogbookData([]);
     setWithoutAssetLogbookData([]);
     setSelectedLogbooks("");
+    handleOnCancelClick();
   };
   const checkConnections = () => {
     if (nodes.length === 1) {
@@ -1224,9 +1259,12 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const onNodeClick = (event, node) => {
+    setWithoutAssetLogbookData([]);
+    setAssetLogbookData([]);
     setActivityName(node.data.label);
     setUpdatedActivityName(node.data.label);
     setSelectedNodeId(node.id);
+
     console.log(`Node clicked: ${node.id}, Name: ${node.data.label}`);
     const foundActivity = activityList.find(
       (activity) => activity.activityId === node.id
@@ -1253,7 +1291,7 @@ export default function TaskCreation({ dbTaskDetails }) {
               assetId: assetId,
               logbook: foundActivity.logbook,
               asset: foundActivity.assetNameList[index],
-              groups: [foundActivity.userGroup],
+              groups: foundActivity.userGroup,
               department: foundActivity.userDept,
             }))
           : [];
@@ -1273,33 +1311,38 @@ export default function TaskCreation({ dbTaskDetails }) {
           setAssetLogbookData(assetLogbookData);
         }
       }
-      // if (
-      //   foundActivity.withouAssetLogbookData !== null &&
-      //   foundActivity.withouAssetLogbookData !== undefined
-      // ) {
-      //   setWithoutAssetLogbookData(foundActivity.withouAssetLogbookData);
-      // } else {
-      //   let WithoutAssetLogbookData = [];
-      //    WithoutAssetLogbookData = activityList.map((activity) => ({
-      //     groups: activity.userGroup,
-      //     logbook: activity.logbook,
-      //   }));
 
-      //   if (WithoutAssetLogbookData.length > 0) {
-      //     // console.log(" first if ", assetLogbookData);
-      //     if (assetLogbookData[0].assetId !== "") {
-      //       // console.log("Inside If : ", assetLogbookData);
+      if (
+        foundActivity.withouAssetLogbookData !== null &&
+        foundActivity.withouAssetLogbookData !== undefined
+      ) {
+        setWithoutAssetLogbookData(foundActivity.withouAssetLogbookData);
+      } else {
+        if (foundActivity.assetId === "" && foundActivity.userGroup !== "") {
+          let WithoutAssetLogbookData = [];
+          WithoutAssetLogbookData = [
+            {
+              groups: foundActivity.userGroup,
+              logbook: foundActivity.logbook,
+            },
+          ];
 
-      //       setAssetLogbookData(assetLogbookData);
-      //     } else {
-      //       // console.log("Inside if else");
-      //       setAssetLogbookData([]);
-      //     }
-      //   } else {
-      //     // console.log("Inside Else: ", assetLogbookData);
-      //     setAssetLogbookData(assetLogbookData);
-      //   }
-      // }
+          if (WithoutAssetLogbookData.length > 0) {
+            // console.log(" first if ", assetLogbookData);
+            // if (assetLogbookData[0].assetId !== "") {
+            // console.log("Inside If : ", assetLogbookData);
+
+            setWithoutAssetLogbookData(WithoutAssetLogbookData);
+            // } else {
+            // console.log("Inside if else");
+            //   setAssetLogbookData([]);
+            // }
+          } else {
+            // console.log("Inside Else: ", assetLogbookData);
+            setWithoutAssetLogbookData([]);
+          }
+        }
+      }
     }
   };
   const updateNodeName = () => {
@@ -1329,7 +1372,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       const activityLogbook =
         assetLogbookData?.length > 0 ? assetLogbookData[0].logbook : "";
       console.log("logbook : ", activityLogbook);
-      const duration = hours + minutes * 60;
+      const duration = hours * 60 + minutes;
       const withoutAssetactivityGroup =
         withoutAssetLogbookData?.length > 0
           ? withoutAssetLogbookData[0]?.groups
@@ -1341,6 +1384,12 @@ export default function TaskCreation({ dbTaskDetails }) {
           ? withoutAssetLogbookData[0]?.logbook
           : "";
       console.log("withou asset logbook : ", withoutAssetactivityLogbook);
+
+      const activityGroups = Array.isArray(assetLogbookData[0]?.groups)
+        ? assetLogbookData[0]?.groups
+        : typeof assetLogbookData[0]?.groups === "string"
+        ? assetLogbookData[0]?.groups.split(", ")
+        : "";
 
       const updatedActivity = {
         taskId: taskDetails.taskId,
@@ -1367,9 +1416,11 @@ export default function TaskCreation({ dbTaskDetails }) {
         withoutAssetLogbookData: withoutAssetLogbookData,
         userDept: activityDepartment,
         userGroup:
-          activityGroups.length === 0
+          activityGroups === null ||
+          activityGroups === undefined ||
+          activityGroups === ""
             ? withoutAssetactivityGroup
-            : activityGroups.join(),
+            : activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1424,6 +1475,10 @@ export default function TaskCreation({ dbTaskDetails }) {
     setChecked();
     setButtonShow(true);
     setUpdatedActivityName("");
+    setWithoutAssetLogbookData([]);
+
+    setSelectedGroups("");
+    setWithoutAssetSelectedGroups("");
   };
   const actionTemplate = (rowData) => {
     return (
@@ -1516,57 +1571,60 @@ export default function TaskCreation({ dbTaskDetails }) {
         setSnackbarOpen(true);
         setSnackbarText("added successfully !");
         setsnackbarSeverity("success");
-        setWithoutAssetSelectedGroups(null);
+        setWithoutAssetSelectedGroups("");
         setWithoutAssetSelectedLogbooks("");
         return;
-      }
-
-      const groupExists = withoutAssetLogbookData.some(
-        (asset) =>
-          asset?.groups ===
-          (withoutAssetselectedGroups?.groupName === undefined ||
-          withoutAssetselectedGroups?.groupName === null
-            ? ""
-            : withoutAssetselectedGroups?.groupName)
-      );
-
-      if (groupExists) {
-        setSnackbarOpen(true);
-        setSnackbarText("Group should  not be same");
-        setsnackbarSeverity("error");
-        return;
-      }
-
-      const logbookExists = withoutAssetLogbookData.some(
-        (asset) =>
-          asset?.logbook ===
-          (withoutAssetSelectedLogbooks === undefined ||
-          withoutAssetSelectedLogbooks === null
-            ? ""
-            : withoutAssetSelectedLogbooks)
-      );
-
-      if (logbookExists) {
-        setWithoutAssetLogbookData([...withoutAssetLogbookData, newData]);
-
-        setSnackbarOpen(true);
-        setSnackbarText("added successfully !");
-        setsnackbarSeverity("success");
-        setWithoutAssetSelectedGroups(null);
-        setWithoutAssetSelectedLogbooks("");
       } else {
         setSnackbarOpen(true);
-        setSnackbarText("Logbook should be same");
+        setSnackbarText("Only one group is allowed !");
         setsnackbarSeverity("error");
-        return;
+        setWithoutAssetSelectedGroups("");
+        setWithoutAssetSelectedLogbooks("");
       }
 
-      setWithoutAssetLogbookData([...withoutAssetLogbookData, newData]);
-      setSnackbarOpen(true);
-      setSnackbarText("added successfully !");
-      setsnackbarSeverity("success");
-      setWithoutAssetSelectedGroups(null);
-      setWithoutAssetSelectedLogbooks("");
+      // const groupExists = withoutAssetLogbookData.some(
+      //   (asset) =>
+      //     asset?.groups ===
+      //     (withoutAssetselectedGroups?.groupName === undefined ||
+      //     withoutAssetselectedGroups?.groupName === null
+      //       ? ""
+      //       : withoutAssetselectedGroups?.groupName)
+      // );
+
+      // const logbookExists = withoutAssetLogbookData.some(
+      //   (asset) =>
+      //     asset?.logbook ===
+      //     (withoutAssetSelectedLogbooks === undefined ||
+      //     withoutAssetSelectedLogbooks === null
+      //       ? ""
+      //       : withoutAssetSelectedLogbooks)
+      // );
+      // if (groupExists) {
+      //   if (logbookExists) {
+      //     setWithoutAssetLogbookData([...withoutAssetLogbookData, newData]);
+
+      //     setSnackbarOpen(true);
+      //     setSnackbarText("added successfully !");
+      //     setsnackbarSeverity("success");
+      //     setWithoutAssetSelectedGroups("");
+      //     setWithoutAssetSelectedLogbooks("");
+      //   } else {
+      //     setSnackbarOpen(true);
+      //     setSnackbarText("Logbook should be same");
+      //     setsnackbarSeverity("error");
+      //     return;
+      //   }
+      // } else {
+      //   setSnackbarText("Group should  be same");
+      //   setsnackbarSeverity("error");
+      //   setSnackbarOpen(true);
+      //   return;
+      // }
+
+      // setWithoutAssetLogbookData([...withoutAssetLogbookData, newData]);
+      // setSnackbarOpen(true);
+      // setSnackbarText("added successfully !");
+      // setsnackbarSeverity("success");
     }
   };
 
@@ -2032,6 +2090,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   //style={{ width: "25%" }}
                                 />
                                 <Column
+                                  field="userGroup"
+                                  header="Group"
+                                  sortable
+                                  //style={{ width: "25%" }}
+                                />
+                                <Column
                                   field="logbook"
                                   header="Logbook"
                                   // body={groupIdTemplate}
@@ -2175,6 +2239,13 @@ export default function TaskCreation({ dbTaskDetails }) {
                               <Column
                                 field="asset"
                                 header="Asset"
+                                sortable
+                                // style={{ width: "25%" }}
+                              />
+                              <Column
+                                field="groups"
+                                header="Group"
+                                // body={groupIdTemplate}
                                 sortable
                                 // style={{ width: "25%" }}
                               />
