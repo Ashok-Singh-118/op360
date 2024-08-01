@@ -32,10 +32,13 @@ export default function TaskDetailsDialog(props) {
 
   const handleYesClick = () => {
     console.log(inputValue);
-    // task.status = "Rejected";
-    // updateTaskStatus(task);
+    task.status = "Rejected";
+    task.remarks = inputValue;
+    // task = { ...task, status: "Rejected", remarks: inputValue };
+    console.log("Updated Task : ", task);
+    updateTaskStatus(task);
     setVisibleRemarks(false);
-    // navigate("/workflow/taskreview");
+    navigate("/workflow/taskreview");
   };
 
   const handleNoClick = () => {
@@ -70,15 +73,14 @@ export default function TaskDetailsDialog(props) {
 
     const update = async () => {
       const tenantId = getTenantID();
-      await fetch(
-        "http://localhost:8095/tasks/updateTaskStatus?taskId=" +
-          task.taskId +
-          "&status=" +
-          task.status +
-          "&tenantId=" +
-          tenantId,
-        options
-      )
+      await fetch("http://localhost:8095/tasks/updateTaskStatus", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+        body: JSON.stringify(task),
+      })
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -272,11 +274,11 @@ export default function TaskDetailsDialog(props) {
             rounded
             style={{ marginRight: "1rem" }}
             onClick={() => {
-              task.status = "Published";
-
+              // task.status = "Published";
+              task = { ...task, status: "Published" };
               updateTaskStatus(task);
 
-              // navigate('/workflow/taskreview');
+              navigate("/workflow/taskreview");
 
               // location.reload();
             }}
@@ -337,7 +339,7 @@ export default function TaskDetailsDialog(props) {
                 icon="pi pi-check"
                 onClick={handleYesClick}
                 className="p-button-danger"
-                autoFocus
+                disabled={inputValue?.length === 0}
               />
             </div>
           </Dialog>
