@@ -56,7 +56,7 @@ function Login() {
   const [loggedInUser, setLoggedInUser] = useState(null);
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(false);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -340,7 +340,12 @@ function Login() {
                     }}
                   >
                     <FormControlLabel
-                      control={<Checkbox />}
+                      control={
+                        <Checkbox
+                          checked={remember}
+                          onChange={(e) => setRemember(e.target.checked)}
+                        />
+                      }
                       label="Remember me"
                     />
                   </Box>
