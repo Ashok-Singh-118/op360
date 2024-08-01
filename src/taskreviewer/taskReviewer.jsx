@@ -76,7 +76,7 @@ export default function TaskReviewer() {
     };
     setDataLoading(true);
     fetchAllTasks();
-  }, []);
+  }, [taskDialogVisible]);
   const getTenantID = () => {
     const encryptedTenant = sessionStorage.getItem("tenantId");
     const tenant = decryptTokenId(encryptedTenant);
@@ -315,7 +315,11 @@ export default function TaskReviewer() {
         </div>
         <Divider />
 
-        <TaskDetailsDialog task={selectedTask} visible={taskDialogVisible} />
+        <TaskDetailsDialog
+          task={selectedTask}
+          visible={taskDialogVisible}
+          setTaskDialogVisible={setTaskDialogVisible}
+        />
 
         {/* {activityConnections && <ActivityDetails
           task={selectedTask}

@@ -18,9 +18,11 @@ import { Toast } from "primereact/toast";
 import { useNavigate } from "react-router-dom";
 import { decryptTokenId } from "../helper/AuthService";
 import { InputText } from "primereact/inputtext";
+import TaskReviewer from "./taskReviewer";
 
 export default function TaskDetailsDialog(props) {
-  const { task, visible, onHide } = props;
+  const { task, visible, onHide, setTaskDialogVisible, taskDialogVisible } =
+    props;
   const toast = useRef(null);
 
   const [visibleRemarks, setVisibleRemarks] = useState(false);
@@ -38,7 +40,8 @@ export default function TaskDetailsDialog(props) {
     console.log("Updated Task : ", task);
     updateTaskStatus(task);
     setVisibleRemarks(false);
-    navigate("/workflow/taskreview");
+    // navigate("/workflow/taskreview");
+    setTaskDialogVisible(false);
   };
 
   const handleNoClick = () => {
@@ -274,12 +277,12 @@ export default function TaskDetailsDialog(props) {
             rounded
             style={{ marginRight: "1rem" }}
             onClick={() => {
-              // task.status = "Published";
-              task = { ...task, status: "Published" };
+              task.status = "Published";
+              // task = { ...task, status: "Published" };
               updateTaskStatus(task);
 
-              navigate("/workflow/taskreview");
-
+              // navigate("/workflow/taskreview");
+              setTaskDialogVisible(false);
               // location.reload();
             }}
           />
@@ -346,5 +349,7 @@ export default function TaskDetailsDialog(props) {
         </Grid>
       </Grid>
     </Container>
-  ) : null;
+  ) : (
+    <>{/* <TaskReviewer></TaskReviewer> */}</>
+  );
 }
