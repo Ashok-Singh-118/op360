@@ -186,6 +186,7 @@ function Login() {
             New Password
           </label>
           <InputText
+            type="password"
             id="newPassword"
             placeholder="New Password"
             required
@@ -203,6 +204,7 @@ function Login() {
             Confirm Password
           </label>
           <InputText
+            type="password"
             id="confirm password"
             placeholder="Confirm Password"
             className="p-invalid mr-2 p-inputtext-sm"
