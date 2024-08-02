@@ -205,7 +205,9 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
 };
 
 export const SaveTransaction = async (requestBody) => {
-  console.log(requestBody);
+  
+  requestBody.tenantid=decryptTokenId(sessionStorage.getItem("tenantId"))
+  console.log("SaveTransaction::",JSON.stringify(requestBody));
   try {
     const response = await axios.post(
       "http://localhost:8079/logbook/forminfo/savetransaction",
