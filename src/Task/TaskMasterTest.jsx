@@ -36,6 +36,7 @@ import { Gauge, gaugeClasses } from "@mui/x-charts";
 import { decryptTokenId } from "../helper/AuthService";
 import TaskCreation from "./TaskCreation";
 import { motion } from "framer-motion";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 export default function TaskMaster() {
   const [allTasks, setAllTasks] = useState([]);
   const [publishedTasks, setAllPublishedTasks] = useState([]);
@@ -67,6 +68,9 @@ export default function TaskMaster() {
   const [showCreation, setShowCreation] = useState(false);
   const [taskDetails, setTaskDetails] = useState(null);
   const [globalFilter, setGlobalFilter] = useState(null);
+  const [snackbarText, setSnackbarText] = useState("Data saved !");
+  const [snackbarSeverity, setsnackbarSeverity] = useState("success");
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
 
   let options = {
     state: {
@@ -698,6 +702,12 @@ export default function TaskMaster() {
   const navigate = useNavigate();
 
   const onRowClickHandler = (event) => {
+    if (event.data.status === "Published") {
+      setSnackbarText("Task has been published");
+      setsnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
     setSelectedTask(event.data);
     setTaskDetails(event.data);
     setShowCreation(true);
@@ -1176,6 +1186,12 @@ export default function TaskMaster() {
           >
             <AddIcon />
           </Fab>
+          <SnackbarComponent
+            openPopup={snackbarOpen}
+            setOpenPopup={setSnackbarOpen}
+            dialogMessage={snackbarText}
+            snackbarSeverity={snackbarSeverity}
+          ></SnackbarComponent>
           {/* <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
        logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
         </Container>

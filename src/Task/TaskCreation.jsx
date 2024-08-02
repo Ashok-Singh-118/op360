@@ -846,7 +846,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       stepperRef.current.nextCallback();
     } else {
       setSnackbarOpen(true);
-      setSnackbarText("Databas Error !");
+      setSnackbarText("Database Error !");
       setsnackbarSeverity("error");
     }
   };
