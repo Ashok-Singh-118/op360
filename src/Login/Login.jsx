@@ -134,18 +134,21 @@ function Login() {
             sessionStorage.setItem("password", encryptTokenId(password));
           }
           const allPages = await fetchAllPageDetails();
-          const requiredPage = allPages.find(
+          const requiredPage = allPages?.find(
             (data) =>
               data.aliasName.toLowerCase() ===
               loggedIn.workFlowHomePage.toLowerCase()
-          ).pageUrl;
+          )?.pageUrl;
+          console.log("required page::",requiredPage)
           // if (requiredPage) navigate(requiredPage);
-          if (requiredPage || requiredPage !== "") {
+          if (requiredPage!==undefined&&requiredPage && requiredPage !== "") {
+
             navigate(requiredPage);
           } else {
-            handleClick();
-            setSnackbarText("Error !");
-            setsnackbarSeverity("error");
+            // handleClick();
+            // setSnackbarText("Error !");
+            // setsnackbarSeverity("error");
+            navigate("/workflow/userprofile");
           }
         }
       }
