@@ -814,7 +814,6 @@ const handleFilterChange=(row,index,radioValue)=>
       updatedRow.performerType= "Group"
       updatedRow.groupOrDept= true
        updatedRow.performer=''
-       updatedRow.performerType= ""
        updatedRow.filterSelection='usergroup'
       }
       
