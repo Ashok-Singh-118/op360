@@ -134,7 +134,7 @@ export default function MiniDrawer({ children }) {
   };
   const taskreviewcount=async()=>{
     const tasksToReviewCount=await getTasksToReviewCount()
-    setTaskReviewerBadge(taskReviewerBadge)
+    setTaskReviewerBadge(tasksToReviewCount)
   }
   //UseEffects
   React.useEffect(() => {
@@ -142,6 +142,7 @@ export default function MiniDrawer({ children }) {
     alReportsSize();
     fetchActivitiesCount()
     fetchJobsCount()
+    taskreviewcount()
     
     const fetchUserDetailsByUserId = async () => {
       const currentuser = await getCurrentUser();

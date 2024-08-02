@@ -240,11 +240,11 @@ function Login() {
             if (response) {
               // navigate("/");
               const allPages = await fetchAllPageDetails();
-              const requiredPage = allPages.find(
+              const requiredPage = allPages?.find(
                 (data) =>
                   data.aliasName.toLowerCase() ===
                   loggedInUser.workFlowHomePage.toLowerCase()
-              ).pageUrl;
+              )?.pageUrl;
               // if (requiredPage) navigate(requiredPage);
               if (requiredPage || requiredPage !== "") {
                 navigate(requiredPage);

@@ -107,7 +107,7 @@ export async function getTasksToReviewCount() {
       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
   };
-
+  
   await fetch(
     "http://localhost:8095/tasks/alltasks?tenantId=" +
       decryptTokenId(sessionStorage.getItem("tenantId")),
@@ -128,6 +128,7 @@ export async function getTasksToReviewCount() {
                 task.status === "Pending"
             )
           : [];
+          console.log("Filtered tasks in menubar:",filteredTask)
       count = filteredTask.length;
     });
   return count;
