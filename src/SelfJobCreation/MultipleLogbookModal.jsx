@@ -11,6 +11,8 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
+import { decryptTokenId } from '../helper/AuthService';
+import { getPendingJobInfoforLogbook } from './SelfJobCreationAPI';
 
 
 const style = {
@@ -34,7 +36,9 @@ export default function MultipleLogbookModal({
   multipleLogbooksDropdown,
   selectedLogbook,
   setSelectedLogbook,
-  allActiveFormsMap
+  allActiveFormsMap,
+  setPendingJobDetailsForSelectedAsset,
+  setOpenPendingJobDlg
 }) {
     
     const handleDialogClose = (event, reason) => {
@@ -45,7 +49,7 @@ export default function MultipleLogbookModal({
         }
       };
 
-      const handleLogbookChange=(e)=>
+      const handleLogbookChange=async(e)=>
       {
         console.log('handleLogbookChange() called')
         setSelectedLogbook(e.target.value)
@@ -54,7 +58,22 @@ export default function MultipleLogbookModal({
         console.log('formDetails',formDetails)
         if(formDetails)
         {
+          //Check for any pending job exists for this logbook or not ! 
+
           setCurrentLogbookInfo(formDetails);
+
+          const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
+    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
+    if(pendingLogBookFormDetails)
+    {
+      console.log("Pending Form Details : ",pendingLogBookFormDetails)
+      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
+      setOpenPendingJobDlg(true)
+      return;
+
+    }
+
         }
       }
 

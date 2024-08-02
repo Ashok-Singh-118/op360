@@ -24,6 +24,7 @@ const getTenantID=()=>
 export const getAssetLogbooks = async (assetId) => {
     try {
       const tenantId=getTenantID();
+      console.log('Current URL for scanStr Asset : ',`${JOB_API}/selfJob/assetlogbooks/${assetId}/${tenantId}`)
       const response = await axios.get(`${JOB_API}/selfJob/assetlogbooks/${assetId}/${tenantId}`, {
         headers: {
           //Authorization: "Basic " + encoded,
@@ -134,4 +135,24 @@ export const getAssetLogbooks = async (assetId) => {
     }
   };
 
-  
+  export const getPendingJobInfoforLogbook = async (formname,formid,version ,user) => {
+    try {
+      const tenantId=getTenantID();
+      console.log('Current URL for pending Logbook : ',`${JOB_API}/selfJob/pendingJobs/${formname}/${formid}/${version}/${user}/${tenantId}`)
+
+      const response = await axios.get(`${JOB_API}/selfJob/pendingJobs/${formname}/${formid}/${version}/${user}/${tenantId}`, {
+        headers: {
+          //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      if(response.data)
+      {
+        console.log("Current response for pending SelfJob Logbook: ",response.data)
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error fetching pending SelfJob Logbook :", error);
+      // return null;
+    }
+  };

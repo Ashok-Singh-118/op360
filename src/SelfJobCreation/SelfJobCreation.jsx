@@ -23,6 +23,7 @@ import {
   
   getAssetLogbooks,
   getpendingJobDetails,
+  getPendingJobInfoforLogbook,
 } from "./SelfJobCreationAPI";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import { Fragment, useRef, useState } from "react";
@@ -280,9 +281,11 @@ export default function SelfJobCreation() {
         }
       } else {
         console.log("Logbook List size is greater than 1");
+        console.log('Currently Active Forms Map : ',allActiveFormsMap)
+        console.log('Logbook List of the selected Asset : ', scanStrAssetDetails.logbooksList)
         let dropdownList = scanStrAssetDetails.logbooksList.map((formId) => {
           return new formConstructor(
-            allActiveFormsMap.get(formId)?.FormName,
+            allActiveFormsMap.get(formId)?.formName,
             formId
           );
         });
@@ -305,7 +308,7 @@ export default function SelfJobCreation() {
 
   // const handleAssetIdChange = debounce(updateAsset, 800); // creating a debouncing effect of 800ms
 
-  const handleMainLogbookChange = (e) => {
+  const handleMainLogbookChange = async(e) => {
     console.log("handleMainLogbookChange() called");
     setAssetIdScan("");
 
@@ -314,6 +317,20 @@ export default function SelfJobCreation() {
     const formDetails = allActiveFormsMap.get(currentLogbookKey);
     console.log("formDetails", formDetails);
     setCurrentAssetInfo({});
+
+
+    const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber
+      ,currentUser)
+    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
+    if(pendingLogBookFormDetails)
+    {
+      console.log("Pending Form Details : ",pendingLogBookFormDetails)
+      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
+      setOpenPendingJobDlg(true)
+      return;
+
+    }
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
     }
@@ -484,6 +501,7 @@ export default function SelfJobCreation() {
           snackbarMessage={snackbarMessage}
           setSnackbarMessage={setSnackbarMessage}
           currentLogbookApprover={currentLogbookApprover}
+          currentAutoJobName={currentAutoJobName}
         />
       )}
       <MultipleLogbookModal
@@ -495,6 +513,9 @@ export default function SelfJobCreation() {
         selectedLogbook={selectedLogbook}
         setSelectedLogbook={setSelectedLogbook}
         allActiveFormsMap={allActiveFormsMap}
+        setPendingJobDetailsForSelectedAsset={setPendingJobDetailsForSelectedAsset}
+        setOpenPendingJobDlg={setOpenPendingJobDlg}
+
       />
       <SelectAssetModal
         openSelectAssetModal={openSelectAssetModal}

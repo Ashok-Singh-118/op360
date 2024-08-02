@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, version } from "react";
 
 import CloseIcon from "@mui/icons-material/Close";
 import {
@@ -16,10 +16,11 @@ import Select from "@mui/material/Select";
 import { getAssetGroupTree } from "../Logbook Asset/LogbookAssetApi";
 import AssetTree from "../components/shared/tree/AssetTree.component";
 import Divider from "@mui/material/Divider";
-import { getAssetLogbooks, getpendingJobDetails } from "./SelfJobCreationAPI";
+import { getAssetLogbooks, getpendingJobDetails, getPendingJobInfoforLogbook } from "./SelfJobCreationAPI";
 import HelpIcon from "@mui/icons-material/Help";
 import SendIcon from '@mui/icons-material/Send';
 import InfoIcon from '@mui/icons-material/Info';
+import { decryptTokenId } from "../helper/AuthService";
 const style = {
   position: "absolute",
   top: "50%",
@@ -121,6 +122,19 @@ export default function SelectAssetModal({
             allActiveFormsMap.get(currentLogbook)
           );
           setCurrentLogbookInfo(allActiveFormsMap.get(currentLogbook));
+          const formDetails=allActiveFormsMap.get(currentLogbook)
+          const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
+    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
+    if(pendingLogBookFormDetails)
+    {
+      console.log("Pending Form Details : ",pendingLogBookFormDetails)
+      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
+      setOpenSelectAssetModal(false);
+      setOpenPendingJobDlg(true)
+      return;
+
+    }
           console.log('Selected Logbook : ',currentLogbook);
           setOpenSelectAssetModal(false);
           // setSelectedForm(allActiveFormsMap.get(currentLogbook))
@@ -153,15 +167,30 @@ export default function SelectAssetModal({
     }
   };
 
-  const handleLogbookDropdwonChange = (e) => {
+  const handleLogbookDropdwonChange = async(e) => {
     console.log('Current Event : ',e)
     console.log("handleLogbookDropdwonChange() called ", e.target.value);
     setSelectedLogbook(e.target.value);
     const key = e.target.value;
     const formDetails = allActiveFormsMap.get(key);
     console.log("formDetails", formDetails);
+   
+    const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
+    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
+    if(pendingLogBookFormDetails)
+    {
+      console.log("Pending Form Details : ",pendingLogBookFormDetails)
+      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
+      setOpenPendingJobDlg(true)
+      return;
+
+    }
+
+
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
+      
     }
   };
 

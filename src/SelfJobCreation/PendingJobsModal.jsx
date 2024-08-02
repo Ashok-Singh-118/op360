@@ -12,9 +12,10 @@ import { styled } from '@mui/material/styles';
 import Paper from '@mui/material/Paper';
 import dayjs from "dayjs";
 import Button from '@mui/material/Button';
-import { updateJobTime } from "./SelfJobCreationAPI";
+import { createNewAutoJob, updateJobTime } from "./SelfJobCreationAPI";
 import { useNavigate } from "react-router-dom";
 import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi";
+import { decryptTokenId } from "../helper/AuthService";
 
 
 const style = {
@@ -50,6 +51,7 @@ export default function PendingJobsModal({
   setSnackbarSeverity,
   snackbarSeverity,
   currentLogbookApprover
+  ,currentAutoJobName
 }
 
 ) {
@@ -59,6 +61,12 @@ export default function PendingJobsModal({
 
     const fetchAllTransactionsData = async () => {
       console.log('fetchAllTransactionsData() called')
+      // console.log('Current Parameters to fetch Logbook :  ',  pendingJobDetailsForSelectedAsset.jobid,
+      //   pendingJobDetailsForSelectedAsset.activityid,
+      //   pendingJobDetailsForSelectedAsset.formname,
+      //   pendingJobDetailsForSelectedAsset.logbookversion)
+
+
       let data = await getAllTransactions(
         pendingJobDetailsForSelectedAsset.jobid,
         pendingJobDetailsForSelectedAsset.activityid,
@@ -68,7 +76,7 @@ export default function PendingJobsModal({
       console.log("Current Response : ", data);
       if (data) {
         console.log("data", data);
-        setTransactionData(data[data.length - 1]);
+        setTransactionData(data);
       }
     };
     useEffect(()=>
@@ -84,6 +92,37 @@ export default function PendingJobsModal({
         }
       };
 
+      function createAutoJob(
+        jobid,
+        activityid,
+        jobname,
+        assetid,
+        assetname,
+        logbookid,
+        formname,
+        logbookversion,
+        performer,
+        reviewer,
+        status
+      ) {
+        return {
+          jobid: jobid,
+          activityid: activityid !== undefined ? activityid : null,
+          // jobname: "Auto job created by " + jobname,
+          jobname:jobname,
+          assetid: assetid !== undefined ? assetid : null,
+          assetname: assetname !== undefined ? assetname : null,
+          logbookid: logbookid,
+          formname: formname,
+          logbookversion: logbookversion,
+          performer: performer,
+          reviewer: reviewer,
+          //activitystarttime: activitystarttime,
+          status: status,
+        };
+      }
+    
+
 
       const updateJobDetails=async()=>
       {
@@ -95,6 +134,59 @@ export default function PendingJobsModal({
               setSnackbarSeverity("success")
               setSnackbarOpen(true)
               setOpenPendingJobDlg(false)
+              //Now i need to create a new instance of job and gets navigated to the logbook
+              const generateJobId = "AJ" + dayjs().format("YYYYMMDDTHHmmssSSS");
+              const generateActivityId = "AA" + dayjs().format("YYYYMMDDTHHmmssSSS");
+              console.log("Generated JobId : ", generateJobId);
+              console.log("Generated ActivityId : ", generateActivityId);
+              console.log('Current PendingJobDetails : ',pendingJobDetailsForSelectedAsset)
+              const newAutoJob = createAutoJob(
+                generateJobId,
+                generateActivityId,
+                // "info@greenwave.co.in", //Later on it will be changed dynamically ....
+                // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
+                currentAutoJobName,
+                pendingJobDetailsForSelectedAsset.nodeName,
+                pendingJobDetailsForSelectedAsset.nodeName,
+                pendingJobDetailsForSelectedAsset.logbookid,
+                pendingJobDetailsForSelectedAsset.formname,
+                pendingJobDetailsForSelectedAsset.logbookversion,
+                // "info@greenwave.co.in",
+                decryptTokenId(sessionStorage.getItem("username")),
+                currentLogbookApprover,
+                "Started"
+              );
+          
+              console.log("New Auto Job Object : ", newAutoJob);
+              const success = await createNewAutoJob(newAutoJob);
+              const currentTransactionData=await getAllTransactions(
+                generateJobId,
+                generateActivityId,
+                pendingJobDetailsForSelectedAsset.formname,
+                pendingJobDetailsForSelectedAsset.logbookversion
+              );
+              console.log('Current Transaction Data : ',currentTransactionData)
+              if(!currentTransactionData)
+              {
+                console.error('Transaction Data fetch failed !')
+                setSnackbarMessage("Error !")
+                setSnackbarSeverity("error")
+                setSnackbarOpen(true)
+                return;
+              }
+              if (success) {
+                navigate("/workflow/LogbookForm", {
+                  state: {
+                    jobId: generateJobId,
+                    activityId: generateActivityId,
+                    // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
+                    userId: currentLogbookApprover,
+                    formName: pendingJobDetailsForSelectedAsset.formname,
+                    versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+                    transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
+                  },
+                });
+              }
           }
           else{
           setSnackbarMessage("Error Updating data !")
@@ -110,6 +202,7 @@ export default function PendingJobsModal({
 
      const handleContinuePreviousLogbook = async () => {
        console.log("handleContinuePreviousLogbook() called ");
+       console.log('Current transaction : ',transactionData)
 
        const currentData = {
          jobId: pendingJobDetailsForSelectedAsset.jobid,
