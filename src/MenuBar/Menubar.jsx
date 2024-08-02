@@ -31,7 +31,7 @@ import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
 import { Container } from "react-bootstrap";
 import { Badge } from "primereact/badge";
-import { getActivityStatusCount, getCurrentUser, getMenuDetails, getNotStartedJobsCount } from "./MenubarAPI";
+import { getActivityStatusCount, getCurrentUser, getMenuDetails, getNotStartedJobsCount, getTasksToReviewCount } from "./MenubarAPI";
 import {
   getgroupnamesbyuserid,
   getPerformerStats,
@@ -124,6 +124,7 @@ export default function MiniDrawer({ children }) {
   const [allReportsLength, setAllReportsLength] = React.useState(0);
   const [performerBadge,setPerformerBadge]=React.useState(0)
   const [assignerBadge,setAssignerBadge]=React.useState(0)
+  const [taskReviewerBadge,setTaskReviewerBadge]=React.useState(0)
 
   const alReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
@@ -131,13 +132,17 @@ export default function MiniDrawer({ children }) {
     console.log("All reports length::", allReports?.length);
     setAllReportsLength(allReports?.length);
   };
-
+  const taskreviewcount=async()=>{
+    const tasksToReviewCount=await getTasksToReviewCount()
+    setTaskReviewerBadge(taskReviewerBadge)
+  }
   //UseEffects
   React.useEffect(() => {
     fetchData();
     alReportsSize();
     fetchActivitiesCount()
     fetchJobsCount()
+    
     const fetchUserDetailsByUserId = async () => {
       const currentuser = await getCurrentUser();
       console.log("Current user:", currentuser);
@@ -333,7 +338,29 @@ export default function MiniDrawer({ children }) {
                           value={assignerBadge}
                         ></Badge>
                       </div>
-                    ) : item.label === "Reports" ? (
+                    ):item.label === "Task Reviewer" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.8rem",
+                        }}
+                      >
+                        Task Reviewer
+                        <Badge
+                          style={{
+                            minWidth: "1.1rem",
+                            height: "1.1rem",
+                            lineHeight: "1.1rem",
+                          }}
+                          size="normal"
+                          severity="info"
+                          value={taskReviewerBadge}
+                        ></Badge>
+                      </div>
+                    ) 
+                    
+                    : item.label === "Reports" ? (
                       <div
                         style={{
                           display: "flex",
