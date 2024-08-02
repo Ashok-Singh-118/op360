@@ -94,7 +94,12 @@ background-color: rgb(255, 0, 0) !important;
 .MuiTableCell-root{
   /* padding: 0.5rem !important; */
 }
-
+/* .css-1ex1afd-MuiTableCell-root{
+  padding: 10px !important;
+}
+.css-1oapq7t-MuiTableCell-root{
+  padding: 12px !important;
+} */
 .HeaderStyle.p-column-filter-menu {
   display: inline-flex;
   margin-left: 0;
