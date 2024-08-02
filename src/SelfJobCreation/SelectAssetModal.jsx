@@ -84,6 +84,7 @@ export default function SelectAssetModal({
    
     setFirstRender(true);
     const assetId = node.id;
+    setSelectedLogbook('')
     // const scanStrAssetDetails = await getAssetLogbooks(assetId);
     // console.log("Selected Asset Details : ", scanStrAssetDetails);
      //*Selected node is the Asset itself
@@ -147,11 +148,13 @@ export default function SelectAssetModal({
           setLogbookDropdownList(newDropdownList);
         }
         // console.log("****",allActiveFormsMap.get("86"))
+        
       }
     }
   };
 
   const handleLogbookDropdwonChange = (e) => {
+    console.log('Current Event : ',e)
     console.log("handleLogbookDropdwonChange() called ", e.target.value);
     setSelectedLogbook(e.target.value);
     const key = e.target.value;
@@ -258,7 +261,7 @@ export default function SelectAssetModal({
                   >
                     {logbookDropdownList &&
                       logbookDropdownList.map((data, index) => (
-                        <MenuItem key={index} value={data.formID}>
+                        <MenuItem key={index} value={data.formId}>
                           {data.formName}
                         </MenuItem>
                       ))}
