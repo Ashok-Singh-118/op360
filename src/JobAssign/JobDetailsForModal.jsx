@@ -515,6 +515,12 @@ const JobDetailForModal = ({
       }
       if (selectedAssetData) {
         setAssetDataFromDb(selectedAssetData);
+        if(selectedAssetData.length===0)
+        {
+          setSeverityText("No Task found !");
+      setSeverityType("error");
+      setSnackbarOpen(true);
+        }
         
       }
     }
@@ -767,7 +773,8 @@ const JobDetailForModal = ({
                   {assetgroup?.taskName}
                 </MenuItem>
               ))}
-              {assetDataFromDb?.length === 0 && <LinearProgress />}
+              {/* {assetDataFromDb?.length === 0 && <LinearProgress />} */}
+
             </Select>
           </FormControl>
         </Grid>
