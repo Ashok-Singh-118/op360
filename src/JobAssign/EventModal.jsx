@@ -637,7 +637,9 @@ export default function EventModal({
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
   //   Job has started !
   // </Typography>
-  <Chip  variant="outlined" color='warning' label='Job has started !'></Chip>
+  <div style={{paddingBottom :'1rem'}}>
+  <Chip   variant="outlined" color='warning' label='Job has started !'></Chip>
+  </div>
 )}
 {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>

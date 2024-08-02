@@ -10,479 +10,91 @@ import ReactFlow, {
 } from "reactflow";
 import "./reactflow.css";
 import { TextField, Button, Box } from "@mui/material";
-import { animate } from "framer-motion";
+
+// Utility Functions
+const calculateNodeSequences = (nodes, edges) => {
+  const nodeLevels = {};
+  const queue = [];
+
+  // Find all root nodes (nodes with no incoming edges)
+  nodes.forEach((node) => {
+    const hasIncomingEdges = edges.some((edge) => edge.target === node.id);
+    if (!hasIncomingEdges) {
+      nodeLevels[node.id] = 1;
+      queue.push(node.id);
+    }
+  });
+
+  // Perform BFS to assign levels
+  while (queue.length > 0) {
+    const currentNodeId = queue.shift();
+    const currentLevel = nodeLevels[currentNodeId];
+
+    edges.forEach((edge) => {
+      if (edge.source === currentNodeId) {
+        nodeLevels[edge.target] = currentLevel + 1;
+        queue.push(edge.target);
+      }
+    });
+  }
+
+  // Update nodes with their sequence levels
+  const newNodes = nodes.map((node) => ({
+    ...node,
+    data: {
+      ...node.data,
+      sequence: nodeLevels[node.id] || "",
+    },
+  }));
+
+  return newNodes;
+};
+
+const hasCycle = (nodes, edges, newEdge) => {
+  const { source, target } = newEdge;
+  const graph = {};
+
+  nodes.forEach((node) => {
+    graph[node.id] = [];
+  });
+
+  edges.forEach((edge) => {
+    graph[edge.source].push(edge.target);
+  });
+
+  graph[source].push(target);
+
+  const visited = new Set();
+  const stack = new Set();
+
+  const dfs = (node) => {
+    if (!visited.has(node)) {
+      visited.add(node);
+      stack.add(node);
+
+      for (const neighbor of graph[node]) {
+        if (!visited.has(neighbor) && dfs(neighbor)) {
+          return true;
+        } else if (stack.has(neighbor)) {
+          return true;
+        }
+      }
+    }
+
+    stack.delete(node);
+    return false;
+  };
+
+  return dfs(source);
+};
 
 const DeleteEdgeDrop = () => {
-  const activityconnections = [
-    {
-      taskId: "T20240716T120008897",
-      source: "Act 1",
-      sourceId: "A20240716T120913736",
-      target: "Act 3",
-      targetId: "A20240716T121238791",
-    },
-    {
-      taskId: "T20240716T120008897",
-      source: "Act 2",
-      sourceId: "A20240716T121135937",
-      target: "Act 3",
-      targetId: "A20240716T121238791",
-    },
-    {
-      taskId: "T20240716T120008897",
-      source: "Act 3",
-      sourceId: "A20240716T121238791",
-      target: "Act 4",
-      targetId: "A20240716T121307527",
-    },
-    {
-      taskId: "T20240716T120008897",
-      source: "Act 3",
-      sourceId: "A20240716T121238791",
-      target: "Act 5",
-      targetId: "A20240716T121613835",
-    },
-    {
-      taskId: "T20240716T120008897",
-      source: "Act 4",
-      sourceId: "A20240716T121307527",
-      target: "Act 6 ",
-      targetId: "A20240716T121700699",
-    },
-    {
-      taskId: "T20240716T120008897",
-      source: "Act 5",
-      sourceId: "A20240716T121613835",
-      target: "Act 6 ",
-      targetId: "A20240716T121700699",
-    },
-    {
-      taskId: "T20240716T120008897",
-      source: "Act 6 ",
-      sourceId: "A20240716T121700699",
-      target: "Act 7",
-      targetId: "A20240716T121750392",
-    },
-  ];
-  const acticityList = [
-    {
-      taskId: "T20240716T120008897",
-      taskName: null,
-      jobId: null,
-      activityId: "A20240716T120913736",
-      activityName: "Act 1",
-      sequence: 1,
-      logbook: "Fiama L&J Smooth Skin SG Bulk",
-      duration: 5,
-      xPos: -330.0,
-      yPos: 150.0,
-      performer: null,
-      approver: null,
-      scheduledActivityStartTime: null,
-      scheduledActivityEndTime: null,
-      actualActivityStartTime: null,
-      actualActivityEndTime: null,
-      notBelongToPerformer: false,
-      notBelongToApprover: false,
-      actvityStatus: null,
-      transactionId: null,
-      creationTime: "2024-07-16 06:39:13.737",
-      activityAbrv: "a1",
-      available: true,
-      assetAvailable: true,
-      actualActvtyStrt: null,
-      actualActvtEnd: null,
-      reviewerActivityStartTime: null,
-      reviewerActivityStopTime: null,
-      remarks: null,
-      assetId: "A20240716061645794,A20240716061931091,A20240716062604718",
-      assetName: "Filling,Capping,Filling",
-      assetIDList: [
-        "A20240716061645794",
-        "A20240716061931091",
-        "A20240716062604718",
-      ],
-      assetNameList: ["Filling", "Capping", "Filling"],
-      groupOrDept: false,
-      groupOrDeptName: null,
-      performerType: null,
-      completedActivity: 0,
-      pendingActivity: 0,
-      rejectedActivity: 0,
-      date: null,
-      actvtCount: 0,
-      actFile: null,
-      buffer: 0,
-      delayDueToBuffer: null,
-      enforce: false,
-      booleanForActivityStatus: false,
-      disable: false,
-      disableForAction: false,
-      selectedAssetList: null,
-      selectedAssetIdsList: null,
-      userGroup: "Admin",
-      userDept: "Software",
-      tenantId: "t1",
-      actAbrv: "a1",
-      actvityBtnDisbleForActvtOrder: false,
-      actvityBtnDisableOnCompletion: false,
-    },
-    {
-      taskId: "T20240716T120008897",
-      taskName: null,
-      jobId: null,
-      activityId: "A20240716T121135937",
-      activityName: "Act 2",
-      sequence: 1,
-      logbook: "Fiama L&J Smooth Skin SG Bulk",
-      duration: 6,
-      xPos: -120.0,
-      yPos: 150.0,
-      performer: null,
-      approver: null,
-      scheduledActivityStartTime: null,
-      scheduledActivityEndTime: null,
-      actualActivityStartTime: null,
-      actualActivityEndTime: null,
-      notBelongToPerformer: false,
-      notBelongToApprover: false,
-      actvityStatus: null,
-      transactionId: null,
-      creationTime: "2024-07-16 06:41:35.94",
-      activityAbrv: "a2",
-      available: true,
-      assetAvailable: true,
-      actualActvtyStrt: null,
-      actualActvtEnd: null,
-      reviewerActivityStartTime: null,
-      reviewerActivityStopTime: null,
-      remarks: null,
-      assetId: "A20240716062015051,A20240716061931091",
-      assetName: "Bottling,Capping",
-      assetIDList: ["A20240716062015051", "A20240716061931091"],
-      assetNameList: ["Bottling", "Capping"],
-      groupOrDept: false,
-      groupOrDeptName: null,
-      performerType: null,
-      completedActivity: 0,
-      pendingActivity: 0,
-      rejectedActivity: 0,
-      date: null,
-      actvtCount: 0,
-      actFile: null,
-      buffer: 0,
-      delayDueToBuffer: null,
-      enforce: false,
-      booleanForActivityStatus: false,
-      disable: false,
-      disableForAction: false,
-      selectedAssetList: null,
-      selectedAssetIdsList: null,
-      userGroup: "Admin",
-      userDept: "Software",
-      tenantId: "t1",
-      actAbrv: "a2",
-      actvityBtnDisbleForActvtOrder: false,
-      actvityBtnDisableOnCompletion: false,
-    },
-    {
-      taskId: "T20240716T120008897",
-      taskName: null,
-      jobId: null,
-      activityId: "A20240716T121238791",
-      activityName: "Act 3",
-      sequence: 2,
-      logbook: "BL-1-ULB-CLSFMT-01-00",
-      duration: 7,
-      xPos: -225.0,
-      yPos: 285.0,
-      performer: null,
-      approver: null,
-      scheduledActivityStartTime: null,
-      scheduledActivityEndTime: null,
-      actualActivityStartTime: null,
-      actualActivityEndTime: null,
-      notBelongToPerformer: false,
-      notBelongToApprover: false,
-      actvityStatus: null,
-      transactionId: null,
-      creationTime: "2024-07-16 06:42:38.79",
-      activityAbrv: "a3",
-      available: true,
-      assetAvailable: true,
-      actualActvtyStrt: null,
-      actualActvtEnd: null,
-      reviewerActivityStartTime: null,
-      reviewerActivityStopTime: null,
-      remarks: null,
-      assetId: "A20240716062604718,A20240716062704428",
-      assetName: "Filling,Bottling",
-      assetIDList: ["A20240716062604718", "A20240716062704428"],
-      assetNameList: ["Filling", "Bottling"],
-      groupOrDept: false,
-      groupOrDeptName: null,
-      performerType: null,
-      completedActivity: 0,
-      pendingActivity: 0,
-      rejectedActivity: 0,
-      date: null,
-      actvtCount: 0,
-      actFile: null,
-      buffer: 0,
-      delayDueToBuffer: null,
-      enforce: true,
-      booleanForActivityStatus: false,
-      disable: false,
-      disableForAction: false,
-      selectedAssetList: null,
-      selectedAssetIdsList: null,
-      userGroup: "Admin",
-      userDept: "Software",
-      tenantId: "t1",
-      actAbrv: "a3",
-      actvityBtnDisbleForActvtOrder: false,
-      actvityBtnDisableOnCompletion: false,
-    },
-    {
-      taskId: "T20240716T120008897",
-      taskName: null,
-      jobId: null,
-      activityId: "A20240716T121307527",
-      activityName: "Act 4",
-      sequence: 3,
-      logbook: "Fiama Fresh Essential Oil Demo",
-      duration: 5,
-      xPos: -330.0,
-      yPos: 390.0,
-      performer: null,
-      approver: null,
-      scheduledActivityStartTime: null,
-      scheduledActivityEndTime: null,
-      actualActivityStartTime: null,
-      actualActivityEndTime: null,
-      notBelongToPerformer: false,
-      notBelongToApprover: false,
-      actvityStatus: null,
-      transactionId: null,
-      creationTime: "2024-07-16 06:43:07.527",
-      activityAbrv: "a4",
-      available: true,
-      assetAvailable: true,
-      actualActvtyStrt: null,
-      actualActvtEnd: null,
-      reviewerActivityStartTime: null,
-      reviewerActivityStopTime: null,
-      remarks: null,
-      assetId: "A20240716061931091",
-      assetName: "Capping",
-      assetIDList: ["A20240716061931091"],
-      assetNameList: ["Capping"],
-      groupOrDept: false,
-      groupOrDeptName: null,
-      performerType: null,
-      completedActivity: 0,
-      pendingActivity: 0,
-      rejectedActivity: 0,
-      date: null,
-      actvtCount: 0,
-      actFile: null,
-      buffer: 0,
-      delayDueToBuffer: null,
-      enforce: false,
-      booleanForActivityStatus: false,
-      disable: false,
-      disableForAction: false,
-      selectedAssetList: null,
-      selectedAssetIdsList: null,
-      userGroup: "Admin",
-      userDept: "Software",
-      tenantId: "t1",
-      actAbrv: "a4",
-      actvityBtnDisbleForActvtOrder: false,
-      actvityBtnDisableOnCompletion: false,
-    },
-    {
-      taskId: "T20240716T120008897",
-      taskName: null,
-      jobId: null,
-      activityId: "A20240716T121613835",
-      activityName: "Act 5",
-      sequence: 3,
-      logbook: "BL-1-ULB-CLSFMT-01-00",
-      duration: 10,
-      xPos: -135.0,
-      yPos: 390.0,
-      performer: null,
-      approver: null,
-      scheduledActivityStartTime: null,
-      scheduledActivityEndTime: null,
-      actualActivityStartTime: null,
-      actualActivityEndTime: null,
-      notBelongToPerformer: false,
-      notBelongToApprover: false,
-      actvityStatus: null,
-      transactionId: null,
-      creationTime: "2024-07-16 06:46:13.837",
-      activityAbrv: "a5",
-      available: true,
-      assetAvailable: true,
-      actualActvtyStrt: null,
-      actualActvtEnd: null,
-      reviewerActivityStartTime: null,
-      reviewerActivityStopTime: null,
-      remarks: null,
-      assetId: "A20240716061645794",
-      assetName: "Filling",
-      assetIDList: ["A20240716061645794"],
-      assetNameList: ["Filling"],
-      groupOrDept: false,
-      groupOrDeptName: null,
-      performerType: null,
-      completedActivity: 0,
-      pendingActivity: 0,
-      rejectedActivity: 0,
-      date: null,
-      actvtCount: 0,
-      actFile: null,
-      buffer: 0,
-      delayDueToBuffer: null,
-      enforce: false,
-      booleanForActivityStatus: false,
-      disable: false,
-      disableForAction: false,
-      selectedAssetList: null,
-      selectedAssetIdsList: null,
-      userGroup: "Admin",
-      userDept: "Software",
-      tenantId: "t1",
-      actAbrv: "a5",
-      actvityBtnDisbleForActvtOrder: false,
-      actvityBtnDisableOnCompletion: false,
-    },
-    {
-      taskId: "T20240716T120008897",
-      taskName: null,
-      jobId: null,
-      activityId: "A20240716T121700699",
-      activityName: "Act 6 ",
-      sequence: 4,
-      logbook: "Fiama Fresh Essential Oil Demo",
-      duration: 60,
-      xPos: -225.0,
-      yPos: 510.0,
-      performer: null,
-      approver: null,
-      scheduledActivityStartTime: null,
-      scheduledActivityEndTime: null,
-      actualActivityStartTime: null,
-      actualActivityEndTime: null,
-      notBelongToPerformer: false,
-      notBelongToApprover: false,
-      actvityStatus: null,
-      transactionId: null,
-      creationTime: "2024-07-16 06:47:00.7",
-      activityAbrv: "a6",
-      available: true,
-      assetAvailable: true,
-      actualActvtyStrt: null,
-      actualActvtEnd: null,
-      reviewerActivityStartTime: null,
-      reviewerActivityStopTime: null,
-      remarks: null,
-      assetId: "A20240716061931091,A20240716062704428",
-      assetName: "Capping,Bottling",
-      assetIDList: ["A20240716061931091", "A20240716062704428"],
-      assetNameList: ["Capping", "Bottling"],
-      groupOrDept: false,
-      groupOrDeptName: null,
-      performerType: null,
-      completedActivity: 0,
-      pendingActivity: 0,
-      rejectedActivity: 0,
-      date: null,
-      actvtCount: 0,
-      actFile: null,
-      buffer: 0,
-      delayDueToBuffer: null,
-      enforce: true,
-      booleanForActivityStatus: false,
-      disable: false,
-      disableForAction: false,
-      selectedAssetList: null,
-      selectedAssetIdsList: null,
-      userGroup: "Admin",
-      userDept: "Software",
-      tenantId: "t1",
-      actAbrv: "a6",
-      actvityBtnDisbleForActvtOrder: false,
-      actvityBtnDisableOnCompletion: false,
-    },
-    {
-      taskId: "T20240716T120008897",
-      taskName: null,
-      jobId: null,
-      activityId: "A20240716T121750392",
-      activityName: "Act 7",
-      sequence: 5,
-      logbook: "Fiama Fresh Essential Oil Demo",
-      duration: 7,
-      xPos: -225.0,
-      yPos: 630.0,
-      performer: null,
-      approver: null,
-      scheduledActivityStartTime: null,
-      scheduledActivityEndTime: null,
-      actualActivityStartTime: null,
-      actualActivityEndTime: null,
-      notBelongToPerformer: false,
-      notBelongToApprover: false,
-      actvityStatus: null,
-      transactionId: null,
-      creationTime: "2024-07-16 06:47:50.393",
-      activityAbrv: "a7",
-      available: true,
-      assetAvailable: true,
-      actualActvtyStrt: null,
-      actualActvtEnd: null,
-      reviewerActivityStartTime: null,
-      reviewerActivityStopTime: null,
-      remarks: null,
-      assetId: "A20240716062604718,A20240716062015051",
-      assetName: "Filling,Bottling",
-      assetIDList: ["A20240716062604718", "A20240716062015051"],
-      assetNameList: ["Filling", "Bottling"],
-      groupOrDept: false,
-      groupOrDeptName: null,
-      performerType: null,
-      completedActivity: 0,
-      pendingActivity: 0,
-      rejectedActivity: 0,
-      date: null,
-      actvtCount: 0,
-      actFile: null,
-      buffer: 0,
-      delayDueToBuffer: null,
-      enforce: false,
-      booleanForActivityStatus: false,
-      disable: false,
-      disableForAction: false,
-      selectedAssetList: null,
-      selectedAssetIdsList: null,
-      userGroup: "Admin",
-      userDept: "Software",
-      tenantId: "t1",
-      actAbrv: "a7",
-      actvityBtnDisbleForActvtOrder: false,
-      actvityBtnDisableOnCompletion: false,
-    },
-  ];
+  const activityconnections = [];
+  const acticityList = [];
 
   const nodesData = acticityList.map((activity) => ({
     id: activity.activityId,
-    // name: activity.activityName,
     data: { label: activity.activityName },
-    // x: activity?.xPos !== undefined ? activity.xPos : 0,
-    // y: activity.yPos,
     position: { x: activity.xPos, y: activity.yPos },
   }));
 
@@ -493,53 +105,12 @@ const DeleteEdgeDrop = () => {
     animated: true,
   }));
 
-  // const initialNodes = [nodesData];
-  // const initialEdges = [linksData];
-
   const [nodes, setNodes, onNodesChange] = useNodesState(nodesData);
   const [edges, setEdges, onEdgesChange] = useEdgesState(linksData);
   const reconnectDone = useRef(true);
   const [nodeName, setNodeName] = useState("");
   const [nodeId, setNodeId] = useState("");
   const [selectedNodeId, setSelectedNodeId] = useState(null);
-
-  const calculateNodeSequences = (nodes, edges) => {
-    const nodeLevels = {};
-    const queue = [];
-
-    // Find all root nodes (nodes with no incoming edges)
-    nodes.forEach((node) => {
-      const hasIncomingEdges = edges.some((edge) => edge.target === node.id);
-      if (!hasIncomingEdges) {
-        nodeLevels[node.id] = 1;
-        queue.push(node.id);
-      }
-    });
-
-    // Perform BFS to assign levels
-    while (queue.length > 0) {
-      const currentNodeId = queue.shift();
-      const currentLevel = nodeLevels[currentNodeId];
-
-      edges.forEach((edge) => {
-        if (edge.source === currentNodeId) {
-          nodeLevels[edge.target] = currentLevel + 1;
-          queue.push(edge.target);
-        }
-      });
-    }
-
-    // Update nodes with their sequence levels
-    const newNodes = nodes.map((node) => ({
-      ...node,
-      data: {
-        ...node.data,
-        sequence: nodeLevels[node.id] || "",
-      },
-    }));
-
-    return newNodes;
-  };
 
   useEffect(() => {
     console.log("Node Details : ", nodes);
@@ -561,6 +132,12 @@ const DeleteEdgeDrop = () => {
           targetName: targetNode?.data.label || "",
         },
       };
+
+      if (hasCycle(nodes, edges, newEdge)) {
+        console.log("Circuit present, edge not added");
+        return;
+      }
+
       const newEdges = addEdge(newEdge, edges);
       setEdges(newEdges);
       setNodes((nds) => calculateNodeSequences(nds, newEdges));
@@ -585,6 +162,12 @@ const DeleteEdgeDrop = () => {
           targetName: targetNode?.data.label || "",
         },
       };
+
+      if (hasCycle(nodes, edges, newEdge)) {
+        console.log("Circuit present, edge not reconnected");
+        return;
+      }
+
       const newEdges = reconnectEdge(oldEdge, newEdge, edges);
       setEdges(newEdges);
       setNodes((nds) => calculateNodeSequences(nds, newEdges));
@@ -650,39 +233,6 @@ const DeleteEdgeDrop = () => {
     }
   }, [selectedNodeId, nodes, edges, setNodes, setEdges]);
 
-  const checkConnections = () => {
-    if (nodes.length === 1) {
-      console.log("No need to check");
-      return;
-    }
-
-    const visited = new Set();
-    const queue = [nodes[0].id];
-
-    while (queue.length > 0) {
-      const currentNodeId = queue.shift();
-      if (!visited.has(currentNodeId)) {
-        visited.add(currentNodeId);
-        edges.forEach((edge) => {
-          if (edge.source === currentNodeId && !visited.has(edge.target)) {
-            queue.push(edge.target);
-          } else if (
-            edge.target === currentNodeId &&
-            !visited.has(edge.source)
-          ) {
-            queue.push(edge.source);
-          }
-        });
-      }
-    }
-
-    if (visited.size === nodes.length) {
-      console.log("All nodes are connected");
-    } else {
-      console.log("All nodes should be connected with any node");
-    }
-  };
-
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
@@ -707,13 +257,6 @@ const DeleteEdgeDrop = () => {
         <Button variant="contained" color="error" onClick={deleteNode}>
           Delete Node
         </Button>
-        <Button
-          variant="contained"
-          color="secondary"
-          onClick={checkConnections}
-        >
-          Check Connection
-        </Button>
       </Box>
       <ReactFlow
         nodes={nodes}
@@ -735,7 +278,6 @@ const DeleteEdgeDrop = () => {
             <EdgeText
               x={100}
               y={100}
-              
               labelStyle={{ fill: "white" }}
               labelShowBg
               labelBgStyle={{ fill: "red" }}
@@ -768,7 +310,7 @@ const DeleteEdgeDrop = () => {
           </defs>
         </svg>
         <Controls />
-        <Background></Background>
+        <Background />
       </ReactFlow>
     </div>
   );

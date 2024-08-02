@@ -64,7 +64,7 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.2rem;
 }
 
-/* Date Table */
+/* Primereact Date Table */
 .p-datatable .p-datatable-header {
   padding: 0.5rem 0.5rem;
   font-size: 0.87rem;
@@ -90,11 +90,16 @@ background-color: rgb(255, 0, 0) !important;
 .UserGroupdataTableStyle .p-datatable-wrapper {
   height: 25rem !important;
 }
+/* MUI DateTable */
+.MuiTableCell-root{
+  /* padding: 0.5rem !important; */
+}
 
 .HeaderStyle.p-column-filter-menu {
   display: inline-flex;
   margin-left: 0;
 }
+
 .newresetDialog.p-dialog{
   box-shadow: none !important;
   height: 21.5rem;

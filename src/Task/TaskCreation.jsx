@@ -23,6 +23,7 @@ import "primereact/resources/themes/saga-blue/theme.css";
 import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 
+import PlaylistAddIcon from "@mui/icons-material/PlaylistAdd";
 import "./taskCreation.css";
 import AddIcon from "@mui/icons-material/Add";
 import { Button } from "primereact/button";
@@ -98,6 +99,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [minutes, setMinutes] = useState(0);
   const [hours, setHours] = useState(0);
   const [buffer, setBuffer] = useState(0);
+  const [taskTotalDuration, setTaskTotalDuration] = useState(0);
   const [assetGroups, setAssetGroups] = useState([]);
   const [taskList, setTaskList] = useState([]);
   const [logbookOptions, setLogbookOptions] = useState([]);
@@ -890,6 +892,22 @@ export default function TaskCreation({ dbTaskDetails }) {
       activityList: updatedActivityList,
     };
 
+    const sequenceDurationMap = updatedActivityList.reduce((acc, activity) => {
+      const { sequence, duration } = activity;
+      if (!acc[sequence] || acc[sequence] < duration) {
+        acc[sequence] = duration;
+      }
+      return acc;
+    }, {});
+
+    const totalDuration = Object.values(sequenceDurationMap).reduce(
+      (sum, duration) => sum + duration,
+      0
+    );
+    console.log("Task Total Duration : ", totalDuration);
+
+    setTaskTotalDuration(totalDuration);
+
     console.log("New Json : ", parsed);
     const apiStatus1 = await handleSaveActivityConnections(edgesList);
     // await handleSaveTask(parsed);
@@ -1438,6 +1456,26 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
   };
 
+  const deleteNode = () => {
+    if (selectedNodeId) {
+      const newNodes = nodes.filter((node) => node.id !== selectedNodeId);
+      const newEdges = edges.filter(
+        (edge) =>
+          edge.source !== selectedNodeId && edge.target !== selectedNodeId
+      );
+      setNodes(newNodes);
+      setEdges(newEdges);
+      setSelectedNodeId(null);
+      const updatedActivityList = activityList.filter(
+        (activity) => activity.activityId !== selectedNodeId
+      );
+      console.log("Updated Activity after delete : ", updatedActivityList);
+      setActivityList(updatedActivityList);
+      setTaskDetails({ ...taskDetails, activityList: updatedActivityList });
+      handleOnCancelClick();
+    }
+  };
+
   const handleSaveForApproval = async () => {
     const updatedData = { ...taskDetails, status: "Pending" };
     console.log("status chnage : ", updatedData);
@@ -1679,9 +1717,23 @@ export default function TaskCreation({ dbTaskDetails }) {
                             columnGap: "0.6rem",
                           }}
                         >
-                          <Typography fontWeight="bold" fontSize="0.85rem">
+                          <div class="fadeoutdown animation-duration-300 ">
+                            <Tooltip title="Home" placement="top">
+                              <IconButton
+                                color="info"
+                                aria-label="home"
+                                size="large"
+                                onClick={() => {
+                                  setShowCreation(false);
+                                }}
+                              >
+                                <HomeIcon />
+                              </IconButton>
+                            </Tooltip>
+                          </div>
+                          {/* <Typography fontWeight="bold" fontSize="0.85rem">
                             Task Name{" "}
-                          </Typography>
+                          </Typography> */}
                           <Chip label={dbTaskDetails.taskName} />
                         </div>
                       ) : (
@@ -1702,25 +1754,16 @@ export default function TaskCreation({ dbTaskDetails }) {
                           rounded
                           size="small"
                           severity="help"
+                          icon={
+                            <>
+                              <PlaylistAddIcon />
+                            </>
+                          }
                           onClick={() => setDlgVisible(true)}
                         >
                           Add Activity
                         </Button>
                       ) : null}
-                      <div class="fadeoutdown animation-duration-300 ">
-                        <Tooltip title="Close" placement="top">
-                          <IconButton
-                            color="error"
-                            aria-label="home"
-                            size="large"
-                            onClick={() => {
-                              setShowCreation(false);
-                            }}
-                          >
-                            <CancelRoundedIcon />
-                          </IconButton>
-                        </Tooltip>
-                      </div>
                     </div>
                   </div>
                   <Divider />
@@ -2038,15 +2081,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Chip
                                   color="info"
                                   size="small"
-                                  label={
-                                    taskDetails
-                                      ? taskDetails.activityList.reduce(
-                                          (total, activity) =>
-                                            (total += activity.duration),
-                                          0
-                                        )
-                                      : ""
-                                  }
+                                  label={taskTotalDuration}
                                 />
                               </Grid>
                             </Grid>
@@ -2171,9 +2206,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                             className="font-bold"
                             style={{ display: "flex", alignItems: "center" }}
                           >
-                            <Typography fontWeight="700">
+                            {/* <Typography fontWeight="700">
                               {"Activity Name      "}
-                            </Typography>
+                            </Typography> */}
                             <Chip label={updatedActivityName} />
                           </div>
 
@@ -2183,7 +2218,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                               text
                               icon="pi pi-trash"
                               severity="danger"
-                              // onClick={updateNodeName}
+                              onClick={deleteNode}
                             ></Button>
                           </Tooltip>
                         </div>
