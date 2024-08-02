@@ -15,6 +15,7 @@ import {
   TableCell,
   TableContainer,
   TableHead,
+  TablePagination,
   TableRow,
   TextField,
   Typography,
@@ -1321,6 +1322,28 @@ const downloadFile = (byteArray, fileName, mimeType) => {
   document.body.removeChild(link);
 };
 
+const handleChangePage = (event, newPage, setPage) => {
+  setPage(newPage);
+};
+
+const handleChangeRowsPerPage = (event, setRowsPerPage, setPage) => {
+  setRowsPerPage(+event.target.value);
+  setPage(0);
+};
+
+const handleChangePageRemarksTable = (event, newPage, setPage) => {
+  setPage(newPage);
+};
+
+const handleChangeRowsPerPageRemarksTable = (
+  event,
+  setRowsPerPage,
+  setPage
+) => {
+  setRowsPerPage(+event.target.value);
+  setPage(0);
+};
+
 // function LogbookForm({
 //   jobId,
 //   activityId,
@@ -1354,6 +1377,10 @@ function LogbookForm() {
   const [cellChanges, setCellChanges] = useState([]);
   const [newTransacData, setNewTransacData] = useState({});
   const [transactionData, setTransactionData] = useState(state.transactionData);
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [pageRemarksTable, setPageRemarksTable] = React.useState(0);
+  const [rowsPerPageTable, setRowsPerPageTable] = React.useState(10);
 
   // const [pollObj, setPollObj] = useState([
   // {
@@ -1994,8 +2021,12 @@ function LogbookForm() {
             {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
               Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
             </Typography> */}
-            <TableContainer component={Paper} sx={{ mt: 2 }}>
-              <Table sx={{ minWidth: 700 }} aria-label="customized table">
+            <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 440 }}>
+              <Table
+                stickyHeader
+                sx={{ minWidth: 700 }}
+                aria-label="customized table"
+              >
                 <TableHead>
                   <TableRow>
                     <StyledTableCell>TransactionId</StyledTableCell>
@@ -2008,28 +2039,43 @@ function LogbookForm() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {cellHistoryRows.map((row) => (
-                    <StyledTableRow key={row.transactionId}>
-                      <StyledTableCell component="th" scope="row">
-                        {row.transactionId}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">
-                        {row.timestamp}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">
-                        {row.userid}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">
-                        {row.value}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">
-                        {row.reason}
-                      </StyledTableCell>
-                    </StyledTableRow>
-                  ))}
+                  {cellHistoryRows
+                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                    .map((row) => (
+                      <StyledTableRow key={row.transactionId}>
+                        <StyledTableCell component="th" scope="row">
+                          {row.transactionId}
+                        </StyledTableCell>
+                        <StyledTableCell align="right">
+                          {row.timestamp}
+                        </StyledTableCell>
+                        <StyledTableCell align="right">
+                          {row.userid}
+                        </StyledTableCell>
+                        <StyledTableCell align="right">
+                          {row.value}
+                        </StyledTableCell>
+                        <StyledTableCell align="right">
+                          {row.reason}
+                        </StyledTableCell>
+                      </StyledTableRow>
+                    ))}
                 </TableBody>
               </Table>
             </TableContainer>
+            <TablePagination
+              rowsPerPageOptions={[10, 25, 100]}
+              component="div"
+              count={cellHistoryRows.length}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onPageChange={(event, newPage) =>
+                handleChangePage(event, newPage, setPage)
+              }
+              onRowsPerPageChange={(event) =>
+                handleChangeRowsPerPage(event, setRowsPerPage, setPage)
+              }
+            />
           </Box>
         </Modal>
         <Modal
@@ -2046,50 +2092,80 @@ function LogbookForm() {
             {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
               Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
             </Typography> */}
-            <TableContainer component={Paper} sx={{ mt: 2 }}>
-              <Table sx={{ minWidth: 700 }} aria-label="customized table">
+            <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 400 }}>
+              <Table
+                stickyHeader
+                sx={{ minWidth: 700 }}
+                aria-label="customized table"
+              >
                 <TableHead>
                   <TableRow>
                     <StyledTableCell>Cell Id</StyledTableCell>
-                    <StyledTableCell align="right">Old Value</StyledTableCell>
-                    <StyledTableCell align="right">New Value</StyledTableCell>
-                    <StyledTableCell align="right">Remarks</StyledTableCell>
+                    <StyledTableCell align="left">Old Value</StyledTableCell>
+                    <StyledTableCell align="left">New Value</StyledTableCell>
+                    <StyledTableCell align="center">Remarks</StyledTableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {cellChanges.map((row) => (
-                    <StyledTableRow key={row.cellId}>
-                      <StyledTableCell component="th" scope="row">
-                        {row.cellId}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">
-                        {row.oldValue}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">
-                        {row.newValue}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">
-                        <TextField
-                          label="Enter Remarks" //{elem.aliasId}
-                          // value={elem.value ? elem.value : ""}
-                          defaultValue={row.remarks ? row.remarks : ""}
-                          multiline
-                          rows={1}
-                          variant="outlined"
-                          onChange={(e) =>
-                            onRemarksChange(e, row, setCellChanges)
-                          }
-                          // onBlur={() => onCellValueChange(col)}
-                          type="text"
-                          //   disabled={elem.disabled}
-                          //   required={elem.requiredfield}
-                        />
-                      </StyledTableCell>
-                    </StyledTableRow>
-                  ))}
+                  {cellChanges
+                    .slice(
+                      pageRemarksTable * rowsPerPageTable,
+                      pageRemarksTable * rowsPerPageTable + rowsPerPageTable
+                    )
+                    .map((row) => (
+                      <StyledTableRow key={row.cellId}>
+                        <StyledTableCell component="th" scope="row">
+                          {row.cellId}
+                        </StyledTableCell>
+                        <StyledTableCell align="left">
+                          {row.oldValue}
+                        </StyledTableCell>
+                        <StyledTableCell align="left">
+                          {row.newValue}
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          <TextField
+                            label="Enter Remarks" //{elem.aliasId}
+                            // value={elem.value ? elem.value : ""}
+                            defaultValue={row.remarks ? row.remarks : ""}
+                            multiline
+                            rows={1}
+                            variant="outlined"
+                            onChange={(e) =>
+                              onRemarksChange(e, row, setCellChanges)
+                            }
+                            // onBlur={() => onCellValueChange(col)}
+                            type="text"
+                            //   disabled={elem.disabled}
+                            //   required={elem.requiredfield}
+                          />
+                        </StyledTableCell>
+                      </StyledTableRow>
+                    ))}
                 </TableBody>
               </Table>
             </TableContainer>
+            <TablePagination
+              rowsPerPageOptions={[10, 25, 100]}
+              component="div"
+              count={cellChanges.length}
+              rowsPerPage={rowsPerPageTable}
+              page={pageRemarksTable}
+              onPageChange={(event, newPage) =>
+                handleChangePageRemarksTable(
+                  event,
+                  newPage,
+                  setPageRemarksTable
+                )
+              }
+              onRowsPerPageChange={(event) =>
+                handleChangeRowsPerPageRemarksTable(
+                  event,
+                  setRowsPerPageTable,
+                  setPageRemarksTable
+                )
+              }
+            />
             <Box
               sx={{
                 mt: 2,
