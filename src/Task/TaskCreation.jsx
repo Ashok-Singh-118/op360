@@ -527,7 +527,43 @@ export default function TaskCreation({ dbTaskDetails }) {
 
     return newNodes;
   };
+  const hasCycle = (nodes, edges, newEdge) => {
+    const { source, target } = newEdge;
+    const graph = {};
 
+    nodes.forEach((node) => {
+      graph[node.id] = [];
+    });
+
+    edges.forEach((edge) => {
+      graph[edge.source].push(edge.target);
+    });
+
+    graph[source].push(target);
+
+    const visited = new Set();
+    const stack = new Set();
+
+    const dfs = (node) => {
+      if (!visited.has(node)) {
+        visited.add(node);
+        stack.add(node);
+
+        for (const neighbor of graph[node]) {
+          if (!visited.has(neighbor) && dfs(neighbor)) {
+            return true;
+          } else if (stack.has(neighbor)) {
+            return true;
+          }
+        }
+      }
+
+      stack.delete(node);
+      return false;
+    };
+
+    return dfs(source);
+  };
   const onConnect = useCallback(
     (params) => {
       const sourceNode = nodes.find((node) => node.id === params.source);
@@ -540,6 +576,12 @@ export default function TaskCreation({ dbTaskDetails }) {
           targetName: targetNode?.data.label || "",
         },
       };
+
+      if (hasCycle(nodes, edges, newEdge)) {
+        console.log("Circuit present, edge not added");
+        return;
+      }
+
       const newEdges = addEdge(newEdge, edges);
       setEdges(newEdges);
       setNodes((nds) => calculateNodeSequences(nds, newEdges));
@@ -564,6 +606,12 @@ export default function TaskCreation({ dbTaskDetails }) {
           targetName: targetNode?.data.label || "",
         },
       };
+
+      if (hasCycle(nodes, edges, newEdge)) {
+        console.log("Circuit present, edge not reconnected");
+        return;
+      }
+
       const newEdges = reconnectEdge(oldEdge, newEdge, edges);
       setEdges(newEdges);
       setNodes((nds) => calculateNodeSequences(nds, newEdges));
@@ -603,7 +651,8 @@ export default function TaskCreation({ dbTaskDetails }) {
       let data = await getAssetGroupTree(selectedAssetGroup);
       console.log("selectedAssetGroup : ", selectedAssetGroup);
       console.log("TreeData : ", data[0]);
-      setTreeData(data[0]);
+      setTreeData(null);
+    } else {
     }
   }
   async function fetchAssetAllGroups() {
@@ -810,6 +859,13 @@ export default function TaskCreation({ dbTaskDetails }) {
     return false;
   }
   const handleSaveDraftActivity = async () => {
+    if (activityList?.length === 0) {
+      setSnackbarText("Create atleast one activity !");
+      setsnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
     let cnnection = checkConnections();
     if (!cnnection) {
       setSnackbarOpen(true);
@@ -1248,7 +1304,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
 
     const visited = new Set();
-    const queue = [nodes[0].id];
+    const queue = [nodes[0]?.id];
 
     while (queue.length > 0) {
       const currentNodeId = queue.shift();
@@ -1759,7 +1815,10 @@ export default function TaskCreation({ dbTaskDetails }) {
                               <PlaylistAddIcon />
                             </>
                           }
-                          onClick={() => setDlgVisible(true)}
+                          onClick={() => {
+                            handleOnCancelClick();
+                            setDlgVisible(true);
+                          }}
                         >
                           Add Activity
                         </Button>
