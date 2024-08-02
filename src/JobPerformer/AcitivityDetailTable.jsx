@@ -60,7 +60,7 @@ export default function ActivityDetailTable({
   setUploadFileDisabled,
   renderTrigger,
   setRenderTrigger,
-  setBadgeValue
+  setBadgeValue,
 }) {
   const [fileContent, setFileContent] = useState(null);
   const [fileUrl, setFileUrl] = useState(null);
@@ -87,7 +87,7 @@ export default function ActivityDetailTable({
 
     return new Date(year, month - 1, day, hours, minutes, seconds);
   }
-  
+
   async function handleLinkClick(row) {
     const activeForms = await getAllActiveFormInfo();
     let version = 0;
@@ -101,10 +101,13 @@ export default function ActivityDetailTable({
       row.logbook,
       version
     );
-    console.log("Fetched Transaction Data in Performer : ",logbooktransaction)
-    
+    console.log("Fetched Transaction Data in Performer : ", logbooktransaction);
+
     console.log("Form version", version);
-    console.log('UserId in performer : ',decryptTokenId(sessionStorage.getItem("username")))
+    console.log(
+      "UserId in performer : ",
+      decryptTokenId(sessionStorage.getItem("username"))
+    );
     navigate("/workflow/LogbookForm", {
       state: {
         jobId: row.jobid,
@@ -112,7 +115,11 @@ export default function ActivityDetailTable({
         userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
         formName: row.logbook,
         versionNumber: version,
-        transactionData:logbooktransaction.length > 0 ? logbooktransaction[logbooktransaction.length-1]:{}, //for the first time the transaction data is null
+        transactionData:
+          logbooktransaction.length > 0
+            ? logbooktransaction[logbooktransaction.length - 1]
+            : {}, //for the first time the transaction data is null
+        pageUrl: "/workflow/performer",
       },
     });
 
@@ -356,21 +363,29 @@ export default function ActivityDetailTable({
     setFileUrl(null);
     setFileType(null);
   };
-  useEffect(()=>{
-    let individualbadgeValue=0;
-    let groupbadgeValue=0;
-    let departmentbadgeValue=0;
-    activityDetails.map((activity)=>{
-      if(activity.performerType === "Performer")
-        individualbadgeValue=individualbadgeValue+1
-      else if(activity.performerType === "Group") 
-        groupbadgeValue=groupbadgeValue+1
-      else if(activity.performerType === "Department") 
-        departmentbadgeValue=departmentbadgeValue+1
-    })
-    console.log("Badge value use effect::",{individualbadgeValue:individualbadgeValue,groupbadgeValue:groupbadgeValue,departmentbadgeValue:departmentbadgeValue})
-    setBadgeValue({individualbadgeValue:individualbadgeValue,groupbadgeValue:groupbadgeValue,departmentbadgeValue:departmentbadgeValue})
-  },[activityDetails])
+  useEffect(() => {
+    let individualbadgeValue = 0;
+    let groupbadgeValue = 0;
+    let departmentbadgeValue = 0;
+    activityDetails.map((activity) => {
+      if (activity.performerType === "Performer")
+        individualbadgeValue = individualbadgeValue + 1;
+      else if (activity.performerType === "Group")
+        groupbadgeValue = groupbadgeValue + 1;
+      else if (activity.performerType === "Department")
+        departmentbadgeValue = departmentbadgeValue + 1;
+    });
+    console.log("Badge value use effect::", {
+      individualbadgeValue: individualbadgeValue,
+      groupbadgeValue: groupbadgeValue,
+      departmentbadgeValue: departmentbadgeValue,
+    });
+    setBadgeValue({
+      individualbadgeValue: individualbadgeValue,
+      groupbadgeValue: groupbadgeValue,
+      departmentbadgeValue: departmentbadgeValue,
+    });
+  }, [activityDetails]);
 
   return (
     <Box sx={{ padding: "1rem" }}>

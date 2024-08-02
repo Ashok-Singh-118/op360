@@ -37,6 +37,7 @@ import { useRef } from "react";
 import {
   SaveTransaction,
   getAllCellInfoByFormNameAndVersion,
+  getAllTransactions,
   getCellEditHistory,
   getQueryResult,
   getQueryResultForGlobalCellUpdate,
@@ -53,7 +54,7 @@ import Label from "../../components/shared/Label/Label.component";
 import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
 import NumberBox from "../../components/shared/NumberBox/NumberBox.component";
 import LabelApi from "../../components/shared/LabelApi/LabelApi.component";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
 
@@ -595,13 +596,18 @@ function findCellValue(cellId, elem, gridData) {
   }
 }
 
-const handleSave = (
+const handleSave = async (
   e,
   gridDataTest,
   setRemarkDiag,
   transactionData,
   setCellChanges,
-  setNewTransacData
+  setNewTransacData,
+  setTransactionData,
+  jobId,
+  activityId,
+  formName,
+  versionNumber
   // gridDataCopy
 ) => {
   e.preventDefault();
@@ -620,69 +626,80 @@ const handleSave = (
   });
   // console.log("newCellObj", newCellObj);
 
+  let data = await getAllTransactions(
+    jobId,
+    activityId,
+    formName,
+    versionNumber
+  );
+
+  console.log("data Transaction => ", data);
+  setTransactionData(data[data.length - 1]);
+
   const newCellObjKeys = Object.keys(newCellObj);
   // console.log(newCellObjKeys);
 
   const cellValChanges = {};
   let rows = [];
 
-  if(Object.keys(transactionData).length !== 0) {
-  newCellObjKeys.forEach((item, index) => {
-    if (
-      newCellObj[item].value &&
-      transactionData.logbookData[item].value !== newCellObj[item].value
-    ) {
-      cellValChanges[item] = {
-        ...(cellValChanges[item] || {}),
-        oldValue: transactionData.logbookData[item].value,
-        newValue: newCellObj[item].value,
-        remarks: "NA",
-      };
-    }
-  });
+  if (Object.keys(data[data.length - 1]).length !== 0) {
+    newCellObjKeys.forEach((item, index) => {
+      if (
+        newCellObj[item].value &&
+        data[data.length - 1].logbookData[item].value !== newCellObj[item].value
+      ) {
+        cellValChanges[item] = {
+          ...(cellValChanges[item] || {}),
+          oldValue: data[data.length - 1].logbookData[item].value,
+          newValue: newCellObj[item].value,
+          remarks: "NA",
+        };
+      }
+    });
 
-  // console.log(cellValChanges);
+    // console.log(cellValChanges);
 
-  Object.keys(cellValChanges).forEach((item) => {
-    rows.push(
-      createCellChangesData(
-        item,
-        cellValChanges[item].oldValue,
-        cellValChanges[item].newValue,
-        cellValChanges[item].remarks
-      )
-    );
-  });
-}
-else {
-  newCellObjKeys.forEach((item, index) => {
-    if (newCellObj[item].value) {
-      cellValChanges[item] = {
-        ...(cellValChanges[item] || {}),
-        oldValue: "",
-        newValue: newCellObj[item].value,
-        remarks: "NA",
-      };
-    }
-  });
+    Object.keys(cellValChanges).forEach((item) => {
+      rows.push(
+        createCellChangesData(
+          item,
+          cellValChanges[item].oldValue,
+          cellValChanges[item].newValue,
+          cellValChanges[item].remarks
+        )
+      );
+    });
+  } else {
+    newCellObjKeys.forEach((item, index) => {
+      if (newCellObj[item].value) {
+        cellValChanges[item] = {
+          ...(cellValChanges[item] || {}),
+          oldValue: "",
+          newValue: newCellObj[item].value,
+          remarks: "NA",
+        };
+      }
+    });
 
-  // console.log(cellValChanges);
+    // console.log(cellValChanges);
 
-  Object.keys(cellValChanges).forEach((item) => {
-    rows.push(
-      createCellChangesData(
-        item,
-        cellValChanges[item].oldValue,
-        cellValChanges[item].newValue,
-        cellValChanges[item].remarks
-      )
-    );
-  });
-}
+    Object.keys(cellValChanges).forEach((item) => {
+      rows.push(
+        createCellChangesData(
+          item,
+          cellValChanges[item].oldValue,
+          cellValChanges[item].newValue,
+          cellValChanges[item].remarks
+        )
+      );
+    });
+  }
 
   // console.log(rows);
+
   setCellChanges(rows);
   setNewTransacData(newCellObj);
+
   // console.log(transactionData);
   setRemarkDiag(true);
   // Add code here to save newObject to the server or update the local state
@@ -724,7 +741,7 @@ const handleOpen = async (
   setOpen(true);
   setCellObj(elem);
   let cell_history = await getCellEditHistory(elem.cellId, jobId, activityId);
-  console.log('cell_history => ', cell_history)
+  console.log("cell_history => ", cell_history);
   let rows = [];
   cell_history.forEach((item, index) => {
     rows.push(
@@ -775,7 +792,7 @@ function createCellChangesData(cellId, oldValue, newValue, remarks) {
   return { cellId, oldValue, newValue, remarks };
 }
 
-const handleSaveClose = async (
+const handleSaveAsDraft = async (
   e,
   cellChanges,
   setRemarkDiag,
@@ -835,6 +852,73 @@ const handleSaveClose = async (
   setRemarkDiag(false);
   const status = await SaveTransaction(obj);
   console.log(status);
+};
+
+const handleSaveClose = async (
+  e,
+  cellChanges,
+  setRemarkDiag,
+  jobId,
+  activityId,
+  formName,
+  versionNumber,
+  userId,
+  newTransacData,
+  pageUrl,
+  navigate
+) => {
+  // console.log(cellChanges);
+  const tId = `T${new Date()
+    .toISOString()
+    .replace(/[-:T.Z]/g, "")
+    .slice(0, 19)}`;
+  // console.log(tId);
+
+  // console.log(cellChanges);
+  // console.log(newTransacData);
+
+  cellChanges.forEach((key) => {
+    newTransacData[key.cellId].remarks = key.remarks;
+  });
+  // console.log(newTransacData);
+
+  const userRemarks = cellChanges.reduce(
+    (acc, { cellId, oldValue, newValue }) => {
+      if (!oldValue && newValue !== null)
+        return acc + `You have entered ${newValue} in cell id ${cellId} `;
+      else if (oldValue !== newValue)
+        return (
+          acc +
+          `data updated from ${oldValue} to ${newValue} in cell id ${cellId} `
+        );
+      else return "please check";
+    },
+    ""
+  );
+  console.log(userRemarks);
+
+  const obj = {
+    transactionId: tId,
+    jobId: jobId,
+    activityId: activityId,
+    formName: formName,
+    formversion: versionNumber,
+    logbookData: newTransacData,
+    // jsonInfo: newTransacData,
+    userId: userId,
+    role: "NA",
+    // remarks: "string",
+    transactionTimestamp: new Date(),
+    // cellAliasId: "string",
+    userRemarks: userRemarks,
+  };
+
+  setRemarkDiag(false);
+  const status = await SaveTransaction(obj);
+  console.log(status);
+  if (status === 200) {
+    navigate(pageUrl);
+  }
 };
 
 const onDepenedentCellUpdate = async (
@@ -1246,6 +1330,7 @@ const downloadFile = (byteArray, fileName, mimeType) => {
 //   transactionData,
 // }) {
 function LogbookForm() {
+  const navigate = useNavigate();
   const { state } = useLocation();
   console.log(state);
   const jobId = state.jobId;
@@ -1253,9 +1338,12 @@ function LogbookForm() {
   const userId = state.userId;
   const formName = state.formName;
   const versionNumber = state.versionNumber;
-  const transactionData = state.transactionData;
-  console.log('User Id in Logbook : ',state.userId)
-  console.log('transactionData ',transactionData)
+  // const transactionData = state.transactionData;
+  const pageUrl = state.pageUrl;
+
+  console.log("pageUrl", pageUrl);
+  console.log("User Id in Logbook : ", state.userId);
+  // console.log("transactionData ", transactionData);
 
   const [gridDataTest, setGridDataTest] = useState([]);
   const [colTot, setColTot] = useState();
@@ -1265,6 +1353,8 @@ function LogbookForm() {
   const [cellHistoryRows, setCellHistoryRows] = useState([]);
   const [cellChanges, setCellChanges] = useState([]);
   const [newTransacData, setNewTransacData] = useState({});
+  const [transactionData, setTransactionData] = useState(state.transactionData);
+
   // const [pollObj, setPollObj] = useState([
   // {
   //   autoRefresh: false,
@@ -1412,8 +1502,8 @@ function LogbookForm() {
         //     }
         //   }
         // }
-      
-        if ( Object.keys(transactionData).length !== 0) {
+
+        if (Object.keys(transactionData).length !== 0) {
           console.log("transactionData => ", transactionData);
           data = data.map((item) => ({
             ...item,
@@ -1448,7 +1538,7 @@ function LogbookForm() {
         console.log("Logbook not found ! ");
       }
     }
-    console.log('Transaction Data : ',transactionData)
+    console.log("Transaction Data : ", transactionData);
 
     fetchData();
   }, []);
@@ -1868,14 +1958,19 @@ function LogbookForm() {
               color="primary"
               startIcon={<CheckCircleIcon />}
               // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-              onClick={(e) =>
+              onClick={async (e) =>
                 handleSave(
                   e,
                   gridDataTest,
                   setRemarkDiag,
                   transactionData,
                   setCellChanges,
-                  setNewTransacData
+                  setNewTransacData,
+                  setTransactionData,
+                  jobId,
+                  activityId,
+                  formName,
+                  versionNumber
                   // gridDataCopy
                 )
               }
@@ -1995,7 +2090,40 @@ function LogbookForm() {
                 </TableBody>
               </Table>
             </TableContainer>
-            <Box sx={{ mt: 2, display: "flex", justifyContent: "flex-end" }}>
+            <Box
+              sx={{
+                mt: 2,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Button
+                variant="contained"
+                color="primary"
+                // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                onClick={(e) =>
+                  handleSaveAsDraft(
+                    e,
+                    // gridDataTest,
+                    // setRemarkDiag,
+                    // transactionData,
+                    // setCellChanges
+                    cellChanges,
+                    setRemarkDiag,
+                    jobId,
+                    activityId,
+                    formName,
+                    versionNumber,
+                    userId,
+                    newTransacData
+                    // gridDataCopy
+                  )
+                }
+              >
+                Save as Draft
+              </Button>
+
               <Button
                 variant="contained"
                 color="primary"
@@ -2014,7 +2142,9 @@ function LogbookForm() {
                     formName,
                     versionNumber,
                     userId,
-                    newTransacData
+                    newTransacData,
+                    pageUrl,
+                    navigate
                     // gridDataCopy
                   )
                 }
