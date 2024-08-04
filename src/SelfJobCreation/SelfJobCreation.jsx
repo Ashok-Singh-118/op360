@@ -537,7 +537,7 @@ export default function SelfJobCreation() {
         allActiveFormsMap={allActiveFormsMap}
       />
       <Grid container direction="row" justifyContent="center" alignItems="center" spacing={4}>
-      <Grid item xs={12} sm={6} md={4}>
+      <Grid item xs={12} sm={6} md={5}>
         <Card
           sx={{
             width: { xs: "100%", sm: "90%", md: "27rem" },
@@ -637,7 +637,7 @@ export default function SelfJobCreation() {
           </CardContent>
         </Card>
       </Grid>
-      <Grid item xs={12} sm={6} md={4}>
+      <Grid item xs={12} sm={6} md={5}>
       <Card
     sx={{
       width: { xs: "100%", sm: "90%", md: "27rem" },
