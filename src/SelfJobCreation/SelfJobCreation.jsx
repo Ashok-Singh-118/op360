@@ -311,19 +311,21 @@ export default function SelfJobCreation() {
   const handleMainLogbookChange = async(e) => {
     console.log("handleMainLogbookChange() called");
     setAssetIdScan("");
+    setCurrentAssetInfo({});
+    setCurrentLogbookInfo({})
 
     const currentLogbookKey = e.target.value;
     setMainLogbookSelection(currentLogbookKey);
     const formDetails = allActiveFormsMap.get(currentLogbookKey);
     console.log("formDetails", formDetails);
-    setCurrentAssetInfo({});
+    
 
 
     const currentUser=decryptTokenId(sessionStorage.getItem('username'))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber
       ,currentUser)
     console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
-    if(pendingLogBookFormDetails)
+    if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
     {
       console.log("Pending Form Details : ",pendingLogBookFormDetails)
       setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)

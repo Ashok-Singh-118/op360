@@ -126,7 +126,7 @@ export default function SelectAssetModal({
           const currentUser=decryptTokenId(sessionStorage.getItem('username'))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
     console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
-    if(pendingLogBookFormDetails)
+    if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
     {
       console.log("Pending Form Details : ",pendingLogBookFormDetails)
       setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
@@ -178,7 +178,7 @@ export default function SelectAssetModal({
     const currentUser=decryptTokenId(sessionStorage.getItem('username'))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
     console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
-    if(pendingLogBookFormDetails)
+    if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
     {
       console.log("Pending Form Details : ",pendingLogBookFormDetails)
       setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)

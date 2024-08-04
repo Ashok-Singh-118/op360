@@ -122,6 +122,23 @@ export default function PendingJobsModal({
         };
       }
     
+      const finishLastJob=async()=>
+      {
+        console.log('finishLastJob() called')
+        const success=await updateJobTime(pendingJobDetailsForSelectedAsset)
+          if(success)
+          {
+              setSnackbarMessage("Data updated successfully !")
+              setSnackbarSeverity("success")
+              setSnackbarOpen(true)
+              setOpenPendingJobDlg(false)
+          }
+          else{
+            setSnackbarMessage("Error !")
+                setSnackbarSeverity("error")
+                setSnackbarOpen(true)
+            }
+      }
 
 
       const updateJobDetails=async()=>
@@ -323,7 +340,7 @@ export default function PendingJobsModal({
                 pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
                   "started" && (
                   <Stack direction="row" spacing={4} display="flex-start">
-                    <Button variant="contained" onClick={updateJobDetails}>
+                    <Button variant="contained" onClick={finishLastJob}>
                       Finish Last
                     </Button>
                     <Button variant="contained" onClick={handleContinuePreviousLogbook}>Continue Previous</Button>
