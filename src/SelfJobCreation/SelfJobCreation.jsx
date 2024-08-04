@@ -638,14 +638,14 @@ export default function SelfJobCreation() {
         </Card>
       </Grid>
       <Grid item xs={12} sm={6} md={4}>
-        <Card
-          sx={{
-            width: { xs: "100%", sm: "80%", md: "27rem" },
-            height: "38rem",
-            ml:"2rem"
-          }}
-          elevation={2}
-        >
+      <Card
+    sx={{
+      width: { xs: "100%", sm: "90%", md: "27rem" },
+      height: "38rem",
+      marginLeft: { xs: "0", sm: "2rem auto", md: "2rem" },
+    }}
+    elevation={2}
+  >
           <Typography
             sx={{
               textAlign: "center",
