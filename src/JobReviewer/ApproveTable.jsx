@@ -22,6 +22,7 @@ import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 //import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import axios from "axios";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import SearchIcon from "@mui/icons-material/Search";
 import CancelIcon from "@mui/icons-material/Cancel";
 import StopCircleIcon from "@mui/icons-material/StopCircle";
@@ -380,8 +381,10 @@ export default function ApproveTable({
                             <PlayCircleIcon />
                           ) : row.jobStatus === "Not Started" ? (
                             <StopCircleIcon />
-                          ) : (
+                          ) : row.jobStatus === "Rejected" ? (
                             <CancelIcon />
+                          ) : (
+                            ""
                           )
                         }
                         label={row.jobStatus}
@@ -390,7 +393,11 @@ export default function ApproveTable({
                             ? "success"
                             : row.jobStatus === "Not Started"
                             ? "primary"
-                            : "error"
+                            : row.jobStatus === "Sent For Approvral"
+                            ? "success"
+                            : row.jobStatus === "Rejected"
+                            ? "warning"
+                            : "default"
                         }
                       />
                     </TableCell>
@@ -400,6 +407,8 @@ export default function ApproveTable({
                         row.jobStatus !== "Completed" &&
                         row.jobStatus !== "Rejected" && (
                           <Button
+                            size="small"
+                            startIcon={<AccessTimeIcon />}
                             variant="contained"
                             onClick={() => handleReview(row)}
                             disabled={isDisabled.includes(row)}
