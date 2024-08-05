@@ -104,6 +104,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [taskList, setTaskList] = useState([]);
   const [logbookOptions, setLogbookOptions] = useState([]);
   const [allActiveLogbooks, setAllActiveLogbooks] = useState([]);
+  const [allGroups, setAllGroups] = useState([]);
   const [selectedLogbooks, setSelectedLogbooks] = useState("");
   const [globalFilter, setGlobalFilter] = useState(null);
   const [reviewOptions, setReviewOptions] = useState([]);
@@ -262,7 +263,8 @@ export default function TaskCreation({ dbTaskDetails }) {
     async function fetchLogBookList() {
       let data = await getAllActiveFormInfo();
       setAllActiveLogbooks(data);
-
+      let groups = await getAllGroupDetails();
+      setAllGroups(groups);
       const taskList = await getAllTaskByTenantId();
       console.log("Task List : ", taskList);
       setTaskList(taskList);
@@ -285,93 +287,50 @@ export default function TaskCreation({ dbTaskDetails }) {
   }, [selectedNode]);
 
   useEffect(() => {
-    //   async function filterLogbooksById() {
-    //     if(selectedGroups!==""&&selectedGroups!==null&&selectedGroups!==undefined){
-    //     setSelectedLogbooks([]);
-    //     const selectedFormNames = allActiveLogbooks
-    //       .filter((logbook) => {selectedNode?.department?.trim()===logbook?.department?.trim()
-    //         && logbook?.userGroup?.includes(selectedGroups?.trim())
-    //       })
-    //       .map((logbook) => logbook.formName);
-
-    //     //console.log(selectedFormNames);
-    //     setLogbookOptions(selectedFormNames);
-    //   }
-    // }
-    //   filterLogbooksById();
-
     async function filterLogBookList() {
-      // console.log("AllisWell : ", logbookIdListMap);
-      if (
-        selectedGroups !== "" &&
-        selectedGroups !== null &&
-        selectedGroups !== undefined
-      ) {
+      if (selectedGroups) {
         setSelectedLogbooks("");
         setLoading(true);
+
         const filteredLogbooks = await Promise.all(
           allActiveLogbooks.map(async (logbook) => {
             const userGroups = logbook.userGroup
               ? logbook.userGroup.split(",").map((group) => group.trim())
               : [];
-            console.log("userGroups array:", userGroups);
 
             const isInSelectedGroups = await Promise.all(
               userGroups.map(async (group) => {
-                const groupByGroupIds = await getGroupByGroupId(group);
-                const groupByGroupId = groupByGroupIds?.groupName
-                  ? groupByGroupIds.groupName
-                  : "";
-                console.log(
-                  "Group Names : ",
-                  groupByGroupId ? groupByGroupId : ""
+                const groupByGroupId = allGroups.find(
+                  (item) => item.groupId === group
                 );
-                // console.log("Suraj:", group);
-                // console.log("Ashok : ", logbook);
-                // console.log("groupByGroupId : ", groupByGroupId);
-                // console.log("selectedGroups : ", selectedGroups);
-                // console.log("check : ", selectedGroups.includes(groupByGroupId));
-                return selectedGroups?.trim() === groupByGroupId?.trim();
+                return (
+                  selectedGroups.trim() === groupByGroupId?.groupName?.trim()
+                );
               })
             ).then((results) => results.some(Boolean));
-            console.log("LAST ATTEMPT : ", selectedNode?.department);
-            const isInSelectedDept = false;
-            // logbook.department?.trim() === selectedNode?.department?.trim() ||
-            // logbook.department?.trim() === selectedDept?.trim();
-            // console.log("UserGroupName:", isInSelectedGroups);
-            // console.log("UserDeptName:", isInSelectedDept);
-            console.log(
-              "LastLogbook",
-              isInSelectedGroups || isInSelectedDept ? logbook : null
-            );
+
+            const isInSelectedDept = false; // This logic needs to be implemented if required
 
             return isInSelectedGroups || isInSelectedDept ? logbook : null;
           })
         );
 
-        console.log("ABCD : ", filteredLogbooks);
+        const validLogbooks = filteredLogbooks.filter(Boolean);
 
-        const validLogbooks = filteredLogbooks.filter(
-          (logbook) => logbook !== null
-        );
-
-        console.log("Filter", validLogbooks);
-
-        const options = validLogbooks?.map((logbook) => ({
+        const options = validLogbooks.map((logbook) => ({
           label: logbook.formName,
           value: logbook.formName,
         }));
 
-        setSelectedLogbooks(options?.map((option) => option.value));
-
-        console.log("Lpgbook options ", options);
-
+        setSelectedLogbooks(options.map((option) => option.value));
         setLogbookOptions(options);
         setLoading(false);
       }
     }
+
     filterLogBookList();
-  }, [selectedGroups]);
+  }, [selectedGroups, allActiveLogbooks, allGroups, selectedNode?.department]);
+
   useEffect(() => {
     //   async function filterLogbooksById() {
     //     if(selectedGroups!==""&&selectedGroups!==null&&selectedGroups!==undefined){
@@ -671,11 +630,11 @@ export default function TaskCreation({ dbTaskDetails }) {
     let data = await fetchAllUsers();
     const options = data
       ?.filter((user) =>
-        user.allotedPages.some(
+        user.allotedPages?.some(
           (pageObj) => pageObj.page === "Activity Reviewer"
         )
       )
-      .map((user) => ({
+      ?.map((user) => ({
         label: `${user.userName} (${user.userId})`,
         value: user.userId,
       }));
@@ -1279,11 +1238,9 @@ export default function TaskCreation({ dbTaskDetails }) {
         withouAssetLogbookData: withoutAssetLogbookData,
         userDept: "",
         userGroup:
-          activityGroups === null ||
-          activityGroups === undefined ||
-          activityGroups === ""
+          activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
-            : activityGroups,
+            : activityGroups.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1500,11 +1457,9 @@ export default function TaskCreation({ dbTaskDetails }) {
         withoutAssetLogbookData: withoutAssetLogbookData,
         userDept: activityDepartment,
         userGroup:
-          activityGroups === null ||
-          activityGroups === undefined ||
-          activityGroups === ""
+          activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
-            : activityGroups,
+            : activityGroups.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
       };

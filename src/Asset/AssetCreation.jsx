@@ -1358,7 +1358,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
     <>
       {!showCreation ? (
         <Container maxWidth="lg">
-          {loader ? (
+          {loader && assetGroupId ? (
             <div
               style={{
                 position: "absolute",
@@ -1405,9 +1405,11 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                   </Tooltip>
                 </div>
                 <div style={{ display: "flex", alignItems: "center" }}>
-                  <Tooltip title="Asset Group Id" placement="top">
-                    <Chip variant="outlined" label={assetGroupId} />
-                  </Tooltip>
+                  {assetGroupId && (
+                    <Tooltip title="Asset Group Id" placement="top">
+                      <Chip variant="outlined" label={assetGroupId} />
+                    </Tooltip>
+                  )}
                 </div>
               </div>
               <Divider />
@@ -1419,7 +1421,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                         <>
                           <Textfield
                             className="textInput"
-                            label="Enter Device Group Name"
+                            label="Enter Asset Group Name"
                             variant="outlined"
                             value={rootNodeName}
                             onChange={(e) => setRootNodeName(e.target.value)}
@@ -1429,7 +1431,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                               width: "360px",
                             }}
                           />
-                          <br></br>
+                          <br />
                           <CustomButton
                             style={{
                               marginLeft: "2%",
@@ -1440,8 +1442,10 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                             variant="contained"
                             color="primary"
                             onClick={handleRootNodeCreate}
-                            buttontext={"Create Device Group"}
+                            buttontext={"Create Asset Group"}
                           ></CustomButton>
+                          <br />
+                          <br />
                         </>
                       )}
 
