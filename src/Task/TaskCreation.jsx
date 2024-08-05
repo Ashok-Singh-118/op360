@@ -536,7 +536,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     });
 
     edges.forEach((edge) => {
-      graph[edge.source].push(edge.target);
+      graph[edge.source]?.push(edge.target);
     });
 
     graph[source].push(target);
