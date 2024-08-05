@@ -638,14 +638,16 @@ export default function EventModal({
   //   Job has started !
   // </Typography>
   <div style={{paddingBottom :'1rem'}}>
-  <Chip   variant="outlined" color='warning' label='Job has started !'></Chip>
+  <Chip   variant="contained" color='warning' label='Job has started !'></Chip>
   </div>
 )}
 {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
   //   Job has completed !
   // </Typography>
-  <Chip  variant="outlined" label='Job has completed !' color='info'></Chip>
+  <div style={{paddingBottom :'1rem'}}>
+  <Chip   variant="contained" label='Job has completed !' color='success'></Chip>
+  </div>
 )}
 
         <Grid container spacing={2}>

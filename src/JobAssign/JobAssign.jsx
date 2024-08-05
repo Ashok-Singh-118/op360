@@ -240,6 +240,7 @@ const JobAssign = () => {
     console.log('Current Session UserId : ',userId)
     let eventsList = await getAllCalendarAssignedEvents(userId);
     console.log("eventsList", eventsList);
+    //Currently all jobs are showing
     if (eventsList) {
       const calendarEvents = eventsList.map((event) => {
         console.log("event.jobId : ", event.jobId);
