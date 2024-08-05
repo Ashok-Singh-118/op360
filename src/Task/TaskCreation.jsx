@@ -1204,9 +1204,6 @@ export default function TaskCreation({ dbTaskDetails }) {
       console.log("Auto Generate activity ID : ", activityId);
     }
 
-    let x = x + 10;
-    let y = 10;
-
     if (activityName?.trim() && activityId?.trim()) {
       const newNode = {
         id: activityId,
