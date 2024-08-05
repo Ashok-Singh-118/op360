@@ -137,6 +137,9 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [logbookIdListMap, setLogbookIdListMap] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const [initXpos, setInitXpos] = useState(0);
+  const [initYpos, setInitYpos] = useState(0);
+
   const [flowNode, setFlowNode] = useState("");
   const [treeData, setTreeData] = useState(null);
 
@@ -1204,11 +1207,17 @@ export default function TaskCreation({ dbTaskDetails }) {
       console.log("Auto Generate activity ID : ", activityId);
     }
 
+    const x = initXpos + 10;
+    const y = initYpos + 10;
+
+    setInitXpos(x);
+    setInitYpos(y);
+
     if (activityName?.trim() && activityId?.trim()) {
       const newNode = {
         id: activityId,
         data: { label: activityName, sequence: 1 },
-        position: { x: Math.random() * 400, y: Math.random() * 400 },
+        position: { x: x, y: y },
       };
 
       setNodes((nds) => [...nds, newNode]);
