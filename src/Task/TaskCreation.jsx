@@ -689,6 +689,11 @@ export default function TaskCreation({ dbTaskDetails }) {
     setSelectedNode(node);
   };
   const handleSaveDraftTask = async () => {
+    if (dbTaskDetails?.status === "Published") {
+      console.log("Published Task passed");
+      stepperRef.current.nextCallback();
+      return;
+    }
     if (taskName === "" || taskName === undefined || taskName === null) {
       setSnackbarOpen(true);
       setSnackbarText("Task Name Should Not be Empty !");
@@ -822,6 +827,11 @@ export default function TaskCreation({ dbTaskDetails }) {
     return false;
   }
   const handleSaveDraftActivity = async () => {
+    if (dbTaskDetails?.status === "Published") {
+      console.log("Published Task passed");
+      stepperRef.current.nextCallback();
+      return;
+    }
     if (activityList?.length === 0) {
       setSnackbarText("Create atleast one activity !");
       setsnackbarSeverity("error");
@@ -1300,6 +1310,12 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const onNodeClick = (event, node) => {
+    if (dbTaskDetails?.status === "Published") {
+      console.log("Published Task passed");
+      // stepperRef.current.nextCallback();
+      return;
+    }
+
     setWithoutAssetLogbookData([]);
     setAssetLogbookData([]);
     setActivityName(node.data.label);
@@ -1498,6 +1514,12 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const handleSaveForApproval = async () => {
+    if (dbTaskDetails?.status === "Published") {
+      console.log("Published Task passed");
+      setShowCreation(false);
+      return;
+    }
+
     const updatedData = { ...taskDetails, status: "Pending" };
     console.log("status chnage : ", updatedData);
 
@@ -1758,9 +1780,26 @@ export default function TaskCreation({ dbTaskDetails }) {
                           <Chip label={dbTaskDetails.taskName} />
                         </div>
                       ) : (
-                        <Typography fontWeight="bold" fontSize="0.85rem">
-                          Create Task{" "}
-                        </Typography>
+                        <div style={{ display: "flex", alignItems: "center" }}>
+                          <div class="fadeoutdown animation-duration-300 ">
+                            <Tooltip title="Home" placement="top">
+                              <IconButton
+                                color="info"
+                                aria-label="home"
+                                size="large"
+                                onClick={() => {
+                                  setShowCreation(false);
+                                }}
+                              >
+                                <HomeIcon />
+                              </IconButton>
+                            </Tooltip>
+                          </div>
+
+                          <Typography fontWeight="bold" fontSize="0.85rem">
+                            Create Task{" "}
+                          </Typography>
+                        </div>
                       )}
                     </Typography>
                     <div
@@ -1832,6 +1871,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 value={selectedAssetGroup}
                                 onChange={(e) => setSelectedAssetGroup(e.value)}
                                 options={assetGroups}
+                                disabled={
+                                  dbTaskDetails?.status === "Published"
+                                    ? true
+                                    : false
+                                }
                                 showClear
                                 filter
                                 variant="filled"
@@ -1856,6 +1900,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 variant="filled"
                                 placeholder="Select a Reviewer"
                                 className="w-full md:w-14rem"
+                                disabled={
+                                  dbTaskDetails?.status === "Published"
+                                    ? true
+                                    : false
+                                }
                               />
                             </div>
                             <div style={formGroupStyle}>
@@ -1869,6 +1918,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 maxRows={4}
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
+                                className="w-full md:w-14rem"
+                                disabled={
+                                  dbTaskDetails?.status === "Published"
+                                    ? true
+                                    : false
+                                }
                               />
                             </div>
                           </form>
@@ -1878,7 +1933,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                       </div>
                       <div className="flex pt-4 justify-content-end">
                         <Button
-                          label="Save as Draft & Proceed"
+                          label={
+                            dbTaskDetails?.status === "Published"
+                              ? "Next"
+                              : "Save as Draft & Proceed"
+                          }
                           icon="pi pi-arrow-right"
                           iconPos="right"
                           size="small"
@@ -1907,6 +1966,16 @@ export default function TaskCreation({ dbTaskDetails }) {
                             onNodeClick={onNodeClick}
                             fitView
                             attributionPosition="top-right"
+                            nodesDraggable={
+                              dbTaskDetails?.status === "Published"
+                                ? false
+                                : true
+                            }
+                            edgesUpdatable={
+                              dbTaskDetails?.status === "Published"
+                                ? false
+                                : true
+                            }
                           >
                             <Controls />
                             <MiniMap />
@@ -1944,7 +2013,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                           }}
                         />
                         <Button
-                          label="Save and Proceed"
+                          label={
+                            dbTaskDetails?.status === "Published"
+                              ? "Next"
+                              : "Save and Proceed"
+                          }
                           size="small"
                           icon="pi pi-arrow-right"
                           rounded
@@ -2105,7 +2178,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Chip
                                   color="info"
                                   size="small"
-                                  label={taskTotalDuration}
+                                  label={
+                                    dbTaskDetails === undefined ||
+                                    dbTaskDetails === null
+                                      ? taskTotalDuration
+                                      : dbTaskDetails?.hourMinutes
+                                  }
                                 />
                               </Grid>
                             </Grid>
@@ -2193,10 +2271,22 @@ export default function TaskCreation({ dbTaskDetails }) {
                           }}
                         />
                         <Button
-                          label="Send for Approval"
-                          icon="pi pi-send"
+                          label={
+                            dbTaskDetails?.status === "Published"
+                              ? "Close"
+                              : "Send for Approval"
+                          }
+                          icon={
+                            dbTaskDetails?.status === "Published"
+                              ? "pi pi-times"
+                              : "pi pi-send"
+                          }
                           rounded
-                          severity="success"
+                          severity={
+                            dbTaskDetails?.status === "Published"
+                              ? "warning"
+                              : "success"
+                          }
                           size="small"
                           iconPos="right"
                           onClick={handleSaveForApproval}

@@ -1170,22 +1170,28 @@ export default function TaskMaster() {
       >
         <i className="pi pi-plus-circle"></i>
       </Button> */}
-          <Fab
-            color="primary"
-            aria-label="add"
-            //className="fab-animation"
-            style={{
-              position: "fixed",
-              bottom: 50,
-              right: 50,
-              animation: "fadeIn 0.5s ease-in-out",
-            }}
-            onClick={() => {
-              setShowCreation(true);
-            }}
-          >
-            <AddIcon />
-          </Fab>
+          <Tooltip title="Add New Task" placement="top">
+            <Fab
+              color="primary"
+              aria-label="add"
+              size="medium"
+              // <Fab
+              //   color="primary"
+              //   aria-label="add"
+              //className="fab-animation"
+              style={{
+                position: "fixed",
+                bottom: 50,
+                right: 50,
+                animation: "fadeIn 0.5s ease-in-out",
+              }}
+              onClick={() => {
+                setShowCreation(true);
+              }}
+            >
+              <AddIcon />
+            </Fab>
+          </Tooltip>
           <SnackbarComponent
             openPopup={snackbarOpen}
             setOpenPopup={setSnackbarOpen}
