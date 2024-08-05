@@ -9,9 +9,10 @@ import { Tooltip } from "primereact/tooltip";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
 import TransactionTable from "./TransactionTable";
-import LogbookViewTest from "../Logbook/View/LogbookViewTest";
+// import LogbookViewTest from "../Logbook/View/LogbookViewTest";
 import { Card, Chip } from "@mui/material";
 import EllipsisText from "./EllipsisText";
+import LViewWithProps from "../Logbook/View/LViewWithProps";
 
 export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const [expandedRows, setExpandedRows] = useState(null);
@@ -484,10 +485,14 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
                 />
               )}
               {logbookClick && (
-                <LogbookViewTest
+                // <LogbookViewTest
+                //   jobId={selectedActivity?.jobName}
+                //   activityId={selectedActivity?.activityName}
+                // />
+                <LViewWithProps
                   jobId={selectedActivity?.jobName}
                   activityId={selectedActivity?.activityName}
-                />
+                ></LViewWithProps>
               )}
             </center>
           </div>

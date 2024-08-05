@@ -651,8 +651,9 @@ export default function TaskCreation({ dbTaskDetails }) {
       let data = await getAssetGroupTree(selectedAssetGroup);
       console.log("selectedAssetGroup : ", selectedAssetGroup);
       console.log("TreeData : ", data[0]);
-      setTreeData(null);
+      setTreeData(data[0]);
     } else {
+      setTreeData(null);
     }
   }
   async function fetchAssetAllGroups() {
@@ -2531,6 +2532,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                                     handleContextMenu={handleContextMenu}
                                   />
                                 )}
+
+                                {/* <>{console.log("My TreeData : ", treeData)}</> */}
                               </PrimeCard>
                               <br></br>
                               <PrimeCard

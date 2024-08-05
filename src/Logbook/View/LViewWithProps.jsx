@@ -1,0 +1,176 @@
+import LogbookReportViewComponent from "./LogbookReportViewComponent";
+import {
+  forminfoByformNameAndVersionApi,
+  getTransactionByJobidAndActivityidApi,
+  pdfDetailsApi,
+  singlePdfDownloadApi,
+} from "../../LogbookReports/LogbookReportsApi";
+import { Button, Chip } from "@mui/material";
+import { useEffect, useState } from "react";
+
+const LViewWithProps = ({ jobId, activityId }) => {
+  const [transactionData, setTransactionData] = useState();
+  const [error, setError] = useState("");
+  const [showDataGrid, setShowDataGrid] = useState(false);
+  const [formatId, setFormatId] = useState("");
+  const [documentId, setDocumentId] = useState("");
+  const [gridData, setGridData] = useState([]);
+  const [activityName, setActivityName] = useState("");
+  const [taskName, setTaskName] = useState("");
+  const [assetName, setAssetName] = useState("");
+
+  useEffect(() => {
+    console.log("transactionData : ", transactionData);
+    const updateCurrentData = async () => {
+      setGridData(transactionData);
+      console.log("gridData : ", gridData);
+      if (transactionData) {
+        forminfoByformNameAndVersion(
+          transactionData.formName,
+          transactionData.formversion
+        );
+        const pdfDetails = async () => {
+          const data = await pdfDetailsApi(
+            transactionData.jobId,
+            transactionData.activityId
+          );
+          setActivityName(data.activityName || "NA");
+          setAssetName(data.assetName || "NA");
+          setTaskName(data.taskName || "NA");
+          console.log("pdfDetails : ", data);
+        };
+        pdfDetails();
+      }
+    };
+    updateCurrentData();
+  }, [transactionData]);
+
+  const forminfoByformNameAndVersion = async (formName, formversion) => {
+    const data = await forminfoByformNameAndVersionApi(formName, formversion);
+    setFormatId(data.formatId);
+    setDocumentId(data.documentID);
+  };
+
+  const fetchTransactionData = async () => {
+    console.log("jobId : ", jobId, " : activityId : ", activityId);
+    try {
+      const data = await getTransactionByJobidAndActivityidApi(
+        jobId,
+        activityId
+      );
+      setTransactionData(data);
+      console.log("allTransactionData : ", data);
+      setError("");
+      setShowDataGrid(true);
+    } catch (error) {
+      setError("Error fetching logbook data");
+      console.error(error);
+      setShowDataGrid(false);
+    }
+  };
+
+  useEffect(() => {
+    if (jobId && activityId) {
+      fetchTransactionData();
+    }
+  }, [jobId, activityId]);
+
+  const handleExportPDF = async () => {
+    try {
+      const response = await singlePdfDownloadApi(
+        gridData.formName,
+        gridData.formversion,
+        0
+      );
+      const blob = new Blob([response.data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `filename.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
+    }
+  };
+
+  return (
+    <div>
+      {showDataGrid ? (
+        <>
+          <div>
+            {gridData && (
+              <>
+                <div
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <div className="card flex justify-content-center"></div>
+                  <div className="LogbookName">
+                    <span>{gridData.formName}</span>
+                  </div>
+                  <div className="HeaderRightSideText">
+                    <p>
+                      Version Number: <span>{gridData.formversion}</span>
+                    </p>
+                    <p>Format id: {formatId}</p>
+                    <p>Document id: {documentId}</p>
+                    <p>Time Stamp: {gridData.transactionTimestamp}</p>
+                  </div>
+                </div>
+                <div>
+                  <LogbookReportViewComponent gridData={gridData} />
+                  <div
+                    className="footer"
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-around",
+                      width: "100%",
+                    }}
+                  >
+                    <div className="FooterLeftSide">
+                      <p>Greenwave Solutions Pvt Ltd.</p>
+                      <p>
+                        Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
+                      </p>
+                      <p>
+                        Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
+                      </p>
+                      <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
+                      <p>Email-info@greenwave.co.in</p>
+                    </div>
+                    <div className="FooterRightSide">
+                      <p>Task Name: {taskName} </p>
+                      <p>Job Id: {gridData.jobId} </p>
+                      <p>Activity Name: {activityName} </p>
+                      <p>Asset: {assetName} </p>
+                      <p>Activity Id: {gridData.activityId} </p>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+          <div>
+            <Button variant="contained" onClick={handleExportPDF}>
+              Export PDF
+            </Button>
+          </div>
+        </>
+      ) : (
+        <Chip
+          label="No Transaction History Found"
+          icon={<i className="pi pi-info-circle"></i>}
+        />
+      )}
+    </div>
+  );
+};
+
+export default LViewWithProps;
