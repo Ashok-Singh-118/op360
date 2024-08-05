@@ -635,7 +635,8 @@ const handleSave = async (
   );
 
   console.log("data Transaction => ", data);
-  setTransactionData(data[data.length - 1]);
+  const dataCheck = data.length > 0 ? data[data.length - 1] : {};
+  setTransactionData(dataCheck);
 
   const newCellObjKeys = Object.keys(newCellObj);
   // console.log(newCellObjKeys);
@@ -643,15 +644,15 @@ const handleSave = async (
   const cellValChanges = {};
   let rows = [];
 
-  if (Object.keys(data[data.length - 1]).length !== 0) {
+  if (Object.keys(dataCheck).length !== 0) {
     newCellObjKeys.forEach((item, index) => {
       if (
         newCellObj[item].value &&
-        data[data.length - 1].logbookData[item].value !== newCellObj[item].value
+        dataCheck.logbookData[item].value !== newCellObj[item].value
       ) {
         cellValChanges[item] = {
           ...(cellValChanges[item] || {}),
-          oldValue: data[data.length - 1].logbookData[item].value,
+          oldValue: dataCheck.logbookData[item].value,
           newValue: newCellObj[item].value,
           remarks: "NA",
         };
