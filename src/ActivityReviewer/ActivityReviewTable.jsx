@@ -24,6 +24,10 @@ import ConfirmationDialog from "./ConfirmationDialog";
 import SearchIcon from "@mui/icons-material/Search";
 import { useNavigate } from "react-router-dom";
 import { Tag } from "primereact/tag";
+import CancelIcon from "@mui/icons-material/Cancel";
+import StopCircleIcon from "@mui/icons-material/StopCircle";
+import PlayCircleIcon from "@mui/icons-material/PlayCircle";
+import SendIcon from "@mui/icons-material/Send";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { render } from "@testing-library/react";
 import {
@@ -40,9 +44,13 @@ const styles = {
   },
   jobHead: {
     backgroundColor: "#263238",
+    padding: "12px",
   },
   activityHead: {
     backgroundColor: "#546e7a",
+  },
+  tableCell: {
+    padding: "10px",
   },
 };
 
@@ -380,6 +388,11 @@ export default function ActivityReviewTable({
               </TableCell>
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
+                  Priority
+                </Typography>
+              </TableCell>
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
                   Schedule Start Time
                 </Typography>
               </TableCell>
@@ -388,11 +401,7 @@ export default function ActivityReviewTable({
                   Schedule Stop Time
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Priority
-                </Typography>
-              </TableCell>
+
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Status
@@ -412,7 +421,7 @@ export default function ActivityReviewTable({
                       padding: "0.5rem",
                     }}
                   >
-                    <TableCell sx={{ width: "0.5rem" }}>
+                    <TableCell sx={styles.tableCell}>
                       <IconButton
                         aria-label="expand row"
                         size="small"
@@ -425,29 +434,34 @@ export default function ActivityReviewTable({
                         )}
                       </IconButton>
                     </TableCell>
-                    <TableCell align="center">
+                    <TableCell sx={styles.tableCell} align="center">
                       <Tooltip title={row.jobID} placement="top">
                         <Typography fontWeight="600">{row.jobName}</Typography>
                       </Tooltip>
                     </TableCell>
-                    <TableCell align="center">
-                      {convertToDate(row.scheduledJobStartTime)}
-                    </TableCell>
-                    <TableCell align="center">
-                      {convertToDate(row.scheduledJobEndTime)}
-                    </TableCell>
-                    <TableCell align="center">
+                    <TableCell sx={styles.tableCell} align="center">
                       {
-                        <Tag
-                          severity={
-                            row.priority == "Critical" ? "danger" : "warning"
+                        <Chip
+                          size="small"
+                          color={
+                            row.priority == "Critical"
+                              ? "error"
+                              : row.priority == "Normal"
+                              ? "info"
+                              : "warning"
                           }
-                          rounded
-                          value={row.priority}
+                          label={row.priority}
                         />
                       }
                     </TableCell>
-                    <TableCell align="center">
+                    <TableCell sx={styles.tableCell} align="center">
+                      {convertToDate(row.scheduledJobStartTime)}
+                    </TableCell>
+                    <TableCell sx={styles.tableCell} align="center">
+                      {convertToDate(row.scheduledJobEndTime)}
+                    </TableCell>
+
+                    <TableCell sx={styles.tableCell} align="center">
                       {
                         /* <Chip
                         label={row?.jobStatus}
@@ -456,12 +470,25 @@ export default function ActivityReviewTable({
                         variant="outlined"
                       /> */
 
-                        <Tag
-                          severity={
-                            row.jobStatus == "Started" ? "success" : "warning"
+                        <Chip
+                          size="small"
+                          icon={
+                            row.jobStatus === "Started" ? (
+                              <PlayCircleIcon />
+                            ) : row.jobStatus === "Not Started" ? (
+                              <StopCircleIcon />
+                            ) : (
+                              <CancelIcon />
+                            )
                           }
-                          rounded
-                          value={row.jobStatus}
+                          label={row.jobStatus}
+                          color={
+                            row.jobStatus === "Started"
+                              ? "success"
+                              : row.jobStatus === "Not Started"
+                              ? "primary"
+                              : "error"
+                          }
                         />
                       }
                     </TableCell>
@@ -483,7 +510,7 @@ export default function ActivityReviewTable({
                             sx={{ background: "" }}
                           >
                             <TableHead>
-                              <TableRow sx={{ width: "10px" }}>
+                              <TableRow sx={{ width: "max-content" }}>
                                 <TableCell
                                   sx={{
                                     ...styles.activityHead,
@@ -580,7 +607,7 @@ export default function ActivityReviewTable({
                                   <TableRow key={activityIndex}>
                                     <TableCell>{activity.sequence}</TableCell>
                                     <TableCell>
-                                      {activity.activityName}
+                                      <Chip label={activity.activityName} />
                                     </TableCell>
                                     <TableCell>
                                       {activity.actvityStatus !==
@@ -623,7 +650,39 @@ export default function ActivityReviewTable({
                                           )}
                                     </TableCell>
                                     <TableCell>
-                                      {activity.actvityStatus}
+                                      {/* {activity.actvityStatus} */}
+                                      <Chip
+                                        size="small"
+                                        icon={
+                                          activity.actvityStatus ===
+                                          "Started" ? (
+                                            <PlayCircleIcon />
+                                          ) : activity.actvityStatus ===
+                                            "Not Started" ? (
+                                            <StopCircleIcon />
+                                          ) : activity.actvityStatus ===
+                                            "Sent For Approval" ? (
+                                            <SendIcon />
+                                          ) : (
+                                            ""
+                                          )
+                                        }
+                                        label={activity.actvityStatus}
+                                        color={
+                                          activity.actvityStatus === "Started"
+                                            ? "success"
+                                            : activity.actvityStatus ===
+                                              "Not Started"
+                                            ? "primary"
+                                            : activity.actvityStatus ===
+                                              "Sent For Approval"
+                                            ? "success"
+                                            : activity.actvityStatus ===
+                                              "Rejected"
+                                            ? "error"
+                                            : "warning"
+                                        }
+                                      />
                                     </TableCell>
                                     <TableCell>
                                       {activity.actvityStatus ===
@@ -698,7 +757,7 @@ export default function ActivityReviewTable({
                                           >
                                             Approve
                                           </Button>
-                                          &nbsp;&nbsp;
+
                                           <Button
                                             variant="contained"
                                             color="error"

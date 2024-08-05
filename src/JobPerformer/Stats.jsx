@@ -48,13 +48,13 @@ export default function Stats({ open, setOpen, data }) {
   };
   const convertPieChartToArray = (obj) => {
     const convertedArray = Object.keys(obj).map((key) => ({
-      label: key==='ontime'?'On Time':'Late',
+      label: key === "ontime" ? "On Time" : "Late",
       value: obj[key],
-      color:key==='ontime'?'green':'red',
+      color: key === "ontime" ? "green" : "red",
     }));
     return convertedArray;
   };
-  
+
   const renderdata = () => {
     if (
       data &&
@@ -77,7 +77,7 @@ export default function Stats({ open, setOpen, data }) {
     )
       setRejectedJobs(convertHorizontalGraphToArray(data.rejected));
     else setRejectedJobs(null);
-  
+
     if (
       data &&
       Object.keys(data).length > 0 &&
@@ -99,14 +99,13 @@ export default function Stats({ open, setOpen, data }) {
     )
       setTodaysActivities(convertPieChartToArray(data.todaysactivities));
     else setTodaysActivities(null);
-  
   };
   //Use effect
   useEffect(() => {
     renderdata();
   }, [data]);
   useEffect(() => {
-    console.log("Today;s activities::",todaysActivities)
+    console.log("Today;s activities::", todaysActivities);
   }, [todaysActivities]);
   return (
     <Modal
@@ -125,6 +124,259 @@ export default function Stats({ open, setOpen, data }) {
     >
       <>
         <Grid container spacing={1} mt={3}>
+          <Grid item xs={6}>
+            {/* Pending Card Start*/}
+            <Grid item xs={12}>
+              <PaddedPaper
+                elevation={3}
+                sx={{ display: "flex", flexDirection: "row", height: "55px" }}
+              >
+                <Typography>Pending</Typography>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <Stack direction="row" spacing={2}>
+                  <Tooltip title="Low Priority Job">
+                    <Button
+                      variant="contained"
+                      color="info"
+                      startIcon={<InfoOutlinedIcon fontSize="small" />}
+                      size="small"
+                    >
+                      {data?.criticalitycount?.low}
+                    </Button>
+                  </Tooltip>
+                  <Tooltip title="Normal Priority Job">
+                    <Button
+                      variant="contained"
+                      color="warning"
+                      startIcon={<WarningAmberOutlinedIcon fontSize="small" />}
+                      size="small"
+                    >
+                      {data?.criticalitycount?.normal}
+                    </Button>
+                  </Tooltip>
+                  <Tooltip title="Critical Priority Job">
+                    <Button
+                      variant="contained"
+                      color="error"
+                      startIcon={<CancelOutlinedIcon fontSize="small" />}
+                      size="small"
+                    >
+                      {data?.criticalitycount?.critical}
+                    </Button>
+                  </Tooltip>
+                </Stack>
+              </PaddedPaper>
+            </Grid>
+            <Grid container>
+              <Grid item xs={6} sx={{ background: "red" }}>
+                <PaddedPaper
+                  elevation={3}
+                  sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Job</Typography>
+                  <Avatar
+                    sx={{
+                      bgcolor: orange[500],
+                      width: 24,
+                      height: 24,
+                      marginLeft: 10,
+                    }}
+                  >
+                    {data?.jobCountBasedOnStatus?.notstarted}
+                  </Avatar>
+                </PaddedPaper>
+              </Grid>
+              <Grid item xs={6} sx={{ background: "green" }}>
+                <PaddedPaper
+                  elevation={3}
+                  sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Activity</Typography>
+                  <Avatar
+                    sx={{
+                      bgcolor: orange[500],
+                      width: 24,
+                      height: 24,
+                      marginLeft: 10,
+                    }}
+                  >
+                    {data?.activityCountBasedOnStatus?.notstarted}
+                  </Avatar>
+                </PaddedPaper>
+              </Grid>
+            </Grid>
+            <Grid container>
+              <Grid item xs={6} sx={{ background: "red" }}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  {/* Pending Details */}
+                  <HorizontalGraph dataset={pendingjobs} />
+                </PaddedPaper>
+              </Grid>
+              <Grid item xs={6} sx={{ background: "green" }}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <JobPieChart
+                    dataset={todaysActivities}
+                    label={"Today's Glance"}
+                    nullvalue={"No activity to display"}
+                  />
+                </PaddedPaper>
+              </Grid>
+            </Grid>
+            {/* Pending Card End*/}
+            <br />
+            {/* Approved Card Start */}
+            <Grid item xs={12}>
+              <PaddedPaper
+                elevation={3}
+                // sx={{ display: "flex", justifyContent: "center" }}
+              >
+                <Typography>Approved</Typography>
+              </PaddedPaper>
+            </Grid>
+            <Grid container>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Job</Typography>
+                  <Avatar
+                    sx={{
+                      bgcolor: green[500],
+                      width: 24,
+                      height: 24,
+                      marginLeft: 10,
+                    }}
+                  >
+                    {data?.jobCountBasedOnStatus?.approved}
+                  </Avatar>
+                </PaddedPaper>
+              </Grid>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Activity</Typography>
+                  <Avatar
+                    sx={{
+                      bgcolor: green[500],
+                      width: 24,
+                      height: 24,
+                      marginLeft: 10,
+                    }}
+                  >
+                    {data?.activityCountBasedOnStatus?.approved}
+                  </Avatar>
+                </PaddedPaper>
+              </Grid>
+            </Grid>
+            <Grid container>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  {/* Approved Jobs */}
+                  <HorizontalGraph dataset={approvedjobs} />
+                </PaddedPaper>
+              </Grid>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <JobPieChart
+                    label={"Approved Activity"}
+                    dataset={approvedActivities}
+                    nullvalue={"No activity to display"}
+                  />
+                </PaddedPaper>
+              </Grid>
+            </Grid>
+            <br />
+            {/* Approved Card End */}
+            <Grid item xs={12}>
+              <PaddedPaper
+                elevation={3}
+                // sx={{ display: "flex", justifyContent: "center" }}
+              >
+                <Typography>Rejected</Typography>
+              </PaddedPaper>
+            </Grid>
+            <Grid container>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Job</Typography>
+                  <Avatar
+                    sx={{
+                      bgcolor: red[500],
+                      width: 24,
+                      height: 24,
+                      marginLeft: 10,
+                    }}
+                  >
+                    {data?.jobCountBasedOnStatus?.rejected}
+                  </Avatar>
+                </PaddedPaper>
+              </Grid>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  sx={{ display: "flex", flexDirection: "row" }}
+                >
+                  <Typography>Activity</Typography>
+                  <Avatar
+                    sx={{
+                      bgcolor: red[500],
+                      width: 24,
+                      height: 24,
+                      marginLeft: 10,
+                    }}
+                  >
+                    {data?.activityCountBasedOnStatus?.rejected}
+                  </Avatar>
+                </PaddedPaper>
+              </Grid>
+            </Grid>
+            <Grid container>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <HorizontalGraph dataset={rejectedjobs} />
+                </PaddedPaper>
+              </Grid>
+              <Grid item xs={6}>
+                <PaddedPaper
+                  elevation={3}
+                  // sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <JobPieChart
+                    label={"Rejected Activity"}
+                    dataset={rejectedActivities}
+                    nullvalue={"No activity to display"}
+                  />
+                </PaddedPaper>
+              </Grid>
+            </Grid>
+          </Grid>
+          <Grid item xs={6}>
+            Right Side Section
+          </Grid>
+        </Grid>
+
+        {/* <Grid container spacing={1} mt={3}>
           <Grid item xs={4}>
             <PaddedPaper
               elevation={3}
@@ -293,16 +545,16 @@ export default function Stats({ open, setOpen, data }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
+             
             >
-              {/* Pending Details */}
+              
               <HorizontalGraph dataset={pendingjobs} />
             </PaddedPaper>
           </Grid>
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
+              
             >
               <JobPieChart
                 dataset={todaysActivities}
@@ -314,16 +566,16 @@ export default function Stats({ open, setOpen, data }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
+              
             >
-              {/* Approved Jobs */}
+             
               <HorizontalGraph dataset={approvedjobs} />
             </PaddedPaper>
           </Grid>
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
+              
             >
               <JobPieChart
                 label={"Approved Activity"}
@@ -335,21 +587,26 @@ export default function Stats({ open, setOpen, data }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
+              
             >
               <HorizontalGraph dataset={rejectedjobs} />
             </PaddedPaper>
           </Grid>
 
           <Grid item xs={2}>
+
             <PaddedPaper
               elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
+              
             >
-              <JobPieChart label={"Rejected Activity"} dataset={rejectedActivities}  nullvalue={"No activity to display"}/>
+              <JobPieChart
+                label={"Rejected Activity"}
+                dataset={rejectedActivities}
+                nullvalue={"No activity to display"}
+              />
             </PaddedPaper>
           </Grid>
-        </Grid>
+        </Grid> */}
       </>
     </Modal>
   );
