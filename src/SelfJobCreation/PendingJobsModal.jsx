@@ -50,8 +50,9 @@ export default function PendingJobsModal({
   snackbarOpen,
   setSnackbarSeverity,
   snackbarSeverity,
-  currentLogbookApprover
-  ,currentAutoJobName
+  currentLogbookApprover,
+  currentAutoJobName,
+  setMainLogbookSelection
 }
 
 ) {
@@ -132,6 +133,7 @@ export default function PendingJobsModal({
               setSnackbarSeverity("success")
               setSnackbarOpen(true)
               setOpenPendingJobDlg(false)
+              setMainLogbookSelection("")
           }
           else{
             setSnackbarMessage("Error !")

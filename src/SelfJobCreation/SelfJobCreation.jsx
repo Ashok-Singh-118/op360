@@ -504,6 +504,7 @@ export default function SelfJobCreation() {
           setSnackbarMessage={setSnackbarMessage}
           currentLogbookApprover={currentLogbookApprover}
           currentAutoJobName={currentAutoJobName}
+          setMainLogbookSelection={setMainLogbookSelection}
         />
       )}
       <MultipleLogbookModal
