@@ -15,6 +15,7 @@ export default function LogbookReportViewComponent({ gridData }) {
       "LogbookReportViewComponent gridData.formName :=>  ",
       gridData.formName
     );
+    console.log("LogbookReportViewComponent gridData :=>  ", gridData);
     async function fetchData() {
       let data = await getAllCellInfoByFormNameAndVersion(
         gridData.formName,
@@ -26,7 +27,6 @@ export default function LogbookReportViewComponent({ gridData }) {
         data[0].cellData.reduce((sum, elem) => sum + elem.colsSpan, 0)
       );
       setRowTot(() => data.length);
-      console.log("data : ", data);
     }
     fetchData();
   }, []);
@@ -59,15 +59,32 @@ export default function LogbookReportViewComponent({ gridData }) {
 
     return muiStyles;
   };
+
+  // const renderContent = (elem) => {
+  //   if (elem.editable && elem.fieldType !== "Image") {
+  //     return gridData.logbookData.hasOwnProperty(elem.cellId)
+  //       ? gridData.logbookData[elem.cellId].value
+  //       : elem.aliasId;
+  //   } else if (!elem.editable && elem.fieldType === "Text") {
+  //     // return elem.aliasId;
+  //     return gridData.logbookData.hasOwnProperty(elem.cellId)
+  //       ? gridData.logbookData[elem.cellId].value
+  //         ? gridData.logbookData[elem.cellId].value
+  //         : elem.aliasId
+  //       : elem.aliasId;
+  //   } else if (elem.fieldType === "Image") {
+  //     return <Image height={elem.imgHeight} width={elem.imgWidth} />;
+  //   }
+  //   return null;
+  // };
+
   const renderContent = (elem) => {
-    if (elem.editable && elem.fieldType !== "Image") {
-      return gridData.logbookData.hasOwnProperty(elem.cellId)
-        ? gridData.logbookData[elem.cellId].value
-        : elem.aliasId;
-    } else if (!elem.editable && elem.fieldType === "Text") {
-      return elem.aliasId;
-    } else if (elem.fieldType === "Image") {
+    if (elem.fieldType === "Image") {
       return <Image height={elem.imgHeight} width={elem.imgWidth} />;
+    } else if (elem.editable) {
+      return gridData?.logbookData?.[elem.cellId]?.value || elem.aliasId;
+    } else if (elem.fieldType === "Text") {
+      return gridData?.logbookData?.[elem.cellId]?.value || elem.aliasId;
     }
     return null;
   };
