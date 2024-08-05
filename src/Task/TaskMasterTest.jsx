@@ -702,12 +702,12 @@ export default function TaskMaster() {
   const navigate = useNavigate();
 
   const onRowClickHandler = (event) => {
-    if (event.data.status === "Published") {
-      setSnackbarText("Task has been published");
-      setsnackbarSeverity("error");
-      setSnackbarOpen(true);
-      return;
-    }
+    // if (event.data.status === "Published") {
+    //   setSnackbarText("Task has been published");
+    //   setsnackbarSeverity("error");
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
     setSelectedTask(event.data);
     setTaskDetails(event.data);
     setShowCreation(true);
