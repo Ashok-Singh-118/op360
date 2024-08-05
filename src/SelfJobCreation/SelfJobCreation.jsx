@@ -283,11 +283,15 @@ export default function SelfJobCreation() {
         console.log("Logbook List size is greater than 1");
         console.log('Currently Active Forms Map : ',allActiveFormsMap)
         console.log('Logbook List of the selected Asset : ', scanStrAssetDetails.logbooksList)
-        let dropdownList = scanStrAssetDetails.logbooksList.map((formId) => {
-          return new formConstructor(
+        let dropdownList=[]
+         scanStrAssetDetails.logbooksList.forEach((formId) => {
+          if(allActiveFormsMap.get(formId))
+          {
+            dropdownList.push(new formConstructor(
             allActiveFormsMap.get(formId)?.formName,
             formId
-          );
+          ));
+        }
         });
         console.log(
           "New Dropdown list for Multiple Logbooks => ",
