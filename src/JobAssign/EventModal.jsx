@@ -638,7 +638,7 @@ export default function EventModal({
   //   Job has started !
   // </Typography>
   <div style={{paddingBottom :'1rem'}}>
-  <Chip   variant="contained" color='warning' label='Job has started !'></Chip>
+  <Chip   variant="contained" color='error' label='Job has started !'></Chip>
   </div>
 )}
 {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
