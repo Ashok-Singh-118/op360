@@ -1069,7 +1069,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setSnackbarOpen(true);
       setSnackbarText("Added successfully");
       setsnackbarSeverity("success");
-      setSelectedAssetGroup("");
+      // setSelectedAssetGroup("");
       setSelectedLogbooks("");
       setSelectedNode(null);
 
@@ -2532,8 +2532,6 @@ export default function TaskCreation({ dbTaskDetails }) {
                                     handleContextMenu={handleContextMenu}
                                   />
                                 )}
-
-                                {/* <>{console.log("My TreeData : ", treeData)}</> */}
                               </PrimeCard>
                               <br></br>
                               <PrimeCard
