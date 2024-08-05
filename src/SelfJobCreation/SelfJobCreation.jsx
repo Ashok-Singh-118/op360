@@ -465,7 +465,7 @@ export default function SelfJobCreation() {
       currentLogbookInfo.formName,
       currentLogbookInfo.versionNumber
     );
-    console.log('Current Transaction Data : ',currentTransactionData)
+    console.log('Current Transaction Data from API : ',currentTransactionData)
     if(!currentTransactionData)
     {
       console.error('Transaction Data fetch failed !')
