@@ -536,7 +536,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     });
 
     edges.forEach((edge) => {
-      graph[edge.source].push(edge.target);
+      graph[edge.source]?.push(edge.target);
     });
 
     graph[source].push(target);
@@ -1203,6 +1203,9 @@ export default function TaskCreation({ dbTaskDetails }) {
       activityId = generateActivityId();
       console.log("Auto Generate activity ID : ", activityId);
     }
+
+    let x = x + 10;
+    let y = 10;
 
     if (activityName?.trim() && activityId?.trim()) {
       const newNode = {
