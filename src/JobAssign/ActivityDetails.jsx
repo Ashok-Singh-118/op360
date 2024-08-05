@@ -920,7 +920,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   {row.filterSelection === "individuals" &&
                   row.available &&
                   row.performer.length > 0 ? (
-                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                    <CheckCircleIcon sx={{ color: "#10aa1d" }} />
                   ) : row.performer?.length === 0 ? (
                     <div>-</div>
                   ) : (

@@ -44,7 +44,6 @@ import {
   getAllCalendarAssignedEvents,
   getAllDepartmentMap,
   getOnEventClickJob,
-  
 } from "./JobAssignAPI";
 import LinearProgress from "@mui/material/LinearProgress";
 import MuiAlert from "@mui/material/Alert";
@@ -59,14 +58,16 @@ import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { RotatingLines } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { decryptTokenId } from "../helper/AuthService";
-import {motion,AnimatePresence, stagger} from "framer-motion";
+import { motion, AnimatePresence, stagger } from "framer-motion";
 import { duration } from "moment/moment";
-import { getAllGroupDetails, getAllUserGroupsData } from "../Admin/UserModuleAPi";
+import {
+  getAllGroupDetails,
+  getAllUserGroupsData,
+} from "../Admin/UserModuleAPi";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
-
 
 // function _handleSubmit(values, actions, activeStep, setActiveStep) {
 //   if (activeStep === 2) {
@@ -89,7 +90,7 @@ const style = {
   // width: 400,
   bgcolor: "background.paper",
   boxShadow: 24,
-  p: 4,
+  // p: 4,
   borderRadius: "10px",
 };
 
@@ -181,11 +182,10 @@ const JobAssign = () => {
 
   //for showing something is getting processed
   const [isLoading, setIsLoading] = useState(false);
-  
 
-  const [allJobs,setAllJobs]=useState([])
-  const location=useLocation()
-  const navigate=useNavigate()
+  const [allJobs, setAllJobs] = useState([]);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const handleReset = () => {
     setActiveStep(0);
@@ -225,7 +225,7 @@ const JobAssign = () => {
     setRepeatHour(0);
     setRepeatMinute(0);
     setIsRepeatChecked(false);
-    setIsLoading(false)
+    setIsLoading(false);
 
     setValidationForJobDetailsForModal(false);
     setValidationForActivityDetails(false);
@@ -236,8 +236,8 @@ const JobAssign = () => {
     console.log("fetchAllCalendarEvents() called");
     // let userId='info@greenwave.co.in'
     let userId = sessionStorage.getItem("username");
-    userId= decryptTokenId( sessionStorage.getItem("username"));
-    console.log('Current Session UserId : ',userId)
+    userId = decryptTokenId(sessionStorage.getItem("username"));
+    console.log("Current Session UserId : ", userId);
     let eventsList = await getAllCalendarAssignedEvents(userId);
     console.log("eventsList", eventsList);
     //Currently all jobs are showing
@@ -297,34 +297,31 @@ const JobAssign = () => {
     setAllGroupedUsersData(allgroup_data);
   };
 
-  const fetchAllJobs=async()=>
-  {
-    const jobs=await geAllJobsByTenant();
-    if(jobs)
-    {
+  const fetchAllJobs = async () => {
+    const jobs = await geAllJobsByTenant();
+    if (jobs) {
       setAllJobs(jobs);
     }
-  }
-  const userHasPageAccess= async()=>
-  {
-    console.log('userHasPageAccess() called ')
-   const allotedPages= await fetchAllotedPagesByUserId()
-   if(allotedPages)
-   {
-    const current_path=location.pathname
-    const index=allotedPages.findIndex(data=>data.toLowerCase()===current_path)
-    if(index===-1)
-    {
-      navigate("/restricted")
+  };
+  const userHasPageAccess = async () => {
+    console.log("userHasPageAccess() called ");
+    const allotedPages = await fetchAllotedPagesByUserId();
+    if (allotedPages) {
+      const current_path = location.pathname;
+      const index = allotedPages.findIndex(
+        (data) => data.toLowerCase() === current_path
+      );
+      if (index === -1) {
+        navigate("/restricted");
+      }
     }
-   }
-  }
+  };
 
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
     userHasPageAccess();
     // fetchDepartmentMapDetails();
-     fetchAllUserGroupData();
+    fetchAllUserGroupData();
     fetchAllCalendarEvents();
     fetchAllJobs();
   }, []);
@@ -338,7 +335,7 @@ const JobAssign = () => {
   const fetchDepartmentMapDetails = async () => {
     console.log("fetchDepartmentMapDetails() called");
     const deptMap = await getAllDepartmentMap();
-    console.log('Departments Map : ',deptMap)
+    console.log("Departments Map : ", deptMap);
     setDepartementMap(deptMap);
   };
 
@@ -394,12 +391,12 @@ const JobAssign = () => {
       dayjs().year()
     );
     const today = dayjs();
-    const currentSelectionDate = dayjs(`${selectedYear}-${selectedMonth}-${selectedDay}`);
-  
-    
-    const isSelectedDateInPast = currentSelectionDate.isBefore(today, 'day');
-    
-    
+    const currentSelectionDate = dayjs(
+      `${selectedYear}-${selectedMonth}-${selectedDay}`
+    );
+
+    const isSelectedDateInPast = currentSelectionDate.isBefore(today, "day");
+
     const calendarApi = dateselected.view.calendar;
     setCalendarEv(dateselected);
     console.log("Current isSelectedDateInPast : ", isSelectedDateInPast);
@@ -423,8 +420,11 @@ const JobAssign = () => {
       // }
       setFromdate(dayjs(dateselected.startStr));
       // if(dateselected.startStr===dayjs().)
-      console.log('Is Current Date ? ',dayjs().format('YYYY-MM-DD')===dateselected.startStr)
-      if(dayjs().format('YYYY-MM-DD')===dateselected.startStr)
+      console.log(
+        "Is Current Date ? ",
+        dayjs().format("YYYY-MM-DD") === dateselected.startStr
+      );
+      if (dayjs().format("YYYY-MM-DD") === dateselected.startStr)
         setFromdate(dayjs());
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
@@ -455,11 +455,13 @@ const JobAssign = () => {
       eventStop
     );
 
-    const currentEventStart=parseInt(dayjs(info.event.start).format("YYYYMMDDHHmm"));
-    const dateTimeNow=parseInt(dayjs().format("YYYYMMDDHHmm"));
+    const currentEventStart = parseInt(
+      dayjs(info.event.start).format("YYYYMMDDHHmm")
+    );
+    const dateTimeNow = parseInt(dayjs().format("YYYYMMDDHHmm"));
 
-    console.log('Event Start Time in Number ',currentEventStart)
-    console.log('Current Datetime in Number ',dateTimeNow)
+    console.log("Event Start Time in Number ", currentEventStart);
+    console.log("Current Datetime in Number ", dateTimeNow);
 
     const currentYear = dayjs().year();
     const currentMonth = dayjs().month() + 1; //index starts from 0 for month count
@@ -494,9 +496,8 @@ const JobAssign = () => {
     //             (selectedHour < currentHour ||
     //               (selectedHour === currentHour &&
     //                 selectedMinute < currentMinute)))))))
-    // ) 
-    if(currentEventStart<dateTimeNow)
-    {
+    // )
+    if (currentEventStart < dateTimeNow) {
       console.log("Previous date was selected !");
       setSeverityText(`Past Job cannot be modified ! `);
       setSeverityType("error");
@@ -511,20 +512,16 @@ const JobAssign = () => {
     );
     if (fetchedEventJob) {
       console.log("Fetched Event Jobs : ", fetchedEventJob);
-     
+
       setEventJobDetails(fetchedEventJob);
       setEventModalClick(true);
-    }
-    else
-    {
+    } else {
       console.error("Error fetching details of the event !");
       setSeverityText(`Error! `);
       setSeverityType("error");
       setSnackbarOpen(true);
       return;
     }
-
-   
   };
 
   const handleSnackBarClose = (event, reason) => {
@@ -585,7 +582,7 @@ const JobAssign = () => {
   ) {
     return {
       task: task || null,
-      jobName:jobName||null, //This will be populated with the JobName
+      jobName: jobName || null, //This will be populated with the JobName
       jobID: jobID || null,
       instrument: instrument || null,
       assigner: assigner || null,
@@ -615,7 +612,7 @@ const JobAssign = () => {
   ) {
     return {
       creationTime: creationTime || null,
-      taskName: taskName || null, 
+      taskName: taskName || null,
       taskId: taskId || null,
       status: status || null,
       reviewer: reviewer || null,
@@ -717,12 +714,15 @@ const JobAssign = () => {
     // );
     //let selectedActivityList=toggleChecked?currentActivityDetailsObject:groupOrDeptTaskObj;
 
-    const currentCopyActivityDetailsObject=JSON.parse(JSON.stringify(currentActivityDetailsObject))
-    const updatedCopyActivityDetailsObject = currentCopyActivityDetailsObject.map(item => {
-      const { filterSelection,groupWiseList,departmentWiseList, ...rest } = item;
-      return rest;
-  });//! this is necessary to remove the property which was used in the ActivityDetails  page 
-
+    const currentCopyActivityDetailsObject = JSON.parse(
+      JSON.stringify(currentActivityDetailsObject)
+    );
+    const updatedCopyActivityDetailsObject =
+      currentCopyActivityDetailsObject.map((item) => {
+        const { filterSelection, groupWiseList, departmentWiseList, ...rest } =
+          item;
+        return rest;
+      }); //! this is necessary to remove the property which was used in the ActivityDetails  page
 
     let currentTaskObj = createTask(
       null,
@@ -774,7 +774,7 @@ const JobAssign = () => {
     return true;
   };
 
-  const handleNext = async() => {
+  const handleNext = async () => {
     // let newSkipped = skipped;
     // if (isStepSkipped(activeStep)) {
     //   newSkipped = new Set(newSkipped.values());
@@ -831,10 +831,13 @@ const JobAssign = () => {
         setSnackbarOpen(true);
         return;
       } else {
-        const foundJobName=allJobs.some(data=>data?.jobName?.trim()?.toLowerCase()===currentJobName?.toLowerCase()?.trim())
-        if(foundJobName)
-        {
-          setValidationForJobDetailsForModal(true)
+        const foundJobName = allJobs.some(
+          (data) =>
+            data?.jobName?.trim()?.toLowerCase() ===
+            currentJobName?.toLowerCase()?.trim()
+        );
+        if (foundJobName) {
+          setValidationForJobDetailsForModal(true);
           setSeverityText("Job Name already exists ! ");
           setSeverityType("error");
           setSnackbarOpen(true);
@@ -852,86 +855,76 @@ const JobAssign = () => {
       //   console.log(
       //     "Toggle is checked, the validations for performer will now be active "
       //   );
-        // const blankperformer = currentActivityDetailsObject.find(
-        //   (data) => data.performer === ""
-        // );
-        const blankapprover = currentActivityDetailsObject.find(
-          (data) => data.approver === ""
-        );
-          const blankasset=currentActivityDetailsObject.find((data)=>data.assetName===''&&data.assetIDList.length>0)
-        // const assetunAvailable = currentActivityDetailsObject.find(
-        //   (data) => data.assetAvailable === false
-        // );//* Wheteher the asset is available or not it should be involved
-        const performerunAvailable = currentActivityDetailsObject.find(
-          (data) => data.available === false
-        );
+      // const blankperformer = currentActivityDetailsObject.find(
+      //   (data) => data.performer === ""
+      // );
+      const blankapprover = currentActivityDetailsObject.find(
+        (data) => data.approver === ""
+      );
+      const blankasset = currentActivityDetailsObject.find(
+        (data) => data.assetName === "" && data.assetIDList.length > 0
+      );
+      // const assetunAvailable = currentActivityDetailsObject.find(
+      //   (data) => data.assetAvailable === false
+      // );//* Wheteher the asset is available or not it should be involved
+      const performerunAvailable = currentActivityDetailsObject.find(
+        (data) => data.available === false
+      );
 
-        const isBlankPerformerAvailable=currentActivityDetailsObject.find(data=>data?.groupOrDept===false && data.performer==='')
-        const isBlankGroupOrDept=currentActivityDetailsObject.find(data=>data?.groupOrDept===true &&data.groupOrDeptName==='')
-        // const isBlankDepartment=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='department'&&data.groupOrDeptName==='')
+      const isBlankPerformerAvailable = currentActivityDetailsObject.find(
+        (data) => data?.groupOrDept === false && data.performer === ""
+      );
+      const isBlankGroupOrDept = currentActivityDetailsObject.find(
+        (data) => data?.groupOrDept === true && data.groupOrDeptName === ""
+      );
+      // const isBlankDepartment=currentActivityDetailsObject.find(data=>data?.filterSelection?.toLowerCase()==='department'&&data.groupOrDeptName==='')
 
-        console.log('isBlankPerformerAvailable ? ',isBlankPerformerAvailable)
-        console.log('isBlankGroupOrDept ? ',isBlankGroupOrDept)
-        // console.log('isBlankDepartment ? ',isBlankDepartment)
+      console.log("isBlankPerformerAvailable ? ", isBlankPerformerAvailable);
+      console.log("isBlankGroupOrDept ? ", isBlankGroupOrDept);
+      // console.log('isBlankDepartment ? ',isBlankDepartment)
 
-        if (isBlankPerformerAvailable ||isBlankGroupOrDept|| blankapprover) {
-          setValidationForActivityDetails(true);
-          return;
-        } 
-        // else if (assetunAvailable || (isBlankPerformerAvailable&& performerunAvailable) ){
-          else if (isBlankPerformerAvailable&& performerunAvailable){
-          setSeverityType("error");
-          // setSeverityText("Asset or Performer Not Available !");
-          setSeverityText(" Performer Not Available !");
-          
-          setSnackbarOpen(true);
-          return;
-        } 
-        else if(blankasset)
-        {
-          setValidationForActivityDetails(true);//The asset check is done but if and only if list of assets are there or not 
-          setSeverityType("error");
-          setSeverityText("Asset should be selected!");
-          setSnackbarOpen(true);
-          return;
-        }
+      if (isBlankPerformerAvailable || isBlankGroupOrDept || blankapprover) {
+        setValidationForActivityDetails(true);
+        return;
+      }
+      // else if (assetunAvailable || (isBlankPerformerAvailable&& performerunAvailable) ){
+      else if (isBlankPerformerAvailable && performerunAvailable) {
+        setSeverityType("error");
+        // setSeverityText("Asset or Performer Not Available !");
+        setSeverityText(" Performer Not Available !");
+
+        setSnackbarOpen(true);
+        return;
+      } else if (blankasset) {
+        setValidationForActivityDetails(true); //The asset check is done but if and only if list of assets are there or not
+        setSeverityType("error");
+        setSeverityText("Asset should be selected!");
+        setSnackbarOpen(true);
+        return;
+      }
       // } else {
       //   console.log(
       //     "Toggle is unchecked, the validations for performer will now not be active "
       //   );
-        // let blankapprover = currentActivityDetailsObject.find(
-        //   (data) => data.approver === ""
-        // );
-        // let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
-        // let assetAvailable = currentActivityDetailsObject.find(
-        //   (data) => data.assetAvailable === false
-        // );
-        // let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetName==='')
+      // let blankapprover = currentActivityDetailsObject.find(
+      //   (data) => data.approver === ""
+      // );
+      // let blankasset=currentActivityDetailsObject.find((data)=>data.assetName==='')
+      // let assetAvailable = currentActivityDetailsObject.find(
+      //   (data) => data.assetAvailable === false
+      // );
+      // let assetAvailable=currentActivityDetailsObject.find((data)=>data.assetName==='')
 
-        //if(blankapprover||blankasset)
-        // if (blankapprover) {
-        //   setValidationForActivityDetails(true);
-        //   return;
-        // } else if (assetAvailable) {
-        //   setSeverityText("Asset Not Available !");
-        //   setSeverityType("error");
-        //   setSnackbarOpen(true);
-        //   return;
-        // } else {
-          let finalJobObj = createFinalJsonForPost();
-          console.log("Current Final Job : ", finalJobObj);
-          if (finalJobObj) {
-            setFinalJob(finalJobObj);
-          } else {
-            setSeverityText("Error !");
-            setSeverityType("error");
-            setSnackbarOpen(true);
-            return;
-          }
-          setActiveStep((prevActiveStep) => prevActiveStep + 1);
-        // }
-      }
-
+      //if(blankapprover||blankasset)
+      // if (blankapprover) {
+      //   setValidationForActivityDetails(true);
+      //   return;
+      // } else if (assetAvailable) {
+      //   setSeverityText("Asset Not Available !");
+      //   setSeverityType("error");
+      //   setSnackbarOpen(true);
+      //   return;
+      // } else {
       let finalJobObj = createFinalJsonForPost();
       console.log("Current Final Job : ", finalJobObj);
       if (finalJobObj) {
@@ -942,7 +935,21 @@ const JobAssign = () => {
         setSnackbarOpen(true);
         return;
       }
-      // return finalJobObj
+      setActiveStep((prevActiveStep) => prevActiveStep + 1);
+      // }
+    }
+
+    let finalJobObj = createFinalJsonForPost();
+    console.log("Current Final Job : ", finalJobObj);
+    if (finalJobObj) {
+      setFinalJob(finalJobObj);
+    } else {
+      setSeverityText("Error !");
+      setSeverityType("error");
+      setSnackbarOpen(true);
+      return;
+    }
+    // return finalJobObj
     // }
     // setActiveStep((prevActiveStep) => prevActiveStep + 1);
     // setSkipped(newSkipped);
@@ -1091,28 +1098,26 @@ const JobAssign = () => {
     // console.log('Repeatable Jobs Time array => ',JobScheduledDateTimeList)
     console.log("Final Jobs for Push : ", finalRepeatableJobsArray);
     let count = 0;
-    let pushedData=null;
-try{
-     pushedData = await Promise.all(
-      finalRepeatableJobsArray.map(async (data) => {
-        try {
-          const success = await updateJobAndActivity(data);
-          if (success?.status===200) {
-            console.log("Job Saved Successfully");
-            return data;
+    let pushedData = null;
+    try {
+      pushedData = await Promise.all(
+        finalRepeatableJobsArray.map(async (data) => {
+          try {
+            const success = await updateJobAndActivity(data);
+            if (success?.status === 200) {
+              console.log("Job Saved Successfully");
+              return data;
+            }
+          } catch (error) {
+            console.error("Error saving job:", error);
+            return null;
+            // throw error;
           }
-        } catch (error) {
-          console.error("Error saving job:", error);
-          return null;
-          // throw error;
-        }
-      })
-    );
-  }
-  catch(e){
-    console.log("Error in pushing jobs to the database,"+e)
-  }
-  
+        })
+      );
+    } catch (e) {
+      console.log("Error in pushing jobs to the database," + e);
+    }
 
     console.log(count, finalRepeatableJobsArray?.length);
 
@@ -1124,7 +1129,7 @@ try{
       setSeverityType("error");
     }
     setOpenDialog(false);
-    setIsSaveDisabled(false)
+    setIsSaveDisabled(false);
     setSnackbarOpen(true);
     // setRefreshData(!refreshData);
     handleReset();
@@ -1203,19 +1208,18 @@ try{
     }
 
     if (isRepeatChecked === true) {
-      if(repeatHour===0 && repeatInterval===0&&repeatMinute===0)
-      {
+      if (repeatHour === 0 && repeatInterval === 0 && repeatMinute === 0) {
         setSeverityText("Please select repeat interval");
         setSeverityType("error");
         setSnackbarOpen(true);
-        setIsSaveDisabled(false)
+        setIsSaveDisabled(false);
         return;
       }
       const success = await postMultipleJobs(
         finalJob.scheduledJobStartTime,
         finalJob.scheduledJobEndTime
       ); //snackbar info is already grtting invoked in the above method
-      setRefreshData(!refreshData)
+      setRefreshData(!refreshData);
       return;
 
       // if(success)
@@ -1240,8 +1244,6 @@ try{
       // // setRefreshData(!refreshData);
       // return;
       // }
-
-      
     }
     // const calendarApi = calendarEv.view.calendar;
     // calendarApi.addEvent({
@@ -1256,17 +1258,17 @@ try{
     const success = await updateJobAndActivity(finalJob);
 
     //const success=true
-    if (success?.status===200) {
+    if (success?.status === 200) {
       console.log("Data has been posted successfully !");
       setSeverityText("Data saved successfully ! ");
       setSeverityType("success");
-      setIsSaveDisabled(false)
+      setIsSaveDisabled(false);
       setSnackbarOpen(true);
     } else {
       console.log("Error !!! Data has not been posted successfully !");
       setSeverityText("Error !");
       setSeverityType("error");
-      setIsSaveDisabled(false)
+      setIsSaveDisabled(false);
       setSnackbarOpen(true);
     }
     setOpenDialog(false);
@@ -1380,25 +1382,24 @@ try{
   };
 
   const variants = {
-    initial: { x: '100vw' },
+    initial: { x: "100vw" },
     animate: { x: 0 },
-    exit: { x: '-100vw', transition: { ease: 'easeInOut' } },
+    exit: { x: "-100vw", transition: { ease: "easeInOut" } },
   };
 
   const fadeInOutAnimation = {
     hidden: { opacity: 0, x: -100 },
-    show: { 
+    show: {
       opacity: 1,
       x: 0,
       transition: {
-        ease: 'easeInOut',
+        ease: "easeInOut",
         duration: 1,
-        staggerChildren:.6
-       
-      }
-    }
+        staggerChildren: 0.6,
+      },
+    },
   };
-  
+
   return (
     <Container
       maxWidth="lg"
@@ -1408,7 +1409,6 @@ try{
         <Snackbar
           open={snackbarOpen}
           autoHideDuration={6000}
-
           onClose={(event, reason) => handleSnackBarClose(event, reason)}
           anchorOrigin={{ vertical: "top", horizontal: "right" }}
         >
@@ -1423,13 +1423,12 @@ try{
           </MuiAlert>
         </Snackbar>
 
-
         <Box
-        component={motion.div}
-        key={"eventsList"}
-        variants={fadeInOutAnimation}
-        initial="hidden"
-        animate="show"
+          component={motion.div}
+          key={"eventsList"}
+          variants={fadeInOutAnimation}
+          initial="hidden"
+          animate="show"
         >
           <Box display="flex" justifyContent="space-between">
             {/* CALENDAR SIDEBAR */}
@@ -1511,9 +1510,11 @@ try{
             </Box>
 
             {/* CALENDAR */}
-            <Box flex="1 1 100%" ml="15px"
-             component={motion.div}
-             variants={fadeInOutAnimation}
+            <Box
+              flex="1 1 100%"
+              ml="15px"
+              component={motion.div}
+              variants={fadeInOutAnimation}
             >
               <FullCalendar
                 themeSystem="bootstrap5"
@@ -1588,77 +1589,88 @@ try{
           disableEscapeKeyDown
           disableScrollLock
         >
-           {/* <AnimatePresence mode="wait"> */}
-         <motion.div
-              key="modal"
-              initial={{ opacity: 0, y: '-100vh' }}
-              animate={{ opacity: 1, y: 0,x:0}}
-              exit={{ opacity: 0, y: '-100vh', transition: { ease: 'easeInOut' } }}
-              style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
-            >
-          <Box sx={style}>
-            <Box
-              maxWidth="xl"
-              sx={{
-                //   display: "flex",
-                //   justifyContent: "space-between",
-                maxHeight: "500px",
-                width: "1000px",
-                overflow: "auto",
-                p: 2,
-              }}
-            >
-              <IconButton
-              
-                aria-label="close"
-                onClick={(event, reason) => handleDialogClose(event, reason)}
+          {/* <AnimatePresence mode="wait"> */}
+          <motion.div
+            key="modal"
+            initial={{ opacity: 0, y: "-100vh" }}
+            animate={{ opacity: 1, y: 0, x: 0 }}
+            exit={{
+              opacity: 0,
+              y: "-100vh",
+              transition: { ease: "easeInOut" },
+            }}
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              minHeight: "100vh",
+            }}
+          >
+            <Box sx={style}>
+              <Box
+                maxWidth="xl"
                 sx={{
-                  position: "absolute",
-                  right: 8,
-                  top: 8,
-                  color: (theme) => theme.palette.grey[500],
+                  //   display: "flex",
+                  //   justifyContent: "space-between",
+                  maxHeight: "500px",
+                  width: "1000px",
+                  overflow: "auto",
+                  // p: 2,
+                  // background: "red",
                 }}
               >
-                <CloseIcon />
-              </IconButton>
-              <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-                <motion.div
-                  initial={{ y: -250, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 200 }}
-                  animate={{ fontSize: "22px", x: 20, y: -10, opacity: 1 }}
+                <IconButton
+                  aria-label="close"
+                  onClick={(event, reason) => handleDialogClose(event, reason)}
+                  sx={{
+                    position: "absolute",
+                    right: 8,
+                    top: 8,
+                    color: (theme) => theme.palette.grey[500],
+                  }}
                 >
-                  Job Details
-                </motion.div>
-              </DialogTitle>
-              <DialogContent dividers>
-                <Box sx={{ width: "100%" }}>
-                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    {isLoading && (
-                      <RotatingLines
-                        visible={true}
-                        height="20"
-                        width="20"
-                        strokeWidth="5"
-                      />
-                    )}
-                  </div>
+                  <CloseIcon />
+                </IconButton>
+                <DialogTitle sx={{ m: 0 }} id="customized-dialog-title">
                   <motion.div
-                    initial={{ x: -250, opacity: 0 }}
-                    transition={{
-                      delay: 0.5,
-                      duration: 1,
-                      type: "spring",
-                      stiffness: 200,
-                    }}
-                    animate={{ opacity: 1, x: 0 }}
+                    initial={{ y: -250, opacity: 0 }}
+                    transition={{ type: "spring", stiffness: 200 }}
+                    animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
                   >
-                    <Stepper activeStep={activeStep} alternativeLabel>
-                      {steps.map((label, index) => {
-                        const labelProps = {};
-                        return (
-                          <Step key={label}>
-                            <StepLabel {...labelProps}>{label}</StepLabel>
-                            {/* <div>
+                    Job Details
+                  </motion.div>
+                </DialogTitle>
+                <DialogContent dividers>
+                  <Box sx={{ width: "100%" }}>
+                    <div
+                      style={{ display: "flex", justifyContent: "flex-end" }}
+                    >
+                      {isLoading && (
+                        <RotatingLines
+                          visible={true}
+                          height="20"
+                          width="20"
+                          strokeWidth="5"
+                        />
+                      )}
+                    </div>
+                    <motion.div
+                      initial={{ x: -250, opacity: 0 }}
+                      transition={{
+                        delay: 0.5,
+                        duration: 1,
+                        type: "spring",
+                        stiffness: 200,
+                      }}
+                      animate={{ opacity: 1, x: 0 }}
+                    >
+                      <Stepper activeStep={activeStep}>
+                        {steps.map((label, index) => {
+                          const labelProps = {};
+                          return (
+                            <Step sx={{ mb: 2 }} key={label}>
+                              <StepLabel {...labelProps}>{label}</StepLabel>
+                              {/* <div>
                             {activeStep > index && (
                               <CheckCircleRoundedIcon
                                 fontSize="medium"
@@ -1666,116 +1678,272 @@ try{
                               />
                             )}
                           </div> */}
-                          </Step>
-                        );
-                      })}
-                    </Stepper>
-                  </motion.div>
-                  <AnimatePresence mode="wait">
-                    {activeStep === 0 && (
-                      <motion.div
-                        // key={activeStep}
-                        // initial={{ x: '100vw' }}
-                        // animate={{ x: 0 }}
-                        // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
-                        variants={variants}
-                        key={activeStep}
-                        initial="initial"
-                        animate="animate"
-                        exit="exit"
+                            </Step>
+                          );
+                        })}
+                      </Stepper>
+                    </motion.div>
+                    <AnimatePresence mode="wait">
+                      {activeStep === 0 && (
+                        <motion.div
+                          // key={activeStep}
+                          // initial={{ x: '100vw' }}
+                          // animate={{ x: 0 }}
+                          // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
+                          variants={variants}
+                          key={activeStep}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                        >
+                          <React.Fragment>
+                            <Grid container>
+                              <Grid item xs={12}>
+                                <Container maxWidth="md">
+                                  <JobDetailForModal
+                                    assetGroup={assetGroup}
+                                    assetGroupList={assetGroupList}
+                                    selectedOption={selectedOption}
+                                    task={task}
+                                    taskList={taskList}
+                                    name={name}
+                                    approver={approver}
+                                    approverList={approverList}
+                                    weekdays={weekdays}
+                                    fromdate={fromdate}
+                                    todate={todate}
+                                    priority={priority}
+                                    setPriority={setPriority}
+                                    priorityList={priorityList}
+                                    tag={tag}
+                                    setAssetGroup={setAssetGroup}
+                                    setAssetGroupList={setAssetGroupList}
+                                    setSelectedOption={setSelectedOption}
+                                    setTask={setTask}
+                                    setTaskList={setTaskList}
+                                    setName={setName}
+                                    setApprover={setApprover}
+                                    setApproverList={setApproverList}
+                                    setWeekdays={setWeekdays}
+                                    setFromdate={setFromdate}
+                                    setTodate={setTodate}
+                                    setPriorityList={setPriorityList}
+                                    setTag={setTag}
+                                    taskDropdownList={taskDropdownList}
+                                    setTaskDropdownList={setTaskDropdownList}
+                                    toggleChecked={toggleChecked}
+                                    settoggleChecked={settoggleChecked}
+                                    currentAssetData={currentAssetData}
+                                    setCurrentAssetData={setCurrentAssetData}
+                                    severityText={severityText}
+                                    setSeverityText={setSeverityText}
+                                    severityType={severityType}
+                                    setSeverityType={setSeverityType}
+                                    snackbarOpen={snackbarOpen}
+                                    setSnackbarOpen={setSnackbarOpen}
+                                    userGroupMap={userGroupMap}
+                                    setUserGroupMap={setUserGroupMap}
+                                    currentJobName={currentJobName}
+                                    setCurrentJobName={setCurrentJobName}
+                                    currentTotalActivityDuration={
+                                      currentTotalActivityDuration
+                                    }
+                                    setCurrentTotalActivityDuration={
+                                      setCurrentTotalActivityDuration
+                                    }
+                                    tagList={tagList}
+                                    setTagList={setTagList}
+                                    currentAssetForSelectedTask={
+                                      currentAssetForSelectedTask
+                                    }
+                                    setCurrentAssetForSelectedTask={
+                                      setCurrentAssetForSelectedTask
+                                    }
+                                    currentActivityDetailsObject={
+                                      currentActivityDetailsObject
+                                    }
+                                    setCurrentActivityDetailsObject={
+                                      setCurrentActivityDetailsObject
+                                    }
+                                    assetDataFromDb={assetDataFromDb}
+                                    setAssetDataFromDb={setAssetDataFromDb}
+                                    allGroupedUsersData={allGroupedUsersData}
+                                    setAllGroupedUsersData={
+                                      setAllGroupedUsersData
+                                    }
+                                    setUserEditedActivityDetails={
+                                      setUserEditedActivityDetails
+                                    }
+                                    allUsersData={allUsersData}
+                                    setAllUsersData={setAllUsersData}
+                                    copytoallperformer={copytoallperformer}
+                                    setCopytoallperformer={
+                                      setCopytoallperformer
+                                    }
+                                    validationForJobDetailsForModal={
+                                      validationForJobDetailsForModal
+                                    }
+                                    setValidationForJobDetailsForModal={
+                                      setValidationForJobDetailsForModal
+                                    }
+                                    allAssetGroupData={allAssetGroupData}
+                                    setAllAssetGroupData={setAllAssetGroupData}
+                                    setIsLoading={setIsLoading}
+                                  />
+                                </Container>
+                              </Grid>
+                            </Grid>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                flexDirection: "row",
+                                pt: 2,
+                              }}
+                            >
+                              {/* <Button
+                        color="inherit"
+                        disabled={activeStep === 0}
+                        onClick={handleBack}
+                        sx={{ mr: 1 }}
                       >
+                        Back
+                      </Button> */}
+                              <Box sx={{ flex: "1 1 auto" }} />
+                              <motion.div
+                                whileHover={{
+                                  scale: 1.1,
+                                  boxShadow: "0px 0px 8px rgb(255,255,255)",
+                                }}
+                              >
+                                <Button
+                                  type="submit"
+                                  variant="contained"
+                                  color="primary"
+                                  onClick={handleNext}
+                                >
+                                  {activeStep === steps.length - 1
+                                    ? "Finish"
+                                    : "Next"}
+                                </Button>
+                              </motion.div>
+                            </Box>
+                          </React.Fragment>
+                        </motion.div>
+                      )}
+                      {activeStep === 1 && (
+                        <motion.div
+                          // key={activeStep}
+                          // initial={{ x: '100vw' }}
+                          // animate={{ x: 0 }}
+                          // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
+                          variants={variants}
+                          key={activeStep}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                        >
+                          <React.Fragment>
+                            <ActivityDetails
+                              currentActivityDetailsObject={
+                                currentActivityDetailsObject
+                              } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
+                              task={task}
+                              setCurrentActivityDetailsObject={
+                                setCurrentActivityDetailsObject
+                              }
+                              selectedOption={selectedOption}
+                              currentAssetForSelectedTask={
+                                currentAssetForSelectedTask
+                              }
+                              userEditedActivityDetails={
+                                userEditedActivityDetails
+                              }
+                              setUserEditedActivityDetails={
+                                setUserEditedActivityDetails
+                              }
+                              approverList={activityApproverList}
+                              setApproverList={setActivityApproverList}
+                              performerList={performerList}
+                              setPerformerList={setPerformerList}
+                              fromdate={fromdate}
+                              todate={todate}
+                              toggleChecked={toggleChecked}
+                              userGroupMap={userGroupMap}
+                              allUsersData={allUsersData}
+                              copytoallperformer={copytoallperformer}
+                              setCopytoallperformer={setCopytoallperformer}
+                              validationForActivityDetails={
+                                validationForActivityDetails
+                              }
+                              setSeverityText={setSeverityText}
+                              setSeverityType={setSeverityType}
+                              setSnackbarOpen={setSnackbarOpen}
+                              severityText={severityText}
+                              severityType={severityType}
+                              snackbarOpen={snackbarOpen}
+                              setIsLoading={setIsLoading}
+                              departmentMap={departmentMap}
+                              allGroupedUsersData={allGroupedUsersData}
+                            />
+                            <Box
+                              sx={{
+                                display: "flex",
+                                flexDirection: "row",
+                                pt: 2,
+                              }}
+                            >
+                              <Button
+                                color="inherit"
+                                disabled={activeStep === 0}
+                                onClick={handleBack}
+                                sx={{ mr: 1 }}
+                              >
+                                Back
+                              </Button>
+                              <Box sx={{ flex: "1 1 auto" }} />
+                              <Button
+                                variant="contained"
+                                color="primary"
+                                onClick={handleNext}
+                              >
+                                {activeStep === steps.length - 1
+                                  ? "Finish"
+                                  : "Next"}
+                              </Button>
+                            </Box>
+                          </React.Fragment>
+                        </motion.div>
+                      )}
+                      {activeStep === 2 && (
                         <React.Fragment>
                           <Grid container>
                             <Grid item xs={12}>
                               <Container maxWidth="md">
-                                <JobDetailForModal
-                                  assetGroup={assetGroup}
-                                  assetGroupList={assetGroupList}
-                                  selectedOption={selectedOption}
-                                  task={task}
-                                  taskList={taskList}
-                                  name={name}
-                                  approver={approver}
-                                  approverList={approverList}
-                                  weekdays={weekdays}
-                                  fromdate={fromdate}
-                                  todate={todate}
-                                  priority={priority}
-                                  setPriority={setPriority}
-                                  priorityList={priorityList}
-                                  tag={tag}
-                                  setAssetGroup={setAssetGroup}
-                                  setAssetGroupList={setAssetGroupList}
-                                  setSelectedOption={setSelectedOption}
-                                  setTask={setTask}
-                                  setTaskList={setTaskList}
-                                  setName={setName}
-                                  setApprover={setApprover}
-                                  setApproverList={setApproverList}
-                                  setWeekdays={setWeekdays}
-                                  setFromdate={setFromdate}
-                                  setTodate={setTodate}
-                                  setPriorityList={setPriorityList}
-                                  setTag={setTag}
-                                  taskDropdownList={taskDropdownList}
-                                  setTaskDropdownList={setTaskDropdownList}
-                                  toggleChecked={toggleChecked}
-                                  settoggleChecked={settoggleChecked}
-                                  currentAssetData={currentAssetData}
-                                  setCurrentAssetData={setCurrentAssetData}
-                                  severityText={severityText}
-                                  setSeverityText={setSeverityText}
-                                  severityType={severityType}
-                                  setSeverityType={setSeverityType}
-                                  snackbarOpen={snackbarOpen}
-                                  setSnackbarOpen={setSnackbarOpen}
-                                  userGroupMap={userGroupMap}
-                                  setUserGroupMap={setUserGroupMap}
-                                  currentJobName={currentJobName}
-                                  setCurrentJobName={setCurrentJobName}
-                                  currentTotalActivityDuration={
-                                    currentTotalActivityDuration
-                                  }
-                                  setCurrentTotalActivityDuration={
-                                    setCurrentTotalActivityDuration
-                                  }
-                                  tagList={tagList}
-                                  setTagList={setTagList}
-                                  currentAssetForSelectedTask={
-                                    currentAssetForSelectedTask
-                                  }
-                                  setCurrentAssetForSelectedTask={
-                                    setCurrentAssetForSelectedTask
-                                  }
-                                  currentActivityDetailsObject={
-                                    currentActivityDetailsObject
-                                  }
-                                  setCurrentActivityDetailsObject={
-                                    setCurrentActivityDetailsObject
-                                  }
-                                  assetDataFromDb={assetDataFromDb}
-                                  setAssetDataFromDb={setAssetDataFromDb}
-                                  allGroupedUsersData={allGroupedUsersData}
-                                  setAllGroupedUsersData={
-                                    setAllGroupedUsersData
-                                  }
-                                  setUserEditedActivityDetails={
-                                    setUserEditedActivityDetails
-                                  }
-                                  allUsersData={allUsersData}
-                                  setAllUsersData={setAllUsersData}
-                                  copytoallperformer={copytoallperformer}
-                                  setCopytoallperformer={setCopytoallperformer}
-                                  validationForJobDetailsForModal={
-                                    validationForJobDetailsForModal
-                                  }
-                                  setValidationForJobDetailsForModal={
-                                    setValidationForJobDetailsForModal
-                                  }
-                                  allAssetGroupData={allAssetGroupData}
-                                  setAllAssetGroupData={setAllAssetGroupData}
-                                  setIsLoading={setIsLoading}
-                                />
+                                <Grid item xs={12}>
+                                  <Typography sx={{ mt: 2, mb: 1 }}>
+                                    Repeat?
+                                  </Typography>
+                                  <Checkbox
+                                    title="Repeat ?"
+                                    value={isRepeatChecked}
+                                    onChange={(e) =>
+                                      setIsRepeatChecked(!isRepeatChecked)
+                                    }
+                                  />
+                                </Grid>
+                                {isRepeatChecked && (
+                                  <RepeatJob
+                                    fromdate={fromdate}
+                                    repeatJobDate={repeatJobDate}
+                                    setRepeatJobDate={setRepeatJobDate}
+                                    repeatInterval={repeatInterval}
+                                    setRepeatInterval={setRepeatInterval}
+                                    repeatHour={repeatHour}
+                                    setRepeatHour={setRepeatHour}
+                                    repeatMinute={repeatMinute}
+                                    setRepeatMinute={setRepeatMinute}
+                                  />
+                                )}
                               </Container>
                             </Grid>
                           </Grid>
@@ -1786,182 +1954,40 @@ try{
                               pt: 2,
                             }}
                           >
-                            {/* <Button
-                        color="inherit"
-                        disabled={activeStep === 0}
-                        onClick={handleBack}
-                        sx={{ mr: 1 }}
-                      >
-                        Back
-                      </Button> */}
-                            <Box sx={{ flex: "1 1 auto" }} />
-                            <motion.div
-                              whileHover={{
-                                scale: 1.1,
-                                boxShadow: "0px 0px 8px rgb(255,255,255)",
-                              }}
+                            <Button
+                              color="inherit"
+                              disabled={activeStep === 0}
+                              onClick={handleBack}
+                              sx={{ mr: 1 }}
                             >
-                              <Button
-                                type="submit"
-                                variant="contained"
-                                color="primary"
-                                onClick={handleNext}
-                              >
-                                {activeStep === steps.length - 1
-                                  ? "Finish"
-                                  : "Next"}
-                              </Button>
-                            </motion.div>
+                              Back
+                            </Button>
+                            <Box sx={{ flex: "1 1 auto" }} />
+                            <Button
+                              variant="contained"
+                              color="primary"
+                              onClick={handleSave}
+                              disabled={isSaveDisabled}
+                            >
+                              Save
+                            </Button>
+                            {/* {isSaveDisabled && <CircularProgress />} */}
+                            {isSaveDisabled && (
+                              <RotatingLines
+                                visible={true}
+                                height="25"
+                                width="25"
+                                strokeWidth="5"
+                              />
+                            )}
                           </Box>
                         </React.Fragment>
-                      </motion.div>
-                    )}
-                    {activeStep === 1 && (
-                       <motion.div
-                       // key={activeStep}
-                       // initial={{ x: '100vw' }}
-                       // animate={{ x: 0 }}
-                       // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
-                       variants={variants}
-                       key={activeStep}
-                       initial="initial"
-                       animate="animate"
-                       exit="exit"
-                     >
-                      <React.Fragment>
-                        <ActivityDetails
-                          currentActivityDetailsObject={
-                            currentActivityDetailsObject
-                          } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
-                          task={task}
-                          setCurrentActivityDetailsObject={
-                            setCurrentActivityDetailsObject
-                          }
-                          selectedOption={selectedOption}
-                          currentAssetForSelectedTask={
-                            currentAssetForSelectedTask
-                          }
-                          userEditedActivityDetails={userEditedActivityDetails}
-                          setUserEditedActivityDetails={
-                            setUserEditedActivityDetails
-                          }
-                          approverList={activityApproverList}
-                          setApproverList={setActivityApproverList}
-                          performerList={performerList}
-                          setPerformerList={setPerformerList}
-                          fromdate={fromdate}
-                          todate={todate}
-                          toggleChecked={toggleChecked}
-                          userGroupMap={userGroupMap}
-                          allUsersData={allUsersData}
-                          copytoallperformer={copytoallperformer}
-                          setCopytoallperformer={setCopytoallperformer}
-                          validationForActivityDetails={
-                            validationForActivityDetails
-                          }
-                          setSeverityText={setSeverityText}
-                          setSeverityType={setSeverityType}
-                          setSnackbarOpen={setSnackbarOpen}
-                          severityText={severityText}
-                          severityType={severityType}
-                          snackbarOpen={snackbarOpen}
-                          setIsLoading={setIsLoading}
-                          departmentMap={departmentMap}
-                          allGroupedUsersData={allGroupedUsersData}
-                        />
-                        <Box
-                          sx={{ display: "flex", flexDirection: "row", pt: 2 }}
-                        >
-                          <Button
-                            color="inherit"
-                            disabled={activeStep === 0}
-                            onClick={handleBack}
-                            sx={{ mr: 1 }}
-                          >
-                            Back
-                          </Button>
-                          <Box sx={{ flex: "1 1 auto" }} />
-                          <Button
-                            variant="contained"
-                            color="primary"
-                            onClick={handleNext}
-                          >
-                            {activeStep === steps.length - 1
-                              ? "Finish"
-                              : "Next"}
-                          </Button>
-                        </Box>
-                      </React.Fragment>
-                      </motion.div>
-                    )}
-                    {activeStep === 2 && (
-                      <React.Fragment>
-                        <Grid container>
-                          <Grid item xs={12}>
-                            <Container maxWidth="md">
-                              <Grid item xs={12}>
-                                <Typography sx={{ mt: 2, mb: 1 }}>
-                                  Repeat?
-                                </Typography>
-                                <Checkbox
-                                  title="Repeat ?"
-                                  value={isRepeatChecked}
-                                  onChange={(e) =>
-                                    setIsRepeatChecked(!isRepeatChecked)
-                                  }
-                                />
-                              </Grid>
-                              {isRepeatChecked && (
-                                <RepeatJob
-                                  fromdate={fromdate}
-                                  repeatJobDate={repeatJobDate}
-                                  setRepeatJobDate={setRepeatJobDate}
-                                  repeatInterval={repeatInterval}
-                                  setRepeatInterval={setRepeatInterval}
-                                  repeatHour={repeatHour}
-                                  setRepeatHour={setRepeatHour}
-                                  repeatMinute={repeatMinute}
-                                  setRepeatMinute={setRepeatMinute}
-                                />
-                              )}
-                            </Container>
-                          </Grid>
-                        </Grid>
-                        <Box
-                          sx={{ display: "flex", flexDirection: "row", pt: 2 }}
-                        >
-                          <Button
-                            color="inherit"
-                            disabled={activeStep === 0}
-                            onClick={handleBack}
-                            sx={{ mr: 1 }}
-                          >
-                            Back
-                          </Button>
-                          <Box sx={{ flex: "1 1 auto" }} />
-                          <Button
-                            variant="contained"
-                            color="primary"
-                            onClick={handleSave}
-                            disabled={isSaveDisabled}
-                          >
-                            Save
-                          </Button>
-                          {/* {isSaveDisabled && <CircularProgress />} */}
-                          {isSaveDisabled && <RotatingLines
-                        visible={true}
-                        height="25"
-                        width="25"
-                        strokeWidth="5"
-                      />}
-                        </Box>
-                      </React.Fragment>
-                    )}
-                  </AnimatePresence>
-                </Box>
-              </DialogContent>
+                      )}
+                    </AnimatePresence>
+                  </Box>
+                </DialogContent>
+              </Box>
             </Box>
-          </Box>
           </motion.div>
           {/* </AnimatePresence> */}
         </Modal>
@@ -1980,7 +2006,7 @@ try{
                 //   display: "flex",
                 //   justifyContent: "space-between",
                 maxHeight: "500px",
-                width: "1000px",
+                width: "70rem",
                 overflow: "auto",
                 p: 2,
               }}
