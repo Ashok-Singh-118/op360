@@ -475,17 +475,23 @@ export default function SelfJobCreation() {
       return;
     }
     if (success) {
-      navigate("/workflow/LogbookForm", {
-        state: {
-          jobId: generateJobId,
-          activityId: generateActivityId,
-          // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-          userId: currentLogbookApprover,
-          formName: currentLogbookInfo.formName,
-          versionNumber: currentLogbookInfo.versionNumber,
-          transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
-        },
-      });
+      localStorage.setItem("jobId", generateJobId);
+      localStorage.setItem("activityId", generateActivityId);
+      localStorage.setItem("formName", currentLogbookInfo.formName);
+      localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
+      navigate("/workflow/LogbookForm"
+      //   , {
+      //   state: {
+      //     jobId: generateJobId,
+      //     activityId: generateActivityId,
+      //     // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
+      //     userId: currentLogbookApprover,
+      //     formName: currentLogbookInfo.formName,
+      //     versionNumber: currentLogbookInfo.versionNumber,
+      //     transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
+      //   },
+      // }
+    );
     } else {
       setSnackbarMessage("Error initializing Autojob ! ");
       setSnackbarSeverity("error");

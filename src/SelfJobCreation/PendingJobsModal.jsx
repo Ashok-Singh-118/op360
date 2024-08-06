@@ -194,17 +194,23 @@ export default function PendingJobsModal({
                 return;
               }
               if (success) {
-                navigate("/workflow/LogbookForm", {
-                  state: {
-                    jobId: generateJobId,
-                    activityId: generateActivityId,
-                    // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-                    userId: currentLogbookApprover,
-                    formName: pendingJobDetailsForSelectedAsset.formname,
-                    versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-                    transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
-                  },
-                });
+                localStorage.setItem("jobId", generateJobId);
+                localStorage.setItem("activityId", generateActivityId);
+                localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
+                localStorage.setItem("versionNumber", pendingJobDetailsForSelectedAsset.logbookversion);
+                navigate("/workflow/LogbookForm"
+                  // , {
+                  // state: {
+                  //   jobId: generateJobId,
+                  //   activityId: generateActivityId,
+                  //   // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
+                  //   userId: currentLogbookApprover,
+                  //   formName: pendingJobDetailsForSelectedAsset.formname,
+                  //   versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+                  //   transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
+                  // },
+                // }
+              );
               }
           }
           else{
@@ -239,16 +245,22 @@ export default function PendingJobsModal({
        );
        console.log("Cell Details of Form : ", data);
        if (data) {
-         navigate("/workflow/LogbookForm", {
-           state: {
-             jobId: pendingJobDetailsForSelectedAsset.jobid,
-             activityId: pendingJobDetailsForSelectedAsset.activityid,
-             userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
-             formName: pendingJobDetailsForSelectedAsset.formname,
-             versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-             transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
-           },
-         });
+        localStorage.setItem("jobId", pendingJobDetailsForSelectedAsset.jobid);
+        localStorage.setItem("activityId", pendingJobDetailsForSelectedAsset.activityid);
+        localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
+        localStorage.setItem("versionNumber", pendingJobDetailsForSelectedAsset.logbookversion);
+         navigate("/workflow/LogbookForm"
+        //   , {
+        //    state: {
+        //      jobId: pendingJobDetailsForSelectedAsset.jobid,
+        //      activityId: pendingJobDetailsForSelectedAsset.activityid,
+        //      userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
+        //      formName: pendingJobDetailsForSelectedAsset.formname,
+        //      versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+        //      transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
+        //    },
+        //  }
+        );
        } else {
          console.log("Logbook not found ! ");
          setSnackbarMessage("Logbook Not found !");
