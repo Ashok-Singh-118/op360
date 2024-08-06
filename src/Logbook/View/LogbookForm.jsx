@@ -920,6 +920,10 @@ const handleSaveClose = async (
   const status = await SaveTransaction(obj);
   console.log(status);
   if (status === 200) {
+    localStorage.removeItem("jobId");
+    localStorage.removeItem("activityId");
+    localStorage.removeItem("formName");
+    localStorage.removeItem("versionNumber");
     navigate(-1);
   }
 };
