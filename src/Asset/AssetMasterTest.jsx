@@ -258,7 +258,11 @@ const AssetMasterTest = () => {
         </Container>
       ) : (
         <div>
-          <AssetCreation assetGroupId={assetGroupId} assetGroupName={assetGroupName} ></AssetCreation>
+          <AssetCreation
+            assetGroupId={assetGroupId}
+            assetGroupName={assetGroupName}
+            allAssetGroups={groups}
+          ></AssetCreation>
         </div>
       )}
     </>

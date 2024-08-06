@@ -69,7 +69,11 @@ import AssetMasterTest from "./AssetMasterTest";
 import { ProgressBar } from "primereact/progressbar";
 const DB_IP = process.env.REACT_APP_SERVERIP;
 
-export default function AssetCreation({ assetGroupId, assetGroupName }) {
+export default function AssetCreation({
+  assetGroupId,
+  assetGroupName,
+  allAssetGroups,
+}) {
   const toast = useRef(null);
   const [selectedPlantAndProject, setSelectedPlantAndProject] = useState({
     plantId: "",
@@ -157,6 +161,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
   const [manufacturer, setManufacturer] = useState("");
   const [serialno, setSerialNo] = useState("");
   const [loader, setLoader] = useState(true);
+  const debounceTimeout = useRef(null);
   //const { userData, setUserData } = useUserContext();
   // const [plantid, setPlantid] = useState(null);
   const [projectDetails, setProjectDetails] = useState([]);
@@ -164,7 +169,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
   // const [selectedProject, setselectedProject] = useState("Project Demo 1");
   // const [plantDetails, setPlantDetails] = useState([]);
   const navigate = useNavigate();
-
+  const [isAssetNameMatched, setIsAssetNameMatched] = useState(false);
   const [projects, setProjects] = useState([]);
   const currentPageLocation = useLocation().pathname;
 
@@ -489,31 +494,29 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
   //     // console.log("Filter Logbook : ", filteredLogbooks);
   //   }
 
-  const fetchProjectAndPlantDetails = async () => {
-    console.log("fetchProjectAndPlantDetails() called");
-    console.log("Project Details : ", projectDetails);
-    const plantIdList = [];
-    const projectList = [];
-    if (projectDetails) {
-      projectDetails.forEach((data) => {
-        const currentPlant = data.plant_id;
-        const currentProject = data.project_name;
-        plantIdList.push(currentPlant);
-        projectList.push(currentProject);
-      });
+  function isAssetNamePresent(assetList, selectedAssetName) {
+    const normalizedSelectedTaskName = selectedAssetName.trim().toLowerCase();
+    for (let asset of assetList) {
+      if (asset.groupName.trim().toLowerCase() === normalizedSelectedTaskName) {
+        setIsAssetNameMatched(true);
+        return true;
+      }
     }
-    console.log("Final PlantList : ", plantIdList);
-    console.log("Final ProjectList : ", projectList);
-    setPlantIdList(plantIdList);
-    setProjectList(projectList);
+    setIsAssetNameMatched(false);
+    return false;
+  }
+  const handleChange = (e) => {
+    const { value } = e.target;
+    setRootNodeName(value);
+    if (assetGroupId !== undefined || assetGroupId !== null) {
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
 
-    const indexAtZeroPlantId = plantIdList[0];
-    const indexAtZeroProject = projectList[0];
-    setSelectedPlantAndProject({
-      ...selectedPlantAndProject,
-      plantId: indexAtZeroPlantId,
-      project: indexAtZeroProject,
-    });
+      debounceTimeout.current = setTimeout(() => {
+        isAssetNamePresent(allAssetGroups, value);
+      }, 500); // Adjust the delay as needed
+    }
   };
   const functionsCalledOnUseEffect = async () => {
     // fetchDivs();
@@ -1424,12 +1427,19 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                             label="Enter Asset Group Name"
                             variant="outlined"
                             value={rootNodeName}
-                            onChange={(e) => setRootNodeName(e.target.value)}
+                            onChange={handleChange}
+                            //  onChange={(e) => setRootNodeName(e.target.value)}
                             style={{
                               marginTop: "0.6rem",
                               marginLeft: "2%",
                               width: "360px",
                             }}
+                            error={isAssetNameMatched}
+                            helperText={
+                              isAssetNameMatched
+                                ? "Group Name Already Exist"
+                                : ""
+                            }
                           />
                           <br />
                           <CustomButton
@@ -1439,6 +1449,7 @@ export default function AssetCreation({ assetGroupId, assetGroupName }) {
                               marginTop: "0.2rem",
                             }}
                             className="button"
+                            disabled={isAssetNameMatched || rootNodeName === ""}
                             variant="contained"
                             color="primary"
                             onClick={handleRootNodeCreate}
