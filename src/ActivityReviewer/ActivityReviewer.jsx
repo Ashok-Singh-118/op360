@@ -86,16 +86,17 @@ export default function ActivityReviewer() {
       {showpipispinner && (
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
           }}
         >
-          <CircularProgress />
+          <CircularProgress size={50} />
         </div>
       )}
       {!showpipispinner && (
-        <Container maxWidth="lg" style={{ padding: "0 !important" }}>
+        <Container maxWidth="xl" style={{ padding: "0 !important" }}>
           <Grid container sx={{ padding: "0 !important" }}>
             <Grid container spacing={5} style={{ padding: "0 !important" }}>
               <Grid item xs={12} mt={2}>
