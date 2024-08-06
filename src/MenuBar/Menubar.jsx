@@ -31,7 +31,13 @@ import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
 import { Container } from "react-bootstrap";
 import { Badge } from "primereact/badge";
-import { getActivityStatusCount, getCurrentUser, getMenuDetails, getNotStartedJobsCount, getTasksToReviewCount } from "./MenubarAPI";
+import {
+  getActivityStatusCount,
+  getCurrentUser,
+  getMenuDetails,
+  getNotStartedJobsCount,
+  getTasksToReviewCount,
+} from "./MenubarAPI";
 import {
   getgroupnamesbyuserid,
   getPerformerStats,
@@ -122,9 +128,9 @@ export default function MiniDrawer({ children }) {
   const [newCurrentUser, setnewCurrentUser] = React.useState("");
   const [logbookReports, setLogbookReports] = React.useState(null);
   const [allReportsLength, setAllReportsLength] = React.useState(0);
-  const [performerBadge,setPerformerBadge]=React.useState(0)
-  const [assignerBadge,setAssignerBadge]=React.useState(0)
-  const [taskReviewerBadge,setTaskReviewerBadge]=React.useState(0)
+  const [performerBadge, setPerformerBadge] = React.useState(0);
+  const [assignerBadge, setAssignerBadge] = React.useState(0);
+  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0);
 
   const alReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
@@ -132,18 +138,18 @@ export default function MiniDrawer({ children }) {
     console.log("All reports length::", allReports?.length);
     setAllReportsLength(allReports?.length);
   };
-  const taskreviewcount=async()=>{
-    const tasksToReviewCount=await getTasksToReviewCount()
-    setTaskReviewerBadge(tasksToReviewCount)
-  }
+  const taskreviewcount = async () => {
+    const tasksToReviewCount = await getTasksToReviewCount();
+    setTaskReviewerBadge(tasksToReviewCount);
+  };
   //UseEffects
   React.useEffect(() => {
     fetchData();
     alReportsSize();
-    fetchActivitiesCount()
-    fetchJobsCount()
-    taskreviewcount()
-    
+    fetchActivitiesCount();
+    fetchJobsCount();
+    taskreviewcount();
+
     const fetchUserDetailsByUserId = async () => {
       const currentuser = await getCurrentUser();
       console.log("Current user:", currentuser);
@@ -175,16 +181,16 @@ export default function MiniDrawer({ children }) {
     );
     return userGroupDeptList;
   };
-  const fetchActivitiesCount = async() => {
-    const performerlist=await fetchPerformerGroupAndDept()
-    const activitydetails=await getActivityStatusCount(performerlist)
+  const fetchActivitiesCount = async () => {
+    const performerlist = await fetchPerformerGroupAndDept();
+    const activitydetails = await getActivityStatusCount(performerlist);
 
-    setPerformerBadge(activitydetails.notstarted)
+    setPerformerBadge(activitydetails.notstarted);
   };
-  const fetchJobsCount = async() => {
-    const jobcount=await getNotStartedJobsCount()
-    console.log("JobCount::",jobcount)
-    setAssignerBadge(jobcount)
+  const fetchJobsCount = async () => {
+    const jobcount = await getNotStartedJobsCount();
+    console.log("JobCount::", jobcount);
+    setAssignerBadge(jobcount);
   };
   const fetchData = async (role) => {
     try {
@@ -282,8 +288,7 @@ export default function MiniDrawer({ children }) {
                 onClick={() => handleLinkClick(item.path, item.label)}
               >
                 {item.logo && (
-                  <ListItemIcon 
-                  
+                  <ListItemIcon
                     sx={{
                       minWidth: 0,
                       mr: open ? 3 : "auto",
@@ -317,9 +322,7 @@ export default function MiniDrawer({ children }) {
                           value={performerBadge}
                         ></Badge>
                       </div>
-                    ):
-                    
-                    item.label === "Job Assign" ? (
+                    ) : item.label === "Job Assign" ? (
                       <div
                         style={{
                           display: "flex",
@@ -339,7 +342,7 @@ export default function MiniDrawer({ children }) {
                           value={assignerBadge}
                         ></Badge>
                       </div>
-                    ):item.label === "Task Reviewer" ? (
+                    ) : item.label === "Task Reviewer" ? (
                       <div
                         style={{
                           display: "flex",
@@ -359,9 +362,7 @@ export default function MiniDrawer({ children }) {
                           value={taskReviewerBadge}
                         ></Badge>
                       </div>
-                    ) 
-                    
-                    : item.label === "Reports" ? (
+                    ) : item.label === "Reports" ? (
                       <div
                         style={{
                           display: "flex",
@@ -591,23 +592,31 @@ export default function MiniDrawer({ children }) {
                     alignItems: "center",
                   }}
                 >
-                  <Avatar
-                    sx={{
-                      width: 35,
-                      height: 35,
-                      fontSize: "0.9rem",
-                      background: "#4097FF",
-                      color: "white",
-                    }}
-                  >
-                    {convertToInitials(newCurrentUser)}
-                  </Avatar>
+                  <Tooltip title={newCurrentUser} placement="right">
+                    <Avatar
+                      sx={{
+                        width: 35,
+                        height: 35,
+                        fontSize: "0.9rem",
+                        background: "#4097FF",
+                        color: "white",
+                      }}
+                    >
+                      {convertToInitials(newCurrentUser)}
+                    </Avatar>
+                  </Tooltip>
                 </ListItemIcon>
                 <ListItemText
-                  sx={{ opacity: open ? 1 : 0 }}
+                  sx={{
+                    opacity: open ? 1 : 0,
+
+                    // display: "flex !important",
+                    // justifyContent: "center !important",
+                  }}
                   primary={
                     <>
                       <Button
+                        disabled={!open}
                         size="small"
                         onClick={() => {
                           handleLogout();

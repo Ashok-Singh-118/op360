@@ -30,7 +30,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import AcitivityDetailTable from "./AcitivityDetailTable";
-import JobDetails from "./JobDetails"
+import JobDetails from "./JobDetails";
 import axios from "axios";
 import {
   fetchJobs,
@@ -99,8 +99,8 @@ const JobPerformer = () => {
   const [renderTrigger, setRenderTrigger] = useState(0);
 
   //State to show stats
-  const [stats,setStats]=useState(null)
-  
+  const [stats, setStats] = useState(null);
+
   //State to set badge values for performer,group and department type
   const [badgeValue, setBadgeValue] = useState({
     individualbadgeValue: 0,
@@ -109,8 +109,8 @@ const JobPerformer = () => {
   });
 
   //State to set last 10 job details
-  const [jobDetails,setJobDetails]=useState(null)
-  const [showLast10Jobs,setShowLast10Jobs]=useState(false)
+  const [jobDetails, setJobDetails] = useState(null);
+  const [showLast10Jobs, setShowLast10Jobs] = useState(false);
 
   //const performer='ashok.singh@greenwave.co.in'
   const user = sessionStorage.getItem("username");
@@ -247,11 +247,11 @@ const JobPerformer = () => {
 
       let data = response.data;
       setJobData(data);
-      const responsejobs=await getLast10JobDetails(userlist)
-      setJobDetails(responsejobs)
-      const responseStats=await getPerformerStats(userlist)
-      console.log("Response stats::",responseStats)
-      setStats(responseStats)
+      const responsejobs = await getLast10JobDetails(userlist);
+      setJobDetails(responsejobs);
+      const responseStats = await getPerformerStats(userlist);
+      console.log("Response stats::", responseStats);
+      setStats(responseStats);
       function getFormattedDateTime(currentDate) {
         var options = {
           //timeZone: 'Asia/Kolkata',
@@ -460,7 +460,6 @@ const JobPerformer = () => {
   // setInitialStates()
   //},10000)
 
- 
   return (
     <div>
       <Grid container>
@@ -517,29 +516,28 @@ const JobPerformer = () => {
                     </Box>
                     {/* {showCalendar && (
                       <> */}
-                        <Button
-                          component="label"
-                          variant="contained"
-                          color="warning"
-                          onClick={() => setStatsModal(true)}
-                        >
-                          View Stats
-                        </Button>
-                        <Button
-                          component="label"
-                          variant="contained"
-                          color="secondary"
-                          onClick={()=>setShowLast10Jobs(true)}
-                        >
-                          View Jobs
-                        </Button>
-                      {/* </>
+                    <Button
+                      component="label"
+                      variant="contained"
+                      color="warning"
+                      onClick={() => setStatsModal(true)}
+                    >
+                      View Stats
+                    </Button>
+                    <Button
+                      component="label"
+                      variant="contained"
+                      color="secondary"
+                      onClick={() => setShowLast10Jobs(true)}
+                    >
+                      View Jobs
+                    </Button>
+                    {/* </>
                     )} */}
                     {!showCalendar && (
                       <ButtonGroup
                         variant="outlined"
                         aria-label="Basic button group"
-                        
                       >
                         <Badge
                           badgeContent={badgeValue.individualbadgeValue}
@@ -628,7 +626,7 @@ const JobPerformer = () => {
                         </Badge> */}
                       </ButtonGroup>
                     )}
-                    &nbsp;&nbsp;
+                   
                   </Box>
                 </PaddedPaper>
               </Grid>
@@ -690,7 +688,7 @@ const JobPerformer = () => {
                                   <Tab label="Upcoming Job" value="3" />
                                 </TabList>
                               </Box>
-                              <TabPanel value="1">
+                              <TabPanel value="1" sx={{ padding: 0 }}>
                                 <AcitivityDetailTable
                                   tableType={tableType}
                                   setTableType={setTableType}
@@ -708,7 +706,7 @@ const JobPerformer = () => {
                                   setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
-                              <TabPanel value="2">
+                              <TabPanel value="2" sx={{ padding: 0 }}>
                                 <AcitivityDetailTable
                                   filter={filter}
                                   tableType={tableType}
@@ -726,7 +724,7 @@ const JobPerformer = () => {
                                   setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
-                              <TabPanel value="3">
+                              <TabPanel value="3" sx={{ padding: 0 }}>
                                 <AcitivityDetailTable
                                   tableType={tableType}
                                   setBadgeValue={setBadgeValue}
@@ -776,8 +774,12 @@ const JobPerformer = () => {
             </Grid>
           </Container>
         </Grid>
-        <Stats open={statsModal} setOpen={setStatsModal} data={stats}/>
-        <JobDetails open={showLast10Jobs} setOpen={setShowLast10Jobs} jobDetails={jobDetails}/>
+        <Stats open={statsModal} setOpen={setStatsModal} data={stats} />
+        <JobDetails
+          open={showLast10Jobs}
+          setOpen={setShowLast10Jobs}
+          jobDetails={jobDetails}
+        />
       </Grid>
     </div>
   );

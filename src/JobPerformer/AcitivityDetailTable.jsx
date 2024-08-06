@@ -388,12 +388,12 @@ export default function ActivityDetailTable({
   }, [activityDetails]);
 
   return (
-    <Box sx={{ padding: "1rem" }}>
+    <Box sx={{ padding: "0rem" }}>
       {tableType === "Individual" && (
         <Box>
           {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
         <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
-          &nbsp;&nbsp;&nbsp;
+
           <Box
             sx={{
               display: "flex",
@@ -403,6 +403,7 @@ export default function ActivityDetailTable({
           >
             <TextField
               id="search1"
+              size="small"
               label="Search"
               value={filter}
               onChange={handleFilterChange}
@@ -421,16 +422,20 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell>Job Name</BoldTableCell>
-                  <BoldTableCell>Activity Name</BoldTableCell>
-                  <BoldTableCell>Scheduled Start Time</BoldTableCell>
-                  <BoldTableCell>Scheduled End Time</BoldTableCell>
-                  <BoldTableCell>Activity Status</BoldTableCell>
-                  <BoldTableCell>Actual Start</BoldTableCell>
-                  <BoldTableCell>Actual End</BoldTableCell>
-                  <BoldTableCell>Attachment</BoldTableCell>
+                  <BoldTableCell align="center">Job Name</BoldTableCell>
+                  <BoldTableCell align="center">Activity Name</BoldTableCell>
+                  <BoldTableCell align="center">
+                    Scheduled Start Time
+                  </BoldTableCell>
+                  <BoldTableCell align="center">
+                    Scheduled End Time
+                  </BoldTableCell>
+                  <BoldTableCell align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell align="center">Actual Start</BoldTableCell>
+                  <BoldTableCell align="center">Actual End</BoldTableCell>
+                  <BoldTableCell align="center">Attachment</BoldTableCell>
 
-                  <BoldTableCell>Action</BoldTableCell>
+                  <BoldTableCell align="center">Action</BoldTableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -439,16 +444,16 @@ export default function ActivityDetailTable({
                     row.performerType === "Performer" && (
                       <TableRow key={index}>
                         <TableCell>
-                          <Tooltip title={row.jobid}>
-                            <Chip
-                              label={row.jobname}
-                              color="secondary"
-                              variant="outlined"
-                            />
+                          <Tooltip title={row.jobid} placement="right">
+                            <Typography
+                              sx={{ fontSize: "0.85rem", fontWeight: "600" }}
+                            >
+                              {row.jobname}
+                            </Typography>
                           </Tooltip>
                         </TableCell>
 
-                        <TableCell>
+                        <TableCell align="center">
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
@@ -468,52 +473,49 @@ export default function ActivityDetailTable({
                             </Button>
                           ) : (
                             <Tooltip title={row.logbook}>
-                              <Chip
-                                variant="outlined"
-                                color="success"
-                                label={row.activityName}
-                              />
+                              <Chip label={row.activityName} />
                             </Tooltip>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.scheduledStartTime}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.scheduledEndTime}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <Chip
                               label={row.activityStatus}
                               variant="outlined"
+                              size="small"
                               color="info"
                             ></Chip>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.activityActualstart}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.activityActualend}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {row.activityStatus === "Started" && (
                             <Tooltip title="Upload File">
                               <IconButton
@@ -541,7 +543,7 @@ export default function ActivityDetailTable({
                               </IconButton>
                             </Tooltip>
                           )}
-                          &nbsp;&nbsp;
+
                           {row.attachmentData &&
                             row.activityStatus === "Started" && (
                               <Tooltip title="Download File">
@@ -559,9 +561,10 @@ export default function ActivityDetailTable({
                             )}
                         </TableCell>
 
-                        <TableCell>
+                        <TableCell align="center">
                           <Button
                             variant="contained"
+                            size="small"
                             onClick={() => handleStartButtonClick(row)}
                             disabled={
                               isDisabled.some(
@@ -576,9 +579,13 @@ export default function ActivityDetailTable({
                           >
                             <>
                               {row.activityStatus === "Started" ? (
-                                <Typography>Stop</Typography>
+                                <Typography sx={{ fontSize: "0.85rem" }}>
+                                  Stop
+                                </Typography>
                               ) : (
-                                <Typography>Start</Typography>
+                                <Typography sx={{ fontSize: "0.85rem" }}>
+                                  Start
+                                </Typography>
                               )}
                               {console.log(
                                 "Disabled Status : ",
