@@ -372,9 +372,14 @@ export default function TaskMaster() {
       height: 100,
       width: "33%",
       margin: 20,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      backgroundColor: "#1c1936",
+      color: "white",
     });
+    // setAllCardStyle({
+    //   ...allCardStyle,
+    //   backgroundColor: "#1c1936",
+    //   color: "white",
+    // });
 
     setPublishCardStyle({
       height: 100,

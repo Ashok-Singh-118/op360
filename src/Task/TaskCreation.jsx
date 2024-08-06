@@ -2179,10 +2179,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   color="info"
                                   size="small"
                                   label={
-                                    dbTaskDetails === undefined ||
-                                    dbTaskDetails === null
-                                      ? taskTotalDuration
-                                      : dbTaskDetails?.hourMinutes
+                                    dbTaskDetails?.status === "Published"
+                                      ? dbTaskDetails?.hourMinutes
+                                      : taskTotalDuration
                                   }
                                 />
                               </Grid>
