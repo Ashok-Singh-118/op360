@@ -451,7 +451,7 @@ const JobPerformer = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
-    }, 500000000000);
+    }, 3000);
 
     return () => clearInterval(interval);
   }, [jobData]);
