@@ -247,6 +247,8 @@ export default function TaskReviewer() {
       <Toast ref={toast} />
       <div style={{ border: " 1px solid #e5e7eb" }}>
         <DataTable
+          paginator
+          rows={10}
           value={allTasks}
           dataKey="taskId"
           stripedRows

@@ -183,6 +183,8 @@ const AssetMasterTest = () => {
               header={header}
               className="UserInfoTableStyle dataTableStyle"
               globalFilter={globalFilter}
+              paginator
+              rows={10}
             >
               <Column
                 field="groupName"

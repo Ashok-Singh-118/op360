@@ -213,6 +213,8 @@ export default function TaskDetailsDialog(props) {
               tableStyle={{ fontSize: "0.8rem", border: "1px solid #e5e7eb" }}
               value={task && task.activityList}
               key="activityId"
+              paginator
+              rows={10}
             >
               <Column
                 field="sequence"
