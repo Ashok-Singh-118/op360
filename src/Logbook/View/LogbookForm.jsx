@@ -58,6 +58,7 @@ import LabelApi from "../../components/shared/LabelApi/LabelApi.component";
 import { useLocation, useNavigate } from "react-router-dom";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
+import { decryptTokenId } from "../../helper/AuthService";
 
 // // creating the custom useInterval hook
 // function useInterval(callback, delay) {
@@ -919,7 +920,7 @@ const handleSaveClose = async (
   const status = await SaveTransaction(obj);
   console.log(status);
   if (status === 200) {
-    navigate(pageUrl);
+    navigate(-1);
   }
 };
 
@@ -1355,18 +1356,18 @@ const handleChangeRowsPerPageRemarksTable = (
 // }) {
 function LogbookForm() {
   const navigate = useNavigate();
-  const { state } = useLocation();
-  console.log(state);
-  const jobId = state.jobId;
-  const activityId = state.activityId;
-  const userId = state.userId;
-  const formName = state.formName;
-  const versionNumber = state.versionNumber;
+  // const { state } = useLocation();
+  // console.log(state);
+  const jobId = localStorage.getItem("jobId");
+  const activityId = localStorage.getItem("activityId");
+  const userId = decryptTokenId(sessionStorage.getItem("username"));
+  const formName = localStorage.getItem("formName");
+  const versionNumber = localStorage.getItem("versionNumber");
   // const transactionData = state.transactionData;
-  const pageUrl = state.pageUrl;
+  const pageUrl = "please remove this variable";
 
   console.log("pageUrl", pageUrl);
-  console.log("User Id in Logbook : ", state.userId);
+  // console.log("User Id in Logbook : ", state.userId);
   // console.log("transactionData ", transactionData);
 
   const [gridDataTest, setGridDataTest] = useState([]);
@@ -1377,7 +1378,8 @@ function LogbookForm() {
   const [cellHistoryRows, setCellHistoryRows] = useState([]);
   const [cellChanges, setCellChanges] = useState([]);
   const [newTransacData, setNewTransacData] = useState({});
-  const [transactionData, setTransactionData] = useState(state.transactionData);
+  // const [transactionData, setTransactionData] = useState(state.transactionData);
+  const [transactionData, setTransactionData] = useState({});
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [pageRemarksTable, setPageRemarksTable] = React.useState(0);
@@ -1398,6 +1400,19 @@ function LogbookForm() {
         formName,
         versionNumber
       );
+
+      const transactData = await getAllTransactions(
+        jobId,
+        activityId,
+        formName,
+        versionNumber
+      );
+
+      const transactionDataCheck =
+        transactData.length > 0 ? transactData[transactData.length - 1] : {};
+      console.log("dataCheck => ", transactionDataCheck);
+      setTransactionData(transactionDataCheck);
+
       console.log("Current Form Details : ", data, formName, versionNumber);
       // Create an array of promises
       if (data) {
@@ -1531,16 +1546,18 @@ function LogbookForm() {
         //   }
         // }
 
-        if (Object.keys(transactionData).length !== 0) {
-          console.log("transactionData => ", transactionData);
+        if (Object.keys(transactionDataCheck).length !== 0) {
+          console.log("transactionDataCheck => ", transactionDataCheck);
           data = data.map((item) => ({
             ...item,
             cellData: item.cellData.map((cell) => {
-              if (transactionData.logbookData.hasOwnProperty(cell.cellId)) {
-                if (transactionData.logbookData[cell.cellId].value) {
+              if (
+                transactionDataCheck.logbookData.hasOwnProperty(cell.cellId)
+              ) {
+                if (transactionDataCheck.logbookData[cell.cellId].value) {
                   return {
                     ...cell,
-                    value: transactionData.logbookData[cell.cellId].value,
+                    value: transactionDataCheck.logbookData[cell.cellId].value,
                   };
                 }
               }
