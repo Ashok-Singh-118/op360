@@ -20,7 +20,7 @@ import "./styles.css";
 import ManufacturingTablesContainer from "./ManufacturingTablesContainer";
 import AssetOrUserTableContainer from "./AssetOrUserTableContainer";
 import { fetchLogbooksAndAssets } from "./DashboardAPI";
-import { ProgressSpinner } from "primereact/progressspinner";
+import CircularProgress from "@mui/material/CircularProgress";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 import { object } from "yup";
@@ -452,7 +452,7 @@ export default function Dashboard() {
       >
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
           <div className="spinner-container">
-            <ProgressSpinner o style={{ width: "175px", height: "175px" }} />
+            <CircularProgress size={50} />
           </div>
         ) : (
           <>

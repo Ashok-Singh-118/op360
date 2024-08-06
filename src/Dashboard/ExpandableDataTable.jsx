@@ -40,6 +40,8 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const statusActivityBodyTemplate = (rowData) => {
     return (
       <Tag
+        style={{ fontSize: "0.7rem" }}
+        rounded
         value={rowData.actvityStatus}
         severity={getActivitySeverity(rowData.actvityStatus)}
       />
@@ -51,22 +53,32 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
       <Chip
         style={{ cursor: "pointer" }}
         onClick={() => onActivityNameClick(rowData, jobId)}
-        variant="outlined"
-        color="info"
+        // variant="outlined"
+        // color="info"
+        size="small"
         label={rowData.activityName}
       />
     );
   };
   const logbookBodyTemplate = (jobId) => (rowData) => {
-    // console.log(jobId);
+    console.log("rowData.logbook", rowData.logbook);
     return (
-      <Chip
-        style={{ cursor: "pointer" }}
-        variant="outlined"
-        color="info"
-        onClick={() => onLogbookClick(rowData, jobId)}
-        label={rowData.logbook}
-      />
+      <>
+        {rowData?.logbook !== null &&
+        rowData?.logbook !== undefined &&
+        rowData?.logbook !== " " ? (
+          <Chip
+            size="small"
+            style={{ cursor: "pointer" }}
+            variant="outlined"
+            color="info"
+            onClick={() => onLogbookClick(rowData, jobId)}
+            label={rowData.logbook}
+          />
+        ) : (
+          "----"
+        )}
+      </>
     );
   };
 
@@ -92,7 +104,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return (
       <Card>
         {/* <h5>Activities for {rowData.jobName}</h5> */}
-        <DataTable value={rowData.actvityList}>
+        <DataTable className="HeaderColor" stripedRows  value={rowData.actvityList}>
           <Column field="sequence" header="Order" sortable />
           <Column
             field="activityName"
@@ -201,7 +213,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         severityClass = "";
         priorityValue = rowData.priority;
     }
-    return <Tag rounded value={priorityValue} className={severityClass} />;
+    return <Tag  rounded value={priorityValue} className={severityClass} />;
   };
 
   const performersBodyTemplate = (rowData) => {
@@ -366,6 +378,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           header={header}
           value={data}
           showGridlines
+          stripedRows 
           expandedRows={expandedRows}
           onRowToggle={(e) => setExpandedRows(e.data)}
           // onRowExpand={onRowExpand}
@@ -374,7 +387,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             rowExpansionTemplate(rowData, rowData.jobId)
           }
           dataKey="jobId"
-          className="dashboardDatatable"
+          className="dashboardDatatable HeaderColor" 
         >
           <Column expander />
 

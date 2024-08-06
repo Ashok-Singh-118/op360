@@ -74,6 +74,8 @@ background-color: rgb(255, 0, 0) !important;
   text-align: center;
   padding: 0.5rem 0.5rem;
 }
+
+
 .UserInfoTableStyle.p-datatable .p-column-header-content {
   display: flex;
   align-items: center;
@@ -89,6 +91,13 @@ background-color: rgb(255, 0, 0) !important;
 }
 .UserGroupdataTableStyle .p-datatable-wrapper {
   height: 25rem !important;
+}
+.HeaderColor.p-datatable .p-datatable-thead > tr > th {
+  background-color: #263238;
+  color: white;
+}
+.HeaderColor.p-datatable .p-sortable-column .p-sortable-column-icon{
+  color: white !important;
 }
 /* MUI DateTable */
 .MuiTableCell-root{
