@@ -77,6 +77,7 @@ export default function TaskReviewer() {
     setDataLoading(true);
     fetchAllTasks();
   }, [taskDialogVisible]);
+
   const getTenantID = () => {
     const encryptedTenant = sessionStorage.getItem("tenantId");
     const tenant = decryptTokenId(encryptedTenant);

@@ -77,7 +77,15 @@ import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
 import "primereact/resources/primereact.min.css"; // Core CSS
 import "primeicons/primeicons.css"; // Icons
 import "primeflex/primeflex.css"; // Flex utilities (optional)
+import { makeStyles } from "@mui/styles";
 
+const useStyles = makeStyles((theme) => ({
+  errorOutline: {
+    "& .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline": {
+      borderColor: theme.palette.error.main,
+    },
+  },
+}));
 export default function TaskCreation({ dbTaskDetails }) {
   const stepperRef = useRef(null);
   const [dlgVisible, setDlgVisible] = useState(false);
@@ -149,7 +157,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const reconnectDone = useRef(true);
-
+  const debounceTimeout = useRef(null);
   useEffect(() => {
     async function fetchData() {
       // let getAllDepartment = await getAllDepartments();
@@ -168,7 +176,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         activityconnections = await getActivityConnectionsFromAPI(
           dbTaskDetails.taskId
         );
-        setIsTaskNameMatched(true);
+        // setIsTaskNameMatched(true);
         setTaskDetails(dbTaskDetails);
         setActivityList(dbTaskDetails.activityList);
         setTaskName(dbTaskDetails.taskName);
@@ -293,7 +301,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         setLoading(true);
 
         const filteredLogbooks = await Promise.all(
-          allActiveLogbooks.map(async (logbook) => {
+          allActiveLogbooks?.map(async (logbook) => {
             const userGroups = logbook.userGroup
               ? logbook.userGroup.split(",").map((group) => group.trim())
               : [];
@@ -725,17 +733,17 @@ export default function TaskCreation({ dbTaskDetails }) {
         taskList !== "" &&
         taskList.length !== 0
       ) {
-        const isTaskNameMatched = isTaskNamePresent(taskList, taskName);
-        console.log("isTaskNameMatched : ", isTaskNameMatched);
-        if (isTaskNameMatched !== undefined) {
-          if (isTaskNameMatched === true) {
-            // setIsTaskNameMatched(false);
-            setSnackbarOpen(true);
-            setSnackbarText("Task Name Already Exist !");
-            setsnackbarSeverity("error");
-            return;
-          } else setIsTaskNameMatched(true);
-        }
+        // const isTaskNameMatched = isTaskNamePresent(taskList, taskName);
+        // console.log("isTaskNameMatched : ", isTaskNameMatched);
+        // if (isTaskNameMatched !== undefined) {
+        //   if (isTaskNameMatched === true) {
+        //     // setIsTaskNameMatched(false);
+        //     setSnackbarOpen(true);
+        //     setSnackbarText("Task Name Already Exist !");
+        //     setsnackbarSeverity("error");
+        //     return;
+        //   } else setIsTaskNameMatched(true);
+        // }
       }
     }
 
@@ -796,11 +804,11 @@ export default function TaskCreation({ dbTaskDetails }) {
     // });
     console.log("NewTask : ", newTask);
 
-    if (isTaskNameMatched) {
-      console.log("No DB transaction ");
-      stepperRef.current.nextCallback();
-      return;
-    }
+    // if (isTaskNameMatched) {
+    //   console.log("No DB transaction ");
+    //   stepperRef.current.nextCallback();
+    //   return;
+    // }
     //  await handleSaveTask(newTask);
     const apiStatus = await handleSaveTask(newTask);
     if (
@@ -819,13 +827,29 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
   };
   function isTaskNamePresent(taskList, selectedTaskName) {
+    const normalizedSelectedTaskName = selectedTaskName.trim().toLowerCase();
     for (let task of taskList) {
-      if (task.taskName === selectedTaskName) {
+      if (task.taskName.trim().toLowerCase() === normalizedSelectedTaskName) {
+        setIsTaskNameMatched(true);
         return true;
       }
     }
+    setIsTaskNameMatched(false);
     return false;
   }
+  const handleChange = (e) => {
+    const { value } = e.target;
+    setTaskName(value);
+    if (dbTaskDetails === null || dbTaskDetails === undefined) {
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
+
+      debounceTimeout.current = setTimeout(() => {
+        isTaskNamePresent(taskList, value);
+      }, 500); // Adjust the delay as needed
+    }
+  };
   const handleSaveDraftActivity = async () => {
     if (dbTaskDetails?.status === "Published") {
       console.log("Published Task passed");
@@ -1854,9 +1878,16 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 id="task-name"
                                 label="Task Name"
                                 variant="outlined"
-                                disabled={isTaskNameMatched}
+                                disabled={dbTaskDetails}
                                 value={taskName}
-                                onChange={(e) => setTaskName(e.target.value)}
+                                // onChange={(e) => setTaskName(e.target.value)}
+                                error={isTaskNameMatched}
+                                helperText={
+                                  isTaskNameMatched
+                                    ? "Already exist in the database"
+                                    : ""
+                                }
+                                onChange={handleChange}
                               />
                             </div>
                             <div style={formGroupStyle}>
@@ -1933,6 +1964,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                       </div>
                       <div className="flex pt-4 justify-content-end">
                         <Button
+                          disabled={isTaskNameMatched}
                           label={
                             dbTaskDetails?.status === "Published"
                               ? "Next"

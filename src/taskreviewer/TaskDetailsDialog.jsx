@@ -119,8 +119,10 @@ export default function TaskDetailsDialog(props) {
     // console.log(row);
 
     return row && row.assetNameList
-      ? row.assetNameList.map((assetName) => <Tag value={assetName} />)
-      : null;
+      ? row.assetNameList.map(
+          (assetName) => assetName && <Tag value={assetName} />
+        )
+      : "";
   };
 
   return visible ? (
@@ -236,14 +238,7 @@ export default function TaskDetailsDialog(props) {
                   color: "white",
                 }}
               ></Column>
-              <Column
-                field="duration"
-                header="Duration"
-                headerStyle={{
-                  backgroundColor: "black",
-                  color: "white",
-                }}
-              ></Column>
+
               <Column
                 header="Assets"
                 body={renderAssets}
@@ -252,6 +247,23 @@ export default function TaskDetailsDialog(props) {
                   color: "white",
                 }}
               />
+              <Column
+                header="Groups"
+                field="userGroup"
+                // body={renderAssets}
+                headerStyle={{
+                  backgroundColor: "black",
+                  color: "white",
+                }}
+              />
+              <Column
+                field="duration"
+                header="Duration"
+                headerStyle={{
+                  backgroundColor: "black",
+                  color: "white",
+                }}
+              ></Column>
             </DataTable>
           </>
 
