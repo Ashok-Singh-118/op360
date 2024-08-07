@@ -152,6 +152,23 @@ const onCommentChange = (e, elem, gridDataTest, setGridDataTest) => {
   });
 };
 
+const onNumberChange = (e, elem, gridDataTest, setGridDataTest) => {
+  setGridDataTest((prevArray) => {
+    return prevArray.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) => {
+        if (cell.cellId === elem.cellId) {
+          return {
+            ...cell,
+            value: e.target.value,
+          };
+        }
+        return cell;
+      }),
+    }));
+  });
+};
+
 const onTextChange = async (
   e,
   elem,
@@ -626,7 +643,8 @@ const handleSave = async (
       }
     });
   });
-  // console.log("newCellObj", newCellObj);
+
+  // console.log("newCellObj =>", newCellObj);
 
   let data = await getAllTransactions(
     jobId,
@@ -640,7 +658,7 @@ const handleSave = async (
   setTransactionData(dataCheck);
 
   const newCellObjKeys = Object.keys(newCellObj);
-  // console.log(newCellObjKeys);
+  // console.log("newCellObjKeys => ", newCellObjKeys);
 
   const cellValChanges = {};
   let rows = [];
@@ -660,7 +678,7 @@ const handleSave = async (
       }
     });
 
-    // console.log(cellValChanges);
+    // console.log("cellValChanges =>", cellValChanges);
 
     Object.keys(cellValChanges).forEach((item) => {
       rows.push(
@@ -1861,6 +1879,9 @@ function LogbookForm() {
                     label={elem.aliasId}
                     value={elem.value}
                     disabled={elem.disabled}
+                    onNumberChange={(e) =>
+                      onNumberChange(e, elem, gridDataTest, setGridDataTest)
+                    }
                     required={elem.requiredfield}
                     max={elem.maxVal}
                     min={elem.minVal}
