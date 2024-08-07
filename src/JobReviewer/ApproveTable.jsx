@@ -523,6 +523,7 @@ export default function ApproveTable({
                               </TableRow>
                             </TableHead>
                             <TableBody>
+                              <Timeline activityList={row.task.activityList}/>
                               {row.task.activityList.map(
                                 (activity, activityIndex) => (
                                   <TableRow key={activityIndex}>
