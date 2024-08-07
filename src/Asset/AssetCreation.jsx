@@ -61,6 +61,7 @@ import {
   handlePostData,
   getAssetGroupTree,
   getGroupByGroupId,
+  CheckAssetGroupExists,
 } from "../Logbook Asset/LogbookAssetApi";
 import { MultiSelect } from "primereact/multiselect";
 import { getAllActiveFormInfo, getAllFormInfo } from "../Logbook/LogbookApi";
@@ -81,6 +82,8 @@ export default function AssetCreation({
   });
   const [showCreation, setShowCreation] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isAssetAssociated, setIsAssetAssociated] = useState(false);
+
   const [plantIdList, setPlantIdList] = useState([]);
   const [projectList, setProjectList] = useState([]);
   const [snackbarText, setSnackbarText] = useState("Data saved !");
@@ -245,6 +248,8 @@ export default function AssetCreation({
 
         setData(apiData[0]);
         setLoader(false);
+        const result = await CheckAssetGroupExists(assetGroupName);
+        setIsAssetAssociated(result);
       } else {
         setData(null);
         setLoader(false);
@@ -1850,32 +1855,36 @@ export default function AssetCreation({
                                     id="delete-selected-node"
                                     style={{ display: "flex" }}
                                   >
-                                    <CustomButton
-                                      className="button"
-                                      variant="contained"
-                                      size={"small"}
-                                      color="error" // Use secondary color for delete button
-                                      //onClick={handleDeleteNode}
-                                      endIcon={<DeleteIcon />}
-                                      onClick={handleDialogOpen}
-                                      buttontext={"Delete Asset"}
-                                    ></CustomButton>
+                                    {!isAssetAssociated && (
+                                      <CustomButton
+                                        className="button"
+                                        variant="contained"
+                                        size={"small"}
+                                        color="error" // Use secondary color for delete button
+                                        //onClick={handleDeleteNode}
+                                        endIcon={<DeleteIcon />}
+                                        onClick={handleDialogOpen}
+                                        buttontext={"Delete Asset"}
+                                      ></CustomButton>
+                                    )}
                                   </div>
                                   <div
                                     id="add-new-node"
                                     style={{ display: "flex" }}
                                   >
-                                    <CustomButton
-                                      className="button"
-                                      size={"small"}
-                                      variant="contained"
-                                      color="secondary" // Use secondary color for delete button
-                                      //onClick={handleDeleteNode}
+                                    {!isAssetAssociated && (
+                                      <CustomButton
+                                        className="button"
+                                        size={"small"}
+                                        variant="contained"
+                                        color="secondary" // Use secondary color for delete button
+                                        //onClick={handleDeleteNode}
 
-                                      onClick={() => setVisible(true)}
-                                      endIcon={<AddCircleIcon />}
-                                      buttontext={"Add Item"}
-                                    ></CustomButton>
+                                        onClick={() => setVisible(true)}
+                                        endIcon={<AddCircleIcon />}
+                                        buttontext={"Add Item"}
+                                      ></CustomButton>
+                                    )}
                                   </div>
                                 </div>
                               </Box>
@@ -1993,7 +2002,7 @@ export default function AssetCreation({
                                     </div>
 
                                     <div>
-                                      {isEditing ? (
+                                      {isEditing && !isAssetAssociated ? (
                                         <>
                                           <FormControl fullWidth>
                                             <InputLabel htmlFor="EditNodeName">
@@ -2080,7 +2089,7 @@ export default function AssetCreation({
                                     </div>
 
                                     <div>
-                                      {isEditingMake ? (
+                                      {isEditingMake && !isAssetAssociated ? (
                                         <>
                                           <FormControl fullWidth>
                                             <InputLabel htmlFor="EditNodeName">
@@ -2168,7 +2177,7 @@ export default function AssetCreation({
                                       </Typography>
                                     </div>
                                     <div>
-                                      {isEditingModel ? (
+                                      {isEditingModel && !isAssetAssociated ? (
                                         <>
                                           <FormControl fullWidth>
                                             <InputLabel htmlFor="EditNodeName">
@@ -2259,7 +2268,8 @@ export default function AssetCreation({
                                       </Typography>
                                     </div>
                                     <div>
-                                      {isEditingSerialNo ? (
+                                      {isEditingSerialNo &&
+                                      !isAssetAssociated ? (
                                         <>
                                           <FormControl fullWidth>
                                             <InputLabel htmlFor="EditNodeName">
@@ -2355,7 +2365,8 @@ export default function AssetCreation({
                                       </Typography>
                                     </div>
                                     <div>
-                                      {isEditingCatagory ? (
+                                      {isEditingCatagory &&
+                                      !isAssetAssociated ? (
                                         <>
                                           <Dropdown
                                             value={editedCategory}
@@ -2435,7 +2446,7 @@ export default function AssetCreation({
                                       </Typography>
                                     </div>
                                     <div>
-                                      {isEditingGroups ? (
+                                      {isEditingGroups && !isAssetAssociated ? (
                                         <>
                                           <MultiSelect
                                             value={editedGroups}
@@ -2706,7 +2717,7 @@ export default function AssetCreation({
                                       </Typography>
                                     </div>
                                     <div>
-                                      {isEditingUnit ? (
+                                      {isEditingUnit && !isAssetAssociated ? (
                                         <>
                                           <Dropdown
                                             value={editedUnit}
@@ -2785,7 +2796,8 @@ export default function AssetCreation({
                                       </Typography>
                                     </div>
                                     <div>
-                                      {isEditingCapacity ? (
+                                      {isEditingCapacity &&
+                                      !isAssetAssociated ? (
                                         <>
                                           {/* <Textfield
                                           label="Edit Node Name"
@@ -2901,7 +2913,8 @@ export default function AssetCreation({
                                       </Typography>
                                     </div>
                                     <div>
-                                      {isEditingLocation ? (
+                                      {isEditingLocation &&
+                                      !isAssetAssociated ? (
                                         <>
                                           <FormControl fullWidth>
                                             <InputLabel htmlFor="EditNodeName">
@@ -2995,7 +3008,8 @@ export default function AssetCreation({
                                     </div>
 
                                     <div>
-                                      {isEditingDescription ? (
+                                      {isEditingDescription &&
+                                      !isAssetAssociated ? (
                                         <>
                                           {/* <Textfield
                                   label="Edit Node Name"
@@ -3418,33 +3432,37 @@ export default function AssetCreation({
                                       id="delete-selected-node"
                                       style={{ display: "flex" }}
                                     >
-                                      <CustomButton
-                                        className="button"
-                                        variant="contained"
-                                        size={"small"}
-                                        color="error" // Use secondary color for delete button
-                                        //onClick={handleDeleteNode}
-                                        endIcon={<DeleteIcon />}
-                                        onClick={handleDialogOpen}
-                                        buttontext={"Delete Node"}
-                                      ></CustomButton>
+                                      {!isAssetAssociated && (
+                                        <CustomButton
+                                          className="button"
+                                          variant="contained"
+                                          size={"small"}
+                                          color="error" // Use secondary color for delete button
+                                          //onClick={handleDeleteNode}
+                                          endIcon={<DeleteIcon />}
+                                          onClick={handleDialogOpen}
+                                          buttontext={"Delete Node"}
+                                        ></CustomButton>
+                                      )}
                                     </div>
                                     &nbsp;&nbsp;
                                     <div
                                       id="add-new-node"
                                       style={{ display: "flex" }}
                                     >
-                                      <CustomButton
-                                        className="button"
-                                        size={"small"}
-                                        variant="contained"
-                                        color="secondary" // Use secondary color for delete button
-                                        //onClick={handleDeleteNode}
+                                      {!isAssetAssociated && (
+                                        <CustomButton
+                                          className="button"
+                                          size={"small"}
+                                          variant="contained"
+                                          color="secondary" // Use secondary color for delete button
+                                          //onClick={handleDeleteNode}
 
-                                        onClick={() => setVisible(true)}
-                                        endIcon={<AddCircleIcon />}
-                                        buttontext={"Add Item"}
-                                      ></CustomButton>
+                                          onClick={() => setVisible(true)}
+                                          endIcon={<AddCircleIcon />}
+                                          buttontext={"Add Item"}
+                                        ></CustomButton>
+                                      )}
                                     </div>
                                   </div>
                                 </Box>
@@ -3502,7 +3520,7 @@ export default function AssetCreation({
                                           textAlign: "left",
                                         }}
                                       >
-                                        ID sxdfsdhffds:{" "}
+                                        ID :{" "}
                                         {selectedNode.id === "" ||
                                         selectedNode.id === undefined ||
                                         selectedNode.id === null
@@ -3538,7 +3556,7 @@ export default function AssetCreation({
                                       </div>
 
                                       <div>
-                                        {isEditing ? (
+                                        {isEditing && !isAssetAssociated ? (
                                           <>
                                             {/* <Textfield
                                   label="Edit Node Name"
@@ -3646,7 +3664,7 @@ export default function AssetCreation({
                                       </div>
 
                                       <div>
-                                        {isEditingMake ? (
+                                        {isEditingMake && !isAssetAssociated ? (
                                           <>
                                             {/* <Textfield
                                   label="Edit Node Name"
@@ -3756,7 +3774,8 @@ export default function AssetCreation({
                                         </Typography>
                                       </div>
                                       <div>
-                                        {isEditingModel ? (
+                                        {isEditingModel &&
+                                        !isAssetAssociated ? (
                                           <>
                                             {/* <Textfield
                                   label="Edit Node Name"
@@ -3870,7 +3889,8 @@ export default function AssetCreation({
                                         </Typography>
                                       </div>
                                       <div>
-                                        {isEditingSerialNo ? (
+                                        {isEditingSerialNo &&
+                                        !isAssetAssociated ? (
                                           <>
                                             <FormControl fullWidth>
                                               <InputLabel htmlFor="EditNodeName">
@@ -3965,7 +3985,8 @@ export default function AssetCreation({
                                         </Typography>
                                       </div>
                                       <div>
-                                        {isEditingCatagory ? (
+                                        {isEditingCatagory &&
+                                        !isAssetAssociated ? (
                                           <>
                                             <Dropdown
                                               value={editedCategory}
@@ -4048,7 +4069,8 @@ export default function AssetCreation({
                                         </Typography>
                                       </div>
                                       <div>
-                                        {isEditingGroups ? (
+                                        {isEditingGroups &&
+                                        !isAssetAssociated ? (
                                           <>
                                             {/* <Dropdown
                                     value={editedGroups}
@@ -4249,7 +4271,7 @@ export default function AssetCreation({
                                         </Typography>
                                       </div>
                                       <div>
-                                        {isEditingUnit ? (
+                                        {isEditingUnit && !isAssetAssociated ? (
                                           <>
                                             <Dropdown
                                               value={editedUnit}
@@ -4327,7 +4349,8 @@ export default function AssetCreation({
                                         </Typography>
                                       </div>
                                       <div>
-                                        {isEditingCapacity ? (
+                                        {isEditingCapacity &&
+                                        !isAssetAssociated ? (
                                           <>
                                             {/* <Textfield
                                   label="Edit Node Name"
@@ -4442,7 +4465,8 @@ export default function AssetCreation({
                                         </Typography>
                                       </div>
                                       <div>
-                                        {isEditingLocation ? (
+                                        {isEditingLocation &&
+                                        !isAssetAssociated ? (
                                           <>
                                             <FormControl fullWidth>
                                               <InputLabel htmlFor="EditNodeName">
@@ -4535,7 +4559,8 @@ export default function AssetCreation({
                                       </div>
 
                                       <div>
-                                        {isEditingDescription ? (
+                                        {isEditingDescription &&
+                                        !isAssetAssociated ? (
                                           <>
                                             {/* <Textfield
                                   label="Edit Node Name"

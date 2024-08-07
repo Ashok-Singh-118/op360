@@ -12,6 +12,7 @@ import AssetCreation from "./AssetCreation";
 import { Button } from "primereact/button";
 import React, { useEffect, useState } from "react";
 import {
+  CheckAssetGroupExists,
   deleteAnAssetGroup,
   getAssetGroupsList,
 } from "../Logbook Asset/LogbookAssetApi";
@@ -29,6 +30,8 @@ const AssetMasterTest = () => {
   const [assetGroupId, setAssetGroupId] = useState("");
   const [assetGroupName, setAssetGroupName] = useState("");
   const [delOpen, setDelOpen] = useState(false);
+  const [isAssetAssociatedWithTask, setIsAssetAssociatedWithTask] =
+    useState(false);
   // const [groups, setGroups] = useState([
   //   {
   //     groupName: "Green Plant",
@@ -133,13 +136,31 @@ const AssetMasterTest = () => {
       />
     );
   };
-  const actionTemplate = (rowData) => {
-    return (
+
+  const ActionButton = ({ rowData }) => {
+    // console.log("rowData?.groupName : ::: ", rowData);
+    const [isAssetAssociated, setIsAssetAssociated] = useState(false);
+
+    useEffect(() => {
+      const fetchData = async () => {
+        // console.log("rowData?.groupName ->  ", rowData?.groupName);
+        const result = await CheckAssetGroupExists(rowData?.groupName);
+        // console.log("setIsAssetAssociated ", result);
+        setIsAssetAssociated(result);
+      };
+
+      fetchData();
+    }, [rowData?.groupName]);
+
+    if (isAssetAssociated === null) {
+      return null; // While loading, return nothing or a loader if you prefer
+    }
+
+    return !isAssetAssociated ? (
       <Button
         icon="pi pi-trash"
         className="p-button-danger disabledFocus"
         rounded
-        //size="small"
         text
         raised
         onClick={() => {
@@ -148,15 +169,8 @@ const AssetMasterTest = () => {
           setDelOpen(true);
         }}
       />
-      // <Button
-      //   label="Delete"
-      //   icon="pi pi-times"
-      //   className="p-button-danger"
-      //   // onClick={() => deleteGroup(rowData.groupId)}
-      // />
-    );
+    ) : null;
   };
-
   const header = renderHeader();
 
   return (
@@ -211,7 +225,11 @@ const AssetMasterTest = () => {
                 sortable
                 //style={{ width: "25%" }}
               />
-              <Column field="Action" header="Action" body={actionTemplate} />
+              <Column
+                field="Action"
+                header="Action"
+                body={(rowData) => <ActionButton rowData={rowData} />}
+              />
             </DataTable>
 
             <Dialog

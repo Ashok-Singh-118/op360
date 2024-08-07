@@ -42,6 +42,23 @@ export const getAssetGroupsList = async () => {
   }
 };
 
+export const CheckAssetGroupExists = async (groupName) => {
+  try {
+    const tenantId=getTenantID();
+    const response = await axios.get(`http://localhost:8095/tasks/checkassetgroupexists?tenantId=${tenantId}&assetGroup=${groupName}`, {
+      headers: {
+        // Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
+    console.log("Check response : ",response.data)
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching Asset Groups List with versions:", error);
+    return null;
+  }
+};
+
 export const getAllDepartments = async () => {
   try {
     const response = await axios.get(GET_ALL_DEPARTMENTS + getTenantID(), {
