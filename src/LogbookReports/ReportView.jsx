@@ -11,8 +11,9 @@ import {
 } from "./LogbookReportsApi";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import axios from "axios";
-import { Chip, Container, Divider, Typography } from "@mui/material";
-
+import { Chip, Container, Divider, Fab, Typography } from "@mui/material";
+import { Sidebar } from "primereact/sidebar";
+import SearchIcon from "@mui/icons-material/Search";
 export default function ReportView() {
   // const creator = "info@greenwave.co.in";
   const creator = decryptTokenId(sessionStorage.getItem("username"));
@@ -21,7 +22,7 @@ export default function ReportView() {
   const [toDate, setToDate] = useState(null);
   const [reportName, setReportName] = useState(null);
   const [allLogbookReports, setAllLogbookReports] = useState([]);
-
+  const [visible, setVisible] = useState(false);
   const location = useLocation();
   const urlParams = new URLSearchParams(location.search);
 
@@ -89,6 +90,7 @@ export default function ReportView() {
     // }
     const response = await getLogbookReportsApi(fromDate, toDate, reportName);
     setAllLogbookReports(response);
+    setVisible(false);
   };
 
   // const getLogbookReports = async () => {
@@ -116,125 +118,164 @@ export default function ReportView() {
   };
 
   return (
-    <Container
-      maxWidth="lg"
-      sx={{ padding: "0 !important", background: "white" }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0.3rem 1rem",
-        }}
-      >
-        <Typography sx={{ padding: "0.8rem 1rem", fontWeight: "600" }}>
-          Logbook Report View
-        </Typography>
-        <Chip color="default" label={reportName} />
-        {/* <h3>{reportName}</h3> */}
+    <>
+      <div>
+        <Fab
+          size="small"
+          color="inherit"
+          sx={{
+            position: "fixed",
+            left: "6%",
+            top: "2%",
+          }}
+          onClick={() => {
+            console.log("visible ", visible);
+            setVisible(true);
+          }}
+        >
+          <SearchIcon />
+        </Fab>
+
+        <Sidebar
+          style={{ zIndex: "99999999999999999", margin: "55px" }}
+          visible={visible}
+          onHide={() => setVisible(false)}
+          position="left"
+        >
+          <div>
+            <Divider color="info">
+              <Chip
+                color="info"
+                variant="outlined"
+                label={reportName}
+                size="small"
+              />
+            </Divider>
+            <div style={{ display: "grid", justifyItems: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  columnGap: "0.5rem",
+                }}
+              >
+                <label
+                  htmlFor="reportViewName"
+                  className="font-bold block mb-2"
+                >
+                  {/* <h3>Select Report Name : </h3> */}
+                  {/* <h3>{reportName}</h3> */}
+                </label>
+                {/* <Dropdown
+                  id="reportViewName"
+                  value={reportName}
+                  onChange={(e) => {
+                    setReportName(e.value);
+                    console.log("e.value : ", e.value);
+                  }}
+                  options={allLogbookReportNames}
+                  // optionLabel="formName"
+                  placeholder="Select Report Name"
+                /> */}
+              </div>
+              <div style={{ marginBottom: "1rem" }}>
+                <label htmlFor="fromDate" className="font-bold block">
+                  <Typography>From Date </Typography>
+                </label>
+                <Calendar
+                  placeholder="From Date"
+                  id="fromDate"
+                  value={fromDate}
+                  onChange={(e) => {
+                    setFromDate(e.value);
+                    console.log("fromDate : ", e.value);
+                  }}
+                  showTime
+                  hourFormat="24"
+                  showButtonBar
+                  dateFormat="dd-mm-yy"
+                />
+              </div>
+              <div style={{ marginBottom: "1rem" }}>
+                <label htmlFor="toDate" className="font-bold block">
+                  <Typography>To Date </Typography>
+                </label>
+                <Calendar
+                  placeholder="To Date"
+                  id="toDate"
+                  value={toDate}
+                  onChange={(e) => {
+                    setToDate(e.value);
+                    console.log("fromDate : ", e.value);
+                  }}
+                  showTime
+                  hourFormat="24"
+                  showButtonBar
+                  dateFormat="dd-mm-yy"
+                />
+              </div>
+
+              <div className="flex justify-center">
+                <Button
+                  label="Submit"
+                  rounded
+                  severity={!toDate || !fromDate ? "secondary" : "info"}
+                  icon="pi pi-check"
+                  disabled={!toDate || !fromDate}
+                  size="small"
+                  //className="p-button-raised p-button-rounded"
+                  onClick={() => {
+                    getLogbookReports();
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </Sidebar>
       </div>
-      <Divider />
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-evenly",
-          alignItems: "center",
-          padding: "1rem 0rem",
-        }}
+
+      <Container
+        maxWidth="lg"
+        sx={{ padding: "0 !important", background: "white" }}
       >
-        <div
-          style={{ display: "flex", alignItems: "center", columnGap: "0.5rem" }}
-        >
-          <label htmlFor="reportViewName" className="font-bold block mb-2">
-            {/* <h3>Select Report Name : </h3> */}
-            {/* <h3>{reportName}</h3> */}
-          </label>
-          {/* <Dropdown
-            id="reportViewName"
-            value={reportName}
-            onChange={(e) => {
-              setReportName(e.value);
-              console.log("e.value : ", e.value);
-            }}
-            options={allLogbookReportNames}
-            // optionLabel="formName"
-            placeholder="Select Report Name"
-          /> */}
-        </div>
-        <div
-          style={{ display: "flex", alignItems: "center", columnGap: "0.5rem" }}
-        >
-          <label htmlFor="fromDate" className="font-bold block">
-            <Typography>From Date : </Typography>
-          </label>
-          <Calendar
-            placeholder="From Date"
-            id="fromDate"
-            value={fromDate}
-            onChange={(e) => {
-              setFromDate(e.value);
-              console.log("fromDate : ", e.value);
-            }}
-            showTime
-            hourFormat="24"
-            showButtonBar
-            dateFormat="dd-mm-yy"
-          />
-        </div>
-        <div
-          style={{ display: "flex", alignItems: "center", columnGap: "0.5rem" }}
-        >
-          <label htmlFor="toDate" className="font-bold block">
-            <Typography>To Date : </Typography>
-          </label>
-          <Calendar
-            placeholder="To Date"
-            id="toDate"
-            value={toDate}
-            onChange={(e) => {
-              setToDate(e.value);
-              console.log("fromDate : ", e.value);
-            }}
-            showTime
-            hourFormat="24"
-            showButtonBar
-            dateFormat="dd-mm-yy"
-          />
-        </div>
-        <div className="flex justify-center">
-          <Button
-            label="Submit"
-            icon="pi pi-check"
-            size="small"
-            className="p-button-raised p-button-rounded"
-            onClick={() => {
-              getLogbookReports();
-            }}
-          />
-        </div>
-      </div>
-      {allLogbookReports.length > 0 && (
-        <DataTable
-          value={allLogbookReports}
-          showGridlines
-          tableStyle={{ fontSize: "0.8rem" }}
-          className="UserInfoTableStyle HeaderStyle"
-        >
-          {Object.keys(allLogbookReports[0]).map((columnName, index) => (
-            <Column
-              key={index}
-              field={columnName}
-              header={columnName}
-              sortable
-              filterField={columnName}
-              filter
-              // filterPlaceholder="Search"
-              // filterMatchMode="contains"
-            />
-          ))}
-        </DataTable>
-      )}
-    </Container>
+        {allLogbookReports.length > 0 && (
+          <>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "0.3rem 1rem",
+              }}
+            >
+              <Typography sx={{ padding: "0.8rem 1rem", fontWeight: "600" }}>
+                Logbook Report View
+              </Typography>
+              <Chip color="default" label={reportName} />
+            </div>
+            <Divider />
+            <DataTable
+              value={allLogbookReports}
+              showGridlines
+              tableStyle={{ fontSize: "0.8rem" }}
+              className="UserInfoTableStyle HeaderStyle HeaderColor"
+            >
+              {Object.keys(allLogbookReports[0]).map((columnName, index) => (
+                <Column
+                  key={index}
+                  field={columnName}
+                  header={columnName}
+                  sortable
+                  filterField={columnName}
+                  filter
+                  // filterPlaceholder="Search"
+                  // filterMatchMode="contains"
+                />
+              ))}
+            </DataTable>
+          </>
+        )}
+      </Container>
+    </>
   );
 }

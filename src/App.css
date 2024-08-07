@@ -99,6 +99,9 @@ background-color: rgb(255, 0, 0) !important;
 .HeaderColor.p-datatable .p-sortable-column .p-sortable-column-icon{
   color: white !important;
 }
+.p-column-filter-menu{
+  margin-left: 0 !important;
+}
 /* MUI DateTable */
 .MuiTableCell-root{
   /* padding: 0.5rem !important; */
