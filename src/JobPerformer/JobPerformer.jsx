@@ -683,9 +683,17 @@ const JobPerformer = () => {
                                   }
                                   aria-label="lab API tabs example"
                                 >
-                                  <Tab label="Current Job" value="1" />
-                                  <Tab label="Pending Job" value="2" />
-                                  <Tab label="Upcoming Job" value="3" />
+                                  <Tab label={
+                                    <Badge badgeContent={currentActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "6 00" }}>Current Activity</Typography></Badge>
+                                    } value="1" />
+                                  <Tab
+                                  label={
+                                    <Badge badgeContent={pendingActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "600" }}>Pending Activity</Typography></Badge>
+                                    }  value="2" />
+                                  <Tab 
+                                  label={
+                                    <Badge badgeContent={upcomingActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "600" }}>Upcoming Activity</Typography></Badge>
+                                    } value="3"/>
                                 </TabList>
                               </Box>
                               <TabPanel value="1" sx={{ padding: 0 }}>

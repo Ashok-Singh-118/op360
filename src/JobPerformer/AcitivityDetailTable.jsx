@@ -4,6 +4,7 @@ import { Column } from "primereact/column";
 import { Rating } from "primereact/rating";
 import { Tag } from "primereact/tag";
 import {
+  Badge,
   Box,
   Button,
   ButtonGroup,
@@ -24,6 +25,8 @@ import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 import { Link, useNavigate } from "react-router-dom";
 import { Paper } from "@mui/material";
+import PersonIcon from '@mui/icons-material/Person';
+import GroupIcon from '@mui/icons-material/Group';
 import {
   Table,
   TableBody,
@@ -43,11 +46,10 @@ import {
   getAllTransactions,
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
+import ConfirmationDialog from "./ConfirmationDialog";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({
-  tableType,
-  setTableType,
   tenantId,
   activityDetails,
   filter,
@@ -60,12 +62,25 @@ export default function ActivityDetailTable({
   setUploadFileDisabled,
   renderTrigger,
   setRenderTrigger,
-  setBadgeValue,
 }) {
   const [fileContent, setFileContent] = useState(null);
   const [fileUrl, setFileUrl] = useState(null);
   const [fileType, setFileType] = useState(null);
   const [openModal, setOpenModal] = useState(false);
+  const [badgeValue, setBadgeValue] = useState({
+    individualbadgeValue: 0,
+    groupbadgeValue: 0,
+    departmentbadgeValue: 0,
+  });
+  const [tableType, setTableType] = useState(null);
+
+  // States to display confirmation dialog for stop button in groups
+  const [openConfirmPopup, setOpenConfirmPopup] = useState(false);
+  const [confirmationRow, setConfirmationRow] = useState(null);
+
+  useEffect(() => {
+    console.log("Table type:", tableType);
+  }, [tableType]);
 
   const navigate = useNavigate();
   const filteredRows = activityDetails.filter((row) => {
@@ -387,37 +402,264 @@ export default function ActivityDetailTable({
     });
   }, [activityDetails]);
 
+  // Function to display confirmation dialog for stop button in groups
+  const handleProceed = () => {
+    handleStartButtonClick(confirmationRow);
+    setOpenConfirmPopup(false);
+    setConfirmationRow(null);
+  };
+
   return (
     <Box sx={{ padding: "0rem" }}>
-      {tableType === "Individual" && (
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "space-between",
+          paddingBottom: "1rem",
+          paddingTop: "1rem",
+        }}
+      >
+        <TextField
+          id="search1"
+          size="small"
+          label="Search"
+          value={filter}
+          onChange={handleFilterChange}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton>
+                  <SearchIcon />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
+        />
+        <ButtonGroup variant="outlined" aria-label="Basic button group">
+            <IconButton onClick={() => {
+                tableType === "Individual"
+                  ? setTableType(null)
+                  : setTableType("Individual");
+              }}>
+            <PersonIcon
+              
+            />
+             
+            </IconButton>
+            <IconButton onClick={() => {
+                tableType === "Group"
+                  ? setTableType(null)
+                  : setTableType("Group");
+              }}>
+            <GroupIcon
+              
+              
+            />
+            </IconButton>
+          
+        </ButtonGroup>
+      </Box>
+      
+      {tableType === null && (
         <Box>
           {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
-        <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
+      <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
 
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <TextField
-              id="search1"
-              size="small"
-              label="Search"
-              value={filter}
-              onChange={handleFilterChange}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <SearchIcon />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Box>
+          <TableContainer sx={{ maxHeight: 500 }} component={Paper}>
+            <Table stickyHeader>
+              <TableHead>
+                <TableRow>
+                  <BoldTableCell align="center">Job Name</BoldTableCell>
+                  <BoldTableCell align="center">Activity Name</BoldTableCell>
+                  <BoldTableCell align="center">
+                    Scheduled Start Time
+                  </BoldTableCell>
+                  <BoldTableCell align="center">
+                    Scheduled End Time
+                  </BoldTableCell>
+                  <BoldTableCell align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell align="center">Actual Start</BoldTableCell>
+                  <BoldTableCell align="center">Actual End</BoldTableCell>
+                  <BoldTableCell align="center">Attachment</BoldTableCell>
+
+                  <BoldTableCell align="center">Action</BoldTableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {filteredRows.map((row, index) => (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <Tooltip title={row.jobid} placement="right">
+                        <Typography
+                          sx={{ fontSize: "0.85rem", fontWeight: "600" }}
+                        >
+                          {row.jobname}
+                        </Typography>
+                      </Tooltip>
+                    </TableCell>
+
+                    <TableCell align="center">
+                      {row.activityStatus === "Started" &&
+                      row.logbook !== undefined &&
+                      row.logbook !== null &&
+                      row.logbook !== "" ? (
+                        <Button
+                          onClick={() => {
+                            handleLinkClick(row);
+                          }}
+                        >
+                          <Tooltip title={row.logbook}>
+                            <Chip
+                              variant="outlined"
+                              color="success"
+                              label={row.activityName}
+                            />
+                          </Tooltip>
+                        </Button>
+                      ) : (
+                        <Tooltip title={row.logbook}>
+                          <Chip label={row.activityName} />
+                        </Tooltip>
+                      )}
+                    </TableCell>
+                    <TableCell align="center">
+                      {
+                        <StyledDateTime>
+                          {row.scheduledStartTime}
+                        </StyledDateTime>
+                      }
+                    </TableCell>
+                    <TableCell align="center">
+                      {<StyledDateTime>{row.scheduledEndTime}</StyledDateTime>}
+                    </TableCell>
+                    <TableCell align="center">
+                      {
+                        <Chip
+                          label={row.activityStatus}
+                          variant="outlined"
+                          size="small"
+                          color="info"
+                        ></Chip>
+                      }
+                    </TableCell>
+                    <TableCell align="center">
+                      {
+                        <StyledDateTime>
+                          {row.activityActualstart}
+                        </StyledDateTime>
+                      }
+                    </TableCell>
+                    <TableCell align="center">
+                      {<StyledDateTime>{row.activityActualend}</StyledDateTime>}
+                    </TableCell>
+                    <TableCell align="center">
+                      {row.activityStatus === "Started" && (
+                        <Tooltip title="Upload File">
+                          <IconButton
+                            component="label"
+                            variant="contained"
+                            color="primary"
+                            disabled={uploadFileDisabled.some((row) => {
+                              if (
+                                row.activityId ===
+                                  uploadFileDisabled.activityId &&
+                                row.jobid === uploadFileDisabled.jobid
+                              )
+                                return true;
+                              else return false;
+                            })}
+                          >
+                            <FileUploadIcon color="primary" />
+                            <input
+                              type="file"
+                              style={{ display: "none" }}
+                              onChange={(e) => {
+                                handleFileUpload(e, row);
+                              }}
+                            />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+
+                      {row.attachmentData &&
+                        row.activityStatus === "Started" && (
+                          <Tooltip title="Download File">
+                            <IconButton
+                              component="label"
+                              variant="contained"
+                              color="primary"
+                              onClick={() =>
+                                handleDownloadFileClick(row.attachmentData)
+                              }
+                            >
+                              <DownloadIcon color="primary" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                    </TableCell>
+
+                    <TableCell align="center">
+                      <Button
+                        variant="contained"
+                        size="small"
+                        onClick={() => {
+                          if(row.activityStatus === "Started" && row.performerType==='Group') 
+                            {
+                              setOpenConfirmPopup(true)
+                              setConfirmationRow(row)
+
+                            } else handleStartButtonClick(row)}}
+                        disabled={
+                          isDisabled.some(
+                            (isDisabledRow) =>
+                              row.activityId === isDisabledRow.activityId &&
+                              row.jobid === isDisabledRow.jobid
+                          ) ||
+                          row.activityStatus === "Sent For Approval" ||
+                          row.activityStatus === "Review Started" ||
+                          row.activityStatus === "Completed"
+                        }
+                      >
+                        <>
+                          {row.activityStatus === "Started" ? (
+                            <Typography sx={{ fontSize: "0.85rem" }}>
+                              Stop
+                            </Typography>
+                          ) : (
+                            <Typography sx={{ fontSize: "0.85rem" }}>
+                              Start
+                            </Typography>
+                          )}
+                          {console.log(
+                            "Disabled Status : ",
+                            isDisabled.some(
+                              (isDisabledRow) =>
+                                row.activityId === isDisabledRow.activityId &&
+                                row.jobid === isDisabledRow.jobid
+                            ) ||
+                              row.activityStatus === "Sent For Approval" ||
+                              row.activityStatus === "Review Started" ||
+                              row.activityStatus === "Completed"
+                          )}
+                          {console.log("ID : ", row.activityId)}
+                          {console.log(
+                            "ACtivity Status : ",
+                            row.activityStatus
+                          )}
+                        </>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+      )}
+
+      {tableType === "Individual" && (
+        <Box>
           <TableContainer sx={{ maxHeight: 500 }} component={Paper}>
             <Table stickyHeader>
               <TableHead>
@@ -565,7 +807,14 @@ export default function ActivityDetailTable({
                           <Button
                             variant="contained"
                             size="small"
-                            onClick={() => handleStartButtonClick(row)}
+                            onClick={() => {
+                              if(row.activityStatus === "Started" && row.performerType==='Group') 
+                                {
+                                  setOpenConfirmPopup(true)
+                                  setConfirmationRow(row)
+    
+                                } else handleStartButtonClick(row)
+                            }}
                             disabled={
                               isDisabled.some(
                                 (isDisabledRow) =>
@@ -615,47 +864,30 @@ export default function ActivityDetailTable({
           </TableContainer>
         </Box>
       )}
+
       {tableType === "Group" && (
         <Box>
-          {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Group</Typography></PaddedPaper> */}
-          &nbsp;&nbsp;&nbsp;
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <TextField
-              id="search1"
-              label="Search"
-              value={filter}
-              onChange={handleFilterChange}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <SearchIcon />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Box>
+          {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
+      <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
+
           <TableContainer sx={{ maxHeight: 500 }} component={Paper}>
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell>Job Name</BoldTableCell>
-                  <BoldTableCell>Activity Name</BoldTableCell>
-                  <BoldTableCell>Scheduled Start Time</BoldTableCell>
-                  <BoldTableCell>Scheduled End Time</BoldTableCell>
-                  <BoldTableCell>Activity Status</BoldTableCell>
-                  <BoldTableCell>Actual Start</BoldTableCell>
-                  <BoldTableCell>Actual End</BoldTableCell>
-                  <BoldTableCell>Attachment</BoldTableCell>
+                  <BoldTableCell align="center">Job Name</BoldTableCell>
+                  <BoldTableCell align="center">Activity Name</BoldTableCell>
+                  <BoldTableCell align="center">
+                    Scheduled Start Time
+                  </BoldTableCell>
+                  <BoldTableCell align="center">
+                    Scheduled End Time
+                  </BoldTableCell>
+                  <BoldTableCell align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell align="center">Actual Start</BoldTableCell>
+                  <BoldTableCell align="center">Actual End</BoldTableCell>
+                  <BoldTableCell align="center">Attachment</BoldTableCell>
 
-                  <BoldTableCell>Action</BoldTableCell>
+                  <BoldTableCell align="center">Action</BoldTableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -664,16 +896,16 @@ export default function ActivityDetailTable({
                     row.performerType === "Group" && (
                       <TableRow key={index}>
                         <TableCell>
-                          <Tooltip title={row.jobid}>
-                            <Chip
-                              label={row.jobname}
-                              color="secondary"
-                              variant="outlined"
-                            />
+                          <Tooltip title={row.jobid} placement="right">
+                            <Typography
+                              sx={{ fontSize: "0.85rem", fontWeight: "600" }}
+                            >
+                              {row.jobname}
+                            </Typography>
                           </Tooltip>
                         </TableCell>
 
-                        <TableCell>
+                        <TableCell align="center">
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
@@ -693,52 +925,49 @@ export default function ActivityDetailTable({
                             </Button>
                           ) : (
                             <Tooltip title={row.logbook}>
-                              <Chip
-                                variant="outlined"
-                                color="success"
-                                label={row.activityName}
-                              />
+                              <Chip label={row.activityName} />
                             </Tooltip>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.scheduledStartTime}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.scheduledEndTime}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <Chip
                               label={row.activityStatus}
                               variant="outlined"
+                              size="small"
                               color="info"
                             ></Chip>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.activityActualstart}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {
                             <StyledDateTime>
                               {row.activityActualend}
                             </StyledDateTime>
                           }
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {row.activityStatus === "Started" && (
                             <Tooltip title="Upload File">
                               <IconButton
@@ -759,12 +988,14 @@ export default function ActivityDetailTable({
                                 <input
                                   type="file"
                                   style={{ display: "none" }}
-                                  onChange={(e) => handleFileUpload(e, row)}
+                                  onChange={(e) => {
+                                    handleFileUpload(e, row);
+                                  }}
                                 />
                               </IconButton>
                             </Tooltip>
                           )}
-                          &nbsp;&nbsp;
+
                           {row.attachmentData &&
                             row.activityStatus === "Started" && (
                               <Tooltip title="Download File">
@@ -781,10 +1012,19 @@ export default function ActivityDetailTable({
                               </Tooltip>
                             )}
                         </TableCell>
-                        <TableCell>
+
+                        <TableCell align="center">
                           <Button
                             variant="contained"
-                            onClick={() => handleStartButtonClick(row)}
+                            size="small"
+                            onClick={() => {
+                              if(row.activityStatus === "Started" && row.performerType==='Group') 
+                                {
+                                  setOpenConfirmPopup(true)
+                                  setConfirmationRow(row)
+    
+                                } else handleStartButtonClick(row)
+                            }}
                             disabled={
                               isDisabled.some(
                                 (isDisabledRow) =>
@@ -798,9 +1038,13 @@ export default function ActivityDetailTable({
                           >
                             <>
                               {row.activityStatus === "Started" ? (
-                                <Typography>Stop</Typography>
+                                <Typography sx={{ fontSize: "0.85rem" }}>
+                                  Stop
+                                </Typography>
                               ) : (
-                                <Typography>Start</Typography>
+                                <Typography sx={{ fontSize: "0.85rem" }}>
+                                  Start
+                                </Typography>
                               )}
                               {console.log(
                                 "Disabled Status : ",
@@ -830,221 +1074,7 @@ export default function ActivityDetailTable({
           </TableContainer>
         </Box>
       )}
-      {tableType === "Department" && (
-        <Box>
-          {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}><Typography sx={{color:'white'}}>Department</Typography></PaddedPaper> */}
-          &nbsp;&nbsp;&nbsp;
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <TextField
-              id="search1"
-              label="Search"
-              value={filter}
-              onChange={handleFilterChange}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <SearchIcon />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Box>
-          <TableContainer sx={{ maxHeight: 500 }} component={Paper}>
-            <Table stickyHeader>
-              <TableHead>
-                <TableRow>
-                  <BoldTableCell>Job Name</BoldTableCell>
-                  <BoldTableCell>Activity Name</BoldTableCell>
-                  <BoldTableCell>Scheduled Start Time</BoldTableCell>
-                  <BoldTableCell>Scheduled End Time</BoldTableCell>
-                  <BoldTableCell>Activity Status</BoldTableCell>
-                  <BoldTableCell>Actual Start</BoldTableCell>
-                  <BoldTableCell>Actual End</BoldTableCell>
-                  <BoldTableCell>Attachment</BoldTableCell>
 
-                  <BoldTableCell>Action</BoldTableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filteredRows.map(
-                  (row, index) =>
-                    row.performerType === "Department" && (
-                      <TableRow key={index}>
-                        <TableCell>
-                          <Tooltip title={row.jobid}>
-                            <Chip
-                              label={row.jobname}
-                              color="secondary"
-                              variant="outlined"
-                            />
-                          </Tooltip>
-                        </TableCell>
-
-                        <TableCell>
-                          {row.activityStatus === "Started" &&
-                          row.logbook !== undefined &&
-                          row.logbook !== null &&
-                          row.logbook !== "" ? (
-                            <Button
-                              onClick={() => {
-                                handleLinkClick(row);
-                              }}
-                            >
-                              <Tooltip title={row.logbook}>
-                                <Chip
-                                  variant="outlined"
-                                  color="success"
-                                  label={row.activityName}
-                                />
-                              </Tooltip>
-                            </Button>
-                          ) : (
-                            <Tooltip title={row.logbook}>
-                              <Chip
-                                variant="outlined"
-                                color="success"
-                                label={row.activityName}
-                              />
-                            </Tooltip>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {
-                            <StyledDateTime>
-                              {row.scheduledStartTime}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
-                        <TableCell>
-                          {
-                            <StyledDateTime>
-                              {row.scheduledEndTime}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
-                        <TableCell>
-                          {
-                            <Chip
-                              label={row.activityStatus}
-                              variant="outlined"
-                              color="info"
-                            ></Chip>
-                          }
-                        </TableCell>
-                        <TableCell>
-                          {
-                            <StyledDateTime>
-                              {row.activityActualstart}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
-                        <TableCell>
-                          {
-                            <StyledDateTime>
-                              {row.activityActualend}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
-                        <TableCell>
-                          {row.activityStatus === "Started" && (
-                            <Tooltip title="Upload File">
-                              <IconButton
-                                component="label"
-                                variant="contained"
-                                color="primary"
-                                disabled={uploadFileDisabled.some((row) => {
-                                  if (
-                                    row.activityId ===
-                                      uploadFileDisabled.activityId &&
-                                    row.jobid === uploadFileDisabled.jobid
-                                  )
-                                    return true;
-                                  else return false;
-                                })}
-                              >
-                                <FileUploadIcon color="primary" />
-                                <input
-                                  type="file"
-                                  style={{ display: "none" }}
-                                  onChange={(e) => handleFileUpload(e, row)}
-                                />
-                              </IconButton>
-                            </Tooltip>
-                          )}
-                          &nbsp;&nbsp;
-                          {row.attachmentData &&
-                            row.activityStatus === "Started" && (
-                              <Tooltip title="Download File">
-                                <IconButton
-                                  component="label"
-                                  variant="contained"
-                                  color="primary"
-                                  onClick={() =>
-                                    handleDownloadFileClick(row.attachmentData)
-                                  }
-                                >
-                                  <DownloadIcon color="primary" />
-                                </IconButton>
-                              </Tooltip>
-                            )}
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="contained"
-                            onClick={() => handleStartButtonClick(row)}
-                            disabled={
-                              isDisabled.some(
-                                (isDisabledRow) =>
-                                  row.activityId === isDisabledRow.activityId &&
-                                  row.jobid === isDisabledRow.jobid
-                              ) ||
-                              row.activityStatus === "Sent For Approval" ||
-                              row.activityStatus === "Review Started" ||
-                              row.activityStatus === "Completed"
-                            }
-                          >
-                            <>
-                              {row.activityStatus === "Started" ? (
-                                <Typography>Stop</Typography>
-                              ) : (
-                                <Typography>Start</Typography>
-                              )}
-                              {console.log(
-                                "Disabled Status : ",
-                                isDisabled.some(
-                                  (isDisabledRow) =>
-                                    row.activityId ===
-                                      isDisabledRow.activityId &&
-                                    row.jobid === isDisabledRow.jobid
-                                ) ||
-                                  row.activityStatus === "Sent For Approval" ||
-                                  row.activityStatus === "Review Started" ||
-                                  row.activityStatus === "Completed"
-                              )}
-                              {console.log("ID : ", row.activityId)}
-                              {console.log(
-                                "ACtivity Status : ",
-                                row.activityStatus
-                              )}
-                            </>
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    )
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Box>
-      )}
       <Modal
         open={openModal}
         onClose={handleCloseModal}
@@ -1074,6 +1104,11 @@ export default function ActivityDetailTable({
           )}
         </Box>
       </Modal>
+      <ConfirmationDialog
+        open={openConfirmPopup}
+        setOpen={setOpenConfirmPopup}
+        handleProceed={handleProceed}
+      />
     </Box>
   );
 }
