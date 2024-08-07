@@ -143,40 +143,48 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               elevation={3}
               sx={{ display: "flex", flexDirection: "row", height: "55px" }}
             >
-              <Typography>Pending</Typography>
-              &nbsp;&nbsp;&nbsp;&nbsp;
-              <Stack direction="row" spacing={2}>
-                <Tooltip title="Low Priority Job">
-                  <Button
-                    variant="contained"
-                    color="info"
-                    startIcon={<InfoOutlinedIcon fontSize="small" />}
-                    size="small"
-                  >
-                    {data?.criticalitycount?.low}
-                  </Button>
-                </Tooltip>
-                <Tooltip title="Normal Priority Job">
-                  <Button
-                    variant="contained"
-                    color="warning"
-                    startIcon={<WarningAmberOutlinedIcon fontSize="small" />}
-                    size="small"
-                  >
-                    {data?.criticalitycount?.normal}
-                  </Button>
-                </Tooltip>
-                <Tooltip title="Critical Priority Job">
-                  <Button
-                    variant="contained"
-                    color="error"
-                    startIcon={<CancelOutlinedIcon fontSize="small" />}
-                    size="small"
-                  >
-                    {data?.criticalitycount?.critical}
-                  </Button>
-                </Tooltip>
-              </Stack>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Typography>Pending</Typography>
+
+                <Stack direction="row" spacing={1} justifyContent="flex-end">
+                  <Tooltip title="Low Priority Job">
+                    <Button
+                      variant="contained"
+                      color="info"
+                      startIcon={<InfoOutlinedIcon fontSize="small" />}
+                      size="small"
+                    >
+                      {data?.criticalitycount?.low}
+                    </Button>
+                  </Tooltip>
+                  <Tooltip title="Normal Priority Job">
+                    <Button
+                      variant="contained"
+                      color="warning"
+                      startIcon={<WarningAmberOutlinedIcon fontSize="small" />}
+                      size="small"
+                    >
+                      {data?.criticalitycount?.normal}
+                    </Button>
+                  </Tooltip>
+                  <Tooltip title="Critical Priority Job">
+                    <Button
+                      variant="contained"
+                      color="error"
+                      startIcon={<CancelOutlinedIcon fontSize="small" />}
+                      size="small"
+                    >
+                      {data?.criticalitycount?.critical}
+                    </Button>
+                  </Tooltip>
+                </Stack>
+              </div>
             </PaddedPaper>
           </Grid>
           <Grid item xs={4}>
@@ -198,7 +206,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              sx={{ display: "flex", flexDirection: "row" }}
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+              }}
             >
               <Typography>Job</Typography>
               <Avatar
@@ -206,7 +218,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: orange[500],
                   width: 24,
                   height: 24,
-                  marginLeft: 10,
+                  //marginLeft: 10,
                 }}
               >
                 {data?.jobCountBasedOnStatus?.notstarted}
@@ -216,7 +228,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              sx={{ display: "flex", flexDirection: "row" }}
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+              }}
             >
               <Typography>Activity</Typography>
               <Avatar
@@ -224,7 +240,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: orange[500],
                   width: 24,
                   height: 24,
-                  marginLeft: 10,
+                  //marginLeft: 10,
                 }}
               >
                 {data?.activityCountBasedOnStatus?.notstarted}
@@ -234,7 +250,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              sx={{ display: "flex", flexDirection: "row" }}
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+              }}
             >
               <Typography>Job</Typography>
               <Avatar
@@ -242,7 +262,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: green[500],
                   width: 24,
                   height: 24,
-                  marginLeft: 10,
+                  //marginLeft: 10,
                 }}
               >
                 {data?.jobCountBasedOnStatus?.approved}
@@ -252,7 +272,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              sx={{ display: "flex", flexDirection: "row" }}
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+              }}
             >
               <Typography>Activity</Typography>
               <Avatar
@@ -260,7 +284,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: green[500],
                   width: 24,
                   height: 24,
-                  marginLeft: 10,
+                  //marginLeft: 10,
                 }}
               >
                 {data?.activityCountBasedOnStatus?.approved}
@@ -270,7 +294,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              sx={{ display: "flex", flexDirection: "row" }}
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+              }}
             >
               <Typography>Job</Typography>
               <Avatar
@@ -278,7 +306,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: red[500],
                   width: 24,
                   height: 24,
-                  marginLeft: 10,
+                  //marginLeft: 10,
                 }}
               >
                 {data?.jobCountBasedOnStatus?.rejected}
@@ -288,7 +316,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
-              sx={{ display: "flex", flexDirection: "row" }}
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+              }}
             >
               <Typography>Activity</Typography>
               <Avatar
@@ -296,7 +328,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: red[500],
                   width: 24,
                   height: 24,
-                  marginLeft: 10,
+                  // marginLeft: 10,
                 }}
               >
                 {data?.activityCountBasedOnStatus?.rejected}
@@ -348,11 +380,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           </Grid>
         </Grid>
         <br />
-        <TableContainer component={Paper}>
+        <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
           <Table>
             <TableHead>
               <TableRow>
-                <BoldTableCell align="center" >Job Name</BoldTableCell>
+                <BoldTableCell align="center">Job Name</BoldTableCell>
                 <BoldTableCell align="center">Job ID</BoldTableCell>
                 <BoldTableCell align="center">Status</BoldTableCell>
               </TableRow>
