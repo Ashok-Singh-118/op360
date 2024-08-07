@@ -101,7 +101,7 @@ const onBooleanChange = (e, elem, gridDataTest, setGridDataTest) => {
 };
 
 const onDateChange = (e, elem, gridDataTest, setGridDataTest) => {
-  // console.log("date picker event - ", e);
+  console.log("date picker event - ", e);
   // console.log("date picker event - ", e["$D"], e["$M"], e["$y"]);
 
   // Extract year, month, day, hours, minutes, and seconds components

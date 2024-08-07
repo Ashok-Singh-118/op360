@@ -9,8 +9,8 @@ function DateField({ elem, onDateChange }) {
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DatePicker
           label="Date picker"
-          defaultValue={dayjs(elem.date)}
-          // value={dayjs(elem.date) || null}
+          // defaultValue={dayjs(elem.date)}
+          value={dayjs(elem.value) || null}
           onChange={onDateChange}
           // renderInput={(params) => (
           //   <TextField {...params} required={elem.requiredfield} />
