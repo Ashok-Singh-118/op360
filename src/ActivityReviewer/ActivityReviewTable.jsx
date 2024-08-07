@@ -17,6 +17,8 @@ import {
   InputAdornment,
   Chip,
   Tooltip,
+  Badge,
+  Avatar,
 } from "@mui/material";
 import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -37,6 +39,7 @@ import {
   getAllTransactions,
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
+import { deepOrange, deepPurple } from "@mui/material/colors";
 
 const styles = {
   typography: {
@@ -72,7 +75,14 @@ export default function ActivityReviewTable({
   const [activityHandleConfirm, setActivityHandleConfirm] = useState(null);
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
   const navigate = useNavigate();
-
+  const deriveInitials = (str) => {
+    if (str === undefined || str === null || str === "") return;
+    let list = str.split(".");
+    let initials = (
+      list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
+    ).toUpperCase();
+    return initials;
+  };
   const convertToDate = (date) => {
     const dateParts = date.split(/[T\-:]/);
     let formattedDate =
@@ -485,9 +495,10 @@ export default function ActivityReviewTable({
               </TableCell>
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
-                  Log book
+                  Performer
                 </Typography>
               </TableCell>
+
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Schedule Start Time
@@ -548,20 +559,40 @@ export default function ActivityReviewTable({
                         </Tooltip>
                       </TableCell>
                       <TableCell align="center">
-                        <Chip label={activity.activityName} />
+                        <Tooltip title={activity.logbook}>
+                          {activity.actvityStatus === "Review Started" ? (
+                            <Chip
+                              label={activity.activityName}
+                              onClick={() => {
+                                handleLinkClick(row, activity);
+                              }}
+                            ></Chip>
+                          ) : (
+                            <Chip label={activity.activityName}></Chip>
+                          )}
+                        </Tooltip>
                       </TableCell>
                       <TableCell align="center">
-                        {activity.actvityStatus !== "Not Started" ? (
-                          <Button sx={{ fontSize: "0.9rem"}}
-                            onClick={() => {
-                              handleLinkClick(row, activity);
+                        <Tooltip
+                          title={
+                            activity.performer?.length > 0
+                              ? activity.performer
+                              : activity.groupOrDeptName
+                          }
+                        >
+                          <Avatar
+                            sx={{
+                              bgcolor:
+                                activity.performerType === "Performer"
+                                  ? deepOrange[500]
+                                  : deepPurple[500],
                             }}
                           >
-                            {activity.logbook}
-                          </Button>
-                        ) : (
-                          <Typography sx={{ fontSize: "0.85rem"}}>{activity.logbook}</Typography>
-                        )}
+                            {activity.performer?.length > 0
+                              ? deriveInitials(activity.performer)
+                              : deriveInitials(activity.groupOrDeptName)}
+                          </Avatar>
+                        </Tooltip>
                       </TableCell>
                       <TableCell align="center">
                         {convertToDate(activity.scheduledActivityStartTime)}
@@ -640,10 +671,14 @@ export default function ActivityReviewTable({
                         {activity.actvityStatus === "Sent For Approval" && (
                           <Button
                             variant="contained"
+                            color="info"
+                            size="small"
                             onClick={() => handleReview(row, activity)}
                             disabled={isDisabled.includes(activity)}
                           >
-                            Start Review
+                            <Typography fontSize="10px">
+                              Start Review
+                            </Typography>
                           </Button>
                         )}
                         {activity.actvityStatus === "Review Started" && (
@@ -653,27 +688,29 @@ export default function ActivityReviewTable({
                               flexDirection: "row",
                             }}
                           >
-                            <Button
-                              variant="contained"
-                              color="success"
-                              onClick={() =>
-                                handleDialogOpen(row, activity, "Completed")
-                              }
-                              disabled={isDisabled.includes(activity)}
-                            >
-                              <DoneIcon />
-                            </Button>
-
-                            <Button
-                              variant="contained"
-                              color="error"
-                              onClick={() =>
-                                handleDialogOpen(row, activity, "Rejected")
-                              }
-                              disabled={isDisabled.includes(activity)}
-                            >
-                              <CloseIcon />
-                            </Button>
+                            <Tooltip title="Approve">
+                              <IconButton
+                                variant="contained"
+                                color="success"
+                                onClick={() =>
+                                  handleDialogOpen(row, activity, "Completed")
+                                }
+                                disabled={isDisabled.includes(activity)}
+                              >
+                                <DoneIcon />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Reject">
+                              <IconButton
+                                color="error"
+                                onClick={() =>
+                                  handleDialogOpen(row, activity, "Rejected")
+                                }
+                                disabled={isDisabled.includes(activity)}
+                              >
+                                <CloseIcon />
+                              </IconButton>
+                            </Tooltip>
                           </Box>
                         )}
                       </TableCell>
