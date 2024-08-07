@@ -534,98 +534,7 @@ const JobPerformer = () => {
                     </Button>
                     {/* </>
                     )} */}
-                    {!showCalendar && (
-                      <ButtonGroup
-                        variant="outlined"
-                        aria-label="Basic button group"
-                      >
-                        <Badge
-                          badgeContent={badgeValue.individualbadgeValue}
-                          color="error"
-                        >
-                          {tableType === "Individual" && (
-                            <Button
-                              component="label"
-                              variant="contained"
-                              color="primary"
-                              onClick={() => {
-                                setTableType("Individual");
-                              }}
-                            >
-                              Individual
-                            </Button>
-                          )}
-                          {tableType !== "Individual" && (
-                            <Button
-                              component="label"
-                              color="primary"
-                              onClick={() => {
-                                setTableType("Individual");
-                              }}
-                            >
-                              Individual
-                            </Button>
-                          )}
-                        </Badge>
-                        <Badge
-                          badgeContent={badgeValue.groupbadgeValue}
-                          color="error"
-                        >
-                          {tableType === "Group" && (
-                            <Button
-                              component="label"
-                              variant="contained"
-                              color="primary"
-                              onClick={() => {
-                                setTableType("Group");
-                              }}
-                            >
-                              Group
-                            </Button>
-                          )}
-                          {tableType !== "Group" && (
-                            <Button
-                              component="label"
-                              color="primary"
-                              onClick={() => {
-                                setTableType("Group");
-                              }}
-                            >
-                              Group
-                            </Button>
-                          )}{" "}
-                        </Badge>
-                        {/* <Badge
-                          badgeContent={badgeValue.departmentbadgeValue}
-                          color="error"
-                        >
-                          {tableType === "Department" && (
-                            <Button
-                              component="label"
-                              variant="contained"
-                              color="primary"
-                              onClick={() => {
-                                setTableType("Department");
-                              }}
-                            >
-                              Department
-                            </Button>
-                          )}
-
-                          {tableType !== "Department" && (
-                            <Button
-                              component="label"
-                              color="primary"
-                              onClick={() => {
-                                setTableType("Department");
-                              }}
-                            >
-                              Department
-                            </Button>
-                          )}
-                        </Badge> */}
-                      </ButtonGroup>
-                    )}
+                    
                    
                   </Box>
                 </PaddedPaper>
@@ -684,7 +593,7 @@ const JobPerformer = () => {
                                   aria-label="lab API tabs example"
                                 >
                                   <Tab label={
-                                    <Badge badgeContent={currentActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "6 00" }}>Current Activity</Typography></Badge>
+                                    <Badge badgeContent={currentActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "600" }}>Current Activity</Typography></Badge>
                                     } value="1" />
                                   <Tab
                                   label={
