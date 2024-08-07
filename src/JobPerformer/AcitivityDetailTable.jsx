@@ -123,20 +123,24 @@ export default function ActivityDetailTable({
       "UserId in performer : ",
       decryptTokenId(sessionStorage.getItem("username"))
     );
-    navigate("/workflow/LogbookForm", {
-      state: {
-        jobId: row.jobid,
-        activityId: row.activityId,
-        userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
-        formName: row.logbook,
-        versionNumber: version,
-        transactionData:
-          logbooktransaction.length > 0
-            ? logbooktransaction[logbooktransaction.length - 1]
-            : {}, //for the first time the transaction data is null
-        pageUrl: "/workflow/performer",
-      },
-    });
+    localStorage.setItem("jobId", row.jobid);
+    localStorage.setItem("activityId", row.activityId);
+    localStorage.setItem("formName", row.logbook);
+    localStorage.setItem("versionNumber", version);
+    navigate("/workflow/LogbookForm") 
+    //{   state: {
+    //     jobId: row.jobid,
+    //     activityId: row.activityId,
+    //     userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
+    //     formName: row.logbook,
+    //     versionNumber: version,
+    //     transactionData:
+    //       logbooktransaction.length > 0
+    //         ? logbooktransaction[logbooktransaction.length - 1]
+    //         : {}, //for the first time the transaction data is null
+    //     pageUrl: "/workflow/performer",
+    //   },
+    // });
 
     // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
