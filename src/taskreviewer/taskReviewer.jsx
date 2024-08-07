@@ -76,6 +76,7 @@ export default function TaskReviewer() {
     };
     setDataLoading(true);
     fetchAllTasks();
+    setDataLoading(false);
   }, [taskDialogVisible]);
 
   const getTenantID = () => {

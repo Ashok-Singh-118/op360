@@ -37,6 +37,8 @@ import { decryptTokenId } from "../helper/AuthService";
 import TaskCreation from "./TaskCreation";
 import { motion } from "framer-motion";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import CustomDialog from "../components/shared/dialog/dialog.component";
+import { CheckTaskIdExists, deleteATask } from "./TaskAPI";
 export default function TaskMaster() {
   const [allTasks, setAllTasks] = useState([]);
   const [publishedTasks, setAllPublishedTasks] = useState([]);
@@ -63,6 +65,7 @@ export default function TaskMaster() {
   const [taskAdded, setTaskAdded] = useState(false);
   const [taskName, setTaskName] = useState("");
   const [taskId, setTaskId] = useState("");
+  const [taskForDelete, setTaskForDelete] = useState(null);
   const [edges, setEdges] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [showCreation, setShowCreation] = useState(false);
@@ -71,6 +74,7 @@ export default function TaskMaster() {
   const [snackbarText, setSnackbarText] = useState("Data saved !");
   const [snackbarSeverity, setsnackbarSeverity] = useState("success");
   const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [delOpen, setDelOpen] = useState(false);
 
   let options = {
     state: {
@@ -123,6 +127,7 @@ export default function TaskMaster() {
     };
     setDataLoading(true);
     fetchAllTasks();
+    setDataLoading(false);
   }, [taskUpdated]);
 
   useEffect(() => {
@@ -787,7 +792,40 @@ export default function TaskMaster() {
 
     fetchAllActivityConnections();
   }, [selectedTask]);
+  const ActionButton = ({ rowData }) => {
+    // console.log("rowData?.groupName : ::: ", rowData);
+    const [isAssetAssociated, setIsAssetAssociated] = useState(true);
 
+    useEffect(() => {
+      const fetchData = async () => {
+        // console.log("rowData?.groupName ->  ", rowData?.groupName);
+        const result = await CheckTaskIdExists(rowData?.taskId);
+        // console.log("setIsAssetAssociated ", result);
+        setIsAssetAssociated(result || rowData?.status === "Published");
+      };
+
+      fetchData();
+    }, [rowData?.taskId]);
+
+    if (isAssetAssociated === null) {
+      return null; // While loading, return nothing or a loader if you prefer
+    }
+
+    return !isAssetAssociated ? (
+      <Button
+        icon="pi pi-trash"
+        className="p-button-danger disabledFocus"
+        rounded
+        text
+        raised
+        onClick={() => {
+          console.log("Suraj ", rowData);
+          setTaskForDelete(rowData);
+          setDelOpen(true);
+        }}
+      />
+    ) : null;
+  };
   const renderHeader = () => {
     return (
       <div
@@ -811,6 +849,24 @@ export default function TaskMaster() {
         </span>
       </div>
     );
+  };
+  const deleteTask = async () => {
+    const success = await deleteATask(taskForDelete);
+
+    console.log("delete status ", success);
+    if (success?.status === 200) {
+      setsnackbarSeverity();
+      setSnackbarText("Task Deleted Successfully");
+      setSnackbarOpen(true);
+
+      setDelOpen(false);
+      setValues(values.filter((task) => task.taskId !== taskForDelete?.taskId));
+    } else {
+      setsnackbarSeverity("error");
+      setSnackbarText("Failed To Delete");
+
+      setSnackbarOpen(true);
+    }
   };
   const addTaskNavigationHandler = () => {
     const options = {
@@ -1149,6 +1205,11 @@ export default function TaskMaster() {
             ></Column>
             <Column field="assetGroup" header="Asset Group" sortable></Column>
             <Column field="reviewer" sortable header="Reviewer"></Column>
+            <Column
+              field="Action"
+              header="Action"
+              body={(rowData) => <ActionButton rowData={rowData} />}
+            />
           </DataTable>
 
           {/* <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
@@ -1197,6 +1258,13 @@ export default function TaskMaster() {
               <AddIcon />
             </Fab>
           </Tooltip>
+          <CustomDialog
+            open={delOpen}
+            setOpen={setDelOpen}
+            proceedButtonText={"YES"}
+            proceedButtonClick={deleteTask}
+            cancelButtonText={"NO"}
+          ></CustomDialog>
           <SnackbarComponent
             openPopup={snackbarOpen}
             setOpenPopup={setSnackbarOpen}

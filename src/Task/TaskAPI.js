@@ -119,3 +119,42 @@ export const handleSaveTask = async (dataLocal) => {
       // return null;
     }
   };
+
+  export const CheckTaskIdExists = async (taskId) => {
+    try {
+      const tenantId=getTenantID();
+      const response = await axios.get(`http://localhost:8095/tasks/checkjobexists?taskId=${taskId}&tenantId=${tenantId}`, {
+        headers: {
+          // Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      });
+      console.log("Check response : ",response.data)
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching Asset Groups List with versions:", error);
+      return null;
+    }
+  };
+
+  export const deleteATask = async (task) => {
+    console.log("MyTask : ",task);
+    try {
+      const response = await axios.delete(
+        `http://localhost:8095/tasks/deletebytaskidandtenantid`,
+        {
+          headers: {
+            // Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            // Accept: "application/json",
+            // "Content-type": "text/plain",
+          },
+          data:task,
+        }
+      );
+      console.log("response delete  : ",response.status);
+      return response
+    } catch (error) {
+      console.error("Error posting data:", error);
+    }
+  };
