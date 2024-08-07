@@ -126,7 +126,7 @@ export default function ReportView() {
           sx={{
             position: "fixed",
             left: "6%",
-            top: "2%",
+            top: "5%",
           }}
           onClick={() => {
             console.log("visible ", visible);

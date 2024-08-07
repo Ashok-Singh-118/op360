@@ -274,7 +274,7 @@ export default function ApproveTable({
       </Box>
       <TableContainer
         component={Paper}
-        sx={{ maxHeight: 1000, border: "1px solid #e0e0e0", boxShadow: "none" }}
+        sx={{ border: "1px solid #e0e0e0", boxShadow: "none" }}
       >
         <Table aria-label="collapsible table" stickyHeader>
           <TableHead>
@@ -374,29 +374,30 @@ export default function ApproveTable({
 
                     <TableCell sx={styles.tableCell} align="center">
                       <Chip
-                        variant="outlined"
+                        //variant="outlined"
                         size="small"
-                        icon={
-                          row.jobStatus === "Started" ? (
-                            <PlayCircleIcon />
-                          ) : row.jobStatus === "Not Started" ? (
-                            <StopCircleIcon />
-                          ) : row.jobStatus === "Rejected" ? (
-                            <CancelIcon />
-                          ) : (
-                            ""
-                          )
-                        }
+                        // icon={
+                        //   row.jobStatus === "Started" ? (
+                        //     <PlayCircleIcon />
+                        //   ) : row.jobStatus === "Not Started" ? (
+                        //     <StopCircleIcon />
+                        //   ) : row.jobStatus === "Rejected" ? (
+                        //     <CancelIcon />
+                        //   ) : (
+                        //     ""
+                        //   )
+                        // }
                         label={row.jobStatus}
                         color={
-                          row.jobStatus === "Started"
+                          row.jobStatus.toLowerCase() === "started"
                             ? "success"
-                            : row.jobStatus === "Not Started"
+                            : row.jobStatus.toLowerCase() === "review start"
                             ? "primary"
-                            : row.jobStatus === "Sent For Approvral"
+                            : row.jobStatus.toLowerCase() ===
+                              "sent for approvral"
                             ? "success"
-                            : row.jobStatus === "Rejected"
-                            ? "warning"
+                            : row.jobStatus.toLowerCase() === "rejected"
+                            ? "error"
                             : "default"
                         }
                       />
@@ -633,21 +634,21 @@ export default function ApproveTable({
                                           activity.actvityStatus === "Completed"
                                             ? "success"
                                             : activity.actvityStatus ===
-                                              "Not Started"
+                                              "Sent For Approval"
                                             ? "primary"
-                                            : "error"
+                                            : "default"
                                         }
-                                        icon={
-                                          activity.actvityStatus ===
-                                          "Completed" ? (
-                                            <CheckCircleIcon />
-                                          ) : activity.actvityStatus ===
-                                            "Not Started" ? (
-                                            <StopCircleIcon />
-                                          ) : (
-                                            <CancelIcon />
-                                          )
-                                        }
+                                        // icon={
+                                        //   activity.actvityStatus ===
+                                        //   "Completed" ? (
+                                        //     <CheckCircleIcon />
+                                        //   ) : activity.actvityStatus ===
+                                        //     "Not Started" ? (
+                                        //     <StopCircleIcon />
+                                        //   ) : (
+                                        //     <CancelIcon />
+                                        //   )
+                                        // }
                                       />
                                     </TableCell>
                                   </TableRow>
