@@ -7,9 +7,13 @@ import TableBody from "@mui/material/TableBody";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import IconButton from "@mui/material/IconButton";
+
+import DoneIcon from "@mui/icons-material/Done";
+import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import {
+  Avatar,
   Button,
   Chip,
   InputAdornment,
@@ -38,6 +42,7 @@ import {
   getAllTransactions,
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
+import { deepOrange, deepPurple } from "@mui/material/colors";
 
 const styles = {
   typography: {
@@ -89,7 +94,15 @@ export default function ApproveTable({
       );
     }
   });
-
+  const deriveInitials = (str) => {
+    if (str === undefined || str === null || str === "") return;
+    let list = str.split(".");
+    let initials = (
+      list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
+    ).toUpperCase();
+    return initials;
+  };
+  
   const convertToDate = (date) => {
     const dateParts = date.split(/[T\-:]/);
     let formattedDate =
@@ -218,16 +231,6 @@ export default function ApproveTable({
     });
     setTimelineEvent(timeline);
     setOpenRows(newOpenRows);
-  };
-
-  const handleReview = (job) => {
-    setDisabled([...isDisabled, job]);
-    const updatedJob = {
-      ...job,
-      reviewerIntimationTime: new Date(),
-      jobStatus: "Review Started",
-    };
-    updateJobAndActivity(updatedJob);
   };
 
   const handleApproveReject = (job, approveOrRejectValue) => {
@@ -407,37 +410,24 @@ export default function ApproveTable({
                         row.jobStatus !== "Review Started" &&
                         row.jobStatus !== "Completed" &&
                         row.jobStatus !== "Rejected" && (
-                          <Button
-                            size="small"
-                            startIcon={<AccessTimeIcon />}
-                            variant="contained"
-                            onClick={() => handleReview(row)}
-                            disabled={isDisabled.includes(row)}
-                          >
-                            Start Review
-                          </Button>
+                          <Box sx={{ display: "flex", flexDirection: "row" }}>
+                            <IconButton
+                              color="success"
+                              onClick={() => handleDialogOpen(row, "Completed")}
+                              disabled={isDisabled.includes(row)}
+                            >
+                              <DoneIcon />
+                            </IconButton>
+                            &nbsp;&nbsp;
+                            <IconButton
+                              color="error"
+                              onClick={() => handleDialogOpen(row, "Rejected")}
+                              disabled={isDisabled.includes(row)}
+                            >
+                              <CancelIcon />
+                            </IconButton>
+                          </Box>
                         )}
-                      {row.jobStatus === "Review Started" && (
-                        <Box sx={{ display: "flex", flexDirection: "row" }}>
-                          <Button
-                            variant="contained"
-                            color="success"
-                            onClick={() => handleDialogOpen(row, "Completed")}
-                            disabled={isDisabled.includes(row)}
-                          >
-                            Approve
-                          </Button>
-                          &nbsp;&nbsp;
-                          <Button
-                            variant="contained"
-                            color="error"
-                            onClick={() => handleDialogOpen(row, "Rejected")}
-                            disabled={isDisabled.includes(row)}
-                          >
-                            Reject
-                          </Button>
-                        </Box>
-                      )}
                     </TableCell>
                   </TableRow>
                   <TableRow>
@@ -466,6 +456,14 @@ export default function ApproveTable({
                                   }}
                                 >
                                   Activity Name
+                                </TableCell>
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                  }}
+                                >
+                                  Performer
                                 </TableCell>
                                 <TableCell
                                   sx={{
@@ -544,6 +542,31 @@ export default function ApproveTable({
                                     >
                                       <Chip label={activity.activityName} />
                                     </TableCell>
+                                    <TableCell align="center">
+                                      <Tooltip
+                                        title={
+                                          activity.performer?.length > 0
+                                            ? activity.performer
+                                            : activity.groupOrDeptName
+                                        }
+                                      >
+                                        <Avatar
+                                          sx={{
+                                            bgcolor:
+                                              activity.performerType ===
+                                              "Performer"
+                                                ? deepOrange[500]
+                                                : deepPurple[500],
+                                          }}
+                                        >
+                                          {activity.performer?.length > 0
+                                            ? deriveInitials(activity.performer)
+                                            : deriveInitials(
+                                                activity.groupOrDeptName
+                                              )}
+                                        </Avatar>
+                                      </Tooltip>
+                                    </TableCell>
                                     <TableCell
                                       sx={{
                                         ...styles.tableCell,
@@ -575,6 +598,8 @@ export default function ApproveTable({
                                         <span>{activity.logbook}</span>
                                       )}
                                     </TableCell>
+
+                                    
                                     <TableCell
                                       sx={{
                                         ...styles.tableCell,
