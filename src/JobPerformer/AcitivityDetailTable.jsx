@@ -25,8 +25,8 @@ import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 import { Link, useNavigate } from "react-router-dom";
 import { Paper } from "@mui/material";
-import PersonIcon from '@mui/icons-material/Person';
-import GroupIcon from '@mui/icons-material/Group';
+import PersonIcon from "@mui/icons-material/Person";
+import GroupIcon from "@mui/icons-material/Group";
 import {
   Table,
   TableBody,
@@ -127,7 +127,7 @@ export default function ActivityDetailTable({
     localStorage.setItem("activityId", row.activityId);
     localStorage.setItem("formName", row.logbook);
     localStorage.setItem("versionNumber", version);
-    navigate("/workflow/LogbookForm") 
+    navigate("/workflow/LogbookForm");
     //{   state: {
     //     jobId: row.jobid,
     //     activityId: row.activityId,
@@ -441,36 +441,43 @@ export default function ActivityDetailTable({
           }}
         />
         <ButtonGroup variant="outlined" aria-label="Basic button group">
-            <IconButton onClick={() => {
+          <Tooltip title="Individual" placement="top">
+            <IconButton
+              onClick={() => {
                 tableType === "Individual"
                   ? setTableType(null)
                   : setTableType("Individual");
-              }}>
-            <PersonIcon
-              
-            />
-             
+              }}
+              color={tableType === "Individual" ? "primary" : "default"}
+            >
+              <PersonIcon />
             </IconButton>
-            <IconButton onClick={() => {
+          </Tooltip>
+          <Tooltip title="Group" placement="top">
+            <IconButton
+              onClick={() => {
                 tableType === "Group"
                   ? setTableType(null)
                   : setTableType("Group");
-              }}>
-            <GroupIcon
-              
-              
-            />
+              }}
+              color={tableType === "Group" ? "primary" : "default"}
+            >
+              <GroupIcon />
             </IconButton>
-          
+          </Tooltip>
         </ButtonGroup>
       </Box>
-      
+
       {tableType === null && (
         <Box>
           {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
       <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
 
-          <TableContainer sx={{ maxHeight: 500 }} component={Paper}>
+          <TableContainer
+            className="dataTableStyle"
+            sx={{ maxHeight: 500 }}
+            component={Paper}
+          >
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
@@ -493,7 +500,7 @@ export default function ActivityDetailTable({
               <TableBody>
                 {filteredRows.map((row, index) => (
                   <TableRow key={index}>
-                    <TableCell>
+                    <TableCell align="center">
                       <Tooltip title={row.jobid} placement="right">
                         <Typography
                           sx={{ fontSize: "0.85rem", fontWeight: "600" }}
@@ -513,17 +520,17 @@ export default function ActivityDetailTable({
                             handleLinkClick(row);
                           }}
                         >
-                          <Tooltip title={row.logbook}>
+                          <Tooltip title={row.logbook} placement="right">
                             <Chip
-                              variant="outlined"
-                              color="success"
+                              size="small"
+                              color="info"
                               label={row.activityName}
                             />
                           </Tooltip>
                         </Button>
                       ) : (
-                        <Tooltip title={row.logbook}>
-                          <Chip label={row.activityName} />
+                        <Tooltip title={row.logbook} placement="right">
+                          <Chip size="small" label={row.activityName} />
                         </Tooltip>
                       )}
                     </TableCell>
@@ -541,9 +548,20 @@ export default function ActivityDetailTable({
                       {
                         <Chip
                           label={row.activityStatus}
-                          variant="outlined"
                           size="small"
-                          color="info"
+                          color={
+                            row.activityStatus.toLowerCase() === "started"
+                              ? "success"
+                              : row.activityStatus.toLowerCase() ===
+                                "review start"
+                              ? "primary"
+                              : row.activityStatus.toLowerCase() ===
+                                "sent for approvral"
+                              ? "success"
+                              : row.activityStatus.toLowerCase() === "rejected"
+                              ? "error"
+                              : "default"
+                          }
                         ></Chip>
                       }
                     </TableCell>
@@ -608,12 +626,14 @@ export default function ActivityDetailTable({
                         variant="contained"
                         size="small"
                         onClick={() => {
-                          if(row.activityStatus === "Started" && row.performerType==='Group') 
-                            {
-                              setOpenConfirmPopup(true)
-                              setConfirmationRow(row)
-
-                            } else handleStartButtonClick(row)}}
+                          if (
+                            row.activityStatus === "Started" &&
+                            row.performerType === "Group"
+                          ) {
+                            setOpenConfirmPopup(true);
+                            setConfirmationRow(row);
+                          } else handleStartButtonClick(row);
+                        }}
                         disabled={
                           isDisabled.some(
                             (isDisabledRow) =>
@@ -664,7 +684,11 @@ export default function ActivityDetailTable({
 
       {tableType === "Individual" && (
         <Box>
-          <TableContainer sx={{ maxHeight: 500 }} component={Paper}>
+          <TableContainer
+            className="dataTableStyle"
+            sx={{ maxHeight: 500 }}
+            component={Paper}
+          >
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
@@ -689,7 +713,7 @@ export default function ActivityDetailTable({
                   (row, index) =>
                     row.performerType === "Performer" && (
                       <TableRow key={index}>
-                        <TableCell>
+                        <TableCell align="center">
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
                               sx={{ fontSize: "0.85rem", fontWeight: "600" }}
@@ -709,17 +733,17 @@ export default function ActivityDetailTable({
                                 handleLinkClick(row);
                               }}
                             >
-                              <Tooltip title={row.logbook}>
+                              <Tooltip title={row.logbook} placement="right">
                                 <Chip
-                                  variant="outlined"
-                                  color="success"
+                                  size="small"
+                                  color="info"
                                   label={row.activityName}
                                 />
                               </Tooltip>
                             </Button>
                           ) : (
-                            <Tooltip title={row.logbook}>
-                              <Chip label={row.activityName} />
+                            <Tooltip title={row.logbook} placement="right">
+                              <Chip size="small" label={row.activityName} />
                             </Tooltip>
                           )}
                         </TableCell>
@@ -741,9 +765,21 @@ export default function ActivityDetailTable({
                           {
                             <Chip
                               label={row.activityStatus}
-                              variant="outlined"
                               size="small"
-                              color="info"
+                              color={
+                                row.activityStatus.toLowerCase() === "started"
+                                  ? "success"
+                                  : row.activityStatus.toLowerCase() ===
+                                    "review start"
+                                  ? "primary"
+                                  : row.activityStatus.toLowerCase() ===
+                                    "sent for approvral"
+                                  ? "success"
+                                  : row.activityStatus.toLowerCase() ===
+                                    "rejected"
+                                  ? "error"
+                                  : "default"
+                              }
                             ></Chip>
                           }
                         </TableCell>
@@ -812,12 +848,13 @@ export default function ActivityDetailTable({
                             variant="contained"
                             size="small"
                             onClick={() => {
-                              if(row.activityStatus === "Started" && row.performerType==='Group') 
-                                {
-                                  setOpenConfirmPopup(true)
-                                  setConfirmationRow(row)
-    
-                                } else handleStartButtonClick(row)
+                              if (
+                                row.activityStatus === "Started" &&
+                                row.performerType === "Group"
+                              ) {
+                                setOpenConfirmPopup(true);
+                                setConfirmationRow(row);
+                              } else handleStartButtonClick(row);
                             }}
                             disabled={
                               isDisabled.some(
@@ -874,7 +911,11 @@ export default function ActivityDetailTable({
           {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
       <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
 
-          <TableContainer sx={{ maxHeight: 500 }} component={Paper}>
+          <TableContainer
+            className="dataTableStyle"
+            sx={{ maxHeight: 500 }}
+            component={Paper}
+          >
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
@@ -899,7 +940,7 @@ export default function ActivityDetailTable({
                   (row, index) =>
                     row.performerType === "Group" && (
                       <TableRow key={index}>
-                        <TableCell>
+                        <TableCell align="center">
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
                               sx={{ fontSize: "0.85rem", fontWeight: "600" }}
@@ -919,17 +960,17 @@ export default function ActivityDetailTable({
                                 handleLinkClick(row);
                               }}
                             >
-                              <Tooltip title={row.logbook}>
+                              <Tooltip title={row.logbook} placement="right">
                                 <Chip
-                                  variant="outlined"
-                                  color="success"
+                                  size="small"
+                                  color="info"
                                   label={row.activityName}
                                 />
                               </Tooltip>
                             </Button>
                           ) : (
-                            <Tooltip title={row.logbook}>
-                              <Chip label={row.activityName} />
+                            <Tooltip title={row.logbook} placement="right">
+                              <Chip size="small" label={row.activityName} />
                             </Tooltip>
                           )}
                         </TableCell>
@@ -951,9 +992,21 @@ export default function ActivityDetailTable({
                           {
                             <Chip
                               label={row.activityStatus}
-                              variant="outlined"
                               size="small"
-                              color="info"
+                              color={
+                                row.activityStatus.toLowerCase() === "started"
+                                  ? "success"
+                                  : row.activityStatus.toLowerCase() ===
+                                    "review start"
+                                  ? "primary"
+                                  : row.activityStatus.toLowerCase() ===
+                                    "sent for approvral"
+                                  ? "success"
+                                  : row.activityStatus.toLowerCase() ===
+                                    "rejected"
+                                  ? "error"
+                                  : "default"
+                              }
                             ></Chip>
                           }
                         </TableCell>
@@ -1022,12 +1075,13 @@ export default function ActivityDetailTable({
                             variant="contained"
                             size="small"
                             onClick={() => {
-                              if(row.activityStatus === "Started" && row.performerType==='Group') 
-                                {
-                                  setOpenConfirmPopup(true)
-                                  setConfirmationRow(row)
-    
-                                } else handleStartButtonClick(row)
+                              if (
+                                row.activityStatus === "Started" &&
+                                row.performerType === "Group"
+                              ) {
+                                setOpenConfirmPopup(true);
+                                setConfirmationRow(row);
+                              } else handleStartButtonClick(row);
                             }}
                             disabled={
                               isDisabled.some(

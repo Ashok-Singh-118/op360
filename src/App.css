@@ -89,6 +89,11 @@ background-color: rgb(255, 0, 0) !important;
   border: 1px solid #e5e7eb;
   font-size: 0.87rem;
 }
+.dataTableStyle.MuiPaper-root-MuiTableContainer-root{
+  border: 1px solid #e5e7eb;
+  font-size: 0.87rem;
+}
+
 .UserGroupdataTableStyle .p-datatable-wrapper {
   height: 25rem !important;
 }

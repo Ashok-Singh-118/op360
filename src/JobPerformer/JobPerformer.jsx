@@ -6,6 +6,7 @@ import {
   ButtonGroup,
   Chip,
   Container,
+  Fab,
   Grid,
   IconButton,
   Paper,
@@ -516,26 +517,41 @@ const JobPerformer = () => {
                     </Box>
                     {/* {showCalendar && (
                       <> */}
-                    <Button
+                    {/* <Button
                       component="label"
                       variant="contained"
                       color="warning"
                       onClick={() => setStatsModal(true)}
                     >
                       View Stats
-                    </Button>
-                    <Button
+                    </Button> */}
+
+                    <Fab
+                      size="medium"
+                      color="primary"
+                      variant="extended"
+                      sx={{
+                        position: "fixed",
+                        right: "4%",
+                        bottom: "8%",
+                      }}
+                      onClick={() => {
+                        setStatsModal(true);
+                      }}
+                    >
+                      View Stats
+                    </Fab>
+
+                    {/* <Button
                       component="label"
                       variant="contained"
                       color="secondary"
                       onClick={() => setShowLast10Jobs(true)}
                     >
                       View Jobs
-                    </Button>
+                    </Button> */}
                     {/* </>
                     )} */}
-                    
-                   
                   </Box>
                 </PaddedPaper>
               </Grid>
@@ -592,17 +608,66 @@ const JobPerformer = () => {
                                   }
                                   aria-label="lab API tabs example"
                                 >
-                                  <Tab label={
-                                    <Badge badgeContent={currentActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "600" }}>Current Activity</Typography></Badge>
-                                    } value="1" />
                                   <Tab
-                                  label={
-                                    <Badge badgeContent={pendingActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "600" }}>Pending Activity</Typography></Badge>
-                                    }  value="2" />
-                                  <Tab 
-                                  label={
-                                    <Badge badgeContent={upcomingActivityDetails.length}  color="error" ><Typography sx={{ fontSize: "0.85rem", fontWeight: "600" }}>Upcoming Activity</Typography></Badge>
-                                    } value="3"/>
+                                    label={
+                                      <Badge
+                                        badgeContent={
+                                          currentActivityDetails.length
+                                        }
+                                        color="info"
+                                      >
+                                        <Typography
+                                          sx={{
+                                            fontSize: "0.85rem",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Current Activity
+                                        </Typography>
+                                      </Badge>
+                                    }
+                                    value="1"
+                                  />
+                                  <Tab
+                                    label={
+                                      <Badge
+                                        badgeContent={
+                                          pendingActivityDetails.length
+                                        }
+                                        color="info"
+                                      >
+                                        <Typography
+                                          sx={{
+                                            fontSize: "0.85rem",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Pending Activity
+                                        </Typography>
+                                      </Badge>
+                                    }
+                                    value="2"
+                                  />
+                                  <Tab
+                                    label={
+                                      <Badge
+                                        badgeContent={
+                                          upcomingActivityDetails.length
+                                        }
+                                        color="info"
+                                      >
+                                        <Typography
+                                          sx={{
+                                            fontSize: "0.85rem",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Upcoming Activity
+                                        </Typography>
+                                      </Badge>
+                                    }
+                                    value="3"
+                                  />
                                 </TabList>
                               </Box>
                               <TabPanel value="1" sx={{ padding: 0 }}>
@@ -691,12 +756,17 @@ const JobPerformer = () => {
             </Grid>
           </Container>
         </Grid>
-        <Stats open={statsModal} setOpen={setStatsModal} data={stats} />
-        <JobDetails
-          open={showLast10Jobs}
-          setOpen={setShowLast10Jobs}
+        <Stats
+          open={statsModal}
+          setOpen={setStatsModal}
+          data={stats}
           jobDetails={jobDetails}
         />
+        {/* <JobDetails
+          open={statsModal}
+          setOpen={setStatsModal}
+          
+        /> */}
       </Grid>
     </div>
   );
