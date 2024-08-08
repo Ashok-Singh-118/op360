@@ -161,7 +161,7 @@ export const getAssetLogbooks = async (assetId) => {
   export const getPendingApprovalsForSelfJob = async (userId) => {
     try {
       const tenantId=getTenantID();
-      console.log('Current URL for pending Logbook : ',`${JOB_API}/selfJob/pendingApprovals/${userId}/${tenantId}`)
+      console.log('Current URL for getPendingApprovalsForSelfJob : ',`${JOB_API}/selfJob/pendingApprovals/${userId}/${tenantId}`)
 
       const response = await axios.get(`${JOB_API}/selfJob/pendingApprovals/${userId}/${tenantId}`, {
         headers: {
