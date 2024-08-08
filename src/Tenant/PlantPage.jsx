@@ -42,8 +42,28 @@ import {
   fetchPlantDataApi,
   postPlantDataApi,
 } from "./TenantApi";
-// import PlantProjectComponent from "./PlantProjectComponent";
+import { Card } from "primereact/card";
 
+import { Button as PrimeReactButton } from "primereact/button";
+
+// import PlantProjectComponent from "./PlantProjectComponent";
+const styles = {
+  typography: {
+    fontSize: "0.9rem",
+    color: "white",
+    fontWeight: 400,
+  },
+  jobHead: {
+    backgroundColor: "#263238",
+    padding: "12px",
+  },
+  activityHead: {
+    backgroundColor: "#546e7a",
+  },
+  tableCell: {
+    padding: "10px",
+  },
+};
 export default function PlantPage() {
   const navigate = useNavigate();
   const [selectedplantId, setSelectedplantId] = useState("");
@@ -332,12 +352,20 @@ export default function PlantPage() {
   return (
     <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
       <>
-        <div style={{ marginBottom: "20px" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            columnGap: "1rem",
+            rowGap: "1rem",
+            margin: "1rem 0",
+          }}
+        >
           <IconButton
             variant="contained"
             onClick={() => setShowForm(!showForm)}
             sx={{
-              backgroundColor: "#ff7043",
+              backgroundColor: "#77c0f1",
               borderRadius: "50px",
             }}
           >
@@ -351,398 +379,427 @@ export default function PlantPage() {
               </Tooltip>
             )}
           </IconButton>
+          <Typography sx={{ fontWeight: 600 }}>Plant Configuration</Typography>
         </div>
         {showForm && (
           <>
-            <Grid container spacing={2}>
-              <Grid item xs={6}>
-                <TextField
-                  required
-                  fullWidth={true}
-                  name="plantName"
-                  label="Plant Name"
-                  id="plantName"
-                  value={newPlant.plantName}
-                  onChange={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      plantName: removeAllSpecialChar(e.target.value),
-                    });
-                    setFormErrors({
-                      ...formErrors,
-                      plantName: e.target.value.trim() === "",
-                    });
-                  }}
-                  onBlur={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      plantName: removeAllSpecialChar(e.target.value.trim()),
-                    });
-                  }}
-                  error={formErrors.plantName}
-                  helperText={
-                    formErrors.plantName && "Plant Name must be filled"
-                  }
-                />
+            <Card
+              style={{ marginBottom: "1.5rem" }}
+              className="primeCardStyle"
+              title={
+                <Typography sx={{ fontWeight: 600, marginBottom: "0.7rem" }}>
+                  Add Plant
+                </Typography>
+              }
+            >
+              <Grid container spacing={2}>
+                <Grid item xs={6}>
+                  <TextField
+                    required
+                    fullWidth={true}
+                    name="plantName"
+                    label="Plant Name"
+                    id="plantName"
+                    value={newPlant.plantName}
+                    onChange={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        plantName: removeAllSpecialChar(e.target.value),
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        plantName: e.target.value.trim() === "",
+                      });
+                    }}
+                    onBlur={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        plantName: removeAllSpecialChar(e.target.value.trim()),
+                      });
+                    }}
+                    error={formErrors.plantName}
+                    helperText={
+                      formErrors.plantName && "Plant Name must be filled"
+                    }
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <TextField
+                    required
+                    fullWidth={true}
+                    name="plantId"
+                    label="Plant Id"
+                    id="plantId"
+                    value={newPlant.plantID}
+                    onChange={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        plantID: removeAllSpecialChar(e.target.value.trim()),
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        plantID: e.target.value.trim() === "",
+                      });
+                    }}
+                    error={formErrors.plantID}
+                    helperText={formErrors.plantID && "Plant Id must be filled"}
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <TextField
+                    required
+                    fullWidth={true}
+                    name="address"
+                    label="Address"
+                    id="address"
+                    value={newPlant.address}
+                    onChange={(e) => {
+                      setNewPlant({ ...newPlant, address: e.target.value });
+                      setFormErrors({
+                        ...formErrors,
+                        address: e.target.value.trim() === "",
+                      });
+                    }}
+                    onBlur={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        address: e.target.value.trim(),
+                      });
+                    }}
+                    error={formErrors.address}
+                    helperText={formErrors.address && "Address must be filled"}
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <TextField
+                    required
+                    fullWidth={true}
+                    name="customer"
+                    label="Customer"
+                    id="customer"
+                    value={newPlant.customerName}
+                    onChange={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        customerName: removeAllSpecialChar(e.target.value),
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        customerName: e.target.value.trim() === "",
+                      });
+                    }}
+                    onBlur={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        customerName: removeAllSpecialChar(
+                          e.target.value.trim()
+                        ),
+                      });
+                    }}
+                    error={formErrors.customerName}
+                    helperText={
+                      formErrors.customerName && "Customer Name must be filled"
+                    }
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <TextField
+                    required
+                    fullWidth={true}
+                    name="division"
+                    label="Division"
+                    id="division"
+                    value={newPlant.division}
+                    onChange={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        division: removeAllSpecialChar(e.target.value),
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        division: e.target.value.trim() === "",
+                      });
+                    }}
+                    onBlur={(e) => {
+                      setNewPlant({
+                        ...newPlant,
+                        division: removeAllSpecialChar(e.target.value.trim()),
+                      });
+                    }}
+                    error={formErrors.division}
+                    helperText={
+                      formErrors.division && "Division must be filled"
+                    }
+                  />
+                </Grid>
               </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  required
-                  fullWidth={true}
-                  name="plantId"
-                  label="Plant Id"
-                  id="plantId"
-                  value={newPlant.plantID}
-                  onChange={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      plantID: removeAllSpecialChar(e.target.value.trim()),
-                    });
-                    setFormErrors({
-                      ...formErrors,
-                      plantID: e.target.value.trim() === "",
-                    });
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <Button
+                  variant="contained"
+                  sx={{
+                    mt: 1,
+                    mb: 1,
+                    backgroundImage:
+                      "linear-gradient(to top, #0ba360 0%, #3cba92 100%);",
                   }}
-                  error={formErrors.plantID}
-                  helperText={formErrors.plantID && "Plant Id must be filled"}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  required
-                  fullWidth={true}
-                  name="address"
-                  label="Address"
-                  id="address"
-                  value={newPlant.address}
-                  onChange={(e) => {
-                    setNewPlant({ ...newPlant, address: e.target.value });
-                    setFormErrors({
-                      ...formErrors,
-                      address: e.target.value.trim() === "",
-                    });
+                  onClick={() => {
+                    postPlantData();
+                    fetchPlantData();
                   }}
-                  onBlur={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      address: e.target.value.trim(),
-                    });
-                  }}
-                  error={formErrors.address}
-                  helperText={formErrors.address && "Address must be filled"}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  required
-                  fullWidth={true}
-                  name="customer"
-                  label="Customer"
-                  id="customer"
-                  value={newPlant.customerName}
-                  onChange={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      customerName: removeAllSpecialChar(e.target.value),
-                    });
-                    setFormErrors({
-                      ...formErrors,
-                      customerName: e.target.value.trim() === "",
-                    });
-                  }}
-                  onBlur={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      customerName: removeAllSpecialChar(e.target.value.trim()),
-                    });
-                  }}
-                  error={formErrors.customerName}
-                  helperText={
-                    formErrors.customerName && "Customer Name must be filled"
-                  }
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <TextField
-                  required
-                  fullWidth={true}
-                  name="division"
-                  label="Division"
-                  id="division"
-                  value={newPlant.division}
-                  onChange={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      division: removeAllSpecialChar(e.target.value),
-                    });
-                    setFormErrors({
-                      ...formErrors,
-                      division: e.target.value.trim() === "",
-                    });
-                  }}
-                  onBlur={(e) => {
-                    setNewPlant({
-                      ...newPlant,
-                      division: removeAllSpecialChar(e.target.value.trim()),
-                    });
-                  }}
-                  error={formErrors.division}
-                  helperText={formErrors.division && "Division must be filled"}
-                />
-              </Grid>
-            </Grid>
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              <Button
-                variant="contained"
-                sx={{
-                  mt: 1,
-                  mb: 1,
-                  backgroundImage:
-                    "linear-gradient(to top, #0ba360 0%, #3cba92 100%);",
-                }}
-                onClick={() => {
-                  postPlantData();
-                  fetchPlantData();
-                }}
-              >
-                Save Plant
-              </Button>
-            </div>
+                >
+                  Save Plant
+                </Button>
+              </div>
+            </Card>
           </>
         )}
-        <Grid
-          item
-          xs={12}
-          display={"flex"}
-          flexDirection={"column"}
-          justifyContent={"center"}
-          alignItems={"center"}
-        >
-          <TableContainer
-          // sx={tableStyle}
+
+        <Card className="primeReactCard-padding primeCardStyle">
+          <Grid
+            item
+            xs={12}
+            display={"flex"}
+            flexDirection={"column"}
+            justifyContent={"center"}
+            alignItems={"center"}
           >
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell
-                    colSpan={8}
-                    sx={{
-                      textAlign: "center",
-                      fontSize: "15px",
-                      fontWeight: "bold",
-                      // backgroundColor: colors.primary[400],
-                    }}
-                  >
-                    {" "}
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "0rem 1rem",
+            <TableContainer
+
+            // sx={tableStyle}
+            >
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell
+                      colSpan={8}
+                      sx={{
+                        textAlign: "center",
+                        fontSize: "15px",
+                        fontWeight: "bold",
+                        //backgroundColor: "red",
                       }}
                     >
-                      <Typography
-                        component="h1"
-                        variant="h6"
-                        sx={{ fontWeight: "600" }}
-                      >
-                        Existing Plants
-                      </Typography>
+                      {" "}
                       <div
                         style={{
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
-
-                          columnGap: "1rem",
+                          padding: "0rem",
+                          //background:"red"
                         }}
                       >
-                        <div>
-                          <FormControl fullWidth>
-                            <InputLabel htmlFor="search">
-                              <div style={{ display: "flex" }}>
-                                <SearchOutlinedIcon
-                                  style={{
-                                    marginRight: "5px",
-                                    padding: "14.5px 14px !important",
-                                    height: "0.9375rem !important",
-                                  }}
-                                />
-                                Search...
-                              </div>
-                            </InputLabel>
+                        <Typography sx={{ fontWeight: "600" }}>
+                          Existing Plants
+                        </Typography>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
 
-                            <OutlinedInput
-                              label="   Search..."
-                              autoComplete="search"
-                              name="search"
-                              required
-                              fullWidth
-                              id="search"
-                              value={plantSearch}
-                              sx={{
-                                marginLeft: "5px",
-                                width: "200px",
-                                padding: "23.5px 14px !important",
-                                height: "1.1375rem !important",
-                              }}
-                              onChange={(e) => handlePlantSearchChange(e)}
-                              endAdornment={
-                                <Tooltip title="Clear">
-                                  <InputAdornment position="end">
-                                    <IconButton
-                                      variant="contained"
-                                      aria-label="delete"
-                                      size="medium"
-                                      onClick={() => {
-                                        setPlantSearch("");
-                                        setFilteredPlantRows(plantList);
-                                        console.log(
-                                          "plantList : 5 : ",
-                                          plantList
-                                        );
-                                      }}
-                                    >
-                                      <CloseIcon fontSize="inherit" />
-                                    </IconButton>
-                                  </InputAdornment>
-                                </Tooltip>
-                              }
-                            />
-                          </FormControl>
+                            columnGap: "1rem",
+                          }}
+                        >
+                          <div>
+                            <FormControl fullWidth>
+                              <InputLabel htmlFor="search">
+                                <div style={{ display: "flex" }}>
+                                  <SearchOutlinedIcon
+                                    style={{
+                                      marginRight: "5px",
+                                      padding: "14.5px 14px !important",
+                                      height: "0.9375rem !important",
+                                    }}
+                                  />
+                                  Search...
+                                </div>
+                              </InputLabel>
+
+                              <OutlinedInput
+                                label="   Search..."
+                                autoComplete="search"
+                                name="search"
+                                required
+                                fullWidth
+                                id="search"
+                                value={plantSearch}
+                                sx={{
+                                  marginLeft: "5px",
+                                  width: "200px",
+                                  padding: "23.5px 14px !important",
+                                  height: "1.1375rem !important",
+                                }}
+                                onChange={(e) => handlePlantSearchChange(e)}
+                                endAdornment={
+                                  <Tooltip title="Clear">
+                                    <InputAdornment position="end">
+                                      <IconButton
+                                        variant="contained"
+                                        aria-label="delete"
+                                        size="medium"
+                                        onClick={() => {
+                                          setPlantSearch("");
+                                          setFilteredPlantRows(plantList);
+                                          console.log(
+                                            "plantList : 5 : ",
+                                            plantList
+                                          );
+                                        }}
+                                      >
+                                        <CloseIcon fontSize="inherit" />
+                                      </IconButton>
+                                    </InputAdornment>
+                                  </Tooltip>
+                                }
+                              />
+                            </FormControl>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-              <TableHead>
-                <TableRow
-                //   sx={{ backgroundColor: colors.primary[400] }}
-                >
-                  <TableCell
-                    sx={{
-                      fontWeight: "bold",
-                      fontSize: "14px",
-                    }}
-                    align="center"
-                  >
-                    Plant Name
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: "bold",
-                      fontSize: "14px",
-                    }}
-                    align="center"
-                  >
-                    Plant Id
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: "bold",
-                      fontSize: "14px",
-                    }}
-                    align="center"
-                  >
-                    Address
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: "bold",
-                      fontSize: "14px",
-                    }}
-                    align="center"
-                  >
-                    Customer Name
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: "bold",
-                      fontSize: "14px",
-                    }}
-                    align="center"
-                  >
-                    Division
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: "bold",
-                      fontSize: "14px",
-                    }}
-                    align="center"
-                  >
-                    Delete
-                  </TableCell>
-                  <TableCell
-                    sx={{ fontWeight: "bold", fontSize: "14px" }}
-                    align="center"
-                  >
-                    Projects
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filteredPlantRows.map((item, index) => (
-                  <TableRow key={index}>
-                    <TableCell align="center">{item.plantName}</TableCell>
-                    <TableCell align="center">
-                      <Chip
-                        variant="outlined"
-                        label={item.plantID}
-                        sx={{
-                          color: getColor(index),
-                          borderColor: getColor(index),
-                          fontWeight: 600,
-                        }}
-                      />
                     </TableCell>
-                    <TableCell align="center">{item.address}</TableCell>
-                    <TableCell align="center">{item.customerName}</TableCell>
-                    <TableCell align="center">{item.division}</TableCell>
-                    <TableCell align="center">
-                      <DeleteIcon
-                        color="error"
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handlePlantDelete(item.plantID)}
-                      />
-                      <Dialog
-                        open={openPlantDeleteDialog}
-                        onClose={() => setOpenPlantDeleteDialog(false)}
-                        aria-labelledby="alert-dialog-title"
-                        aria-describedby="alert-dialog-description"
-                      >
-                        <DialogTitle id="alert-dialog-title">
-                          {"Delete Plant Data?"}
-                        </DialogTitle>
-                        <DialogContent>
-                          <DialogContentText id="alert-dialog-description">
-                            Are you sure you want to delete this Plant:{" "}
-                            {selectedplantId} ?
-                          </DialogContentText>
-                        </DialogContent>
-                        <DialogActions>
-                          <Button
-                            onClick={() => setOpenPlantDeleteDialog(false)}
-                            color="primary"
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            onClick={() => {
-                              deletePlantByplantId(selectedplantId);
-                              setOpenPlantDeleteDialog(false);
-                            }}
-                            color="error"
-                            autoFocus
-                          >
-                            Delete
-                          </Button>
-                        </DialogActions>
-                      </Dialog>
+                  </TableRow>
+                </TableHead>
+                <TableHead>
+                  <TableRow
+                  //   sx={{ backgroundColor: colors.primary[400] }}
+                  >
+                    <TableCell
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                        backgroundColor: "#263238",
+                        color: "white",
+                      }}
+                      align="center"
+                    >
+                      Plant Name
                     </TableCell>
-                    {/* <TableCell align="center">
+                    <TableCell
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                        backgroundColor: "#263238",
+                        color: "white",
+                      }}
+                      align="center"
+                    >
+                      Plant Id
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                        backgroundColor: "#263238",
+                        color: "white",
+                      }}
+                      align="center"
+                    >
+                      Address
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                        backgroundColor: "#263238",
+                        color: "white",
+                      }}
+                      align="center"
+                    >
+                      Customer Name
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                        backgroundColor: "#263238",
+                        color: "white",
+                      }}
+                      align="center"
+                    >
+                      Division
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                        backgroundColor: "#263238",
+                        color: "white",
+                      }}
+                      align="center"
+                    >
+                      Delete
+                    </TableCell>
+                    {/* <TableCell
+                      sx={{ fontWeight: "bold", fontSize: "14px" }}
+                      align="center"
+                    >
+                      Projects
+                    </TableCell> */}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {filteredPlantRows.map((item, index) => (
+                    <TableRow key={index}>
+                      <TableCell align="center">{item.plantName}</TableCell>
+                      <TableCell align="center">
+                        <Chip
+                          variant="outlined"
+                          label={item.plantID}
+                          sx={{
+                            color: getColor(index),
+                            borderColor: getColor(index),
+                            fontWeight: 600,
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell align="center">{item.address}</TableCell>
+                      <TableCell align="center">
+                        <Chip label={item.customerName} />
+                      </TableCell>
+                      <TableCell align="center">{item.division}</TableCell>
+                      <TableCell align="center">
+                        <DeleteIcon
+                          color="error"
+                          style={{ cursor: "pointer" }}
+                          onClick={() => handlePlantDelete(item.plantID)}
+                        />
+                        <Dialog
+                          open={openPlantDeleteDialog}
+                          onClose={() => setOpenPlantDeleteDialog(false)}
+                          aria-labelledby="alert-dialog-title"
+                          aria-describedby="alert-dialog-description"
+                        >
+                          <DialogTitle id="alert-dialog-title">
+                            {"Delete Plant Data?"}
+                          </DialogTitle>
+                          <DialogContent>
+                            <DialogContentText id="alert-dialog-description">
+                              Are you sure you want to delete this Plant:{" "}
+                              {selectedplantId} ?
+                            </DialogContentText>
+                          </DialogContent>
+                          <DialogActions>
+                            <Button
+                              onClick={() => setOpenPlantDeleteDialog(false)}
+                              color="primary"
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              onClick={() => {
+                                deletePlantByplantId(selectedplantId);
+                                setOpenPlantDeleteDialog(false);
+                              }}
+                              color="error"
+                              autoFocus
+                            >
+                              Delete
+                            </Button>
+                          </DialogActions>
+                        </Dialog>
+                      </TableCell>
+                      {/* <TableCell align="center">
                         <IconButton
                           color="primary"
                           onClick={() => {
@@ -752,12 +809,13 @@ export default function PlantPage() {
                           <VisibilityRoundedIcon />
                         </IconButton>
                       </TableCell> */}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Grid>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Grid>
+        </Card>
         <Dialog
           open={openPlantDeleteDialog}
           onClose={() => setOpenPlantDeleteDialog(false)}
