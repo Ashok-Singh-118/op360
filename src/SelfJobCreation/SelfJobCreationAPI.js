@@ -156,3 +156,50 @@ export const getAssetLogbooks = async (assetId) => {
       // return null;
     }
   };
+
+
+  export const getPendingApprovalsForSelfJob = async (userId) => {
+    try {
+      const tenantId=getTenantID();
+      console.log('Current URL for pending Logbook : ',`${JOB_API}/selfJob/pendingApprovals/${userId}/${tenantId}`)
+
+      const response = await axios.get(`${JOB_API}/selfJob/pendingApprovals/${userId}/${tenantId}`, {
+        headers: {
+          //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      if(response.data)
+      {
+        console.log("Current response for getPendingApprovalsForSelfJob: ",response.data)
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error fetching getPendingApprovalsForSelfJob :", error);
+      // return null;
+    }
+  };
+
+
+  export const reviewForSelfAssignedJob = async (autojob) => {
+    try {
+      const tenantId=getTenantID();
+      const response = await axios.put(`${JOB_API}/selfJob/review/${tenantId}`, 
+        autojob,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      if(response.data)
+      {
+        console.log("Current response for Update AutoJob: ",response.data)
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error updating AutoJob :", error);
+      // return null;
+    }
+  };
+
