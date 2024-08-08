@@ -59,6 +59,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
 import { decryptTokenId } from "../../helper/AuthService";
+import { updateJobTime } from "../../SelfJobCreation/SelfJobCreationAPI";
 
 // // creating the custom useInterval hook
 // function useInterval(callback, delay) {
@@ -938,6 +939,17 @@ const handleSaveClose = async (
   const status = await SaveTransaction(obj);
   console.log(status);
   if (status === 200) {
+    if (jobId.substring(0, 2) === "AJ") {
+      const autoJob = {
+        jobid: jobId,
+        activityid: activityId,
+      };
+
+      console.log("autoJob", autoJob);
+      const success = await updateJobTime(autoJob);
+      console.log("Success ? ", success);
+    }
+
     localStorage.removeItem("jobId");
     localStorage.removeItem("activityId");
     localStorage.removeItem("formName");
