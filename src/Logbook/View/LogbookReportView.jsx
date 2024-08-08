@@ -136,24 +136,27 @@ const LogbookReportView = () => {
 
   const fetchAllFormInfo = async () => {
     const data = await fetchAllFormInfoApi();
-    console.log("fetchAllFormInfo : ", data);
-    setAllFormInfo(data);
-
     const uniqueDepartments = new Set();
     const uniqueLogbooks = new Set();
-
-    data.forEach((item) => {
-      uniqueDepartments.add(item.department);
-      if (
-        item.department === selectedDepartment
-        // && item.isActiveForm === true
-      ) {
-        uniqueLogbooks.add(item.formName);
-      }
-    });
-
-    setDepartments(Array.from(uniqueDepartments).sort());
-    setLogbooks(Array.from(uniqueLogbooks).sort());
+    if (data) {
+      console.log("fetchAllFormInfo : ", data);
+      setAllFormInfo(data);
+      data.forEach((item) => {
+        uniqueDepartments.add(item.department);
+        if (
+          item.department === selectedDepartment
+          // && item.isActiveForm === true
+        ) {
+          uniqueLogbooks.add(item.formName);
+        }
+      });
+      setDepartments(Array.from(uniqueDepartments).sort());
+      setLogbooks(Array.from(uniqueLogbooks).sort());
+    } else {
+      setAllFormInfo([]);
+      setDepartments([]);
+      setLogbooks([]);
+    }
   };
 
   const forminfoByformNameAndVersion = async () => {

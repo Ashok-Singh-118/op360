@@ -127,7 +127,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
     return response.data;
   } catch (error) {
     console.error("Error fetching transactions:", error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -143,7 +143,7 @@ export const fetchAllFormInfoApi = async () => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw new Error("Error fetching all form info");
+    // throw new Error("Error fetching all form info");
   }
 };
 
@@ -163,7 +163,7 @@ export const fetchFormInfoApi = async (formName) => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw new Error("Error fetching form info by form name");
+    // throw new Error("Error fetching form info by form name");
   }
 };
 
@@ -183,7 +183,7 @@ export const fetchCellInfoApi = async (formName, version) => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw new Error("Error fetching cell info by form name and version");
+    // throw new Error("Error fetching cell info by form name and version");
   }
 };
 
@@ -285,7 +285,7 @@ export const pdfDownloadApi = async (
     return response;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -310,7 +310,7 @@ export const singlePdfDownloadApi = async (formName, version, index) => {
     return response;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -339,7 +339,7 @@ export const getTransactionByJobidAndActivityidApi = async (
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -364,7 +364,7 @@ export const pdfDetailsApi = async (jobId, activityId) => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -416,7 +416,7 @@ export const getUsersApi = async () => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -460,7 +460,7 @@ export const getUserWiseReportInfoApi = async (reportName) => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -491,7 +491,7 @@ export const saveLogbookConfigApi = async (
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -514,6 +514,6 @@ export const getEditableFormInfoApi = async (selectedCity) => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
