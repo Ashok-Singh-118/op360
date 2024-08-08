@@ -171,8 +171,9 @@ export default function PendingJobsModal({
                 pendingJobDetailsForSelectedAsset.formname,
                 pendingJobDetailsForSelectedAsset.logbookversion,
                 // "info@greenwave.co.in",
-                decryptTokenId(sessionStorage.getItem("username")),
-                currentLogbookApprover,
+                // decryptTokenId(sessionStorage.getItem("username")),
+                pendingJobDetailsForSelectedAsset.performer,
+                pendingJobDetailsForSelectedAsset.reviewer,
                 "Started"
               );
           

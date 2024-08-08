@@ -527,6 +527,39 @@ export const getAllUserGroupsData = async () => {
         // return null;
       }
     }
+
+
+    export const getTransactionsByUserId= async (userId) => {
+      try {
+        const tenantId=getTenantID()
+        const response = await axios.get(`http://localhost:8082/usermodule/gettransactionbyuseridandtenantid`,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          },params:{
+            userId:userId,
+            tenantId:tenantId
+          }
+        });
+        console.log(" Response for Transaction  : ",response)
+        if(response.status===200)
+        {
+          console.log("User Transaction Details  : ",response.data)
+          // let approverList=[];
+          // response.data.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data;
+        }
+      } catch (error) {
+        console.error("Error fetching User Transaction Details:", error);
+        // return null;
+      }
+    }
   
 
 

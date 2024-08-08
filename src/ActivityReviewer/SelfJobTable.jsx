@@ -331,7 +331,7 @@ export default function SelfJobTable({
                               variant="contained"
                               color="success"
                               onClick={() =>
-                                handleApproveReject(row, "Completed")
+                                handleApproveReject(row, "Approved")
                               }
                               // disabled={isDisabled.includes(activity)}
                             >
