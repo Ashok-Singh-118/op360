@@ -493,7 +493,7 @@ export default function ActivityDetailTable({
                   <BoldTableCell align="center">Actual Start</BoldTableCell>
                   <BoldTableCell align="center">Actual End</BoldTableCell>
                   <BoldTableCell align="center">Attachment</BoldTableCell>
-
+                  <BoldTableCell align="center">Remarks</BoldTableCell>
                   <BoldTableCell align="center">Action</BoldTableCell>
                 </TableRow>
               </TableHead>
@@ -620,7 +620,9 @@ export default function ActivityDetailTable({
                           </Tooltip>
                         )}
                     </TableCell>
-
+                    <TableCell align="center">
+                      <Typography>{row.remarks}</Typography>
+                    </TableCell>
                     <TableCell align="center">
                       <Button
                         variant="contained"
@@ -704,6 +706,7 @@ export default function ActivityDetailTable({
                   <BoldTableCell align="center">Actual Start</BoldTableCell>
                   <BoldTableCell align="center">Actual End</BoldTableCell>
                   <BoldTableCell align="center">Attachment</BoldTableCell>
+                  <BoldTableCell align="center">Remarks</BoldTableCell>
 
                   <BoldTableCell align="center">Action</BoldTableCell>
                 </TableRow>
@@ -842,7 +845,9 @@ export default function ActivityDetailTable({
                               </Tooltip>
                             )}
                         </TableCell>
-
+                        <TableCell align="center">
+                          <Typography>{row.remarks}</Typography>
+                        </TableCell>
                         <TableCell align="center">
                           <Button
                             variant="contained"
@@ -931,6 +936,7 @@ export default function ActivityDetailTable({
                   <BoldTableCell align="center">Actual Start</BoldTableCell>
                   <BoldTableCell align="center">Actual End</BoldTableCell>
                   <BoldTableCell align="center">Attachment</BoldTableCell>
+                  <BoldTableCell align="center">Remarks</BoldTableCell>
 
                   <BoldTableCell align="center">Action</BoldTableCell>
                 </TableRow>
@@ -1069,7 +1075,9 @@ export default function ActivityDetailTable({
                               </Tooltip>
                             )}
                         </TableCell>
-
+                        <TableCell align="center">
+                          <Typography>{row.remarks}</Typography>
+                        </TableCell>
                         <TableCell align="center">
                           <Button
                             variant="contained"

@@ -1,447 +1,369 @@
-import React, { useState } from 'react';
-import Paper from '@mui/material/Paper';
-import TableContainer from '@mui/material/TableContainer';
-import Table from '@mui/material/Table';
-import TableHead from '@mui/material/TableHead';
-import TableBody from '@mui/material/TableBody';
-import TableRow from '@mui/material/TableRow';
-import TableCell from '@mui/material/TableCell';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-import {Button, TextField,InputAdornment } from "@mui/material";
-import Collapse from '@mui/material/Collapse';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import  axios  from 'axios'
-import ConfirmationDialog from './ConfirmationDialog';
-import SearchIcon from '@mui/icons-material/Search';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import Paper from "@mui/material/Paper";
+import TableContainer from "@mui/material/TableContainer";
+import Table from "@mui/material/Table";
+import TableHead from "@mui/material/TableHead";
+import TableBody from "@mui/material/TableBody";
+import TableRow from "@mui/material/TableRow";
+import TableCell from "@mui/material/TableCell";
+import IconButton from "@mui/material/IconButton";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import DoneIcon from "@mui/icons-material/Done";
+import CloseIcon from "@mui/icons-material/Close";
+import {
+  Button,
+  TextField,
+  InputAdornment,
+  Chip,
+  Tooltip,
+  Badge,
+  Avatar,
+} from "@mui/material";
+import Collapse from "@mui/material/Collapse";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
+import axios from "axios";
+import ConfirmationDialog from "./ConfirmationDialog";
+import SearchIcon from "@mui/icons-material/Search";
+import { useNavigate } from "react-router-dom";
+import { Tag } from "primereact/tag";
+import CancelIcon from "@mui/icons-material/Cancel";
+import StopCircleIcon from "@mui/icons-material/StopCircle";
+import PlayCircleIcon from "@mui/icons-material/PlayCircle";
+import SendIcon from "@mui/icons-material/Send";
+import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import { render } from "@testing-library/react";
+import {
+  getAllActiveFormInfo,
+  getAllTransactions,
+} from "../Logbook/LogbookApi";
+import { decryptTokenId } from "../helper/AuthService";
+import { deepOrange, deepPurple } from "@mui/material/colors";
+import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI";
 
 const styles = {
   typography: {
-    fontSize: '0.9rem',
-    color: 'white',
+    fontSize: "0.9rem",
+    color: "white",
     fontWeight: 400,
   },
   jobHead: {
-    backgroundColor: '#263238',
+    backgroundColor: "#263238",
+    padding: "12px",
   },
   activityHead: {
-    backgroundColor: '#546e7a',
+    backgroundColor: "#546e7a",
+  },
+  tableCell: {
+    padding: "10px",
   },
 };
 
-export default function ActivityReviewTable({ rows,filter, setFilter,isDisabled,setDisabled }) {
+export default function SelfJobTable({
+  rows,
+  filter,
+  setFilter,
+  isDisabled,
+  setDisabled,
+  renderTrigger,
+  setRenderTrigger,
+}) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
-  const [remarks,setRemarks]=useState(null)
-  const [openDialog,setOpenDialog]=useState(false)
-  const [jobHandleConfirm,setJobHandleConfirm]=useState(null)
-  const [activityHandleConfirm,setActivityHandleConfirm]=useState(null)
-  const [valueHandleConfirm,setValueHandleConfirm]=useState(null)
-  const navigate=useNavigate()
-  console.log("Rows:::"+JSON.stringify(rows))
+  const [remarks, setRemarks] = useState(null);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
+  const [activityHandleConfirm, setActivityHandleConfirm] = useState(null);
+  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
+  const navigate = useNavigate();
+  const deriveInitials = (str) => {
+    if (str === undefined || str === null || str === "") return;
+    let list = str.split(".");
+    let initials = (
+      list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
+    ).toUpperCase();
+    return initials;
+  };
+  const convertDate = (date) => {
+    // const dateParts = date?.split(/[T\-:]/);
+    // let formattedDate =
+    //   dateParts[0] +
+    //   "-" +
+    //   dateParts[1] +
+    //   "-" +
+    //   dateParts[2] +
+    //   "," +
+    //   dateParts[3] +
+    //   ":" +
+    //   dateParts[4];
+    
+    return date;
+  };
 
-const handleFilterChange=(event)=>{
-  console.log("Filter::"+event.target.value)
-  setFilter(event.target.value.trim())
-  
-}
+  const handleFilterChange = (event) => {
+    setFilter(event.target.value.trim());
+  };
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
-      return Object.values(row).some((value) =>
-        typeof value === 'string' && value.toLowerCase().includes(filter.toLowerCase())
+      return Object.values(row).some(
+        (value) =>
+          typeof value === "string" &&
+          value.toLowerCase().includes(filter.toLowerCase())
       );
     }
-    
   });
-  const handleConfirm=()=>{
-    handleApproveReject(jobHandleConfirm,activityHandleConfirm,valueHandleConfirm)
-    setOpenDialog(false)
-    setJobHandleConfirm(null)
-    setActivityHandleConfirm(null)
-    setValueHandleConfirm(null)
-  }
+  const handleConfirm = () => {
+    handleApproveReject(
+      jobHandleConfirm,
+      activityHandleConfirm,
+      valueHandleConfirm
+    );
+    setOpenDialog(false);
+    setJobHandleConfirm(null);
+    setActivityHandleConfirm(null);
+    setValueHandleConfirm(null);
+  };
+  
 
-  function handleLinkClick(row,activity) {
-    // console.log("handleClick Reviewer",{
-    //   jobId: "row.jobID",
-    //   activityId: "activity.activityId",
-    //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-    //   formName: "activity.logbook",
-    //   versionNumber: null,
-    //   transactionData:null,//for the first time the transaction data is null
-    // })
-    navigate("/workflow/LogbookForm",  {
-      state:{
-        jobId: row.jobID,
-        activityId: activity.activityId,
-        userId: sessionStorage.getItem("username"),//Later on it will be changed dynamically
-        formName: activity.logbook,
-        versionNumber: 1,
-        transactionData:null,//for the first time the transaction data is null
-      }
-  
-    });
-  
-    // navigate({pathname:"/LogbookForm", 
+  async function handleLinkClick(row, ) {
+    
+    localStorage.setItem("jobId", row.jobid);
+    localStorage.setItem("activityId", row.activityid);
+    localStorage.setItem("formName", row.formname);
+    localStorage.setItem("versionNumber", row.logbookversion);
+    navigate("/workflow/LogbookForm");
+
+    // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
     // });
   }
-  const handleDialogOpen=(job,activity,value)=>{
-    setOpenDialog(true)
-    setJobHandleConfirm(job)
-    setActivityHandleConfirm(activity)
-    setValueHandleConfirm(value)
-  }
+  const handleDialogOpen = (job, activity, value) => {
+    setOpenDialog(true);
+    setJobHandleConfirm(job);
+    setActivityHandleConfirm(activity);
+    setValueHandleConfirm(value);
+  };
   const handleRowClick = (index) => {
     const newOpenRows = [...openRows];
     newOpenRows[index] = !newOpenRows[index];
     setOpenRows(newOpenRows);
   };
-  const handleRemarksChange=(event)=>{
-    event.preventDefault()
-    setRemarks(event.target.value)
-
-  }
-  const handleReview=(job,activity)=>{
-    setDisabled([...isDisabled,activity])
-    var options = {
-      timeZone: 'Asia/Kolkata',
-      hour12: false, // Use 24-hour format
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    };
-    var options = {
-            timeZone: 'Asia/Kolkata',
-            hour12: false, // Use 24-hour format
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          };
-        const currentDate=new Date().toLocaleString('en-IN', options).replace(/\//g, '-')
-    let updatedActivity={
-      ...activity,
-      reviewerActivityStartTime:new Date(),
-      actvityStatus:'Review Started'
+  const handleRemarksChange = (event) => {
+    event.preventDefault();
+    setRemarks(event.target.value);
+  };
+  const handleReview = (obj) => {
+    let updatedRow = {
+      ...obj,
+      remarks: remarks,
+      reviewstarttime: new Date(),
+      status: "Review Started",
       //reviewerActivityStopTime:currentDate
-    }
-    const updatedJob = {
-      ...job,
-      task: {
-        ...job.task,
-        activityList: [{...updatedActivity}]
-      }
-    };//console.log("Job====>"+JSON.stringify(updatedJob))
-    //console.log("Date==="+new Date())
-    submitToDb(updatedJob)
-    setRemarks(null)
-  }
-
-  const handleApproveReject=(job,activity,approveOrRejectValue)=>{
-    setDisabled(...isDisabled,activity)
-    var options = {
-      timeZone: 'Asia/Kolkata',
-      hour12: false, // Use 24-hour format
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
     };
-    var options = {
-            timeZone: 'Asia/Kolkata',
-            hour12: false, // Use 24-hour format
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          };
-        const currentDate=new Date().toLocaleString('en-IN', options).replace(/\//g, '-')
-    let updatedActivity={
-      ...activity,
-      //reviewerActivityStartTime:currentDate,
-      reviewerActivityStopTime:new Date(),
-      actvityStatus:approveOrRejectValue,
-      remarks:remarks!=null?remarks:activity.remarks,
-      actualActivityStartTime:approveOrRejectValue==='Rejected'?null:activity.actualActivityStartTime,
-      actualActivityEndTime:approveOrRejectValue==='Rejected'?null:activity.actualActivityEndTime
-    }
-    const updatedJob = {
-      ...job,
-      task: {
-        ...job.task,
-        activityList: [{...updatedActivity}]
-      }
+    console.log("Handle Review:", updatedRow);
+    reviewForSelfAssignedJob(updatedRow);
+    setRemarks(null);
+  };
+
+  const handleApproveReject = (obj, approveOrRejectValue) => {
+    let updatedRow = {
+      ...obj,
+      remarks: remarks,
+      reviewendtime: new Date(),
+      status: approveOrRejectValue,
+      //reviewerActivityStopTime:currentDate
     };
-    const isSaved=submitToDb(updatedJob)
-    if(isSaved===false)
-      return
-    
-  }
-  const handleDownloadBlob = (file) => {
-    console.log("File Download method invoked"+file);
-    if(file===undefined)
-     return
-    // Decode the Base64 string
-    const byteCharacters = atob(file);
-
-    // Convert to byte array
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-
-    // Check for PNG signature bytes
-    if (checkSignature(byteArray, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
-        console.log("PNG");
-        downloadFile(byteArray, 'image.png', 'image/png');
-    }
-    // Check for JPEG signature bytes
-    else if (checkSignature(byteArray, [0xFF, 0xD8, 0xFF])) {
-        console.log("JPEG");
-        downloadFile(byteArray, 'image.jpg', 'image/jpeg');
-    }
-    // Check for PDF signature bytes
-    else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-        console.log("PDF");
-        downloadFile(byteArray, 'document.pdf', 'application/pdf');
-    }
-    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-      console.log("Excel");
-      downloadFile(byteArray, 'spreadsheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  }
-    // Check for Word (DOC, DOCX) signature bytes
-    else if (checkSignature(byteArray, [0x50, 0x4B, 0x03, 0x04])) {
-        console.log("Word");
-        downloadFile(byteArray, 'document.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    }
-    // Check for Excel (XLS, XLSX) signature bytes
-    
-    else {
-        console.log("Unknown");
-        downloadFile(byteArray, 'file', 'application/octet-stream');
-    }
-};
-
-const checkSignature = (byteArray, signature) => {
-    for (let i = 0; i < signature.length; i++) {
-        if (byteArray[i] !== signature[i]) {
-            return false;
-        }
-    }
-    return true;
-};
-
-const downloadFile = (byteArray, fileName, mimeType) => {
-    // Create Blob from byte array
-    const blob = new Blob([byteArray], { type: mimeType });
-
-    // Create URL for the Blob
-    const url = URL.createObjectURL(blob);
-
-    // Create a link element
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', fileName); // Set the download attribute with the desired file name
-
-    // Append the link to the body
-    document.body.appendChild(link);
-
-    // Programmatically click the link to trigger the download
-    link.click();
-
-    // Clean up
-    URL.revokeObjectURL(url);
-    document.body.removeChild(link);
-};
-
-// Example usage:
-// handleDownloadBlob(base64Data, 'filename.pdf');
-
-
-  const submitToDb=async(job)=>{
-    try{
-      const response = await axios.put(`http://localhost:8084/tasks/${job.task.taskId}/${job.jobID}/activities/activity`, job,{
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            
-          "Content-Type": "application/json"
-        },
-            
-        
-      });
-      if(response.ok)
-          return true
-    }catch{
-        return false
-    }
-    return false
-}
+    reviewForSelfAssignedJob(updatedRow);
+  };
   return (
     <Box>
-      <Box sx={{display:'flex',flexDirection:'column', alignItems:'center'}}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0.5rem 1rem",
+        }}
+      >
+        <Typography fontWeight="bold">Self Jobs To Review</Typography>
         <TextField
+          size="small"
           id="search1"
           label="Search"
-           value={filter}
+          value={filter}
+          placeholder="Enter Job Id"
           onChange={handleFilterChange}
-           InputProps={{
-             endAdornment: (
-               <InputAdornment position="end">
-                 <IconButton>
-                   <SearchIcon />
-                 </IconButton>
-               </InputAdornment>
-             ),
-           }}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton>
+                  <SearchIcon />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
         />
-        </Box>
-    
-    <TableContainer component={Paper} sx={{ maxHeight: 1000 }}>
-      <Table aria-label="collapsible table" stickyHeader>
-        <TableHead>
-          <TableRow>
-            <TableCell align="left" sx={styles.jobHead}></TableCell>
-            <TableCell align="left" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Job ID</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Job Name</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Schedule Start Time</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Schedule Stop Time</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Priority</Typography>
-            </TableCell>
-            <TableCell align="right" sx={styles.jobHead}>
-              <Typography variant="body1" sx={styles.typography}>Status</Typography>
-            </TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {filteredRows.map((row, index) => (
-            <React.Fragment key={index}>
-              <TableRow sx={{ '& > *': { borderBottom: 'unset' } }}>
-                <TableCell>
-                  <IconButton
-                    aria-label="expand row"
-                    size="small"
-                    onClick={() => handleRowClick(index)}
-                  >
-                    {openRows[index] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-                  </IconButton>
-                </TableCell>
-                <TableCell align="left">{row.jobID}</TableCell>
-                <TableCell align="right">{row.task.taskName}</TableCell>
-                <TableCell align="right">{row.scheduledJobStartTime}</TableCell>
-                <TableCell align="right">{row.scheduledJobEndTime}</TableCell>
-                <TableCell align="right">{row.priority}</TableCell>
-                <TableCell align="right">{row.jobStatus}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell sx={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12}>
-                  <Collapse in={openRows[index]} timeout="auto" unmountOnExit>
-                    <Box sx={{ margin: 1 }}>
-                      <Table size="small" aria-label="purchases">
-                        <TableHead>
-                          <TableRow>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Order</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Activity Name</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Log book</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Start Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Schedule Stop Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Start Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Actual Stop Time</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Status</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Attachment</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Remarks</TableCell>
-                            <TableCell sx={{ ...styles.activityHead, ...styles.typography }}>Action</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {row.task.activityList.map((activity, activityIndex) => (
-                            <TableRow key={activityIndex}>
-                              <TableCell>{activity.sequence}</TableCell>
-                              <TableCell>{activity.activityName}</TableCell>
-                              <TableCell>{activity.activityStatus !== 'Not Started' ?
-                                <Button onClick={()=>{handleLinkClick(row,activity)}}>{activity.logbook}</Button> :
-                                
-                                <Typography>{activity.logbook}</Typography>
-                              }</TableCell>
-                              <TableCell>{activity.scheduledActivityStartTime}</TableCell>
-                              <TableCell>{activity.scheduledActivityEndTime}</TableCell>
-                              <TableCell>{activity.actualActivityStartTime===null?'-':activity.actualActivityStartTime}</TableCell>
-                              <TableCell>{activity.actualActivityEndTime===null?'-':activity.actualActivityEndTime}</TableCell>
-                              <TableCell>{activity.actvityStatus}</TableCell>
-                              <TableCell>{(activity.actvityStatus==='Review Started')&& (activity.activityFileData!==null)&& (activity.activityFileData!==undefined)&&
-                              (<Button
-                                  variant="contained"
-                                  onClick={() => handleDownloadBlob(activity.activityFileData)}
-                                  //disabled={!(activity.actvityStatus==='Sent For Approval')}
-                                >Download File
-                                </Button>
-                                )}</TableCell>
-                              <TableCell>
-                              {(activity.actvityStatus==='Review Started')?
-                              (<TextField id="remarks" label="Remarks" variant="outlined" onChange={handleRemarksChange}></TextField>):
-                              (<Typography>{activity.remarks}</Typography>)}</TableCell>
-                              <TableCell>
-                              {(activity.actvityStatus==='Sent For Approval')&&
-                                <Button
-                                  variant="contained"
-                                  onClick={() => handleReview(row,activity)}
-                                  disabled={isDisabled.includes(activity)}  
+      </Box>
 
-                                  >Start Review
-                                </Button>
-                                }
-                                {(activity.actvityStatus==='Review Started')&&
-                                <Box sx={{display:'flex',flexDirection:'row'}}>
-                                <Button
-                                  variant="contained" color="success"
-                                  onClick={() => handleDialogOpen(row,activity,'Completed')}
-                                  disabled={isDisabled.includes(activity)}  
-                                  >Approve
-                                </Button>&nbsp;&nbsp;
-                                <Button
-                                variant="contained" color="error"
-                                onClick={() => handleDialogOpen(row,activity,'Rejected')}
-                                disabled={isDisabled.includes(activity)}  
-                                >Reject
-                              </Button></Box>
-                                }
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </Box>
-                  </Collapse>
-                </TableCell>
-              </TableRow>
-            </React.Fragment>
-          ))}
-        </TableBody>
-      </Table>
-      <ConfirmationDialog setOpen={setOpenDialog} open={openDialog} handleConfirm={handleConfirm}/>
-    
-    </TableContainer>
-  </Box>
+      <TableContainer
+        component={Paper}
+        sx={{ maxHeight: 1000, border: "1px solid #e0e0e0", boxShadow: "none" }}
+      >
+        <Table aria-label="table" stickyHeader>
+          <TableHead>
+            <TableRow sx={{ width: "max-content" }}>
+              
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Job Name
+                </Typography>
+              </TableCell>
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Logbook
+                </Typography>
+              </TableCell>
+
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Performer
+                </Typography>
+              </TableCell>
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Start Time
+                </Typography>
+              </TableCell>
+
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  End Time
+                </Typography>
+              </TableCell>
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Remarks
+                </Typography>
+              </TableCell>
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
+                  Action
+                </Typography>
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {filteredRows.map((row, index) => {
+              return (
+                <React.Fragment key={index}>
+                  <TableRow key={index}>
+                    
+                    <TableCell align="center">
+                      <Tooltip title={row.jobid}>
+                      <Chip label={row.jobname}/>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell align="center">
+                      {row .status.trim().toLowerCase()==='review started' &&
+                      <Button sx={{ fontSize: "0.9rem", fontWeight: 400 }} 
+                      onClick={() => {
+                        handleLinkClick(row)}}>
+                        {row.formname}
+                      </Button>
+                      }
+                      {row .status.trim().toLowerCase()!=='review started' &&
+                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 400 }} 
+                      >
+                        {row.formname}
+                      </Typography>
+                      }
+                    </TableCell>
+                    <TableCell align="center">
+                      <Tooltip title={row.performer}>
+                        <Avatar
+                          sx={{
+                            bgcolor: deepPurple[500],
+                          }}
+                        >
+                          {deriveInitials(row.performer)}
+                        </Avatar>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell align="center">
+                      {convertDate(row.activitystarttime)}
+                    </TableCell>
+                    <TableCell align="center">{convertDate(row.activityendtime)}</TableCell>
+                    <TableCell align="center">
+                      {row.status === "Review Started" ? (
+                        <TextField
+                          id="remarks"
+                          label="Remarks"
+                          variant="outlined"
+                          onChange={handleRemarksChange}
+                        ></TextField>
+                      ) : (
+                        <Typography>{row.remarks}</Typography>
+                      )}
+                    </TableCell>
+                    <TableCell align="center">
+                      {console.log("Self job status", row.status)}
+                      {row.status.trim().toLowerCase() ===
+                        "sent for approval" && (
+                        <Button
+                          variant="contained"
+                          color="info"
+                          size="small"
+                          onClick={() => handleReview(row)}
+                          // disabled={isDisabled.includes(activity)}
+                        >
+                          <Typography fontSize="10px">Start Review</Typography>
+                        </Button>
+                      )}
+                      {row.status.trim().toLowerCase() === "review started" && (
+                        <Box
+                          sx={{
+                            display: "flex",
+                            flexDirection: "row",
+                          }}
+                        >
+                          <Tooltip title="Approve">
+                            <IconButton
+                              variant="contained"
+                              color="success"
+                              onClick={() =>
+                                handleApproveReject(row, "Approved")
+                              }
+                              // disabled={isDisabled.includes(activity)}
+                            >
+                              <DoneIcon />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Reject">
+                            <IconButton
+                              color="error"
+                              onClick={() =>
+                                handleApproveReject(row, "Rejected")
+                              }
+                              // disabled={isDisabled.includes(activity)}
+                            >
+                              <CloseIcon />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                </React.Fragment>
+              );
+            })}
+          </TableBody>
+        </Table>
+        <ConfirmationDialog
+          setOpen={setOpenDialog}
+          open={openDialog}
+          handleConfirm={handleConfirm}
+        />
+      </TableContainer>
+    </Box>
   );
 }

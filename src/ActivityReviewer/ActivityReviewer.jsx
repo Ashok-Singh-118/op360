@@ -13,6 +13,8 @@ import { getActivitiesToReview } from "./ActivityReviewerAPI";
 import { decryptTokenId } from "../helper/AuthService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { getPendingApprovalsForSelfJob } from "../SelfJobCreation/SelfJobCreationAPI";
+import SelfJobTable from "./SelfJobTable";
 
 /*
 Row.propTypes = {
@@ -38,6 +40,9 @@ export default function ActivityReviewer() {
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
+  const [selfjobs,setSelfJobs]=useState([])
+  
+  const [selfjobfilter, setSelfjobfilter] = useState("");
   // const reviewer='info@greenwave.co.in'
   const user = sessionStorage.getItem("username");
   const reviewer = decryptTokenId(user);
@@ -57,7 +62,12 @@ export default function ActivityReviewer() {
       const response = await getActivitiesToReview(reviewer);
       const data = response.data;
       setJobs(data);
-    } catch {}
+      const selfjobresponse=await getPendingApprovalsForSelfJob(reviewer)
+      setSelfJobs(selfjobresponse)
+      console.log("Self Job",selfjobresponse)
+    } catch(error) {
+      console.log("Error in reviewer fetch data",error)
+    }
   };
   const handleUseeffectFunctions = async () => {
     await fetchData();
@@ -125,6 +135,36 @@ export default function ActivityReviewer() {
                       filter={filter}
                       setFilter={setFilter}
                       rows={jobs}
+                      isDisabled={isDisabled}
+                      setDisabled={setDisabled}
+                    />
+                  </Paper>
+                </Container>
+                <Container maxWidth="lg" style={{ paddingTop: 30 }}>
+                  <Paper
+                    elevation={4}
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      //height: "10vh",
+                      alignItems: "center",
+                    }}
+                  >
+                    {/* <Typography
+                variant="body1"
+                fontWeight="bold"
+                sx={{ fontFamily: "Arial, sans-serif" }}
+              >
+                Activities To Review
+              </Typography> */}
+                  </Paper>
+                  <Paper elevation={1}>
+                    <SelfJobTable
+                      renderTrigger={renderTrigger}
+                      setRenderTrigger={setRenderTrigger}
+                      filter={selfjobfilter}
+                      setFilter={setSelfjobfilter}
+                      rows={selfjobs}
                       isDisabled={isDisabled}
                       setDisabled={setDisabled}
                     />

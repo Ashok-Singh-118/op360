@@ -322,6 +322,7 @@ const JobPerformer = () => {
             activityId: activityId,
             performerType: activity.performerType,
             logbook: logbook,
+            remarks:activity.remarks,
             activityStatus: activityStatus,
             activityActualstart:
               activityActualstart !== null
