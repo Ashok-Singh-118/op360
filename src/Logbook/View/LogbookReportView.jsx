@@ -93,17 +93,20 @@ const LogbookReportView = () => {
             transactionData[currentIndex].jobId,
             transactionData[currentIndex].activityId
           );
-          setActivityName(data.activityName || "NA");
-          setAssetName(data.assetName || "NA");
-          setTaskName(data.taskName || "NA");
+          setActivityName(data.activityName ? data.activityName : "NA");
+          setAssetName(data.assetName ? data.assetName : "NA");
+          setTaskName(data.taskName ? data.taskName : "NA");
           console.log("pdfDetails : ", data);
+          console.log("data.activityName : ", data.activityName);
+          console.log("data.assetName : ", data.assetName);
+          console.log("data.taskName : ", data.taskName);
         };
         console.log("gridData : ", gridData);
         pdfDetails();
       }
     };
     updateCurrentData();
-  }, [transactionData]);
+  }, [transactionData, currentIndex]);
 
   useEffect(() => {
     setIsFormValid(
@@ -116,10 +119,16 @@ const LogbookReportView = () => {
   }, [selectedDepartment, selectedLogbook, selectedVersion, fromDate, toDate]);
 
   const handleNext = () => {
+    // setActivityName("NA");
+    // setAssetName("NA");
+    // setTaskName("NA");
     setCurrentIndex((prevIndex) => (prevIndex + 1) % gridData.length);
   };
 
   const handlePrev = () => {
+    // setActivityName("NA");
+    // setAssetName("NA");
+    // setTaskName("NA");
     setCurrentIndex(
       (prevIndex) => (prevIndex - 1 + gridData.length) % gridData.length
     );
