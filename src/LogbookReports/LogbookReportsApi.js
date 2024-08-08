@@ -388,7 +388,7 @@ export const getActiveFormInfoApi = async () => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 
@@ -441,7 +441,7 @@ export const getUserWiseReportApi = async (creator) => {
     return response.data;
   } catch (error) {
     console.error(error);
-    throw error;
+    // throw error;
   }
 };
 

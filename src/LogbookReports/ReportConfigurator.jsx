@@ -100,8 +100,18 @@ export default function ReportConfigurator() {
     extendTokenExpiration();
     const fetchData = async () => {
       const data = await getActiveFormInfoApi();
-      console.log("getActiveFormInfoApi : ", data);
-      setForm(data);
+      // if (!data) {
+      //   handleClick();
+      //   setSnackbarText(`no report found ! `);
+      //   setsnackbarSeverity("error");
+      //   return;
+      // }
+      if (data) {
+        console.log("getActiveFormInfoApi : ", data);
+        setForm(data);
+      } else {
+        setForm();
+      }
     };
     fetchData();
     fetchUser();
@@ -123,6 +133,8 @@ export default function ReportConfigurator() {
         setCellData(data);
       };
       fetchCellData();
+    } else {
+      setCellData([]);
     }
   }, [selectedLogbookInfo]);
 
@@ -191,9 +203,13 @@ export default function ReportConfigurator() {
 
   const fetchUserWiseReport = async () => {
     setLoader(true);
-    const data = await getUserWiseReportApi(creator);
-    console.log("fetchUserWiseReport : ", data);
-    setAvailableReport(data);
+    if (creator) {
+      const data = await getUserWiseReportApi(creator);
+      console.log("fetchUserWiseReport : ", data);
+      setAvailableReport(data);
+    } else {
+      setAvailableReport([]);
+    }
     setLoader(false);
   };
 
@@ -201,9 +217,9 @@ export default function ReportConfigurator() {
     const data = await getUserWiseReportInfoApi(reportName);
     console.log("selectedAvailableReportInfo : ", data);
     setSelectedAvailableReportInfo(data);
-    const sharedUsers = data[0].sharedUser.split(",");
+    const sharedUsers = data[0]?.sharedUser.split(",");
     console.log("sharedUsers : ", sharedUsers);
-    setSelectedAvailableReportSharedUser(data[0].sharedUser.split(","));
+    setSelectedAvailableReportSharedUser(data[0]?.sharedUser.split(","));
     const initialSelectedCells = data.map((cell) => ({
       cellId: cell.cellId,
       reportAliasId: cell.reportAliasId,
@@ -221,8 +237,6 @@ export default function ReportConfigurator() {
           {!showReportConfig && (
             <div style={{ border: " 1px solid #e5e7eb" }}>
               <DataTable
-                paginator
-                rows={10}
                 value={availableReport}
                 header={
                   <div style={{ padding: "0.5rem 0" }}>Available Reports</div>
