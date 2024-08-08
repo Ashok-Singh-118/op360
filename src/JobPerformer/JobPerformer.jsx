@@ -44,7 +44,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import Stats from "./Stats";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
-
+import ViewComfyIcon from "@mui/icons-material/ViewComfy";
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -481,18 +481,9 @@ const JobPerformer = () => {
                     }}
                   >
                     {!showCalendar && (
-                      <Chip
-                        variant="outlined"
-                        label={
-                          <Typography>
-                            Jobs To Perform {selectedDate}
-                          </Typography>
-                        }
-                      />
+                      <Chip label={<>Jobs To Perform {selectedDate}</>} />
                     )}
-                    {showCalendar && (
-                      <Chip variant="outlined" label="Calendar View" />
-                    )}
+                    {showCalendar && <Chip label="Calendar View" />}
                     <Box
                       className="tooltipbox"
                       sx={{ display: "flex", flexDirection: "column" }}
@@ -532,13 +523,14 @@ const JobPerformer = () => {
                       variant="extended"
                       sx={{
                         position: "fixed",
-                        right: "4%",
+                        right: "3%",
                         bottom: "8%",
                       }}
                       onClick={() => {
                         setStatsModal(true);
                       }}
                     >
+                      <ViewComfyIcon sx={{ mr: 1 }} />
                       View Stats
                     </Fab>
 
@@ -566,7 +558,7 @@ const JobPerformer = () => {
                         <FullCalendar
                           themeSystem="bootstrap5"
                           eventBackgroundColor="red"
-                          height="90vh"
+                          height="68vh"
                           plugins={[
                             dayGridPlugin,
                             timeGridPlugin,
