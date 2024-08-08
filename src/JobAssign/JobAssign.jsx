@@ -1633,9 +1633,9 @@ const JobAssign = () => {
                 </IconButton>
                 <DialogTitle sx={{ m: 0 }} id="customized-dialog-title">
                   <motion.div
-                    initial={{ y: -250, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 200 }}
-                    animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
+                    // initial={{ y: -250, opacity: 0 }}
+                    // transition={{ type: "spring", stiffness: 200 }}
+                    // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
                   >
                     Job Details
                   </motion.div>

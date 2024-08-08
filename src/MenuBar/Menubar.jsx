@@ -31,6 +31,8 @@ import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
 import { Container } from "react-bootstrap";
 import { Badge } from "primereact/badge";
+import { Badge as MuiBadge } from "@mui/material";
+
 import {
   getActivityStatusCount,
   getCurrentUser,
@@ -297,12 +299,32 @@ export default function MiniDrawer({ children }) {
                       color: isSelected ? "#4097FF" : "",
                     }}
                   >
-                    <FontAwesomeIcon icon={item.logo} />
+                    {item.label === "Performer" ? (
+                      <MuiBadge badgeContent={performerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : item.label === "Job Assign" ? (
+                      <MuiBadge badgeContent={assignerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : item.label === "Reports" ? (
+                      <MuiBadge badgeContent={allReportsLength} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : item.label === "Task Reviewer" ? (
+                      <MuiBadge badgeContent={taskReviewerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : (
+                      <FontAwesomeIcon icon={item.logo} />
+                    )}
                   </ListItemIcon>
                 )}
+
+                {/* "Use this section if you want the badge icon to appear on the right side of the text */}
                 <ListItemText
                   primary={
-                    item.label === "Performer" ? (
+                    item.label === "Performer-notUsed" ? (
                       <div
                         style={{
                           display: "flex",
@@ -322,7 +344,7 @@ export default function MiniDrawer({ children }) {
                           value={performerBadge}
                         ></Badge>
                       </div>
-                    ) : item.label === "Job Assign" ? (
+                    ) : item.label === "Job Assign-notUsed" ? (
                       <div
                         style={{
                           display: "flex",
@@ -342,7 +364,7 @@ export default function MiniDrawer({ children }) {
                           value={assignerBadge}
                         ></Badge>
                       </div>
-                    ) : item.label === "Task Reviewer" ? (
+                    ) : item.label === "Task Reviewer-notUsed" ? (
                       <div
                         style={{
                           display: "flex",
@@ -362,7 +384,7 @@ export default function MiniDrawer({ children }) {
                           value={taskReviewerBadge}
                         ></Badge>
                       </div>
-                    ) : item.label === "Reports" ? (
+                    ) : item.label === "Reports-notUsed" ? (
                       <div
                         style={{
                           display: "flex",
