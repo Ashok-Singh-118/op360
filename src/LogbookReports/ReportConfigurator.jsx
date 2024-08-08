@@ -221,6 +221,8 @@ export default function ReportConfigurator() {
           {!showReportConfig && (
             <div style={{ border: " 1px solid #e5e7eb" }}>
               <DataTable
+                paginator
+                rows={10}
                 value={availableReport}
                 header={
                   <div style={{ padding: "0.5rem 0" }}>Available Reports</div>
@@ -229,15 +231,15 @@ export default function ReportConfigurator() {
                 tableStyle={{ fontSize: "0.8rem" }}
                 className="UserInfoTableStyle"
                 emptyMessage={
-                loader ? (
-                  <ProgressBar
-                    mode="indeterminate"
-                    style={{ height: "6px" }}
-                  ></ProgressBar>
-                ) : (
-                  "No Data Available"
-                )
-              }
+                  loader ? (
+                    <ProgressBar
+                      mode="indeterminate"
+                      style={{ height: "6px" }}
+                    ></ProgressBar>
+                  ) : (
+                    "No Data Available"
+                  )
+                }
               >
                 <Column
                   field="reportName"

@@ -824,7 +824,26 @@ export default function TaskMaster() {
           setDelOpen(true);
         }}
       />
-    ) : null;
+    ) : (
+      <Button
+        icon="pi pi-eye"
+        className="p-button-info disabledFocus"
+        rounded
+        text
+        raised
+        onClick={() => {
+          // setAssetGroupId(rowData.groupId);
+          // setAssetGroupName(rowData.groupName);
+          // setShowCreation(true);
+          setSelectedTask(rowData);
+          setTaskDetails(rowData);
+          setShowCreation(true);
+          console.log("dataTest : ", rowData);
+
+          setTaskId(rowData.taskId);
+        }}
+      />
+    );
   };
   const renderHeader = () => {
     return (
@@ -1156,7 +1175,7 @@ export default function TaskMaster() {
             globalFilter={globalFilter}
             selectionMode="single"
             paginator
-            rows={10}
+            rows={5}
             emptyMessage={
               dataLoading ? (
                 <ProgressBar
@@ -1200,7 +1219,7 @@ export default function TaskMaster() {
                 minWidth: "6rem",
               }}
               body={renderSatus}
-              sortable
+              // sortable
               header="Status"
             ></Column>
             <Column field="assetGroup" header="Asset Group" sortable></Column>

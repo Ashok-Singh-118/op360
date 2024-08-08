@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { decryptTokenId } from "../helper/AuthService";
 import { InputText } from "primereact/inputtext";
 import TaskReviewer from "./taskReviewer";
+import { Publish } from "@mui/icons-material";
 
 export default function TaskDetailsDialog(props) {
   const { task, visible, onHide, setTaskDialogVisible, taskDialogVisible } =
@@ -63,61 +64,54 @@ export default function TaskDetailsDialog(props) {
     console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
-  const updateTaskStatus = (task) => {
-    console.log(task);
-
-    const options = {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
-
-    const update = async () => {
-      const tenantId = getTenantID();
-      await fetch("http://localhost:8095/tasks/updateTaskStatus", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(task),
-      })
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data);
-
-          if (data.status_code === 200) {
-            if (task.status === "Published") {
-              if (toast && toast.current)
-                toast.current.show({
-                  severity: "info",
-                  summary: "Info",
-                  detail: "Task Published",
-                  life: 3000,
-                });
-            } else if (task.status === "Rejected") {
-              if (toast && toast.current)
-                toast.current.show({
-                  severity: "info",
-                  summary: "Info",
-                  detail: "Task Rejected",
-                  life: 3000,
-                });
-            }
-          } else {
-          }
-        })
-        .catch((e) => console.log(e));
-    };
-
-    update();
+  const fetchUpdateTaskStatus = async (task) => {
+    console.log("Calling Inside the Update : ");
+    try {
+      const response = await fetch(
+        "http://localhost:8095/tasks/updateTaskStatus",
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          },
+          body: JSON.stringify(task),
+        }
+      );
+      const data = await response.json();
+      console.log("data.status: ", data.status);
+      if (data?.status === "Published") {
+        console.log(" Inside the IF ");
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      console.error("Error updating task status:", error);
+      return false;
+    }
   };
 
+  // Update task status function
+  const updateTaskStatus = (task) => {
+    console.log(task);
+    const status = fetchUpdateTaskStatus(task);
+    // if(status !== undefined && status === true){
+    //   return true
+    // }
+    return status;
+  };
+  const handleApproveClick = async (task, updateTaskStatus) => {
+    task.status = "Published";
+    const status = await updateTaskStatus(task);
+    console.log("return Status : ", status);
+
+    if (status === true && status !== undefined) {
+      setTaskDialogVisible(false);
+    }
+  };
   const renderAssets = (row) => {
     // console.log(row);
-
     return row && row.assetNameList
       ? row.assetNameList.map(
           (assetName) => assetName && <Tag value={assetName} />
@@ -290,15 +284,14 @@ export default function TaskDetailsDialog(props) {
             severity="success"
             rounded
             style={{ marginRight: "1rem" }}
-            onClick={() => {
-              task.status = "Published";
-              // task = { ...task, status: "Published" };
-              updateTaskStatus(task);
-
-              // navigate("/workflow/taskreview");
-              setTaskDialogVisible(false);
-              // location.reload();
-            }}
+            // onClick={async () => {
+            //   task.status = "Published";
+            //   const status = await updateTaskStatus(task);
+            //   if (status === true && status !== undefined) {
+            //     setTaskDialogVisible(false);
+            //   }
+            // }}
+            onClick={() => handleApproveClick(task, updateTaskStatus)}
           />
 
           {/* <Button
