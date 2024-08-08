@@ -619,9 +619,13 @@ export default function TaskCreation({ dbTaskDetails }) {
       selectedAssetGroup !== undefined
     ) {
       let data = await getAssetGroupTree(selectedAssetGroup);
-      console.log("selectedAssetGroup : ", selectedAssetGroup);
-      console.log("TreeData : ", data[0]);
-      setTreeData(data[0]);
+      // console.log("selectedAssetGroup : ", selectedAssetGroup);
+      // console.log("TreeData : ", data[0]);
+      if (data) {
+        setTreeData(data[0]);
+      } else {
+        setTreeData(null);
+      }
     } else {
       setTreeData(null);
     }
@@ -630,7 +634,11 @@ export default function TaskCreation({ dbTaskDetails }) {
     let data = await getAssetGroupsList();
     const groupNames = data?.map((group) => group.groupName);
     //console.log("Ashok : ", groupNames);
-    setAssetGroups(groupNames);
+    if (groupNames) {
+      setAssetGroups(groupNames);
+    } else {
+      setAssetGroups([]);
+    }
     // console.log("Asset Group data : ", data);
   }
 
@@ -697,7 +705,10 @@ export default function TaskCreation({ dbTaskDetails }) {
     setSelectedNode(node);
   };
   const handleSaveDraftTask = async () => {
-    if (dbTaskDetails?.status === "Published") {
+    if (
+      dbTaskDetails?.status === "Published" ||
+      dbTaskDetails?.status === "Pending"
+    ) {
       console.log("Published Task passed");
       stepperRef.current.nextCallback();
       return;
@@ -718,7 +729,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setsnackbarSeverity("error");
       return;
     }
-    setActiveStep(activeStep + 1);
+
     console.log("dbTaskDetails : ", dbTaskDetails);
     if (
       dbTaskDetails === null ||
@@ -746,16 +757,22 @@ export default function TaskCreation({ dbTaskDetails }) {
         // }
       }
     }
+    console.log("Testing : ", taskDetails?.taskId);
 
     let taskId =
-      dbTaskDetails?.taskId !== "" ||
-      dbTaskDetails?.taskId !== undefined ||
+      dbTaskDetails?.taskId !== "" &&
+      dbTaskDetails?.taskId !== undefined &&
       dbTaskDetails?.taskId !== null
         ? dbTaskDetails?.taskId
+        : taskDetails?.taskId !== "" &&
+          taskDetails?.taskId !== undefined &&
+          taskDetails?.taskId !== null
+        ? taskDetails?.taskId
         : generateTaskId();
+    console.log("nea task ID : ", taskId);
     let status =
-      dbTaskDetails?.status !== "" ||
-      dbTaskDetails?.status !== undefined ||
+      dbTaskDetails?.status !== "" &&
+      dbTaskDetails?.status !== undefined &&
       dbTaskDetails?.status !== null
         ? dbTaskDetails?.status
         : "Not Ready";
@@ -763,23 +780,22 @@ export default function TaskCreation({ dbTaskDetails }) {
     const user = sessionStorage.getItem("username");
 
     let creator =
-      dbTaskDetails?.creator !== "" ||
-      dbTaskDetails?.creator !== undefined ||
+      dbTaskDetails?.creator !== "" &&
+      dbTaskDetails?.creator !== undefined &&
       dbTaskDetails?.creator !== null
         ? dbTaskDetails?.creator
         : decryptTokenId(user);
 
     const tenantId =
-      dbTaskDetails?.tenantId !== "" ||
-      dbTaskDetails?.tenantId !== undefined ||
+      dbTaskDetails?.tenantId !== "" &&
+      dbTaskDetails?.tenantId !== undefined &&
       dbTaskDetails?.tenantId !== null
         ? dbTaskDetails?.tenantId
         : getTenantID();
 
     const newTask = {
       creationTime: new Date(),
-      taskId:
-        taskId === undefined || taskId === null ? generateTaskId() : taskId,
+      taskId: taskId,
       taskName: taskName,
       creator:
         creator === undefined || creator === null
@@ -820,6 +836,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setTaskDetails(newTask);
 
       stepperRef.current.nextCallback();
+      setActiveStep(activeStep + 1);
     } else {
       setSnackbarOpen(true);
       setSnackbarText("Database Error !");
@@ -851,7 +868,10 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
   };
   const handleSaveDraftActivity = async () => {
-    if (dbTaskDetails?.status === "Published") {
+    if (
+      dbTaskDetails?.status === "Published" ||
+      dbTaskDetails?.status === "Pending"
+    ) {
       console.log("Published Task passed");
       stepperRef.current.nextCallback();
       return;
@@ -1274,7 +1294,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         userGroup:
           activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
-            : activityGroups.join(),
+            : activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1334,7 +1354,10 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const onNodeClick = (event, node) => {
-    if (dbTaskDetails?.status === "Published") {
+    if (
+      dbTaskDetails?.status === "Published" ||
+      dbTaskDetails?.status === "Pending"
+    ) {
       console.log("Published Task passed");
       // stepperRef.current.nextCallback();
       return;
@@ -1538,7 +1561,10 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const handleSaveForApproval = async () => {
-    if (dbTaskDetails?.status === "Published") {
+    if (
+      dbTaskDetails?.status === "Published" ||
+      dbTaskDetails?.status === "Pending"
+    ) {
       console.log("Published Task passed");
       setShowCreation(false);
       return;
@@ -1903,7 +1929,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 onChange={(e) => setSelectedAssetGroup(e.value)}
                                 options={assetGroups}
                                 disabled={
-                                  dbTaskDetails?.status === "Published"
+                                  dbTaskDetails?.status === "Published" ||
+                                  dbTaskDetails?.status === "Pending"
                                     ? true
                                     : false
                                 }
@@ -1932,7 +1959,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 placeholder="Select a Reviewer"
                                 className="w-full md:w-14rem"
                                 disabled={
-                                  dbTaskDetails?.status === "Published"
+                                  dbTaskDetails?.status === "Published" ||
+                                  dbTaskDetails?.status === "Pending"
                                     ? true
                                     : false
                                 }
@@ -1951,7 +1979,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 onChange={(e) => setDescription(e.target.value)}
                                 className="w-full md:w-14rem"
                                 disabled={
-                                  dbTaskDetails?.status === "Published"
+                                  dbTaskDetails?.status === "Published" ||
+                                  dbTaskDetails?.status === "Pending"
                                     ? true
                                     : false
                                 }
@@ -1966,7 +1995,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <Button
                           disabled={isTaskNameMatched}
                           label={
-                            dbTaskDetails?.status === "Published"
+                            dbTaskDetails?.status === "Published" ||
+                            dbTaskDetails?.status === "Pending"
                               ? "Next"
                               : "Save as Draft & Proceed"
                           }
@@ -1999,12 +2029,14 @@ export default function TaskCreation({ dbTaskDetails }) {
                             fitView
                             attributionPosition="top-right"
                             nodesDraggable={
-                              dbTaskDetails?.status === "Published"
+                              dbTaskDetails?.status === "Published" ||
+                              dbTaskDetails?.status === "Pending"
                                 ? false
                                 : true
                             }
                             edgesUpdatable={
-                              dbTaskDetails?.status === "Published"
+                              dbTaskDetails?.status === "Published" ||
+                              dbTaskDetails?.status === "Pending"
                                 ? false
                                 : true
                             }
@@ -2046,7 +2078,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                         />
                         <Button
                           label={
-                            dbTaskDetails?.status === "Published"
+                            dbTaskDetails?.status === "Published" ||
+                            dbTaskDetails?.status === "Pending"
                               ? "Next"
                               : "Save and Proceed"
                           }
@@ -2211,7 +2244,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   color="info"
                                   size="small"
                                   label={
-                                    dbTaskDetails?.status === "Published"
+                                    dbTaskDetails?.status === "Published" ||
+                                    dbTaskDetails?.status === "Pending"
                                       ? dbTaskDetails?.hourMinutes
                                       : taskTotalDuration
                                   }
@@ -2303,18 +2337,21 @@ export default function TaskCreation({ dbTaskDetails }) {
                         />
                         <Button
                           label={
-                            dbTaskDetails?.status === "Published"
+                            dbTaskDetails?.status === "Published" ||
+                            dbTaskDetails?.status === "Pending"
                               ? "Close"
                               : "Send for Approval"
                           }
                           icon={
-                            dbTaskDetails?.status === "Published"
+                            dbTaskDetails?.status === "Published" ||
+                            dbTaskDetails?.status === "Pending"
                               ? "pi pi-times"
                               : "pi pi-send"
                           }
                           rounded
                           severity={
-                            dbTaskDetails?.status === "Published"
+                            dbTaskDetails?.status === "Published" ||
+                            dbTaskDetails?.status === "Pending"
                               ? "warning"
                               : "success"
                           }

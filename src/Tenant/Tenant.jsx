@@ -3,7 +3,6 @@ import {
   Autocomplete,
   Box,
   Button,
-  Card,
   Container,
   FormControl,
   FormHelperText,
@@ -19,6 +18,7 @@ import {
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { fetchPlantDataApi, userSignUpApi } from "./TenantApi";
+import { Card } from "primereact/card";
 
 const Tenant = () => {
   const [formData, setFormData] = useState({
@@ -152,14 +152,21 @@ const Tenant = () => {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
-      <Card title="Tenant Creation Page">
-        <br></br>
-        <Typography component="h1" variant="h5">
+    <Container
+      maxWidth="lg"
+      sx={{ padding: "0 !important", marginTop: "1rem" }}
+    >
+      <Card
+        className="primeCardStyle"
+        title=<Typography sx={{ fontWeight: 600, marginBottom: "1rem" }}>
           Tenant Creation Page
         </Typography>
+      >
+        {/* <Typography component="h1" variant="h5">
+          Tenant Creation Page
+        </Typography> */}
         <form onSubmit={handleSubmit}>
-          <Box noValidate sx={{ mt: 3 }}>
+          <Box noValidate>
             <Grid container spacing={2}>
               <Grid item xs={6}>
                 <TextField
@@ -749,8 +756,8 @@ const Tenant = () => {
                 </FormControl>
               </Grid>
             </Grid>
-            <Box sx={{ mt: 2 }}>
-              <Button type="submit" fullWidth variant="contained">
+            <Box sx={{ mt: 2,display:"flex",justifyContent:"center" }}>
+              <Button type="submit"  variant="contained" color="success">
                 Submit
               </Button>
             </Box>

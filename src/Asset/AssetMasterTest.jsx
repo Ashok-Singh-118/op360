@@ -127,7 +127,7 @@ const AssetMasterTest = () => {
         variant="outlined"
         color="info"
         onClick={() => {
-          console.log("Suraj ", rowData.groupId);
+          // console.log("Suraj ", rowData.groupId);
           setAssetGroupId(rowData.groupId);
           setAssetGroupName(rowData.groupName);
           setShowCreation(true);
@@ -139,7 +139,7 @@ const AssetMasterTest = () => {
 
   const ActionButton = ({ rowData }) => {
     // console.log("rowData?.groupName : ::: ", rowData);
-    const [isAssetAssociated, setIsAssetAssociated] = useState(false);
+    const [isAssetAssociated, setIsAssetAssociated] = useState(true);
 
     useEffect(() => {
       const fetchData = async () => {
@@ -169,7 +169,20 @@ const AssetMasterTest = () => {
           setDelOpen(true);
         }}
       />
-    ) : null;
+    ) : (
+      <Button
+        icon="pi pi-eye"
+        className="p-button-info disabledFocus"
+        rounded
+        text
+        raised
+        onClick={() => {
+          setAssetGroupId(rowData.groupId);
+          setAssetGroupName(rowData.groupName);
+          setShowCreation(true);
+        }}
+      />
+    );
   };
   const header = renderHeader();
 

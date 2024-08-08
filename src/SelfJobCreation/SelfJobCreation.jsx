@@ -328,7 +328,7 @@ export default function SelfJobCreation() {
     const currentUser=decryptTokenId(sessionStorage.getItem('username'))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber
       ,currentUser)
-     if(pendingLogBookFormDetails)
+     if(!pendingLogBookFormDetails)
       {
         setSnackbarMessage('Error !')
         setSnackbarSeverity('error')
