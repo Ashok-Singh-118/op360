@@ -132,28 +132,12 @@ export default function ApproveTable({
       activity.logbook,
       version
     );
-    console.log("Logbook transaction::", logbooktransaction);
-    console.log(
-      "Transaction::",
-      row.jobID,
-      activity.activityId,
-      activity.logbook,
-      1
-    );
     console.log("ACtive forms:", activeForms);
-    navigate("/workflow/LogbookForm", {
-      state: {
-        jobId: row.jobID,
-        activityId: activity.activityId,
-        userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
-        formName: activity.logbook,
-        versionNumber: version,
-        transactionData:
-          logbooktransaction.length > 0
-            ? logbooktransaction[logbooktransaction.length - 1]
-            : {}, //for the first time the transaction data is null
-      },
-    });
+    localStorage.setItem("jobId", row.jobID);
+    localStorage.setItem("activityId", activity.activityId);
+    localStorage.setItem("formName", activity.logbook);
+    localStorage.setItem("versionNumber", version);
+    navigate("/workflow/LogbookForm", );
 
     // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
