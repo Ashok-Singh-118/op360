@@ -43,6 +43,7 @@ import {
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple } from "@mui/material/colors";
+import ActivityProgress from "./ProgressBar";
 
 const styles = {
   typography: {
@@ -291,6 +292,11 @@ export default function ApproveTable({
               </TableCell>
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
+                  Progress
+                </Typography>
+              </TableCell>
+              <TableCell align="center" sx={styles.jobHead}>
+                <Typography variant="body1" sx={styles.typography}>
                   Tag Name
                 </Typography>
               </TableCell>
@@ -351,6 +357,9 @@ export default function ApproveTable({
                       <Tooltip title={row.jobID} placement="top">
                         <Typography>{row.jobName}</Typography>
                       </Tooltip>
+                    </TableCell>
+                    <TableCell sx={styles.tableCell} align="center">
+                      <ActivityProgress activityList={row.task.activityList}/>
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {row.groupId === null ? "" : <Chip label={row.groupId} />}

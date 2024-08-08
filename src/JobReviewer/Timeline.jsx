@@ -6,8 +6,8 @@ export default function Timeline({ activityList }) {
   const checkJobProgress = () => {
     let currentAct = activityList.find((activity) => (
       activity.actvityStatus !== "Completed"))?.activityName
-
-    setCurrentActivity(currentAct);
+        console.log("Currecnt act::::",currentAct)
+    currentAct && setCurrentActivity(currentAct);
   };
   useEffect(() => {
     checkJobProgress();
