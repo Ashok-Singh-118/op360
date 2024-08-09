@@ -1668,7 +1668,7 @@ const changePasswordClickHandler=(rowData)=>
   <Column field="timestamp" header="Time" sortable />
   <Column field="modified_by" header="Modified By" sortable />
   <Column field="data" header="Information Modified" sortable />
-</DataTable>;
+</DataTable>
 
           </div>
         </Dialog>
