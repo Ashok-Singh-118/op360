@@ -129,6 +129,8 @@ export default function ActivityDetailTable({
     localStorage.setItem("formName", row.logbook);
     localStorage.setItem("versionNumber", version);
     localStorage.setItem("location", location.pathname);
+    
+    localStorage.setItem("approver", row.approver);
     navigate("/workflow/LogbookForm");
 
     //{   state: {
