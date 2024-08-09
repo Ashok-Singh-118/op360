@@ -2430,7 +2430,7 @@ export default function AddOrUpdateUser() {
               icon="pi pi-arrow-left"
               severity="secondary"
               onClick={handleBack}
-              disabled={tabValue === "1"}
+              disabled={tabValue === "1" &&userDetails.userId===''}
             />
           )}
           {tabValue !== "5" && (

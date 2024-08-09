@@ -594,6 +594,40 @@ export const getAllUserGroupsData = async () => {
         // return null;
       }
     }
+
+    export const changeUserPassword= async (user) => {
+      try {
+        const tenantId=getTenantID();
+        const response = await axios.put(`http://localhost:8082/usermodule/changepassword`,user,
+         {
+          headers: {
+            ////Authorization: "Basic " + encoded,
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          }
+          // ,params:{
+          //   userId:userId,
+          //   tenantId:tenantId
+          // }
+        });
+        console.log(" Response for Change Password : ",response)
+        if(response.status===200)
+        {
+          console.log("Response for Change Password Data: ",response.data)
+          // let approverList=[];
+          // response.data.forEach(user=>{if(
+          //   user.allotedPages.includes("JobReviewer"))
+          //   approverList.push(user.userId
+          //     )})
+          // console.log("Current response for All Approvers  : ",approverList)
+      
+        return response.data;
+        }
+      } catch (error) {
+        console.error("Error fetching User Change Password  Details:", error);
+        // return null;
+      }
+    }
+
   
 
 
