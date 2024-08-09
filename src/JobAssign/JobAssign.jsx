@@ -510,7 +510,7 @@ const JobAssign = () => {
       eventStop,
       info.event.title
     );
-    if (fetchedEventJob) {
+    if (fetchedEventJob?.jobID) {
       console.log("Fetched Event Jobs : ", fetchedEventJob);
 
       setEventJobDetails(fetchedEventJob);
