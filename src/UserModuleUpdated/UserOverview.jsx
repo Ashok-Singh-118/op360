@@ -42,6 +42,7 @@ import EllipsisText from "../Dashboard/EllipsisText";
 import { decryptTokenId } from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
 import { ProgressBar } from "primereact/progressbar";
+import { getAllUsersData } from "../Admin/UserModuleAPi";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -64,33 +65,33 @@ import { ProgressBar } from "primereact/progressbar";
 // }));
 
 export default function UserOverview() {
-  let [rows, setRows] = useState([]);
-  let [visible, setVisible] = useState(false);
-  let [dashBoardVisible, setDashBoardVisible] = useState(false);
-  let [selectedUser, setSelectedUser] = useState({});
-  let [transactions, setTransactions] = useState([]);
-  let [logDialogVisibile, setLogDialogVisible] = useState(false);
-  let [allGroups, setAllGroups] = useState([]);
-  let [groupsByUserId, setGroupsByUserId] = useState();
-  let [allDepartments, setAllDepartments] = useState([]);
+  const [rows, setRows] = useState([]);
+  // let [visible, setVisible] = useState(false);
+  // let [dashBoardVisible, setDashBoardVisible] = useState(false);
+  // let [selectedUser, setSelectedUser] = useState({});
+  // let [transactions, setTransactions] = useState([]);
+  // let [logDialogVisibile, setLogDialogVisible] = useState(false);
+  // let [allGroups, setAllGroups] = useState([]);
+  // let [groupsByUserId, setGroupsByUserId] = useState();
+  // let [allDepartments, setAllDepartments] = useState([]);
   const [loader, setLoader] = useState();
   const toast = useRef(null);
-  const [groupAdded, setGroupAdded] = useState(false);
-  const [departmentAdded, setDepartmentAdded] = useState(false);
-  const [allOp360Pages, setAllOp360Pages] = useState([]);
-  const [allG360Pages, setAllG360Pages] = useState([]);
-  const [userUpdated, setUserUpdated] = useState(false);
+  // const [groupAdded, setGroupAdded] = useState(false);
+  // const [departmentAdded, setDepartmentAdded] = useState(false);
+  // const [allOp360Pages, setAllOp360Pages] = useState([]);
+  // const [allG360Pages, setAllG360Pages] = useState([]);
+  // const [userUpdated, setUserUpdated] = useState(false);
 
   const newColors = ["#ff6f00", "#0097a7"];
-  const [rowSelectionMode, setRowSelectionMode] = useState("single");
+  // const [rowSelectionMode, setRowSelectionMode] = useState("single");
 
   //added by Suraj
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (logDialogVisibile) setRowSelectionMode("none");
-    else setRowSelectionMode("single");
-  }, [logDialogVisibile]);
+  // useEffect(() => {
+  //   if (logDialogVisibile) setRowSelectionMode("none");
+  //   else setRowSelectionMode("single");
+  // }, [logDialogVisibile]);
 
   // let clickedCellUser = {};
 
@@ -102,209 +103,226 @@ export default function UserOverview() {
   useEffect(() => {
     const fetchData = async () => {
       setLoader(true);
-      const options = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
-
-      await fetch(
-        usersDataUrl + "/" + decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          let userDataPayload = data;
-          // console.log("userDataPayload", userDataPayload);
-          // data.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
-          let modifiedPayload = userDataPayload.map((row, idx) => {
+      const currentUser=decryptTokenId(sessionStorage.getItem("username"))
+      const responseData = await getAllUsersData(currentUser);
+      if(!responseData)
+      {
+        toast.current.show({severity:'error', summary: 'Error', life: 3000});
+        setLoader(false);
+        return;
+      }
+           const modifiedPayload = responseData.map((row, idx) => {
             row = { ...row, avatarBgColor: newColors[idx % 2] };
             return row;
           });
-
+          console.log('Modified Rows : ', modifiedPayload )
           setRows(modifiedPayload);
-          console.log("userDate", userDataPayload);
+          // console.log("userDate", responseData);
           setLoader(false);
-        });
+
+      // const options = {
+      //   method: "GET",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //     Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      //   },
+      // };
+
+      // await fetch(
+      //   usersDataUrl + "/" + decryptTokenId(sessionStorage.getItem("tenantId")),
+      //   options
+      // )
+      //   .then((resp) => resp.json())
+      //   .then((data) => {
+      //     let userDataPayload = data;
+      //     // console.log("userDataPayload", userDataPayload);
+      //     // data.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+      //     let modifiedPayload = userDataPayload.map((row, idx) => {
+      //       row = { ...row, avatarBgColor: newColors[idx % 2] };
+      //       return row;
+      //     });
+
+      //     setRows(modifiedPayload);
+      //     console.log("userDate", userDataPayload);
+      //     setLoader(false);
+      //   });
     };
 
     fetchData();
-  }, [userUpdated]);
+  }, []);
 
   console.log("modified", rows);
 
-  useEffect(() => {
-    const fetchTransactions = async (user) => {
-      user = selectedUser;
+  // useEffect(() => {
+  //   const fetchTransactions = async (user) => {
+  //     user = selectedUser;
 
-      const options = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+  //     const options = {
+  //       method: "GET",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     };
 
-      await fetch(
-        getTransactionsByUserId +
-          user.userId +
-          "&tenantId=" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          setTransactions(data);
+  //     await fetch(
+  //       getTransactionsByUserId +
+  //         user.userId +
+  //         "&tenantId=" +
+  //         decryptTokenId(sessionStorage.getItem("tenantId")),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         setTransactions(data);
 
-          console.log("transactions", transactions);
-        });
-    };
+  //         console.log("transactions", transactions);
+  //       });
+  //   };
 
-    fetchTransactions();
-  }, [selectedUser]);
+  //   fetchTransactions();
+  // }, [selectedUser]);
 
   // based on if it's a newly added group, it will fetch all group details
 
-  useEffect(() => {
-    const fetchAllGroups = async () => {
-      const options = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+  // useEffect(() => {
+  //   const fetchAllGroups = async () => {
+  //     const options = {
+  //       method: "GET",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     };
 
-      await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          setAllGroups(data);
+  //     await fetch(
+  //       "http://localhost:8082/usermodule/getallgroupdetails/" +
+  //         decryptTokenId(sessionStorage.getItem("tenantId")),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         setAllGroups(data);
 
-          console.log("userGroups", allGroups);
-        });
-    };
+  //         console.log("userGroups", allGroups);
+  //       });
+  //   };
 
-    fetchAllGroups();
-  }, [groupAdded]);
+  //   fetchAllGroups();
+  // }, [groupAdded]);
 
   // based on selected user it will get the user details
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
 
-    const fetchGroupNamesByUserId = async () => {
-      await fetch(
-        "http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=" +
-          selectedUser.userId +
-          "&tenantId=" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then(
-          (data) => {
-            console.log(data.status_code);
+  //   const fetchGroupNamesByUserId = async () => {
+  //     await fetch(
+  //       "http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=" +
+  //         selectedUser.userId +
+  //         "&tenantId=" +
+  //         decryptTokenId(sessionStorage.getItem("tenantId")),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then(
+  //         (data) => {
+  //           console.log(data.status_code);
 
-            setGroupsByUserId(data);
-          },
-          () => console.log(groupsByUserId)
-        );
-    };
+  //           setGroupsByUserId(data);
+  //         },
+  //         () => console.log(groupsByUserId)
+  //       );
+  //   };
 
-    fetchGroupNamesByUserId();
-  }, [selectedUser]);
+  //   fetchGroupNamesByUserId();
+  // }, [selectedUser]);
 
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
 
-    const fetchAllDepartments = async () => {
-      await fetch(
-        "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          setAllDepartments(data);
+  //   const fetchAllDepartments = async () => {
+  //     await fetch(
+  //       "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/" +
+  //         decryptTokenId(sessionStorage.getItem("tenantId")),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         setAllDepartments(data);
 
-          console.log(data);
-        });
-    };
+  //         console.log(data);
+  //       });
+  //   };
 
-    fetchAllDepartments();
-  }, [departmentAdded]);
+  //   fetchAllDepartments();
+  // }, [departmentAdded]);
 
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
 
-    const fetchAllWorkflowPageList = async () => {
-      await fetch(
-        "http://localhost:8082/usermodule/getallpagemap?tenantId=" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data);
+  //   const fetchAllWorkflowPageList = async () => {
+  //     await fetch(
+  //       "http://localhost:8082/usermodule/getallpagemap?tenantId=" +
+  //         decryptTokenId(sessionStorage.getItem("tenantId")),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         console.log(data);
 
-          setAllOp360Pages(data.Op360);
+  //         setAllOp360Pages(data.Op360);
 
-          setAllG360Pages(data.G360);
-        });
-    };
+  //         setAllG360Pages(data.G360);
+  //       });
+  //   };
 
-    fetchAllWorkflowPageList();
-  }, []);
+  //   fetchAllWorkflowPageList();
+  // }, []);
 
-  const groupAddedController = (data) => {
-    console.log(data.groupName);
+  // const groupAddedController = (data) => {
+  //   console.log(data.groupName);
 
-    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+  //   data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
-    // data.phoneNumber = Number.parseInt(data.phoneNumber);
+  //   // data.phoneNumber = Number.parseInt(data.phoneNumber);
 
-    const addGroup = async () => {
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(data),
-      };
+  //   const addGroup = async () => {
+  //     const options = {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //       body: JSON.stringify(data),
+  //     };
 
-      await fetch("http://localhost:8082/usermodule/addgroup", options)
-        .then((resp) => resp.json())
-        .then((data) => console.log(data));
-    };
+  //     await fetch("http://localhost:8082/usermodule/addgroup", options)
+  //       .then((resp) => resp.json())
+  //       .then((data) => console.log(data));
+  //   };
 
-    addGroup();
+  //   addGroup();
 
-    setGroupAdded(!groupAdded);
-  };
+  //   setGroupAdded(!groupAdded);
+  // };
 
   // let [style, setStyle] = useState();
 
@@ -317,179 +335,179 @@ export default function UserOverview() {
   //     // alert(data.groupName);
   // }
 
-  const deptAddedController = (data) => {
-    const addDepartment = async () => {
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+  // const deptAddedController = (data) => {
+  //   const addDepartment = async () => {
+  //     const options = {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     };
 
-      await fetch(
-        "http://localhost:8082/usermodule/adddept?departmentId=" +
-          data.deptName +
-          "&departmentName=" +
-          data.deptName +
-          "&tenantId=" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => console.log(data));
-    };
+  //     await fetch(
+  //       "http://localhost:8082/usermodule/adddept?departmentId=" +
+  //         data.deptName +
+  //         "&departmentName=" +
+  //         data.deptName +
+  //         "&tenantId=" +
+  //         decryptTokenId(sessionStorage.getItem("tenantId")),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => console.log(data));
+  //   };
 
-    addDepartment();
+  //   addDepartment();
 
-    setDepartmentAdded(!departmentAdded);
-  };
+  //   setDepartmentAdded(!departmentAdded);
+  // };
 
-  const deptUpdateController = (oldName, newName) => {
-    const addDepartment = async () => {
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+  // const deptUpdateController = (oldName, newName) => {
+  //   const addDepartment = async () => {
+  //     const options = {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     };
 
-      await fetch(
-        "http://localhost:8082/usermodule/updatedept?departmentId=" +
-          oldName.deptName +
-          "&departmentName=" +
-          newName.deptName +
-          "&tenantId=" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => console.log(data));
-    };
+  //     await fetch(
+  //       "http://localhost:8082/usermodule/updatedept?departmentId=" +
+  //         oldName.deptName +
+  //         "&departmentName=" +
+  //         newName.deptName +
+  //         "&tenantId=" +
+  //         decryptTokenId(sessionStorage.getItem("tenantId")),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => console.log(data));
+  //   };
 
-    addDepartment();
+  //   addDepartment();
 
-    setDepartmentAdded(!departmentAdded);
-  };
+  //   setDepartmentAdded(!departmentAdded);
+  // };
 
-  const handleAddUser = (data) => {
-    // delete data.values;
+  // const handleAddUser = (data) => {
+  //   // delete data.values;
 
-    data.phone = Number.parseInt(data.phone);
+  //   data.phone = Number.parseInt(data.phone);
 
-    let groups = [];
+  //   let groups = [];
 
-    if (data.group) {
-      data.group.forEach((group) => {
-        groups.push(group.groupId);
-      });
-    }
+  //   if (data.group) {
+  //     data.group.forEach((group) => {
+  //       groups.push(group.groupId);
+  //     });
+  //   }
 
-    data.group = groups;
+  //   data.group = groups;
 
-    //=====================TAKE USER INFO FROM SESSION=====================//
-    data.createdBy = sessionStorage.getItem("username");
+  //   //=====================TAKE USER INFO FROM SESSION=====================//
+  //   data.createdBy = sessionStorage.getItem("username");
 
-    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+  //   data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
-    // data.createdBy = "info@greenwave.co.in";
+  //   // data.createdBy = "info@greenwave.co.in";
 
-    let createdOn = new Date();
+  //   let createdOn = new Date();
 
-    createdOn.setHours(createdOn.getHours() + 5);
+  //   createdOn.setHours(createdOn.getHours() + 5);
 
-    createdOn.setMinutes(createdOn.getMinutes() + 30);
+  //   createdOn.setMinutes(createdOn.getMinutes() + 30);
 
-    data.createdOn = createdOn.toISOString();
+  //   data.createdOn = createdOn.toISOString();
 
-    let modifiedOn = new Date();
+  //   let modifiedOn = new Date();
 
-    modifiedOn.setHours(modifiedOn.getHours() + 5);
+  //   modifiedOn.setHours(modifiedOn.getHours() + 5);
 
-    modifiedOn.setMinutes(modifiedOn.getMinutes() + 30);
+  //   modifiedOn.setMinutes(modifiedOn.getMinutes() + 30);
 
-    data.modifiedOn = modifiedOn.toISOString();
+  //   data.modifiedOn = modifiedOn.toISOString();
 
-    let passwordExpiryDate = new Date();
+  //   let passwordExpiryDate = new Date();
 
-    passwordExpiryDate.setHours(passwordExpiryDate.getHours() + 5);
+  //   passwordExpiryDate.setHours(passwordExpiryDate.getHours() + 5);
 
-    passwordExpiryDate.setMinutes(passwordExpiryDate.getMinutes() + 30);
+  //   passwordExpiryDate.setMinutes(passwordExpiryDate.getMinutes() + 30);
 
-    passwordExpiryDate.setDate(
-      passwordExpiryDate.getDate() + data.passwordExpiryDuration
-    );
+  //   passwordExpiryDate.setDate(
+  //     passwordExpiryDate.getDate() + data.passwordExpiryDuration
+  //   );
 
-    data.passwordExpiryDate = passwordExpiryDate.toISOString();
+  //   data.passwordExpiryDate = passwordExpiryDate.toISOString();
 
-    console.log(data.passwordExpiryDate);
+  //   console.log(data.passwordExpiryDate);
 
-    const addUser = async () => {
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(data),
-      };
+  //   const addUser = async () => {
+  //     const options = {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //       body: JSON.stringify(data),
+  //     };
 
-      console.log(options.body);
+  //     console.log(options.body);
 
-      await fetch("http://localhost:8082/usermodule/adduser", options)
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data);
-        });
-    };
+  //     await fetch("http://localhost:8082/usermodule/adduser", options)
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         console.log(data);
+  //       });
+  //   };
 
-    addUser();
+  //   addUser();
 
-    setUserUpdated(!userUpdated);
-  };
+  //   setUserUpdated(!userUpdated);
+  // };
 
-  const handleUpdateUser = (data) => {
-    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+  // const handleUpdateUser = (data) => {
+  //   data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
 
-    const updateUser = async () => {
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(data),
-      };
+  //   const updateUser = async () => {
+  //     const options = {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //       body: JSON.stringify(data),
+  //     };
 
-      console.log(options.body);
+  //     console.log(options.body);
 
-      await fetch("http://localhost:8082/usermodule/adduser", options)
-        .then((resp) => resp.json())
-        .then((data) => {
-          data.status_code === 200
-            ? console.log(data)
-            : console.log(data.error);
+  //     await fetch("http://localhost:8082/usermodule/adduser", options)
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         data.status_code === 200
+  //           ? console.log(data)
+  //           : console.log(data.error);
 
-          console.log(data);
-        });
-    };
+  //         console.log(data);
+  //       });
+  //   };
 
-    updateUser();
+  //   updateUser();
 
-    setDashBoardVisible(!dashBoardVisible);
-    setUserUpdated(!userUpdated);
-  };
+  //   setDashBoardVisible(!dashBoardVisible);
+  //   setUserUpdated(!userUpdated);
+  // };
 
-  let buttonStyle = {
-    position: "sticky",
-    fontSize: "2rem",
-    padding: 20,
-    bottom: 500,
-    left: 1900,
-    opacity: 90,
-    backgroundColor: "red",
-  };
+  // let buttonStyle = {
+  //   position: "sticky",
+  //   fontSize: "2rem",
+  //   padding: 20,
+  //   bottom: 500,
+  //   left: 1900,
+  //   opacity: 90,
+  //   backgroundColor: "red",
+  // };
 
   const onRowUnselect = (event) => {
     toast.current.show({
@@ -540,23 +558,23 @@ export default function UserOverview() {
     );
   };
 
-  const renderStatusButton = (rowData) => {
-    return (
-      <ActiveStatus
-        text={rowData.active ? "Active" : "Inactive"}
-        status={rowData.active}
-      ></ActiveStatus>
-    );
-  };
+  // const renderStatusButton = (rowData) => {
+  //   return (
+  //     <ActiveStatus
+  //       text={rowData.active ? "Active" : "Inactive"}
+  //       status={rowData.active}
+  //     ></ActiveStatus>
+  //   );
+  // };
 
   const [changePassowordDialogvisible, setChangePassowordDialogVisible] =
     useState(false);
 
-  const changePasswordClickHandler = () => {
-    isChangePasswordClicked = true;
+  // const changePasswordClickHandler = () => {
+  //   isChangePasswordClicked = true;
 
-    setChangePassowordDialogVisible(true);
-  };
+  //   setChangePassowordDialogVisible(true);
+  // };
 
   const onChangePasswordHideHandler = () => {
     setChangePassowordDialogVisible(false);
@@ -593,18 +611,25 @@ export default function UserOverview() {
     setPasswordChanged(true ? false : true);
   };
 
-  const renderChangePassword = () => {
-    return (
-      <ChangePassword
-        passwordChanged={passwordChanged}
-        user={selectedUser}
-        visible={changePassowordDialogvisible}
-        changePasswordClickHandler={changePasswordClickHandler}
-        hideHandler={onChangePasswordHideHandler}
-        passwordChangeHandler={passwordChangeHandler}
-      ></ChangePassword>
-    );
-  };
+  // const renderChangePassword = () => {
+  //   return (
+  //     // <ChangePassword
+  //     //   passwordChanged={passwordChanged}
+  //     //   user={selectedUser}
+  //     //   visible={changePassowordDialogvisible}
+  //     //   changePasswordClickHandler={changePasswordClickHandler}
+  //     //   hideHandler={onChangePasswordHideHandler}
+  //     //   passwordChangeHandler={passwordChangeHandler}
+  //     // ></ChangePassword>
+  //     <Button>
+  //       Change Password
+  //     </Button>
+  //   );
+  // };
+
+
+
+
 
   // const userNameWithAvater = () => {
   //   return (
@@ -617,71 +642,107 @@ export default function UserOverview() {
   let isLoginButtonClicked = false;
   let isChangePasswordClicked = false;
 
-  const onLogButtonHandler = (event) => {
-    // setDashBoardVisible(false);
+  // const onLogButtonHandler = (event) => {
+  //   // setDashBoardVisible(false);
 
-    setLogDialogVisible(true);
+  //   setLogDialogVisible(true);
 
-    // alert(selectedUser.userID);
+  //   // alert(selectedUser.userID);
 
-    console.log(event);
+  //   console.log(event);
 
-    isLoginButtonClicked = true;
-  };
+  //   isLoginButtonClicked = true;
+  // };
 
-  const onLogbookHideHandler = () => {
-    setLogDialogVisible(false);
-  };
+  // const onLogbookHideHandler = () => {
+  //   setLogDialogVisible(false);
+  // };
 
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
 
-    const fetchTransactions = async () => {
-      await fetch(
-        "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
-          selectedUser.userId,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data);
+  //   const fetchTransactions = async () => {
+  //     await fetch(
+  //       "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
+  //         selectedUser.userId,
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         console.log(data);
 
-          transactions = [...data];
+  //         transactions = [...data];
 
-          setTransactions(data);
+  //         setTransactions(data);
 
-          // console.log(data);
+  //         // console.log(data);
 
-          // console.log(transactions);
-        });
-    };
+  //         // console.log(transactions);
+  //       });
+  //   };
 
-    fetchTransactions();
-  }, [selectedUser]);
+  //   fetchTransactions();
+  // }, [selectedUser]);
 
+  // const renderLogButton = (rowData) => {
+  //   const fetchTransactionsByUserId = async () => {};
+
+  //   fetchTransactionsByUserId();
+
+  //   console.log(transactions);
+
+  //   return (
+  //     <LogButton
+  //       trData={transactions}
+  //       onClickHandler={onLogButtonHandler}
+  //       isClicked={isLoginButtonClicked}
+  //       onHideHandler={onLogbookHideHandler}
+  //       visible={logDialogVisibile}
+  //     ></LogButton>
+  //   );
+  // };
+
+  //*For  Logs of the user i.e transactionData
   const renderLogButton = (rowData) => {
-    const fetchTransactionsByUserId = async () => {};
-
-    fetchTransactionsByUserId();
-
-    console.log(transactions);
-
     return (
-      <LogButton
-        trData={transactions}
-        onClickHandler={onLogButtonHandler}
-        isClicked={isLoginButtonClicked}
-        onHideHandler={onLogbookHideHandler}
-        visible={logDialogVisibile}
-      ></LogButton>
+        <Button 
+            // label="Log" 
+            rounded
+             icon="pi pi-file"          // Add the PrimeIcon for a lock
+      severity="info"
+            onClick={() => handleLogButtonClick(rowData)} 
+        />
     );
-  };
+};
+
+const handleLogButtonClick = (rowData) => {
+    console.log(rowData); // This will log the entire row data related to the button
+};
+
+//*for change password 
+const renderChangePassword = (rowData) => {
+  return (
+    <Button
+    rounded
+      // label="Change Password" 
+      icon="pi pi-key"          // Add the PrimeIcon for a lock
+      severity="warning"
+      onClick={() =>changePasswordClickHandler(rowData)} // Handle the click event
+      // className="p-button-primary" // Optional: Add your desired button style
+    />
+  );
+};
+const changePasswordClickHandler=(rowData)=>
+  {
+     console.log("change password clicked : ",rowData);
+  }
+
 
   const renderGroups = (rowData) => {
     const groups = rowData?.group[0]?.groupName;
@@ -861,11 +922,12 @@ export default function UserOverview() {
                 ></CurrentUserStatus>
               </div>
             }
-            selectionMode={rowSelectionMode}
-            stripedRows="true"
-            selection={selectedUser}
-            onSelectionChange={(e) => setSelectedUser(e.value)}
-            dataKey="userId"
+            // selectionMode={rowSelectionMode}
+            selectionMode={"single"}
+            // stripedRows="true"
+            // selection={selectedUser}
+            // onSelectionChange={(e) => setSelectedUser(e.value)}
+            // dataKey="userId"
             onRowClick={onRowSelect}
             onRowUnselect={onRowUnselect}
             metaKeySelection={true}
@@ -972,7 +1034,7 @@ export default function UserOverview() {
             ></Badge>
           </Fab>
         </Tooltip>
-        <AddUserDialog
+        {/* <AddUserDialog
           visible={visible}
           onHideHandler={() => setVisible(false)}
           user={selectedUser}
@@ -1000,7 +1062,7 @@ export default function UserOverview() {
           allOp360Pages={allOp360Pages}
           allG360Pages={allG360Pages}
           handleUpdateUser={handleUpdateUser}
-        ></UserDashboard>
+        ></UserDashboard> */}
 
         {/* <UserTable users={rows}></UserTable> */}
 
