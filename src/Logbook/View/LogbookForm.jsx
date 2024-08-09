@@ -60,6 +60,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
 import { decryptTokenId } from "../../helper/AuthService";
 import { updateJobTime } from "../../SelfJobCreation/SelfJobCreationAPI";
+import { updateActivityStatus } from "../../JobPerformer/JobPerformerAPI";
 
 // // creating the custom useInterval hook
 // function useInterval(callback, delay) {
@@ -948,6 +949,26 @@ const handleSaveClose = async (
       console.log("autoJob", autoJob);
       const success = await updateJobTime(autoJob);
       console.log("Success ? ", success);
+    }
+
+    const approver = localStorage.getItem("approver");
+    const location = localStorage.getItem("location");
+    const groupType = localStorage.getItem("groupType");
+
+    if (jobId[0] === "J" && location === "/workflow/performer") {
+      const tenantid = decryptTokenId(sessionStorage.getItem("tenantId"));
+      const activity = {
+        actualstop: new Date(),
+        status:
+          approver === userId && groupType !== "Group"
+            ? "Completed"
+            : "Sent For Approval",
+        jobid: jobId,
+        tenantid: tenantid,
+        activityid: activityId,
+      };
+      const res = await updateActivityStatus(activity);
+      console.log("res => ", res);
     }
 
     localStorage.removeItem("jobId");

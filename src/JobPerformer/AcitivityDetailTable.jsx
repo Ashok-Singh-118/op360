@@ -72,7 +72,7 @@ export default function ActivityDetailTable({
     groupbadgeValue: 0,
     departmentbadgeValue: 0,
   });
-  const location =useLocation()
+  const location = useLocation();
   const [tableType, setTableType] = useState(null);
 
   // States to display confirmation dialog for stop button in groups
@@ -129,7 +129,7 @@ export default function ActivityDetailTable({
     localStorage.setItem("formName", row.logbook);
     localStorage.setItem("versionNumber", version);
     localStorage.setItem("location", location.pathname);
-    
+    localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
     navigate("/workflow/LogbookForm");
 

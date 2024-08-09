@@ -143,21 +143,30 @@ export default function ActivityReviewTable({
       activity.logbook,
       1
     );
+    localStorage.setItem("jobId", row.jobID);
+    localStorage.setItem("activityId", activity.activityId);
+    localStorage.setItem("formName", activity.logbook);
+    localStorage.setItem("versionNumber", version);
+
     console.log("Form version", version);
     console.log("ACtive forms:", activeForms);
-    navigate("/workflow/LogbookForm", {
-      state: {
-        jobId: row.jobID,
-        activityId: activity.activityId,
-        userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
-        formName: activity.logbook,
-        versionNumber: version,
-        transactionData:
-          logbooktransaction.length > 0
-            ? logbooktransaction[logbooktransaction.length - 1]
-            : {}, //for the first time the transaction data is null
-      },
-    });
+
+    navigate(
+      "/workflow/LogbookForm"
+      // {
+      // state: {
+      //   jobId: row.jobID,
+      //   activityId: activity.activityId,
+      //   userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
+      //   formName: activity.logbook,
+      //   versionNumber: version,
+      //   transactionData:
+      //     logbooktransaction.length > 0
+      //       ? logbooktransaction[logbooktransaction.length - 1]
+      //       : {}, //for the first time the transaction data is null
+      // },
+      // }
+    );
 
     // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
