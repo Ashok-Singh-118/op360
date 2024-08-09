@@ -10,6 +10,7 @@ import {
   pdfDetailsApi,
   pdfDownloadApi,
 } from "../../LogbookReports/LogbookReportsApi";
+import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
 import {
   Button,
   Card,
@@ -63,6 +64,7 @@ const LogbookReportView = () => {
   const [isDelayedLoading, setIsDelayedLoading] = useState(false);
   const [isFormValid, setIsFormValid] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [tenentUserData, setTenentUserData] = useState();
   useEffect(() => {
     extendTokenExpiration();
   }, []);
@@ -197,6 +199,11 @@ const LogbookReportView = () => {
         formattedFromDate,
         formattedToDate
       );
+      const tenentUserData = await getUserByTenantIdApi();
+      if (tenentUserData) {
+        setTenentUserData(tenentUserData);
+      }
+      console.log("tenentUserData : ", tenentUserData);
       setTransactionData(data);
       setVisible(false);
       console.log("allTransactionData : ", data);
@@ -553,7 +560,7 @@ const LogbookReportView = () => {
                         className="FooterLeftSide"
                         style={{ marginLeft: "2rem" }}
                       >
-                        <p>Greenwave Solutions Pvt Ltd.</p>
+                        {/* <p>Greenwave Solutions Pvt Ltd.</p>
                         <p>
                           Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
                         </p>
@@ -561,7 +568,35 @@ const LogbookReportView = () => {
                           Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
                         </p>
                         <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
-                        <p>Email-info@greenwave.co.in</p>
+                        <p>Email-info@greenwave.co.in</p> */}
+                        <p>
+                          {tenentUserData.plantName
+                            ? tenentUserData.plantName
+                            : "abc"}
+                        </p>
+                        <p>
+                          {tenentUserData.address
+                            ? tenentUserData.address
+                            : "abc"}
+                        </p>
+                        <p>
+                          Division:{" "}
+                          {tenentUserData.division
+                            ? tenentUserData.division
+                            : "abc"}
+                        </p>
+                        <p>
+                          Phone:{" "}
+                          {tenentUserData.phoneNumber
+                            ? tenentUserData.phoneNumber
+                            : "0000"}
+                        </p>
+                        <p>
+                          Email:{" "}
+                          {tenentUserData.email
+                            ? tenentUserData.email
+                            : "abc@abc.com"}
+                        </p>
                       </div>
                       <div
                         className="FooterRightSide"

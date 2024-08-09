@@ -1,3 +1,5 @@
+import { decryptTokenId } from "../helper/AuthService";
+
 const UserGroup = "localhost:8086";
 
 // export const fetchUserApi = async (navigate) => {
@@ -60,6 +62,30 @@ export const userSignUpApi = async (formData) => {
     return response;
   } catch (error) {
     console.error("Error submitting the form:", error);
+  }
+};
+
+export const getUserByTenantIdApi = async () => {
+  try {
+    const url = `http://${UserGroup}/users/user/${decryptTokenId(
+      sessionStorage.getItem("tenantId")
+    )}`;
+    console.log("Fetching user data from URL:", url);
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        "Content-Type": "application/json",
+      },
+    });
+    if (!response.ok) {
+      throw new Error(`Error: ${response.statusText}`);
+    }
+    const data = await response.json();
+    console.log("userDetails : ", data);
+    return data;
+  } catch (error) {
+    console.error("Error fetching user data:", error);
   }
 };
 
