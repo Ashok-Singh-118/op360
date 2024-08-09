@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import {
   Avatar,
+  Badge,
   Button,
   Chip,
   InputAdornment,
@@ -23,6 +24,7 @@ import {
 import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
+import AddIcon from '@mui/icons-material/Add';
 //import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import axios from "axios";
@@ -31,7 +33,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import CancelIcon from "@mui/icons-material/Cancel";
 import StopCircleIcon from "@mui/icons-material/StopCircle";
 import PlayCircleIcon from "@mui/icons-material/PlayCircle";
-
+import PersonIcon from "@mui/icons-material/Person";
+import GroupIcon from "@mui/icons-material/Group";
 import { Link, json, useNavigate } from "react-router-dom";
 import ConfirmationDialog from "./ConfirmationDialog";
 import Timeline from "./Timeline";
@@ -42,7 +45,7 @@ import {
   getAllTransactions,
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
-import { deepOrange, deepPurple } from "@mui/material/colors";
+import { deepOrange, deepPurple,indigo } from "@mui/material/colors";
 import ActivityProgress from "./ProgressBar";
 
 const styles = {
@@ -103,7 +106,7 @@ export default function ApproveTable({
     ).toUpperCase();
     return initials;
   };
-  
+
   const convertToDate = (date) => {
     const dateParts = date.split(/[T\-:]/);
     let formattedDate =
@@ -137,7 +140,7 @@ export default function ApproveTable({
     localStorage.setItem("activityId", activity.activityId);
     localStorage.setItem("formName", activity.logbook);
     localStorage.setItem("versionNumber", version);
-    navigate("/workflow/LogbookForm", );
+    navigate("/workflow/LogbookForm");
 
     // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
@@ -343,7 +346,7 @@ export default function ApproveTable({
                       </Tooltip>
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
-                      <ActivityProgress activityList={row.task.activityList}/>
+                      <ActivityProgress activityList={row.task.activityList} />
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {row.groupId === null ? "" : <Chip label={row.groupId} />}
@@ -516,7 +519,13 @@ export default function ApproveTable({
                               </TableRow>
                             </TableHead>
                             <TableBody>
-                              <Timeline activityList={row.task.activityList}/>
+                              <TableRow>
+                                <TableCell colSpan={9}>
+                                  <Timeline
+                                    activityList={row.task.activityList}
+                                  />
+                                </TableCell>
+                              </TableRow>
                               {row.task.activityList.map(
                                 (activity, activityIndex) => (
                                   <TableRow key={activityIndex}>
@@ -538,27 +547,52 @@ export default function ApproveTable({
                                     </TableCell>
                                     <TableCell align="center">
                                       <Tooltip
+                                        placement="right"
                                         title={
                                           activity.performer?.length > 0
                                             ? activity.performer
                                             : activity.groupOrDeptName
                                         }
                                       >
-                                        <Avatar
-                                          sx={{
-                                            bgcolor:
-                                              activity.performerType ===
-                                              "Performer"
-                                                ? deepOrange[500]
-                                                : deepPurple[500],
-                                          }}
+                                        <Badge
+                                          color={activity.performerType ===
+                                                "Performer"
+                                                  ? "info"
+                                                  : "secondary"}
+                                          overlap="circular"
+                                          badgeContent={
+                                            activity.performerType ===
+                                            "Performer" ? (
+                                              <PersonIcon
+                                                sx={{ fontSize: "0.65rem" }}
+                                              />
+                                            ) : (
+                                              <GroupIcon
+                                                sx={{ fontSize: "0.65rem" }}
+                                              />
+                                            )
+                                          }
                                         >
-                                          {activity.performer?.length > 0
-                                            ? deriveInitials(activity.performer)
-                                            : deriveInitials(
-                                                activity.groupOrDeptName
-                                              )}
-                                        </Avatar>
+                                          <Avatar
+                                            sizes={20}
+                                            sx={{
+                                              bgcolor:
+                                                activity.performerType ===
+                                                "Performer"
+                                                  ? "#0288d1"
+                                                  : "#9c27b0",
+                                              //fontSize: "0.95rem",
+                                            }}
+                                          >
+                                            {activity.performer?.length > 0
+                                              ? deriveInitials(
+                                                  activity.performer
+                                                )
+                                              : deriveInitials(
+                                                  activity.groupOrDeptName
+                                                )}
+                                          </Avatar>
+                                        </Badge>
                                       </Tooltip>
                                     </TableCell>
                                     <TableCell
@@ -593,7 +627,6 @@ export default function ApproveTable({
                                       )}
                                     </TableCell>
 
-                                    
                                     <TableCell
                                       sx={{
                                         ...styles.tableCell,

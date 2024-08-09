@@ -137,6 +137,26 @@ export async function updateJobAndActivity(job) {
   } catch (error) {
     console.error("Error in updateJobandActivity:", error);
   }
+}
+  
+export async function updateActivityStatus(job) {
+  try {
+    
+    const response = await axios.put(
+      `http://localhost:8099/jobperform/updateactivitystatus`,
+      job,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error in updateActivityStatus:", error);
+  }
+}
   const updateJobStatus = async (jobid) => {
     try {
       const tenant = sessionStorage.getItem("tenantId");
@@ -155,4 +175,4 @@ export async function updateJobAndActivity(job) {
       console.error("Error in updateJobStatus()", error);
     }
   };
-}
+

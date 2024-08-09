@@ -242,6 +242,8 @@ export default function SelfJobCreation() {
 
   const updateAsset = async (assetStr) => {
     //setAssetIdScan(e.target.value);
+    try
+    {
     console.log("updateAsset() called ");
     setClearVisible(true);
     const scanStr = assetStr;
@@ -259,7 +261,7 @@ export default function SelfJobCreation() {
 
     setAssetIdScanError(false);
 
-    if (pendingJobDetails.jobid) {
+    if (pendingJobDetails && pendingJobDetails.jobid) {
       //This is the moment the pending job Modal will be shown
       setPendingJobDetailsForSelectedAsset(pendingJobDetails);
       setOpenPendingJobDlg(true);
@@ -308,6 +310,14 @@ export default function SelfJobCreation() {
       setSnackbarSeverity("error");
       setSnackbarOpen(true);
     }
+  }
+  catch(e)
+  {
+    setAssetIdScanError(true);
+      setSnackbarMessage("Error !");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+  }
   };
 
   // const handleAssetIdChange = debounce(updateAsset, 800); // creating a debouncing effect of 800ms
