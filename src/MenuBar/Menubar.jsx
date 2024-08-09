@@ -186,8 +186,8 @@ export default function MiniDrawer({ children }) {
   const fetchActivitiesCount = async () => {
     const performerlist = await fetchPerformerGroupAndDept();
     const activitydetails = await getActivityStatusCount(performerlist);
-
-    setPerformerBadge(activitydetails.notstarted);
+    if (activitydetails) setPerformerBadge(activitydetails.notstarted);
+    else setPerformerBadge(0);
   };
   const fetchJobsCount = async () => {
     const jobcount = await getNotStartedJobsCount();

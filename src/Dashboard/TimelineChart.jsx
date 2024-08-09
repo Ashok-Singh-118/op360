@@ -30,9 +30,6 @@ const transformData = (data) => {
 };
 
 const TimelineChart = ({ key, jsonData, header, groupBy }) => {
-  console.log("Header : ", header);
-  console.log("timeline data : ", jsonData);
-
   const ref = useRef(null);
   const data = transformData(jsonData);
 

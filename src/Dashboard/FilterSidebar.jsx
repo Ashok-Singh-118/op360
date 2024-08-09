@@ -205,6 +205,8 @@ export default function Dashboard() {
       console.log("Final Asset : ", finalAssetData);
       setAssetOrUserData(finalAssetData);
     }
+
+    setVisible(false);
   };
   const handleSelectAllLogbookChange = (event) => {
     setSelectAllLogbook(event.target.checked);
@@ -235,6 +237,7 @@ export default function Dashboard() {
   };
 
   const handleTimelineClick = () => {
+    setContainerSize("lg");
     setIsCardClick(false);
     setIsTimelineClick(true);
     setIsTebularClick(false);
@@ -447,7 +450,8 @@ export default function Dashboard() {
         </Fab>
       </div>
       <Container
-        maxWidth={"lg"}
+        // maxWidth={"lg"}
+        maxWidth={containerSize}
         sx={{ padding: "0 !important", margin: "50px" }}
       >
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
@@ -486,7 +490,7 @@ export default function Dashboard() {
                     />
                   </div>
                 )}
-                {"TagTask" + taskOrTagData}
+                {/* {"TagTask" + taskOrTagData} */}
                 {assetOrUserData && (
                   <div>
                     <TimelineContainer
@@ -495,7 +499,7 @@ export default function Dashboard() {
                     />
                   </div>
                 )}
-                {"Asset " + assetOrUserData}
+                {/* {"Asset " + assetOrUserData} */}
               </>
             )}
             {isCardClick && (

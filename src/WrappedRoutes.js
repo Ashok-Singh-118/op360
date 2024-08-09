@@ -45,6 +45,7 @@ import UserOverview from "./UserModuleUpdated/UserOverview";
 import AddOrUpdateUser from "./UserModuleUpdated/AddOrUpdateUser";
 import DeleteEdgeDrop from "./Task/DeleteEdgeDrop";
 import TaskMaster from "./Task/TaskMasterTest";
+import MyGridLayout from "./Test Ground/MyGridLayout";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -82,6 +83,7 @@ export default function WrappedRoutes() {
               <Route path="/edittask" element={<TaskFormDialog />} />
               <Route path="/addtask" element={<AddTaskFormDialog />} />
               <Route path="/taskcreation" element={<TaskCreation />} />
+              <Route path="/MyGridLayout" element={<MyGridLayout />} />
               <Route
                 path="/configurelogbookreport"
                 element={<ReportConfigurator />}

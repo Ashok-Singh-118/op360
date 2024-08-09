@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
+import { decryptTokenId } from "../helper/AuthService";
 
 export default function TransactionTable({ jobId, activityId }) {
   const [data, setData] = useState([]);
@@ -9,8 +10,9 @@ export default function TransactionTable({ jobId, activityId }) {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const tenantId = getTenantID();
         const response = await fetch(
-          `http://localhost:8090/dashboard/fetchTransaction?jobId=${jobId}&activityId=${activityId}`
+          `http://localhost:8090/dashboard/fetchTransaction/${tenantId}?jobId=${jobId}&activityId=${activityId}`
         );
         const jsonData = await response.json();
         setData(jsonData);
@@ -23,7 +25,12 @@ export default function TransactionTable({ jobId, activityId }) {
 
     fetchData();
   }, [jobId, activityId]);
-
+  const getTenantID = () => {
+    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const tenant = decryptTokenId(encryptedTenant);
+    console.log("Current Tenant ID : ", tenant);
+    return tenant;
+  };
   if (loading) {
     return <div>Loading...</div>;
   }
