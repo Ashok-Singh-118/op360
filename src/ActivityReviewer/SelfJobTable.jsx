@@ -165,7 +165,7 @@ export default function SelfJobTable({
     setRemarks(null);
   };
 
-  const handleApproveReject = (obj, approveOrRejectValue) => {
+  const handleApproveReject = async(obj, approveOrRejectValue) => {
     let updatedRow = {
       ...obj,
       remarks: remarks,
@@ -174,6 +174,7 @@ export default function SelfJobTable({
       //reviewerActivityStopTime:currentDate
     };
     reviewForSelfAssignedJob(updatedRow);
+    //console.log("Response:",response)
   };
   return (
     <Box>

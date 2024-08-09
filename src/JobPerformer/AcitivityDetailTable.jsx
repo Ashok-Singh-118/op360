@@ -23,7 +23,7 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
 import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Paper } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 import GroupIcon from "@mui/icons-material/Group";
@@ -72,6 +72,7 @@ export default function ActivityDetailTable({
     groupbadgeValue: 0,
     departmentbadgeValue: 0,
   });
+  const location =useLocation()
   const [tableType, setTableType] = useState(null);
 
   // States to display confirmation dialog for stop button in groups
@@ -127,7 +128,9 @@ export default function ActivityDetailTable({
     localStorage.setItem("activityId", row.activityId);
     localStorage.setItem("formName", row.logbook);
     localStorage.setItem("versionNumber", version);
+    localStorage.setItem("location", location.pathname);
     navigate("/workflow/LogbookForm");
+
     //{   state: {
     //     jobId: row.jobid,
     //     activityId: row.activityId,
