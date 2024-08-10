@@ -119,7 +119,7 @@ export default function SelfJobCreation() {
   const [selectedNode, setSelectedNode] = useState({});
 
   //add on
-  const [currentAutoJobName,setCurrentAutoJobNAme]=useState(`Auto job created by ${currentLogbookApprover}`)
+  const [currentAutoJobName,setCurrentAutoJobNAme]=useState(`Self job`)
   const location =useLocation();
 
 
@@ -391,7 +391,7 @@ export default function SelfJobCreation() {
 
     // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it wil change dynamically
     setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem("username")));
-    setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
+    // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
   }
 
   const handleSelfApproverChange = (event) => {
@@ -401,7 +401,7 @@ export default function SelfJobCreation() {
     if (checked) {
       // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
       setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem("username")));
-      setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
+      // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
     } else {
       setCurrentLogbookApprover("");
     }
@@ -733,7 +733,7 @@ export default function SelfJobCreation() {
                     disabled={booleanSelfApproved}
                     handleDropdownChange={(e) => {
                       setCurrentLogbookApprover(e.target.value);
-                      setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
+                      // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
                     }}
                     style={{ height: "30px", width: "150px" }}
                   />
@@ -756,7 +756,7 @@ export default function SelfJobCreation() {
               </Stack>
             </Stack>
             <br />
-            {currentLogbookApprover.length > 0 && currentLogbookInfo.FormId && (
+            {currentLogbookApprover.length > 0 && currentLogbookInfo.formID && (
               <Stack direction="row" spacing={4}>
                 <Stack direction="column" spacing={4} width={"150px"}>
                   <div style={{ fontWeight: "500" }}>Auto Job Name</div>
