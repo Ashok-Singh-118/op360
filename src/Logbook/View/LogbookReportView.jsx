@@ -45,8 +45,8 @@ const LogbookReportView = () => {
   const [selectedVersion, setSelectedVersion] = useState(0);
   const [selectedLogbook, setSelectedLogbook] = useState("");
   const [allFormInfo, setAllFormInfo] = useState([]);
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
+  const [fromDate, setFromDate] = useState(new Date());
+  const [toDate, setToDate] = useState(new Date());
   const [transactionData, setTransactionData] = useState([]);
   const [error, setError] = useState("");
   const [departments, setDepartments] = useState([]);
@@ -390,6 +390,7 @@ const LogbookReportView = () => {
                           onChange={(e) => setSelectedDepartment(e.value)}
                           placeholder="Select a Department"
                           required
+                          filter
                           style={{ width: "14rem" }}
                         />
                       </label>
@@ -404,6 +405,7 @@ const LogbookReportView = () => {
                           }}
                           placeholder="Select a Logbook"
                           required
+                          filter
                           style={{ width: "14rem" }}
                         />
                       </label>
@@ -417,6 +419,7 @@ const LogbookReportView = () => {
                           }}
                           placeholder="Select a Version"
                           required
+                          filter
                           style={{ width: "14rem" }}
                         />
                       </label>
@@ -481,12 +484,36 @@ const LogbookReportView = () => {
                     container
                     sx={{ padding: "1rem 0.7rem", background: "#f7f7f7" }}
                   >
-                    <Grid xs={12}>
+                    <Grid xs={6}>
                       <Typography
                         sx={{ fontSize: "0.9rem", fontWeight: "600" }}
                       >
                         {gridData[currentIndex].formName}
                       </Typography>
+                    </Grid>
+                    <Grid xs={6}>
+                      {gridData.length > 0 && (
+                        <div style={{ background: "#f7f7f7" }}>
+                          <IconButton
+                            disabled={currentIndex === 0}
+                            onClick={handlePrev}
+                            variant="contained"
+                            color="primary"
+                            size="large"
+                          >
+                            <ArrowCircleLeftIcon fontSize="inherit" />
+                          </IconButton>
+                          <IconButton
+                            disabled={currentIndex === gridData.length - 1}
+                            onClick={handleNext}
+                            variant="contained"
+                            color="primary"
+                            size="large"
+                          >
+                            <ArrowCircleRightIcon fontSize="inherit" />
+                          </IconButton>
+                        </div>
+                      )}
                     </Grid>
                   </Grid>
 
@@ -572,18 +599,18 @@ const LogbookReportView = () => {
                         <p>
                           {tenentUserData.plantName
                             ? tenentUserData.plantName
-                            : "abc"}
+                            : "NA"}
                         </p>
                         <p>
                           {tenentUserData.address
                             ? tenentUserData.address
-                            : "abc"}
+                            : "NA"}
                         </p>
                         <p>
                           Division:{" "}
                           {tenentUserData.division
                             ? tenentUserData.division
-                            : "abc"}
+                            : "NA"}
                         </p>
                         <p>
                           Phone:{" "}
@@ -593,9 +620,7 @@ const LogbookReportView = () => {
                         </p>
                         <p>
                           Email:{" "}
-                          {tenentUserData.email
-                            ? tenentUserData.email
-                            : "abc@abc.com"}
+                          {tenentUserData.email ? tenentUserData.email : "NA"}
                         </p>
                       </div>
                       <div
