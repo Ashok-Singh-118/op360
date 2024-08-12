@@ -1582,6 +1582,7 @@ const JobAssign = () => {
         </Alert>
       </Snackbar> */}
         <Modal
+        sx={{zIndex:500}}
           open={openDialog}
           onClose={(event, reason) => handleDialogClose(event, reason)}
           aria-labelledby="modal-title"

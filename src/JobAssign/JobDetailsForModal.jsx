@@ -44,6 +44,7 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import {motion} from "framer-motion";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
+import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 // assetGroup,
 // assetGroupList,
 // selectedOption,
@@ -338,8 +339,12 @@ const JobDetailForModal = ({
   const handleTaskChange = (event) => {
     //event.stopPropagation();
     console.log("handleTaskChange : ", event);
-    console.log("Selected value:", event.target.value);
-    const currentTask=event.target.value
+    // if(!event?.value?.taskName)
+    //   return;
+    // console.log("Selected value:", event.target.value);
+    console.log("Selected value:", event.value);
+    const currentTask=event.value.taskName
+   
 
     setIsLoading(true)
 
@@ -361,7 +366,7 @@ const JobDetailForModal = ({
       setTask(event.target.value);
     }
     else{
-      console.err('Task not Found !')
+      console.error('Task not Found !')
     }
 
     // console.log("Current Asset Group : ", currentAssetData);
@@ -678,7 +683,7 @@ const JobDetailForModal = ({
       </Grid> */}
 
         <Grid item xs={12}>
-          <FormControl required fullWidth>
+          {/* <FormControl required fullWidth>
             <InputLabel id="demo-simple-select-required-label">
               Asset Group
             </InputLabel>
@@ -694,11 +699,11 @@ const JobDetailForModal = ({
               required={true}
               // error={true}
               error={validationForJobDetailsForModal && assetGroup === ""}
-            >
+            > */}
               {/* <MenuItem key={"All"} value={"All"}>
                 {"All"}
               </MenuItem> */}
-              {assetGroupList.map((itm, index) => (
+              {/* {assetGroupList.map((itm, index) => (
                 <MenuItem key={index} value={itm}
                 component={motion.div}
                 whileHover={{ scale: 1.1, originX: 0 }}
@@ -708,7 +713,13 @@ const JobDetailForModal = ({
                 </MenuItem>
               ))}
             </Select>
-          </FormControl>
+          </FormControl> */}
+
+          <PrimeReactDropdown
+          className="w-full"  value={assetGroup} onChange={(e) => handleAssetChange(e)} 
+            placeholder="Asset Group" filter options={assetGroupList} 
+            invalid={validationForJobDetailsForModal && assetGroup === ""}
+          />
         </Grid>
         {/* 
         <Grid item xs={12}>
@@ -748,7 +759,7 @@ const JobDetailForModal = ({
         </Grid> */}
 
         <Grid item xs={12}>
-          <FormControl
+          {/* <FormControl
             fullWidth
             disabled={assetGroup === ""}
             error={validationForJobDetailsForModal && task === ""}
@@ -761,10 +772,10 @@ const JobDetailForModal = ({
               //defaultValue=""
               required={true}
               label="Task"
-            >
+            > */}
               {/* {taskDropdownList.length > 0 &&
                 taskDropdownList?.map((list) => renderSelectGroup(list))} */}
-              {assetDataFromDb?.map((assetgroup, index) => (
+              {/* {assetDataFromDb?.map((assetgroup, index) => (
                 <MenuItem key={index} value={assetgroup?.taskName}
                 component={motion.div}
                 whileHover={{ scale: 1.1, originX: 0 }}
@@ -772,11 +783,15 @@ const JobDetailForModal = ({
                 >
                   {assetgroup?.taskName}
                 </MenuItem>
-              ))}
+              ))} */}
               {/* {assetDataFromDb?.length === 0 && <LinearProgress />} */}
 
-            </Select>
-          </FormControl>
+            {/* </Select>
+          </FormControl> */}
+
+          <PrimeReactDropdown className="w-full"  value={task} onChange={(e) => handleTaskChange(e)} 
+     optionLabel="taskName"  placeholder="Select Task" filter options={assetDataFromDb}    disabled={assetGroup === ""}
+    invalid={validationForJobDetailsForModal && task === ""}/>
         </Grid>
 
         {/* <Grid item xs={12}> */}

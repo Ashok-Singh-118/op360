@@ -53,6 +53,7 @@ import { fetchAllUsers, getUserDetailsByUserID } from "../Admin/UserModuleAPi";
 import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
 import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -330,7 +331,8 @@ export default function SelfJobCreation() {
 
     const currentLogbookKey = e.target.value;
     setMainLogbookSelection(currentLogbookKey);
-    const formDetails = allActiveFormsMap.get(currentLogbookKey);
+    // const formDetails = allActiveFormsMap.get(currentLogbookKey);
+    const formDetails=currentLogbookKey
     console.log("formDetails", formDetails);
     
 
@@ -628,12 +630,12 @@ export default function SelfJobCreation() {
               <Chip
                 label="Or Select Logbook"
                 variant="filled"
-                onClick={() => {
-                  console.log("Chip clicked");
-                  logbookSelectRef.current.click();
-                }}
+                // onClick={() => {
+                //   console.log("Chip clicked");
+                //   logbookSelectRef.current.click();
+                // }}
               />
-              <FormControl fullWidth>
+              {/* <FormControl fullWidth>
                 <InputLabel id="Select Logbook">Select Logbook</InputLabel>
                 <Select
                   value={mainLogbookSelection}
@@ -655,7 +657,9 @@ export default function SelfJobCreation() {
                       </MenuItem>
                     ))}
                 </Select>
-              </FormControl>
+              </FormControl> */}
+              <PrimeReactDropdown value={mainLogbookSelection} onChange={(e) => handleMainLogbookChange(e)} 
+     placeholder="Select Logbook" filter optionLabel="formName" options={Array.from(allActiveFormsMap.values())}  />
               <Chip
                 label="Or Select An Asset"
                 variant="filled"

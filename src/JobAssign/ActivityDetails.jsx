@@ -41,6 +41,7 @@ import {motion,AnimatePresence, stagger} from "framer-motion";
 import PersonIcon from '@mui/icons-material/Person';
 import GroupIcon from '@mui/icons-material/Group';
 import ApartmentIcon from '@mui/icons-material/Apartment';
+import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 
 
 
@@ -1238,7 +1239,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   )}
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                  <FormControl
+                  {/* <FormControl
                     fullWidth
                     error={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
                   >
@@ -1257,20 +1258,25 @@ const handleFilterChange=(row,index,radioValue)=>
                         row.approver === ""
                       }
                       fullWidth
-                    >
+                    > */}
                       {/* <MenuItem key={"Select One"} value={""}>
                         {"Select One"}
                       </MenuItem> */}
-                      {row.assetNameList &&
+                      {/* {row.assetNameList &&
                         row.assetNameList.length > 0 &&
                         row.assetNameList.map((itm, index) => (
                           <MenuItem key={index} value={itm}>
                             {itm}
                           </MenuItem>
-                        ))}
+                        ))} */}
                       {/* {row.assetNameList.length === 0 && <LinearProgress />} */}
-                    </Select>
-                  </FormControl>
+                    {/* </Select>
+                  </FormControl> */}
+                  <PrimeReactDropdown
+          className="w-full"  value={row.assetName}  onChange={(event) => handleAssetChange(event, row, index)}
+            placeholder="Select Asset" filter options={row.assetNameList} 
+            invalid={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
+          />
                 </StyledTableCell>
               </StyledTableRow>
             ))}

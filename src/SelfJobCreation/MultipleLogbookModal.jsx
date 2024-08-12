@@ -13,6 +13,7 @@ import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import { decryptTokenId } from '../helper/AuthService';
 import { getPendingJobInfoforLogbook } from './SelfJobCreationAPI';
+import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 
 
 const style = {
@@ -54,7 +55,8 @@ export default function MultipleLogbookModal({
         console.log('handleLogbookChange() called')
         setSelectedLogbook(e.target.value)
         const key=e.target.value
-        const formDetails=allActiveFormsMap.get(key)
+        // const formDetails=allActiveFormsMap.get(key)
+        const formDetails=e.target.value
         console.log('formDetails',formDetails)
         if(formDetails)
         {
@@ -125,7 +127,7 @@ export default function MultipleLogbookModal({
             </DialogTitle>
             <br/>
             <DialogContent>
-              <FormControl >
+              {/* <FormControl >
                 <InputLabel id="Select Logbook">Select Logbook</InputLabel>
                 <Select
                   // labelId="demo-simple-select-label"
@@ -141,7 +143,13 @@ export default function MultipleLogbookModal({
                     </MenuItem>
                   ))}
                 </Select>
-              </FormControl>
+              </FormControl> */}
+              <PrimeReactDropdown
+              value={selectedLogbook} onChange={(e) => handleLogbookChange(e)} 
+              placeholder="Select Logbook" filter optionLabel="formName" options={multipleLogbooksDropdown}
+              
+              />
+
               {/* {selectedLogbook} */}
             </DialogContent>
           </Box>
