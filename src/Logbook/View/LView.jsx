@@ -8,6 +8,7 @@ import {
 import { Button, IconButton } from "@mui/material";
 import { useEffect, useState } from "react";
 import { InputText } from "primereact/inputtext";
+import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
 
 const LView = () => {
   const [jobId, setJobId] = useState("");
@@ -21,6 +22,7 @@ const LView = () => {
   const [activityName, setActivityName] = useState("");
   const [taskName, setTaskName] = useState("");
   const [assetName, setAssetName] = useState("");
+  const [tenentUserData, setTenentUserData] = useState();
 
   // useEffect(() => {
   //   if (selectedLogbook !== "") {
@@ -74,6 +76,11 @@ const LView = () => {
         jobId,
         activityId
       );
+      const tenentUserData = await getUserByTenantIdApi();
+      if (tenentUserData) {
+        setTenentUserData(tenentUserData);
+      }
+      console.log("tenentUserData : ", tenentUserData);
       setTransactionData(data);
       console.log("allTransactionData : ", data);
       setError("");
@@ -172,16 +179,43 @@ const LView = () => {
                       width: "100%",
                     }}
                   >
-                    <div className="FooterLeftSide">
-                      <p>Greenwave Solutions Pvt Ltd.</p>
+                    <div
+                      className="FooterLeftSide"
+                      style={{ marginLeft: "2rem" }}
+                    >
+                      {/* <p>Greenwave Solutions Pvt Ltd.</p>
+                        <p>
+                          Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
+                        </p>
+                        <p>
+                          Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
+                        </p>
+                        <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
+                        <p>Email-info@greenwave.co.in</p> */}
                       <p>
-                        Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
+                        {tenentUserData.plantName
+                          ? tenentUserData.plantName
+                          : "NA"}
                       </p>
                       <p>
-                        Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
+                        {tenentUserData.address ? tenentUserData.address : "NA"}
                       </p>
-                      <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
-                      <p>Email-info@greenwave.co.in</p>
+                      <p>
+                        Division:{" "}
+                        {tenentUserData.division
+                          ? tenentUserData.division
+                          : "NA"}
+                      </p>
+                      <p>
+                        Phone:{" "}
+                        {tenentUserData.phoneNumber
+                          ? tenentUserData.phoneNumber
+                          : "0000"}
+                      </p>
+                      <p>
+                        Email:{" "}
+                        {tenentUserData.email ? tenentUserData.email : "NA"}
+                      </p>
                     </div>
                     <div className="FooterRightSide">
                       <p>Task Name: {taskName} </p>
