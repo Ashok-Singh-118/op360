@@ -4,13 +4,12 @@ import { decryptTokenId } from "../helper/AuthService";
 const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
-const getTenantID=()=>
-  {
-    const encryptedTenant= sessionStorage.getItem("tenantId");
-    const tenant= decryptTokenId(encryptedTenant)
-    console.log('Current Tenant ID : ',tenant)
-    return tenant;
-  }
+const getTenantID = () => {
+  const encryptedTenant = sessionStorage.getItem("tenantId");
+  const tenant = decryptTokenId(encryptedTenant);
+  console.log("Current Tenant ID : ", tenant);
+  return tenant;
+};
 export const getAllFormInfo = async () => {
   try {
     const response = await axios.get(
@@ -38,7 +37,7 @@ export const getAllFormInfo = async () => {
 
 export const getAllActiveFormInfo = async () => {
   try {
-    const tenantId=getTenantID();
+    const tenantId = getTenantID();
     const response = await axios.get(
       `http://localhost:8079/logbook/activeforminfo?tenantId=${tenantId}`,
       // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
@@ -70,7 +69,6 @@ export const getAllTransactions = async (
   console.log("Selected Form Details : ", selectedFormName, selectedVersion);
   console.log("Details : ", jobId, activityId);
   try {
-      
     const response = await axios.get(
       `http://localhost:8079/logbook/forminfo/getalltransactions`,
       {
@@ -79,7 +77,7 @@ export const getAllTransactions = async (
           activityId: activityId,
           formName: selectedFormName,
           formVersion: selectedVersion,
-          tenantId:getTenantID()
+          tenantId: getTenantID(),
         },
         headers: {
           // Authorization: "Basic " + encoded,
@@ -98,9 +96,9 @@ export const getAllCellInfoByFormNameAndVersion = async (
   formName,
   versionNumber
 ) => {
-  const tenant=sessionStorage.getItem("tenantId")
-    const tenantid=decryptTokenId(tenant)
-    
+  const tenant = sessionStorage.getItem("tenantId");
+  const tenantid = decryptTokenId(tenant);
+
   const url = `http://localhost:8079/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantid}`;
   // console.log(url);
   try {
@@ -206,9 +204,8 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
 };
 
 export const SaveTransaction = async (requestBody) => {
-  
-  requestBody.tenantid=decryptTokenId(sessionStorage.getItem("tenantId"))
-  console.log("SaveTransaction::",JSON.stringify(requestBody));
+  requestBody.tenantid = decryptTokenId(sessionStorage.getItem("tenantId"));
+  console.log("SaveTransaction::", JSON.stringify(requestBody));
   try {
     const response = await axios.post(
       "http://localhost:8079/logbook/forminfo/savetransaction",
@@ -241,6 +238,27 @@ export const getRestData = async (url) => {
     return response.data;
   } catch (error) {
     console.error("Error fetching Rest Data", error);
+    return null;
+  }
+};
+
+export const getFormInfoByFormName = async (formName) => {
+  const tenant = sessionStorage.getItem("tenantId");
+  const tenantid = decryptTokenId(tenant);
+
+  const url = `http://localhost:8079/logbook/forminfo/${formName}/${tenantid}`;
+  // const url = `http://localhost:8079/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantid}`;
+  // console.log(url);
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        // Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching forminfo with formName:", error);
     return null;
   }
 };

@@ -40,6 +40,7 @@ import {
   getAllCellInfoByFormNameAndVersion,
   getAllTransactions,
   getCellEditHistory,
+  getFormInfoByFormName,
   getQueryResult,
   getQueryResultForGlobalCellUpdate,
   getRestData,
@@ -585,14 +586,14 @@ async function findSQL(sql, elem, gridData) {
       let lastIndex = sql.indexOf("}}");
       //console.log(sql,'--',firstIndex,lastIndex);
       let cellId = sql.substring(firstIndex, lastIndex);
-      //console.log(cellId);
+      // console.log("cellId => ", cellId);
       let cellValue = await findCellValue(cellId, elem, gridData);
       sql = sql
         .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
         .replace("{{", "")
         .replace("}}", "");
     }
-    console.log(elem.cellId + " final sql is:" + sql);
+    // console.log(elem.cellId + " final sql is:" + sql);
     return sql;
   } catch (error) {
     console.error("Error fetching SQL:", error);
@@ -607,11 +608,15 @@ function findCellValue(cellId, elem, gridData) {
     for (let colNum = 0; colNum < rowData.cellData.length; colNum++) {
       let cid = rowData.cellData[colNum].cellId;
       if (cid === cellId) {
+        // console.log("cid => ", cid);
         if (rowData.cellData[colNum].fieldType === "Number") {
           return rowData.cellData[colNum].value;
         } else {
           return "'" + rowData.cellData[colNum].value + "'";
         }
+      }
+      if (cellId.startsWith("lv_user.userID")) {
+        return "'" + decryptTokenId(sessionStorage.getItem("username")) + "'";
       }
     }
   }
@@ -879,6 +884,7 @@ const handleSaveAsDraft = async (
 
 const handleSaveClose = async (
   e,
+  gridDataTest,
   cellChanges,
   setRemarkDiag,
   jobId,
@@ -887,7 +893,6 @@ const handleSaveClose = async (
   versionNumber,
   userId,
   newTransacData,
-  pageUrl,
   navigate
 ) => {
   // console.log(cellChanges);
@@ -940,6 +945,17 @@ const handleSaveClose = async (
   const status = await SaveTransaction(obj);
   console.log(status);
   if (status === 200) {
+    const formInfo = await getFormInfoByFormName(formName);
+    // console.log("formInfo", formInfo);
+    const activeForm = formInfo.filter((form) => form.isActiveForm === true)[0];
+    // console.log("activeForm", activeForm.saveSQL);
+    const executableSQL = await findSQL(activeForm.saveSQL, null, gridDataTest);
+    console.log("executableSQL", executableSQL);
+    const saveSQLResult = await getQueryResultForGlobalCellUpdate(
+      executableSQL
+    );
+    console.log("saveSQLResult", saveSQLResult);
+
     if (jobId.substring(0, 2) === "AJ") {
       const autoJob = {
         jobid: jobId,
@@ -2283,7 +2299,7 @@ function LogbookForm() {
                 onClick={(e) =>
                   handleSaveClose(
                     e,
-                    // gridDataTest,
+                    gridDataTest,
                     // setRemarkDiag,
                     // transactionData,
                     // setCellChanges
@@ -2295,7 +2311,6 @@ function LogbookForm() {
                     versionNumber,
                     userId,
                     newTransacData,
-                    pageUrl,
                     navigate
                     // gridDataCopy
                   )
