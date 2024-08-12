@@ -155,7 +155,12 @@ export default function MiniDrawer({ children }) {
     const fetchUserDetailsByUserId = async () => {
       const currentuser = await getCurrentUser();
       console.log("Current user:", currentuser);
-      setnewCurrentUser(currentuser);
+      if (!currentuser) {
+        sessionStorage.clear(); // Clear the sessionStorage information
+        navigate("/"); // Navigate to the '/' page if currentuser is undefined
+      } else {
+        setnewCurrentUser(currentuser);
+      }
     };
     fetchUserDetailsByUserId();
   }, []);
@@ -172,12 +177,12 @@ export default function MiniDrawer({ children }) {
     const performer = decryptTokenId(user);
     const responseUserGroup = await getuserbyuseridandtenantid();
     const responseUserGroupName = await getgroupnamesbyuserid();
-    const responsedata = responseUserGroup.data;
-    let dept = responsedata.department;
-    let groups = responseUserGroupName.data;
-    let userGroupDeptList = performer.concat(
+    const responsedata = responseUserGroup?.data;
+    let dept = responsedata?.department;
+    let groups = responseUserGroupName?.data;
+    let userGroupDeptList = performer?.concat(
       ",",
-      dept.deptId.trim(),
+      dept.deptId?.trim(),
       ",",
       groups.join(",")
     );

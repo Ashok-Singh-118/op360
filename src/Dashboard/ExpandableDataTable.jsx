@@ -104,58 +104,62 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return (
       <Card>
         {/* <h5>Activities for {rowData.jobName}</h5> */}
-        <DataTable className="HeaderColor" stripedRows  value={rowData.actvityList}>
-          <Column field="sequence" header="Order" sortable />
+        <DataTable
+          className="HeaderColor"
+          stripedRows
+          value={rowData.actvityList}
+        >
+          <Column field="sequence" header="Sequence" />
           <Column
             field="activityName"
             header="Activity Name"
             body={activityNameBodyTemplate(jobId)}
-            sortable
+            // sortable
           />
           <Column
             field="logbook"
             header="Logbook"
             body={logbookBodyTemplate(jobId)}
-            sortable
+            // sortable
           />
 
           <Column
             field="scheduledActivityStartTime"
             header="Activity Schedule Start Time"
             body={(rowData) => formatDate(rowData.scheduledActivityStartTime)}
-            sortable
+            // sortable
           />
           <Column
             field="scheduledActivityEndTime"
             header="Activity Schedule Stop Time"
             body={(rowData) => formatDate(rowData.scheduledActivityEndTime)}
-            sortable
+            // sortable
           />
 
           <Column
             field="actualActivityStartTime"
             header="Activity Start Time"
-            sortable
+            // sortable
             body={(rowData) => formatDate(rowData.actualActivityStartTime)}
           />
           <Column
             field="actualActivityEndTime"
             header="Activity Stop Time"
             body={(rowData) => formatDate(rowData.actualActivityEndTime)}
-            sortable
+            // sortable
           />
 
           <Column
             field="assetName"
             header="Assets"
-            sortable
+            // sortable
             body={assetsBodyTemplateTest}
           />
           <Column
             field="actvityStatus"
             header="Status"
             body={statusActivityBodyTemplate}
-            sortable
+            // sortable
           />
 
           {/* Add more columns as needed */}
@@ -166,6 +170,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const statusBodyTemplate = (rowData) => {
     return (
       <Tag
+        rounded
         value={rowData.jobstatus}
         severity={getSeverity(rowData.jobstatus)}
       />
@@ -181,9 +186,11 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
       case "Not Started":
         return "info";
       case "Started":
-        return "warning";
+        return "success";
       case "Approved":
         return "success";
+      case "Rejected":
+        return "danger";
       default:
         return "info";
     }
@@ -213,7 +220,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         severityClass = "";
         priorityValue = rowData.priority;
     }
-    return <Tag  rounded value={priorityValue} className={severityClass} />;
+    return <Tag rounded value={priorityValue} className={severityClass} />;
   };
 
   const performersBodyTemplate = (rowData) => {
@@ -378,7 +385,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           header={header}
           value={data}
           showGridlines
-          stripedRows 
+          stripedRows
           expandedRows={expandedRows}
           onRowToggle={(e) => setExpandedRows(e.data)}
           // onRowExpand={onRowExpand}
@@ -387,7 +394,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             rowExpansionTemplate(rowData, rowData.jobId)
           }
           dataKey="jobId"
-          className="dashboardDatatable HeaderColor" 
+          className="dashboardDatatable HeaderColor"
         >
           <Column expander />
 

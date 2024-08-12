@@ -107,29 +107,40 @@ export async function getTasksToReviewCount() {
       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
   };
-  
-  await fetch(
-    "http://localhost:8095/tasks/alltasks?tenantId=" +
-      decryptTokenId(sessionStorage.getItem("tenantId")),
-    options
-  )
-    .then((resp) => resp.json())
-    .then((data) => {
-      // setAllTasks(data);
 
-      console.log(data);
+  try {
+    const response = await fetch(
+      "http://localhost:8095/tasks/alltasks?tenantId=" +
+        decryptTokenId(sessionStorage.getItem("tenantId")),
+      options
+    );
 
-      const filteredTask =
-        data && data
-          ? data.filter(
-              (task) =>
-                task.reviewer ===
-                  decryptTokenId(sessionStorage.getItem("username")) &&
-                task.status === "Pending"
-            )
-          : [];
-          console.log("Filtered tasks in menubar:",filteredTask)
-      count = filteredTask.length;
-    });
+    if (!response.ok) {
+      // Handle HTTP errors
+      console.error(`HTTP error! Status: ${response.status}`);
+      return count; // Return count as 0 or handle as needed
+    }
+
+    const data = await response.json();
+    console.log(data);
+
+    const filteredTask =
+      data && data.length > 0
+        ? data.filter(
+            (task) =>
+              task.reviewer ===
+                decryptTokenId(sessionStorage.getItem("username")) &&
+              task.status === "Pending"
+          )
+        : [];
+
+    console.log("Filtered tasks in menubar:", filteredTask);
+    count = filteredTask.length;
+  } catch (error) {
+    // Handle network or other unexpected errors
+    console.error("Error fetching tasks:", error);
+  }
+
   return count;
 }
+

@@ -37,7 +37,7 @@ export default function TransactionTable({ jobId, activityId }) {
 
   return (
     <div className="datatable">
-      <DataTable value={data}>
+      <DataTable value={data}  className="UserInfoTableStyle dataTableStyle HeaderColor">
         <Column field="transactionid" header="Transaction ID" />
         <Column field="remarks" header="Remarks" />
         <Column field="userRemaks" header="User Remarks" />

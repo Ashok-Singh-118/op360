@@ -6,6 +6,8 @@ import { Avatar } from "primereact/avatar";
 import { Dialog } from "primereact/dialog";
 import TransactionTable from "./TransactionTable";
 import LogbookViewTest from "../Logbook/View/LogbookViewTest";
+import { Chip, Container } from "@mui/material";
+import { Tooltip as MuiTooltrip } from "@mui/material";
 
 export default function DatatableForUser({ key, data, header, groupBy }) {
   const [selectedRow, setSelectedRow] = useState(null);
@@ -29,6 +31,9 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
           {rowData.performer}
         </Tooltip>
         <Avatar
+          size="normal"
+          style={{ backgroundColor: "#2196F3", color: "#ffffff" }}
+          shape="circle"
           label={initials}
           className={`performers-avatar performers-avatar-${rowData.jobId}`}
         />
@@ -39,23 +44,25 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
   const activityNameBodyTemplate = (rowData) => {
     // console.log(jobId);
     return (
-      <span
-        style={{ cursor: "pointer" }}
-        onClick={() => onActivityNameClick(rowData)}
-      >
-        {rowData.activityName}
-      </span>
+      <MuiTooltrip title={rowData.activityId} placement="right">
+        <Chip
+          style={{ cursor: "pointer" }}
+          onClick={() => onActivityNameClick(rowData)}
+          label={rowData.activityName}
+        />
+      </MuiTooltrip>
     );
   };
   const logbookBodyTemplate = (rowData) => {
     // console.log(jobId);
     return (
-      <span
+      <Chip
+        variant="outlined"
+        color="info"
         style={{ cursor: "pointer" }}
         onClick={() => onLogbookClick(rowData)}
-      >
-        {rowData.logBook}
-      </span>
+        label={rowData.logBook}
+      />
     );
   };
 
@@ -111,66 +118,74 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
     setSelectedRow(null);
   };
   return (
-    <div className="card">
-      <DataTable
-        filterDisplay="menu"
-        header={header}
-        value={data}
-        resizableColumns
-        columnResizeMode="fit"
-        removableSort
+    <div className="card" style={{ marginBottom: "1rem" }}>
+      <Container
+        maxWidth={"xl"}
+        //maxWidth={containerSize}
+        sx={{ padding: "0 !important", marginLeft: "1.5rem" }}
       >
-        {groupBy === "User" && (
+        <DataTable
+          showGridlines
+          className="UserInfoTableStyle dataTableStyle HeaderColor"
+          filterDisplay="menu"
+          header={header}
+          value={data}
+          resizableColumns
+          columnResizeMode="fit"
+          removableSort
+        >
+          {groupBy === "User" && (
+            <Column
+              field="assets"
+              header="Assets"
+              sortable
+              // body={assetsBodyTemplate}
+            ></Column>
+          )}
+          {groupBy === "Asset" && (
+            <Column
+              field="performer"
+              header="User"
+              sortable
+              body={performersBodyTemplate}
+            ></Column>
+          )}
+          {/* <Column field="jobId" header="Job ID" sortable></Column> */}
+          <Column field="jobName" header="Job Name" sortable></Column>
+          <Column field="taskTemplate" header="Task Template" sortable></Column>
+          {/* <Column field="activityId" header="Activity ID" sortable></Column> */}
           <Column
-            field="assets"
-            header="Assets"
+            field="activityName"
+            header="Activity Name"
+            body={activityNameBodyTemplate}
             sortable
-            // body={assetsBodyTemplate}
           ></Column>
-        )}
-        {groupBy === "Asset" && (
           <Column
-            field="performer"
-            header="User"
+            field="logBook"
+            header="Log Book"
+            body={logbookBodyTemplate}
             sortable
-            body={performersBodyTemplate}
           ></Column>
-        )}
-        {/* <Column field="jobId" header="Job ID" sortable></Column> */}
-        <Column field="jobName" header="Job Name" sortable></Column>
-        <Column field="taskTemplate" header="Task Template" sortable></Column>
-        <Column field="activityId" header="Activity ID" sortable></Column>
-        <Column
-          field="activityName"
-          header="Activity Name"
-          body={activityNameBodyTemplate}
-          sortable
-        ></Column>
-        <Column
-          field="logBook"
-          header="Log Book"
-          body={logbookBodyTemplate}
-          sortable
-        ></Column>
-        <Column
-          field="activityStartTime"
-          header="Activity Start Time"
-          body={(rowData) => renderDateTime(rowData.activityStartTime)}
-          sortable
-        ></Column>
-        <Column
-          field="activityStoptime"
-          header="Activity Stop Time"
-          body={(rowData) => renderDateTime(rowData.activityStoptime)}
-          sortable
-        ></Column>
-        <Column
-          field="jobElapsedTime"
-          header="Elapsed Time"
-          body={(rowData) => renderElapsedTime(rowData.jobElapsedTime)}
-          sortable
-        ></Column>
-      </DataTable>
+          <Column
+            field="activityStartTime"
+            header="Activity Start Time"
+            body={(rowData) => renderDateTime(rowData.activityStartTime)}
+            sortable
+          ></Column>
+          <Column
+            field="activityStoptime"
+            header="Activity Stop Time"
+            body={(rowData) => renderDateTime(rowData.activityStoptime)}
+            sortable
+          ></Column>
+          <Column
+            field="jobElapsedTime"
+            header="Elapsed Time"
+            body={(rowData) => renderElapsedTime(rowData.jobElapsedTime)}
+            sortable
+          ></Column>
+        </DataTable>
+      </Container>
       {/* <Dialog visible={selectedRow !== null} onHide={onHide}>
         {selectedRow && (
           <div>
@@ -182,6 +197,8 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
       <Dialog
         visible={displayDialog}
         onHide={() => setDisplayDialog(false)}
+        //maximized
+        style={{ width: '50rem' }}
         //footer={dialogFooter}
       >
         <div>

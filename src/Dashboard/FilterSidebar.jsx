@@ -452,7 +452,7 @@ export default function Dashboard() {
       <Container
         // maxWidth={"lg"}
         maxWidth={containerSize}
-        sx={{ padding: "0 !important", margin: "50px" }}
+        sx={{ padding: "0 !important", margin: "25px 50px" }}
       >
         {loading ? ( // Conditionally render ProgressSpinner if loading is true
           <div className="spinner-container">
