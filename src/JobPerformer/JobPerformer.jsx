@@ -45,6 +45,9 @@ import Stats from "./Stats";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 import ViewComfyIcon from "@mui/icons-material/ViewComfy";
+import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import TableChartIcon from "@mui/icons-material/TableChart";
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -322,7 +325,7 @@ const JobPerformer = () => {
             activityId: activityId,
             performerType: activity.performerType,
             logbook: logbook,
-            remarks:activity.remarks,
+            remarks: activity.remarks,
             activityStatus: activityStatus,
             activityActualstart:
               activityActualstart !== null
@@ -489,7 +492,7 @@ const JobPerformer = () => {
                       className="tooltipbox"
                       sx={{ display: "flex", flexDirection: "column" }}
                     >
-                      <BootstrapTooltip
+                      {/* <BootstrapTooltip
                         title="Calendar View On/Off"
                         placement="top"
                       >
@@ -505,7 +508,28 @@ const JobPerformer = () => {
                           }}
                           inputProps={{ "aria-label": "controlled" }}
                         />
-                      </BootstrapTooltip>
+                      </BootstrapTooltip> */}
+
+                      <Tooltip title="Calendar View On/Off" placement="top">
+                        <IconButton
+                          color="primary"
+                          onClick={() => {
+                            const newValue = !showCalendar;
+                            setshowCalendar(newValue);
+                            if (newValue === true) {
+                              setDateBasedRows([]);
+                              setSelectedDate(null);
+                            }
+                          }}
+                          aria-label="toggle calendar/table view"
+                        >
+                          {showCalendar ? (
+                           <TableChartIcon />
+                          ) : (
+                            <CalendarMonthIcon /> 
+                          )}
+                        </IconButton>
+                      </Tooltip>
                     </Box>
                     {/* {showCalendar && (
                       <> */}

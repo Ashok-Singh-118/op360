@@ -40,8 +40,8 @@ export default function ActivityReviewer() {
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
-  const [selfjobs,setSelfJobs]=useState([])
-  
+  const [selfjobs, setSelfJobs] = useState([]);
+
   const [selfjobfilter, setSelfjobfilter] = useState("");
   // const reviewer='info@greenwave.co.in'
   const user = sessionStorage.getItem("username");
@@ -62,11 +62,11 @@ export default function ActivityReviewer() {
       const response = await getActivitiesToReview(reviewer);
       const data = response.data;
       setJobs(data);
-      const selfjobresponse=await getPendingApprovalsForSelfJob(reviewer)
-      setSelfJobs(selfjobresponse)
-      console.log("Self Job",selfjobresponse)
-    } catch(error) {
-      console.log("Error in reviewer fetch data",error)
+      const selfjobresponse = await getPendingApprovalsForSelfJob(reviewer);
+      setSelfJobs(selfjobresponse);
+      console.log("Self Job", selfjobresponse);
+    } catch (error) {
+      console.log("Error in reviewer fetch data", error);
     }
   };
   const handleUseeffectFunctions = async () => {
@@ -140,7 +140,7 @@ export default function ActivityReviewer() {
                     />
                   </Paper>
                 </Container>
-                <Container maxWidth="lg" style={{ paddingTop: 30 }}>
+                <Container maxWidth="lg" style={{ marginTop: 30 }}>
                   <Paper
                     elevation={4}
                     sx={{
