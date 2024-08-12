@@ -484,14 +484,19 @@ const LogbookReportView = () => {
                     container
                     sx={{ padding: "1rem 0.7rem", background: "#f7f7f7" }}
                   >
-                    <Grid xs={6}>
+                    <Grid
+                      xs={12}
+                      display={"flex"}
+                      justifyContent={"space-between"}
+                      alignItems={"center"}
+                    >
                       <Typography
                         sx={{ fontSize: "0.9rem", fontWeight: "600" }}
                       >
                         {gridData[currentIndex].formName}
                       </Typography>
-                    </Grid>
-                    <Grid xs={6}>
+                      {/* </Grid>
+                    <Grid xs={6}> */}
                       {gridData.length > 0 && (
                         <div style={{ background: "#f7f7f7" }}>
                           <IconButton
