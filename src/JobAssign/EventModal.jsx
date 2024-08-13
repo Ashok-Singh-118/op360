@@ -566,7 +566,7 @@ export default function EventModal({
                             >
      <Button variant='contained' sx={{marginLeft:'20px'}}
      onClick={handleEventUpdateClick}
-     disabled={
+     disabled={isLoading||
       eventJobDetails.jobStatus === null ||
       (eventJobDetails.jobStatus &&
       eventJobDetails.jobStatus.toLowerCase() !== 'not started')
@@ -602,7 +602,7 @@ export default function EventModal({
     //   // eventJobDetails.jobStatus.toLowerCase() === 'completed' 
     //   true
     // )}
-    disabled={
+    disabled={isLoading||
       eventJobDetails.jobStatus === null ||
       (eventJobDetails.jobStatus &&
       eventJobDetails.jobStatus.toLowerCase() !== 'not started')
@@ -642,14 +642,18 @@ export default function EventModal({
   <Chip   variant="contained" color='error' label='Job has started !'></Chip>
   </div>
 )}
-{eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
+
+{/* for job that is sentforApproval or some other status */}
+
+{eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() !== 'completed' && eventJobDetails.jobStatus.toLowerCase() !== 'started'&& (
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
   //   Job has completed !
   // </Typography>
   <div style={{paddingBottom :'1rem'}}>
-  <Chip   variant="contained" label='Job has completed !' color='success'></Chip>
+  <Chip   variant="contained" label='Job is busy !' color='error'></Chip>
   </div>
 )}
+
 
         <Grid container spacing={2}>
       {/* <Grid item xs={12}>
