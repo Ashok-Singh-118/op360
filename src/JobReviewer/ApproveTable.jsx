@@ -226,6 +226,7 @@ export default function ApproveTable({
       ...job,
 
       jobStatus: approveOrRejectValue,
+      actualJobEndTime:new Date()
     };
 
     updateJobAndActivity(updatedJob);

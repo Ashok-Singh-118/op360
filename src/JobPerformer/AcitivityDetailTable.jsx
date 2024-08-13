@@ -270,7 +270,8 @@ export default function ActivityDetailTable({
         if (matchingActivity.length > 0) {
           job.task.activityList = matchingActivity;
           job.jobStatus =
-            job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+          job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+          job.actualJobEndTime =job.actualJobEndTime === "Not Started" ? new Date():job.actualJobEndTime
           foundJob = job;
         }
       }
