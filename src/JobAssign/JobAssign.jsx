@@ -418,14 +418,14 @@ const JobAssign = () => {
       //   setFromdate(dayjs(dateselected.start));
       //   setSnackbarOpen(false)
       // }
-      setFromdate(dayjs(dateselected.startStr));
+      setFromdate(new Date(dayjs(dateselected.startStr)));
       // if(dateselected.startStr===dayjs().)
       console.log(
         "Is Current Date ? ",
         dayjs().format("YYYY-MM-DD") === dateselected.startStr
       );
       if (dayjs().format("YYYY-MM-DD") === dateselected.startStr)
-        setFromdate(dayjs());
+        setFromdate(new Date(dayjs()));
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
       //   title,
@@ -748,8 +748,8 @@ const JobAssign = () => {
       // "info@greenwave.co.in", //This wiil further be changed dynamically
       decryptTokenId(sessionStorage.getItem("username")),
       approver,
-      fromdate.format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
-      todate.format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
+      dayjs(fromdate).format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
+      dayjs(todate).format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
       null,
       null,
       priority,
@@ -1999,6 +1999,7 @@ const JobAssign = () => {
           aria-describedby="modal-description"
           disableEscapeKeyDown
           disableScrollLock
+          sx={{zIndex:500}}
         >
           <Box sx={style}>
             <Box

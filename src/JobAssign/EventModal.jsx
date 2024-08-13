@@ -43,6 +43,7 @@ import { RotatingLines } from 'react-loader-spinner'
 import { updateJobAndActivity } from '../JobPerformer/JobPerformerAPI';
 import {motion,AnimatePresence, stagger} from "framer-motion";
 import { fetchAllUsers } from '../Admin/UserModuleAPi';
+import { Calendar } from 'primereact/calendar';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -565,7 +566,7 @@ export default function EventModal({
                             >
      <Button variant='contained' sx={{marginLeft:'20px'}}
      onClick={handleEventUpdateClick}
-     disabled={
+     disabled={isLoading||
       eventJobDetails.jobStatus === null ||
       (eventJobDetails.jobStatus &&
       eventJobDetails.jobStatus.toLowerCase() !== 'not started')
@@ -601,7 +602,7 @@ export default function EventModal({
     //   // eventJobDetails.jobStatus.toLowerCase() === 'completed' 
     //   true
     // )}
-    disabled={
+    disabled={isLoading||
       eventJobDetails.jobStatus === null ||
       (eventJobDetails.jobStatus &&
       eventJobDetails.jobStatus.toLowerCase() !== 'not started')
@@ -641,14 +642,18 @@ export default function EventModal({
   <Chip   variant="contained" color='error' label='Job has started !'></Chip>
   </div>
 )}
-{eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() === 'completed' && (
+
+{/* for job that is sentforApproval or some other status */}
+
+{eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() !== 'completed' && eventJobDetails.jobStatus.toLowerCase() !== 'started'&& (
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
   //   Job has completed !
   // </Typography>
   <div style={{paddingBottom :'1rem'}}>
-  <Chip   variant="contained" label='Job has completed !' color='success'></Chip>
+  <Chip   variant="contained" label='Job is busy !' color='error'></Chip>
   </div>
 )}
+
 
         <Grid container spacing={2}>
       {/* <Grid item xs={12}>
@@ -769,7 +774,7 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
       </Grid> */}
 
       <Grid item xs={6}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
+        {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
           <MobileDateTimePicker  
           // disabled={eventJobDetails.jobStatus &&(
           //     (eventJobDetails.jobStatus.toLowerCase() === 'started' ||
@@ -794,13 +799,27 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
             sx={{ width: "100%" }}
            // minDate={dayjs()}
           />
-        </LocalizationProvider>
+        </LocalizationProvider> */}
         {/* <div>{eventJobDetails.scheduledJobStartTime}</div> */}
+
+
+        <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={new Date(dayjs(eventFromDateChange))} onChange={(e)=>{setEventFromDateChange(e.value)
+          handleFromDateChange(e.value)} 
+        }
+        disabled={
+          eventJobDetails.jobStatus === null ||
+          (eventJobDetails.jobStatus &&
+          eventJobDetails.jobStatus.toLowerCase() !== 'not started')
+        }
+             showTime hourFormat="12" 
+             minDate={new Date()}
+          />
+
       </Grid>
 
       <Grid item xs={6}>
         <>
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
+          {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
             <MobileDateTimePicker disabled
               //   defaultValue={dayjs(elem.date) || null}
               label="To Date"
@@ -815,7 +834,10 @@ defaultValue={eventJobDetails&&eventJobDetails.jobName}//This will be later conv
               // minDate={dayjs()}
              // minTime={dayjs()}
             />
-          </LocalizationProvider>
+          </LocalizationProvider> */}
+
+<Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={new Date(dayjs(eventJobDetails.scheduledJobEndTime))} showTime hourFormat="12" 
+          disabled/>
         </>
       </Grid>
 
