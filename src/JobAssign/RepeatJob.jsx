@@ -4,6 +4,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
 import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
+import { Calendar } from "primereact/calendar";
 
 const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
 ,repeatMinute,setRepeatMinute
@@ -14,7 +15,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
    console.log('Current Repeat Interval day : ',repeatInterval)
    useEffect(()=>
   {
-    setRepeatJobDate(dayjs(fromdate))
+    setRepeatJobDate(new Date(dayjs(fromdate)))
   },[])
 
 
@@ -127,7 +128,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
       </Grid>
 
       <Grid item xs={12}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
+        {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
           <MobileDateTimePicker
             //   defaultValue={dayjs(elem.date) || null}
             label="From Date"
@@ -140,7 +141,9 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
             format="DD-MM-YYYY HH:mm"
             sx={{ width: "100%" }}
           />
-        </LocalizationProvider>
+        </LocalizationProvider> */}
+        <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={repeatJobDate}  onChange={(e) => setRepeatJobDate(e.value)} showTime hourFormat="12" 
+         />
       </Grid>
     </Grid>
   );

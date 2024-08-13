@@ -45,6 +45,7 @@ import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.comp
 import {motion} from "framer-motion";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+import { Calendar } from "primereact/calendar";
 // assetGroup,
 // assetGroupList,
 // selectedOption,
@@ -459,6 +460,7 @@ const JobDetailForModal = ({
     fetchDataForAssetGroup();
     getAllApprover();
     fetchTagList(setTagList);
+    // setFromdate(new Date())
     // fetchAllUserData();
   }, []);
 
@@ -470,7 +472,7 @@ const JobDetailForModal = ({
       "minute"
     );
     console.log("Current calculated toDate Time :", newDateTime);
-    setTodate(newDateTime);
+    setTodate(new Date(newDateTime));
     //performerAndAssetReset(); //Because we nned to check the performer and asset availability  on the basis of changed time
 
     // setCurrentActivityDetailsObject([])// If the user is changing the task then related activities time will change
@@ -928,7 +930,7 @@ const JobDetailForModal = ({
         </Grid>
 
         <Grid item xs={6}>
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
+          {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
             <MobileDateTimePicker
               //   defaultValue={dayjs(elem.date) || null}
 
@@ -944,12 +946,16 @@ const JobDetailForModal = ({
               sx={{ width: "100%" }}
               minDate={dayjs()}
             ></MobileDateTimePicker>
-          </LocalizationProvider>
+          </LocalizationProvider> */}
+
+          <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={fromdate} onChange={(e) => handleFromDateChange(e.value,setFromdate)} showTime hourFormat="12" 
+          disabled={task === ""}
+          />
         </Grid>
 
         <Grid item xs={6}>
           <>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
               <MobileDateTimePicker
                 disabled
                 //   defaultValue={dayjs(elem.date) || null}
@@ -965,7 +971,9 @@ const JobDetailForModal = ({
                 minDate={dayjs()}
                 // minTime={dayjs()}
               />
-            </LocalizationProvider>
+            </LocalizationProvider> */}
+
+<Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={todate} disabled showTime hourFormat="12" />
           </>
         </Grid>
 
