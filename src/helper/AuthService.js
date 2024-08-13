@@ -45,9 +45,10 @@ export const login = async (username, password) => {
       console.log("decrypted tenentid : ", decryptTokenId(encryptedTenantId));
       console.log("decrypted username : ", decryptTokenId(encryptedUserName));
 
+      // await sessionStorage.setItem("token", res.token);
       await sessionStorage.setItem("token", res.token);
-      await sessionStorage.setItem("tenantId", encryptedTenantId);
-      await sessionStorage.setItem("username", encryptedUserName);
+      await sessionStorage.setItem("lv_tenantId", encryptedTenantId);
+      await sessionStorage.setItem("lv_userID", encryptedUserName);
 
       console.log("res : : ", res);
 

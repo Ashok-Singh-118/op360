@@ -62,15 +62,15 @@ function Login() {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   useEffect(() => {
-    if (sessionStorage.getItem("password")) {
-      setUsername(decryptTokenId(sessionStorage.getItem("username")));
-      setPassword(decryptTokenId(sessionStorage.getItem("password")));
+    if (sessionStorage.getItem("lv_password")) {
+      setUsername(decryptTokenId(sessionStorage.getItem("lv_userID")));
+      setPassword(decryptTokenId(sessionStorage.getItem("lv_password")));
       // setRemember(true);
-      console.error(decryptTokenId(sessionStorage.getItem("username")));
-      console.error(decryptTokenId(sessionStorage.getItem("password")));
+      console.error(decryptTokenId(sessionStorage.getItem("lv_userID")));
+      console.error(decryptTokenId(sessionStorage.getItem("lv_password")));
       handleLogin(
-        decryptTokenId(sessionStorage.getItem("username")),
-        decryptTokenId(sessionStorage.getItem("password"))
+        decryptTokenId(sessionStorage.getItem("lv_userID")),
+        decryptTokenId(sessionStorage.getItem("lv_password"))
       );
     }
   }, []);
@@ -131,7 +131,7 @@ function Login() {
           setChangePasswordDialogOpen(true);
         } else {
           if (remember) {
-            sessionStorage.setItem("password", encryptTokenId(password));
+            sessionStorage.setItem("lv_password", encryptTokenId(password));
           }
           const allPages = await fetchAllPageDetails();
           const requiredPage = allPages?.find(
@@ -139,10 +139,13 @@ function Login() {
               data.aliasName.toLowerCase() ===
               loggedIn.workFlowHomePage.toLowerCase()
           )?.pageUrl;
-          console.log("required page::",requiredPage)
+          console.log("required page::", requiredPage);
           // if (requiredPage) navigate(requiredPage);
-          if (requiredPage!==undefined&&requiredPage && requiredPage !== "") {
-
+          if (
+            requiredPage !== undefined &&
+            requiredPage &&
+            requiredPage !== ""
+          ) {
             navigate(requiredPage);
           } else {
             // handleClick();
