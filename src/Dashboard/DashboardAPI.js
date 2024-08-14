@@ -7,8 +7,8 @@ const formatDate = (date) => {
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
-
-  const tenant=sessionStorage.getItem("lv_tenantId");
+  const env_tenant=process.env.REACT_APP_TENANTID;
+  const tenant=sessionStorage.getItem(env_tenant);
   const tenantId = tenant?decryptTokenId(tenant):null;
   console.log("Tenant ID : ",tenantId);
   
