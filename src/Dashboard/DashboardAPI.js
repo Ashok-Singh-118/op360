@@ -8,7 +8,7 @@ const formatDate = (date) => {
     return `${year}-${month}-${day}`;
   };
 
-  const tenant=sessionStorage.getItem("tenantId");
+  const tenant=sessionStorage.getItem("lv_tenantId");
   const tenantId = tenant?decryptTokenId(tenant):null;
   console.log("Tenant ID : ",tenantId);
   
@@ -35,7 +35,7 @@ const formatDate = (date) => {
   export const fetchLogbooksAndAssets = (fromDate, toDate, groupBy) => {
     const formattedFromDate = formatDate(fromDate);
     const formattedToDate = formatDate(toDate);
-  
+  console.log("asset : ",`http://localhost:8090/dashboard/assests/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`)
     const logbooksPromise = fetchData(`http://localhost:8090/dashboard/logbooks/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`);
     const assetsPromise = fetchData(`http://localhost:8090/dashboard/assests/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`);
   
