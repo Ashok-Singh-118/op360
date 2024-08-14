@@ -41,10 +41,13 @@ export default function ActivityReviewer() {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [selfjobs, setSelfJobs] = useState([]);
+  const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
+  const REACT_APP_USERID=process.env.REACT_APP_USERID
+
 
   const [selfjobfilter, setSelfjobfilter] = useState("");
   // const reviewer='info@greenwave.co.in'
-  const user = sessionStorage.getItem("username");
+  const user = sessionStorage.getItem(REACT_APP_USERID);
   const reviewer = decryptTokenId(user);
   const [filter, setFilter] = useState("");
   const [showpipispinner, setShowpipispinner] = useState(true);

@@ -1,9 +1,13 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
+
+const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
+const REACT_APP_USERID=process.env.REACT_APP_USERID
+
 export async function getuserbyuseridandtenantid() {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
-    const user = sessionStorage.getItem("username");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
 
@@ -17,7 +21,6 @@ export async function getuserbyuseridandtenantid() {
         },
       }
     );
-    console.log("Response User:", responseUserGroup);
     return responseUserGroup;
   } catch (error) {
     console.error("Error in getuserbyuseridandtenantid", error);
@@ -25,7 +28,7 @@ export async function getuserbyuseridandtenantid() {
 }
 export async function getLast10JobDetails(userlist) {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
     const tenantid = decryptTokenId(tenant);
 
     
@@ -42,7 +45,6 @@ export async function getLast10JobDetails(userlist) {
     );
 
     
-    console.log("Response Last 10 jobs::",response.data)
     return response.data;
   } catch (error) {
     console.error("Error in getuserbyuseridandtenantid", error);
@@ -50,7 +52,7 @@ export async function getLast10JobDetails(userlist) {
 }
 export async function getPerformerStats(userlist) {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
     const tenantid = decryptTokenId(tenant);
     const response = await axios.get(
       `http://localhost:8099/jobperform/performerstats/${tenantid}/${userlist}`,
@@ -64,7 +66,6 @@ export async function getPerformerStats(userlist) {
     );
 
     
-    console.log("Response Performer Stats::",response.data)
     return response.data;
   } catch (error) {
     console.error("Error in getuserbyuseridandtenantid", error);
@@ -73,8 +74,8 @@ export async function getPerformerStats(userlist) {
 
 export async function getgroupnamesbyuserid() {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
-    const user = sessionStorage.getItem("username");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
     // const performer=sessionStorage.getItem("username")
@@ -87,7 +88,6 @@ export async function getgroupnamesbyuserid() {
         },
       }
     );
-    console.log("Get groups:", responseUserGroup.data);
     return responseUserGroup;
   } catch (error) {
     console.error("Error in getuserbyuseridandtenantid", error);
@@ -95,13 +95,10 @@ export async function getgroupnamesbyuserid() {
 }
 export async function fetchJobs(userlist) {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
-    const user = sessionStorage.getItem("username");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
-    console.log(
-      `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`
-    );
     const response = await axios.get(
       `http://localhost:8099/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
       {
@@ -119,8 +116,8 @@ export async function fetchJobs(userlist) {
 }
 export async function updateJobAndActivity(job) {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
-    const user = sessionStorage.getItem("username");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
     const response = await axios.put(
@@ -159,8 +156,8 @@ export async function updateActivityStatus(job) {
 }
   const updateJobStatus = async (jobid) => {
     try {
-      const tenant = sessionStorage.getItem("tenantId");
-      const user = sessionStorage.getItem("username");
+      const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+      const user = sessionStorage.getItem(REACT_APP_USERID);
       const tenantid = decryptTokenId(tenant);
       const performer = decryptTokenId(user);
 

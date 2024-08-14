@@ -30,6 +30,9 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
 }));
 
 const JobReviewer = () => {
+  const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
+  const REACT_APP_USERID=process.env.REACT_APP_USERID
+
   const [jobs, setJobs] = useState([]);
   const [pendingCount, setPendingCount] = useState(0);
   const [approvedCount, setApprovedCount] = useState(0);
@@ -38,7 +41,7 @@ const JobReviewer = () => {
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
   // const reviewer='info@greenwave.co.in'
-  const user = sessionStorage.getItem("username");
+  const user = sessionStorage.getItem(REACT_APP_USERID);
   const reviewer = decryptTokenId(user);
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);

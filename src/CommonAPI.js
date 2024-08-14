@@ -1,10 +1,13 @@
 import axios from "axios";
 import { decryptTokenId } from "./helper/AuthService";
 
+const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
+const REACT_APP_USERID=process.env.REACT_APP_USERID
+
 export async function fetchAllotedPagesByUserId(){
     try{
-      const tenant=sessionStorage.getItem("lv_tenantId");
-        const user=sessionStorage.getItem("lv_userID");
+      const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
+        const user=sessionStorage.getItem(REACT_APP_USERID);
         const tenantid=decryptTokenId(tenant)
         const userid=decryptTokenId(user)
   

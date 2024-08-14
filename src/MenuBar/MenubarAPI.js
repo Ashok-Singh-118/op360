@@ -1,5 +1,9 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
+
+const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
+const REACT_APP_USERID=process.env.REACT_APP_USERID
+
 export async function getCurrentUser() {
   try {
     const options = {
@@ -9,8 +13,8 @@ export async function getCurrentUser() {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
-    const tenant = sessionStorage.getItem("lv_tenantId");
-    const user = sessionStorage.getItem("lv_userID");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const userid = decryptTokenId(user);
 
@@ -21,7 +25,6 @@ export async function getCurrentUser() {
     )
       .then((resp) => resp.json())
       .then((data) => {
-        console.log("Data:", data);
         currentUserName = data.userName;
       });
     return currentUserName;
@@ -31,8 +34,8 @@ export async function getCurrentUser() {
 }
 export async function getMenuDetails() {
   try {
-    const tenant = sessionStorage.getItem("lv_tenantId");
-    const user = sessionStorage.getItem("lv_userID");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const userid = decryptTokenId(user);
 
@@ -53,9 +56,8 @@ export async function getMenuDetails() {
 
 export async function getActivityStatusCount(userlist) {
   try {
-    const tenant = sessionStorage.getItem("lv_tenantId");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
     const tenantid = decryptTokenId(tenant);
-
     const response = await axios.get(
       `http://localhost:8099/jobperform/activityStatusCount/${tenantid}/${userlist}`,
 
@@ -66,7 +68,7 @@ export async function getActivityStatusCount(userlist) {
         },
       }
     );
-
+    console.log("Count response:",response)
     return response.data;
   } catch (error) {
     console.error("Error in getActivityStatusCount", error);
@@ -75,9 +77,9 @@ export async function getActivityStatusCount(userlist) {
 
 export async function getNotStartedJobsCount() {
   try {
-    const tenant = sessionStorage.getItem("lv_tenantId");
+    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
     const tenantid = decryptTokenId(tenant);
-    const user = sessionStorage.getItem("lv_userID");
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const userid = decryptTokenId(user);
 
     const response = await axios.get(
@@ -122,8 +124,6 @@ export async function getTasksToReviewCount() {
     }
 
     const data = await response.json();
-    console.log(data);
-
     const filteredTask =
       data && data.length > 0
         ? data.filter(
@@ -134,7 +134,6 @@ export async function getTasksToReviewCount() {
           )
         : [];
 
-    console.log("Filtered tasks in menubar:", filteredTask);
     count = filteredTask.length;
   } catch (error) {
     // Handle network or other unexpected errors

@@ -75,6 +75,9 @@ const styles = {
   },
 };
 const JobPerformer = () => {
+  const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
+  const REACT_APP_USERID=process.env.REACT_APP_USERID
+
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
   const [showCalendar, setshowCalendar] = useState(true);
@@ -99,6 +102,7 @@ const JobPerformer = () => {
   const [uploadFileDisabled, setUploadFileDisabled] = useState([]);
   const [tableType, setTableType] = useState("Individual");
   const [statsModal, setStatsModal] = useState(false);
+  
   //State to call use effect on change
   const [renderTrigger, setRenderTrigger] = useState(0);
 
@@ -117,7 +121,7 @@ const JobPerformer = () => {
   const [showLast10Jobs, setShowLast10Jobs] = useState(false);
 
   //const performer='ashok.singh@greenwave.co.in'
-  const user = sessionStorage.getItem("username");
+  const user = sessionStorage.getItem(REACT_APP_USERID);
   const performer = decryptTokenId(user);
   // const tenantid=sessionStorage.getItem("tenantId")
   const setInitialStates = () => {
@@ -148,7 +152,6 @@ const JobPerformer = () => {
     return scheduledDate;
   };
   const handleDateClick = (obj) => {
-    console.log("Inside handle date click function ");
     let match = calenderData.find((dateObj) => {
       // Compare the date strings to find a match
       return dateObj.date === obj?.dateStr;
@@ -191,7 +194,6 @@ const JobPerformer = () => {
     }
   };
   const handleCalendarEventClick = (inf) => {
-    console.log("handleCalendarEventClick::", inf.event.start);
     setTableType(
       inf.event.extendedProps.performerType === "Performer"
         ? "Individual"
@@ -203,8 +205,6 @@ const JobPerformer = () => {
       : handleDateClick(inf.event.extendedProps.date);
   };
   const handleSetDateBasedRows = (allActivityDetails) => {
-    console.log("handleSetDateBasedRows called for the use effect");
-    console.log("seleceted Date : ", selectedDate);
     if (
       selectedDate === null ||
       selectedDate === undefined ||
@@ -226,9 +226,7 @@ const JobPerformer = () => {
 
       return yearMatches && monthMatches && dayMatches;
     });
-    console.log("Matching Object : ", matchingObjects);
     if (matchingObjects) {
-      console.log("Matching Objects for UseEffect : ", matchingObjects);
       setDateBasedRows(matchingObjects);
     }
   };
@@ -240,7 +238,6 @@ const JobPerformer = () => {
       const responsedata = responseUserGroup.data;
       let dept = responsedata.department;
       let groups = responseUserGroupName.data;
-      console.log("Department::", dept);
       let userlist = performer.concat(
         ",",
         dept.deptId.trim(),
@@ -254,7 +251,6 @@ const JobPerformer = () => {
       const responsejobs = await getLast10JobDetails(userlist);
       setJobDetails(responsejobs);
       const responseStats = await getPerformerStats(userlist);
-      console.log("Response stats::", responseStats);
       setStats(responseStats);
       function getFormattedDateTime(currentDate) {
         var options = {
@@ -408,9 +404,7 @@ const JobPerformer = () => {
           if (priority === "Minor") minorActivityCount = minorActivityCount + 1;
         });
       });
-      console.log("Calendar details:", calenderDetails);
       if (calenderDetails.length === 0) {
-        console.log("Empty date based data");
         setDateBasedRows([]);
         setshowCalendar(true);
         setSelectedDate(null);

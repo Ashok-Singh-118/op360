@@ -46,6 +46,9 @@ import {
   getuserbyuseridandtenantid,
 } from "../JobPerformer/JobPerformerAPI";
 
+const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
+const REACT_APP_USERID=process.env.REACT_APP_USERID
+
 library.add(fas);
 const drawerWidth = 240;
 
@@ -116,14 +119,13 @@ const Drawer = styled(MuiDrawer, {
 
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
-  console.log("Session storage:", sessionStorage.getItem("token"));
 
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
   const [openedChild, setOpenedChild] = React.useState([]);
-  const user = sessionStorage.getItem("lv_userID");
-  const tenant = sessionStorage.getItem("lv_tenantId");
+  const user = sessionStorage.getItem(REACT_APP_USERID);
+  const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
   const tenantId = decryptTokenId(tenant);
   const userid = decryptTokenId(user);
   const [menuShow, setMenuShow] = React.useState(true);
@@ -132,12 +134,11 @@ export default function MiniDrawer({ children }) {
   const [allReportsLength, setAllReportsLength] = React.useState(0);
   const [performerBadge, setPerformerBadge] = React.useState(0);
   const [assignerBadge, setAssignerBadge] = React.useState(0);
-  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0);
+  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); 
+  
 
   const alReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
-    console.log("All reports:", allReports);
-    console.log("All reports length::", allReports?.length);
     setAllReportsLength(allReports?.length);
   };
   const taskreviewcount = async () => {
@@ -154,7 +155,6 @@ export default function MiniDrawer({ children }) {
 
     const fetchUserDetailsByUserId = async () => {
       const currentuser = await getCurrentUser();
-      console.log("Current user:", currentuser);
       if (!currentuser) {
         sessionStorage.clear(); // Clear the sessionStorage information
         navigate("/"); // Navigate to the '/' page if currentuser is undefined
@@ -164,16 +164,11 @@ export default function MiniDrawer({ children }) {
     };
     fetchUserDetailsByUserId();
   }, []);
-  React.useEffect(() => {
-    console.log("Opened child:", openedChild);
-    const userNameForMenu = sessionStorage.getItem("username");
-    console.log("UserName", userNameForMenu);
-  }, [openedChild]);
-
+  
   //Functions
 
   const fetchPerformerGroupAndDept = async () => {
-    const user = sessionStorage.getItem("username");
+    const user = sessionStorage.getItem(REACT_APP_USERID);
     const performer = decryptTokenId(user);
     const responseUserGroup = await getuserbyuseridandtenantid();
     const responseUserGroupName = await getgroupnamesbyuserid();
@@ -196,7 +191,6 @@ export default function MiniDrawer({ children }) {
   };
   const fetchJobsCount = async () => {
     const jobcount = await getNotStartedJobsCount();
-    console.log("JobCount::", jobcount);
     setAssignerBadge(jobcount);
   };
   const fetchData = async (role) => {
@@ -209,7 +203,6 @@ export default function MiniDrawer({ children }) {
       // });
       const menuData = await getMenuDetails();
 
-      console.log("Menudata: ", menuData);
       SetMenuJson(menuData.items);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -224,7 +217,6 @@ export default function MiniDrawer({ children }) {
       const allreports = await allLogbookReportsApi(userid);
       const allreportsize = allreports;
       //setAllReportsLength(allreports.size());
-      console.log("allRepots", allreportsize);
       setLogbookReports(
         allreports.map((report) => ({
           label: report,
@@ -234,7 +226,6 @@ export default function MiniDrawer({ children }) {
     }
   };
   const convertToInitials = (name) => {
-    console.log("convertToInitials : ", name);
     const parts = name.split(" ");
     if (parts.length >= 2) {
       return (
@@ -250,8 +241,6 @@ export default function MiniDrawer({ children }) {
   const renderTree = (items) => {
     return items.map((item, index) => {
       const isSelected = location.pathname === item.path;
-      console.log("Item:", item);
-
       return (
         <React.Fragment key={index}>
           <ListItem
@@ -533,8 +522,7 @@ export default function MiniDrawer({ children }) {
             {logbookReports &&
               logbookReports.map((itemLogbook, itemindex) => {
                 const params = new URLSearchParams(location.search); // Parse the query string
-                const selectedReport = params.get("selectedReport"); // Get the value of 'selectedReport' parameter
-                console.log("logbook", logbookReports);
+                const selectedReport = params.get("selectedReport"); 
                 const isSelected = selectedReport === itemLogbook.label;
                 return (
                   <ListItem
