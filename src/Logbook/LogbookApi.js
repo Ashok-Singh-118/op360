@@ -5,7 +5,9 @@ const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
 const getTenantID = () => {
-  const encryptedTenant = sessionStorage.getItem("tenantId");
+  const env_tenant=process.env.REACT_APP_TENANTID;
+    console.log('Tenant Varaible from env : ',env_tenant)
+    const encryptedTenant= sessionStorage.getItem(env_tenant);
   const tenant = decryptTokenId(encryptedTenant);
   console.log("Current Tenant ID : ", tenant);
   return tenant;
@@ -96,10 +98,10 @@ export const getAllCellInfoByFormNameAndVersion = async (
   formName,
   versionNumber
 ) => {
-  const tenant = sessionStorage.getItem("tenantId");
-  const tenantid = decryptTokenId(tenant);
+  // const tenant = sessionStorage.getItem("tenantId");
+  // const tenantid = decryptTokenId(tenant);
 
-  const url = `http://localhost:8079/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantid}`;
+  const url = `http://localhost:8079/logbook/forminfo/${formName}/versions/${versionNumber}/${getTenantID()}`;
   // console.log(url);
   try {
     const response = await axios.get(

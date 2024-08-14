@@ -42,6 +42,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import GroupIcon from '@mui/icons-material/Group';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+import HowToRegIcon from '@mui/icons-material/HowToReg';
 
 
 
@@ -424,6 +425,7 @@ const handleSnackBarClose = (event, reason) => {
     console.log("Current User Group Map : ", userGroupMap);
     const fetched_performerList = [];
     const fetched_approverList = [];
+    console.log("All Users Data : ",allUsersData)
 
       allUsersData.forEach((user) => {
         if (user.allotedPages.some((data)=>data.page.toLowerCase()==='performer'))
@@ -893,6 +895,7 @@ const handleFilterChange=(row,index,radioValue)=>
               <StyledTableCell align="center">Sequence</StyledTableCell>
               <StyledTableCell align="center">Activity Name</StyledTableCell>
               <StyledTableCell align="center">User Available</StyledTableCell>
+              <StyledTableCell align="center">Performer Type</StyledTableCell>
               <StyledTableCell align="center">Performer</StyledTableCell>
               <StyledTableCell align="center">Apporover</StyledTableCell>
               {/* {selectedOption === "UserGroup" ? (
@@ -933,6 +936,58 @@ const handleFilterChange=(row,index,radioValue)=>
                         <CheckCircleIcon sx={{ color: "#4477CE" }} />
                       )
                   } */}
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                  
+                <ButtonGroup
+      // value={
+      //   row.filterSelection === null
+      //     ? ""
+      //     : row.filterSelection === undefined
+      //     ? ""
+      //     : row.filterSelection
+      // }
+      
+      // onChange={(e,value) =>
+      //   handleFilterChange(row, index,value)
+      // }
+    >
+      <Tooltip title="Individuals">
+    <IconButton size="small"  onClick={() =>
+        handleFilterChange(row, index,'individuals')
+      }
+      color={row.filterSelection === 'individuals' ? 'primary' : 'default'}
+      >
+      <PersonIcon />
+    </IconButton>
+  </Tooltip>
+
+{row.activityUserGroupList.length>0 &&
+  <Tooltip title="Group"  >
+    <IconButton 
+    size="small" 
+    onClick={() =>
+      handleFilterChange(row, index,'usergroup')
+    }
+    color={row.filterSelection === 'usergroup' ? 'primary' : 'default'}
+    >
+      <GroupIcon />
+    </IconButton>
+  </Tooltip>}
+
+
+  {/* <Tooltip title="Department">
+    <IconButton onClick={() =>
+        handleFilterChange(row, index,'department')
+      }
+      color={row.filterSelection === 'department' ? 'primary' : 'default'}
+      
+      >
+      <ApartmentIcon />
+    </IconButton>
+  </Tooltip> */}
+    </ButtonGroup>
+
                 </StyledTableCell>
 
                 <StyledTableCell align="center">
@@ -1007,54 +1062,8 @@ const handleFilterChange=(row,index,radioValue)=>
                       />
                     </RadioGroup>
                   </FormControl> */}
+<div>
 
-<ButtonGroup
-      // value={
-      //   row.filterSelection === null
-      //     ? ""
-      //     : row.filterSelection === undefined
-      //     ? ""
-      //     : row.filterSelection
-      // }
-      
-      // onChange={(e,value) =>
-      //   handleFilterChange(row, index,value)
-      // }
-    >
-      <Tooltip title="Individuals">
-    <IconButton  onClick={() =>
-        handleFilterChange(row, index,'individuals')
-      }
-      color={row.filterSelection === 'individuals' ? 'primary' : 'default'}
-      >
-      <PersonIcon />
-    </IconButton>
-  </Tooltip>
-
-{row.activityUserGroupList.length>0 &&
-  <Tooltip title="Group"  >
-    <IconButton 
-    onClick={() =>
-      handleFilterChange(row, index,'usergroup')
-    }
-    color={row.filterSelection === 'usergroup' ? 'primary' : 'default'}
-    >
-      <GroupIcon />
-    </IconButton>
-  </Tooltip>}
-
-
-  {/* <Tooltip title="Department">
-    <IconButton onClick={() =>
-        handleFilterChange(row, index,'department')
-      }
-      color={row.filterSelection === 'department' ? 'primary' : 'default'}
-      
-      >
-      <ApartmentIcon />
-    </IconButton>
-  </Tooltip> */}
-    </ButtonGroup>
 
                   {row?.filterSelection === "individuals" && (
                     <UsersDropdown
@@ -1159,6 +1168,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       </Select>
                     </FormControl>
                   )}
+</div>
                 </StyledTableCell>
                 <StyledTableCell align="center">
                   {/* <FormControl required fullWidth>
@@ -1192,6 +1202,10 @@ const handleFilterChange=(row,index,radioValue)=>
                     </Select>
                   </FormControl> */}
                   {/* <div  style={{marginTop:"40px"}}> */}
+                  <div >
+                    {/* <IconButton>
+                      <HowToRegIcon/>
+                    </IconButton> */}
                   <UsersDropdown
                     usersDropdownList={approverList}
                     selectedOption={row.approver}
@@ -1201,9 +1215,10 @@ const handleFilterChange=(row,index,radioValue)=>
                     }}
                     error={validationForActivityDetails && row.approver === ""}
                     currentRow={row}
-                    style={{ minWidth: "400px", marginTop: "20px" }}
+                    style={{ minWidth: "400px"}}
                   />
                   {/* </div> */}
+                  </div>
                 </StyledTableCell>
 
                 {/* {selectedOption === "UserGroup" ? (

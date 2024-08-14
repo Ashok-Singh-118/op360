@@ -46,6 +46,7 @@ import AddOrUpdateUser from "./UserModuleUpdated/AddOrUpdateUser";
 import DeleteEdgeDrop from "./Task/DeleteEdgeDrop";
 import TaskMaster from "./Task/TaskMasterTest";
 import MyGridLayout from "./Test Ground/MyGridLayout";
+import TimelineChartTest from "./Dashboard/TimeLineChartTest";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -117,6 +118,7 @@ export default function WrappedRoutes() {
               <Route path="AssetTest" element={<AssetMasterTest/>} />
               <Route path="TaskTest" element={<TaskMaster/>} />
               <Route path="/reactFlow" element={<DeleteEdgeDrop />} />
+              <Route path="/timeline" element={<TimelineChartTest />} />
             </Routes>
           </>
         </Menubar>

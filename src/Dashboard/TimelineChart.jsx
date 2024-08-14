@@ -3,8 +3,10 @@ import React, { useRef } from "react";
 import { Chart } from "react-google-charts";
 import { Panel } from "primereact/panel";
 import { ShowChartTwoTone } from "@mui/icons-material";
+import { json } from "react-router-dom";
 
 const transformData = (data) => {
+  //console.log("Timeline Data : ",JSON.stringify(data))
   const chartData = [
     [
       { type: "string", id: "Job" },

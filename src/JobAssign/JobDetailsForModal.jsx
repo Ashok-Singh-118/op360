@@ -273,34 +273,9 @@ const JobDetailForModal = ({
       setTagList(groupList);
     }
   }
-  function createUserDropdown(userName, userValue) {
-    return {
-      userName: userName,
-      userValue: userValue,
-    };
-  }
+ 
 
-  const  getAllApprover=async() =>{
-    console.log("getAllApprover()");
-    const userList = await fetchAllUsers();
-    console.log("User List from API : ", userList);
-    if (userList) {
-      setAllUsersData(userList);
-    }
-
-    if (userList) {
-      let approverList = [];
-      userList?.forEach((user) => {
-        if (user.allotedPages.some((data)=>data?.page?.toLowerCase()==='job reviewer'))
-          approverList.push(
-            createUserDropdown("(" + user.userName + ")", user.userId)
-          );
-      });
-      console.log("Final Approver List : ", approverList);
-
-      setApproverList(approverList);
-    }
-  }
+ 
 
   // const handleSelectedOption = (event, setSelectedOption) => {
   //   setIsLoading(true)
@@ -458,7 +433,7 @@ const JobDetailForModal = ({
   useEffect(() => {
     console.log("UseEffect() called for JobDetailForModal");
     fetchDataForAssetGroup();
-    getAllApprover();
+    // getAllApprover();
     fetchTagList(setTagList);
     // setFromdate(new Date())
     // fetchAllUserData();

@@ -59,7 +59,8 @@ export default function TaskDetailsDialog(props) {
 
   const navigate = useNavigate();
   const getTenantID = () => {
-    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const env_tenant = process.env.REACT_APP_TENANTID;
+    const encryptedTenant = sessionStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
     console.log("Current Tenant ID : ", tenant);
     return tenant;

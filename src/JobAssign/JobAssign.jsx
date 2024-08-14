@@ -61,6 +61,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 import { duration } from "moment/moment";
 import {
+  fetchAllUsers,
   getAllGroupDetails,
   getAllUserGroupsData,
 } from "../Admin/UserModuleAPi";
@@ -211,7 +212,7 @@ const JobAssign = () => {
     setCopytoallperformer(false);
     setAssetDataFromDb();
     setAllGroupedUsersData([]);
-    setAllUsersData([]);
+    // setAllUsersData([]);
     setPriority("");
     setWeekdays("7");
 
@@ -293,6 +294,33 @@ const JobAssign = () => {
       setfilteredEventsList(filteredEvents);
     }
   };
+  function createUserDropdown(userName, userValue) {
+    return {
+      userName: userName,
+      userValue: userValue,
+    };
+  }
+  const  getAllApprover=async() =>{
+    console.log("getAllApprover()");
+    const userList = await fetchAllUsers();
+    console.log("User List from API : ", userList);
+    if (userList) {
+      setAllUsersData(userList);
+    }
+
+    if (userList) {
+      let approverList = [];
+      userList?.forEach((user) => {
+        if (user.allotedPages.some((data)=>data?.page?.toLowerCase()==='job reviewer'))
+          approverList.push(
+            createUserDropdown("(" + user.userName + ")", user.userId)
+          );
+      });
+      console.log("Final Approver List : ", approverList);
+
+      setApproverList(approverList);
+    }
+  }
   const fetchAllUserGroupData = async () => {
     let allgroup_data = await getAllGroupDetails();
     console.log("All User Group Details Data : ", allgroup_data);
@@ -326,6 +354,7 @@ const JobAssign = () => {
     fetchAllUserGroupData();
     fetchAllCalendarEvents();
     fetchAllJobs();
+    getAllApprover();
   }, []);
 
   useEffect(() => {
@@ -981,7 +1010,7 @@ const JobAssign = () => {
     const repeatInterval_value = repeatInterval;
     const repeatHour_value = repeatHour;
     const repeatMinute_value = repeatMinute;
-    const repeatTill_value = repeatJobDate;
+    const repeatTill_value = dayjs(repeatJobDate).add(1,'day'); //to include the day including the day it was selected
     console.log("WeekDay Selected : ", weekdays); //By default set to 6 i.e excluding sunday
     console.log("Last Scheduled formatted Start Time : ", lastStartTime);
     console.log("Last Scheduled formatted Stop Time : ", lastStopTime);
@@ -1121,9 +1150,9 @@ const JobAssign = () => {
       console.log("Error in pushing jobs to the database," + e);
     }
 
-    console.log(count, finalRepeatableJobsArray?.length);
+    console.log(pushedData.length, finalRepeatableJobsArray?.length);
 
-    if (count=== finalRepeatableJobsArray.length) {
+    if (pushedData.length=== finalRepeatableJobsArray.length) {
       setSeverityText("Data saved successfully!");
       setSeverityType("success");
     } else {
