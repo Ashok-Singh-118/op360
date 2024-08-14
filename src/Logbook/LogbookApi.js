@@ -5,9 +5,9 @@ const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
 const getTenantID = () => {
-  const env_tenant=process.env.REACT_APP_TENANTID;
-    console.log('Tenant Varaible from env : ',env_tenant)
-    const encryptedTenant= sessionStorage.getItem(env_tenant);
+  const env_tenant = process.env.REACT_APP_TENANTID;
+  console.log("Tenant Varaible from env : ", env_tenant);
+  const encryptedTenant = sessionStorage.getItem(env_tenant);
   const tenant = decryptTokenId(encryptedTenant);
   console.log("Current Tenant ID : ", tenant);
   return tenant;
@@ -206,7 +206,7 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
 };
 
 export const SaveTransaction = async (requestBody) => {
-  requestBody.tenantid = decryptTokenId(sessionStorage.getItem("tenantId"));
+  requestBody.tenantid = getTenantID();
   console.log("SaveTransaction::", JSON.stringify(requestBody));
   try {
     const response = await axios.post(
@@ -245,7 +245,7 @@ export const getRestData = async (url) => {
 };
 
 export const getFormInfoByFormName = async (formName) => {
-  const tenant = sessionStorage.getItem("tenantId");
+  const tenant = getTenantID();
   const tenantid = decryptTokenId(tenant);
 
   const url = `http://localhost:8079/logbook/forminfo/${formName}/${tenantid}`;

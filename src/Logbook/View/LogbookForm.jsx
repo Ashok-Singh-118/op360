@@ -616,7 +616,7 @@ function findCellValue(cellId, elem, gridData) {
         }
       }
       if (cellId.startsWith("lv_user.userID")) {
-        return "'" + decryptTokenId(sessionStorage.getItem("username")) + "'";
+        return "'" + getTenantID().userId + "'";
       }
     }
   }
@@ -972,7 +972,7 @@ const handleSaveClose = async (
     const groupType = localStorage.getItem("groupType");
 
     if (jobId[0] === "J" && location === "/workflow/performer") {
-      const tenantid = decryptTokenId(sessionStorage.getItem("tenantId"));
+      const tenantid = getTenantID().tenant;
       const activity = {
         actualstop: new Date(),
         status:
@@ -987,10 +987,14 @@ const handleSaveClose = async (
       console.log("res => ", res);
     }
 
-    localStorage.removeItem("jobId");
-    localStorage.removeItem("activityId");
-    localStorage.removeItem("formName");
-    localStorage.removeItem("versionNumber");
+    localStorage.removeItem("approver");
+    localStorage.removeItem("location");
+    localStorage.removeItem("groupType");
+
+    localStorage.removeItem(process.env.REACT_APP_JOBID);
+    localStorage.removeItem(process.env.REACT_APP_ACTIVITYID);
+    localStorage.removeItem(process.env.REACT_APP_FORMNAME);
+    localStorage.removeItem(process.env.REACT_APP_VERSIONNUMBER);
     navigate(-1);
   }
 };
@@ -1425,15 +1429,30 @@ const handleChangeRowsPerPageRemarksTable = (
 //   versionNumber,
 //   transactionData,
 // }) {
+const getTenantID = () => {
+  const env_tenant = process.env.REACT_APP_TENANTID;
+  console.log("Tenant Varaible from env : ", env_tenant);
+  const encryptedTenant = sessionStorage.getItem(env_tenant);
+  const tenant = decryptTokenId(encryptedTenant);
+  console.log("Current Tenant ID : ", tenant);
+
+  const userId = decryptTokenId(
+    sessionStorage.getItem(process.env.REACT_APP_USERID)
+  );
+  console.log("userId", userId);
+  return { tenant, userId };
+};
 function LogbookForm() {
   const navigate = useNavigate();
   // const { state } = useLocation();
   // console.log(state);
-  const jobId = localStorage.getItem("jobId");
-  const activityId = localStorage.getItem("activityId");
-  const userId = decryptTokenId(sessionStorage.getItem("username"));
-  const formName = localStorage.getItem("formName");
-  const versionNumber = localStorage.getItem("versionNumber");
+  const jobId = localStorage.getItem(process.env.REACT_APP_JOBID);
+  const activityId = localStorage.getItem(process.env.REACT_APP_ACTIVITYID);
+  const userId = getTenantID().userId;
+  const formName = localStorage.getItem(process.env.REACT_APP_FORMNAME);
+  const versionNumber = localStorage.getItem(
+    process.env.REACT_APP_VERSIONNUMBER
+  );
   // const transactionData = state.transactionData;
   const pageUrl = "please remove this variable";
 
