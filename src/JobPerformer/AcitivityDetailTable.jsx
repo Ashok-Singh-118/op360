@@ -40,6 +40,8 @@ import { styled } from "@mui/material/styles";
 
 import axios from "axios";
 import { updateJobAndActivity,getJobDetailsBasedOnJobId } from "./JobPerformerAPI";
+import { addJobDetailsInLocalStorage } from "./JobHelper";
+
 import { purple } from "@mui/material/colors";
 import {
   getAllActiveFormInfo,
