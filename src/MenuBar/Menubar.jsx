@@ -122,8 +122,8 @@ export default function MiniDrawer({ children }) {
   const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
   const [openedChild, setOpenedChild] = React.useState([]);
-  const user = sessionStorage.getItem("username");
-  const tenant = sessionStorage.getItem("tenantId");
+  const user = sessionStorage.getItem("lv_userID");
+  const tenant = sessionStorage.getItem("lv_tenantId");
   const tenantId = decryptTokenId(tenant);
   const userid = decryptTokenId(user);
   const [menuShow, setMenuShow] = React.useState(true);

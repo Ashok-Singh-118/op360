@@ -9,8 +9,8 @@ export async function getCurrentUser() {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     };
-    const tenant = sessionStorage.getItem("tenantId");
-    const user = sessionStorage.getItem("username");
+    const tenant = sessionStorage.getItem("lv_tenantId");
+    const user = sessionStorage.getItem("lv_userID");
     const tenantid = decryptTokenId(tenant);
     const userid = decryptTokenId(user);
 
@@ -31,8 +31,8 @@ export async function getCurrentUser() {
 }
 export async function getMenuDetails() {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
-    const user = sessionStorage.getItem("username");
+    const tenant = sessionStorage.getItem("lv_tenantId");
+    const user = sessionStorage.getItem("lv_userID");
     const tenantid = decryptTokenId(tenant);
     const userid = decryptTokenId(user);
 
@@ -53,7 +53,7 @@ export async function getMenuDetails() {
 
 export async function getActivityStatusCount(userlist) {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
+    const tenant = sessionStorage.getItem("lv_tenantId");
     const tenantid = decryptTokenId(tenant);
 
     const response = await axios.get(
@@ -75,9 +75,9 @@ export async function getActivityStatusCount(userlist) {
 
 export async function getNotStartedJobsCount() {
   try {
-    const tenant = sessionStorage.getItem("tenantId");
+    const tenant = sessionStorage.getItem("lv_tenantId");
     const tenantid = decryptTokenId(tenant);
-    const user = sessionStorage.getItem("username");
+    const user = sessionStorage.getItem("lv_userID");
     const userid = decryptTokenId(user);
 
     const response = await axios.get(
