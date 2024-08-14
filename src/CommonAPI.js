@@ -3,8 +3,8 @@ import { decryptTokenId } from "./helper/AuthService";
 
 export async function fetchAllotedPagesByUserId(){
     try{
-      const tenant=sessionStorage.getItem("tenantId")
-        const user=sessionStorage.getItem("username")
+      const tenant=sessionStorage.getItem("lv_tenantId");
+        const user=sessionStorage.getItem("lv_userID");
         const tenantid=decryptTokenId(tenant)
         const userid=decryptTokenId(user)
   
