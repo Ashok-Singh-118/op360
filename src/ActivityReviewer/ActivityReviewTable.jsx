@@ -32,7 +32,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import StopCircleIcon from "@mui/icons-material/StopCircle";
 import PlayCircleIcon from "@mui/icons-material/PlayCircle";
 import SendIcon from "@mui/icons-material/Send";
-import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import { addJobDetailsInLocalStorage, getJobDetailsBasedOnJobId, updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { render } from "@testing-library/react";
 import {
   getAllActiveFormInfo,
@@ -147,7 +147,8 @@ export default function ActivityReviewTable({
     localStorage.setItem("activityId", activity.activityId);
     localStorage.setItem("formName", activity.logbook);
     localStorage.setItem("versionNumber", version);
-
+    const jobdetails=await getJobDetailsBasedOnJobId(row.jobID)
+    addJobDetailsInLocalStorage(jobdetails)
     console.log("Form version", version);
     console.log("ACtive forms:", activeForms);
 

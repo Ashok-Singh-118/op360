@@ -39,7 +39,7 @@ import { Link, json, useNavigate } from "react-router-dom";
 import ConfirmationDialog from "./ConfirmationDialog";
 import Timeline from "./Timeline";
 import CustomTimeline from "./Timeline";
-import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import { addJobDetailsInLocalStorage, getJobDetailsBasedOnJobId, updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import {
   getAllActiveFormInfo,
   getAllTransactions,
@@ -140,6 +140,8 @@ export default function ApproveTable({
     localStorage.setItem("activityId", activity.activityId);
     localStorage.setItem("formName", activity.logbook);
     localStorage.setItem("versionNumber", version);
+    const jobdetails=await getJobDetailsBasedOnJobId(row.jobID)
+    addJobDetailsInLocalStorage(jobdetails)
     navigate("/workflow/LogbookForm");
 
     // navigate({pathname:"/LogbookForm",
