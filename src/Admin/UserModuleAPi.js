@@ -41,7 +41,7 @@ export const getAllUserGroupsData = async () => {
   
   export const fetchAllUsers = async () => {
     try {
-      const response = await axios.get(`http://localhost:8082/usermodule/allusersbytenantid/${decryptTokenId(sessionStorage.getItem("tenantId"))}`, {
+      const response = await axios.get(`http://localhost:8082/usermodule/allusersbytenantid/${getTenantID()}`, {
         headers: {
           ////Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
