@@ -39,7 +39,7 @@ import { Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import axios from "axios";
-import { updateJobAndActivity } from "./JobPerformerAPI";
+import { updateJobAndActivity,addJobDetailsInLocalStorage,getJobDetailsBasedOnJobId } from "./JobPerformerAPI";
 import { purple } from "@mui/material/colors";
 import {
   getAllActiveFormInfo,
@@ -131,6 +131,8 @@ export default function ActivityDetailTable({
     localStorage.setItem("location", location.pathname);
     localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
+    const jobdetails=await getJobDetailsBasedOnJobId(row.jobid)
+    addJobDetailsInLocalStorage(jobdetails)
     navigate("/workflow/LogbookForm");
 
     //{   state: {
