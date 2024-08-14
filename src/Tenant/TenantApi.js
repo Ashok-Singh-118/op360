@@ -68,7 +68,7 @@ export const userSignUpApi = async (formData) => {
 export const getUserByTenantIdApi = async () => {
   try {
     const url = `http://${UserGroup}/users/user/${decryptTokenId(
-      sessionStorage.getItem("tenantId")
+      sessionStorage.getItem("lv_tenantId")
     )}`;
     console.log("Fetching user data from URL:", url);
     const response = await fetch(url, {
