@@ -43,12 +43,15 @@ import EllipsisText from "../Dashboard/EllipsisText";
 import { decryptTokenId } from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
 import { ProgressBar } from "primereact/progressbar";
-import { changeUserPassword, getAllUsersData, getTransactionsDataByUserId } from "../Admin/UserModuleAPi";
+import {
+  changeUserPassword,
+  getAllUsersData,
+  getTransactionsDataByUserId,
+} from "../Admin/UserModuleAPi";
 import { Dialog } from "primereact/dialog";
 import { FloatLabel } from "primereact/floatlabel";
 import { Password } from "primereact/password";
 import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
-
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -107,34 +110,38 @@ export default function UserOverview() {
   //   "http://localhost:8082/usermodule/gettransactionbyuseridandtenantid?userId=";
 
   // const [changePasswordDialog,setChangePaswordDialog]=useState(false)
-  const [changePassowordDialogvisible, setChangePassowordDialogVisible] =useState(false);
-  const [changePasswordData,setChangePasswordData]=useState({userData:{},passwordData:'',confirmPasswordData:''})
+  const [changePassowordDialogvisible, setChangePassowordDialogVisible] =
+    useState(false);
+  const [changePasswordData, setChangePasswordData] = useState({
+    userData: {},
+    passwordData: "",
+    confirmPasswordData: "",
+  });
   // const [changePasswordDialogData,setChangePasswordDialogData]=useState({})
-  const [transactionsDialog,setTransactionsDialog]=useState(false)
-  const [transactionsDialogData,setTransactionsDialogData]=useState({})
+  const [transactionsDialog, setTransactionsDialog] = useState(false);
+  const [transactionsDialogData, setTransactionsDialogData] = useState({});
   const [expandedRows, setExpandedRows] = useState(null);
-  const env_userId=process.env.REACT_APP_USERID;
+  const env_userId = process.env.REACT_APP_USERID;
 
   useEffect(() => {
     const fetchData = async () => {
       setLoader(true);
 
-      const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
+      const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
       const responseData = await getAllUsersData(currentUser);
-      if(!responseData)
-      {
-        toast.current.show({severity:'error', summary: 'Error', life: 3000});
+      if (!responseData) {
+        toast.current.show({ severity: "error", summary: "Error", life: 3000 });
         setLoader(false);
         return;
       }
-           const modifiedPayload = responseData.map((row, idx) => {
-            row = { ...row, avatarBgColor: newColors[idx % 2] };
-            return row;
-          });
-          console.log('Modified Rows : ', modifiedPayload )
-          setRows(modifiedPayload);
-          // console.log("userDate", responseData);
-          setLoader(false);
+      const modifiedPayload = responseData.map((row, idx) => {
+        row = { ...row, avatarBgColor: newColors[idx % 2] };
+        return row;
+      });
+      console.log("Modified Rows : ", modifiedPayload);
+      setRows(modifiedPayload);
+      // console.log("userDate", responseData);
+      setLoader(false);
 
       // const options = {
       //   method: "GET",
@@ -583,8 +590,6 @@ export default function UserOverview() {
   //   );
   // };
 
-
-
   // const changePasswordClickHandler = () => {
   //   isChangePasswordClicked = true;
 
@@ -641,10 +646,6 @@ export default function UserOverview() {
   //     </Button>
   //   );
   // };
-
-
-
-
 
   // const userNameWithAvater = () => {
   //   return (
@@ -726,43 +727,42 @@ export default function UserOverview() {
   //*For  Logs of the user i.e transactionData
   const renderTransactionLogButton = (rowData) => {
     return (
-        <Button 
-            // label="Log" 
-            rounded
-             icon="pi pi-file"          // Add the PrimeIcon for a lock
-      severity="info"
-            onClick={() => handleTransactions(rowData)} 
-        />
+      <Button
+        // label="Log"
+        rounded
+        icon="pi pi-file" // Add the PrimeIcon for a lock
+        severity="info"
+        onClick={() => handleTransactions(rowData)}
+      />
     );
-};
+  };
 
-const handleTransactions = async(rowData) => {
+  const handleTransactions = async (rowData) => {
     console.log(rowData); // This will log the entire row data related to the button
-    const userTransactions=await getTransactionsDataByUserId(rowData.userId)
+    const userTransactions = await getTransactionsDataByUserId(rowData.userId);
     console.log(userTransactions);
-    if(userTransactions)
-    {
-      setTransactionsDialogData(userTransactions)
-      setTransactionsDialog(true)
+    if (userTransactions) {
+      setTransactionsDialogData(userTransactions);
+      setTransactionsDialog(true);
     }
+  };
 
-};
+  const rowExpansionTemplate = (data) => {
+    console.log("Current Transaction Data:", data);
+    const oldData = JSON.parse(data.olddata);
+    console.log("Old Transaction : ", oldData);
+    const newData = JSON.parse(data.newdata);
 
-const rowExpansionTemplate = (data) => {
-  console.log("Current Transaction Data:", data);
-  const oldData = JSON.parse(data.olddata);
-  console.log("Old Transaction : ",oldData)
-  const newData = JSON.parse(data.newdata);
-
-  return (
-    <div>
-        <Grid container sx={{ border: "1px solid #eeeeee" }}>
+    return (
+      <div>
+        <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
           <Grid
             container
             sx={{
               justifyContent: "center",
               padding: "0.7rem 1rem",
               borderBottom: "1px solid #eeeeee",
+              background: "#e0e0e0",
             }}
             item
             xs={12}
@@ -826,7 +826,13 @@ const rowExpansionTemplate = (data) => {
             <>
               {" "}
               {oldData.group
-                ? oldData.group.map((gr) => <Tag rounded value={gr.groupName}></Tag>)
+                ? oldData.group.map((gr) => (
+                    <Tag
+                      style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
+                      rounded
+                      value={gr.groupName}
+                    ></Tag>
+                  ))
                 : ""}
             </>
           </Grid>
@@ -968,7 +974,7 @@ const rowExpansionTemplate = (data) => {
                   <Tag
                     rounded
                     severity="success"
-                    style={{ marginRight: "0.5rem" }}
+                    style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
                     value={page.aliasName}
                   ></Tag>
                 ))
@@ -977,7 +983,7 @@ const rowExpansionTemplate = (data) => {
         </Grid>
 
         <br />
-        <Grid sx={{ border: "1px solid #f5f5f5" }} container>
+        <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
           <Grid
             item
             xs={12}
@@ -986,6 +992,7 @@ const rowExpansionTemplate = (data) => {
               justifyContent: "center",
               padding: "0.7rem 1rem",
               borderBottom: "1px solid #eeeeee",
+              background: "#e0e0e0",
             }}
           >
             <Typography sx={{ fontWeight: "bold" }}>NEW DATA</Typography>
@@ -1047,7 +1054,13 @@ const rowExpansionTemplate = (data) => {
             <>
               {" "}
               {newData.group
-                ? newData.group.map((gr) => <Tag rounded value={gr.groupName}></Tag>)
+                ? newData.group.map((gr) => (
+                    <Tag
+                      style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
+                      rounded
+                      value={gr.groupName}
+                    ></Tag>
+                  ))
                 : ""}
             </>
           </Grid>
@@ -1189,7 +1202,7 @@ const rowExpansionTemplate = (data) => {
                   <Tag
                     rounded
                     severity="success"
-                    style={{ marginRight: "0.5rem" }}
+                    style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
                     value={page.aliasName}
                   ></Tag>
                 ))
@@ -1197,68 +1210,81 @@ const rowExpansionTemplate = (data) => {
           </Grid>
         </Grid>
       </div>
-  );
-};
+    );
+  };
 
-const allowExpansion = (rowData) => {
-  return rowData.orders?.length > 0;
-};
+  const allowExpansion = (rowData) => {
+    return rowData.orders?.length > 0;
+  };
 
+  //*for change password
+  const renderChangePassword = (rowData) => {
+    return (
+      <Button
+        rounded
+        // label="Change Password"
+        icon="pi pi-key" // Add the PrimeIcon for a lock
+        severity="warning"
+        onClick={() => changePasswordClickHandler(rowData)} // Handle the click event
+        // className="p-button-primary" // Optional: Add your desired button style
+      />
+    );
+  };
+  const changePasswordClickHandler = (rowData) => {
+    console.log("change password clicked : ", rowData);
+    setChangePasswordData({ ...changePasswordData, userData: rowData });
+    setChangePassowordDialogVisible(true);
+  };
 
-
-
-
-//*for change password 
-const renderChangePassword = (rowData) => {
-  return (
-    <Button
-    rounded
-      // label="Change Password" 
-      icon="pi pi-key"          // Add the PrimeIcon for a lock
-      severity="warning"
-      onClick={() =>changePasswordClickHandler(rowData)} // Handle the click event
-      // className="p-button-primary" // Optional: Add your desired button style
-    />
-  );
-};
-const changePasswordClickHandler=(rowData)=>
-  {
-     console.log("change password clicked : ",rowData);
-     setChangePasswordData({...changePasswordData,userData:rowData})
-     setChangePassowordDialogVisible(true)
-  }
-
-  const handlePasswordChange=async()=>
-  {
-    console.log('handlePasswordChange() called : ',changePasswordData)
-    if(changePasswordData.passwordData===''||changePasswordData.confirmPasswordData==='')
-    {
-      toast.current.show({severity:'error', summary: 'Error', detail:'Fill the required data !', life: 3000});
+  const handlePasswordChange = async () => {
+    console.log("handlePasswordChange() called : ", changePasswordData);
+    if (
+      changePasswordData.passwordData === "" ||
+      changePasswordData.confirmPasswordData === ""
+    ) {
+      toast.current.show({
+        severity: "error",
+        summary: "Error",
+        detail: "Fill the required data !",
+        life: 3000,
+      });
       return;
     }
-    if(changePasswordData.passwordData!==changePasswordData.confirmPasswordData)
-    {
-      toast.current.show({severity:'error', summary: 'Error', detail:'Password does not match !', life: 3000});
+    if (
+      changePasswordData.passwordData !== changePasswordData.confirmPasswordData
+    ) {
+      toast.current.show({
+        severity: "error",
+        summary: "Error",
+        detail: "Password does not match !",
+        life: 3000,
+      });
       return;
     }
-    const updatedpassword=changePasswordData.passwordData
-    const updatedUser={...changePasswordData.userData,password:updatedpassword}
-    console.log('Final Updated User : ',updatedUser)
-     const  userData=await changeUserPassword(updatedUser)
-     if(userData)
-     {
-      toast.current.show({severity:'success', summary: 'Success', detail:'Password changed successfully!', life: 3000});
-      setChangePassowordDialogVisible(false)
-      setChangePasswordData({userData:{},passwordData:'',confirmPasswordData:''})
-     }
-     else{
-      toast.current.show({severity:'error', summary: 'Error', life: 3000});
-     }
-
-
-
-  }
-
+    const updatedpassword = changePasswordData.passwordData;
+    const updatedUser = {
+      ...changePasswordData.userData,
+      password: updatedpassword,
+    };
+    console.log("Final Updated User : ", updatedUser);
+    const userData = await changeUserPassword(updatedUser);
+    if (userData) {
+      toast.current.show({
+        severity: "success",
+        summary: "Success",
+        detail: "Password changed successfully!",
+        life: 3000,
+      });
+      setChangePassowordDialogVisible(false);
+      setChangePasswordData({
+        userData: {},
+        passwordData: "",
+        confirmPasswordData: "",
+      });
+    } else {
+      toast.current.show({ severity: "error", summary: "Error", life: 3000 });
+    }
+  };
 
   const renderGroups = (rowData) => {
     const groups = rowData?.group[0]?.groupName;
@@ -1647,7 +1673,6 @@ const changePasswordClickHandler=(rowData)=>
 
         {/* TransactionsDialog */}
         <Dialog
-          
           visible={transactionsDialog}
           style={{ width: "80vw" }}
           onHide={() => {
@@ -1656,22 +1681,22 @@ const changePasswordClickHandler=(rowData)=>
           }}
         >
           <div>
-
-          <DataTable
-  value={transactionsDialogData}
-  expandedRows={expandedRows}
-  onRowToggle={(e) => setExpandedRows(e.data)}
-  rowExpansionTemplate={rowExpansionTemplate}
-  dataKey="transaction_id"
-  header="Transactions"
->
-  <Column expander/>
-  <Column field="transaction_id" header="Transaction ID" sortable />
-  <Column field="timestamp" header="Time" sortable />
-  <Column field="modified_by" header="Modified By" sortable />
-  <Column field="data" header="Information Modified" sortable />
-</DataTable>
-
+            <DataTable
+              className="UserInfoTableStyle dataTableStyle HeaderColor"
+              value={transactionsDialogData}
+              expandedRows={expandedRows}
+              onRowToggle={(e) => setExpandedRows(e.data)}
+              rowExpansionTemplate={rowExpansionTemplate}
+              dataKey="transaction_id"
+              header="Transactions"
+              stripedRows
+            >
+              <Column expander />
+              <Column field="transaction_id" header="Transaction ID" sortable />
+              <Column field="timestamp" header="Time" sortable />
+              <Column field="modified_by" header="Modified By" sortable />
+              <Column field="data" header="Information Modified" sortable />
+            </DataTable>
           </div>
         </Dialog>
       </div>
