@@ -67,6 +67,8 @@ export default function SelfJobCreation() {
   /**
    * ***************************All useStates here **********************************
    */
+  const env_userId=process.env.REACT_APP_USERID;
+
   const navigate = useNavigate();
 
   const [assetIdScan, setAssetIdScan] = useState("");
@@ -163,7 +165,7 @@ export default function SelfJobCreation() {
   const fetchAllActiveForms = async () => {
     console.log("fetchAllActiveForms() called");
     // const userId='info@greenwave.co.in'
-    let userId = sessionStorage.getItem("username");
+    let userId = sessionStorage.getItem(env_userId);
     userId=decryptTokenId(userId)
     console.log("Current UserId : ", userId);
 
@@ -337,7 +339,7 @@ export default function SelfJobCreation() {
     
 
 
-    const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+    const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber
       ,currentUser)
      if(!pendingLogBookFormDetails)
@@ -392,7 +394,7 @@ export default function SelfJobCreation() {
     }
 
     // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it wil change dynamically
-    setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem("username")));
+    setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem(env_userId)));
     // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
   }
 
@@ -402,7 +404,7 @@ export default function SelfJobCreation() {
     setBooleanSelfApproved(event.target.checked);
     if (checked) {
       // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
-      setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem("username")));
+      setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem(env_userId)));
       // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
     } else {
       setCurrentLogbookApprover("");
@@ -471,7 +473,7 @@ export default function SelfJobCreation() {
       currentLogbookInfo.formName,
       currentLogbookInfo.versionNumber,
       // "info@greenwave.co.in",
-      decryptTokenId(sessionStorage.getItem("username")),
+      decryptTokenId(sessionStorage.getItem(env_userId)),
       currentLogbookApprover,
       "Started"
     );

@@ -95,6 +95,8 @@ const style = {
 };
 
 const JobAssign = () => {
+
+  const env_userId=process.env.REACT_APP_USERID;
   // const theme = useTheme();
   // const colors = tokens(theme.palette.mode);
 
@@ -235,8 +237,8 @@ const JobAssign = () => {
   const fetchAllCalendarEvents = async () => {
     console.log("fetchAllCalendarEvents() called");
     // let userId='info@greenwave.co.in'
-    let userId = sessionStorage.getItem("username");
-    userId = decryptTokenId(sessionStorage.getItem("username"));
+    let userId = sessionStorage.getItem(env_userId);
+    userId = decryptTokenId(sessionStorage.getItem(env_userId));
     console.log("Current Session UserId : ", userId);
     let eventsList = await getAllCalendarAssignedEvents(userId);
     console.log("eventsList", eventsList);
@@ -746,7 +748,7 @@ const JobAssign = () => {
       "J" + dayjs().format("YYYYMMDDTHHmmssSSS"),
       null,
       // "info@greenwave.co.in", //This wiil further be changed dynamically
-      decryptTokenId(sessionStorage.getItem("username")),
+      decryptTokenId(sessionStorage.getItem(env_userId)),
       approver,
       dayjs(fromdate).format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
       dayjs(todate).format("YYYY-MM-DDTHH:mm:ss.SSSZ"),

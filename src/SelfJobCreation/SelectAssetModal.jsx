@@ -50,6 +50,9 @@ export default function SelectAssetModal({
   setPendingJobDetailsForSelectedAsset,
   allActiveFormsMap,
 }) {
+  
+  const env_userId=process.env.REACT_APP_USERID;
+
   const [selectedAsset, setSelectedAsset] = useState("");
   const [assetTreeData, setAssetTreeData] = useState(null);
   const [selectedLogbook, setSelectedLogbook] = useState("");
@@ -124,7 +127,7 @@ export default function SelectAssetModal({
           );
           setCurrentLogbookInfo(allActiveFormsMap.get(currentLogbook));
           const formDetails=allActiveFormsMap.get(currentLogbook)
-          const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+          const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
     console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
     if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
@@ -176,7 +179,7 @@ export default function SelectAssetModal({
     const formDetails = allActiveFormsMap.get(key);
     console.log("formDetails", formDetails);
    
-    const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+    const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
     console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
     if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
