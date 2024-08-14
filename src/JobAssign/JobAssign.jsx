@@ -61,6 +61,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 import { duration } from "moment/moment";
 import {
+  fetchAllUsers,
   getAllGroupDetails,
   getAllUserGroupsData,
 } from "../Admin/UserModuleAPi";
@@ -293,6 +294,33 @@ const JobAssign = () => {
       setfilteredEventsList(filteredEvents);
     }
   };
+  function createUserDropdown(userName, userValue) {
+    return {
+      userName: userName,
+      userValue: userValue,
+    };
+  }
+  const  getAllApprover=async() =>{
+    console.log("getAllApprover()");
+    const userList = await fetchAllUsers();
+    console.log("User List from API : ", userList);
+    if (userList) {
+      setAllUsersData(userList);
+    }
+
+    if (userList) {
+      let approverList = [];
+      userList?.forEach((user) => {
+        if (user.allotedPages.some((data)=>data?.page?.toLowerCase()==='job reviewer'))
+          approverList.push(
+            createUserDropdown("(" + user.userName + ")", user.userId)
+          );
+      });
+      console.log("Final Approver List : ", approverList);
+
+      setApproverList(approverList);
+    }
+  }
   const fetchAllUserGroupData = async () => {
     let allgroup_data = await getAllGroupDetails();
     console.log("All User Group Details Data : ", allgroup_data);
@@ -326,6 +354,7 @@ const JobAssign = () => {
     fetchAllUserGroupData();
     fetchAllCalendarEvents();
     fetchAllJobs();
+    getAllApprover();
   }, []);
 
   useEffect(() => {
