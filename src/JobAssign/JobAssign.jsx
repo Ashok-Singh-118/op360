@@ -1040,6 +1040,7 @@ const JobAssign = () => {
     );
 
     let finalRepeatableJobsArray = [];
+    let jobcount=0;
     while (futureJobStartTime.isBefore(repeatTill_value)) {
       console.log(
         "Previous futureJobStartTime : ",
@@ -1112,8 +1113,9 @@ const JobAssign = () => {
       console.log("Next iteration futureJobStartTime : ", futureJobStartTime);
       // if(futureJobStartTime.isBefore(repeatTill_value)&&futureJobStopTime.isBefore(repeatTill_value))
       if (futureJobStartTime.isBefore(repeatTill_value)) {
+        count=count+1;
         await new Promise((resolve) => setTimeout(resolve, 10));
-        let currentnewJob = createNewJob(futureJobStartTime, futureJobStopTime);
+        let currentnewJob = createNewJob(futureJobStartTime, futureJobStopTime,jobcount);
         console.log("Current new Job : ", currentnewJob);
         finalRepeatableJobsArray.push(currentnewJob);
       }
@@ -1167,7 +1169,7 @@ const JobAssign = () => {
     // return true;
   };
 
-  const createNewJob = (futureJobStartTime, futureJobStopTime) => {
+  const createNewJob = (futureJobStartTime, futureJobStopTime,jobcount) => {
     console.log(
       "CreateNewJob() : ",
       futureJobStartTime.format("YYYY-MM-DDTHH:mm"),
@@ -1183,6 +1185,7 @@ const JobAssign = () => {
       "YYYY-MM-DDTHH:mm:ss.SSSZ"
     );
     copyJob.jobID = "J" + dayjs().format("YYYYMMDDTHHmmssSSS");
+    copyJob.jobName=copyJob.jobName+jobcount
     console.log(
       "copyJob after just changing the main start and stop : ",
       copyJob

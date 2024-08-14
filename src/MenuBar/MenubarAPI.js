@@ -113,7 +113,7 @@ export async function getTasksToReviewCount() {
   try {
     const response = await fetch(
       "http://localhost:8095/tasks/alltasks?tenantId=" +
-        decryptTokenId(sessionStorage.getItem("tenantId")),
+        decryptTokenId(sessionStorage.getItem(REACT_APP_TENANTID)),
       options
     );
 

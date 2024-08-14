@@ -23,7 +23,7 @@ export function setLocalVariablesForSelfJob(
     localStorage.setItem(env_approver_key,reviewer)
     localStorage.setItem(env_status_key,status)
 
-    localStorage.setItem(env_jobstart_time,jobstarttime)
-    localStorage.setItem(env_jobstop_time,jobendtime)
-    localStorage.setItem(env_reviewer_starttime,reviewerstarttime)
+    localStorage.setItem(env_jobstart_time,jobstarttime ?? '')
+    localStorage.setItem(env_jobstop_time,jobendtime ?? '')
+    localStorage.setItem(env_reviewer_starttime,reviewerstarttime ?? '')
 }
