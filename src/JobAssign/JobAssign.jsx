@@ -1123,7 +1123,7 @@ const JobAssign = () => {
 
     console.log(count, finalRepeatableJobsArray?.length);
 
-    if (pushedData?.length === finalRepeatableJobsArray.length) {
+    if (count=== finalRepeatableJobsArray.length) {
       setSeverityText("Data saved successfully!");
       setSeverityType("success");
     } else {

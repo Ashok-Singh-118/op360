@@ -88,7 +88,8 @@ export default function TaskMaster() {
 
   const newColors = ["#ff6f00", "#0097a7"];
   const getTenantID = () => {
-    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const env_tenant = process.env.REACT_APP_TENANTID;
+    const encryptedTenant = sessionStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
     console.log("Current Tenant ID : ", tenant);
     return tenant;
@@ -156,9 +157,9 @@ export default function TaskMaster() {
     };
 
     const fetchData = async () => {
+      const tenantId = getTenantID();
       await fetch(
-        "http://localhost:8082/usermodule/allusersbytenantid/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/allusersbytenantid/" + tenantId,
         options
       )
         .then((resp) => resp.json())
@@ -189,9 +190,9 @@ export default function TaskMaster() {
     };
 
     const fetchAllGroups = async () => {
+      const tenantId = getTenantID();
       await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/getallgroupdetails/" + tenantId,
         options
       )
         .then((resp) => resp.json())
@@ -244,11 +245,8 @@ export default function TaskMaster() {
     };
 
     const fetchAllAssetGroups = async () => {
-      await fetch(
-        "http://localhost:8088/api/assetgroups/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
-        options
-      )
+      const tenantId = getTenantID();
+      await fetch("http://localhost:8088/api/assetgroups/" + tenantId, options)
         .then((resp) => resp.json())
         .then((data) => {
           setAllAssetGroups(data);
