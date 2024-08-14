@@ -39,7 +39,7 @@ import { Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import axios from "axios";
-import { updateJobAndActivity,addJobDetailsInLocalStorage,getJobDetailsBasedOnJobId } from "./JobPerformerAPI";
+import { updateJobAndActivity,getJobDetailsBasedOnJobId } from "./JobPerformerAPI";
 import { purple } from "@mui/material/colors";
 import {
   getAllActiveFormInfo,
