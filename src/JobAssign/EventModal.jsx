@@ -645,14 +645,14 @@ export default function EventModal({
 
 {/* for job that is sentforApproval or some other status */}
 
-{eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() !== 'completed' && eventJobDetails.jobStatus.toLowerCase() !== 'started'&& (
+{/* {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() !== 'completed' && eventJobDetails.jobStatus.toLowerCase() !== 'started'&& eventJobDetails.jobStatus.toLowerCase() !== 'started'&&(
   // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
   //   Job has completed !
   // </Typography>
   <div style={{paddingBottom :'1rem'}}>
   <Chip   variant="contained" label='Job is busy !' color='error'></Chip>
   </div>
-)}
+)} */}
 
 
         <Grid container spacing={2}>
