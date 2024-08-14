@@ -212,7 +212,7 @@ const JobAssign = () => {
     setCopytoallperformer(false);
     setAssetDataFromDb();
     setAllGroupedUsersData([]);
-    setAllUsersData([]);
+    // setAllUsersData([]);
     setPriority("");
     setWeekdays("7");
 
@@ -1010,7 +1010,7 @@ const JobAssign = () => {
     const repeatInterval_value = repeatInterval;
     const repeatHour_value = repeatHour;
     const repeatMinute_value = repeatMinute;
-    const repeatTill_value = repeatJobDate;
+    const repeatTill_value = dayjs(repeatJobDate).add(1,'day'); //to include the day including the day it was selected
     console.log("WeekDay Selected : ", weekdays); //By default set to 6 i.e excluding sunday
     console.log("Last Scheduled formatted Start Time : ", lastStartTime);
     console.log("Last Scheduled formatted Stop Time : ", lastStopTime);
@@ -1150,9 +1150,9 @@ const JobAssign = () => {
       console.log("Error in pushing jobs to the database," + e);
     }
 
-    console.log(count, finalRepeatableJobsArray?.length);
+    console.log(pushedData.length, finalRepeatableJobsArray?.length);
 
-    if (count=== finalRepeatableJobsArray.length) {
+    if (pushedData.length=== finalRepeatableJobsArray.length) {
       setSeverityText("Data saved successfully!");
       setSeverityType("success");
     } else {

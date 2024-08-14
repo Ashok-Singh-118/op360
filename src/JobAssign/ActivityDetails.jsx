@@ -425,6 +425,7 @@ const handleSnackBarClose = (event, reason) => {
     console.log("Current User Group Map : ", userGroupMap);
     const fetched_performerList = [];
     const fetched_approverList = [];
+    console.log("All Users Data : ",allUsersData)
 
       allUsersData.forEach((user) => {
         if (user.allotedPages.some((data)=>data.page.toLowerCase()==='performer'))
