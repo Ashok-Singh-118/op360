@@ -113,11 +113,13 @@ export default function UserOverview() {
   const [transactionsDialog,setTransactionsDialog]=useState(false)
   const [transactionsDialogData,setTransactionsDialogData]=useState({})
   const [expandedRows, setExpandedRows] = useState(null);
+  const env_userId=process.env.REACT_APP_USERID;
 
   useEffect(() => {
     const fetchData = async () => {
       setLoader(true);
-      const currentUser=decryptTokenId(sessionStorage.getItem("username"))
+
+      const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
       const responseData = await getAllUsersData(currentUser);
       if(!responseData)
       {

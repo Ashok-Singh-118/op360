@@ -3,7 +3,9 @@ import { decryptTokenId } from "../helper/AuthService";
 
 const getTenantID=()=>
   {
-    const encryptedTenant= sessionStorage.getItem("tenantId");
+    const env_tenant=process.env.REACT_APP_TENANTID;
+    console.log('Tenant Varaible from env : ',env_tenant)
+    const encryptedTenant= sessionStorage.getItem(env_tenant);
     const tenant= decryptTokenId(encryptedTenant)
     console.log('Current Tenant ID : ',tenant)
     return tenant;

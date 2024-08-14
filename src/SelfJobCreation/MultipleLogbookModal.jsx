@@ -41,7 +41,7 @@ export default function MultipleLogbookModal({
   setPendingJobDetailsForSelectedAsset,
   setOpenPendingJobDlg
 }) {
-    
+  const env_userId=process.env.REACT_APP_USERID;
     const handleDialogClose = (event, reason) => {
         if (reason !== "backdropClick") {
             setOpenMultipleLogbookModal(false);
@@ -64,7 +64,7 @@ export default function MultipleLogbookModal({
 
           setCurrentLogbookInfo(formDetails);
 
-          const currentUser=decryptTokenId(sessionStorage.getItem('username'))
+          const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
     console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
     if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)

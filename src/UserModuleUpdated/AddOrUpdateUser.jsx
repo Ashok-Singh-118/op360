@@ -103,8 +103,8 @@ export default function AddOrUpdateUser() {
   const [isGroupOrDepartmentEdit, setIsGroupOrDepartmentEdit] = useState(0); //1 means group ,2 means department
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const location = useLocation();
-
-  const user = sessionStorage.getItem("username");
+  const env_userId=process.env.REACT_APP_USERID;
+  const user = sessionStorage.getItem(env_userId);
   const current_Admin = decryptTokenId(user);
   const currentDate = dayjs().format("YYYY-MM-DD HH:mm:ss.SSS");
   // const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
