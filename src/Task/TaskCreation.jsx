@@ -777,7 +777,8 @@ export default function TaskCreation({ dbTaskDetails }) {
         ? dbTaskDetails?.status
         : "Not Ready";
 
-    const user = sessionStorage.getItem("username");
+    const env_userId = process.env.REACT_APP_USERID;
+    const user = sessionStorage.getItem(env_userId);
 
     let creator =
       dbTaskDetails?.creator !== "" &&
