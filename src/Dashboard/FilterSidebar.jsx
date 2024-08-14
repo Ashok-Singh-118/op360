@@ -8,6 +8,7 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import {
+  Box,
   Checkbox,
   Chip,
   Container,
@@ -349,7 +350,14 @@ export default function Dashboard() {
                 value={selectedLogbook}
                 onChange={handleSelectLogbookChange}
                 input={<OutlinedInput label="Select Logbook" />}
-                renderValue={(selected) => selected.join(", ")}
+                // renderValue={(selected) => selected.join(", ")}
+                renderValue={(selected) => (
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                    {selected.map((value) => (
+                      <Chip key={value} label={value} />
+                    ))}
+                  </Box>
+                )}
               >
                 <MenuItem>
                   <Checkbox
@@ -379,7 +387,14 @@ export default function Dashboard() {
                 value={selectedAsset}
                 onChange={handleSelectAssetChange}
                 input={<OutlinedInput label="Select Asset" />}
-                renderValue={(selected) => selected.join(", ")}
+                // renderValue={(selected) => selected.join(", ")}
+                renderValue={(selected) => (
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                    {selected.map((value) => (
+                      <Chip key={value} label={value} />
+                    ))}
+                  </Box>
+                )}
               >
                 <MenuItem>
                   <Checkbox
