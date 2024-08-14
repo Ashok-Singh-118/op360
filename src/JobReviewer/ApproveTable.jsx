@@ -39,7 +39,9 @@ import { Link, json, useNavigate } from "react-router-dom";
 import ConfirmationDialog from "./ConfirmationDialog";
 import Timeline from "./Timeline";
 import CustomTimeline from "./Timeline";
-import { addJobDetailsInLocalStorage, getJobDetailsBasedOnJobId, updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import {  getJobDetailsBasedOnJobId, updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import { addJobDetailsInLocalStorage } from "../JobPerformer/JobHelper";
+
 import {
   getAllActiveFormInfo,
   getAllTransactions,
