@@ -40,7 +40,8 @@ import {
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple } from "@mui/material/colors";
-import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI";
+import { reviewForSelfAssignedJob  } from "../SelfJobCreation/SelfJobCreationAPI";
+import { setLocalVariablesForSelfJob  } from "../SelfJobCreation/SelfJobHelper";
 
 const styles = {
   typography: {
@@ -131,6 +132,14 @@ export default function SelfJobTable({
     localStorage.setItem("activityId", row.activityid);
     localStorage.setItem("formName", row.formname);
     localStorage.setItem("versionNumber", row.logbookversion);
+    setLocalVariablesForSelfJob(row.jobid,
+      row.jobname,
+      row.reviewer,
+      row.status,
+      row.activitystarttime,
+      row.activityendtime,
+      row.reviewstarttime
+  )
     navigate("/workflow/LogbookForm");
 
     // navigate({pathname:"/LogbookForm",
