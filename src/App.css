@@ -188,8 +188,25 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0 !important;
 }
 
-
-
+/* carousel style */
+.p-carousel-prev{
+  margin: 0 !important;
+  /* color: white;
+    background: #a6cfef; */
+}
+.p-carousel-next {
+  margin: 0 !important;
+  /* color: white;
+  background: #a6cfef; */
+}
+/* Chip Style */
+.primereact-chip-style.p-divider.p-divider-horizontal{
+  margin:  0 0 0 0.5rem !important;
+  padding:  0 !important;
+}
+.primereact-chip-style.p-divider .p-divider-content {
+  background-color: whitesmoke !important;
+}
 
 
 /* custom scrollbar */
