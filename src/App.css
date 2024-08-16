@@ -104,6 +104,14 @@ background-color: rgb(255, 0, 0) !important;
 .HeaderColor.p-datatable .p-sortable-column .p-sortable-column-icon{
   color: white !important;
 }
+
+.HeaderColorExpandable.p-datatable .p-datatable-thead > tr > th {
+  background-color: #484a4b;
+  color: white;
+}
+.HeaderColorExpandable.p-datatable .p-sortable-column .p-sortable-column-icon{
+  color: white !important;
+}
 .p-column-filter-menu{
   margin-left: 0 !important;
 }
@@ -208,6 +216,18 @@ background-color: rgb(255, 0, 0) !important;
   background-color: whitesmoke !important;
 }
 
+/* primereact tag color */
+.p-tag-custom {
+  background-color: #f0f0f0; /* Custom default color */
+  color: #000;
+}
+/* primereact datetable paginator */
+.p-paginator .p-dropdown .p-dropdown-label{
+  padding-top: 5px !important;
+}
+.p-paginator .p-dropdown{
+  height: 2rem !important;
+}
 
 /* custom scrollbar */
 ::-webkit-scrollbar {

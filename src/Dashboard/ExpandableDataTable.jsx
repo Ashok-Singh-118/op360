@@ -5,12 +5,14 @@ import { Tag } from "primereact/tag";
 import { Toast } from "primereact/toast";
 import { ProgressBar } from "primereact/progressbar";
 import { Avatar } from "primereact/avatar";
+import { Avatar as MuiAvater } from "@mui/material";
 import { Tooltip } from "primereact/tooltip";
+import { Tooltip as MuiTooltip } from "@mui/material";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
 import TransactionTable from "./TransactionTable";
 // import LogbookViewTest from "../Logbook/View/LogbookViewTest";
-import { Card, Chip } from "@mui/material";
+import { Card, Chip, Typography } from "@mui/material";
 import EllipsisText from "./EllipsisText";
 import LViewWithProps from "../Logbook/View/LViewWithProps";
 
@@ -39,12 +41,126 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
 
   const statusActivityBodyTemplate = (rowData) => {
     return (
-      <Tag
-        style={{ fontSize: "0.7rem" }}
-        rounded
-        value={rowData.actvityStatus}
-        severity={getActivitySeverity(rowData.actvityStatus)}
-      />
+      <>
+        {/* <Tag
+          style={{ fontSize: "0.7rem" }}
+          rounded
+          value={rowData.actvityStatus}
+          severity={getActivitySeverity(rowData.actvityStatus)}
+        /> */}
+
+        {rowData.actvityStatus === "Completed" ? (
+          <MuiTooltip title="Completed" placement="right">
+            <Button
+              icon="pi pi-check"
+              rounded
+              text
+              raised
+              //size="small"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e3f2fd",
+              }}
+              aria-label="Filter"
+            />
+          </MuiTooltip>
+        ) : rowData.actvityStatus === "Rejected" ? (
+          <MuiTooltip title="Rejected" placement="right">
+            <Button
+              icon="pi pi-times"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="danger"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#fce4ec",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.actvityStatus === "Sent For Approval" ? (
+          <MuiTooltip title="Sent For Approval" placement="right">
+            <Button
+              icon="pi pi-send"
+              rounded
+              text
+              raised
+              // size="small"
+              severity="success"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e8f5e9",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.actvityStatus === "Started" ? (
+          <MuiTooltip title="Started" placement="right">
+            <Button
+              icon="pi pi-play"
+              rounded
+              text
+              raised
+              size="small"
+              severity="help"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#ede7f6",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.actvityStatus === "Review Started" ? (
+          <MuiTooltip title="Review Started" placement="right">
+            <Button
+              icon="pi pi-file-check"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="secondary"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e0e0e0",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.actvityStatus === "Not Started" ? (
+          <MuiTooltip title="Not Started" placement="right">
+            <Button
+              icon="pi pi-stopwatch"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="secondary"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e0e0e0",
+              }}
+            />
+          </MuiTooltip>
+        ) : (
+          ""
+        )}
+      </>
     );
   };
   const activityNameBodyTemplate = (jobId) => (rowData) => {
@@ -55,6 +171,18 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         onClick={() => onActivityNameClick(rowData, jobId)}
         // variant="outlined"
         // color="info"
+        icon={
+          rowData.actvityStatus === "Started" ? (
+            <i
+              className="pi pi-spin pi-spinner"
+              style={{ fontSize: "0.8rem" }}
+            ></i>
+          ) : rowData.actvityStatus === "Completed" ? (
+            <i className="pi pi-check" style={{ fontSize: "0.8rem" }}></i>
+          ) : (
+            ""
+          )
+        }
         size="small"
         label={rowData.activityName}
       />
@@ -82,6 +210,32 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     );
   };
 
+  const ScheduleStatAndStopTime = (rowData) => {
+    return (
+      <>
+        <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+          {formatDate(rowData.scheduledActivityStartTime)}
+        </p>
+        <p style={{ margin: 0, padding: 0 }}>
+          {formatDate(rowData.scheduledActivityEndTime)}
+        </p>{" "}
+      </>
+    );
+  };
+
+  const activityStatAndStopTime = (rowData) => {
+    return (
+      <>
+        <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+          {formatDate(rowData.actualActivityStartTime)}
+        </p>
+        <p style={{ margin: 0, padding: 0 }}>
+          {formatDate(rowData.actualActivityEndTime)}
+        </p>{" "}
+      </>
+    );
+  };
+
   const formatDate = (datetime) => {
     const d = isYearLessThan2000(datetime);
     if (d) {
@@ -105,7 +259,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
       <Card>
         {/* <h5>Activities for {rowData.jobName}</h5> */}
         <DataTable
-          className="HeaderColor"
+          className="HeaderColorExpandable"
           stripedRows
           value={rowData.actvityList}
         >
@@ -122,39 +276,39 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             body={logbookBodyTemplate(jobId)}
             // sortable
           />
-
-          <Column
-            field="scheduledActivityStartTime"
-            header="Activity Schedule Start Time"
-            body={(rowData) => formatDate(rowData.scheduledActivityStartTime)}
-            // sortable
-          />
-          <Column
-            field="scheduledActivityEndTime"
-            header="Activity Schedule Stop Time"
-            body={(rowData) => formatDate(rowData.scheduledActivityEndTime)}
-            // sortable
-          />
-
-          <Column
-            field="actualActivityStartTime"
-            header="Activity Start Time"
-            // sortable
-            body={(rowData) => formatDate(rowData.actualActivityStartTime)}
-          />
-          <Column
-            field="actualActivityEndTime"
-            header="Activity Stop Time"
-            body={(rowData) => formatDate(rowData.actualActivityEndTime)}
-            // sortable
-          />
-
           <Column
             field="assetName"
             header="Assets"
             // sortable
             body={assetsBodyTemplateTest}
           />
+          <Column
+            field="scheduledActivityStartTime"
+            header="Schedule Start Time vs Stop Time"
+            //body={(rowData) => formatDate(rowData.scheduledActivityStartTime)}
+            body={ScheduleStatAndStopTime}
+          />
+          {/* <Column
+            field="scheduledActivityEndTime"
+            header="Activity Schedule Stop Time"
+            body={(rowData) => formatDate(rowData.scheduledActivityEndTime)}
+            // sortable
+          /> */}
+
+          <Column
+            field="actualActivityStartTime"
+            header="Activity Start Time vs Stop Time"
+            // sortable
+            //body={(rowData) => formatDate(rowData.actualActivityStartTime)}
+            body={activityStatAndStopTime}
+          />
+          {/* <Column
+            field="actualActivityEndTime"
+            header="Activity Stop Time"
+            body={(rowData) => formatDate(rowData.actualActivityEndTime)}
+            // sortable
+          /> */}
+
           <Column
             field="actvityStatus"
             header="Status"
@@ -169,16 +323,131 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   };
   const statusBodyTemplate = (rowData) => {
     return (
-      <Tag
-        rounded
-        value={rowData.jobstatus}
-        severity={getSeverity(rowData.jobstatus)}
-      />
+      <>
+        {/* <Tag
+          rounded
+          value={rowData.jobstatus}
+          severity={getSeverity(rowData.jobstatus)}
+        /> */}
+
+        {rowData.jobstatus === "Completed" ? (
+          <MuiTooltip title="Completed" placement="right">
+            <Button
+              icon="pi pi-check"
+              rounded
+              text
+              raised
+              //size="small"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e3f2fd",
+              }}
+              aria-label="Filter"
+            />
+          </MuiTooltip>
+        ) : rowData.jobstatus === "Rejected" ? (
+          <MuiTooltip title="Rejected" placement="right">
+            <Button
+              icon="pi pi-times"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="danger"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#fce4ec",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.jobstatus === "Sent For Approval" ? (
+          <MuiTooltip title="Sent For Approval" placement="right">
+            <Button
+              icon="pi pi-send"
+              rounded
+              text
+              raised
+              // size="small"
+              severity="success"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e8f5e9",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.jobstatus === "Started" ? (
+          <MuiTooltip title="Started" placement="right">
+            <Button
+              icon="pi pi-play"
+              rounded
+              text
+              raised
+              size="small"
+              severity="help"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#ede7f6",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.jobstatus === "Review Started" ? (
+          <MuiTooltip title="Review Started" placement="right">
+            <Button
+              icon="pi pi-file-check"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="secondary"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e0e0e0",
+              }}
+            />
+          </MuiTooltip>
+        ) : (
+          ""
+        )}
+      </>
     );
   };
 
   const progressBodyTemplate = (rowData) => {
-    return <ProgressBar value={rowData.progress} showValue={true} />;
+    return (
+      <ProgressBar
+        value={rowData.progress}
+        style={{ borderRadius: "20px", height: "1rem" }} //
+        showValue={true}
+      />
+    );
+  };
+
+  const jobStartandStoptime = (rowData) => {
+    return (
+      <>
+        <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+          {renderDateTime(rowData.jobActualStartTime)}
+        </p>
+        <p style={{ margin: 0, padding: 0 }}>
+          {renderDateTime(rowData.jobActualStopTime)}
+        </p>{" "}
+      </>
+    );
   };
 
   const getSeverity = (status) => {
@@ -213,14 +482,21 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         priorityValue = rowData.priority;
         break;
       case " ":
-        severityClass = "p-tag-success";
+        severityClass = "p-tag-custom";
         priorityValue = "None"; // Change the value to 'None'
         break;
       default:
         severityClass = "";
         priorityValue = rowData.priority;
     }
-    return <Tag rounded value={priorityValue} className={severityClass} />;
+    return (
+      <Tag
+        rounded
+        value={priorityValue}
+        className={severityClass}
+        style={{ fontSize: "12px" }}
+      />
+    );
   };
 
   const performersBodyTemplate = (rowData) => {
@@ -269,7 +545,6 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         <Tooltip target={`.assets-tooltip-${rowData.jobId}`} position="bottom">
           {rowData.assets}
         </Tooltip>
-        {/* <span>{"firstAsset"}...</span> */}
 
         <span className={`assets-tooltip-${rowData.jobId}`}>
           <EllipsisText text={rowData.assets} maxWidth={"80px"}></EllipsisText>
@@ -287,10 +562,13 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
         >
           {rowData.assetName}
         </Tooltip>
-        <span className={`assets-tooltip-${rowData.activityId}`}>
+        <span
+          style={{ fontWeight: "600" }}
+          className={`assets-tooltip-${rowData.activityId}`}
+        >
           <EllipsisText
             text={rowData.assetName}
-            maxWidth={"80px"}
+            maxWidth={"120px"}
           ></EllipsisText>
         </span>
       </>
@@ -302,27 +580,75 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
       .split(" ")
       .map((name) => name.charAt(0).toUpperCase())
       .join("");
+    console.log("dateCheck", rowData.assets);
 
     return (
-      <div className="current-performer-avatar-container">
-        <Tooltip
-          target={`.current-performer-avatar-${rowData.jobId}`}
-          position="bottom"
+      <>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignContent: "center",
+            alignItems: "center",
+            columnGap: "0.25rem",
+          }}
         >
-          {rowData.currentPerformer}
-        </Tooltip>
-        <Avatar
-          shape="circle"
-          label={initials ? initials : "NA"}
-          className={`current-performer-avatar-${rowData.jobId}`}
-          style={{ backgroundColor: "#04888d", color: "#ffffff" }}
-        />
-      </div>
+          <div className="current-performer-avatar-container">
+            <Tooltip
+              target={`.current-performer-avatar-${rowData.jobId}`}
+              position="bottom"
+            >
+              {rowData.currentPerformer}
+            </Tooltip>
+            <Avatar
+              shape="circle"
+              size="normal"
+              label={initials ? initials : "NA"}
+              className={`current-performer-avatar-${rowData.jobId}`}
+              style={{
+                backgroundColor: "#04888d",
+                color: "#ffffff",
+                width: "30px",
+                height: "30px",
+                fontSize: "0.8rem",
+              }}
+            />
+          </div>
+          <div>
+            {rowData.assets === null ? (
+              ""
+            ) : (
+              <>
+                <Tooltip
+                  target={`.assets-tooltip-${rowData.jobId}`}
+                  position="bottom"
+                >
+                  {rowData.assets}
+                </Tooltip>
+
+                <span className={`assets-tooltip-${rowData.jobId}`}>
+                  <EllipsisText
+                    text={rowData.assets}
+                    maxWidth={"120px"}
+                  ></EllipsisText>
+                </span>
+              </>
+            )}
+          </div>
+          <div>
+            {rowData.currentActivity === null ? (
+              <Chip size="small" label={"NA"} />
+            ) : (
+              <Chip size="small" label={rowData.currentActivity} />
+            )}
+          </div>
+        </div>
+      </>
     );
   };
 
   const renderDateTime = (datetime) => {
-    return isYearLessThan2000(datetime) ? "----" : datetime;
+    return isYearLessThan2000(datetime) ? "---" : datetime;
   };
   const isYearLessThan2000 = (datetime) => {
     const year = new Date(datetime).getFullYear();
@@ -356,12 +682,84 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     </div>
   );
   const jobNameTemplate = (rowData) => {
+    const emailinitials = rowData.approver
+      .split("@")[0]
+      .split(".")
+      .map((name) => name.charAt(0).toUpperCase())
+      .join("");
+
     return (
-      <div className="Test">
-        <span className={`job-name-${rowData.jobId}`}>{rowData.jobName}</span>
-        <Tooltip target={`.job-name-${rowData.jobId}`} position="bottom">
-          {rowData.jobName}({rowData.jobId})
-        </Tooltip>
+      <div
+        className="Test"
+        style={{
+          display: "flex",
+          columnGap: "0.5rem",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        {/* <MuiTooltip title={rowData.approver} placement="top">
+          <MuiAvater
+            sx={{
+              width: 35,
+              height: 35,
+              fontSize: "0.9rem",
+              background: "#06B6D4",
+            }}
+          >
+            {emailinitials ? emailinitials : "NA"}
+          </MuiAvater>
+        </MuiTooltip> */}
+        <MuiTooltip
+          //title={`${rowData.approver} ${rowData.jobName} (${rowData.jobId})`}
+          title={
+            <>
+              <Typography>Approver : {rowData.approver}</Typography>
+              <Typography>Job Name : {rowData.jobName}</Typography>
+              <Typography>Job Id : {rowData.jobId}</Typography>
+            </>
+          }
+          placement="top"
+        >
+          <Chip
+            color={
+              rowData.priority === "Normal"
+                ? "success"
+                : rowData.priority === "Critical"
+                ? "error"
+                : rowData.priority === "Low"
+                ? "warning"
+                : "default"
+            }
+            label={
+              <EllipsisText
+                text={rowData.jobName}
+                maxWidth={"80px"}
+              ></EllipsisText>
+            }
+            avatar={
+              <MuiAvater
+                sx={{
+                  width: 35,
+                  height: 35,
+                  fontSize: "0.9rem",
+                  background:
+                    rowData.priority === "Normal"
+                      ? "#2e7d32"
+                      : rowData.priority === "Critical"
+                      ? "#d32f2f"
+                      : rowData.priority === "Low"
+                      ? "#ed6c02"
+                      : "gray",
+                  color: "#ffff !important",
+                }}
+              >
+                {emailinitials ? emailinitials : "NA"}
+              </MuiAvater>
+            }
+            variant="outlined"
+          />
+        </MuiTooltip>
       </div>
     );
   };
@@ -384,26 +782,29 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           removableSort
           header={header}
           value={data}
-          showGridlines
+          //showGridlines
           stripedRows
           expandedRows={expandedRows}
           onRowToggle={(e) => setExpandedRows(e.data)}
+          paginator
+          rows={5}
+          //rowsPerPageOptions={[5, 10, 25, 50]}
           // onRowExpand={onRowExpand}
           // onRowCollapse={onRowCollapse}
           rowExpansionTemplate={(rowData) =>
             rowExpansionTemplate(rowData, rowData.jobId)
           }
           dataKey="jobId"
-          className="dashboardDatatable HeaderColor"
+          className="dashboardDatatable HeaderColor primereactPaginatorStyle"
         >
           <Column expander />
 
           <Column
-            headerStyle={{ maxWidth: "10rem !important" }}
-            bodyStyle={{ maxWidth: "10rem" }}
+            headerStyle={{ maxWidth: "12rem !important" }}
+            bodyStyle={{ maxWidth: "12rem" }}
             field="jobName"
             header="Job Name"
-            sortable
+            //sortable
             body={jobNameTemplate}
           />
 
@@ -413,69 +814,70 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
 
           <Column
             field="jobScheduleStartTime"
-            headerStyle={{ maxWidth: "10rem" }}
-            bodyStyle={{ maxWidth: "10rem" }}
+            //headerStyle={{ maxWidth: "10rem" }}
+            //bodyStyle={{ maxWidth: "10rem" }}
             header="Assign Time"
             body={(rowData) => renderDateTime(rowData.jobScheduleStartTime)}
             sortable
           />
           <Column
             className="dateTimeSection"
-            field="jobActualStartTime"
-            header="Job Start Time"
-            body={(rowData) => renderDateTime(rowData.jobActualStartTime)}
-            sortable
+            // field="jobActualStartTime"
+            header="Job Start Time vs Stop Time"
+            // body={(rowData) => renderDateTime(rowData.jobActualStartTime)}
+            body={jobStartandStoptime}
+            //sortable
           />
-          <Column
+          {/* <Column
             field="jobActualStopTime"
             header="Job Stop Time"
-            body={(rowData) => renderDateTime(rowData.jobActualStopTime)}
+            body={(rowData) => renderDateTime(rowData.jobActualStartTime)}
             sortable
-          />
+          /> */}
           <Column
             field="progress"
             header="Progress"
             body={progressBodyTemplate}
-            sortable
+            //sortable
           />
-          <Column
+          {/* <Column
             field="priority"
             header="Priority"
             body={priorityBodyTemplate}
             sortable
-          />
+          /> */}
           {/* <Column field="groupId" header="Tag" sortable /> */}
-          {groupBy === "Task" && (
+          {/* {groupBy === "Task" && (
             <Column field="groupId" header="Tag" sortable />
-          )}
+          )} */}
 
-          <Column
+          {/* <Column
             field="jobElapsedTime"
             header="Elapsed Time"
             body={(rowData) => formatElapsedTime(rowData.jobElapsedTime)}
             sortable
-          />
-          <Column field="currentActivity" header="Current Activity" sortable />
+          /> */}
+          {/* <Column field="currentActivity" header="Current Activity" sortable /> */}
           <Column
             field="currentPerformer"
-            header="Current Performer"
+            header="Current Performer / Activity /Asset"
             body={currentPerformerBodyTemplate}
           />
-          <Column
+          {/* <Column
             field="assets"
             header="Assets"
             body={assetsBodyTemplate}
-          ></Column>
-          <Column
+          ></Column> */}
+          {/* <Column
             field="performers"
             header="Performers"
             body={performersBodyTemplate}
-          />
+          /> */}
           <Column
             field="jobstatus"
             header="Job Status"
             body={statusBodyTemplate}
-            sortable
+            //sortable
           />
         </DataTable>
 
