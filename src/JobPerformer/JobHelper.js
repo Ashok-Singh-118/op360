@@ -51,6 +51,6 @@ export async function addJobDetailsInLocalStorage(details)  {
   //  localStorage.setItem(performerListsKey, details.PerformerList || '');
   //  localStorage.setItem(activityListsKey, details.ActivityList || '');
   for(let key in details)
-    localStorage.getItem("lv_"+key,details[key])
+    localStorage.setItem("lv_job."+key,details[key])
   };
   
