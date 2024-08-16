@@ -614,10 +614,12 @@ function findCellValue(cellId, elem, gridData) {
         } else {
           return "'" + rowData.cellData[colNum].value + "'";
         }
+      } else {
+        return "'" + localStorage.getItem(cellId) + "'";
       }
-      if (cellId.startsWith("lv_user.userID")) {
-        return "'" + getTenantID().userId + "'";
-      }
+      // if (cellId.startsWith("lv_user")) {
+      //   return "'" + localStorage.getItem(cellId.split(".")[1]) + "'";
+      // }
     }
   }
 }
