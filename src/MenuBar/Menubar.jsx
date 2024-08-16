@@ -45,6 +45,8 @@ import {
   getPerformerStats,
   getuserbyuseridandtenantid,
 } from "../JobPerformer/JobPerformerAPI";
+import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
+import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
 
 const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
 const REACT_APP_USERID=process.env.REACT_APP_USERID
@@ -135,6 +137,8 @@ export default function MiniDrawer({ children }) {
   const [performerBadge, setPerformerBadge] = React.useState(0);
   const [assignerBadge, setAssignerBadge] = React.useState(0);
   const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); 
+  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); 
+  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); 
   
 
   const alReportsSize = async () => {
@@ -145,6 +149,20 @@ export default function MiniDrawer({ children }) {
     const tasksToReviewCount = await getTasksToReviewCount();
     setTaskReviewerBadge(tasksToReviewCount);
   };
+  const activityreviewercount=async()=>{
+    const details=await getActivitiesToReview(userid)
+    let actcount=0
+    details?.data?.map((job)=>{
+      actcount=actcount+(job?.task?.activityList?.length)
+    })
+    setActivityReviewerBadge(actcount)
+  }
+  const jobreviewercount=async()=>{
+    const details=await fetchJobsToReview(userid)
+    let jobcount=details?.data?.length
+    
+    setJobReviewerBadge(jobcount)
+  }
   //UseEffects
   React.useEffect(() => {
     fetchData();
@@ -152,6 +170,8 @@ export default function MiniDrawer({ children }) {
     fetchActivitiesCount();
     fetchJobsCount();
     taskreviewcount();
+    activityreviewercount()
+    jobreviewercount()
 
     const fetchUserDetailsByUserId = async () => {
       const currentuser = await getCurrentUser();
@@ -297,11 +317,7 @@ export default function MiniDrawer({ children }) {
                       <MuiBadge badgeContent={performerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) : item.label === "Job Assign" ? (
-                      <MuiBadge badgeContent={assignerBadge} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.label === "Reports" ? (
+                    )  : item.label === "Reports" ? (
                       <MuiBadge badgeContent={allReportsLength} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
@@ -309,7 +325,18 @@ export default function MiniDrawer({ children }) {
                       <MuiBadge badgeContent={taskReviewerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) : (
+                    ) 
+                    : item.label === "Activity Reviewer" ? (
+                      <MuiBadge badgeContent={activityReviewerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) 
+                    : item.label === "Job Reviewer" ? (
+                      <MuiBadge badgeContent={jobReviewerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) 
+                    : (
                       <FontAwesomeIcon icon={item.logo} />
                     )}
                   </ListItemIcon>
