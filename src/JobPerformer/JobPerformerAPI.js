@@ -149,25 +149,6 @@ export async function updateActivityStatus(job) {
     console.error("Error in updateActivityStatus:", error);
   }
 }
-const updateJobStatus = async (jobid) => {
-  try {
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    const user = sessionStorage.getItem(REACT_APP_USERID);
-    const tenantid = decryptTokenId(tenant);
-    const performer = decryptTokenId(user);
-
-    const response = await axios.put(
-      `http://localhost:8084/tasks/${tenantid}/updateJobStatus/${jobid}`,
-      {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      }
-    );
-    return response;
-  } catch (error) {
-    console.error("Error in updateJobStatus()", error);
-  }
-};
-
 export async function getJobDetailsBasedOnJobId (jobid)  {
   try {
     const response = await axios.get(

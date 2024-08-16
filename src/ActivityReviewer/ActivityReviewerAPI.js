@@ -25,3 +25,22 @@ export async function getActivitiesToReview(reviewer) {
        console.log("Error in getActivitiesToReview:",error) 
     }
 }
+
+export async function updateJobStatus (jobid)  {
+  try {
+    const response = await axios.put(
+      `http://localhost:8099/jobperform/updatejobstatus/${jobid}`,
+      {}, // Empty body if not needed
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Correct header setup
+          "Content-Type": "application/json",
+          
+        }
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error in updateJobStatus()", error);
+  }
+};

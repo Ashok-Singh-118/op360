@@ -42,6 +42,7 @@ import {
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple } from "@mui/material/colors";
+import { updateJobStatus } from "./ActivityReviewerAPI";
 
 const styles = {
   typography: {
@@ -276,6 +277,7 @@ export default function ActivityReviewTable({
       },
     };
     updateJobAndActivity(updatedJob);
+    approveOrRejectValue==='Completed' && updateJobStatus(job.jobID)
     setRenderTrigger(renderTrigger + 1);
   };
   const handleDownloadBlob = (file) => {

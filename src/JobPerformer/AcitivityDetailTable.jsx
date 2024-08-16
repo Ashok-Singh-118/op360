@@ -198,12 +198,15 @@ export default function ActivityDetailTable({
             if (matchingActivity.length > 0) {
               job.task.activityList = matchingActivity;
               job.jobStatus =
-                job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+              job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+              job.actualJobStartTime =
+              job.jobStatus === "Not Started" ? new Date() : job.actualJobStartTime ;
+              
               foundJob = job;
             }
           }
         });
-
+          
         // Assuming updateJobAndActivity is an async function, await its completion
         if (foundJob) {
           await updateJobAndActivity(foundJob).then(() => {
@@ -273,14 +276,13 @@ export default function ActivityDetailTable({
         // If a matching activity is found, update the job object with the filtered activity list
         if (matchingActivity.length > 0) {
           job.task.activityList = matchingActivity;
-          job.jobStatus =
-          job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
-          job.actualJobEndTime =job.actualJobEndTime === "Not Started" ? new Date():job.actualJobEndTime
+          job.actualJobStartTime = job.jobStatus === "Not Started" ? new Date() : job.actualJobStartTime ;
+          job.jobStatus =job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
           foundJob = job;
         }
       }
     });
-
+    console.log("Found Job",foundJob)
     setFileContent(null);
     await updateJobAndActivity(foundJob);
     // await updateJobAndActivity(foundJob).then(()=>{
