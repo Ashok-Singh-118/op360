@@ -293,7 +293,9 @@ export default function SelfJobTable({
                         <Avatar
                           sx={{
                             bgcolor: deepPurple[500],
+                            
                           }}
+                          style={{width:"30px",height:"30px",fontSize:"0.85rem"}}
                         >
                           {deriveInitials(row.performer)}
                         </Avatar>

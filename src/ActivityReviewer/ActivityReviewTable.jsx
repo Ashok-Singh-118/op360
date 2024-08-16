@@ -32,7 +32,10 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import StopCircleIcon from "@mui/icons-material/StopCircle";
 import PlayCircleIcon from "@mui/icons-material/PlayCircle";
 import SendIcon from "@mui/icons-material/Send";
-import {  getJobDetailsBasedOnJobId, updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import {
+  getJobDetailsBasedOnJobId,
+  updateJobAndActivity,
+} from "../JobPerformer/JobPerformerAPI";
 import { addJobDetailsInLocalStorage } from "../JobPerformer/JobHelper";
 
 import { render } from "@testing-library/react";
@@ -146,8 +149,8 @@ export default function ActivityReviewTable({
       activity.logbook,
       1
     );
-    const jobdetails=await getJobDetailsBasedOnJobId(row.jobID)
-    addJobDetailsInLocalStorage(jobdetails)
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID);
+    addJobDetailsInLocalStorage(jobdetails);
     console.log("Form version", version);
     console.log("ACtive forms:", activeForms);
 
@@ -277,10 +280,10 @@ export default function ActivityReviewTable({
       },
     };
     updateJobAndActivity(updatedJob);
-    approveOrRejectValue==='Completed' && updateJobStatus(job.jobID)
+    approveOrRejectValue === "Completed" && updateJobStatus(job.jobID);
     setRenderTrigger(renderTrigger + 1);
   };
-  const handleDownloadBlob = (file,filename) => {
+  const handleDownloadBlob = (file, filename) => {
     if (file === undefined) return;
     // Decode the Base64 string
     const byteCharacters = atob(file);
@@ -492,7 +495,7 @@ export default function ActivityReviewTable({
                               </TableRow>
                             </TableHead> */}
           <TableHead>
-            <TableRow sx={{ width: "max-content" }}>
+            <TableRow>
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Job Name
@@ -511,25 +514,25 @@ export default function ActivityReviewTable({
 
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
-                  Schedule Start Time
+                  Schedule Start Time vs Stop Time
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
+              {/* <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Schedule Stop Time
                 </Typography>
-              </TableCell>
+              </TableCell> */}
 
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
-                  Actual Start Time
+                  Actual Start Time vs Stop Time
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
+              {/* <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Actual Stop Time
                 </Typography>
-              </TableCell>
+              </TableCell> */}
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Status
@@ -597,29 +600,45 @@ export default function ActivityReviewTable({
                                   ? deepOrange[500]
                                   : deepPurple[500],
                             }}
+                            style={{width:"30px",height:"30px",fontSize:"0.85rem"}}
                           >
                             {activity.performer?.length > 0
                               ? deriveInitials(activity.performer)
                               : deriveInitials(activity.groupOrDeptName)}
+                              
                           </Avatar>
                         </Tooltip>
                       </TableCell>
                       <TableCell align="center">
-                        {convertToDate(activity.scheduledActivityStartTime)}
+                        {/* {convertToDate(activity.scheduledActivityStartTime)} */}
+                        {/* {convertToDate(activity.scheduledActivityEndTime)} */}
+                        <>
+                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                            {convertToDate(activity.scheduledActivityStartTime)}
+                          </p>
+                          <p style={{ margin: 0, padding: 0 }}>
+                            {convertToDate(activity.scheduledActivityEndTime)}
+                          </p>
+                        </>
                       </TableCell>
-                      <TableCell align="center">
+                      {/* <TableCell align="center">
                         {convertToDate(activity.scheduledActivityEndTime)}
-                      </TableCell>
+                      </TableCell> */}
                       <TableCell align="center">
-                        {activity.actualActivityStartTime === null
-                          ? "-"
-                          : convertToDate(activity.actualActivityStartTime)}
+                        <>
+                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                            {activity.actualActivityStartTime === null
+                              ? "-"
+                              : convertToDate(activity.actualActivityStartTime)}
+                          </p>
+                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                            {activity.actualActivityEndTime === null
+                              ? "-"
+                              : convertToDate(activity.actualActivityEndTime)}
+                          </p>
+                        </>
                       </TableCell>
-                      <TableCell align="center">
-                        {activity.actualActivityEndTime === null
-                          ? "-"
-                          : convertToDate(activity.actualActivityEndTime)}
-                      </TableCell>
+                      
                       <TableCell align="center">
                         {/* {activity.actvityStatus} */}
                         <Chip
@@ -657,7 +676,10 @@ export default function ActivityReviewTable({
                             <Button
                               variant="contained"
                               onClick={() =>
-                                handleDownloadBlob(activity.activityFileData,activity.actFile)
+                                handleDownloadBlob(
+                                  activity.activityFileData,
+                                  activity.actFile
+                                )
                               }
                               //disabled={!(activity.actvityStatus==='Sent For Approval')}
                             >
