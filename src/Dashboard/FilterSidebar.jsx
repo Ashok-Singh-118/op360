@@ -50,7 +50,7 @@ export default function Dashboard() {
   const [isCardClick, setIsCardClick] = useState(false);
   const [isTimelineClick, setIsTimelineClick] = useState(false);
 
-  const [containerSize, setContainerSize] = useState("xl");
+  const [containerSize, setContainerSize] = useState("lg");
   const tenantId = sessionStorage.getItem("tenantId");
   // console.log("tenantId : ", tenantId);
   useEffect(() => {
@@ -246,7 +246,7 @@ export default function Dashboard() {
   };
 
   const handleTabularClick = () => {
-    setContainerSize("xl");
+    setContainerSize("lg");
     setIsCardClick(false);
     setIsTimelineClick(false);
     setIsTebularClick(true);
