@@ -280,7 +280,7 @@ export default function ActivityReviewTable({
     approveOrRejectValue==='Completed' && updateJobStatus(job.jobID)
     setRenderTrigger(renderTrigger + 1);
   };
-  const handleDownloadBlob = (file) => {
+  const handleDownloadBlob = (file,filename) => {
     if (file === undefined) return;
     // Decode the Base64 string
     const byteCharacters = atob(file);
@@ -299,19 +299,19 @@ export default function ActivityReviewTable({
         [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
       )
     ) {
-      downloadFile(byteArray, "image.png", "image/png");
+      downloadFile(byteArray, filename, "image/png");
     }
     // Check for JPEG signature bytes
     else if (checkSignature(byteArray, [0xff, 0xd8, 0xff])) {
-      downloadFile(byteArray, "image.jpg", "image/jpeg");
+      downloadFile(byteArray, filename, "image/jpeg");
     }
     // Check for PDF signature bytes
     else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-      downloadFile(byteArray, "document.pdf", "application/pdf");
+      downloadFile(byteArray, filename, "application/pdf");
     } else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
       downloadFile(
         byteArray,
-        "spreadsheet.xlsx",
+        filename,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       );
     }
@@ -319,13 +319,13 @@ export default function ActivityReviewTable({
     else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
       downloadFile(
         byteArray,
-        "document.docx",
+        filename,
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       );
     }
     // Check for Excel (XLS, XLSX) signature bytes
     else {
-      downloadFile(byteArray, "file", "application/octet-stream");
+      downloadFile(byteArray, filename, "application/octet-stream");
     }
   };
 
@@ -657,7 +657,7 @@ export default function ActivityReviewTable({
                             <Button
                               variant="contained"
                               onClick={() =>
-                                handleDownloadBlob(activity.activityFileData)
+                                handleDownloadBlob(activity.activityFileData,activity.actFile)
                               }
                               //disabled={!(activity.actvityStatus==='Sent For Approval')}
                             >
