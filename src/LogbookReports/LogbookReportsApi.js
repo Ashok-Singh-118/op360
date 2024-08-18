@@ -27,7 +27,7 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   // }
   console.log(
     `${baseUrl}/logbookreport/reportData/${decryptTokenId(
-      sessionStorage.getItem("lv_tenantId")
+      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
       toDate
     )}&reportName=${reportName}`
@@ -35,7 +35,7 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/reportData/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
         toDate
       )}&reportName=${reportName}`,
@@ -67,7 +67,7 @@ export const allLogbookReportsApi = async (creator) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/distinctreportnames/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?creator=${creator}`,
       {
         headers: {
@@ -116,7 +116,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/getTransactionsByFormNameAndVersion/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${formName}&version=${version}`,
       {
         headers: {
@@ -152,7 +152,7 @@ export const fetchFormInfoApi = async (formName) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/forminfo/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}/${formName}`,
       {
         headers: {
@@ -172,7 +172,7 @@ export const fetchCellInfoApi = async (formName, version) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/forminfo/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}/${formName}/versions/${version}`,
       {
         headers: {
@@ -196,7 +196,7 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`,
       {
         headers: {
@@ -214,7 +214,7 @@ export const forminfoByformNameAndVersionApi = async (formName, version) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/formInfoByformNameAndVersion/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${formName}&version=${version}`,
       {
         headers: {
@@ -266,7 +266,7 @@ export const pdfDownloadApi = async (
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/logbookPdf/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
@@ -293,7 +293,7 @@ export const singlePdfDownloadApi = async (formName, version, index) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/singleLogbookPdf/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
@@ -320,13 +320,13 @@ export const getTransactionByJobidAndActivityidApi = async (
 ) => {
   console.log(
     `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
-      sessionStorage.getItem("lv_tenantId")
+      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?jobId=${jobId}&activityId=${activityId}`
   );
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`,
       {
         headers: {
@@ -347,12 +347,12 @@ export const pdfDetailsApi = async (jobId, activityId) => {
   try {
     console.log(
       `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`
     );
     const response = await axios.get(
       `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`,
       {
         headers: {
@@ -371,13 +371,13 @@ export const pdfDetailsApi = async (jobId, activityId) => {
 export const getActiveFormInfoApi = async () => {
   console.log(
     `${baseUrl}/logbook/activeforminfo?tenantId=${decryptTokenId(
-      sessionStorage.getItem("lv_tenantId")
+      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`
   );
   try {
     const response = await axios.get(
       `${baseUrl}/logbook/activeforminfo?tenantId=${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
@@ -395,7 +395,7 @@ export const getActiveFormInfoApi = async () => {
 export const getUsersApi = async () => {
   console.log(
     `${baseUrl2}/usermodule/allusersbytenantid/${decryptTokenId(
-      sessionStorage.getItem("lv_tenantId")
+      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`
   );
   try {
@@ -404,7 +404,7 @@ export const getUsersApi = async () => {
       //   sessionStorage.getItem("tenantId")
       // )}`
       `${baseUrl2}/usermodule/allusersbytenantid/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
@@ -423,13 +423,13 @@ export const getUsersApi = async () => {
 export const getUserWiseReportApi = async (creator) => {
   console.log(
     `${baseUrl}/logbookreport/userwisereport/${decryptTokenId(
-      sessionStorage.getItem("lv_tenantId")
+      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?userId=${creator}`
   );
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/userwisereport/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?userId=${creator}`,
       {
         headers: {
@@ -449,7 +449,7 @@ export const getUserWiseReportInfoApi = async (reportName) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/userwisereportinfo/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?reportName=${reportName}`,
       {
         headers: {
@@ -474,7 +474,7 @@ export const saveLogbookConfigApi = async (
   try {
     const response = await axios.post(
       `${baseUrl}/logbookreport/insertreport/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?reportName=${reportName}`,
       {
         reportConfig,
@@ -499,7 +499,7 @@ export const getEditableFormInfoApi = async (selectedCity) => {
   try {
     const response = await axios.get(
       `${baseUrl}/logbookreport/editableforminfo/versions/${decryptTokenId(
-        sessionStorage.getItem("lv_tenantId")
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {

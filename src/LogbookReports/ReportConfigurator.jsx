@@ -30,7 +30,9 @@ import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { ProgressBar } from "primereact/progressbar";
 
 export default function ReportConfigurator() {
-  const creator = decryptTokenId(sessionStorage.getItem("username"));
+  const creator = decryptTokenId(
+    sessionStorage.getItem(process.env.REACT_APP_USERID)
+  );
   const [selectedLogbookInfo, setSelectedLogbookInfo] = useState(null);
   const [selectedCells, setSelectedCells] = useState([]);
   const [form, setForm] = useState();
