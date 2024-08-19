@@ -4,6 +4,8 @@ import { decryptTokenId } from '../helper/AuthService';
 const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
 const REACT_APP_USERID=process.env.REACT_APP_USERID
 
+const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
+
 export async function fetchJobsToReview(reviewer){
     try{
       const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
@@ -12,7 +14,7 @@ export async function fetchJobsToReview(reviewer){
       const reviewer=decryptTokenId(user)
       console.time("Fetched data")
         const response = await axios.get(
-            `http://localhost:8099/jobs/jobreview/${reviewer}/${tenantId}`,
+            `${REACT_APP_JOBAPI}/jobs/jobreview/${reviewer}/${tenantId}`,
             {
               headers: {
                 Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -36,7 +38,7 @@ export async function fetchApprovedJobsCount(reviewer){
       const reviewer=decryptTokenId(user)
 
     const responseApprovedCount = await axios.get(
-      `http://localhost:8099/jobperform/getCompletedJobCount/${tenantid}/${reviewer}`,
+      `${REACT_APP_JOBAPI}/jobperform/getCompletedJobCount/${tenantid}/${reviewer}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,

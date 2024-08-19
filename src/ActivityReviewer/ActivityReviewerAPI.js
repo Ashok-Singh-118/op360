@@ -4,13 +4,15 @@ import { decryptTokenId } from '../helper/AuthService';
 const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
 const REACT_APP_USERID=process.env.REACT_APP_USERID
 
+const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
+
 export async function getActivitiesToReview(reviewer) {
     try{
       const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
       const tenantId=decryptTokenId(tenant)
-      console.log("Activity url:",`http://localhost:8099/jobs/activityreview/${reviewer}/${tenantId}`)
+      console.log("Activity url:",`${REACT_APP_JOBAPI}/jobs/activityreview/${reviewer}/${tenantId}`)
     const response = await axios.get(
-        `http://localhost:8099/jobs/activityreview/${reviewer}/${tenantId}`,
+        `${REACT_APP_JOBAPI}/jobs/activityreview/${reviewer}/${tenantId}`,
         {
           headers: {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -29,7 +31,7 @@ export async function getActivitiesToReview(reviewer) {
 export async function updateJobStatus (jobid)  {
   try {
     const response = await axios.put(
-      `http://localhost:8099/jobperform/updatejobstatus/${jobid}`,
+      `${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}`,
       {}, // Empty body if not needed
       {
         headers: {
