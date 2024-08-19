@@ -4,6 +4,11 @@ import { decryptTokenId } from "../helper/AuthService";
 const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
 const REACT_APP_USERID=process.env.REACT_APP_USERID
 
+const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
+const REACT_APP_USERGROUPS=process.env.REACT_APP_USERGROUPS
+const REACT_APP_TASKAPI=process.env.REACT_APP_TASKAPI
+const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
+
 export async function getCurrentUser() {
   try {
     const options = {
@@ -20,7 +25,7 @@ export async function getCurrentUser() {
 
     let currentUserName;
     await fetch(
-      `http://localhost:8082/usermodule/userbyuseridandtenantid/${userid}/${tenantid}`,
+      `${REACT_APP_USERMODULE}/usermodule/userbyuseridandtenantid/${userid}/${tenantid}`,
       options
     )
       .then((resp) => resp.json())
@@ -40,7 +45,7 @@ export async function getMenuDetails() {
     const userid = decryptTokenId(user);
 
     const response = await axios.get(
-      `http://localhost:8086/menu/${userid}/${tenantid}`,
+      `${REACT_APP_USERGROUPS}/menu/${userid}/${tenantid}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -59,7 +64,7 @@ export async function getActivityStatusCount(userlist) {
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
     const tenantid = decryptTokenId(tenant);
     const response = await axios.get(
-      `http://localhost:8099/jobperform/activityStatusCount/${tenantid}/${userlist}`,
+      `${REACT_APP_JOBAPI}/jobperform/activityStatusCount/${tenantid}/${userlist}`,
 
       {
         headers: {
@@ -83,7 +88,7 @@ export async function getNotStartedJobsCount() {
     const userid = decryptTokenId(user);
 
     const response = await axios.get(
-      `http://localhost:8099/jobassign/notStartedJobsCount/${tenantid}/${userid}`,
+      `${REACT_APP_JOBAPI}/jobassign/notStartedJobsCount/${tenantid}/${userid}`,
 
       {
         headers: {
@@ -110,9 +115,10 @@ export async function getTasksToReviewCount() {
     },
   };
 
+  
   try {
     const response = await fetch(
-      "http://localhost:8095/tasks/alltasks?tenantId=" +
+      `${REACT_APP_TASKAPI}/tasks/alltasks?tenantId=` +
         decryptTokenId(sessionStorage.getItem(REACT_APP_TENANTID)),
       options
     );
