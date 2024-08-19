@@ -16,7 +16,7 @@ const getTenantID=()=>
 
 // const tenantId=getTenantID();
 
- const JOB_API='http://localhost:8099'
+ const JOB_API=process.env.REACT_APP_JOBAPI
 
 //  tenantId=async()= await sessionStorage.getItem("tenantId")
 //  tenantId=async()= await sessionStorage.getItem("tenantId")
