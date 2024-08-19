@@ -47,6 +47,11 @@ import DeleteEdgeDrop from "./Task/DeleteEdgeDrop";
 import TaskMaster from "./Task/TaskMasterTest";
 import MyGridLayout from "./Test Ground/MyGridLayout";
 import TimelineChartTest from "./Dashboard/TimeLineChartTest";
+import Example from "./Test Ground/Example";
+import Example1 from "./Test Ground/Example1";
+import ReactCalendarTimeline from "./Dashboard/ReactCalendarTimeline";
+import { ActivityCarousel } from "./Test Ground/ActivityCarousel";
+import AssetOrUserTableContainer from "./Dashboard/AssetOrUserTableContainer";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -119,6 +124,13 @@ export default function WrappedRoutes() {
               <Route path="TaskTest" element={<TaskMaster/>} />
               <Route path="/reactFlow" element={<DeleteEdgeDrop />} />
               <Route path="/timeline" element={<TimelineChartTest />} />
+              <Route path="/example" element={<Example />} />
+              <Route path="/example1" element={<Example1 />} />
+              <Route path="/ReactCalendarTimeline" element={<ReactCalendarTimeline />} />
+              
+              <Route path="/ActivityCarousel" element={<ActivityCarousel />} />
+              <Route path="/AssetOrUserTableContainer" element={<AssetOrUserTableContainer />} />
+
             </Routes>
           </>
         </Menubar>

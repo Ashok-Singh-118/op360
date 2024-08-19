@@ -62,6 +62,7 @@ export default function Dashboard() {
             setLogbooks(logbooksData);
             setSelectAllLogbook(true);
             setSelectedLogbook(logbooksData);
+            //  setCardData(cardDataResponse);
           } else {
             console.error(
               "Logbooks data received is not an array:",
@@ -73,6 +74,7 @@ export default function Dashboard() {
             setAssets(assetsData);
             setSelectAllAsset(true);
             setSelectedAsset(assetsData);
+            //  setCardData(cardDataResponse);
           } else {
             console.error("Assets data received is not an array:", assetsData);
           }
@@ -523,6 +525,7 @@ export default function Dashboard() {
                   <div>
                     <AssetOrUserTableContainer
                       jsonData={cardData}
+                      groupType={groupBy}
                     ></AssetOrUserTableContainer>
                   </div>
                 )}

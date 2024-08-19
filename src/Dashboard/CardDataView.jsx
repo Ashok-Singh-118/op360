@@ -25,229 +25,229 @@ import { Badge } from "primereact/badge";
 export default function CardDataView({ products, header }) {
   const [layout, setLayout] = useState("grid");
 
-  const activityCardDate = [
-    {
-      activityWaitingTime: 0,
-      activitylists: "",
-      actualJobEndTime: null,
-      actualJobStartTime: null,
-      adhoc: false,
-      approver: "awadesh.verma@itc.in",
-      assigner: "awadesh.verma@itc.in",
-      awatingTime: null,
-      completedJob: 0,
-      currentActivityName: null,
-      currentPerformer: null,
-      end: null,
-      fileName: null,
-      groupId: null,
-      instrument: null,
-      jobCount: 0,
-      jobID: "J20240813T121447687",
-      jobName: "job 1",
-      jobRemainingTime: 0,
-      jobStatus: "Started",
-      pendingJob: 0,
-      performerLists: "",
-      priority: "Low",
-      priorityColor: null,
-      progress: null,
-      rejectedjob: 0,
-      remarks: null,
-      reviewerIntimationTime: null,
-      scheduledJobEndTime: "2024-08-18T18:59:00.000+00:00",
-      scheduledJobStartTime: "2024-08-18T18:30:00.000+00:00",
-      start: null,
-      task: {
-        activityList: [
-          {
-            actAbrv: null,
-            actFile: null,
-            activityFileData: null,
-            activityId: "A20240807T161937992",
-            activityName: "Act1",
-            actualActivityEndTime: "2024-08-13T06:45:55.000+00:00",
-            actualActivityStartTime: "2024-08-13T06:45:33.000+00:00",
-            actualActvtEnd: null,
-            actualActvtyStrt: null,
-            actvityBtnDisableOnCompletion: false,
-            actvityBtnDisbleForActvtOrder: false,
-            actvityStatus: "Completed",
-            actvtCount: 0,
-            approver: "awadesh.verma@itc.in",
-            assetAvailable: true,
-            assetAvlReasons: [],
-            assetIDList: null,
-            assetId: null,
-            assetName: "CLS Filling",
-            assetNameList: null,
-            available: true,
-            booleanForActivityStatus: false,
-            buffer: 0,
-            completedActivity: 0,
-            date: null,
-            delayDueToBuffer: null,
-            disable: false,
-            disableForAction: false,
-            duration: 17,
-            enforce: false,
-            getGroupOrDeptWisePerformer: null,
-            groupOrDept: false,
-            groupOrDeptName: "",
-            jobId: null,
-            logbook: "CL-ULB-CLSFMT-03-00",
-            notBelongToApprover: false,
-            notBelongToPerformer: false,
-            pendingActivity: 0,
-            performer: "awadesh.verma@itc.in",
-            performerAvlReasons: [],
-            performerType: "Performer",
-            rejectedActivity: 0,
-            remarks: null,
-            reviewerActivityStartTime: null,
-            reviewerActivityStopTime: null,
-            scheduledActivityEndTime: "2024-08-18T18:47:00.000+00:00",
-            scheduledActivityStartTime: "2024-08-18T18:30:00.000+00:00",
-            selectedAssetIdsList: null,
-            selectedAssetList: null,
-            sequence: 1,
-            taskId: "T20240807T161903864",
-            taskName: null,
-            xPos: null,
-            yPos: null,
-          },
-          {
-            actAbrv: null,
-            actFile: null,
-            activityFileData: null,
-            activityId: "A20240807T162006338",
-            activityName: "Act2",
-            actualActivityEndTime: "2024-08-13T06:46:02.000+00:00",
-            actualActivityStartTime: "2024-08-13T06:45:58.000+00:00",
-            actualActvtEnd: null,
-            actualActvtyStrt: null,
-            actvityBtnDisableOnCompletion: false,
-            actvityBtnDisbleForActvtOrder: false,
-            actvityStatus: "Started",
-            actvtCount: 0,
-            approver: "awadesh.verma@itc.in",
-            assetAvailable: true,
-            assetAvlReasons: [],
-            assetIDList: null,
-            assetId: null,
-            assetName: "GBB Packing",
-            assetNameList: null,
-            available: true,
-            booleanForActivityStatus: false,
-            buffer: 0,
-            completedActivity: 0,
-            date: null,
-            delayDueToBuffer: null,
-            disable: false,
-            disableForAction: false,
-            duration: 12,
-            enforce: false,
-            getGroupOrDeptWisePerformer: null,
-            groupOrDept: false,
-            groupOrDeptName: "",
-            jobId: null,
-            logbook: "80360 FiamaGBB FamilyClebrtnPck",
-            notBelongToApprover: false,
-            notBelongToPerformer: false,
-            pendingActivity: 0,
-            performer: "awadesh.verma@itc.in",
-            performerAvlReasons: [],
-            performerType: "Performer",
-            rejectedActivity: 0,
-            remarks: null,
-            reviewerActivityStartTime: null,
-            reviewerActivityStopTime: null,
-            scheduledActivityEndTime: "2024-08-18T18:59:00.000+00:00",
-            scheduledActivityStartTime: "2024-08-18T18:47:00.000+00:00",
-            selectedAssetIdsList: null,
-            selectedAssetList: null,
-            sequence: 2,
-            taskId: "T20240807T161903864",
-            taskName: null,
-            xPos: null,
-            yPos: null,
-          },
-          {
-            actAbrv: null,
-            actFile: null,
-            activityFileData: null,
-            activityId: "A20240807T162006338",
-            activityName: "Act3",
-            actualActivityEndTime: "2024-08-13T06:46:02.000+00:00",
-            actualActivityStartTime: "2024-08-13T06:45:58.000+00:00",
-            actualActvtEnd: null,
-            actualActvtyStrt: null,
-            actvityBtnDisableOnCompletion: false,
-            actvityBtnDisbleForActvtOrder: false,
-            actvityStatus: "Started",
-            actvtCount: 0,
-            approver: "awadesh.verma@itc.in",
-            assetAvailable: true,
-            assetAvlReasons: [],
-            assetIDList: null,
-            assetId: null,
-            assetName: "GBB Packing",
-            assetNameList: null,
-            available: true,
-            booleanForActivityStatus: false,
-            buffer: 0,
-            completedActivity: 0,
-            date: null,
-            delayDueToBuffer: null,
-            disable: false,
-            disableForAction: false,
-            duration: 12,
-            enforce: false,
-            getGroupOrDeptWisePerformer: null,
-            groupOrDept: false,
-            groupOrDeptName: "",
-            jobId: null,
-            logbook: "80360 FiamaGBB FamilyClebrtnPck",
-            notBelongToApprover: false,
-            notBelongToPerformer: false,
-            pendingActivity: 0,
-            performer: "awadesh.verma@itc.in",
-            performerAvlReasons: [],
-            performerType: "Performer",
-            rejectedActivity: 0,
-            remarks: null,
-            reviewerActivityStartTime: null,
-            reviewerActivityStopTime: null,
-            scheduledActivityEndTime: "2024-08-18T18:59:00.000+00:00",
-            scheduledActivityStartTime: "2024-08-18T18:47:00.000+00:00",
-            selectedAssetIdsList: null,
-            selectedAssetList: null,
-            sequence: 2,
-            taskId: "T20240807T161903864",
-            taskName: null,
-            xPos: null,
-            yPos: null,
-          },
-        ],
-        noOfActivites: 0,
-        statusTransition: 0,
-        taskId: "T20240807T161903864",
-        userDeptsList: [],
-        userGroupsList: [],
-      },
-      weekdays: 5,
-    },
-  ];
+  // const activityCardDate = [
+  //   {
+  //     activityWaitingTime: 0,
+  //     activitylists: "",
+  //     actualJobEndTime: null,
+  //     actualJobStartTime: null,
+  //     adhoc: false,
+  //     approver: "awadesh.verma@itc.in",
+  //     assigner: "awadesh.verma@itc.in",
+  //     awatingTime: null,
+  //     completedJob: 0,
+  //     currentActivityName: null,
+  //     currentPerformer: null,
+  //     end: null,
+  //     fileName: null,
+  //     groupId: null,
+  //     instrument: null,
+  //     jobCount: 0,
+  //     jobID: "J20240813T121447687",
+  //     jobName: "job 1",
+  //     jobRemainingTime: 0,
+  //     jobStatus: "Started",
+  //     pendingJob: 0,
+  //     performerLists: "",
+  //     priority: "Low",
+  //     priorityColor: null,
+  //     progress: null,
+  //     rejectedjob: 0,
+  //     remarks: null,
+  //     reviewerIntimationTime: null,
+  //     scheduledJobEndTime: "2024-08-18T18:59:00.000+00:00",
+  //     scheduledJobStartTime: "2024-08-18T18:30:00.000+00:00",
+  //     start: null,
+  //     task: {
+  //       activityList: [
+  //         {
+  //           actAbrv: null,
+  //           actFile: null,
+  //           activityFileData: null,
+  //           activityId: "A20240807T161937992",
+  //           activityName: "Act1",
+  //           actualActivityEndTime: "2024-08-13T06:45:55.000+00:00",
+  //           actualActivityStartTime: "2024-08-13T06:45:33.000+00:00",
+  //           actualActvtEnd: null,
+  //           actualActvtyStrt: null,
+  //           actvityBtnDisableOnCompletion: false,
+  //           actvityBtnDisbleForActvtOrder: false,
+  //           actvityStatus: "Completed",
+  //           actvtCount: 0,
+  //           approver: "awadesh.verma@itc.in",
+  //           assetAvailable: true,
+  //           assetAvlReasons: [],
+  //           assetIDList: null,
+  //           assetId: null,
+  //           assetName: "CLS Filling",
+  //           assetNameList: null,
+  //           available: true,
+  //           booleanForActivityStatus: false,
+  //           buffer: 0,
+  //           completedActivity: 0,
+  //           date: null,
+  //           delayDueToBuffer: null,
+  //           disable: false,
+  //           disableForAction: false,
+  //           duration: 17,
+  //           enforce: false,
+  //           getGroupOrDeptWisePerformer: null,
+  //           groupOrDept: false,
+  //           groupOrDeptName: "",
+  //           jobId: null,
+  //           logbook: "CL-ULB-CLSFMT-03-00",
+  //           notBelongToApprover: false,
+  //           notBelongToPerformer: false,
+  //           pendingActivity: 0,
+  //           performer: "awadesh.verma@itc.in",
+  //           performerAvlReasons: [],
+  //           performerType: "Performer",
+  //           rejectedActivity: 0,
+  //           remarks: null,
+  //           reviewerActivityStartTime: null,
+  //           reviewerActivityStopTime: null,
+  //           scheduledActivityEndTime: "2024-08-18T18:47:00.000+00:00",
+  //           scheduledActivityStartTime: "2024-08-18T18:30:00.000+00:00",
+  //           selectedAssetIdsList: null,
+  //           selectedAssetList: null,
+  //           sequence: 1,
+  //           taskId: "T20240807T161903864",
+  //           taskName: null,
+  //           xPos: null,
+  //           yPos: null,
+  //         },
+  //         {
+  //           actAbrv: null,
+  //           actFile: null,
+  //           activityFileData: null,
+  //           activityId: "A20240807T162006338",
+  //           activityName: "Act2",
+  //           actualActivityEndTime: "2024-08-13T06:46:02.000+00:00",
+  //           actualActivityStartTime: "2024-08-13T06:45:58.000+00:00",
+  //           actualActvtEnd: null,
+  //           actualActvtyStrt: null,
+  //           actvityBtnDisableOnCompletion: false,
+  //           actvityBtnDisbleForActvtOrder: false,
+  //           actvityStatus: "Started",
+  //           actvtCount: 0,
+  //           approver: "awadesh.verma@itc.in",
+  //           assetAvailable: true,
+  //           assetAvlReasons: [],
+  //           assetIDList: null,
+  //           assetId: null,
+  //           assetName: "GBB Packing",
+  //           assetNameList: null,
+  //           available: true,
+  //           booleanForActivityStatus: false,
+  //           buffer: 0,
+  //           completedActivity: 0,
+  //           date: null,
+  //           delayDueToBuffer: null,
+  //           disable: false,
+  //           disableForAction: false,
+  //           duration: 12,
+  //           enforce: false,
+  //           getGroupOrDeptWisePerformer: null,
+  //           groupOrDept: false,
+  //           groupOrDeptName: "",
+  //           jobId: null,
+  //           logbook: "80360 FiamaGBB FamilyClebrtnPck",
+  //           notBelongToApprover: false,
+  //           notBelongToPerformer: false,
+  //           pendingActivity: 0,
+  //           performer: "awadesh.verma@itc.in",
+  //           performerAvlReasons: [],
+  //           performerType: "Performer",
+  //           rejectedActivity: 0,
+  //           remarks: null,
+  //           reviewerActivityStartTime: null,
+  //           reviewerActivityStopTime: null,
+  //           scheduledActivityEndTime: "2024-08-18T18:59:00.000+00:00",
+  //           scheduledActivityStartTime: "2024-08-18T18:47:00.000+00:00",
+  //           selectedAssetIdsList: null,
+  //           selectedAssetList: null,
+  //           sequence: 2,
+  //           taskId: "T20240807T161903864",
+  //           taskName: null,
+  //           xPos: null,
+  //           yPos: null,
+  //         },
+  //         {
+  //           actAbrv: null,
+  //           actFile: null,
+  //           activityFileData: null,
+  //           activityId: "A20240807T162006338",
+  //           activityName: "Act3",
+  //           actualActivityEndTime: "2024-08-13T06:46:02.000+00:00",
+  //           actualActivityStartTime: "2024-08-13T06:45:58.000+00:00",
+  //           actualActvtEnd: null,
+  //           actualActvtyStrt: null,
+  //           actvityBtnDisableOnCompletion: false,
+  //           actvityBtnDisbleForActvtOrder: false,
+  //           actvityStatus: "Started",
+  //           actvtCount: 0,
+  //           approver: "awadesh.verma@itc.in",
+  //           assetAvailable: true,
+  //           assetAvlReasons: [],
+  //           assetIDList: null,
+  //           assetId: null,
+  //           assetName: "GBB Packing",
+  //           assetNameList: null,
+  //           available: true,
+  //           booleanForActivityStatus: false,
+  //           buffer: 0,
+  //           completedActivity: 0,
+  //           date: null,
+  //           delayDueToBuffer: null,
+  //           disable: false,
+  //           disableForAction: false,
+  //           duration: 12,
+  //           enforce: false,
+  //           getGroupOrDeptWisePerformer: null,
+  //           groupOrDept: false,
+  //           groupOrDeptName: "",
+  //           jobId: null,
+  //           logbook: "80360 FiamaGBB FamilyClebrtnPck",
+  //           notBelongToApprover: false,
+  //           notBelongToPerformer: false,
+  //           pendingActivity: 0,
+  //           performer: "awadesh.verma@itc.in",
+  //           performerAvlReasons: [],
+  //           performerType: "Performer",
+  //           rejectedActivity: 0,
+  //           remarks: null,
+  //           reviewerActivityStartTime: null,
+  //           reviewerActivityStopTime: null,
+  //           scheduledActivityEndTime: "2024-08-18T18:59:00.000+00:00",
+  //           scheduledActivityStartTime: "2024-08-18T18:47:00.000+00:00",
+  //           selectedAssetIdsList: null,
+  //           selectedAssetList: null,
+  //           sequence: 2,
+  //           taskId: "T20240807T161903864",
+  //           taskName: null,
+  //           xPos: null,
+  //           yPos: null,
+  //         },
+  //       ],
+  //       noOfActivites: 0,
+  //       statusTransition: 0,
+  //       taskId: "T20240807T161903864",
+  //       userDeptsList: [],
+  //       userGroupsList: [],
+  //     },
+  //     weekdays: 5,
+  //   },
+  // ];
 
-  const activityItems = activityCardDate[0]?.task?.activityList || [];
+  const activityItems = products[0]?.task?.activityList || [];
 
   //Email to retrieve avatar data value
   const getInitials = (email) => {
     if (!email) {
       return "NA";
     }
-    const namePart = email.split("@")[0];
-    const nameParts = namePart.split(".");
+    const namePart = email?.split("@")[0];
+    const nameParts = namePart?.split(".");
     const initials = nameParts
       .map((part) => part.charAt(0).toUpperCase())
       .join("");
@@ -259,8 +259,8 @@ export default function CardDataView({ products, header }) {
     if (!dateTimeString) {
       return "---";
     }
-    const [datePart, timePart] = dateTimeString.split("T");
-    const formattedTimePart = timePart.split(".")[0];
+    const [datePart, timePart] = dateTimeString?.split("T");
+    const formattedTimePart = timePart?.split(".")[0];
     return `${datePart} ${formattedTimePart}`;
   };
 
@@ -558,9 +558,9 @@ export default function CardDataView({ products, header }) {
     if (email === "NA") {
       return "NA";
     }
-    const namePart = email.split("@")[0];
+    const namePart = email?.split("@")[0];
     const initials = namePart
-      .split(".")
+      ?.split(".")
       .map((part) => part.charAt(0).toUpperCase())
       .join("");
     return initials;
@@ -658,8 +658,8 @@ export default function CardDataView({ products, header }) {
     );
   };
   const gridItem = (product) => {
-    const avatarLabel = getAvatarLabel(product.currentPerformer);
-    const tooltipText = getTooltipText(product.currentPerformer);
+    const avatarLabel = getAvatarLabel(product?.currentPerformer);
+    const tooltipText = getTooltipText(product?.currentPerformer);
 
     return (
       // <Grid container>
@@ -1193,7 +1193,9 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                  {formatDateTime(activityCardDate[0].scheduledJobEndTime)}
+                                {formatDateTime(
+                                  products[0].scheduledJobEndTime
+                                )}
                               </Typography>
                             </Grid>
                             <Grid
@@ -1225,7 +1227,7 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                 {formatDateTime(activityCardDate[0].actualJobStartTime)}
+                                {formatDateTime(products[0].actualJobStartTime)}
                               </Typography>
                             </Grid>
                           </Grid>
@@ -1275,12 +1277,14 @@ export default function CardDataView({ products, header }) {
                                 sx={{ fontSize: "0.75rem" }}
                               >
                                 {`${moment
-                        .duration(
-                          moment(activityCardDate[0].scheduledJobEndTime).diff(
-                            moment(activityCardDate[0].scheduledJobStartTime)
-                          )
-                        )
-                        .minutes()} MIN`}
+                                  .duration(
+                                    moment(
+                                      products[0].scheduledJobEndTime
+                                    ).diff(
+                                      moment(products[0].scheduledJobStartTime)
+                                    )
+                                  )
+                                  .minutes()} MIN`}
                               </Typography>
                             </Grid>
                             <Grid
@@ -1313,12 +1317,12 @@ export default function CardDataView({ products, header }) {
                                 sx={{ fontSize: "0.75rem" }}
                               >
                                 {`${moment
-                        .duration(
-                          moment(activityCardDate[0].actualJobEndTime).diff(
-                            moment(activityCardDate[0].actualJobStartTime)
-                          )
-                        )
-                        .minutes()} MIN`}
+                                  .duration(
+                                    moment(products[0].actualJobEndTime).diff(
+                                      moment(products[0].actualJobStartTime)
+                                    )
+                                  )
+                                  .minutes()} MIN`}
                               </Typography>
                             </Grid>
                           </Grid>
