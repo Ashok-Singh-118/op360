@@ -24,7 +24,7 @@ import {
 import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import AddIcon from '@mui/icons-material/Add';
+import AddIcon from "@mui/icons-material/Add";
 //import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import axios from "axios";
@@ -39,7 +39,10 @@ import { Link, json, useNavigate } from "react-router-dom";
 import ConfirmationDialog from "./ConfirmationDialog";
 import Timeline from "./Timeline";
 import CustomTimeline from "./Timeline";
-import {  getJobDetailsBasedOnJobId, updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import {
+  getJobDetailsBasedOnJobId,
+  updateJobAndActivity,
+} from "../JobPerformer/JobPerformerAPI";
 import { addJobDetailsInLocalStorage } from "../JobPerformer/JobHelper";
 
 import {
@@ -47,7 +50,7 @@ import {
   getAllTransactions,
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
-import { deepOrange, deepPurple,indigo } from "@mui/material/colors";
+import { deepOrange, deepPurple, indigo } from "@mui/material/colors";
 import ActivityProgress from "./ProgressBar";
 
 const styles = {
@@ -142,8 +145,8 @@ export default function ApproveTable({
     localStorage.setItem("activityId", activity.activityId);
     localStorage.setItem("formName", activity.logbook);
     localStorage.setItem("versionNumber", version);
-    const jobdetails=await getJobDetailsBasedOnJobId(row.jobID)
-    addJobDetailsInLocalStorage(jobdetails)
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID);
+    addJobDetailsInLocalStorage(jobdetails);
     navigate("/workflow/LogbookForm");
 
     // navigate({pathname:"/LogbookForm",
@@ -230,7 +233,7 @@ export default function ApproveTable({
       ...job,
 
       jobStatus: approveOrRejectValue,
-      actualJobEndTime:new Date()
+      actualJobEndTime: new Date(),
     };
 
     updateJobAndActivity(updatedJob);
@@ -398,7 +401,7 @@ export default function ApproveTable({
                             : row.jobStatus.toLowerCase() === "review start"
                             ? "primary"
                             : row.jobStatus.toLowerCase() ===
-                              "sent for approvral"
+                              "sent for approval"
                             ? "success"
                             : row.jobStatus.toLowerCase() === "rejected"
                             ? "error"
@@ -412,21 +415,28 @@ export default function ApproveTable({
                         row.jobStatus !== "Completed" &&
                         row.jobStatus !== "Rejected" && (
                           <Box sx={{ display: "flex", flexDirection: "row" }}>
-                            <IconButton
-                              color="success"
-                              onClick={() => handleDialogOpen(row, "Completed")}
-                              disabled={isDisabled.includes(row)}
-                            >
-                              <DoneIcon />
-                            </IconButton>
-                            &nbsp;&nbsp;
-                            <IconButton
-                              color="error"
-                              onClick={() => handleDialogOpen(row, "Rejected")}
-                              disabled={isDisabled.includes(row)}
-                            >
-                              <CancelIcon />
-                            </IconButton>
+                            <Tooltip title="Completed" placement="top">
+                              <IconButton
+                                color="success"
+                                onClick={() =>
+                                  handleDialogOpen(row, "Completed")
+                                }
+                                disabled={isDisabled.includes(row)}
+                              >
+                                <DoneIcon />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Rejected" placement="top">
+                              <IconButton
+                                color="error"
+                                onClick={() =>
+                                  handleDialogOpen(row, "Rejected")
+                                }
+                                disabled={isDisabled.includes(row)}
+                              >
+                                <CancelIcon />
+                              </IconButton>
+                            </Tooltip>
                           </Box>
                         )}
                     </TableCell>
@@ -560,10 +570,12 @@ export default function ApproveTable({
                                         }
                                       >
                                         <Badge
-                                          color={activity.performerType ===
-                                                "Performer"
-                                                  ? "info"
-                                                  : "secondary"}
+                                          color={
+                                            activity.performerType ===
+                                            "Performer"
+                                              ? "info"
+                                              : "secondary"
+                                          }
                                           overlap="circular"
                                           badgeContent={
                                             activity.performerType ===

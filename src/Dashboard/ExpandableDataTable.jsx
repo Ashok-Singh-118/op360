@@ -583,7 +583,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     const currentActivity = getCurrentStartedActivity(rowData);
     // console.log("RowData A : ", JSON.stringify(rowData));
     const initials = currentActivity?.performer
-      ?.split(" ")
+      ?.split("@")[0].split(".")
       .map((name) => name.charAt(0).toUpperCase())
       .join("");
     //console.log("dateCheck", rowData.assets);
@@ -606,19 +606,25 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             >
               {currentActivity?.performer}
             </Tooltip>
-            <Avatar
-              shape="circle"
-              size="normal"
-              label={initials ? initials : "NA"}
-              className={`current-performer-avatar-${rowData.jobId}`}
-              style={{
-                backgroundColor: "#04888d",
-                color: "#ffffff",
-                width: "30px",
-                height: "30px",
-                fontSize: "0.8rem",
-              }}
-            />
+            {currentActivity?.performer === null ||
+            currentActivity?.performer === " " ||
+            currentActivity?.performer === undefined ? (
+              ""
+            ) : (
+              <Avatar
+                shape="circle"
+                size="normal"
+                label={initials ? initials : "NA"}
+                className={`current-performer-avatar-${rowData.jobId}`}
+                style={{
+                  backgroundColor: "#04888d",
+                  color: "#ffffff",
+                  width: "30px",
+                  height: "30px",
+                  fontSize: "0.8rem",
+                }}
+              />
+            )}
           </div>
           <div>
             {currentActivity?.assetName === null ? (
@@ -635,15 +641,17 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
                 <span className={`assets-tooltip-${rowData.jobId}`}>
                   <EllipsisText
                     text={currentActivity?.assetName}
-                    maxWidth={"120px"}
+                    maxWidth={"80px"}
                   ></EllipsisText>
                 </span>
               </>
             )}
           </div>
           <div>
-            {currentActivity?.activityName === null ? (
-              <Chip size="small" label={"NA"} />
+            {currentActivity?.activityName === null ||
+            currentActivity?.activityName === " " ||
+            currentActivity?.activityName === undefined ? (
+              ""
             ) : (
               <Chip size="small" label={currentActivity?.activityName} />
             )}

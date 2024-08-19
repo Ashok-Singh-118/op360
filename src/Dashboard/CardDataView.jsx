@@ -762,8 +762,7 @@ export default function CardDataView({ products, header }) {
               style={{ height: "12px" }}
             />
           </div> */}
-          <br />
-          <br />
+         
           <div
             className="new-Card-style"
             style={{

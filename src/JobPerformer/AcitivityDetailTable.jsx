@@ -37,11 +37,14 @@ import {
 } from "@mui/material";
 import { Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import axios from "axios";
-import { updateJobAndActivity,getJobDetailsBasedOnJobId } from "./JobPerformerAPI";
+import {
+  updateJobAndActivity,
+  getJobDetailsBasedOnJobId,
+} from "./JobPerformerAPI";
 import { addJobDetailsInLocalStorage } from "./JobHelper";
-
+import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import { purple } from "@mui/material/colors";
 import {
   getAllActiveFormInfo,
@@ -133,8 +136,8 @@ export default function ActivityDetailTable({
     localStorage.setItem("location", location.pathname);
     localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
-    const jobdetails=await getJobDetailsBasedOnJobId(row.jobid)
-    addJobDetailsInLocalStorage(jobdetails)
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid);
+    addJobDetailsInLocalStorage(jobdetails);
     navigate("/workflow/LogbookForm");
 
     //{   state: {
@@ -165,7 +168,7 @@ export default function ActivityDetailTable({
 
     const file = event.target.files[event.target.files.length - 1];
     if (file) {
-      let filename=file.name
+      let filename = file.name;
       const reader = new FileReader();
       reader.onloadend = async () => {
         const dataUrl = reader.result;
@@ -191,8 +194,7 @@ export default function ActivityDetailTable({
                     activityFileData: activityFileContent
                       ? Array.from(activityFileContent)
                       : activity.activityFileData,
-                      actFile:filename
-										
+                    actFile: filename,
                   };
                 } else return activity;
               })
@@ -201,15 +203,17 @@ export default function ActivityDetailTable({
             if (matchingActivity.length > 0) {
               job.task.activityList = matchingActivity;
               job.jobStatus =
-              job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+                job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
               job.actualJobStartTime =
-              job.jobStatus === "Not Started" ? new Date() : job.actualJobStartTime ;
-              
+                job.jobStatus === "Not Started"
+                  ? new Date()
+                  : job.actualJobStartTime;
+
               foundJob = job;
             }
           }
         });
-          
+
         // Assuming updateJobAndActivity is an async function, await its completion
         if (foundJob) {
           await updateJobAndActivity(foundJob).then(() => {
@@ -279,13 +283,17 @@ export default function ActivityDetailTable({
         // If a matching activity is found, update the job object with the filtered activity list
         if (matchingActivity.length > 0) {
           job.task.activityList = matchingActivity;
-          job.actualJobStartTime = job.jobStatus === "Not Started" ? new Date() : job.actualJobStartTime ;
-          job.jobStatus =job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+          job.actualJobStartTime =
+            job.jobStatus === "Not Started"
+              ? new Date()
+              : job.actualJobStartTime;
+          job.jobStatus =
+            job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
           foundJob = job;
         }
       }
     });
-    console.log("Found Job",foundJob)
+    console.log("Found Job", foundJob);
     setFileContent(null);
     await updateJobAndActivity(foundJob);
     // await updateJobAndActivity(foundJob).then(()=>{
@@ -306,13 +314,14 @@ export default function ActivityDetailTable({
     backgroundColor: "black",
     color: "white",
   }));
+
   const StyledDateTime = styled(Typography)(({ theme }) => ({
     fontSize: "12px",
   }));
   /*
   Mime type signature:
   */
-  const handleDownloadFileClick = (file,filename) => {
+  const handleDownloadFileClick = (file, filename) => {
     if (file === undefined) return;
     // Decode the Base64 string
     const byteCharacters = atob(file);
@@ -498,14 +507,16 @@ export default function ActivityDetailTable({
                   <BoldTableCell align="center">Job Name</BoldTableCell>
                   <BoldTableCell align="center">Activity Name</BoldTableCell>
                   <BoldTableCell align="center">
-                    Scheduled Start Time
+                    Scheduled Start vs Stop Time
                   </BoldTableCell>
-                  <BoldTableCell align="center">
+                  {/* <BoldTableCell align="center">
                     Scheduled End Time
-                  </BoldTableCell>
+                  </BoldTableCell> */}
                   <BoldTableCell align="center">Activity Status</BoldTableCell>
-                  <BoldTableCell align="center">Actual Start</BoldTableCell>
-                  <BoldTableCell align="center">Actual End</BoldTableCell>
+                  <BoldTableCell align="center">
+                    Actual Start vs Stop Time
+                  </BoldTableCell>
+                  {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
                   <BoldTableCell align="center">Attachment</BoldTableCell>
                   <BoldTableCell align="center">Remarks</BoldTableCell>
                   <BoldTableCell align="center">Action</BoldTableCell>
@@ -550,14 +561,19 @@ export default function ActivityDetailTable({
                     </TableCell>
                     <TableCell align="center">
                       {
-                        <StyledDateTime>
-                          {row.scheduledStartTime}
-                        </StyledDateTime>
+                        <>
+                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                            {row.scheduledStartTime}
+                          </p>
+                          <p style={{ margin: 0, padding: 0 }}>
+                            {row.scheduledEndTime}
+                          </p>
+                        </>
                       }
                     </TableCell>
-                    <TableCell align="center">
+                    {/* <TableCell align="center">
                       {<StyledDateTime>{row.scheduledEndTime}</StyledDateTime>}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell align="center">
                       {
                         <Chip
@@ -581,21 +597,26 @@ export default function ActivityDetailTable({
                     </TableCell>
                     <TableCell align="center">
                       {
-                        <StyledDateTime>
-                          {row.activityActualstart}
-                        </StyledDateTime>
+                        <>
+                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                            {row.activityActualstart}
+                          </p>
+                          <p style={{ margin: 0, padding: 0 }}>
+                            {row.activityActualend}
+                          </p>
+                        </>
                       }
                     </TableCell>
-                    <TableCell align="center">
+                    {/* <TableCell align="center">
                       {<StyledDateTime>{row.activityActualend}</StyledDateTime>}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell align="center">
                       {row.activityStatus === "Started" && (
-                        <Tooltip title="Upload File">
+                        <Tooltip title="Upload File" placement="top">
                           <IconButton
                             component="label"
                             variant="contained"
-                            color="primary"
+                            color="info"
                             disabled={uploadFileDisabled.some((row) => {
                               if (
                                 row.activityId ===
@@ -605,8 +626,9 @@ export default function ActivityDetailTable({
                                 return true;
                               else return false;
                             })}
+                            //startIcon={}
                           >
-                            <FileUploadIcon color="primary" />
+                            <CloudUploadIcon color="secondary" />
                             <input
                               type="file"
                               style={{ display: "none" }}
@@ -620,16 +642,19 @@ export default function ActivityDetailTable({
 
                       {row.attachmentData &&
                         row.activityStatus === "Started" && (
-                          <Tooltip title="Download File">
+                          <Tooltip title="Download File" placement="top">
                             <IconButton
                               component="label"
                               variant="contained"
                               color="primary"
                               onClick={() =>
-                                handleDownloadFileClick(row.attachmentData,row.actFile)
+                                handleDownloadFileClick(
+                                  row.attachmentData,
+                                  row.actFile
+                                )
                               }
                             >
-                              <DownloadIcon color="primary" />
+                              <CloudDownloadIcon color="success" />
                             </IconButton>
                           </Tooltip>
                         )}
@@ -641,6 +666,11 @@ export default function ActivityDetailTable({
                       <Button
                         variant="contained"
                         size="small"
+                        color={
+                          row.activityStatus === "Started"
+                            ? "inherit"
+                            : "success"
+                        }
                         onClick={() => {
                           if (
                             row.activityStatus === "Started" &&
@@ -711,14 +741,16 @@ export default function ActivityDetailTable({
                   <BoldTableCell align="center">Job Name</BoldTableCell>
                   <BoldTableCell align="center">Activity Name</BoldTableCell>
                   <BoldTableCell align="center">
-                    Scheduled Start Time
+                    Scheduled Start vs Stop Time
                   </BoldTableCell>
-                  <BoldTableCell align="center">
+                  {/* <BoldTableCell align="center">
                     Scheduled End Time
-                  </BoldTableCell>
+                  </BoldTableCell> */}
                   <BoldTableCell align="center">Activity Status</BoldTableCell>
-                  <BoldTableCell align="center">Actual Start</BoldTableCell>
-                  <BoldTableCell align="center">Actual End</BoldTableCell>
+                  <BoldTableCell align="center">
+                    Actual Start vs Stop Time
+                  </BoldTableCell>
+                  {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
                   <BoldTableCell align="center">Attachment</BoldTableCell>
                   <BoldTableCell align="center">Remarks</BoldTableCell>
 
@@ -766,18 +798,17 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {
-                            <StyledDateTime>
-                              {row.scheduledStartTime}
-                            </StyledDateTime>
+                            <>
+                              <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                                {row.scheduledStartTime}
+                              </p>
+                              <p style={{ margin: 0, padding: 0 }}>
+                                {row.scheduledEndTime}
+                              </p>
+                            </>
                           }
                         </TableCell>
-                        <TableCell align="center">
-                          {
-                            <StyledDateTime>
-                              {row.scheduledEndTime}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
+
                         <TableCell align="center">
                           {
                             <Chip
@@ -802,18 +833,17 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {
-                            <StyledDateTime>
-                              {row.activityActualstart}
-                            </StyledDateTime>
+                            <>
+                              <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                                {row.activityActualstart}
+                              </p>
+                              <p style={{ margin: 0, padding: 0 }}>
+                                {row.activityActualend}
+                              </p>
+                            </>
                           }
                         </TableCell>
-                        <TableCell align="center">
-                          {
-                            <StyledDateTime>
-                              {row.activityActualend}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
+
                         <TableCell align="center">
                           {row.activityStatus === "Started" && (
                             <Tooltip title="Upload File">
@@ -831,7 +861,7 @@ export default function ActivityDetailTable({
                                   else return false;
                                 })}
                               >
-                                <FileUploadIcon color="primary" />
+                                <CloudUploadIcon color="secondary" />
                                 <input
                                   type="file"
                                   style={{ display: "none" }}
@@ -851,10 +881,13 @@ export default function ActivityDetailTable({
                                   variant="contained"
                                   color="primary"
                                   onClick={() =>
-                                    handleDownloadFileClick(row.attachmentData,row.actFile)
+                                    handleDownloadFileClick(
+                                      row.attachmentData,
+                                      row.actFile
+                                    )
                                   }
                                 >
-                                  <DownloadIcon color="primary" />
+                                  <CloudDownloadIcon color="success" />
                                 </IconButton>
                               </Tooltip>
                             )}
@@ -866,6 +899,11 @@ export default function ActivityDetailTable({
                           <Button
                             variant="contained"
                             size="small"
+                            color={
+                          row.activityStatus === "Started"
+                            ? "inherit"
+                            : "success"
+                        }
                             onClick={() => {
                               if (
                                 row.activityStatus === "Started" &&
@@ -941,14 +979,14 @@ export default function ActivityDetailTable({
                   <BoldTableCell align="center">Job Name</BoldTableCell>
                   <BoldTableCell align="center">Activity Name</BoldTableCell>
                   <BoldTableCell align="center">
-                    Scheduled Start Time
+                    Scheduled Start vs Stop Time
                   </BoldTableCell>
-                  <BoldTableCell align="center">
+                  {/* <BoldTableCell align="center">
                     Scheduled End Time
-                  </BoldTableCell>
+                  </BoldTableCell> */}
                   <BoldTableCell align="center">Activity Status</BoldTableCell>
-                  <BoldTableCell align="center">Actual Start</BoldTableCell>
-                  <BoldTableCell align="center">Actual End</BoldTableCell>
+                  <BoldTableCell align="center">Actual Start vs Stop Time</BoldTableCell>
+                  {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
                   <BoldTableCell align="center">Attachment</BoldTableCell>
                   <BoldTableCell align="center">Remarks</BoldTableCell>
 
@@ -996,18 +1034,18 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {
-                            <StyledDateTime>
-                              {row.scheduledStartTime}
-                            </StyledDateTime>
+                            
+                            <>
+                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                            {row.scheduledStartTime}
+                          </p>
+                          <p style={{ margin: 0, padding: 0 }}>
+                            {row.scheduledEndTime}
+                          </p>
+                        </>
                           }
                         </TableCell>
-                        <TableCell align="center">
-                          {
-                            <StyledDateTime>
-                              {row.scheduledEndTime}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
+                        
                         <TableCell align="center">
                           {
                             <Chip
@@ -1032,18 +1070,18 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {
-                            <StyledDateTime>
-                              {row.activityActualstart}
-                            </StyledDateTime>
+                           
+                            <>
+                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                            {row.activityActualstart}
+                          </p>
+                          <p style={{ margin: 0, padding: 0 }}>
+                            {row.activityActualend}
+                          </p>
+                        </>
                           }
                         </TableCell>
-                        <TableCell align="center">
-                          {
-                            <StyledDateTime>
-                              {row.activityActualend}
-                            </StyledDateTime>
-                          }
-                        </TableCell>
+                       
                         <TableCell align="center">
                           {row.activityStatus === "Started" && (
                             <Tooltip title="Upload File">
@@ -1061,7 +1099,7 @@ export default function ActivityDetailTable({
                                   else return false;
                                 })}
                               >
-                                <FileUploadIcon color="primary" />
+                                <CloudUploadIcon color="secondary" />
                                 <input
                                   type="file"
                                   style={{ display: "none" }}
@@ -1081,10 +1119,13 @@ export default function ActivityDetailTable({
                                   variant="contained"
                                   color="primary"
                                   onClick={() =>
-                                    handleDownloadFileClick(row.attachmentData,row.actFile)
+                                    handleDownloadFileClick(
+                                      row.attachmentData,
+                                      row.actFile
+                                    )
                                   }
                                 >
-                                  <DownloadIcon color="primary" />
+                                  <CloudDownloadIcon color="success" />
                                 </IconButton>
                               </Tooltip>
                             )}
@@ -1096,6 +1137,11 @@ export default function ActivityDetailTable({
                           <Button
                             variant="contained"
                             size="small"
+                            color={
+                          row.activityStatus === "Started"
+                            ? "inherit"
+                            : "success"
+                        }
                             onClick={() => {
                               if (
                                 row.activityStatus === "Started" &&

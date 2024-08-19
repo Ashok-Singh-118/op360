@@ -29,7 +29,6 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import { useState } from "react";
 
-
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -150,11 +149,17 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
+                 
                 }}
               >
-                <Typography>Pending</Typography>
+                <Typography sx={{ marginRight: "1rem"}}>Pending</Typography>
 
-                <Stack direction="row" spacing={1}  columnGap="1.2rem" sx={{width:"100%"}}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  columnGap="1.2rem"
+                  sx={{ width: "100%" }}
+                >
                   <Tooltip title="Low Priority Job">
                     {/* <Button
                       variant="contained"
@@ -165,7 +170,12 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                     >
                       {data?.criticalitycount?.low}
                     </Button> */}
-                    <Badge color="info" sx={{fontSize:"2rem"}} badgeContent={data?.criticalitycount?.low} showZero></Badge>
+                    <Badge
+                      color="info"
+                      sx={{ fontSize: "2rem" }}
+                      badgeContent={data?.criticalitycount?.low}
+                      showZero
+                    ></Badge>
                   </Tooltip>
                   <Tooltip title="Normal Priority Job">
                     {/* <Button
@@ -176,7 +186,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                     >
                       {data?.criticalitycount?.normal}
                     </Button> */}
-                    <Badge color="success" badgeContent={data?.criticalitycount?.normal} showZero></Badge>
+                    <Badge
+                      color="success"
+                      badgeContent={data?.criticalitycount?.normal}
+                      showZero
+                    ></Badge>
                   </Tooltip>
                   <Tooltip title="Critical Priority Job">
                     {/* <Button
@@ -187,7 +201,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                     >
                       {data?.criticalitycount?.critical}
                     </Button> */}
-                    <Badge color="error" badgeContent= {data?.criticalitycount?.critical} showZero></Badge>
+                    <Badge
+                      color="error"
+                      badgeContent={data?.criticalitycount?.critical}
+                      showZero
+                    ></Badge>
                   </Tooltip>
                 </Stack>
               </div>
