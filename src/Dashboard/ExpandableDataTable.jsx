@@ -501,7 +501,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
 
   const performersBodyTemplate = (rowData) => {
     // Split the performers string by commas to determine if there are multiple names
-    const performerNames = rowData.performers.split(",");
+    const performerNames = rowData.performers?.split(",");
 
     let initials = "";
 
@@ -513,7 +513,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     } else {
       // Single name case
       initials = rowData.performers
-        .split(" ")
+        ?.split(" ")
         .map((word) => word.charAt(0).toUpperCase())
         .join("");
     }
@@ -574,13 +574,19 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
       </>
     );
   };
-
+  function getCurrentStartedActivity(activityData) {
+    return activityData.actvityList.find(
+      (activity) => activity.actvityStatus === "Started"
+    );
+  }
   const currentPerformerBodyTemplate = (rowData) => {
-    const initials = rowData.currentPerformer
-      .split(" ")
+    const currentActivity = getCurrentStartedActivity(rowData);
+    console.log("RowData A : ", JSON.stringify(rowData));
+    const initials = currentActivity?.performer
+      ?.split(" ")
       .map((name) => name.charAt(0).toUpperCase())
       .join("");
-    console.log("dateCheck", rowData.assets);
+    //console.log("dateCheck", rowData.assets);
 
     return (
       <>
@@ -598,7 +604,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               target={`.current-performer-avatar-${rowData.jobId}`}
               position="bottom"
             >
-              {rowData.currentPerformer}
+              {currentActivity?.performer}
             </Tooltip>
             <Avatar
               shape="circle"
@@ -615,7 +621,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             />
           </div>
           <div>
-            {rowData.assets === null ? (
+            {currentActivity?.assetName === null ? (
               ""
             ) : (
               <>
@@ -623,12 +629,12 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
                   target={`.assets-tooltip-${rowData.jobId}`}
                   position="bottom"
                 >
-                  {rowData.assets}
+                  {currentActivity?.assetName}
                 </Tooltip>
 
                 <span className={`assets-tooltip-${rowData.jobId}`}>
                   <EllipsisText
-                    text={rowData.assets}
+                    text={currentActivity?.assetName}
                     maxWidth={"120px"}
                   ></EllipsisText>
                 </span>
@@ -636,10 +642,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             )}
           </div>
           <div>
-            {rowData.currentActivity === null ? (
+            {currentActivity?.activityName === null ? (
               <Chip size="small" label={"NA"} />
             ) : (
-              <Chip size="small" label={rowData.currentActivity} />
+              <Chip size="small" label={currentActivity?.activityName} />
             )}
           </div>
         </div>
@@ -683,7 +689,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   );
   const jobNameTemplate = (rowData) => {
     const emailinitials = rowData.approver
-      .split("@")[0]
+      ?.split("@")[0]
       .split(".")
       .map((name) => name.charAt(0).toUpperCase())
       .join("");
