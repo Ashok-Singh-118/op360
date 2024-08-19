@@ -680,7 +680,7 @@ export default function CardDataView({ products, header }) {
             backgroundColor: "white",
           }}
         >
-          <div className="product-details">
+          {/* <div className="product-details">
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <div style={{ display: "grid", justifyItems: "start" }}>
                 <div
@@ -758,7 +758,7 @@ export default function CardDataView({ products, header }) {
               displayValueTemplate={() => `${product.plannedProgress}%`}
               style={{ height: "12px" }}
             />
-          </div>
+          </div> */}
           <br />
           <br />
           <div
