@@ -581,7 +581,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   }
   const currentPerformerBodyTemplate = (rowData) => {
     const currentActivity = getCurrentStartedActivity(rowData);
-    console.log("RowData A : ", JSON.stringify(rowData));
+    // console.log("RowData A : ", JSON.stringify(rowData));
     const initials = currentActivity?.performer
       ?.split(" ")
       .map((name) => name.charAt(0).toUpperCase())

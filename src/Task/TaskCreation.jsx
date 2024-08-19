@@ -1524,7 +1524,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         userGroup:
           activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
-            : activityGroups.join(),
+            : activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };

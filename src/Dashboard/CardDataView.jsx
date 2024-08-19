@@ -23,6 +23,7 @@ import moment from "moment";
 import { Badge } from "primereact/badge";
 
 export default function CardDataView({ products, header }) {
+  console.log("Json Data Products : ", products);
   const [layout, setLayout] = useState("grid");
 
   // const activityCardDate = [
@@ -432,6 +433,8 @@ export default function CardDataView({ products, header }) {
                   >
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
                       Actual
+                      {console.log("Asset Name obj : ", activity)}
+                      {console.log("Asset Name : ", activity.assetName)}
                     </Typography>
                   </Grid>
                   <Grid
