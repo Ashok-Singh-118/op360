@@ -1,6 +1,6 @@
 import { decryptTokenId } from "../helper/AuthService";
 
-const UserGroup = "localhost:8086";
+const UserGroup = process.env.REACT_APP_USERGROUPS;
 
 // export const fetchUserApi = async (navigate) => {
 //   console.log("expire : ", localStorage.getItem("expire"));
@@ -27,9 +27,9 @@ const UserGroup = "localhost:8086";
 // };
 
 export const fetchPlantDataApi = async () => {
-  console.log("filteredPlantList : ", `http://${UserGroup}/plants/`);
+  console.log("filteredPlantList : ", `${UserGroup}/plants/`);
   try {
-    const response = await fetch(`http://${UserGroup}/plants/`, {
+    const response = await fetch(`${UserGroup}/plants/`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -49,9 +49,9 @@ export const fetchPlantDataApi = async () => {
 
 export const userSignUpApi = async (formData) => {
   try {
-    console.log("fetch", `https://${UserGroup}/users/user/signup`);
+    console.log("fetch", `${UserGroup}/users/user/signup`);
     console.log("formData : ", formData);
-    const response = await fetch(`http://${UserGroup}/users/user/signup`, {
+    const response = await fetch(`${UserGroup}/users/user/signup`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -67,7 +67,7 @@ export const userSignUpApi = async (formData) => {
 
 export const getUserByTenantIdApi = async () => {
   try {
-    const url = `http://${UserGroup}/users/user/${decryptTokenId(
+    const url = `${UserGroup}/users/user/${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`;
     console.log("Fetching user data from URL:", url);
@@ -93,7 +93,7 @@ export const deletePlantByPlantIdApi = async (selectedplantId) => {
   console.log("Deleting plantId : ", selectedplantId);
   try {
     const response = await fetch(
-      `http://${UserGroup}/plants/plant?plantId=${selectedplantId}`,
+      `${UserGroup}/plants/plant?plantId=${selectedplantId}`,
       {
         method: "DELETE",
         headers: {
@@ -112,7 +112,7 @@ export const deletePlantByPlantIdApi = async (selectedplantId) => {
 export const postPlantDataApi = async (newPlant) => {
   console.log("posting plantdata : ", newPlant);
   try {
-    const response = await fetch(`http://${UserGroup}/plants/plant`, {
+    const response = await fetch(`${UserGroup}/plants/plant`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,

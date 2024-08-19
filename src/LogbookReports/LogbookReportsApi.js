@@ -1,14 +1,15 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
 
-const baseUrl = "http://localhost:8079";
-const baseUrl2 = "http://localhost:8082";
+const logbook = process.env.REACT_APP_LOGBOOK;
+const userModule = process.env.REACT_APP_USERMODULE;
+const job = process.env.REACT_APP_JOBAPI;
 
 let numberOfReportDate = null;
 export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   // try {
   //   await fetch(
-  //     `${baseUrl}/logbookreport/reportData?fromdate=${getFormattedDate(
+  //     `${logbook}/logbookreport/reportData?fromdate=${getFormattedDate(
   //       fromDate
   //     )}&todate=${getFormattedDate(toDate)}&reportName=${reportName}`,
   //     {
@@ -26,7 +27,7 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   //   console.log(error);
   // }
   console.log(
-    `${baseUrl}/logbookreport/reportData/${decryptTokenId(
+    `${logbook}/logbookreport/reportData/${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
       toDate
@@ -34,7 +35,7 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   );
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/reportData/${decryptTokenId(
+      `${logbook}/logbookreport/reportData/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
         toDate
@@ -66,7 +67,7 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
 export const allLogbookReportsApi = async (creator) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/distinctreportnames/${decryptTokenId(
+      `${logbook}/logbookreport/distinctreportnames/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?creator=${creator}`,
       {
@@ -80,7 +81,7 @@ export const allLogbookReportsApi = async (creator) => {
     //console.log("number", numberOfReport.length);
     return response.data;
     // await fetch(
-    //   `${baseUrl}/logbookreport/distinctreportnames?creator=${creator}`,
+    //   `${logbook}/logbookreport/distinctreportnames?creator=${creator}`,
     //   {
     //     headers: {
     //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -115,7 +116,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
 ) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/getTransactionsByFormNameAndVersion/${decryptTokenId(
+      `${logbook}/logbookreport/getTransactionsByFormNameAndVersion/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${formName}&version=${version}`,
       {
@@ -134,7 +135,7 @@ export const getTransactionsByFormNameAndVersionApi = async (
 // API call to fetch all form information
 export const fetchAllFormInfoApi = async () => {
   try {
-    const response = await axios.get(`${baseUrl}/logbook/forminfo`, {
+    const response = await axios.get(`${logbook}/logbook/forminfo`, {
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
@@ -151,7 +152,7 @@ export const fetchAllFormInfoApi = async () => {
 export const fetchFormInfoApi = async (formName) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/forminfo/${decryptTokenId(
+      `${logbook}/logbookreport/forminfo/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}/${formName}`,
       {
@@ -171,7 +172,7 @@ export const fetchFormInfoApi = async (formName) => {
 export const fetchCellInfoApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/forminfo/${decryptTokenId(
+      `${logbook}/logbookreport/forminfo/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}/${formName}/versions/${version}`,
       {
@@ -195,7 +196,7 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 ) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
+      `${logbook}/logbookreport/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`,
       {
@@ -213,7 +214,7 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
 export const forminfoByformNameAndVersionApi = async (formName, version) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/formInfoByformNameAndVersion/${decryptTokenId(
+      `${logbook}/logbookreport/formInfoByformNameAndVersion/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${formName}&version=${version}`,
       {
@@ -265,7 +266,7 @@ export const pdfDownloadApi = async (
 ) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/logbookPdf/${decryptTokenId(
+      `${logbook}/logbookreport/logbookPdf/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
@@ -292,7 +293,7 @@ export const pdfDownloadApi = async (
 export const singlePdfDownloadApi = async (formName, version, index) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/singleLogbookPdf/${decryptTokenId(
+      `${logbook}/logbookreport/singleLogbookPdf/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
@@ -319,13 +320,13 @@ export const getTransactionByJobidAndActivityidApi = async (
   activityId
 ) => {
   console.log(
-    `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
+    `${logbook}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?jobId=${jobId}&activityId=${activityId}`
   );
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
+      `${logbook}/logbookreport/getTransactionByJobidAndActivityid/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`,
       {
@@ -346,12 +347,12 @@ export const getTransactionByJobidAndActivityidApi = async (
 export const pdfDetailsApi = async (jobId, activityId) => {
   try {
     console.log(
-      `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(
+      `${job}/jobs/pdfDetails/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`
     );
     const response = await axios.get(
-      `http://localhost:8099/jobs/pdfDetails/${decryptTokenId(
+      `${job}/jobs/pdfDetails/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`,
       {
@@ -370,13 +371,13 @@ export const pdfDetailsApi = async (jobId, activityId) => {
 
 export const getActiveFormInfoApi = async () => {
   console.log(
-    `${baseUrl}/logbook/activeforminfo?tenantId=${decryptTokenId(
+    `${logbook}/logbook/activeforminfo?tenantId=${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`
   );
   try {
     const response = await axios.get(
-      `${baseUrl}/logbook/activeforminfo?tenantId=${decryptTokenId(
+      `${logbook}/logbook/activeforminfo?tenantId=${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
@@ -394,16 +395,16 @@ export const getActiveFormInfoApi = async () => {
 
 export const getUsersApi = async () => {
   console.log(
-    `${baseUrl2}/usermodule/allusersbytenantid/${decryptTokenId(
+    `${userModule}/usermodule/allusersbytenantid/${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`
   );
   try {
     const response = await axios.get(
-      // `${baseUrl}/logbookreport/users/${decryptTokenId(
+      // `${logbook}/logbookreport/users/${decryptTokenId(
       //   sessionStorage.getItem("tenantId")
       // )}`
-      `${baseUrl2}/usermodule/allusersbytenantid/${decryptTokenId(
+      `${userModule}/usermodule/allusersbytenantid/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
@@ -422,13 +423,13 @@ export const getUsersApi = async () => {
 
 export const getUserWiseReportApi = async (creator) => {
   console.log(
-    `${baseUrl}/logbookreport/userwisereport/${decryptTokenId(
+    `${logbook}/logbookreport/userwisereport/${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?userId=${creator}`
   );
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/userwisereport/${decryptTokenId(
+      `${logbook}/logbookreport/userwisereport/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?userId=${creator}`,
       {
@@ -448,7 +449,7 @@ export const getUserWiseReportApi = async (creator) => {
 export const getUserWiseReportInfoApi = async (reportName) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/userwisereportinfo/${decryptTokenId(
+      `${logbook}/logbookreport/userwisereportinfo/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?reportName=${reportName}`,
       {
@@ -473,7 +474,7 @@ export const saveLogbookConfigApi = async (
 ) => {
   try {
     const response = await axios.post(
-      `${baseUrl}/logbookreport/insertreport/${decryptTokenId(
+      `${logbook}/logbookreport/insertreport/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?reportName=${reportName}`,
       {
@@ -498,7 +499,7 @@ export const saveLogbookConfigApi = async (
 export const getEditableFormInfoApi = async (selectedCity) => {
   try {
     const response = await axios.get(
-      `${baseUrl}/logbookreport/editableforminfo/versions/${decryptTokenId(
+      `${logbook}/logbookreport/editableforminfo/versions/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {

@@ -5,8 +5,8 @@ import { Navigate } from "react-router-dom";
 
 // const DB_IP = process.env.REACT_APP_SERVERIP;
 
-const AUTH_API = "localhost:8097";
-const USERMODULE_API = "localhost:8082";
+const AUTH_API = process.env.REACT_APP_AUTHSERVICE;
+const USERMODULE_API = process.env.REACT_APP_USERMODULE;
 const secretKey =
   "a8F4m9Jk1Tz2Xy7L6R5Pk3D8Ws0Nv4Gh2Uz9Bk6Qw5Ty1Vz8Jk4Mn2Qw3Er5Tg7";
 
@@ -25,9 +25,9 @@ export const encryptTokenId = (value) => {
 };
 
 export const login = async (username, password) => {
-  console.log(`http://${AUTH_API}/auth/signin`);
+  console.log(`${AUTH_API}/auth/signin`);
   try {
-    const response = await axios.post(`http://${AUTH_API}/auth/signin`, {
+    const response = await axios.post(`${AUTH_API}/auth/signin`, {
       username,
       password,
     });
@@ -88,12 +88,9 @@ export const extendTokenExpiration = async () => {
       window.location.href = "/";
       return;
     }
-    const response = await axios.get(
-      `http://${AUTH_API}/auth/extendTokenExpiration`,
-      {
-        params: { token },
-      }
-    );
+    const response = await axios.get(`${AUTH_API}/auth/extendTokenExpiration`, {
+      params: { token },
+    });
     if (response.status === 403) {
       sessionStorage.clear();
       window.location.href = "/";
@@ -119,7 +116,7 @@ export const passwordUpdateHandler = async (
 ) => {
   try {
     const response = await axios.get(
-      `http://${USERMODULE_API}/usermodule/changepassworduserdashboard`,
+      `${USERMODULE_API}/usermodule/changepassworduserdashboard`,
       {
         params: {
           userId,
