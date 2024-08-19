@@ -1,6 +1,9 @@
 
 import { decryptTokenId } from '../helper/AuthService'
  
+
+
+
 const formatDate = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -41,23 +44,31 @@ const formatDate = (date) => {
   
     let tabularDataPromises = [];
     let cardDataPromises = [];
+
+    // cardDataPromises.push(fetchData(`http://localhost:8099/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
+
+
     if (groupBy === "Task") {
       tabularDataPromises.push(fetchData(`http://localhost:8090/dashboard/taskWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
-      cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
-      
+      //cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
+      cardDataPromises.push(fetchData(`http://localhost:8099/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
+
 
     } else if (groupBy === "Tag") {
       tabularDataPromises.push(fetchData(`http://localhost:8090/dashboard/tagWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
-      cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
-      
+      //cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
+      cardDataPromises.push(fetchData(`http://localhost:8099/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
+
     } else if (groupBy === "User") {
       tabularDataPromises.push(fetchData(`http://localhost:8090/dashboard/userWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
-      cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
-      
+      //cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
+      cardDataPromises.push(fetchData(`http://localhost:8099/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
+
     } else if (groupBy === "Asset") {
       tabularDataPromises.push(fetchData(`http://localhost:8090/dashboard/assetWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
-      cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
-      
+      //cardDataPromises.push(fetchData(`http://localhost:8090/dashboard/fetchCardWiseData/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}&groupType=${groupBy}`));
+      cardDataPromises.push(fetchData(`http://localhost:8099/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`));
+
     }
   
     return Promise.all([logbooksPromise, assetsPromise, ...tabularDataPromises,...cardDataPromises]);

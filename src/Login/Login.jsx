@@ -62,15 +62,23 @@ function Login() {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   useEffect(() => {
-    if (sessionStorage.getItem("lv_password")) {
-      setUsername(decryptTokenId(sessionStorage.getItem("lv_userID")));
-      setPassword(decryptTokenId(sessionStorage.getItem("lv_password")));
+    if (sessionStorage.getItem(process.env.REACT_APP_PASSWORD)) {
+      setUsername(
+        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID))
+      );
+      setPassword(
+        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
+      );
       // setRemember(true);
-      console.error(decryptTokenId(sessionStorage.getItem("lv_userID")));
-      console.error(decryptTokenId(sessionStorage.getItem("lv_password")));
+      console.error(
+        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID))
+      );
+      console.error(
+        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
+      );
       handleLogin(
-        decryptTokenId(sessionStorage.getItem("lv_userID")),
-        decryptTokenId(sessionStorage.getItem("lv_password"))
+        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID)),
+        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
       );
     }
   }, []);
@@ -131,7 +139,10 @@ function Login() {
           setChangePasswordDialogOpen(true);
         } else {
           if (remember) {
-            sessionStorage.setItem("lv_password", encryptTokenId(password));
+            sessionStorage.setItem(
+              process.env.REACT_APP_PASSWORD,
+              encryptTokenId(password)
+            );
           }
           const allPages = await fetchAllPageDetails();
           const requiredPage = allPages?.find(

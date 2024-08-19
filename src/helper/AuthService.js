@@ -47,8 +47,14 @@ export const login = async (username, password) => {
 
       // await sessionStorage.setItem("token", res.token);
       await sessionStorage.setItem("token", res.token);
-      await sessionStorage.setItem("lv_tenantId", encryptedTenantId);
-      await sessionStorage.setItem("lv_userID", encryptedUserName);
+      await sessionStorage.setItem(
+        process.env.REACT_APP_TENANTID,
+        encryptedTenantId
+      );
+      await sessionStorage.setItem(
+        process.env.REACT_APP_USERID,
+        encryptedUserName
+      );
 
       console.log("res : : ", res);
 
