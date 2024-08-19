@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Paper from "@mui/material/Paper";
 import TableContainer from "@mui/material/TableContainer";
 import Table from "@mui/material/Table";
@@ -40,8 +40,9 @@ import {
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple } from "@mui/material/colors";
-import { reviewForSelfAssignedJob  } from "../SelfJobCreation/SelfJobCreationAPI";
-import { setLocalVariablesForSelfJob  } from "../SelfJobCreation/SelfJobHelper";
+import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI";
+import { setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper";
+import { Panel } from "primereact/panel";
 
 const styles = {
   typography: {
@@ -97,7 +98,7 @@ export default function SelfJobTable({
     //   dateParts[3] +
     //   ":" +
     //   dateParts[4];
-    
+
     return date;
   };
 
@@ -124,22 +125,21 @@ export default function SelfJobTable({
     setActivityHandleConfirm(null);
     setValueHandleConfirm(null);
   };
-  
 
-  async function handleLinkClick(row, ) {
-    
+  async function handleLinkClick(row) {
     localStorage.setItem("jobId", row.jobid);
     localStorage.setItem("activityId", row.activityid);
     localStorage.setItem("formName", row.formname);
     localStorage.setItem("versionNumber", row.logbookversion);
-    setLocalVariablesForSelfJob(row.jobid,
+    setLocalVariablesForSelfJob(
+      row.jobid,
       row.jobname,
       row.reviewer,
       row.status,
       row.activitystarttime,
       row.activityendtime,
       row.reviewstarttime
-  )
+    );
     navigate("/workflow/LogbookForm");
 
     // navigate({pathname:"/LogbookForm",
@@ -174,7 +174,7 @@ export default function SelfJobTable({
     setRemarks(null);
   };
 
-  const handleApproveReject = async(obj, approveOrRejectValue) => {
+  const handleApproveReject = async (obj, approveOrRejectValue) => {
     let updatedRow = {
       ...obj,
       remarks: remarks,
@@ -185,36 +185,32 @@ export default function SelfJobTable({
     reviewForSelfAssignedJob(updatedRow);
     //console.log("Response:",response)
   };
+  const ref = useRef(null);
+
   return (
     <Box>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0.5rem 1rem",
-        }}
+      <Panel
+        ref={ref}
+        header={<Typography fontWeight="bold">Self Jobs To Review</Typography>}
+        toggleable
       >
-        <Typography fontWeight="bold">Self Jobs To Review</Typography>
-        <TextField
-          size="small"
-          id="search1"
-          label="Search"
-          value={filter}
-          placeholder="Enter Job Id"
-          onChange={handleFilterChange}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton>
-                  <SearchIcon />
-                </IconButton>
-              </InputAdornment>
-            ),
-          }}
-        />
-      </Box>
-
+      <TextField
+        size="small"
+        id="search1"
+        label="Search"
+        value={filter}
+        placeholder="Enter Job Id"
+        onChange={handleFilterChange}
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton>
+                <SearchIcon />
+              </IconButton>
+            </InputAdornment>
+          ),
+        }}
+      />
       <TableContainer
         component={Paper}
         sx={{ maxHeight: 1000, border: "1px solid #e0e0e0", boxShadow: "none" }}
@@ -222,7 +218,6 @@ export default function SelfJobTable({
         <Table aria-label="table" stickyHeader>
           <TableHead>
             <TableRow sx={{ width: "max-content" }}>
-              
               <TableCell align="center" sx={styles.jobHead}>
                 <Typography variant="body1" sx={styles.typography}>
                   Job Name
@@ -267,26 +262,29 @@ export default function SelfJobTable({
               return (
                 <React.Fragment key={index}>
                   <TableRow key={index}>
-                    
                     <TableCell align="center">
                       <Tooltip title={row.jobid}>
-                      <Chip label={row.jobname}/>
+                        <Chip label={row.jobname} />
                       </Tooltip>
                     </TableCell>
                     <TableCell align="center">
-                      {row .status.trim().toLowerCase()==='review started' &&
-                      <Button sx={{ fontSize: "0.9rem", fontWeight: 400 }} 
-                      onClick={() => {
-                        handleLinkClick(row)}}>
-                        {row.formname}
-                      </Button>
-                      }
-                      {row .status.trim().toLowerCase()!=='review started' &&
-                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 400 }} 
-                      >
-                        {row.formname}
-                      </Typography>
-                      }
+                      {row.status.trim().toLowerCase() === "review started" && (
+                        <Button
+                          sx={{ fontSize: "0.9rem", fontWeight: 400 }}
+                          onClick={() => {
+                            handleLinkClick(row);
+                          }}
+                        >
+                          {row.formname}
+                        </Button>
+                      )}
+                      {row.status.trim().toLowerCase() !== "review started" && (
+                        <Typography
+                          sx={{ fontSize: "0.9rem", fontWeight: 400 }}
+                        >
+                          {row.formname}
+                        </Typography>
+                      )}
                     </TableCell>
                     <TableCell align="center">
                       <Tooltip title={row.performer}>
@@ -302,7 +300,9 @@ export default function SelfJobTable({
                     <TableCell align="center">
                       {convertDate(row.activitystarttime)}
                     </TableCell>
-                    <TableCell align="center">{convertDate(row.activityendtime)}</TableCell>
+                    <TableCell align="center">
+                      {convertDate(row.activityendtime)}
+                    </TableCell>
                     <TableCell align="center">
                       {row.status === "Review Started" ? (
                         <TextField
@@ -374,6 +374,7 @@ export default function SelfJobTable({
           handleConfirm={handleConfirm}
         />
       </TableContainer>
+      </Panel>
     </Box>
   );
 }
