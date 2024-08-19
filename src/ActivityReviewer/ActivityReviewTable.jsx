@@ -771,6 +771,7 @@ export default function ActivityReviewTable({
           handleConfirm={handleConfirm}
         />
       </TableContainer>
+      </Panel>
     </Box>
   );
 }
