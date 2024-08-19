@@ -69,7 +69,7 @@ export default function TaskDetailsDialog(props) {
     console.log("Calling Inside the Update : ");
     try {
       const response = await fetch(
-        "http://localhost:8095/tasks/updateTaskStatus",
+        `${process.env.REACT_APP_TASKAPI}/tasks/updateTaskStatus`,
         {
           method: "PUT",
           headers: {

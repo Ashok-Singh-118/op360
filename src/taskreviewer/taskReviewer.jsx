@@ -39,6 +39,7 @@ export default function TaskReviewer() {
     // setApprover("somnath.deshmukh@greenwave.co.in");
 
     const fetchAllTasks = async () => {
+      const tenantId = getTenantID();
       const options = {
         method: "GET",
         headers: {
@@ -48,8 +49,7 @@ export default function TaskReviewer() {
       };
 
       await fetch(
-        "http://localhost:8095/tasks/alltasks?tenantId=" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
+        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -97,7 +97,7 @@ export default function TaskReviewer() {
     const fetchAllActivityConnections = async () => {
       const tenantId = getTenantID();
       await fetch(
-        `http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}&tenantId=${tenantId}`,
+        `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}&tenantId=${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -228,7 +228,7 @@ export default function TaskReviewer() {
     };
 
     const updateTask = async () => {
-      await fetch("http://localhost:8095/tasks/updateTask", options)
+      await fetch(`${process.env.REACT_APP_TASKAPI}/tasks/updateTask`, options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);

@@ -14,7 +14,7 @@ const getTenantID=()=>
     console.log('Current Tenant ID : ',tenant)
     return tenant;
   }
-const API_SERVER_1 = "http://localhost:8088";
+const API_SERVER_1 = `${process.env.REACT_APP_ASSETAPI}`;
 const GET_ASSET_GROUPS_LIST = API_SERVER_1 + "/api/assetgroups/";
 const GET_ASSET_GROUP_TREE = API_SERVER_1 + "/api/assetGroups/";
 const env_userId = process.env.REACT_APP_USERID;
@@ -26,7 +26,7 @@ const POST_DATA =
 // "/assetgroup/{createdBy}/{tenantId}"
 const DELETE_ASSET_GROUP = API_SERVER_1 + "/api/assetgroup/";
 
-const API_SERVER_2 = "http://localhost:8082";
+const API_SERVER_2 = `${process.env.REACT_APP_USERMODULE}`;
 const GET_ALL_DEPARTMENTS =
   API_SERVER_2 + "/usermodule/getalldeptartmentsbytenantid/";
 const GET_ALL_GROUP = API_SERVER_2 + "/usermodule/getallgroupnamesbytenantid/";
@@ -50,7 +50,7 @@ export const getAssetGroupsList = async () => {
 export const CheckAssetGroupExists = async (groupName) => {
   try {
     const tenantId=getTenantID();
-    const response = await axios.get(`http://localhost:8095/tasks/checkassetgroupexists?tenantId=${tenantId}&assetGroup=${groupName}`, {
+    const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/tasks/checkassetgroupexists?tenantId=${tenantId}&assetGroup=${groupName}`, {
       headers: {
         // Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -99,7 +99,7 @@ export const getAssetGroupTree = async (assetGroupId) => {
   try { const tenantId=getTenantID();
     const response = await axios.get(
       GET_ASSET_GROUP_TREE + `${assetGroupId}/` + tenantId,
-      // `http://localhost:8088/api/assetGroups/${assetGroupId}&tenantId=` +
+      // `${process.env.REACT_APP_ASSETAPI}/api/assetGroups/${assetGroupId}&tenantId=` +
       //   tenantId,
       {
         headers: {
