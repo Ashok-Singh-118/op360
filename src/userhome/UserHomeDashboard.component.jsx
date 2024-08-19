@@ -45,7 +45,7 @@ export default function UserHomeDashboard() {
 
     if (sessionStorage) {
 
-      userID = decryptTokenId(sessionStorage.getItem("username"));
+      userID = decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID));
 
       setUserId(userID);
 
@@ -61,7 +61,7 @@ export default function UserHomeDashboard() {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/userbyuseridandtenantid/"+userID+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/userbyuseridandtenantid/"+userID+"/"+decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_TENANTID)),
         options
       )
         .then((resp) => resp.json())
