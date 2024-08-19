@@ -13,6 +13,7 @@ import {
   Modal,
   Box,
   Chip,
+  Badge,
 } from "@mui/material";
 import {
   Table,
@@ -27,6 +28,7 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import { useState } from "react";
+
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -152,36 +154,40 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               >
                 <Typography>Pending</Typography>
 
-                <Stack direction="row" spacing={1} justifyContent="flex-end">
+                <Stack direction="row" spacing={1}  columnGap="1.2rem" sx={{width:"100%"}}>
                   <Tooltip title="Low Priority Job">
-                    <Button
+                    {/* <Button
                       variant="contained"
+                      
                       color="info"
                       startIcon={<InfoOutlinedIcon fontSize="small" />}
                       size="small"
                     >
                       {data?.criticalitycount?.low}
-                    </Button>
+                    </Button> */}
+                    <Badge color="info" sx={{fontSize:"2rem"}} badgeContent={data?.criticalitycount?.low} showZero></Badge>
                   </Tooltip>
                   <Tooltip title="Normal Priority Job">
-                    <Button
+                    {/* <Button
                       variant="contained"
                       color="warning"
                       startIcon={<WarningAmberOutlinedIcon fontSize="small" />}
                       size="small"
                     >
                       {data?.criticalitycount?.normal}
-                    </Button>
+                    </Button> */}
+                    <Badge color="success" badgeContent={data?.criticalitycount?.normal} showZero></Badge>
                   </Tooltip>
                   <Tooltip title="Critical Priority Job">
-                    <Button
+                    {/* <Button
                       variant="contained"
                       color="error"
                       startIcon={<CancelOutlinedIcon fontSize="small" />}
                       size="small"
                     >
                       {data?.criticalitycount?.critical}
-                    </Button>
+                    </Button> */}
+                    <Badge color="error" badgeContent= {data?.criticalitycount?.critical} showZero></Badge>
                   </Tooltip>
                 </Stack>
               </div>
