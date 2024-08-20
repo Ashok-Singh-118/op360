@@ -142,14 +142,10 @@ export default function ActivityReviewTable({
       activity.logbook,
       version
     );
-    console.log("Logbook transaction::", logbooktransaction);
-    console.log(
-      "Transaction::",
-      row.jobID,
-      activity.activityId,
-      activity.logbook,
-      1
-    );
+    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId);
+    localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook);
+    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
+    
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobID);
     addJobDetailsInLocalStorage(jobdetails);
     console.log("Form version", version);

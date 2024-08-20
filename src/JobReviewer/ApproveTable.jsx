@@ -140,11 +140,9 @@ export default function ApproveTable({
       activity.logbook,
       version
     );
-    console.log("ACtive forms:", activeForms);
-    localStorage.setItem("jobId", row.jobID);
-    localStorage.setItem("activityId", activity.activityId);
-    localStorage.setItem("formName", activity.logbook);
-    localStorage.setItem("versionNumber", version);
+    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId);
+    localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook);
+    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobID);
     addJobDetailsInLocalStorage(jobdetails);
     navigate("/workflow/LogbookForm");

@@ -129,10 +129,11 @@ export default function ActivityDetailTable({
       "UserId in performer : ",
       decryptTokenId(sessionStorage.getItem("username"))
     );
-    localStorage.setItem("jobId", row.jobid);
-    localStorage.setItem("activityId", row.activityId);
-    localStorage.setItem("formName", row.logbook);
-    localStorage.setItem("versionNumber", version);
+    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
+    localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
+    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
+    
+    //LOCALSTORAGE NEEDED ONLY WHILE LOGBOOK IS ACCESSED FROM PERFORMER PAGE
     localStorage.setItem("location", location.pathname);
     localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
