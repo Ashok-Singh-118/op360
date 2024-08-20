@@ -6,6 +6,7 @@ import { Rating } from "primereact/rating";
 import { Button } from "primereact/button";
 import { ProgressBar } from "primereact/progressbar";
 import { Avatar } from "primereact/avatar";
+import { Avatar as MuiAvatar } from "@mui/material";
 import { Panel } from "primereact/panel";
 import { Tooltip } from "primereact/tooltip";
 import { Tooltip as MuiTooltip } from "@mui/material";
@@ -16,7 +17,7 @@ import { PrimeReactProvider } from "primereact/api";
 import "primeflex/primeflex.css";
 import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
-import { Gauge } from "@mui/x-charts";
+import { Gauge, gaugeClasses } from "@mui/x-charts";
 import CircleIcon from "@mui/icons-material/Circle";
 import { Carousel } from "primereact/carousel";
 import moment from "moment";
@@ -25,220 +26,6 @@ import { Badge } from "primereact/badge";
 export default function CardDataView({ products, header }) {
   console.log("Json Data Products : ", products);
   const [layout, setLayout] = useState("grid");
-
-  // const activityCardDate = [
-  //   {
-  //     activityWaitingTime: 0,
-  //     activitylists: "",
-  //     actualJobEndTime: null,
-  //     actualJobStartTime: null,
-  //     adhoc: false,
-  //     approver: "awadesh.verma@itc.in",
-  //     assigner: "awadesh.verma@itc.in",
-  //     awatingTime: null,
-  //     completedJob: 0,
-  //     currentActivityName: null,
-  //     currentPerformer: null,
-  //     end: null,
-  //     fileName: null,
-  //     groupId: null,
-  //     instrument: null,
-  //     jobCount: 0,
-  //     jobID: "J20240813T121447687",
-  //     jobName: "job 1",
-  //     jobRemainingTime: 0,
-  //     jobStatus: "Started",
-  //     pendingJob: 0,
-  //     performerLists: "",
-  //     priority: "Low",
-  //     priorityColor: null,
-  //     progress: null,
-  //     rejectedjob: 0,
-  //     remarks: null,
-  //     reviewerIntimationTime: null,
-  //     scheduledJobEndTime: "2024-08-18T18:59:00.000+00:00",
-  //     scheduledJobStartTime: "2024-08-18T18:30:00.000+00:00",
-  //     start: null,
-  //     task: {
-  //       activityList: [
-  //         {
-  //           actAbrv: null,
-  //           actFile: null,
-  //           activityFileData: null,
-  //           activityId: "A20240807T161937992",
-  //           activityName: "Act1",
-  //           actualActivityEndTime: "2024-08-13T06:45:55.000+00:00",
-  //           actualActivityStartTime: "2024-08-13T06:45:33.000+00:00",
-  //           actualActvtEnd: null,
-  //           actualActvtyStrt: null,
-  //           actvityBtnDisableOnCompletion: false,
-  //           actvityBtnDisbleForActvtOrder: false,
-  //           actvityStatus: "Completed",
-  //           actvtCount: 0,
-  //           approver: "awadesh.verma@itc.in",
-  //           assetAvailable: true,
-  //           assetAvlReasons: [],
-  //           assetIDList: null,
-  //           assetId: null,
-  //           assetName: "CLS Filling",
-  //           assetNameList: null,
-  //           available: true,
-  //           booleanForActivityStatus: false,
-  //           buffer: 0,
-  //           completedActivity: 0,
-  //           date: null,
-  //           delayDueToBuffer: null,
-  //           disable: false,
-  //           disableForAction: false,
-  //           duration: 17,
-  //           enforce: false,
-  //           getGroupOrDeptWisePerformer: null,
-  //           groupOrDept: false,
-  //           groupOrDeptName: "",
-  //           jobId: null,
-  //           logbook: "CL-ULB-CLSFMT-03-00",
-  //           notBelongToApprover: false,
-  //           notBelongToPerformer: false,
-  //           pendingActivity: 0,
-  //           performer: "awadesh.verma@itc.in",
-  //           performerAvlReasons: [],
-  //           performerType: "Performer",
-  //           rejectedActivity: 0,
-  //           remarks: null,
-  //           reviewerActivityStartTime: null,
-  //           reviewerActivityStopTime: null,
-  //           scheduledActivityEndTime: "2024-08-18T18:47:00.000+00:00",
-  //           scheduledActivityStartTime: "2024-08-18T18:30:00.000+00:00",
-  //           selectedAssetIdsList: null,
-  //           selectedAssetList: null,
-  //           sequence: 1,
-  //           taskId: "T20240807T161903864",
-  //           taskName: null,
-  //           xPos: null,
-  //           yPos: null,
-  //         },
-  //         {
-  //           actAbrv: null,
-  //           actFile: null,
-  //           activityFileData: null,
-  //           activityId: "A20240807T162006338",
-  //           activityName: "Act2",
-  //           actualActivityEndTime: "2024-08-13T06:46:02.000+00:00",
-  //           actualActivityStartTime: "2024-08-13T06:45:58.000+00:00",
-  //           actualActvtEnd: null,
-  //           actualActvtyStrt: null,
-  //           actvityBtnDisableOnCompletion: false,
-  //           actvityBtnDisbleForActvtOrder: false,
-  //           actvityStatus: "Started",
-  //           actvtCount: 0,
-  //           approver: "awadesh.verma@itc.in",
-  //           assetAvailable: true,
-  //           assetAvlReasons: [],
-  //           assetIDList: null,
-  //           assetId: null,
-  //           assetName: "GBB Packing",
-  //           assetNameList: null,
-  //           available: true,
-  //           booleanForActivityStatus: false,
-  //           buffer: 0,
-  //           completedActivity: 0,
-  //           date: null,
-  //           delayDueToBuffer: null,
-  //           disable: false,
-  //           disableForAction: false,
-  //           duration: 12,
-  //           enforce: false,
-  //           getGroupOrDeptWisePerformer: null,
-  //           groupOrDept: false,
-  //           groupOrDeptName: "",
-  //           jobId: null,
-  //           logbook: "80360 FiamaGBB FamilyClebrtnPck",
-  //           notBelongToApprover: false,
-  //           notBelongToPerformer: false,
-  //           pendingActivity: 0,
-  //           performer: "awadesh.verma@itc.in",
-  //           performerAvlReasons: [],
-  //           performerType: "Performer",
-  //           rejectedActivity: 0,
-  //           remarks: null,
-  //           reviewerActivityStartTime: null,
-  //           reviewerActivityStopTime: null,
-  //           scheduledActivityEndTime: "2024-08-18T18:59:00.000+00:00",
-  //           scheduledActivityStartTime: "2024-08-18T18:47:00.000+00:00",
-  //           selectedAssetIdsList: null,
-  //           selectedAssetList: null,
-  //           sequence: 2,
-  //           taskId: "T20240807T161903864",
-  //           taskName: null,
-  //           xPos: null,
-  //           yPos: null,
-  //         },
-  //         {
-  //           actAbrv: null,
-  //           actFile: null,
-  //           activityFileData: null,
-  //           activityId: "A20240807T162006338",
-  //           activityName: "Act3",
-  //           actualActivityEndTime: "2024-08-13T06:46:02.000+00:00",
-  //           actualActivityStartTime: "2024-08-13T06:45:58.000+00:00",
-  //           actualActvtEnd: null,
-  //           actualActvtyStrt: null,
-  //           actvityBtnDisableOnCompletion: false,
-  //           actvityBtnDisbleForActvtOrder: false,
-  //           actvityStatus: "Started",
-  //           actvtCount: 0,
-  //           approver: "awadesh.verma@itc.in",
-  //           assetAvailable: true,
-  //           assetAvlReasons: [],
-  //           assetIDList: null,
-  //           assetId: null,
-  //           assetName: "GBB Packing",
-  //           assetNameList: null,
-  //           available: true,
-  //           booleanForActivityStatus: false,
-  //           buffer: 0,
-  //           completedActivity: 0,
-  //           date: null,
-  //           delayDueToBuffer: null,
-  //           disable: false,
-  //           disableForAction: false,
-  //           duration: 12,
-  //           enforce: false,
-  //           getGroupOrDeptWisePerformer: null,
-  //           groupOrDept: false,
-  //           groupOrDeptName: "",
-  //           jobId: null,
-  //           logbook: "80360 FiamaGBB FamilyClebrtnPck",
-  //           notBelongToApprover: false,
-  //           notBelongToPerformer: false,
-  //           pendingActivity: 0,
-  //           performer: "awadesh.verma@itc.in",
-  //           performerAvlReasons: [],
-  //           performerType: "Performer",
-  //           rejectedActivity: 0,
-  //           remarks: null,
-  //           reviewerActivityStartTime: null,
-  //           reviewerActivityStopTime: null,
-  //           scheduledActivityEndTime: "2024-08-18T18:59:00.000+00:00",
-  //           scheduledActivityStartTime: "2024-08-18T18:47:00.000+00:00",
-  //           selectedAssetIdsList: null,
-  //           selectedAssetList: null,
-  //           sequence: 2,
-  //           taskId: "T20240807T161903864",
-  //           taskName: null,
-  //           xPos: null,
-  //           yPos: null,
-  //         },
-  //       ],
-  //       noOfActivites: 0,
-  //       statusTransition: 0,
-  //       taskId: "T20240807T161903864",
-  //       userDeptsList: [],
-  //       userGroupsList: [],
-  //     },
-  //     weekdays: 5,
-  //   },
-  // ];
 
   const activityItems = products[0]?.task?.activityList || [];
 
@@ -313,7 +100,7 @@ export default function CardDataView({ products, header }) {
                     alignItems="center"
                     container
                     xs={12}
-                    sx={{ background: "#eeeeee" }}
+                    sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
                   >
                     <Typography
                       sx={{
@@ -381,7 +168,7 @@ export default function CardDataView({ products, header }) {
                     alignItems="center"
                     container
                     xs={12}
-                    sx={{ background: "#eeeeee" }}
+                    sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
                   >
                     <Typography
                       sx={{
@@ -481,14 +268,22 @@ export default function CardDataView({ products, header }) {
                       marginBottom: "1rem",
                     }}
                   >
-                    <Avatar
-                      label={getInitials(activity.performer)}
-                      style={{
-                        backgroundColor: "#2196F3",
-                        color: "#ffffff",
-                      }}
-                      shape="circle"
-                    />
+                    <MuiTooltip title={activity.performer} placement="top">
+                      <MuiAvatar
+                        //sizes=""
+                        //label=
+                        style={{
+                          backgroundColor: "#2196F3",
+                          color: "#ffffff",
+                          width: 32,
+                          height: 32,
+                          fontSize: "1.15rem",
+                        }}
+                        shape="circle"
+                      >
+                        {getInitials(activity.performer)}
+                      </MuiAvatar>
+                    </MuiTooltip>
                     <Typography sx={{ fontSize: "0.65rem" }}>
                       Performer
                     </Typography>
@@ -503,14 +298,22 @@ export default function CardDataView({ products, header }) {
                       marginBottom: "1rem",
                     }}
                   >
-                    <Avatar
-                      label={getInitials(activity.approver)}
-                      style={{
-                        backgroundColor: "#2196F3",
-                        color: "#ffffff",
-                      }}
-                      shape="circle"
-                    />
+                    <MuiTooltip title={activity.approver} placement="top">
+                      <MuiAvatar
+                        //sizes=""
+                        //label=
+                        style={{
+                          backgroundColor: "#2196F3",
+                          color: "#ffffff",
+                          width: 32,
+                          height: 32,
+                          fontSize: "1.15rem",
+                        }}
+                        shape="circle"
+                      >
+                        {getInitials(activity.approver)}
+                      </MuiAvatar>
+                    </MuiTooltip>
                     <Typography sx={{ fontSize: "0.65rem" }}>
                       Reviewer
                     </Typography>
@@ -762,7 +565,7 @@ export default function CardDataView({ products, header }) {
               style={{ height: "12px" }}
             />
           </div> */}
-         
+
           <div
             className="new-Card-style"
             style={{
@@ -821,7 +624,11 @@ export default function CardDataView({ products, header }) {
                       />
                       <MuiTooltip title={product.jobId} placement="top">
                         <Typography
-                          sx={{ fontWeight: "600", fontSize: "0.8rem" }}
+                          sx={{
+                            fontWeight: "600",
+                            fontSize: "0.8rem",
+                            width: "18rem",
+                          }}
                         >
                           {product.jobName}
                         </Typography>
@@ -1093,7 +900,7 @@ export default function CardDataView({ products, header }) {
                     //circular
                     showIndicators={false}
                     //  showNavigators={false}
-                    verticalViewPortHeight="325px"
+                    verticalViewPortHeight="338px"
                     orientation="vertical"
                   />
                 </div>
@@ -1148,8 +955,7 @@ export default function CardDataView({ products, header }) {
                         <Grid
                           container
                           spacing={1}
-                          //sx={{ borderRight: "1px solid #bcaeae" }}
-                          sx={{ marginTop: "0.3rem" }}
+                          sx={{ borderRight: "1px solid #bcaeae" }}
                         >
                           <Grid container xs={12}>
                             <Grid
@@ -1157,14 +963,21 @@ export default function CardDataView({ products, header }) {
                               alignItems="center"
                               container
                               xs={12}
-                              //sx={{ background: "#eeeeee" }}
+                              sx={{
+                                background: "#eeeeee",
+                                marginLeft: "0.5rem",
+                                marginBottom: "0.5rem",
+                              }}
                             >
-                              <PrimereactDivider
-                                className="primereact-chip-style"
-                                align="center"
+                              <Typography
+                                sx={{
+                                  fontSize: "0.75rem",
+                                  margin: "0.2rem 0",
+                                  fontWeight: "600",
+                                }}
                               >
-                                <Chip label="Start Time" size="small" />
-                              </PrimereactDivider>
+                                Start Time
+                              </Typography>
                             </Grid>
                             <Grid
                               container
@@ -1240,14 +1053,21 @@ export default function CardDataView({ products, header }) {
                               alignItems="center"
                               container
                               xs={12}
-                              //sx={{ background: "#eeeeee" }}
+                              sx={{
+                                background: "#eeeeee",
+                                marginLeft: "0.5rem",
+                                marginBottom: "0.5rem",
+                              }}
                             >
-                              <PrimereactDivider
-                                className="primereact-chip-style"
-                                align="center"
+                              <Typography
+                                sx={{
+                                  fontSize: "0.75rem",
+                                  margin: "0.2rem 0",
+                                  fontWeight: "600",
+                                }}
                               >
-                                <Chip label="Duration" size="small" />
-                              </PrimereactDivider>
+                                Duration
+                              </Typography>
                             </Grid>
                             <Grid
                               container
@@ -1340,9 +1160,10 @@ export default function CardDataView({ products, header }) {
                         <div
                           style={{
                             position: "relative",
-                            width: "135px",
-                            height: "135px",
+                            width: "122px",
+                            height: "122px",
                             marginLeft: "3rem",
+                            marginTop: "0.2rem",
                           }}
                         >
                           <div
@@ -1354,19 +1175,32 @@ export default function CardDataView({ products, header }) {
                             }}
                           >
                             <Gauge
-                              width={135}
-                              height={135}
+                              width={122}
+                              height={122}
                               innerRadius="90%"
                               value={"90"}
                               startAngle={0}
                               endAngle={180}
+                              // sx={{
+                              //   "& .MuiGauge-valueText": {
+                              //     display: "none",
+                              //   },
+                              //}}
+                              sx={(theme) => ({
+                                [`& .${gaugeClasses.valueArc}`]: {
+                                  fill: "#ff5722",
+                                },
+                                "& .MuiGauge-valueText": {
+                                  display: "none",
+                                },
+                              })}
                             />
                           </div>
                           <div
                             style={{
                               position: "absolute",
-                              top: "27px",
-                              left: "15px",
+                              top: "19px",
+                              left: "10px",
                               zIndex: 2,
                             }}
                           >
@@ -1382,9 +1216,39 @@ export default function CardDataView({ products, header }) {
                               //     display: "none",
                               //   },
                               // }}
+                              sx={(theme) => ({
+                                [`& .${gaugeClasses.valueArc}`]: {
+                                  fill: "#40c4ff",
+                                },
+                                "& .MuiGauge-valueText": {
+                                  display: "none",
+                                },
+                              })}
                             />
                           </div>
+                          <div
+                            style={{
+                              position: "absolute",
+                              top: "52px",
+                              left: "0px",
+                              zIndex: 2,
+                            }}
+                          >
+                            <Typography
+                              sx={{
+                                fontSize: "0.9rem",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              30 vs 90
+                            </Typography>
+                          </div>
                         </div>
+                        <Typography
+                          sx={{ fontSize: "0.75rem", marginBottom: "0.5rem" }}
+                        >
+                          Actual vs Plan
+                        </Typography>
                       </Grid>
                     </Grid>
                   </div>
