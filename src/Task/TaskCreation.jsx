@@ -1829,6 +1829,19 @@ export default function TaskCreation({ dbTaskDetails }) {
     setActivityAbbr(value);
   };
 
+  function formatDuration(minutes) {
+    const days = Math.floor(minutes / 1440); // 1440 minutes in a day
+    const hours = Math.floor((minutes % 1440) / 60); // 60 minutes in an hour
+    const mins = minutes % 60;
+
+    return `${days > 0 ? `${days}d ` : ""}${
+      hours > 0 ? `${hours}h ` : ""
+    }${mins}m`;
+  }
+  const duration =
+    dbTaskDetails?.status === "Published" || dbTaskDetails?.status === "Pending"
+      ? dbTaskDetails?.hourMinutes
+      : taskTotalDuration;
   // Action template for the delete button
   const withoutAssetActionTemplate = (rowData) => {
     return (
@@ -2306,14 +2319,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Chip
                                   color="info"
                                   size="small"
-                                  label={
-                                    <>
-                                      dbTaskDetails?.status === "Published" ||
-                                      dbTaskDetails?.status === "Pending" ?
-                                      dbTaskDetails?.hourMinutes :
-                                      taskTotalDuration
-                                    </>
-                                  }
+                                  // label={
+                                  //   <>
+                                  //     dbTaskDetails?.status === "Published" ||
+                                  //     dbTaskDetails?.status === "Pending" ?
+                                  //     dbTaskDetails?.hourMinutes :
+                                  //     taskTotalDuration
+                                  //   </>
+                                  // }
+                                  label={formatDuration(duration)}
                                 />
                               </Grid>
                             </Grid>
@@ -2372,7 +2386,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
                                 <Column
                                   field="duration"
-                                  header="Duration"
+                                  header="Duration(Minutes)"
                                   sortable
                                   //style={{ width: "25%" }}
                                 />
