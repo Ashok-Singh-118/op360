@@ -47,7 +47,7 @@ export default function TaskReviewer() {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       };
-
+      const REACT_APP_USERID = process.env.REACT_APP_USERID;
       await fetch(
         `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`,
         options
@@ -63,8 +63,9 @@ export default function TaskReviewer() {
               ? data.filter(
                   (task) =>
                     task.reviewer ===
-                      decryptTokenId(sessionStorage.getItem("username")) &&
-                    task.status === "Pending"
+                      decryptTokenId(
+                        sessionStorage.getItem(REACT_APP_USERID)
+                      ) && task.status === "Pending"
                 )
               : [];
 
@@ -80,7 +81,8 @@ export default function TaskReviewer() {
   }, [taskDialogVisible]);
 
   const getTenantID = () => {
-    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const env_tenant = process.env.REACT_APP_TENANTID;
+    const encryptedTenant = sessionStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
     console.log("Current Tenant ID : ", tenant);
     return tenant;

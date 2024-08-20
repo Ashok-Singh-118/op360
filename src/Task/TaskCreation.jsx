@@ -11,6 +11,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import FormHelperText from "@mui/material/FormHelperText";
 import { Card, Container } from "react-bootstrap";
 import { Card as PrimeCard } from "primereact/card";
 import { Dropdown } from "primereact/dropdown";
@@ -158,6 +159,8 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const reconnectDone = useRef(true);
   const debounceTimeout = useRef(null);
+  const [error, setError] = useState(false);
+  // const debounceTimeout = 300;
   useEffect(() => {
     async function fetchData() {
       // let getAllDepartment = await getAllDepartments();
@@ -434,6 +437,20 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
     filterLogBookList();
   }, [withoutAssetselectedGroups]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (activityAbbr.length > 6) {
+        setError(true);
+      } else {
+        setError(false);
+      }
+    }, debounceTimeout);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [activityAbbr]);
 
   // useEffect(() => {
   //   if (
@@ -1173,12 +1190,22 @@ export default function TaskCreation({ dbTaskDetails }) {
   const header = renderHeader();
   const addNode = () => {
     if (
-      activityName === "" ||
-      activityName === undefined ||
-      activityName === null
+      activityName?.trim() === "" ||
+      activityName?.trim() === undefined ||
+      activityName?.trim() === null
     ) {
       setSnackbarOpen(true);
       setSnackbarText("Activity Name Should Not be Empty !");
+      setsnackbarSeverity("error");
+      return;
+    }
+    if (
+      activityAbbr?.trim() === "" ||
+      activityAbbr?.trim() === undefined ||
+      activityAbbr?.trim() === null
+    ) {
+      setSnackbarOpen(true);
+      setSnackbarText("Activity Abbreviation Should Not be Empty !");
       setsnackbarSeverity("error");
       return;
     }
@@ -1296,7 +1323,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         userGroup:
           activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
-            : activityGroups,
+            : activityGroups?.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1524,7 +1551,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         userGroup:
           activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
-            : activityGroups,
+            : activityGroups?.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1766,6 +1793,10 @@ export default function TaskCreation({ dbTaskDetails }) {
     setWithoutAssetLogbookData(
       withoutAssetLogbookData.filter((item) => item !== rowData)
     );
+  };
+  const handleChangeAbbvr = (e) => {
+    const value = e.target.value;
+    setActivityAbbr(value);
   };
 
   // Action template for the delete button
@@ -2423,18 +2454,29 @@ export default function TaskCreation({ dbTaskDetails }) {
                           style={{ marginTop: "10px" }}
                           label="Activity Name"
                           variant="outlined"
+                          required
                           value={activityName}
                           onChange={(e) => setActivityName(e.target.value)}
                         />
                         <br></br>
                         <br></br>
+
                         <TextField
+                          error={error}
+                          required
                           id="outlined-basic"
                           label="Activity Abbreviation"
                           variant="outlined"
                           value={activityAbbr}
-                          onChange={(e) => setActivityAbbr(e.target.value)}
+                          onChange={handleChangeAbbvr}
+                          helperText={error ? "cannot exceed 6 characters" : ""}
                         />
+                        {/* {error && (
+                          <FormHelperText error>
+                            The abbreviation must be 6 characters or fewer.
+                          </FormHelperText>
+                        )} */}
+
                         <br></br>
                         <br></br>
                         <Button
@@ -2525,6 +2567,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                             Set Minutes
                           </label>
                           <InputNumber
+                            required
                             inputId="minmax-buttons"
                             value={minutes}
                             onValueChange={(e) => {
@@ -2589,6 +2632,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                             icon="pi pi-check"
                             severity="success"
                             rounded
+                            disabled={!activityAbbr || !activityName}
                             onClick={addNode}
                           />
                         ) : (
