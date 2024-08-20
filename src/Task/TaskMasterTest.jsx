@@ -799,7 +799,11 @@ export default function TaskMaster() {
         // console.log("rowData?.groupName ->  ", rowData?.groupName);
         const result = await CheckTaskIdExists(rowData?.taskId);
         // console.log("setIsAssetAssociated ", result);
-        setIsAssetAssociated(result || rowData?.status === "Published");
+        setIsAssetAssociated(
+          result ||
+            rowData?.status === "Published" ||
+            rowData?.status === "Pending"
+        );
       };
 
       fetchData();
