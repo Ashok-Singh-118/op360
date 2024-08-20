@@ -607,7 +607,7 @@ export default function TaskMaster() {
       <>
         <Tag
           rounded
-          style={{ fontWeight: "600" }}
+          style={{ fontWeight: "600", fontSize: "0.72rem" }}
           value={allUserStatus}
           severity={
             allUserStatus === "Published"
@@ -697,7 +697,20 @@ export default function TaskMaster() {
                 </Tooltip>
               }
             >
-              <Typography>{creatorName}</Typography>
+              <Tooltip title={creatorName} placement="top">
+                <Avatar
+                  style={{
+                    backgroundColor: "#2196F3",
+                    color: "#ffffff",
+                    width: 35,
+                    height: 35,
+                    fontSize: "1rem",
+                  }}
+                  shape="circle"
+                >
+                  {getInitials(creatorName)}
+                </Avatar>
+              </Tooltip>
             </Badge>
           </div>
         </div>
@@ -866,6 +879,17 @@ export default function TaskMaster() {
         </span>
       </div>
     );
+  };
+  const getInitials = (email) => {
+    if (!email) {
+      return "NA";
+    }
+    const namePart = email?.split("@")[0];
+    const nameParts = namePart?.split(".");
+    const initials = nameParts
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("");
+    return initials;
   };
   const deleteTask = async () => {
     const success = await deleteATask(taskForDelete);
@@ -1164,7 +1188,7 @@ export default function TaskMaster() {
 
           <DataTable
             size="small"
-            className="UserInfoTableStyle"
+            className="UserInfoTableStyle HeaderColor"
             showGridlines
             value={values}
             dataKey="taskId"
@@ -1201,17 +1225,40 @@ export default function TaskMaster() {
               header="Task Name"
             ></Column>
             {/* <Column field="creator" sortable header="Creator"></Column> */}
-            <Column body={cretetorInfo} sortable header="Creator Info"></Column>
+            <Column
+              body={cretetorInfo}
+              bodyStyle={{
+                minWidth: "6.5rem",
+              }}
+              header="Creator Info"
+            ></Column>
             {/* <Column field="creationTime" sortable header="Creation Time"></Column> */}
             <Column
               field="hourMinutes"
               sortable
-              header="Total Duration(H:M)"
+              header="Total Duration(Min)"
             ></Column>
             <Column field="noOfActivites" header="Activities" sortable></Column>
             {/* <Column header="Department" body={renderDepartment}></Column>
             <Column header="Group" body={renderGroup}></Column> */}
-            <Column field="description" header="Description"></Column>
+            <Column
+              body={(rowData) => (
+                <Tooltip title={rowData.description} placement="top">
+                  <Typography
+                    style={{
+                      width: "100px",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      padding: "5px",
+                    }}
+                  >
+                    {rowData.description}
+                  </Typography>
+                </Tooltip>
+              )}
+              header="Description"
+            ></Column>
             <Column
               bodyStyle={{
                 minWidth: "6rem",
@@ -1220,7 +1267,12 @@ export default function TaskMaster() {
               // sortable
               header="Status"
             ></Column>
-            <Column field="assetGroup" header="Asset Group" sortable></Column>
+            <Column
+              body={(rowData) => (
+                <Chip size="small" label={rowData.assetGroup} />
+              )}
+              header="Asset Group"
+            ></Column>
             <Column field="reviewer" sortable header="Reviewer"></Column>
             <Column
               field="Action"
