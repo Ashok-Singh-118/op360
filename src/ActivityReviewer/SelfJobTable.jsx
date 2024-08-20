@@ -125,6 +125,22 @@ export default function SelfJobTable({
     setActivityHandleConfirm(null);
     setValueHandleConfirm(null);
   };
+  
+  const convertToDate = (date) => {
+    const dateParts = date.split(/[T\-:]/);
+    let formattedDate =
+      dateParts[0] +
+      "-" +
+      dateParts[1] +
+      "-" +
+      dateParts[2] +
+      "," +
+      dateParts[3] +
+      ":" +
+      dateParts[4];
+
+    return formattedDate;
+  };
 
   async function handleLinkClick(row) {
     localStorage.setItem("jobId", row.jobid);
@@ -300,10 +316,10 @@ export default function SelfJobTable({
                       </Tooltip>
                     </TableCell>
                     <TableCell align="center">
-                      {convertDate(row.activitystarttime)}
+                      {convertToDate(row.activitystarttime)}
                     </TableCell>
                     <TableCell align="center">
-                      {convertDate(row.activityendtime)}
+                      {convertToDate(row.activityendtime)}
                     </TableCell>
                     <TableCell align="center">
                       {row.status === "Review Started" ? (

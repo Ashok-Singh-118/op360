@@ -194,6 +194,7 @@ const JobPerformer = () => {
     }
   };
   const handleCalendarEventClick = (inf) => {
+    console.log("Calendar event click")
     setTableType(
       inf.event.extendedProps.performerType === "Performer"
         ? "Individual"
@@ -205,6 +206,7 @@ const JobPerformer = () => {
       : handleDateClick(inf.event.extendedProps.date);
   };
   const handleSetDateBasedRows = (allActivityDetails) => {
+    console.log("Handle date based rows::",dateBasedRows)
     if (
       selectedDate === null ||
       selectedDate === undefined ||
@@ -230,7 +232,6 @@ const JobPerformer = () => {
       setDateBasedRows(matchingObjects);
     }
   };
-
   const fetchData = async () => {
     try {
       const responseUserGroup = await getuserbyuseridandtenantid();
