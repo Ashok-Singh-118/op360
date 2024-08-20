@@ -11,6 +11,7 @@ import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import DoneIcon from "@mui/icons-material/Done";
 import CloseIcon from "@mui/icons-material/Close";
+import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import {
   Button,
   TextField,
@@ -681,7 +682,7 @@ export default function ActivityReviewTable({
                         {activity.actvityStatus === "Review Started" &&
                           activity.activityFileData !== null &&
                           activity.activityFileData !== undefined && (
-                            <Button
+                            <IconButton
                               variant="contained"
                               onClick={() =>
                                 handleDownloadBlob(
@@ -691,8 +692,8 @@ export default function ActivityReviewTable({
                               }
                               //disabled={!(activity.actvityStatus==='Sent For Approval')}
                             >
-                              Download File
-                            </Button>
+                              <CloudDownloadIcon color="success"/>
+                            </IconButton>
                           )}
                       </TableCell>
                       <TableCell align="center">

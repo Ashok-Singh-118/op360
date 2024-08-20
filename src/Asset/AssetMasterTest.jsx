@@ -211,7 +211,7 @@ const AssetMasterTest = () => {
               // tableStyle={{ minWidth: "50rem" }}
               value={groups}
               header={header}
-              footer={<Typography>Click on Group Id to view Asset</Typography>}
+              footer={<Typography>Click on Group ID to View/Modify Asset</Typography>}
               className="UserInfoTableStyle dataTableStyle"
               globalFilter={globalFilter}
               // paginator
