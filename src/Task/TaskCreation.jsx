@@ -160,6 +160,8 @@ export default function TaskCreation({ dbTaskDetails }) {
   const reconnectDone = useRef(true);
   const debounceTimeout = useRef(null);
   const [error, setError] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const [abbrError, setAbbrError] = useState(false);
   // const debounceTimeout = 300;
   useEffect(() => {
     async function fetchData() {
@@ -438,19 +440,45 @@ export default function TaskCreation({ dbTaskDetails }) {
     filterLogBookList();
   }, [withoutAssetselectedGroups]);
 
+  // useEffect(() => {
+  //   const handler = setTimeout(() => {
+  //     if (activityAbbr.length > 6) {
+  //       setError(true);
+  //     } else {
+  //       setError(false);
+  //     }
+  //   }, debounceTimeout);
+
+  //   return () => {
+  //     clearTimeout(handler);
+  //   };
+  // }, [activityAbbr]);
+
   useEffect(() => {
     const handler = setTimeout(() => {
-      if (activityAbbr.length > 6) {
-        setError(true);
-      } else {
-        setError(false);
-      }
+      // Check if the abbreviation exceeds 6 characters
+      const abbrTooLong = activityAbbr.length > 6;
+
+      // Check if the activityName or activityAbbr already exists in the activityList
+      const nameExists = activityList.some(
+        (activity) =>
+          activity.activityName &&
+          activity.activityName.toLowerCase() === activityName.toLowerCase()
+      );
+      const abbrExists = activityList.some(
+        (activity) =>
+          activity.activityAbrv &&
+          activity.activityAbrv.toLowerCase() === activityAbbr.toLowerCase()
+      );
+
+      setNameError(nameExists);
+      setAbbrError(abbrExists || abbrTooLong);
     }, debounceTimeout);
 
     return () => {
       clearTimeout(handler);
     };
-  }, [activityAbbr]);
+  }, [activityName, activityAbbr, activityList]);
 
   // useEffect(() => {
   //   if (
@@ -1323,6 +1351,8 @@ export default function TaskCreation({ dbTaskDetails }) {
         userGroup:
           activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
+            : activityGroups === ""
+            ? ""
             : activityGroups?.join(),
         tenantId: getTenantID(),
         creationTime: new Date(),
@@ -2277,10 +2307,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   color="info"
                                   size="small"
                                   label={
-                                    dbTaskDetails?.status === "Published" ||
-                                    dbTaskDetails?.status === "Pending"
-                                      ? dbTaskDetails?.hourMinutes
-                                      : taskTotalDuration
+                                    <>
+                                      dbTaskDetails?.status === "Published" ||
+                                      dbTaskDetails?.status === "Pending" ?
+                                      dbTaskDetails?.hourMinutes :
+                                      taskTotalDuration
+                                    </>
                                   }
                                 />
                               </Grid>
@@ -2455,22 +2487,48 @@ export default function TaskCreation({ dbTaskDetails }) {
                           label="Activity Name"
                           variant="outlined"
                           required
+                          error={nameError}
                           value={activityName}
                           onChange={(e) => setActivityName(e.target.value)}
+                          helperText={
+                            nameError
+                              ? "This activity name already exists."
+                              : ""
+                          }
                         />
+                        {/* {nameError && (
+                          <FormHelperText error>
+                            The activity name must be unique.
+                          </FormHelperText>
+                        )} */}
+
                         <br></br>
                         <br></br>
 
                         <TextField
-                          error={error}
-                          required
                           id="outlined-basic"
+                          style={{ marginTop: "10px" }}
                           label="Activity Abbreviation"
                           variant="outlined"
+                          required
+                          error={abbrError}
                           value={activityAbbr}
-                          onChange={handleChangeAbbvr}
-                          helperText={error ? "cannot exceed 6 characters" : ""}
+                          onChange={(e) => setActivityAbbr(e.target.value)}
+                          helperText={
+                            abbrError
+                              ? activityAbbr.length > 6
+                                ? "Abbreviation cannot exceed 6 characters."
+                                : "This abbreviation already exists."
+                              : ""
+                          }
                         />
+                        {/* {abbrError && (
+                          <FormHelperText error>
+                            {activityAbbr.length > 6
+                              ? "The abbreviation must be 6 characters or fewer."
+                              : "The abbreviation must be unique."}
+                          </FormHelperText>
+                        )} */}
                         {/* {error && (
                           <FormHelperText error>
                             The abbreviation must be 6 characters or fewer.
@@ -2632,7 +2690,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                             icon="pi pi-check"
                             severity="success"
                             rounded
-                            disabled={!activityAbbr || !activityName}
+                            disabled={
+                              !activityAbbr ||
+                              !activityName ||
+                              nameError ||
+                              abbrError
+                            }
                             onClick={addNode}
                           />
                         ) : (
