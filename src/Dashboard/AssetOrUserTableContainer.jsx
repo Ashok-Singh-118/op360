@@ -118,9 +118,10 @@ const AssetOrUserTableContainer = ({ jsonData, groupType }) => {
     if (!result[groupKey]) {
       result[groupKey] = [];
     }
+
     result[groupKey].push(item);
   });
-
+  console.log("Result : ", result);
   return (
     <div>
       {Object.entries(result).map(([header, data]) => (

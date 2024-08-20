@@ -105,12 +105,11 @@ export default function TaskMaster() {
       };
       const tenantId = getTenantID();
       console.log(
-        "ASingh",
-        `http://localhost:8095/tasks/alltasks?tenantId=${tenantId}`
+        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`
       );
 
       await fetch(
-        `http://localhost:8095/tasks/alltasks?tenantId=${tenantId}`,
+        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -270,8 +269,7 @@ export default function TaskMaster() {
 
     const fetchAllActivityConnections = async () => {
       await fetch(
-        "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          taskId,
+        `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}`,
         options
       )
         .then((resp) => resp.json())
@@ -304,8 +302,7 @@ export default function TaskMaster() {
     const fetchAllNodePositions = async () => {
       if (selectedTask)
         await fetch(
-          "http://localhost:8095/tasks/getAllActivityNodePositionsByTaskId?taskId=" +
-            selectedTask.taskId,
+          `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityNodePositionsByTaskId?taskId=${selectedTask.taskId}`,
           options
         )
           .then((resp) => resp.json())
@@ -330,7 +327,7 @@ export default function TaskMaster() {
     };
 
     const updateTask = async () => {
-      await fetch("http://localhost:8095/tasks/saveTask", options)
+      await fetch(`${process.env.REACT_APP_TASKAPI}/tasks/saveTask`, options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -355,7 +352,7 @@ export default function TaskMaster() {
     console.log("options", options);
 
     const addTask = async () => {
-      await fetch("http://localhost:8095/tasks/saveTask", options)
+      await fetch(`${process.env.REACT_APP_TASKAPI}/tasks/saveTask`, options)
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -765,8 +762,7 @@ export default function TaskMaster() {
 
         if (selectedTask && selectedTask.taskId) {
           await fetch(
-            "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-              selectedTask.taskId,
+            `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`,
             option
           )
             .then((resp) => resp.json())

@@ -62,7 +62,7 @@ export default function Dashboard() {
             setLogbooks(logbooksData);
             setSelectAllLogbook(true);
             setSelectedLogbook(logbooksData);
-            //  setCardData(cardDataResponse);
+            setCardData(cardDataResponse);
           } else {
             console.error(
               "Logbooks data received is not an array:",
@@ -74,7 +74,7 @@ export default function Dashboard() {
             setAssets(assetsData);
             setSelectAllAsset(true);
             setSelectedAsset(assetsData);
-            //  setCardData(cardDataResponse);
+            setCardData(cardDataResponse);
           } else {
             console.error("Assets data received is not an array:", assetsData);
           }
@@ -83,7 +83,7 @@ export default function Dashboard() {
             setTaskOrTagData(tabularDataResponse);
             setOriginalTaskOrTagData(tabularDataResponse);
             setAssetOrUserData();
-            setCardData(cardDataResponse);
+            //setCardData(cardDataResponse);
             setAssetOrUserData([]);
           }
           if (groupBy === "User" || groupBy === "Asset") {
@@ -91,7 +91,7 @@ export default function Dashboard() {
             setOriginalAssetOrUserData(tabularDataResponse);
             setOriginalTaskOrTagData();
             setAssetOrUserData(tabularDataResponse);
-            setCardData(cardDataResponse);
+            //setCardData(cardDataResponse);
           }
           setLoading(false);
           setVisible(false);

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DataView, DataViewLayoutOptions } from "primereact/dataview";
 import { Tag } from "primereact/tag";
 import Chip from "@mui/material/Chip";
@@ -24,12 +24,9 @@ import moment from "moment";
 import { Badge } from "primereact/badge";
 
 export default function CardDataView({ products, header }) {
-  console.log("Json Data Products : ", products);
+  console.log("Json Data Products : ", JSON.stringify(products));
   const [layout, setLayout] = useState("grid");
 
-  const activityItems = products[0]?.task?.activityList || [];
-
-  //Email to retrieve avatar data value
   const getInitials = (email) => {
     if (!email) {
       return "NA";
@@ -41,8 +38,6 @@ export default function CardDataView({ products, header }) {
       .join("");
     return initials;
   };
-
-  //Convert into actual date time formate
   const formatDateTime = (dateTimeString) => {
     if (!dateTimeString) {
       return "---";
@@ -51,15 +46,12 @@ export default function CardDataView({ products, header }) {
     const formattedTimePart = timePart?.split(".")[0];
     return `${datePart} ${formattedTimePart}`;
   };
-
   const activityTemplate = (activity) => {
     return (
       <div className="activity-item">
         <div
           style={{
-            //background: "red",
             borderRadius: "0.5rem",
-            //paddingTop: "0.5rem",
             boxShadow: "1",
           }}
         >
@@ -69,7 +61,6 @@ export default function CardDataView({ products, header }) {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  //marginLeft: "0.5rem",
                   columnGap: "0.5rem",
                   justifyContent: "space-between",
                   borderBottom: "1px solid #bcaeae",
@@ -88,12 +79,7 @@ export default function CardDataView({ products, header }) {
             </Grid>
 
             <Grid item xs={12}>
-              <Grid
-                container
-                spacing={1}
-                //sx={{ borderRight: "1px solid #bcaeae" }}
-                //sx={{background:"#e0e0e0"}}
-              >
+              <Grid container spacing={1}>
                 <Grid container xs={12}>
                   <Grid
                     justifyContent="center"
@@ -270,8 +256,6 @@ export default function CardDataView({ products, header }) {
                   >
                     <MuiTooltip title={activity.performer} placement="top">
                       <MuiAvatar
-                        //sizes=""
-                        //label=
                         style={{
                           backgroundColor: "#2196F3",
                           color: "#ffffff",
@@ -300,8 +284,6 @@ export default function CardDataView({ products, header }) {
                   >
                     <MuiTooltip title={activity.approver} placement="top">
                       <MuiAvatar
-                        //sizes=""
-                        //label=
                         style={{
                           backgroundColor: "#2196F3",
                           color: "#ffffff",
@@ -468,15 +450,7 @@ export default function CardDataView({ products, header }) {
     const tooltipText = getTooltipText(product?.currentPerformer);
 
     return (
-      // <Grid container>
-      //   <Grid xs={6}>p</Grid>
-      //   <Grid xs={6}>q</Grid>
-      // </Grid>
-      <div
-        className="col-6 p-1"
-        key={product.jobId}
-        // style={{ padding: "1em", boxSizing: "border-box", width: "50%" }}
-      >
+      <div className="col-6 p-1" key={product.jobId}>
         <div
           className="product-grid-item"
           style={{
@@ -569,7 +543,6 @@ export default function CardDataView({ products, header }) {
           <div
             className="new-Card-style"
             style={{
-              //border: "1px solid #ccc",
               borderRadius: "8px",
             }}
           >
@@ -600,7 +573,6 @@ export default function CardDataView({ products, header }) {
                     borderRadius: "2rem",
                     margin: "0.5rem 0.5rem 0.5rem 0rem",
                     padding: "0.5rem",
-                    //boxShadow: "1",
                   }}
                 >
                   <Grid
@@ -648,258 +620,22 @@ export default function CardDataView({ products, header }) {
                   </Grid>
                 </Grid>
               </Grid>
-              {/* <Grid item xs={6}>
-                <div
-                  style={{
-                    background: "#e0e0e0",
-                    borderRadius: "0.5rem",
-                    padding: "0.5rem",
-                    boxShadow: "1",
-                  }}
-                >
-                  <Grid container spacing={2}>
-                    <Grid item xs={12}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          marginLeft: "0.5rem",
-                          columnGap: "0.5rem",
-                          justifyContent: "space-between",
-                          borderBottom: "1px solid #bcaeae",
-                          paddingBottom: "0.5rem",
-                        }}
-                      >
-                        <Typography
-                          sx={{ fontWeight: "600", fontSize: "0.8rem" }}
-                        >
-                          Activity Name
-                        </Typography>
-                        <Chip label="00" size="small" color="primary" />
-                      </div>
-                    </Grid>
-                    <Divider />
-                    <Grid item xs={6}>
-                      <Grid
-                        container
-                        spacing={1}
-                        sx={{ borderRight: "1px solid #bcaeae" }}
-                      >
-                        <Grid container xs={12}>
-                          <Grid
-                            justifyContent="flex-end"
-                            alignItems="center"
-                            container
-                            xs={12}
-                          >
-                            <Typography
-                              sx={{
-                                fontSize: "0.75rem",
-                                marginRight: "0.3rem",
-                                fontWeight: "600",
-                              }}
-                            >
-                              Start Time
-                            </Typography>
-                          </Grid>
-                          <Grid
-                            container
-                            direction="row"
-                            justifyContent="center"
-                            alignItems="center"
-                            xs={6}
-                            sx={{ marginBottom: "0.5rem" }}
-                          >
-                            <Typography
-                              sx={{ fontSize: "0.75rem", fontWeight: "600" }}
-                            >
-                              Schedule
-                            </Typography>
-                          </Grid>
-                          <Grid
-                            container
-                            direction="row"
-                            justifyContent="center"
-                            alignItems="center"
-                            xs={6}
-                            sx={{ marginBottom: "0.5rem" }}
-                          >
-                            <Typography
-                              textAlign="center"
-                              sx={{ fontSize: "0.75rem" }}
-                            >
-                              00
-                            </Typography>
-                          </Grid>
-                          <Grid
-                            container
-                            direction="row"
-                            justifyContent="center"
-                            alignItems="center"
-                            xs={6}
-                            sx={{ marginBottom: "0.5rem" }}
-                          >
-                            <Typography
-                              sx={{ fontSize: "0.75rem", fontWeight: "600" }}
-                            >
-                              Actual
-                            </Typography>
-                          </Grid>
-                          <Grid
-                            container
-                            direction="row"
-                            justifyContent="center"
-                            alignItems="center"
-                            xs={6}
-                            sx={{ marginBottom: "0.5rem" }}
-                          >
-                            <Typography
-                              textAlign="center"
-                              sx={{ fontSize: "0.75rem" }}
-                            >
-                              00
-                            </Typography>
-                          </Grid>
-                        </Grid>
-                        <Grid item xs={6}>
-                          <div
-                            style={{
-                              display: "grid",
-                              justifyItems: "center",
-                              rowGap: "0.4rem",
-                            }}
-                          >
-                            <Avatar
-                              label="AS"
-                              style={{
-                                backgroundColor: "#2196F3",
-                                color: "#ffffff",
-                              }}
-                              shape="circle"
-                            />
-                            <Typography sx={{ fontSize: "0.65rem" }}>
-                              Performer
-                            </Typography>
-                          </div>
-                        </Grid>
-                        <Grid item xs={6}>
-                          <div
-                            style={{
-                              display: "grid",
-                              justifyItems: "center",
-                              rowGap: "0.4rem",
-                            }}
-                          >
-                            <Avatar
-                              label="SS"
-                              style={{
-                                backgroundColor: "#2196F3",
-                                color: "#ffffff",
-                              }}
-                              shape="circle"
-                            />
-                            <Typography sx={{ fontSize: "0.65rem" }}>
-                              Reviewer
-                            </Typography>
-                          </div>
-                        </Grid>
-                      </Grid>
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Grid
-                        container
-                        direction="column"
-                        justifyContent="center"
-                        alignItems="center"
-                        spacing={1}
-                        xs={12}
-                      >
-                        <Grid
-                          justifyContent="center"
-                          alignItems="center"
-                          container
-                          xs={12}
-                        >
-                          <Typography
-                            sx={{
-                              fontSize: "0.75rem",
-                              marginRight: "0.3rem",
-                              fontWeight: "600",
-                            }}
-                          >
-                            Duration
-                          </Typography>
-                        </Grid>
-                        <Grid xs={6} sx={{ marginBottom: "0.5rem" }}>
-                          <Typography
-                            sx={{ fontSize: "0.75rem", fontWeight: "600" }}
-                          >
-                            Benchmark
-                          </Typography>
-                        </Grid>
-                        <Grid xs={6} sx={{ marginBottom: "0.5rem" }}>
-                          <Typography
-                            textAlign="center"
-                            sx={{ fontSize: "0.75rem" }}
-                          >
-                            00
-                          </Typography>
-                        </Grid>
-                        <Grid xs={6} sx={{ marginBottom: "0.5rem" }}>
-                          <Typography
-                            sx={{ fontSize: "0.75rem", fontWeight: "600" }}
-                          >
-                            Actual
-                          </Typography>
-                        </Grid>
-                        <Grid
-                          container
-                          direction="row"
-                          justifyContent="center"
-                          alignItems="center"
-                          xs={6}
-                          sx={{ marginBottom: "0.5rem" }}
-                        >
-                          <Typography
-                            textAlign="center"
-                            sx={{ fontSize: "0.75rem" }}
-                          >
-                            00
-                          </Typography>
-                        </Grid>
-                      </Grid>
-                      <Grid
-                        container
-                        direction="row"
-                        justifyContent="center"
-                        alignItems="center"
-                        spacing={1}
-                        xs={12}
-                      >
-                        <Chip color="primary" size="small" label="Asset Name" />
-                      </Grid>
-                    </Grid>
-                  </Grid>
-                </div>
-              </Grid> */}
+
               <Grid item xs={6}>
                 <div
                   style={{
                     background: "#f5f5f5",
                     borderRadius: "0.5rem",
-                    //padding: "0.5rem",
                     boxShadow:
                       "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
                   }}
                 >
                   <Carousel
-                    value={activityItems}
+                    value={product.task?.activityList || []}
                     itemTemplate={activityTemplate}
                     numVisible={1}
                     numScroll={1}
-                    //circular
                     showIndicators={false}
-                    //  showNavigators={false}
                     verticalViewPortHeight="338px"
                     orientation="vertical"
                   />
@@ -910,7 +646,6 @@ export default function CardDataView({ products, header }) {
                   style={{
                     background: "#f5f5f5",
                     borderRadius: "0.5rem",
-                    //padding: "0.5rem",
                     marginTop: "0.5rem",
                     boxShadow:
                       "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
@@ -918,9 +653,7 @@ export default function CardDataView({ products, header }) {
                 >
                   <div
                     style={{
-                      //background: "red",
                       borderRadius: "0.5rem",
-                      //paddingTop: "0.5rem",
                       boxShadow: "1",
                     }}
                   >
@@ -1181,11 +914,6 @@ export default function CardDataView({ products, header }) {
                               value={"90"}
                               startAngle={0}
                               endAngle={180}
-                              // sx={{
-                              //   "& .MuiGauge-valueText": {
-                              //     display: "none",
-                              //   },
-                              //}}
                               sx={(theme) => ({
                                 [`& .${gaugeClasses.valueArc}`]: {
                                   fill: "#ff5722",
@@ -1211,11 +939,6 @@ export default function CardDataView({ products, header }) {
                               value={"30"}
                               startAngle={0}
                               endAngle={180}
-                              // sx={{
-                              //   "& .MuiGauge-valueText": {
-                              //     display: "none",
-                              //   },
-                              // }}
                               sx={(theme) => ({
                                 [`& .${gaugeClasses.valueArc}`]: {
                                   fill: "#40c4ff",
@@ -1265,8 +988,6 @@ export default function CardDataView({ products, header }) {
     if (!product) {
       return;
     }
-
-    //return layout === "list" ? listItem(product) : gridItem(product);
 
     if (layout === "list") return listItem(product);
     else if (layout === "grid") return gridItem(product);
