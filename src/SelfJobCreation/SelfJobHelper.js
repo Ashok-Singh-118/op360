@@ -7,9 +7,11 @@ export function setLocalVariablesForSelfJob(
     status,
     remarks,
     formName,
+    formVersion,
     jobstarttime,
     jobendtime,
-    reviewerstarttime
+    reviewerstarttime,
+    
 )
 {
     // Set local variables for self job
@@ -21,6 +23,7 @@ export function setLocalVariablesForSelfJob(
     const env_status_key=process.env.REACT_APP_JOBSTATUS
     const env_remarks_key=process.env.REACT_APP_REMARKS
     const env_formName_key=process.env.REACT_APP_FORMNAME
+    const env_formVersion_key=process.env.REACT_APP_VERSIONNUMBER
     const env_performer_key=process.env.REACT_APP_CURRENTPERFORMER
     const env_jobstart_time=process.env.REACT_APP_ACTUALJOBSTARTTIME
     const env_jobstop_time=process.env.REACT_APP_ACTUALJOBENDTIME
@@ -33,6 +36,7 @@ export function setLocalVariablesForSelfJob(
     localStorage.setItem(env_status_key,status ??'' )
     localStorage.setItem(env_remarks_key,remarks ??'' )
     localStorage.setItem(env_formName_key,formName ??'' )
+    localStorage.setItem(env_formVersion_key,formVersion ??'' )
     localStorage.setItem(env_performer_key,performer ??'' )
     localStorage.setItem(env_jobstart_time,jobstarttime ?? '')
     localStorage.setItem(env_jobstop_time,jobendtime ?? '')

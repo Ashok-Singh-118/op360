@@ -211,6 +211,7 @@ export default function PendingJobsModal({
                                 ,pendingJobDetailsForSelectedAsset.status
                                 ,pendingJobDetailsForSelectedAsset.remarks
                                 ,pendingJobDetailsForSelectedAsset.formname
+                                ,pendingJobDetailsForSelectedAsset.logbookversion
                                 ,pendingJobDetailsForSelectedAsset.activitystarttime
                                 ,pendingJobDetailsForSelectedAsset.activityendtime
                                 ,pendingJobDetailsForSelectedAsset.reviewstarttime
@@ -277,6 +278,7 @@ export default function PendingJobsModal({
                                 ,pendingJobDetailsForSelectedAsset.status
                                 ,pendingJobDetailsForSelectedAsset.remarks
                                 ,pendingJobDetailsForSelectedAsset.formname
+                                ,pendingJobDetailsForSelectedAsset.logbookversion
                                 ,pendingJobDetailsForSelectedAsset.activitystarttime
                                 ,pendingJobDetailsForSelectedAsset.activityendtime
                                 ,pendingJobDetailsForSelectedAsset.reviewstarttime
