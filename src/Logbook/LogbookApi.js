@@ -101,7 +101,9 @@ export const getAllCellInfoByFormNameAndVersion = async (
   // const tenant = sessionStorage.getItem("tenantId");
   // const tenantid = decryptTokenId(tenant);
 
-  const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/versions/${versionNumber}/${getTenantID()}`;
+  const url = `${
+    process.env.REACT_APP_LOGBOOK
+  }/logbook/forminfo/${formName}/versions/${versionNumber}/${getTenantID()}`;
   // console.log(url);
   try {
     const response = await axios.get(
@@ -246,9 +248,9 @@ export const getRestData = async (url) => {
 
 export const getFormInfoByFormName = async (formName) => {
   const tenant = getTenantID();
-  const tenantid = decryptTokenId(tenant);
+  // const tenantid = decryptTokenId(tenant);
 
-  const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/${tenantid}`;
+  const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/${tenant}`;
   // const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantid}`;
   // console.log(url);
   try {
