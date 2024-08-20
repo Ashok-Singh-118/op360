@@ -924,7 +924,7 @@ const JobDetailForModal = ({
           </LocalizationProvider> */}
 
           <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={fromdate} onChange={(e) => handleFromDateChange(e.value,setFromdate)} showTime hourFormat="12" 
-          disabled={task === ""}
+          disabled={task === ""} minDate={new Date()}
           />
         </Grid>
 

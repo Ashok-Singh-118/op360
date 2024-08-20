@@ -19,7 +19,7 @@ const getTenantID=()=>
 
 
   /*JOB API SERVER API */
-  const JOB_API='http://localhost:8099'
+  const JOB_API=process.env.REACT_APP_JOBAPI
 
 // const tenantId=getTenantID();
 

@@ -44,6 +44,7 @@ import {
   getAllCalendarAssignedEvents,
   getAllDepartmentMap,
   getOnEventClickJob,
+  getPerformerAvailability,
 } from "./JobAssignAPI";
 import LinearProgress from "@mui/material/LinearProgress";
 import MuiAlert from "@mui/material/Alert";
@@ -211,7 +212,7 @@ const JobAssign = () => {
     setCurrentAssetForSelectedTask({});
     setCopytoallperformer(false);
     setAssetDataFromDb();
-    setAllGroupedUsersData([]);
+    // setAllGroupedUsersData([]);
     // setAllUsersData([]);
     setPriority("");
     setWeekdays("7");
@@ -819,15 +820,17 @@ const JobAssign = () => {
     if (activeStep === 0) {
       console.log("Previous Page was Job Details");
       if (dayjs().isAfter(fromdate)) {
+        console.log('Current From Date : ',fromdate)
         console.error("From Date should be greater than current datetime ! ");
         console.log("From Date  should not be in past ! ");
         setSeverityText(
           "Job can't be assigned in past ! Selected Time : " +
-            fromdate.format("YYYY-MM-DD HH:mm")
+            dayjs(fromdate).format("YYYY-MM-DD HH:mm")
         );
         setSeverityType("error");
         setSnackbarOpen(true);
         setIsSaveDisabled(false);
+        setFromdate(new Date(dayjs()));
         return;
       }
 
@@ -1113,7 +1116,7 @@ const JobAssign = () => {
       console.log("Next iteration futureJobStartTime : ", futureJobStartTime);
       // if(futureJobStartTime.isBefore(repeatTill_value)&&futureJobStopTime.isBefore(repeatTill_value))
       if (futureJobStartTime.isBefore(repeatTill_value)) {
-        count=count+1;
+        jobcount=jobcount+1;
         await new Promise((resolve) => setTimeout(resolve, 10));
         let currentnewJob = createNewJob(futureJobStartTime, futureJobStopTime,jobcount);
         console.log("Current new Job : ", currentnewJob);
@@ -1122,6 +1125,11 @@ const JobAssign = () => {
       //futureJobStartTime=futureJobStopTime.clone()
 
       //}
+    }
+    if(finalRepeatableJobsArray.includes(null))
+    {
+      console.error("Job cannot be assigned because some of the performers are not available")
+      return false;
     }
     finalRepeatableJobsArray.unshift(finalJob);
     //ask what happens if the user selects a repeat till that doesn't meet the target date to feed all the activities
@@ -1153,20 +1161,24 @@ const JobAssign = () => {
     }
 
     console.log(pushedData.length, finalRepeatableJobsArray?.length);
+     if (pushedData.length=== finalRepeatableJobsArray.length) {
+      return true;
+     }
+     return false;
 
-    if (pushedData.length=== finalRepeatableJobsArray.length) {
-      setSeverityText("Data saved successfully!");
-      setSeverityType("success");
-    } else {
-      setSeverityText("Error!");
-      setSeverityType("error");
-    }
-    setOpenDialog(false);
-    setIsSaveDisabled(false);
-    setSnackbarOpen(true);
-    // setRefreshData(!refreshData);
-    handleReset();
-    // return true;
+    // if (pushedData.length=== finalRepeatableJobsArray.length) {
+    //   setSeverityText("Data saved successfully!");
+    //   setSeverityType("success");
+    // } else {
+    //   setSeverityText("Error!");
+    //   setSeverityType("error");
+    // }
+    // setOpenDialog(false);
+    // setIsSaveDisabled(false);
+    // setSnackbarOpen(true);
+    // // setRefreshData(!refreshData);
+    // handleReset();
+    // // return true;
   };
 
   const createNewJob = (futureJobStartTime, futureJobStopTime,jobcount) => {
@@ -1190,13 +1202,23 @@ const JobAssign = () => {
       "copyJob after just changing the main start and stop : ",
       copyJob
     );
-
-    let newActivityList = copyJob.task.activityList.map((data) => {
+    const performersAvailabilityCheck=[]
+    let newActivityList = copyJob.task.activityList.map(async(data) => {
       const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
       const endTime = current_starttime
         .add(data.duration, "minute")
         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
       current_starttime = current_starttime.add(data.duration, "minute");
+      const isCurrentActivityGroupOrDept=data.groupOrDeptName
+      if(!isCurrentActivityGroupOrDept)//i.e the  currentActivity is not group or dept
+      {
+        const checkPerformerAvailability=await getPerformerAvailability(startTime,endTime,data.performer)
+        if(checkPerformerAvailability.length>0)
+        {
+          performersAvailabilityCheck.push(false)
+        }
+      }
+     
       return {
         ...data,
         scheduledActivityStartTime: startTime,
@@ -1206,7 +1228,12 @@ const JobAssign = () => {
 
     console.log("newActivityList: ", newActivityList);
     copyJob.task.activityList = newActivityList;
-
+ // The question is the jobs get automatically assigned to the performer who is free or will discard the entire job....
+ if(performersAvailabilityCheck.includes(false))
+  {
+    console.log("performersAvailabilityCheck includes false",performersAvailabilityCheck)
+    return null;
+  }
     return copyJob;
   };
 
@@ -1253,7 +1280,26 @@ const JobAssign = () => {
         finalJob.scheduledJobStartTime,
         finalJob.scheduledJobEndTime
       ); //snackbar info is already grtting invoked in the above method
-      setRefreshData(!refreshData);
+
+      if(success)
+      {
+        setSeverityText("Jobs saved successfully");
+        setSeverityType("success");
+        setSnackbarOpen(true);
+        setIsSaveDisabled(false);
+        setRefreshData(!refreshData);
+        setOpenDialog(false);
+        handleReset();
+    
+      }
+      else
+      {
+        setSeverityText("Error !");
+        setSeverityType("error");
+        setSnackbarOpen(true);
+        setIsSaveDisabled(false);
+      }
+     
       return;
 
       // if(success)

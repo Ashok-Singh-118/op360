@@ -16,6 +16,7 @@ import { createNewAutoJob, updateJobTime } from "./SelfJobCreationAPI";
 import { useNavigate } from "react-router-dom";
 import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
+import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
 
 
 const style = {
@@ -199,6 +200,21 @@ export default function PendingJobsModal({
                 localStorage.setItem("activityId", generateActivityId);
                 localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
                 localStorage.setItem("versionNumber", pendingJobDetailsForSelectedAsset.logbookversion);
+                //Set LocalVariables
+                setLocalVariablesForSelfJob
+                              (
+                                pendingJobDetailsForSelectedAsset.jobid
+                                ,pendingJobDetailsForSelectedAsset.activityid
+                                ,pendingJobDetailsForSelectedAsset.jobname
+                                ,pendingJobDetailsForSelectedAsset.reviewer
+                                ,pendingJobDetailsForSelectedAsset.performer
+                                ,pendingJobDetailsForSelectedAsset.status
+                                ,pendingJobDetailsForSelectedAsset.remarks
+                                ,pendingJobDetailsForSelectedAsset.formname
+                                ,pendingJobDetailsForSelectedAsset.activitystarttime
+                                ,pendingJobDetailsForSelectedAsset.activityendtime
+                                ,pendingJobDetailsForSelectedAsset.reviewstarttime
+                              )
                 navigate("/workflow/LogbookForm"
                   // , {
                   // state: {
@@ -250,6 +266,21 @@ export default function PendingJobsModal({
         localStorage.setItem("activityId", pendingJobDetailsForSelectedAsset.activityid);
         localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
         localStorage.setItem("versionNumber", pendingJobDetailsForSelectedAsset.logbookversion);
+        //Set Localvariables
+        setLocalVariablesForSelfJob
+                              (
+                                pendingJobDetailsForSelectedAsset.jobid
+                                ,pendingJobDetailsForSelectedAsset.activityid
+                                ,pendingJobDetailsForSelectedAsset.jobname
+                                ,pendingJobDetailsForSelectedAsset.reviewer
+                                ,pendingJobDetailsForSelectedAsset.performer
+                                ,pendingJobDetailsForSelectedAsset.status
+                                ,pendingJobDetailsForSelectedAsset.remarks
+                                ,pendingJobDetailsForSelectedAsset.formname
+                                ,pendingJobDetailsForSelectedAsset.activitystarttime
+                                ,pendingJobDetailsForSelectedAsset.activityendtime
+                                ,pendingJobDetailsForSelectedAsset.reviewstarttime
+                              )
          navigate("/workflow/LogbookForm"
         //   , {
         //    state: {

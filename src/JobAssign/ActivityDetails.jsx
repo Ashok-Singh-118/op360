@@ -796,7 +796,7 @@ const handleFilterChange=(row,index,radioValue)=>
     console.groupEnd()
   const updatedRow={...row}
 
-  if(radioValue==='department')
+  if(radioValue==='department')//deprecated
     {
       updatedRow.groupOrDeptName= row.activityDepartment
       updatedRow.performerType= "Department"
@@ -818,6 +818,14 @@ const handleFilterChange=(row,index,radioValue)=>
       updatedRow.groupOrDept= true
        updatedRow.performer=''
        updatedRow.filterSelection='usergroup'
+      //  const foundGroupMembers=allGroupedUsersData.filter(data=>data.groupName.toLowerCase()
+      //                                                     ===updatedRow.activityUserGroupList[0].toLowerCase()).map(group=>
+      //                                                     {
+      //                                                       return group.groupId
+      //                                                     }
+      //                                                     )
+      //  console.log('GroupDetails', foundGroupMembers)
+      //   updatedRow.performer=foundGroupMembers?foundGroupMembers:''
       }
       
     }

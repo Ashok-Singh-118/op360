@@ -54,6 +54,7 @@ import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
 import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -500,6 +501,19 @@ export default function SelfJobCreation() {
       localStorage.setItem("activityId", generateActivityId);
       localStorage.setItem("formName", currentLogbookInfo.formName);
       localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
+      //Setting Local Variables
+      setLocalVariablesForSelfJob
+                              (
+                                 generateJobId
+                                ,generateActivityId
+                                ,currentAutoJobName
+                                ,currentLogbookApprover
+                                ,decryptTokenId(sessionStorage.getItem(env_userId))
+                                ,"Started"
+                                ,''
+                                ,currentLogbookInfo.formName
+                                ,new Date()
+                              )
       navigate("/workflow/LogbookForm"
       //   , {
       //   state: {

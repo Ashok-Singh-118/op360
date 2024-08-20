@@ -10,6 +10,7 @@ const getTenantID=()=>
     console.log('Current Tenant ID : ',tenant)
     return tenant;
   }
+ const User_API=process.env.REACT_APP_USERMODULE
 
 export const getAllUserGroupsData = async () => {
   try {
@@ -17,7 +18,7 @@ export const getAllUserGroupsData = async () => {
     const tenantId=getTenantID();
 
     const response = await axios.get(
-      `http://localhost:8082/usermodule/getallgroupnamesbytenantid/${tenantId}`,
+      `${User_API}/usermodule/getallgroupnamesbytenantid/${tenantId}`,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
@@ -41,7 +42,7 @@ export const getAllUserGroupsData = async () => {
   
   export const fetchAllUsers = async () => {
     try {
-      const response = await axios.get(`http://localhost:8082/usermodule/allusersbytenantid/${getTenantID()}`, {
+      const response = await axios.get(`${User_API}/usermodule/allusersbytenantid/${getTenantID()}`, {
         headers: {
           ////Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -69,7 +70,7 @@ export const getAllUserGroupsData = async () => {
   // export const fetchTransactions = (userId) => {
 
   //   const usersDataUrl =
-  //   "http://localhost:8082/usermodule/gettransactionbyuserid?userId="+userId;
+  //   "${User_API}/usermodule/gettransactionbyuserid?userId="+userId;
 
   //   const newColors = ["#ff6f00", "#0097a7"];
 
@@ -103,7 +104,7 @@ export const getAllUserGroupsData = async () => {
 
   export const getAllGroupDetails= async () => {
       try {
-        const response = await axios.get(`http://localhost:8082/usermodule/getallgroupdetails/${getTenantID()}`,
+        const response = await axios.get(`${User_API}/usermodule/getallgroupdetails/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -134,7 +135,7 @@ export const getAllUserGroupsData = async () => {
 
   export const getAllDepartmentDetails= async () => {
     try {
-      const response = await axios.get(`http://localhost:8082/usermodule/getalldepartmentdetails/${getTenantID()}`,
+      const response = await axios.get(`${User_API}/usermodule/getalldepartmentdetails/${getTenantID()}`,
        {
         headers: {
           ////Authorization: "Basic " + encoded,
@@ -163,7 +164,7 @@ export const getAllUserGroupsData = async () => {
 
     export const saveUser= async (userDetails) => {
       try {
-        const response = await axios.post(`http://localhost:8082/usermodule/adduser`,userDetails,
+        const response = await axios.post(`${User_API}/usermodule/adduser`,userDetails,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -193,7 +194,7 @@ export const getAllUserGroupsData = async () => {
 
     export const fetchAllPageDetails= async () => {
       try {
-        const response = await axios.get(`http://localhost:8082/usermodule/getallpagedetails`,
+        const response = await axios.get(`${User_API}/usermodule/getallpagedetails`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -220,7 +221,7 @@ export const getAllUserGroupsData = async () => {
     }
     export const fetchAllPageDetailsMap= async () => {
       try {
-        const response = await axios.get(`http://localhost:8082/usermodule/getallpagemap`,
+        const response = await axios.get(`${User_API}/usermodule/getallpagemap`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -249,7 +250,7 @@ export const getAllUserGroupsData = async () => {
 
     export const saveNewGroup= async (group) => {
       try {
-        const response = await axios.post(`http://localhost:8082/usermodule/addgroup`,group,
+        const response = await axios.post(`${User_API}/usermodule/addgroup`,group,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -279,7 +280,7 @@ export const getAllUserGroupsData = async () => {
 
     export const saveNewDepartment= async (department) => {
       try {
-        const response = await axios.post(`http://localhost:8082/usermodule/savedepartmentdetails`,department,
+        const response = await axios.post(`${User_API}/usermodule/savedepartmentdetails`,department,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -309,7 +310,7 @@ export const getAllUserGroupsData = async () => {
 
     export const updateDepartmentDetails= async (department) => {//!need to change it with put
       try {
-        const response = await axios.post(`http://localhost:8082/usermodule/savedepartmentdetails`,department,
+        const response = await axios.post(`${User_API}/usermodule/savedepartmentdetails`,department,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -339,8 +340,8 @@ export const getAllUserGroupsData = async () => {
 
     export const checkGroupAssociation= async (groupId) => {
       try {
-        // console.log('URL : ',`http://localhost:8082/usermodule/checkgroupexists/${getTenantID()}?groupId=${groupId}`)
-        const response = await axios.get(`http://localhost:8082/usermodule/checkgroupexists/${getTenantID()}`,
+        // console.log('URL : ',`${User_API}/usermodule/checkgroupexists/${getTenantID()}?groupId=${groupId}`)
+        const response = await axios.get(`${User_API}/usermodule/checkgroupexists/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -372,7 +373,7 @@ export const getAllUserGroupsData = async () => {
     export const deleteGroupById= async (group) => {
       console.log('The group that will be deleted : ',group)
       try {
-        const response = await axios.delete(`http://localhost:8082/usermodule/deletegroupbygroupid/${getTenantID()}`,
+        const response = await axios.delete(`${User_API}/usermodule/deletegroupbygroupid/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -405,7 +406,7 @@ export const getAllUserGroupsData = async () => {
 
     export const checkDepartmentAssociation= async (deptId) => {
       try {
-        const response = await axios.get(`http://localhost:8082/usermodule/checkdeptexists/${getTenantID()}`,
+        const response = await axios.get(`${User_API}/usermodule/checkdeptexists/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -436,7 +437,7 @@ export const getAllUserGroupsData = async () => {
 
     export const deleteDepartmentById= async (dept) => {
       try {
-        const response = await axios.delete(`http://localhost:8082/usermodule/deletedepartmentbyid/${getTenantID()}`,
+        const response = await axios.delete(`${User_API}/usermodule/deletedepartmentbyid/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -470,7 +471,7 @@ export const getAllUserGroupsData = async () => {
 
     export const saveMergedGroups= async (groupId,userIdList) => {
       try {
-        const response = await axios.post(`http://localhost:8082/usermodule/mapgroupwithusers/${getTenantID()}?`,userIdList,
+        const response = await axios.post(`${User_API}/usermodule/mapgroupwithusers/${getTenantID()}?`,userIdList,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -504,7 +505,7 @@ export const getAllUserGroupsData = async () => {
 
     export const getUserDetailsByUserID= async (userId) => {
       try {
-        const response = await axios.get(`http://localhost:8082/usermodule/userbyuseridandtenantid/${userId}/${getTenantID()}`,
+        const response = await axios.get(`${User_API}/usermodule/userbyuseridandtenantid/${userId}/${getTenantID()}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -534,7 +535,7 @@ export const getAllUserGroupsData = async () => {
     export const getTransactionsDataByUserId= async (userId) => {
       try {
         const tenantId=getTenantID()
-        const response = await axios.get(`http://localhost:8082/usermodule/gettransactionbyuseridandtenantid`,
+        const response = await axios.get(`${User_API}/usermodule/gettransactionbyuseridandtenantid`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -567,7 +568,7 @@ export const getAllUserGroupsData = async () => {
     export const getAllUsersData= async (userId) => {
       try {
         const tenantId=getTenantID();
-        const response = await axios.get(`http://localhost:8082/usermodule/allusersbytenantid/${tenantId}`,
+        const response = await axios.get(`${User_API}/usermodule/allusersbytenantid/${tenantId}`,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
@@ -600,7 +601,7 @@ export const getAllUserGroupsData = async () => {
     export const changeUserPassword= async (user) => {
       try {
         const tenantId=getTenantID();
-        const response = await axios.put(`http://localhost:8082/usermodule/changepassword`,user,
+        const response = await axios.put(`${User_API}/usermodule/changepassword`,user,
          {
           headers: {
             ////Authorization: "Basic " + encoded,
