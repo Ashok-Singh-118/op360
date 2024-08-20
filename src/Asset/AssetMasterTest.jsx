@@ -5,7 +5,7 @@ import { Dialog } from "primereact/dialog";
 // import "primereact/resources/themes/saga-blue/theme.css";
 // import "primereact/resources/primereact.min.css";
 // import "primeicons/primeicons.css";
-import { Container, Fab } from "@mui/material";
+import { Container, Fab, Tooltip, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { Card, Chip } from "@mui/material";
 import AssetCreation from "./AssetCreation";
@@ -88,7 +88,7 @@ const AssetMasterTest = () => {
           margin: "0rem 0.8rem",
         }}
       >
-        <h4 className="mx-0 my-1">Manage Groups</h4>
+        <h4 className="mx-0 my-1">Manage Asset Groups</h4>
         <span className="p-input-icon-left">
           <i className="pi pi-search" />
           <InputText
@@ -157,6 +157,7 @@ const AssetMasterTest = () => {
     }
 
     return !isAssetAssociated ? (
+      <Tooltip title="Delete Asset">
       <Button
         icon="pi pi-trash"
         className="p-button-danger disabledFocus"
@@ -169,18 +170,20 @@ const AssetMasterTest = () => {
           setDelOpen(true);
         }}
       />
+      </Tooltip>
     ) : (
       <Button
-        icon="pi pi-eye"
+        icon="pi pi-trash"
         className="p-button-info disabledFocus"
         rounded
         text
         raised
-        onClick={() => {
-          setAssetGroupId(rowData.groupId);
-          setAssetGroupName(rowData.groupName);
-          setShowCreation(true);
-        }}
+        disabled={true}
+        // onClick={() => {
+        //   setAssetGroupId(rowData.groupId);
+        //   setAssetGroupName(rowData.groupName);
+        //   setShowCreation(true);
+        // }}
       />
     );
   };
@@ -208,9 +211,10 @@ const AssetMasterTest = () => {
               // tableStyle={{ minWidth: "50rem" }}
               value={groups}
               header={header}
+              footer={<Typography>Click on Group Id to view Asset</Typography>}
               className="UserInfoTableStyle dataTableStyle"
               globalFilter={globalFilter}
-              paginator
+              // paginator
               rows={10}
             >
               <Column
