@@ -79,6 +79,7 @@ import "primereact/resources/primereact.min.css"; // Core CSS
 import "primeicons/primeicons.css"; // Icons
 import "primeflex/primeflex.css"; // Flex utilities (optional)
 import { makeStyles } from "@mui/styles";
+import { Fieldset } from "primereact/fieldset";
 
 const useStyles = makeStyles((theme) => ({
   errorOutline: {
@@ -1675,6 +1676,10 @@ export default function TaskCreation({ dbTaskDetails }) {
       <Button
         icon="pi pi-trash"
         className="p-button-danger"
+        rounded
+        size="small"
+        text
+        raised
         onClick={() => {
           //console.log("Suraj ", rowData.Id);
           setAssetId(rowData.assetId);
@@ -2460,7 +2465,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                           style={{
                             display: "flex",
                             alignItems: "center",
-                            columnGap: "10rem",
+                            width: "100%",
+                            justifyContent: "space-between",
                           }}
                         >
                           <div
@@ -2614,67 +2620,97 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </DataTable>
                           )}
                         </div>
-                        <div className="flex-auto">
-                          <label
-                            htmlFor="minmax-buttons"
-                            className="font-bold block mb-2"
-                          >
-                            Set Hours
-                          </label>
-                          <InputNumber
-                            inputId="minmax-buttons"
-                            value={hours}
-                            onValueChange={(e) => setHours(e.value)}
-                            mode="decimal"
-                            showButtons
-                            min={0}
-                            max={8760}
-                          />
-                          <br></br>
-                          <br></br>
-                          <label
-                            htmlFor="minmax-buttons"
-                            className="font-bold block mb-2"
-                          >
-                            Set Minutes
-                          </label>
-                          <InputNumber
-                            required
-                            inputId="minmax-buttons"
-                            value={minutes}
-                            onValueChange={(e) => {
-                              const newValue = e.value;
-                              if (newValue > 59) {
-                                setMinutes(59);
-                              } else if (newValue < 1) {
-                                setMinutes(0);
-                              } else {
-                                setMinutes(newValue);
-                              }
+                        <Fieldset
+                          className="fieldSetStyle"
+                          style={{ marginTop: "0.5rem" }}
+                          legend="Duration"
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              columnGap: "1rem",
+                              justifyContent: "space-between",
                             }}
-                            mode="decimal"
-                            showButtons
-                            min={0}
-                            max={59}
-                          />
-                          <br></br>
-                          <br></br>
-                          <label
-                            htmlFor="minmax-buttons"
-                            className="font-bold block mb-2"
                           >
-                            Buffer
-                          </label>
-                          <InputNumber
-                            inputId="minmax-buttons"
-                            value={buffer}
-                            onValueChange={(e) => setBuffer(e.value)}
-                            mode="decimal"
-                            showButtons
-                            min={0}
-                            max={100}
-                          />
-                        </div>
+                            <div>
+                              <label
+                                htmlFor="minmax-buttons"
+                                className="font-bold block"
+                                style={{
+                                  fontSize: "0.9rem",
+                                  marginBottom: "0.5rem",
+                                }}
+                              >
+                                Set Hours
+                              </label>
+                              <InputNumber
+                                //buttonLayout="vertical"
+                                className="widthSet"
+                                inputStyle={{ width: "100px" }}
+                                inputId="minmax-buttons"
+                                variant="filled"
+                                value={hours}
+                                onValueChange={(e) => setHours(e.value)}
+                                mode="decimal"
+                                showButtons
+                                min={0}
+                                max={8760}
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor="minmax-buttons"
+                                className="font-bold block"
+                                style={{
+                                  fontSize: "0.9rem",
+                                  marginBottom: "0.5rem",
+                                }}
+                              >
+                                Set Minutes
+                              </label>
+                              <InputNumber
+                                required
+                                className="widthSet"
+                                inputStyle={{ width: "100px" }}
+                                inputId="minmax-buttons"
+                                value={minutes}
+                                onValueChange={(e) => {
+                                  const newValue = e.value;
+                                  if (newValue > 59) {
+                                    setMinutes(59);
+                                  } else if (newValue < 1) {
+                                    setMinutes(0);
+                                  } else {
+                                    setMinutes(newValue);
+                                  }
+                                }}
+                                mode="decimal"
+                                showButtons
+                                min={0}
+                                max={59}
+                              />
+                            </div>
+                          </div>
+                        </Fieldset>
+                        <Fieldset
+                          className="fieldSetStyle"
+                          style={{ marginTop: "0.5rem" }}
+                          legend="Buffer"
+                        >
+                          <div className="flex-auto">
+                            <InputNumber
+                              inputStyle={{ width: "100%" }}
+                              inputId="minmax-buttons"
+                              value={buffer}
+                              onValueChange={(e) => setBuffer(e.value)}
+                              mode="decimal"
+                              showButtons
+                              min={0}
+                              max={100}
+                            />
+                          </div>
+                        </Fieldset>
                         <br></br>
                         <div
                           style={{
@@ -2744,7 +2780,16 @@ export default function TaskCreation({ dbTaskDetails }) {
                     {/* </Dialog> */}
                   </Sidebar>
                   <Dialog
-                    header={"Add Logbook & Asset for : " + activityName}
+                    header={
+                      <>
+                        Add Logbook & Asset for :{" "}
+                        <Chip
+                          color="success"
+                          size="small"
+                          label={activityName}
+                        />
+                      </>
+                    }
                     visible={assetDlg}
                     maximizable
                     style={{ width: "50vw" }}
@@ -2756,10 +2801,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                   >
                     <div>
                       <Divider sx={{ marginBottom: "0.6rem", opacity: 0.8 }} />
-                      <PrimeCard>
+                      <PrimeCard className="primeCardStyle cardBodyPadding">
                         <TabView
                           activeIndex={activeIndex}
                           onTabChange={handleTabChange}
+                          className="tabViewStyle"
                         >
                           <TabPanel header="With Asset">
                             <div>
@@ -2768,6 +2814,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 // title="Advanced Card"
                                 subTitle="Asset Tree"
                                 // className="md:w-24rem"
+                                style={{ boxShadow: "none", padding: "0.5rem" }}
                               >
                                 {treeData !== null && (
                                   <CustomTreeView
@@ -2778,11 +2825,18 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   />
                                 )}
                               </PrimeCard>
-                              <br></br>
+                              <Divider sx={{ margin: "0.5rem 0" }} />
                               <PrimeCard
-                              //   className="md:w-24rem"
+                                //   className="md:w-24rem"
+                                style={{ boxShadow: "none" }}
                               >
-                                <div>
+                                <div
+                                  style={{
+                                    display: "grid",
+                                    justifyItems: "center",
+                                    marginTop: "1rem",
+                                  }}
+                                >
                                   <Dropdown
                                     //emptyMessage=""
                                     value={selectedGroups}
@@ -2795,10 +2849,10 @@ export default function TaskCreation({ dbTaskDetails }) {
                                     showClear
                                     variant="filled"
                                     placeholder="Select a Group"
-                                    className="w-full md:w-25rem"
+                                    className="w-25rem"
                                   />
                                   <br></br>
-                                  <br></br>
+
                                   <div
                                     className="Test1"
                                     style={{ display: "inline-flex" }}
@@ -2817,15 +2871,17 @@ export default function TaskCreation({ dbTaskDetails }) {
                                       showClear
                                       variant="filled"
                                       placeholder="Select a Logbook"
-                                      className="w-full md:w-25rem"
+                                      className="w-25rem"
                                     />
                                     {!loading ? <></> : <CircularProgress />}
                                   </div>
                                   <br></br>
-                                  <br></br>
+
                                   <Button
                                     label="ADD"
                                     icon="pi pi-plus"
+                                    rounded
+                                    size="small"
                                     onClick={handleAddAssetLogbookClick}
                                   />
                                 </div>
@@ -2834,6 +2890,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                               <PrimeCard>
                                 <DataTable
                                   removableSort
+                                  className="UserInfoTableStyle HeaderColor"
                                   // tableStyle={{ minWidth: "50rem" }}
                                   value={assetLogbookData}
                                   header={header}
@@ -2878,9 +2935,16 @@ export default function TaskCreation({ dbTaskDetails }) {
                             <div>
                               {" "}
                               <PrimeCard
-                              //   className="md:w-24rem"
+                                style={{ boxShadow: "none" }}
+                                //   className="md:w-24rem"
                               >
-                                <div>
+                                <div
+                                  style={{
+                                    display: "grid",
+                                    justifyItems: "center",
+                                    marginTop: "1rem",
+                                  }}
+                                >
                                   {/* <Dropdown
                                     //emptyMessage=""
                                     value={selectedDept}
@@ -2914,7 +2978,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                     className="w-full md:w-25rem"
                                   />
                                   <br></br>
-                                  <br></br>
+
                                   <div
                                     className="Test1"
                                     style={{ display: "inline-flex" }}
@@ -2936,21 +3000,24 @@ export default function TaskCreation({ dbTaskDetails }) {
                                     {!loading ? <></> : <CircularProgress />}
                                   </div>
                                   <br></br>
-                                  <br></br>
+
                                   <Button
                                     label="ADD"
                                     icon="pi pi-plus"
+                                    rounded
+                                    size="small"
                                     onClick={
                                       handleWithoutAssetAddAssetLogbookClick
                                     }
                                   />
+                                  <br></br>
                                 </div>
                               </PrimeCard>
-                              <br></br>
                               <DataTable
                                 removableSort
+                                className="UserInfoTableStyle HeaderColor dataTableStyle"
                                 value={withoutAssetLogbookData}
-                                header="Your Table Header"
+                                header="Activity Overview"
                                 globalFilter={null}
                               >
                                 <Column

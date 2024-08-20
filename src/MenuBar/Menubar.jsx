@@ -471,7 +471,7 @@ export default function MiniDrawer({ children }) {
 
   return (
     <>
-      <Box sx={{ marginTop: "-45px" }}>
+      <Box sx={{ marginTop: "-45px",zIndex:"300" }}>
         <CssBaseline />
 
         <AppBar position="fixed" open={open}>
@@ -493,7 +493,7 @@ export default function MiniDrawer({ children }) {
         </Typography>
       </Toolbar> */}
         </AppBar>
-        <Drawer variant="permanent" open={open}>
+        <Drawer variant="permanent" open={open} className="muiMeunuBarZIndex">
           <div
             className="fixedSection"
             style={{

@@ -5,7 +5,11 @@ body{
   background-color: #F3F6F8 !important;
    
   }
-  
+  /* Mui Menu Bar */
+  .muiMeunuBarZIndex.MuiDrawer-docked .MuiDrawer-paper{
+    z-index: +300 !important;
+  }
+
   .CurrentUserStatus{
     position: relative;
     background-color: rgb(72, 60, 46);
@@ -152,6 +156,26 @@ background-color: rgb(255, 0, 0) !important;
 .noPadding.p-card .p-card-body{
   padding: 0 !important;
 }
+/* primereact-fieldset  */
+.fieldSetStyle.p-fieldset .p-fieldset-legend {
+  padding: 0.5rem;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+  background: #ebebeb;
+  font-weight: 700;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+.fieldSetStyle.p-fieldset .p-fieldset-content {
+  padding: 0.5rem;
+}
+
+/* Primereact Tab View */
+.tabViewStyle.p-tabview .p-tabview-panels
+{
+  padding: 0rem;
+}
+
 
 /* toggle-button */
 .custom-toggle-button .p-button {
@@ -194,6 +218,9 @@ background-color: rgb(255, 0, 0) !important;
 }
 .primeReactCard-padding.p-card .p-card-body{
   padding: 0 !important;
+}
+.cardBodyPadding.p-card .p-card-body {
+  padding: 0rem;
 }
 
 /* carousel style */
