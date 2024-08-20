@@ -512,6 +512,7 @@ export default function SelfJobCreation() {
                                 ,"Started"
                                 ,''
                                 ,currentLogbookInfo.formName
+                                ,currentLogbookInfo.versionNumber
                                 ,new Date()
                               )
       navigate("/workflow/LogbookForm"
