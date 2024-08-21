@@ -198,7 +198,7 @@ export default function MiniDrawer({ children }) {
     let groups = responseUserGroupName?.data;
     let userGroupDeptList = performer?.concat(
       ",",
-      dept.deptId?.trim(),
+      dept?.deptId?.trim(),
       ",",
       groups.join(",")
     );
