@@ -375,7 +375,7 @@ export default function EventModal({
     console.log("Event Job Details : ", eventJobDetails);
 
     //* Check for the Asset or the Performer is available or not
-    const performerOrAssetAvailable = [];
+    const performerAvailable = [];
 
     let newStartDate = dayjs(newvalue);
     copyEventJob.scheduledJobStartTime = newStartDate;
@@ -410,26 +410,26 @@ export default function EventModal({
             performerAvailabilityList.length === 0
           );
 
-          let assetAvailabilityList = [];
-          if (obj.assetId) {
-            assetAvailabilityList = await getAssetAvailability(
-              newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
-              newStartDate
-                .add(obj.duration, "minute")
-                .format("YYYY-MM-DD HH:mm:ss.SSS"),
-              obj.assetId
-            );
-          }
+          // let assetAvailabilityList = [];
+          // if (obj.assetId) {
+          //   assetAvailabilityList = await getAssetAvailability(
+          //     newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
+          //     newStartDate
+          //       .add(obj.duration, "minute")
+          //       .format("YYYY-MM-DD HH:mm:ss.SSS"),
+          //     obj.assetId
+          //   );
+          // }
 
           if (performerAvailabilityList?.length > 0)
-            performerOrAssetAvailable.push(false);
+            performerAvailable.push(false);
 
-          if (
-            obj.assetId &&
-            obj.assetId.length > 0 &&
-            assetAvailabilityList?.length > 0
-          )
-            performerOrAssetAvailable.push(false);
+          // if (
+          //   obj.assetId &&
+          //   obj.assetId.length > 0 &&
+          //   assetAvailabilityList?.length > 0
+          // )
+            // performerOrAssetAvailable.push(false);
 
           return createActivity(
             obj.taskId || null,
@@ -496,9 +496,9 @@ export default function EventModal({
       return;
     }
 
-    if (performerOrAssetAvailable.includes(false)) {
-      console.log("Resetting ... Performer or Asset unavailable");
-      setSeverityText("Performer or Asset unavailable !");
+    if (performerAvailable.includes(false)) {
+      console.log("Resetting ... Performer  unavailable");
+      setSeverityText("Performer unavailable !");
       setSeverityType("error");
       setSnackbarOpen(true);
       console.log(
