@@ -236,13 +236,7 @@ const JobPerformer = () => {
       setDateBasedRows(matchingObjects);
     }
   };
-  const renderCalendarTitle=(jobname,actname)=>{
-    return(
-      <Tooltip title={jobname}>
-        {actname}
-      </Tooltip>
-    )
-  }
+  
   const fetchData = async () => {
     try {
       const responseUserGroup = await getuserbyuseridandtenantid();
@@ -626,7 +620,7 @@ const JobPerformer = () => {
                       </Box>
                     ) : (
                       <Box>
-                        {dateBasedRows.length === 0 ? (
+                        {dateBasedRows.length === 0 ||(selectedDate===null ||selectedDate===undefined)? (
                           <Box>
                             <TabContext value={tabvalue}>
                               <Box
