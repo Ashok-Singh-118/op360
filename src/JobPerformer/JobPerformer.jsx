@@ -47,7 +47,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ViewComfyIcon from "@mui/icons-material/ViewComfy";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import TableChartIcon from "@mui/icons-material/TableChart";
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -75,8 +75,8 @@ const styles = {
   },
 };
 const JobPerformer = () => {
-  const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
-  const REACT_APP_USERID=process.env.REACT_APP_USERID
+  const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
+  const REACT_APP_USERID = process.env.REACT_APP_USERID;
 
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
@@ -102,7 +102,7 @@ const JobPerformer = () => {
   const [uploadFileDisabled, setUploadFileDisabled] = useState([]);
   const [tableType, setTableType] = useState("Individual");
   const [statsModal, setStatsModal] = useState(false);
-  
+
   //State to call use effect on change
   const [renderTrigger, setRenderTrigger] = useState(0);
 
@@ -163,6 +163,8 @@ const JobPerformer = () => {
         return dateObj.date === obj;
       });
     if (!match) {
+      // console.log("Date based 4");
+
       setDateBasedRows([]);
       setshowCalendar(true);
       setSelectedDate(null);
@@ -189,12 +191,14 @@ const JobPerformer = () => {
       });
 
       obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj);
+      // console.log("Date based 5");
+
       setDateBasedRows(matchingObjects);
       setshowCalendar(false);
     }
   };
   const handleCalendarEventClick = (inf) => {
-    console.log("Calendar event click")
+    // console.log("Calendar event click");
     setTableType(
       inf.event.extendedProps.performerType === "Performer"
         ? "Individual"
@@ -206,14 +210,13 @@ const JobPerformer = () => {
       : handleDateClick(inf.event.extendedProps.date);
   };
   const handleSetDateBasedRows = (allActivityDetails) => {
-    console.log("Handle date based rows::",dateBasedRows)
     if (
       selectedDate === null ||
       selectedDate === undefined ||
       selectedDate === ""
-    )
+    ) {
       return;
-
+    }
     let matchingObjects = allActivityDetails.filter((activity) => {
       const scheduledStartDateTime = activity.scheduledStartTime.split(",")[0];
       const scheduledStartDate = scheduledStartDateTime.split("-");
@@ -229,9 +232,17 @@ const JobPerformer = () => {
       return yearMatches && monthMatches && dayMatches;
     });
     if (matchingObjects) {
+      // console.log("Date based 1:", selectedDate);
       setDateBasedRows(matchingObjects);
     }
   };
+  const renderCalendarTitle=(jobname,actname)=>{
+    return(
+      <Tooltip title={jobname}>
+        {actname}
+      </Tooltip>
+    )
+  }
   const fetchData = async () => {
     try {
       const responseUserGroup = await getuserbyuseridandtenantid();
@@ -366,9 +377,11 @@ const JobPerformer = () => {
             ...calenderDetails,
             {
               title: activityName,
-
+              
               extendedProps: {
                 performerType: activity.performerType,
+                jobname:jobname,
+                activityname:activityName,
                 date: getFormattedDate(
                   activity.scheduledActivityStartTime
                 ).toString(),
@@ -406,6 +419,8 @@ const JobPerformer = () => {
         });
       });
       if (calenderDetails.length === 0) {
+        // console.log("Date based 2");
+
         setDateBasedRows([]);
         setshowCalendar(true);
         setSelectedDate(null);
@@ -423,7 +438,7 @@ const JobPerformer = () => {
       handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
-      console.error(error);
+      // console.error(error);
     }
   };
   const handleUseeffectFunctions = async () => {
@@ -512,6 +527,8 @@ const JobPerformer = () => {
                             const newValue = !showCalendar;
                             setshowCalendar(newValue);
                             if (newValue === true) {
+                              // console.log("Date based 3");
+
                               setDateBasedRows([]);
                               setSelectedDate(null);
                             }
@@ -519,9 +536,9 @@ const JobPerformer = () => {
                           aria-label="toggle calendar/table view"
                         >
                           {showCalendar ? (
-                           <TableChartIcon />
+                            <TableChartIcon />
                           ) : (
-                            <CalendarMonthIcon /> 
+                            <CalendarMonthIcon />
                           )}
                         </IconButton>
                       </Tooltip>
@@ -578,6 +595,7 @@ const JobPerformer = () => {
                         <FullCalendar
                           themeSystem="bootstrap5"
                           eventBackgroundColor="red"
+                          eventContent={(inf)=>(<Tooltip title={inf.event.extendedProps.jobname}>{inf.event.extendedProps.activityname}</Tooltip>)}
                           height="68vh"
                           plugins={[
                             dayGridPlugin,
