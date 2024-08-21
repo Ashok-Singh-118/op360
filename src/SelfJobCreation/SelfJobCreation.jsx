@@ -20,7 +20,6 @@ import Checkbox from "@mui/material/Checkbox";
 import debounce from "lodash.debounce";
 import {
   createNewAutoJob,
-  
   getAssetLogbooks,
   getpendingJobDetails,
   getPendingJobInfoforLogbook,
@@ -48,10 +47,13 @@ import SelectAssetModal from "./SelectAssetModal";
 import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import { decryptTokenId } from "../helper/AuthService";
-import {motion,AnimatePresence, stagger} from "framer-motion";  
+import { motion, AnimatePresence, stagger } from "framer-motion";
 import { fetchAllUsers, getUserDetailsByUserID } from "../Admin/UserModuleAPi";
 import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
-import { getAllActiveFormInfo, getAllTransactions } from "../Logbook/LogbookApi";
+import {
+  getAllActiveFormInfo,
+  getAllTransactions,
+} from "../Logbook/LogbookApi";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
@@ -68,7 +70,7 @@ export default function SelfJobCreation() {
   /**
    * ***************************All useStates here **********************************
    */
-  const env_userId=process.env.REACT_APP_USERID;
+  const env_userId = process.env.REACT_APP_USERID;
 
   const navigate = useNavigate();
 
@@ -123,10 +125,8 @@ export default function SelfJobCreation() {
   const [selectedNode, setSelectedNode] = useState({});
 
   //add on
-  const [currentAutoJobName,setCurrentAutoJobNAme]=useState(`Self job`)
-  const location =useLocation();
-
-
+  const [currentAutoJobName, setCurrentAutoJobNAme] = useState(`Self job`);
+  const location = useLocation();
 
   function formConstructor(formName, formId) {
     return {
@@ -167,39 +167,39 @@ export default function SelfJobCreation() {
     console.log("fetchAllActiveForms() called");
     // const userId='info@greenwave.co.in'
     let userId = sessionStorage.getItem(env_userId);
-    userId=decryptTokenId(userId)
+    userId = decryptTokenId(userId);
     console.log("Current UserId : ", userId);
 
-    const userDetails=await getUserDetailsByUserID(userId)
+    const userDetails = await getUserDetailsByUserID(userId);
 
-    let currentUserGroupDetails=[];
-    if(userDetails)
-    {
-    currentUserGroupDetails=userDetails.group.map((data)=>
-    {
-      return data.groupId
-    })}
+    let currentUserGroupDetails = [];
+    if (userDetails) {
+      currentUserGroupDetails = userDetails.group.map((data) => {
+        return data.groupId;
+      });
+    }
 
+    let finalFormList = [];
+    const allForms = await getAllActiveFormInfo();
 
-    let finalFormList =[]
-    const allForms= await getAllActiveFormInfo();
-    
     if (allForms) {
       allForms.forEach((logbook) => {
-          if(currentUserGroupDetails.some(data=>logbook.userGroup.split(",").includes(data)) 
-                // || userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
-                )
-                 {
-                  finalFormList.push(logbook)
-                 }
+        if (
+          currentUserGroupDetails.some((data) =>
+            logbook.userGroup.split(",").includes(data)
+          )
+          // || userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
+        ) {
+          finalFormList.push(logbook);
+        }
       });
-  }
-  
-    console.log('Final Logbook forms :',finalFormList)
+    }
+
+    console.log("Final Logbook forms :", finalFormList);
     let map = new Map();
     if (finalFormList) {
       finalFormList.forEach((form) => {
-        console.log("Form : ",form)
+        console.log("Form : ", form);
         map.set(form.formID, form);
       });
       setAllActiveFormsMap(map);
@@ -207,23 +207,22 @@ export default function SelfJobCreation() {
     }
   };
 
-  const userHasPageAccess= async()=>
-    {
-      console.log('userHasPageAccess() called ')
-     const allotedPages= await fetchAllotedPagesByUserId()
-     if(allotedPages)
-     {
-      const current_path=location.pathname
-      const index=allotedPages.findIndex(data=>data.toLowerCase()===current_path)
-      if(index===-1)
-      {
-        navigate("/restricted")
+  const userHasPageAccess = async () => {
+    console.log("userHasPageAccess() called ");
+    const allotedPages = await fetchAllotedPagesByUserId();
+    if (allotedPages) {
+      const current_path = location.pathname;
+      const index = allotedPages.findIndex(
+        (data) => data.toLowerCase() === current_path
+      );
+      if (index === -1) {
+        navigate("/restricted");
       }
-     }
     }
+  };
   useEffect(() => {
     console.log("UseEffect called");
-    userHasPageAccess()
+    userHasPageAccess();
     fetchAllActiveForms();
     getAllUsers();
     fetchDataForAssetGroup();
@@ -246,132 +245,127 @@ export default function SelfJobCreation() {
 
   const updateAsset = async (assetStr) => {
     //setAssetIdScan(e.target.value);
-    try
-    {
-    console.log("updateAsset() called ");
-    setClearVisible(true);
-    const scanStr = assetStr;
-    console.log("Updated Scan Asset Id : ", scanStr);
-    if (scanStr === "") return;
+    try {
+      console.log("updateAsset() called ");
+      setClearVisible(true);
+      const scanStr = assetStr;
+      console.log("Updated Scan Asset Id : ", scanStr);
+      if (scanStr === "") return;
 
-    //call for API
-    const scanStrAssetDetails = await getAssetLogbooks(scanStr);
-    console.log("Selected Asset Details : ", scanStrAssetDetails);
-    if (scanStrAssetDetails) {
-      setCurrentAssetInfo(scanStrAssetDetails);
-    }
-    const pendingJobDetails = await getpendingJobDetails(scanStr);
-    console.log("Pending Job Details : ", pendingJobDetails);
+      //call for API
+      const scanStrAssetDetails = await getAssetLogbooks(scanStr);
+      console.log("Selected Asset Details", scanStrAssetDetails);
+      if (scanStrAssetDetails) {
+        setCurrentAssetInfo(scanStrAssetDetails);
+      }
+      const pendingJobDetails = await getpendingJobDetails(scanStr);
+      console.log("Pending Job Details : ", pendingJobDetails);
 
-    setAssetIdScanError(false);
+      setAssetIdScanError(false);
 
-    if (pendingJobDetails && pendingJobDetails.jobid) {
-      //This is the moment the pending job Modal will be shown
-      setPendingJobDetailsForSelectedAsset(pendingJobDetails);
-      setOpenPendingJobDlg(true);
-    } else if (
-      scanStrAssetDetails.logbooksList &&
-      scanStrAssetDetails.logbooksList.length > 0
-    ) {
-      //setOpenMultipleLogbookModal(true)
-      if (scanStrAssetDetails.logbooksList.length === 1) {
-        console.log("LogbookList Size is 1");
-        const currentLogbook = scanStrAssetDetails.logbooksList[0];
-        console.log("Current Logbook : ", currentLogbook);
-        if (allActiveFormsMap.get(currentLogbook)) {
+      if (pendingJobDetails && pendingJobDetails.jobid) {
+        //This is the moment the pending job Modal will be shown
+        setPendingJobDetailsForSelectedAsset(pendingJobDetails);
+        setOpenPendingJobDlg(true);
+      } else if (
+        scanStrAssetDetails.logbooksList &&
+        scanStrAssetDetails.logbooksList.length > 0
+      ) {
+        //setOpenMultipleLogbookModal(true)
+        if (scanStrAssetDetails.logbooksList.length === 1) {
+          console.log("LogbookList Size is 1");
+          const currentLogbook = scanStrAssetDetails.logbooksList[0];
+          console.log("Current Logbook : ", currentLogbook);
+          if (allActiveFormsMap.get(currentLogbook)) {
+            console.log(
+              "Form Id found in map : ",
+              allActiveFormsMap.get(currentLogbook)
+            );
+            // setSelectedForm(allActiveFormsMap.get(currentLogbook))
+          }
+        } else {
+          console.log("Logbook List size is greater than 1");
+          console.log("Currently Active Forms Map : ", allActiveFormsMap);
           console.log(
-            "Form Id found in map : ",
-            allActiveFormsMap.get(currentLogbook)
+            "Logbook List of the selected Asset : ",
+            scanStrAssetDetails.logbooksList
           );
-          // setSelectedForm(allActiveFormsMap.get(currentLogbook))
+          const dropdownList = [];
+          scanStrAssetDetails.logbooksList.forEach((formId) => {
+            if (allActiveFormsMap.get(formId)) {
+              dropdownList.push(
+                new formConstructor(
+                  allActiveFormsMap.get(formId)?.formName,
+                  formId
+                )
+              );
+            }
+          });
+          console.log(
+            "New Dropdown list for Multiple Logbooks => ",
+            dropdownList
+          );
+          console.log(allActiveFormsMap);
+          // console.log("****",allActiveFormsMap.get("86"))
+          setMultipleLogbookDropdown(dropdownList);
+          setOpenMultipleLogbookModal(true);
         }
       } else {
-        console.log("Logbook List size is greater than 1");
-        console.log('Currently Active Forms Map : ',allActiveFormsMap)
-        console.log('Logbook List of the selected Asset : ', scanStrAssetDetails.logbooksList)
-        const dropdownList=[]
-         scanStrAssetDetails.logbooksList.forEach((formId) => {
-          if(allActiveFormsMap.get(formId))
-          {
-            dropdownList.push(new formConstructor(
-            allActiveFormsMap.get(formId)?.formName,
-            formId
-          ));
-        }
-        });
-        console.log(
-          "New Dropdown list for Multiple Logbooks => ",
-          dropdownList
-        );
-        console.log(allActiveFormsMap);
-        // console.log("****",allActiveFormsMap.get("86"))
-        setMultipleLogbookDropdown(dropdownList);
-        setOpenMultipleLogbookModal(true);
+        setAssetIdScanError(true);
+        setSnackbarMessage("No Active Logbook found for Selected Asset");
+        setSnackbarSeverity("error");
+        setSnackbarOpen(true);
       }
-    } else {
+    } catch (e) {
       setAssetIdScanError(true);
-      setSnackbarMessage("No Active Logbook found for Selected Asset");
-      setSnackbarSeverity("error");
-      setSnackbarOpen(true);
-    }
-  }
-  catch(e)
-  {
-    setAssetIdScanError(true);
       setSnackbarMessage("Error !");
       setSnackbarSeverity("error");
       setSnackbarOpen(true);
-  }
+    }
   };
 
   // const handleAssetIdChange = debounce(updateAsset, 800); // creating a debouncing effect of 800ms
 
-  const handleMainLogbookChange = async(e) => {
+  const handleMainLogbookChange = async (e) => {
     console.log("handleMainLogbookChange() called");
     setAssetIdScan("");
     setCurrentAssetInfo({});
-    setCurrentLogbookInfo({})
+    setCurrentLogbookInfo({});
 
     const currentLogbookKey = e.target.value;
     setMainLogbookSelection(currentLogbookKey);
     // const formDetails = allActiveFormsMap.get(currentLogbookKey);
-    const formDetails=currentLogbookKey
+    const formDetails = currentLogbookKey;
     console.log("formDetails", formDetails);
-    
 
-
-    const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
-    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber
-      ,currentUser)
-     if(!pendingLogBookFormDetails)
-      {
-        setSnackbarMessage('Error !')
-        setSnackbarSeverity('error')
-        setSnackbarOpen(true)
-        return
-      } 
-    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
-    if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
-    {
-      console.log("Pending Form Details : ",pendingLogBookFormDetails)
-      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
-      setOpenPendingJobDlg(true)
+    const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
+    const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
+      formDetails.formName,
+      formDetails.formID,
+      formDetails.versionNumber,
+      currentUser
+    );
+    if (!pendingLogBookFormDetails) {
+      setSnackbarMessage("Error !");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
       return;
-
+    }
+    console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
+    if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
+      console.log("Pending Form Details : ", pendingLogBookFormDetails);
+      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
+      setOpenPendingJobDlg(true);
+      return;
     }
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
     }
 
-    //While changing the logbook I have to check that 
+    //While changing the logbook I have to check that
     //whether that particular user has already started any job previously with respect to that logbook
     //then it will automatically navigate to the logbook with the required data...
     //Starting new will approve the previous job and will initiate a new job whole new
-
-    
-
-
-
   };
 
   async function getAllUsers() {
@@ -385,7 +379,11 @@ export default function SelfJobCreation() {
     if (userList) {
       let approverList = [];
       userList.forEach((user) => {
-        if (user.allotedPages.some((data)=>data.page.toLowerCase()==='job reviewer'))
+        if (
+          user.allotedPages.some(
+            (data) => data.page.toLowerCase() === "job reviewer"
+          )
+        )
           approverList.push(
             createUserDropdown("(" + user.userName + ")", user.userId)
           );
@@ -395,7 +393,9 @@ export default function SelfJobCreation() {
     }
 
     // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it wil change dynamically
-    setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem(env_userId)));
+    setCurrentLogbookApprover(
+      decryptTokenId(sessionStorage.getItem(env_userId))
+    );
     // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
   }
 
@@ -405,7 +405,9 @@ export default function SelfJobCreation() {
     setBooleanSelfApproved(event.target.checked);
     if (checked) {
       // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
-      setCurrentLogbookApprover(decryptTokenId(sessionStorage.getItem(env_userId)));
+      setCurrentLogbookApprover(
+        decryptTokenId(sessionStorage.getItem(env_userId))
+      );
       // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
     } else {
       setCurrentLogbookApprover("");
@@ -436,7 +438,7 @@ export default function SelfJobCreation() {
       jobid: jobid,
       activityid: activityid !== undefined ? activityid : null,
       // jobname: "Auto job created by " + jobname,
-      jobname:jobname,
+      jobname: jobname,
       assetid: assetid !== undefined ? assetid : null,
       assetname: assetname !== undefined ? assetname : null,
       logbookid: logbookid,
@@ -466,7 +468,7 @@ export default function SelfJobCreation() {
       generateJobId,
       generateActivityId,
       // "info@greenwave.co.in", //Later on it will be changed dynamically ....
-      // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
+      // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed
       currentAutoJobName,
       currentAssetInfo.nodeName,
       currentAssetInfo.aliasName,
@@ -481,19 +483,18 @@ export default function SelfJobCreation() {
 
     console.log("New Auto Job Object : ", newAutoJob);
     const success = await createNewAutoJob(newAutoJob);
-    const currentTransactionData=await getAllTransactions(
+    const currentTransactionData = await getAllTransactions(
       generateJobId,
       generateActivityId,
       currentLogbookInfo.formName,
       currentLogbookInfo.versionNumber
     );
-    console.log('Current Transaction Data from API : ',currentTransactionData)
-    if(!currentTransactionData)
-    {
-      console.error('Transaction Data fetch failed !')
-      setSnackbarMessage("Error !")
-      setSnackbarSeverity("error")
-      setSnackbarOpen(true)
+    console.log("Current Transaction Data from API : ", currentTransactionData);
+    if (!currentTransactionData) {
+      console.error("Transaction Data fetch failed !");
+      setSnackbarMessage("Error !");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
       return;
     }
     if (success) {
@@ -502,32 +503,32 @@ export default function SelfJobCreation() {
       localStorage.setItem("formName", currentLogbookInfo.formName);
       localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
       //Setting Local Variables
-      setLocalVariablesForSelfJob
-                              (
-                                 generateJobId
-                                ,generateActivityId
-                                ,currentAutoJobName
-                                ,currentLogbookApprover
-                                ,decryptTokenId(sessionStorage.getItem(env_userId))
-                                ,"Started"
-                                ,''
-                                ,currentLogbookInfo.formName
-                                ,currentLogbookInfo.versionNumber
-                                ,new Date()
-                              )
-      navigate("/workflow/LogbookForm"
-      //   , {
-      //   state: {
-      //     jobId: generateJobId,
-      //     activityId: generateActivityId,
-      //     // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-      //     userId: currentLogbookApprover,
-      //     formName: currentLogbookInfo.formName,
-      //     versionNumber: currentLogbookInfo.versionNumber,
-      //     transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
-      //   },
-      // }
-    );
+      setLocalVariablesForSelfJob(
+        generateJobId,
+        generateActivityId,
+        currentAutoJobName,
+        currentLogbookApprover,
+        decryptTokenId(sessionStorage.getItem(env_userId)),
+        "Started",
+        "",
+        currentLogbookInfo.formName,
+        currentLogbookInfo.versionNumber,
+        new Date()
+      );
+      navigate(
+        "/workflow/LogbookForm"
+        //   , {
+        //   state: {
+        //     jobId: generateJobId,
+        //     activityId: generateActivityId,
+        //     // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
+        //     userId: currentLogbookApprover,
+        //     formName: currentLogbookInfo.formName,
+        //     versionNumber: currentLogbookInfo.versionNumber,
+        //     transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{},
+        //   },
+        // }
+      );
     } else {
       setSnackbarMessage("Error initializing Autojob ! ");
       setSnackbarSeverity("error");
@@ -562,9 +563,10 @@ export default function SelfJobCreation() {
         selectedLogbook={selectedLogbook}
         setSelectedLogbook={setSelectedLogbook}
         allActiveFormsMap={allActiveFormsMap}
-        setPendingJobDetailsForSelectedAsset={setPendingJobDetailsForSelectedAsset}
+        setPendingJobDetailsForSelectedAsset={
+          setPendingJobDetailsForSelectedAsset
+        }
         setOpenPendingJobDlg={setOpenPendingJobDlg}
-
       />
       <SelectAssetModal
         openSelectAssetModal={openSelectAssetModal}
@@ -583,76 +585,95 @@ export default function SelfJobCreation() {
         }
         allActiveFormsMap={allActiveFormsMap}
       />
-      <Grid container direction="row" justifyContent="center" alignItems="center" spacing={4}>
-      <Grid item xs={12} sm={6} md={4}>
-        <Card
-          sx={{
-            width: { xs: "100%", sm: "90%", md: "27rem" },
-            height: "38rem",
-          }}
-          elevation={2}
+      <Grid
+        container
+        direction="row"
+        justifyContent="center"
+        alignItems="center"
+        spacing={2}
+        sx={{ columnGap: "6rem" }}
+      >
+        <Grid
+          container
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+          xs={4}
+          sx={{ padding: 0 }}
         >
-          <Typography
+          <Card
             sx={{
-              textAlign: "center",
-              fontSize: "1.2rem",
-              padding: "0.5rem 0",
+              width: { xs: "100%", sm: "90%", md: "27rem" },
+              // width:"100%",
+              height: "34rem",
+              marginTop: "1rem",
+              borderRadius: 2,
+              boxShadow: 1,
             }}
+            //elevation={2}
           >
-            Scan Barcode
-          </Typography>
-          <Divider />
-          <CardMedia
-            sx={{
-              height: 200,
-              width: 200,
-              objectFit: "contain",
-              marginLeft: "auto",
-              marginRight: "auto",
-              marginTop: "0.8rem",
-            }}
-            image={scanImg}
-            title="scanner"
-          />
-          <CardContent sx={{ textAlign: "center", margin: "0 4rem" }}>
-            <Stack direction="column" spacing={2}>
-              <TextField
-                variant="outlined"
-                label="Asset-ID"
-                value={assetIdScan}
-                InputProps={{
-                  endAdornment: clearVisible && (
-                    <InputAdornment position="end">
-                      <Tooltip title="Clear">
-                        <IconButton
-                          aria-label="clear search"
-                          onClick={() => {
-                            setAssetIdScan("");
-                            setAssetIdScanError(false);
-                          }}
-                        >
-                          <DisabledByDefaultRoundedIcon />
-                        </IconButton>
-                      </Tooltip>
-                    </InputAdornment>
-                  ),
-                }}
-                error={assetIdScanError}
-                onChange={(e) => {
-                  setAssetIdScan(e.target.value);
-                  setMainLogbookSelection("");
-                  setCurrentLogbookInfo({});
-                }}
-              ></TextField>
-              <Chip
-                label="Or Select Logbook"
-                variant="filled"
-                // onClick={() => {
-                //   console.log("Chip clicked");
-                //   logbookSelectRef.current.click();
-                // }}
-              />
-              {/* <FormControl fullWidth>
+            <Typography
+              sx={{
+                textAlign: "center",
+                fontSize: "1.2rem",
+                padding: "0.5rem 0",
+              }}
+            >
+              Scan Barcode
+            </Typography>
+            <Divider />
+            <CardMedia
+              sx={{
+                height: 200,
+                width: 200,
+                objectFit: "contain",
+                marginLeft: "auto",
+                marginRight: "auto",
+                marginTop: "0.8rem",
+              }}
+              image={scanImg}
+              title="scanner"
+            />
+            <CardContent sx={{ textAlign: "center", margin: "0 4rem" }}>
+              <Stack direction="column" spacing={2}>
+                <TextField
+                  variant="outlined"
+                  label="Asset-ID"
+                  size="small"
+                  value={assetIdScan}
+                  InputProps={{
+                    endAdornment: clearVisible && (
+                      <InputAdornment position="end">
+                        <Tooltip title="Clear">
+                          <IconButton
+                            aria-label="clear search"
+                            onClick={() => {
+                              setAssetIdScan("");
+                              setAssetIdScanError(false);
+                            }}
+                          >
+                            <DisabledByDefaultRoundedIcon />
+                          </IconButton>
+                        </Tooltip>
+                      </InputAdornment>
+                    ),
+                  }}
+                  error={assetIdScanError}
+                  onChange={(e) => {
+                    setAssetIdScan(e.target.value);
+                    setMainLogbookSelection("");
+                    setCurrentLogbookInfo({});
+                  }}
+                ></TextField>
+                <Chip
+                  label="Or Select Logbook"
+                  variant="filled"
+                  // onClick={() => {
+                  //   console.log("Chip clicked");
+                  //   logbookSelectRef.current.click();
+                  // }}
+                />
+                {/* <FormControl fullWidth>
                 <InputLabel id="Select Logbook">Select Logbook</InputLabel>
                 <Select
                   value={mainLogbookSelection}
@@ -675,25 +696,39 @@ export default function SelfJobCreation() {
                     ))}
                 </Select>
               </FormControl> */}
-              <PrimeReactDropdown value={mainLogbookSelection} onChange={(e) => handleMainLogbookChange(e)} 
-     placeholder="Select Logbook" filter optionLabel="formName" options={Array.from(allActiveFormsMap.values())}  />
-              <Chip
-                label="Or Select An Asset"
-                variant="filled"
-                onClick={handleSelectAssetModal}
-              />
-            </Stack>
-          </CardContent>
-        </Card>
-      </Grid>
-      <Grid item xs={12} sm={6} md={4}>
-      <Card
-    sx={{
-      width: { xs: "100%", sm: "90%", md: "27rem" },
-      height: "38rem",
-      marginLeft: { xs: "0", sm: "2rem auto", md: "7rem" },
-    }}
-    elevation={2}
+                <PrimeReactDropdown
+                  value={mainLogbookSelection}
+                  onChange={(e) => handleMainLogbookChange(e)}
+                  placeholder="Select Logbook"
+                  filter
+                  optionLabel="formName"
+                  options={Array.from(allActiveFormsMap.values())}
+                />
+                <Chip
+                  label="Or Select An Asset"
+                  variant="filled"
+                  onClick={handleSelectAssetModal}
+                />
+              </Stack>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid container
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+          xs={4}
+          sx={{ padding: 0 }}>
+           <Card
+ sx={{
+              width: { xs: "100%", sm: "90%", md: "27rem" },
+              // width:"100%",
+              height: "34rem",
+              marginTop: "1rem",
+              borderRadius: 2,
+              boxShadow: 1,
+            }}
   >
           <Typography
             sx={{
@@ -707,15 +742,16 @@ export default function SelfJobCreation() {
           <Divider />
           <CardContent
             sx={{
-              marginLeft: "1rem",
-              marginTop: "0.5rem",
-              marginRight: "1rem",
+              marginLeft: "1.5rem",
+              marginTop: "1.5rem",
+              marginRight: "1.5rem",
+              padding:"0"
             }}
           >
             {logbookAssetPropsName.map((element, index) => (
               <Fragment key={index}>
-                <Stack direction="row" alignItems="center" spacing={4}>
-                  <Stack direction="column" spacing={4} width={"150px"}>
+                <Stack direction="row" alignItems="center" spacing={4} sx={{marginBottom:"1rem"}}>
+                  <Stack direction="column" spacing={4} width={"170px"}>
                     <div style={{ fontWeight: "500" }}>{element}</div>
                   </Stack>
                   <Stack direction="column" spacing={4}>
@@ -724,31 +760,32 @@ export default function SelfJobCreation() {
                     </div>
                   </Stack>
                 </Stack>
-                <br />
+                
               </Fragment>
             ))}
             {logBookProps.map((element, index) => (
               <Fragment key={index}>
-                <Stack direction="row" spacing={4}>
-                  <Stack direction="column" spacing={4} width={"150px"}>
+                <Stack direction="row" spacing={4} sx={{marginBottom:"1rem"}} alignItems="center">
+                  <Stack direction="column" spacing={4} width={"170px"}>
                     <div style={{ fontWeight: "500" }}>{element}</div>
                   </Stack>
                   <Stack direction="column" spacing={4}>
                     <div style={{ marginTop: "0px" }}>
-                      {currentLogbookInfo[logBookPropsValue[index]]}
+                    {currentLogbookInfo[logBookPropsValue[index]] === null || currentLogbookInfo[logBookPropsValue[index]] === undefined ? "": <Chip label={currentLogbookInfo[logBookPropsValue[index]]}/>}
                     </div>
                   </Stack>
                 </Stack>
-                <br />
+                
               </Fragment>
             ))}
-            <Stack direction="row" spacing={4}>
-              <Stack direction="column" spacing={4} width={"150px"}>
+            <Stack direction="row" spacing={4} sx={{marginBottom:"1rem"}} alignItems="center">
+              <Stack direction="column" spacing={4} width={"170px"} >
                 <div style={{ fontWeight: "500" }}>Select Approver</div>
               </Stack>
               <Stack direction="column" spacing={4}>
                 <div style={{ marginTop: "0px" }}>
                   <UsersDropdown
+                  
                     usersDropdownList={approverList}
                     selectedOption={currentLogbookApprover}
                     disabled={booleanSelfApproved}
@@ -756,14 +793,14 @@ export default function SelfJobCreation() {
                       setCurrentLogbookApprover(e.target.value);
                       // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
                     }}
-                    style={{ height: "30px", width: "150px" }}
+                    style={{ height: "30px", width: "12rem" }}
                   />
                 </div>
               </Stack>
             </Stack>
-            <br />
-            <Stack direction="row" spacing={4}>
-              <Stack direction="column" spacing={4} width={"150px"}>
+            
+            <Stack direction="row" spacing={4} sx={{marginBottom:"1rem"}} alignItems="center">
+              <Stack direction="column" spacing={4} width={"170px"}>
                 <div style={{ fontWeight: "500" }}>Self Approved</div>
               </Stack>
               <Stack direction="column" spacing={4}>
@@ -776,15 +813,17 @@ export default function SelfJobCreation() {
                 </div>
               </Stack>
             </Stack>
-            <br />
+            
             {currentLogbookApprover.length > 0 && currentLogbookInfo.formID && (
-              <Stack direction="row" spacing={4}>
-                <Stack direction="column" spacing={4} width={"150px"}>
+              <Stack direction="row" spacing={4} sx={{marginBottom:"1.5rem"}} alignItems="center">
+                <Stack direction="column" spacing={4} width={"170px"}>
                   <div style={{ fontWeight: "500" }}>Auto Job Name</div>
                 </Stack>
                 <Stack direction="column" spacing={4}>
                   <div style={{ marginTop: "0px" }}>
                     <TextField
+                    size="small"
+                    fullWidth
                       value={currentAutoJobName}
                       label="Job Name"
                       variant="outlined"
@@ -794,22 +833,23 @@ export default function SelfJobCreation() {
                 </Stack>
               </Stack>
             )}
-            <br />
+          
             {currentLogbookApprover.length > 0 && currentLogbookInfo.formID && (
               <Button
                 variant="contained"
                 color="success"
+                size="small"
                 startIcon={<SendIcon />}
                 onClick={handleFinalProceedClick}
               >
                 Proceed
               </Button>
             )}
-            <br />
+            
           </CardContent>
-        </Card>
+        </Card> 
+        </Grid>
       </Grid>
-    </Grid>
       <SnackbarComponent
         openPopup={snackbarOpen}
         setOpenPopup={setSnackbarOpen}

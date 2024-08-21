@@ -740,7 +740,7 @@ export default function CardDataView({ products, header }) {
                     backgroundColor: "#2196F3",
                     color: "#ffffff",
                   }}
-                  shape="circle"
+                  shape="square"
                   data-pr-tooltip={tooltipText}
                 />
               </Grid>
@@ -1236,7 +1236,14 @@ export default function CardDataView({ products, header }) {
                 alignItems: "center",
               }}
             >
-              <span style={{ fontSize: "16px", fontWeight: "bold" }}></span>
+               <>
+          <div className="card flex flex-wrap gap-2 ml-1">
+            
+            <Chip label="Low" color="info" variant="outlined" size="small" icon=<CircleIcon/> />
+            <Chip label="Normal" color="success" variant="outlined" size="small" icon=<CircleIcon/> />
+            <Chip label="Critical" color="error" variant="outlined"  size="small" icon=<CircleIcon/> />
+          </div>
+        </>
 
               <DataViewLayoutOptions
                 layout={layout}
