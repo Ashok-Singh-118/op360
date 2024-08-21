@@ -169,7 +169,7 @@ export default function CardDataView({ products, header }) {
                       ? "success"
                       : status === "early"
                       ? "info"
-                      : "warning"
+                      : "error"
                   }
                 />
               </div>
@@ -803,7 +803,7 @@ export default function CardDataView({ products, header }) {
                               ? "success"
                               : status === "early"
                               ? "info"
-                              : "warning"
+                              : "error"
                           }
                         />
                       )}
