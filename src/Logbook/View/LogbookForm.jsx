@@ -607,14 +607,16 @@ function findCellValue(cellId, elem, gridData) {
 
     for (let colNum = 0; colNum < rowData.cellData.length; colNum++) {
       let cid = rowData.cellData[colNum].cellId;
+      console.log("cid => ", cid);
+      console.log("cellId => ", cellId);
       if (cid === cellId) {
-        // console.log("cid => ", cid);
         if (rowData.cellData[colNum].fieldType === "Number") {
           return rowData.cellData[colNum].value;
         } else {
           return "'" + rowData.cellData[colNum].value + "'";
         }
-      } else {
+      }
+      if (cellId.startsWith("lv_")) {
         return "'" + localStorage.getItem(cellId) + "'";
       }
       // if (cellId.startsWith("lv_user")) {
