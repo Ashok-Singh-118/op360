@@ -896,7 +896,7 @@ const handleFilterChange=(row,index,radioValue)=>
         </div>
       </div>
 
-      <TableContainer component={Paper} sx={{ mt: 2 }}>
+      <TableContainer component={Paper} className="dataTableStyle" sx={{ mt: 2 }}>
         <Table sx={{ minWidth: 700 }} aria-label="customized table">
           <TableHead>
             <TableRow>

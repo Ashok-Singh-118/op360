@@ -1696,7 +1696,7 @@ const JobAssign = () => {
                   maxHeight: "500px",
                   width: "1000px",
                   overflow: "auto",
-                  // p: 2,
+                   p: 0,
                   // background: "red",
                 }}
               >
@@ -1717,6 +1717,7 @@ const JobAssign = () => {
                     // initial={{ y: -250, opacity: 0 }}
                     // transition={{ type: "spring", stiffness: 200 }}
                     // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
+                    
                   >
                     Job Details
                   </motion.div>
@@ -1974,7 +1975,7 @@ const JobAssign = () => {
                               }}
                             >
                               <Button
-                                color="inherit"
+                                color="info"
                                 disabled={activeStep === 0}
                                 onClick={handleBack}
                                 sx={{ mr: 1 }}
@@ -2036,7 +2037,7 @@ const JobAssign = () => {
                             }}
                           >
                             <Button
-                              color="inherit"
+                              color="info"
                               disabled={activeStep === 0}
                               onClick={handleBack}
                               sx={{ mr: 1 }}
@@ -2046,7 +2047,7 @@ const JobAssign = () => {
                             <Box sx={{ flex: "1 1 auto" }} />
                             <Button
                               variant="contained"
-                              color="primary"
+                              color="success"
                               onClick={handleSave}
                               disabled={isSaveDisabled}
                             >
@@ -2088,12 +2089,15 @@ const JobAssign = () => {
                 //   display: "flex",
                 //   justifyContent: "space-between",
                 maxHeight: "500px",
-                width: "70rem",
+                width: "60rem",
                 overflow: "auto",
-                p: 2,
+                p: 0,
               }}
             >
-              <IconButton
+              
+              <DialogTitle sx={{ margin: "0.2rem 0 0 0", p: 2,fontSize:"1.2rem",position:"sticky" }} id="customized-dialog-title">
+                <Typography>Job Details</Typography>
+                <IconButton
                 aria-label="close"
                 onClick={(event, reason) =>
                   handleEventDialogClose(event, reason)
@@ -2107,10 +2111,8 @@ const JobAssign = () => {
               >
                 <CloseIcon />
               </IconButton>
-              <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-                Job Details
               </DialogTitle>
-              <DialogContent dividers>
+              <DialogContent sx={{padding:0}} dividers>
                 <Box sx={{ width: "100%" }}>
                   <React.Fragment>
                     <Grid container>

@@ -18,16 +18,14 @@ import {
 } from "@mui/material";
 
 import { getSelectedOptionTask } from "../userhome/UserGroupAPI";
-import { getAllAssetGroups, getAssetGroupsList } from "../Logbook Asset/LogbookAssetApi";
+import {
+  getAllAssetGroups,
+  getAssetGroupsList,
+} from "../Logbook Asset/LogbookAssetApi";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import {
-  fetchAllApprovers,
-  
-  getAllGroupId
-  
-} from "./JobAssignAPI";
+import { fetchAllApprovers, getAllGroupId } from "./JobAssignAPI";
 import { List } from "@mui/icons-material";
 import ListSubheader from "@mui/material/ListSubheader";
 import ListItem from "@mui/material/ListItem";
@@ -42,7 +40,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { MobileDateTimePicker } from "@mui/x-date-pickers/MobileDateTimePicker";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
-import {motion} from "framer-motion";
+import { motion } from "framer-motion";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { Calendar } from "primereact/calendar";
@@ -72,11 +70,10 @@ const getGroupedDropdown_By_UserGroups = (
   console.log("All UserGroup Data : ", allgroup_data);
   let final_groupMap = new Map();
   let final_userGroups = new Set();
-  if(!assetGroup_data)
-    {
-      console.error('assetData is null!')
-      return;
-    }
+  if (!assetGroup_data) {
+    console.error("assetData is null!");
+    return;
+  }
   assetGroup_data.map((element) =>
     element.userGroupsList
       .filter((item) => item.length > 0)
@@ -247,7 +244,7 @@ const JobDetailForModal = ({
   copytoallperformer,
   validationForJobDetailsForModal,
   setValidationForJobDetailsForModal,
-  setIsLoading
+  setIsLoading,
 }) => {
   async function fetchDataForAssetGroup() {
     let assetGroupData = await getAllAssetGroups();
@@ -259,7 +256,7 @@ const JobDetailForModal = ({
     }
 
     if (assetGroupData) {
-      assetGroupData.unshift('All');
+      assetGroupData.unshift("All");
 
       setAssetGroupList(assetGroupData);
     }
@@ -273,9 +270,6 @@ const JobDetailForModal = ({
       setTagList(groupList);
     }
   }
- 
-
- 
 
   // const handleSelectedOption = (event, setSelectedOption) => {
   //   setIsLoading(true)
@@ -319,30 +313,29 @@ const JobDetailForModal = ({
     //   return;
     // console.log("Selected value:", event.target.value);
     console.log("Selected value:", event.value);
-    const currentTask=event.value.taskName
-   
+    const currentTask = event.value.taskName;
 
-    setIsLoading(true)
+    setIsLoading(true);
 
-    
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
     setUserEditedActivityDetails(false);
     setCopytoallperformer(false);
-    console.log('Current Asset Data : ',assetDataFromDb)
-    const currentAssetData=assetDataFromDb.find(assets=>assets.taskName===currentTask)
+    console.log("Current Asset Data : ", assetDataFromDb);
+    const currentAssetData = assetDataFromDb.find(
+      (assets) => assets.taskName === currentTask
+    );
     if (currentAssetData) {
       console.log("Current Asset Data : ", currentAssetData);
       setCurrentAssetForSelectedTask(currentAssetData);
-      let total_activity_duration=0
+      let total_activity_duration = 0;
       currentAssetData?.activityList?.forEach((item) => {
         total_activity_duration += item.duration;
       });
       console.log("Total Activity Duration : ", total_activity_duration);
       setCurrentTotalActivityDuration(total_activity_duration);
       setTask(event.target.value);
-    }
-    else{
-      console.error('Task not Found !')
+    } else {
+      console.error("Task not Found !");
     }
 
     // console.log("Current Asset Group : ", currentAssetData);
@@ -395,18 +388,18 @@ const JobDetailForModal = ({
     //     "Current Asset Data : ",
     //     currentAssetData
     //   );
-      // let finalAssetToCalculateActivityTime = currentAssetData.find(
-      //   (element) => {
-      //     return (
-      //       element.userDeptsList.includes(groupName) &&
-      //       element.taskName === taskName
-      //     );
-      //   }
-      // );
-      // console.log(
-      //   "Final found object for duration count : ",
-      //   finalAssetToCalculateActivityTime
-      // );
+    // let finalAssetToCalculateActivityTime = currentAssetData.find(
+    //   (element) => {
+    //     return (
+    //       element.userDeptsList.includes(groupName) &&
+    //       element.taskName === taskName
+    //     );
+    //   }
+    // );
+    // console.log(
+    //   "Final found object for duration count : ",
+    //   finalAssetToCalculateActivityTime
+    // );
     //   let total_activity_duration = 0;
     //   if (finalAssetToCalculateActivityTime) {
     //     console.log(
@@ -421,7 +414,7 @@ const JobDetailForModal = ({
     //   console.log("Total Activity Duration : ", total_activity_duration);
     //   setCurrentTotalActivityDuration(total_activity_duration);
     // }
-    setIsLoading(false)
+    setIsLoading(false);
   };
 
   // const fetchAllUserData = async () => {
@@ -477,11 +470,11 @@ const JobDetailForModal = ({
 
   const handleAssetChange = async (event) => {
     console.log("handleAssetChange() called => ", event.target.value);
-    setIsLoading(true)
-    setAssetGroup('');
+    setIsLoading(true);
+    setAssetGroup("");
 
     const selected_asset = event.target.value;
-    let allAssetGroup_data =await getSelectedOptionTask(event.target.value) //This particular API is returning all assets so need to filter
+    let allAssetGroup_data = await getSelectedOptionTask(event.target.value); //This particular API is returning all assets so need to filter
     console.log("Asset Data from DB :  ", allAssetGroup_data);
 
     if (event?.target?.value?.toLowerCase() === "all") {
@@ -497,23 +490,21 @@ const JobDetailForModal = ({
       }
       if (selectedAssetData) {
         setAssetDataFromDb(selectedAssetData);
-        if(selectedAssetData.length===0)
-        {
+        if (selectedAssetData.length === 0) {
           setSeverityText("No Task found !");
-      setSeverityType("error");
-      setSnackbarOpen(true);
+          setSeverityType("error");
+          setSnackbarOpen(true);
         }
-        
       }
     }
     setAssetGroup(event.target.value);
     // setSelectedOption(""); // * user  is changing the main asset Group so we need to reset the resources
-     setTask("");
+    setTask("");
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
     setUserEditedActivityDetails(false);
     setCopytoallperformer(false);
 
-    setIsLoading(false)
+    setIsLoading(false);
 
     // if(assetGroup===''||selectedOption==='')
     // return;
@@ -571,7 +562,6 @@ const JobDetailForModal = ({
     };
 
   const handleChange = (event) => {
-    
     settoggleChecked(event.target.checked);
     performerAndAssetReset(); // The asset need to be reset too because the user might toggle this  and if a performer is not selected yet
     //performerAndAssetReset();
@@ -591,7 +581,7 @@ const JobDetailForModal = ({
 
   const handleFromDateChange = (newValue, setFromDate) => {
     console.log("handleFromDateChange() called => ", newValue);
-    setIsLoading(true)
+    setIsLoading(true);
     const currentTime = dayjs();
     const selectedTime = dayjs(newValue);
 
@@ -641,7 +631,7 @@ const JobDetailForModal = ({
     if (toggleChecked) {
       performerReset();
     }
-    setIsLoading(false)
+    setIsLoading(false);
   };
 
   const handleSnackBarClose = (event, reason) => {
@@ -677,10 +667,10 @@ const JobDetailForModal = ({
               // error={true}
               error={validationForJobDetailsForModal && assetGroup === ""}
             > */}
-              {/* <MenuItem key={"All"} value={"All"}>
+          {/* <MenuItem key={"All"} value={"All"}>
                 {"All"}
               </MenuItem> */}
-              {/* {assetGroupList.map((itm, index) => (
+          {/* {assetGroupList.map((itm, index) => (
                 <MenuItem key={index} value={itm}
                 component={motion.div}
                 whileHover={{ scale: 1.1, originX: 0 }}
@@ -693,8 +683,12 @@ const JobDetailForModal = ({
           </FormControl> */}
 
           <PrimeReactDropdown
-          className="w-full"  value={assetGroup} onChange={(e) => handleAssetChange(e)} 
-            placeholder="Asset Group" filter options={assetGroupList} 
+            className="w-full"
+            value={assetGroup}
+            onChange={(e) => handleAssetChange(e)}
+            placeholder="Asset Group"
+            filter
+            options={assetGroupList}
             invalid={validationForJobDetailsForModal && assetGroup === ""}
           />
         </Grid>
@@ -750,9 +744,9 @@ const JobDetailForModal = ({
               required={true}
               label="Task"
             > */}
-              {/* {taskDropdownList.length > 0 &&
+          {/* {taskDropdownList.length > 0 &&
                 taskDropdownList?.map((list) => renderSelectGroup(list))} */}
-              {/* {assetDataFromDb?.map((assetgroup, index) => (
+          {/* {assetDataFromDb?.map((assetgroup, index) => (
                 <MenuItem key={index} value={assetgroup?.taskName}
                 component={motion.div}
                 whileHover={{ scale: 1.1, originX: 0 }}
@@ -761,14 +755,22 @@ const JobDetailForModal = ({
                   {assetgroup?.taskName}
                 </MenuItem>
               ))} */}
-              {/* {assetDataFromDb?.length === 0 && <LinearProgress />} */}
+          {/* {assetDataFromDb?.length === 0 && <LinearProgress />} */}
 
-            {/* </Select>
+          {/* </Select>
           </FormControl> */}
 
-          <PrimeReactDropdown className="w-full"  value={task} onChange={(e) => handleTaskChange(e)} 
-     optionLabel="taskName"  placeholder="Select Task" filter options={assetDataFromDb}    disabled={assetGroup === ""}
-    invalid={validationForJobDetailsForModal && task === ""}/>
+          <PrimeReactDropdown
+            className="w-full"
+            value={task}
+            onChange={(e) => handleTaskChange(e)}
+            optionLabel="taskName"
+            placeholder="Select Task"
+            filter
+            options={assetDataFromDb}
+            disabled={assetGroup === ""}
+            invalid={validationForJobDetailsForModal && task === ""}
+          />
         </Grid>
 
         {/* <Grid item xs={12}> */}
@@ -904,7 +906,16 @@ const JobDetailForModal = ({
           </FormControl>
         </Grid>
 
-        <Grid item xs={6}>
+        <Grid
+          item
+          xs={6}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            columnGap: "1rem",
+            justifyContent: "flex-start",
+          }}
+        >
           {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
             <MobileDateTimePicker
               //   defaultValue={dayjs(elem.date) || null}
@@ -922,13 +933,30 @@ const JobDetailForModal = ({
               minDate={dayjs()}
             ></MobileDateTimePicker>
           </LocalizationProvider> */}
-
-          <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={fromdate} onChange={(e) => handleFromDateChange(e.value,setFromdate)} showTime hourFormat="12" 
-          disabled={task === ""} minDate={new Date()}
+          <Typography sx={{ fontWeight: 500 }}>Start Time :</Typography>
+          <Calendar
+            showIcon
+            id="calendar-12h"
+            dateFormat="dd/mm/yy"
+            value={fromdate}
+            onChange={(e) => handleFromDateChange(e.value, setFromdate)}
+            showTime
+            hourFormat="12"
+            disabled={task === ""}
+            minDate={new Date()}
           />
         </Grid>
 
-        <Grid item xs={6}>
+        <Grid
+          item
+          xs={6}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            columnGap: "1rem",
+            justifyContent: "flex-end",
+          }}
+        >
           <>
             {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
               <MobileDateTimePicker
@@ -947,42 +975,49 @@ const JobDetailForModal = ({
                 // minTime={dayjs()}
               />
             </LocalizationProvider> */}
-
-<Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={todate} disabled showTime hourFormat="12" />
+            <Typography sx={{ fontWeight: 500 }}>End Time</Typography>
+            <Calendar
+              showIcon
+              id="calendar-12h"
+              dateFormat="dd/mm/yy"
+              value={todate}
+              disabled
+              showTime
+              hourFormat="12"
+            />
           </>
         </Grid>
 
         <Grid item xs={12}>
-  <FormControl
-    fullWidth
-    error={validationForJobDetailsForModal && priority === ""}
-  >
-    <InputLabel id="demo-simple-select-required-label">
-      Priority
-    </InputLabel>
-    <Select
-      labelId="demo-simple-select-required-label"
-      id="demo-simple-select-required"
-      label="Priority"
-      value={priority}
-      onChange={(event) => setPriority(event.target.value)}
-      title="Priority"
-    >
-      {priorityList.map((itm, index) => (
-        <MenuItem
-          key={index}
-          value={itm}
-          component={motion.div}
-          whileHover={{ scale: 1.1, originX: 0 }}
-          transition={{ type: "spring", stiffness: 300 }}
-        >
-          {itm}
-        </MenuItem>
-      ))}
-    </Select>
-  </FormControl>
-</Grid>
-
+          <FormControl
+            fullWidth
+            error={validationForJobDetailsForModal && priority === ""}
+          >
+            <InputLabel id="demo-simple-select-required-label">
+              Priority
+            </InputLabel>
+            <Select
+              labelId="demo-simple-select-required-label"
+              id="demo-simple-select-required"
+              label="Priority"
+              value={priority}
+              onChange={(event) => setPriority(event.target.value)}
+              title="Priority"
+            >
+              {priorityList.map((itm, index) => (
+                <MenuItem
+                  key={index}
+                  value={itm}
+                  component={motion.div}
+                  whileHover={{ scale: 1.1, originX: 0 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                >
+                  {itm}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Grid>
 
         <Grid item xs={12}>
           <Autocomplete
