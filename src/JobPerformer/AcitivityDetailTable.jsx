@@ -228,7 +228,9 @@ export default function ActivityDetailTable({
       reader.readAsDataURL(file);
     }
   };
-
+  const iconColor=()=>{
+    return(tableType === "Individual" ? "primary" : "default")
+  }
   const convertToDate = (date) => {
     const scheduledDateParts = date.split(/[T\-:]/);
     const scheduledDate = new Date(
@@ -294,6 +296,7 @@ export default function ActivityDetailTable({
         }
       }
     });
+    
     console.log("Found Job", foundJob);
     setFileContent(null);
     await updateJobAndActivity(foundJob);
@@ -472,7 +475,7 @@ export default function ActivityDetailTable({
                   ? setTableType(null)
                   : setTableType("Individual");
               }}
-              color={tableType === "Individual" ? "primary" : "default"}
+               color={iconColor()}
             >
               <PersonIcon />
             </IconButton>
