@@ -437,11 +437,11 @@ export default function CardDataView({ products, header }) {
   const getpriorityColor = (priority) => {
     switch (priority) {
       case "Critical":
-        return "danger";
+        return "error";
       case "Normal":
         return "success";
       default:
-        return "warning";
+        return "info";
     }
   };
   const getSeverityWithIcon = (workStatus) => {
@@ -611,7 +611,7 @@ export default function CardDataView({ products, header }) {
       (activity) => activity.actvityStatus === "Completed"
     ).length;
     const completedPercent =
-      (100 * completedActivityCount) / product?.task?.activityList?.length;
+    (Math.floor((100 * completedActivityCount) / product?.task?.activityList?.length))
 
     const now = new Date();
 
@@ -620,7 +620,7 @@ export default function CardDataView({ products, header }) {
       (activity) => new Date(activity.scheduledActivityEndTime) <= now
     ).length;
     const pastActivitiesPercent =
-      (100 * pastActivitiesCount) / product?.task?.activityList?.length;
+    (Math.floor((100 * pastActivitiesCount) / product?.task?.activityList?.length))
 
     // console.log("completedActivityCount", completedActivityCount);
     // console.log("completedPercent", completedPercent);
@@ -1236,7 +1236,14 @@ export default function CardDataView({ products, header }) {
                 alignItems: "center",
               }}
             >
-              <span style={{ fontSize: "16px", fontWeight: "bold" }}></span>
+               <>
+          <div className="card flex flex-wrap gap-2 ml-1">
+            
+            <Chip label="Low" color="info" variant="outlined" size="small" icon=<CircleIcon/> />
+            <Chip label="Normal" color="success" variant="outlined" size="small" icon=<CircleIcon/> />
+            <Chip label="Critical" color="error" variant="outlined"  size="small" icon=<CircleIcon/> />
+          </div>
+        </>
 
               <DataViewLayoutOptions
                 layout={layout}

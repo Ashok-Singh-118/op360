@@ -169,7 +169,7 @@ export default function TaskMaster() {
     const fetchData = async () => {
       const tenantId = getTenantID();
       await fetch(
-        "http://localhost:8082/usermodule/allusersbytenantid/" + tenantId,
+        `${process.env.REACT_APP_USERMODULE}/usermodule/allusersbytenantid/${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -202,7 +202,7 @@ export default function TaskMaster() {
     const fetchAllGroups = async () => {
       const tenantId = getTenantID();
       await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails/" + tenantId,
+        `${process.env.REACT_APP_USERMODULE}/usermodule/getallgroupdetails/${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -228,7 +228,7 @@ export default function TaskMaster() {
 
     const fetchAllDepts = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/getalldeptartments",
+        `${process.env.REACT_APP_USERMODULE}/usermodule/getalldeptartments`,
         options
       )
         .then((resp) => resp.json())
@@ -256,7 +256,10 @@ export default function TaskMaster() {
 
     const fetchAllAssetGroups = async () => {
       const tenantId = getTenantID();
-      await fetch("http://localhost:8088/api/assetgroups/" + tenantId, options)
+      await fetch(
+        `${process.env.REACT_APP_ASSETAPI}/api/assetgroups/${tenantId}`,
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           setAllAssetGroups(data);

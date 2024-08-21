@@ -4,7 +4,8 @@ import {
   Box,
   DialogTitle,
   IconButton,
-  Modal,DialogContent
+  Modal,DialogContent,
+  Divider
 } from "@mui/material";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Stack from "@mui/material/Stack";
@@ -17,8 +18,10 @@ import { useNavigate } from "react-router-dom";
 import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
 import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
-
-
+import NotStartedIcon from '@mui/icons-material/NotStarted';
+import StopCircleIcon from '@mui/icons-material/StopCircle';
+import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 const style = {
     position: "absolute",
     top: "50%",
@@ -318,10 +321,11 @@ export default function PendingJobsModal({
             sx={{
               //   display: "flex",
               //   justifyContent: "space-between",
-              maxHeight: "500px",
-              width: "1000px",
-              overflow: "auto",
-              p: 2,
+              // maxHeight: "500px",
+               width: "35rem",
+               //height:"30rem"
+              // overflow: "auto",
+              // p: 2,
             }}
           >
             <IconButton
@@ -343,11 +347,14 @@ export default function PendingJobsModal({
                 fontWeight: "bold",
                 color: "blue",
                 textAlign: "left",
+                fontSize:"0.9rem",
+                marginTop:"0.4rem"
               }}
               id="customized-dialog-title"
             >
               Asset/Logbook is busy
             </DialogTitle>
+            <Divider/>
             <DialogContent>
               {pendingJobHeaders.map((element, index) => (
                 <Fragment key={index}>
@@ -387,11 +394,11 @@ export default function PendingJobsModal({
                 pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
                   "started" && (
                   <Stack direction="row" spacing={4} display="flex-start">
-                    <Button variant="contained" onClick={finishLastJob}>
+                    <Button size="small" startIcon=<StopCircleIcon/> color="secondary" variant="contained" onClick={finishLastJob}>
                       Finish Last
                     </Button>
-                    <Button variant="contained" onClick={handleContinuePreviousLogbook}>Continue Previous</Button>
-                    <Button variant="contained" onClick={updateJobDetails}>
+                    <Button startIcon=<PlayCircleFilledWhiteIcon/> size="small" color="warning" variant="contained" onClick={handleContinuePreviousLogbook}>Continue Previous</Button>
+                    <Button startIcon=<PlayArrowIcon/>  size="small" color="success" variant="contained" onClick={updateJobDetails}>
                       Start New
                     </Button>
                   </Stack>
