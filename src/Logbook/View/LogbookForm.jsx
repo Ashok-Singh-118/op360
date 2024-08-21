@@ -581,13 +581,14 @@ const test = async (elem, setGridDataTest) => {
 
 async function findSQL(sql, elem, gridData) {
   try {
-    while (sql.includes("{{")) {
+    while (sql?.includes("{{")) {
       let firstIndex = sql.indexOf("{{") + 2;
       let lastIndex = sql.indexOf("}}");
       //console.log(sql,'--',firstIndex,lastIndex);
       let cellId = sql.substring(firstIndex, lastIndex);
-      // console.log("cellId => ", cellId);
+      // console.log('cellId => ', cellId)
       let cellValue = await findCellValue(cellId, elem, gridData);
+      // console.log("cellValue", cellValue);
       sql = sql
         .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
         .replace("{{", "")
@@ -607,8 +608,8 @@ function findCellValue(cellId, elem, gridData) {
 
     for (let colNum = 0; colNum < rowData.cellData.length; colNum++) {
       let cid = rowData.cellData[colNum].cellId;
-      console.log("cid => ", cid);
-      console.log("cellId => ", cellId);
+      // console.log("cid => ", cid);
+      // console.log("cellId => ", cellId);
       if (cid === cellId) {
         if (rowData.cellData[colNum].fieldType === "Number") {
           return rowData.cellData[colNum].value;
@@ -617,7 +618,8 @@ function findCellValue(cellId, elem, gridData) {
         }
       }
       if (cellId.startsWith("lv_")) {
-        return "'" + localStorage.getItem(cellId) + "'";
+        // console.log("cellId => ", cellId);
+        return localStorage.getItem(cellId);
       }
       // if (cellId.startsWith("lv_user")) {
       //   return "'" + localStorage.getItem(cellId.split(".")[1]) + "'";
@@ -1538,15 +1540,21 @@ function LogbookForm() {
                       // }
                     } else {
                       let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                      // console.log("sqlT", sql);
+                      // console.log("sqlResT", sqlRes);
                       if (element.isExpression) {
-                        console.log("element", element);
+                        // console.log("element", element);
                         // change the logic later.
-                        let val = await findCellValue(
-                          element.cellId,
-                          element,
-                          gridDataTest // data
-                        );
-                        element.value = eval(val);
+                        if (element.depSql.startsWith("{{lv_")) {
+                          element.value = sql;
+                        } else {
+                          let val = await findCellValue(
+                            element.cellId,
+                            element,
+                            gridDataTest // gridDataTest, data
+                          );
+                          element.value = eval(val);
+                        }
                       } else {
                         if (sqlRes) {
                           element.value = Object.values(sqlRes)[0];

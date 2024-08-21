@@ -104,7 +104,7 @@ export const getAllCellInfoByFormNameAndVersion = async (
   const url = `${
     process.env.REACT_APP_LOGBOOK
   }/logbook/forminfo/${formName}/versions/${versionNumber}/${getTenantID()}`;
-  // console.log(url);
+  // console.log("url => ", url);
   try {
     const response = await axios.get(
       // "${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
