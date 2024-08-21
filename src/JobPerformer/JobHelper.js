@@ -27,27 +27,27 @@ export async function addJobDetailsInLocalStorage(details)  {
   
     // Store the job details in localStorage with hardcoded keys
    // Store the job details in localStorage with hardcoded keys
-   localStorage.setItem(jobNameKey, details.JobName || '');
-   localStorage.setItem(jobIdKey, details.JobId || '');
-   localStorage.setItem(assignerKey, details.Assigner || '');
-   localStorage.setItem(approverKey, details.Approver || '');
-   localStorage.setItem(scheduledJobStartTimeKey, details.ScheduleStart || '');
-   localStorage.setItem(scheduledJobEndTimeKey, details.ScheduleStop || '');
-   localStorage.setItem(actualJobStartTimeKey, details.ActualStart || '');
-   localStorage.setItem(actualJobEndTimeKey, details.ActualStop || '');
-   localStorage.setItem(reviewerIntimationTimeKey, details.ReviewerIntimationTime || '');
-   localStorage.setItem(priorityKey, details.Priority || '');
-   localStorage.setItem(instrumentKey, details.Instrument || '');
-   localStorage.setItem(groupIdKey, details.GroupId || '');
-   localStorage.setItem(remarksKey, details.Remarks || '');
-   localStorage.setItem(jobStatusKey, details.Status || ''); // Status in JSON but jobStatusKey in env
-   localStorage.setItem(priorityColorKey, details.PriorityColor || ''); // Not present in JSON, assume empty
-   localStorage.setItem(awaitingTimeKey, details.AwaitingTime || '');
-   localStorage.setItem(progressKey, details.Progress || '');
-   localStorage.setItem(weekdaysKey, details.Weekdays || ''); // Weekdays not present in JSON, assume empty
-   localStorage.setItem(currentActivityNameKey, details.CurrentActivity || ''); // CurrentActivity in JSON but currentActivityNameKey in env
-   localStorage.setItem(currentPerformerKey, details.CurrentPerformer || ''); // CurrentPerformer not present in JSON, assume empty
-   localStorage.setItem(fileNameKey, details.FileName || '');
-   localStorage.setItem(performerListsKey, details.PerformerList || '');
-   localStorage.setItem(activityListsKey, details.ActivityList || '');
+   localStorage.setItem(jobNameKey, details.jobName || '');
+   localStorage.setItem(jobIdKey, details.jobID || '');
+   localStorage.setItem(assignerKey, details.assigner || '');
+   localStorage.setItem(approverKey, details.approver || '');
+   localStorage.setItem(scheduledJobStartTimeKey, details.scheduledJobStartTime || '');
+   localStorage.setItem(scheduledJobEndTimeKey, details.scheduledJobEndTime || '');
+   localStorage.setItem(actualJobStartTimeKey, details.actualJobStartTime || '');
+   localStorage.setItem(actualJobEndTimeKey, details.actualJobEndTime || '');
+   localStorage.setItem(reviewerIntimationTimeKey, details.reviewerIntimationTime || '');
+   localStorage.setItem(priorityKey, details.priority || '');
+   localStorage.setItem(instrumentKey, details.instrument || '');
+   localStorage.setItem(groupIdKey, details.groupId || '');
+   localStorage.setItem(remarksKey, details.remarks || '');
+   localStorage.setItem(jobStatusKey, details.jobStatus || ''); // Status in JSON but jobStatusKey in env
+   localStorage.setItem(priorityColorKey, details.priorityColor || ''); // Not present in JSON, assume empty
+   localStorage.setItem(awaitingTimeKey, details.awatingTime || '');
+   localStorage.setItem(progressKey, details.progress || '');
+   localStorage.setItem(weekdaysKey, details.weekdays || ''); // Weekdays not present in JSON, assume empty
+   localStorage.setItem(currentActivityNameKey, details.currentActivityName || ''); // CurrentActivity in JSON but currentActivityNameKey in env
+   localStorage.setItem(currentPerformerKey, details.currentPerformer || ''); // CurrentPerformer not present in JSON, assume empty
+   localStorage.setItem(fileNameKey, details.fileName || '');
+   localStorage.setItem(performerListsKey, details.performerLists || '');
+   localStorage.setItem(activityListsKey, details.activitylists || '');
 }
