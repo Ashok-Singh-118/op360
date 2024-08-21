@@ -165,7 +165,7 @@ export default function PendingJobsModal({
                 generateActivityId,
                 // "info@greenwave.co.in", //Later on it will be changed dynamically ....
                 // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
-                currentAutoJobName,
+                pendingJobDetailsForSelectedAsset.jobname,
                 pendingJobDetailsForSelectedAsset.nodeName,
                 pendingJobDetailsForSelectedAsset.nodeName,
                 pendingJobDetailsForSelectedAsset.logbookid,
@@ -201,10 +201,10 @@ export default function PendingJobsModal({
                 localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
                 localStorage.setItem("versionNumber", pendingJobDetailsForSelectedAsset.logbookversion);
                 //Set LocalVariables
-                setLocalVariablesForSelfJob
+                setLocalVariablesForSelfJob // A similar new job is getting created 
                               (
-                                pendingJobDetailsForSelectedAsset.jobid
-                                ,pendingJobDetailsForSelectedAsset.activityid
+                                 generateJobId
+                                ,generateActivityId
                                 ,pendingJobDetailsForSelectedAsset.jobname
                                 ,pendingJobDetailsForSelectedAsset.reviewer
                                 ,pendingJobDetailsForSelectedAsset.performer
@@ -212,9 +212,8 @@ export default function PendingJobsModal({
                                 ,pendingJobDetailsForSelectedAsset.remarks
                                 ,pendingJobDetailsForSelectedAsset.formname
                                 ,pendingJobDetailsForSelectedAsset.logbookversion
-                                ,pendingJobDetailsForSelectedAsset.activitystarttime
-                                ,pendingJobDetailsForSelectedAsset.activityendtime
-                                ,pendingJobDetailsForSelectedAsset.reviewstarttime
+                                ,new Date()
+                               
                               )
                 navigate("/workflow/LogbookForm"
                   // , {
