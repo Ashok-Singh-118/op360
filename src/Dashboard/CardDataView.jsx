@@ -27,6 +27,38 @@ export default function CardDataView({ products, header }) {
   console.log("Json Data Products : ", JSON.stringify(products));
   const [layout, setLayout] = useState("grid");
 
+  function formatDateTime(startTime) {
+    if (!startTime) {
+      return "---";
+    }
+    // Create a Date object from the ISO string
+    const startDate = new Date(startTime);
+
+    // Define formatting options for day, month, and time
+    const optionsDate = {
+      day: "numeric", // Day of the month
+      month: "short", // Short month name
+    };
+
+    const optionsTime = {
+      hour: "2-digit", // Hour in 12-hour format
+      minute: "2-digit", // Minutes
+    };
+
+    // Helper function to get short year
+    const getShortYear = (date) => date.getFullYear().toString().slice(-2);
+
+    // Format the date and time
+    const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
+      "en-US",
+      { month: "short" }
+    ).format(startDate)} ${getShortYear(startDate)}`;
+    const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
+      startDate
+    );
+
+    return `${formattedDate}, ${formattedTime}`;
+  }
   const getInitials = (email) => {
     if (!email) {
       return "NA";
@@ -38,15 +70,38 @@ export default function CardDataView({ products, header }) {
       .join("");
     return initials;
   };
-  const formatDateTime = (dateTimeString) => {
-    if (!dateTimeString) {
-      return "---";
-    }
-    const [datePart, timePart] = dateTimeString?.split("T");
-    const formattedTimePart = timePart?.split(".")[0];
-    return `${datePart} ${formattedTimePart}`;
-  };
+  // const formatDateTime = (dateTimeString) => {
+  //   if (!dateTimeString) {
+  //     return "---";
+  //   }
+  //   const [datePart, timePart] = dateTimeString?.split("T");
+  //   const formattedTimePart = timePart?.split(".")[0];
+  //   return `${datePart} ${formattedTimePart}`;
+  // };
   const activityTemplate = (activity) => {
+    const scheduledTime = moment(activity.scheduledActivityStartTime);
+    const actualTime = moment(activity.actualActivityStartTime);
+
+    const differenceInMinutes = actualTime.diff(scheduledTime, "minutes");
+    let status;
+    let differenceMessage;
+
+    if (differenceInMinutes === 0) {
+      status = "ontime";
+      differenceMessage = "On Time";
+    } else if (differenceInMinutes < 0) {
+      status = "early";
+      const minute = `${Math.abs(differenceInMinutes)}`;
+      differenceMessage = formatDuration(minute);
+      // differenceMessage = `${Math.abs(differenceInMinutes)} min`;
+    } else {
+      status = "late";
+      const minute = `${Math.abs(differenceInMinutes)}`;
+      differenceMessage = formatDuration(minute);
+    }
+    console.log("Status : ", status);
+    console.log("differenceMessage : ", differenceMessage);
+
     return (
       <div className="activity-item">
         <div
@@ -72,9 +127,51 @@ export default function CardDataView({ products, header }) {
                 <MuiTooltip title={activity.activityId} placement="top">
                   <Typography sx={{ fontWeight: "600", fontSize: "0.8rem" }}>
                     {activity.activityName}
+                    {activity.actvityStatus === "Started" ? (
+                      <i
+                        className="pi pi-spin pi-spinner"
+                        style={{
+                          fontSize: "0.8rem",
+                          marginLeft: "0.5rem",
+                          color: "#ffecb3",
+                          background: "#ff8f00",
+                          padding: "0.2rem",
+                          borderRadius: "50%",
+                          fontWeight: 600,
+                        }}
+                      ></i>
+                    ) : activity.actvityStatus === "Completed" ? (
+                      <i
+                        className="pi pi-check"
+                        style={{
+                          fontSize: "0.8rem",
+                          marginLeft: "0.5rem",
+                          color: "#2e7d32",
+                          background: "#c8e6c9",
+                          padding: "0.2rem",
+                          borderRadius: "50%",
+                          fontWeight: 600,
+                        }}
+                      ></i>
+                    ) : (
+                      ""
+                    )}
+
+                    {/* {activity.actvityStatus} */}
                   </Typography>
                 </MuiTooltip>
-                <Chip label="00" size="small" color="primary" />
+
+                <Chip
+                  label={`${differenceMessage}`}
+                  size="small"
+                  color={
+                    status === "ontime"
+                      ? "success"
+                      : status === "early"
+                      ? "info"
+                      : "warning"
+                  }
+                />
               </div>
             </Grid>
 
@@ -206,8 +303,8 @@ export default function CardDataView({ products, header }) {
                   >
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
                       Actual
-                      {console.log("Asset Name obj : ", activity)}
-                      {console.log("Asset Name : ", activity.assetName)}
+                      {/* {console.log("Asset Name obj : ", activity)}
+                      {console.log("Asset Name : ", activity.assetName)} */}
                     </Typography>
                   </Grid>
                   <Grid
@@ -219,13 +316,25 @@ export default function CardDataView({ products, header }) {
                     sx={{ marginBottom: "0.5rem" }}
                   >
                     <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
-                      {`${moment
-                        .duration(
-                          moment(activity.actualActivityEndTime).diff(
-                            moment(activity.actualActivityStartTime)
-                          )
+                      {isNaN ||
+                      activity?.actualActivityStartTime ===
+                        null(
+                          moment
+                            .duration(
+                              moment(activity.actualActivityEndTime).diff(
+                                moment(activity.actualActivityStartTime)
+                              )
+                            )
+                            .minutes()
                         )
-                        .minutes()} MIN`}
+                        ? "----"
+                        : `${moment
+                            .duration(
+                              moment(activity.actualActivityEndTime).diff(
+                                moment(activity.actualActivityStartTime)
+                              )
+                            )
+                            .minutes()} MIN`}
                     </Typography>
                   </Grid>
                 </Grid>
@@ -241,7 +350,13 @@ export default function CardDataView({ products, header }) {
                     <Chip
                       size="small"
                       color="info"
-                      label={activity.assetName}
+                      label={
+                        activity.assetName === null ||
+                        activity.assetName === undefined ||
+                        activity.assetName === ""
+                          ? "NA"
+                          : activity.assetName
+                      }
                     />
                   </MuiTooltip>
                 </Grid>
@@ -445,9 +560,73 @@ export default function CardDataView({ products, header }) {
       </div>
     );
   };
+  function formatDuration(minutes) {
+    const days = Math.floor(minutes / 1440); // 1440 minutes in a day
+    const hours = Math.floor((minutes % 1440) / 60); // 60 minutes in an hour
+    const mins = minutes % 60;
+
+    return `${days > 0 ? `${days}d ` : ""}${
+      hours > 0 ? `${hours}h ` : ""
+    }${mins}m`;
+  }
   const gridItem = (product) => {
-    const avatarLabel = getAvatarLabel(product?.currentPerformer);
-    const tooltipText = getTooltipText(product?.currentPerformer);
+    const scheduledDuration = moment
+      .duration(
+        moment(product.scheduledJobEndTime).diff(
+          moment(product.scheduledJobStartTime)
+        )
+      )
+      .minutes();
+
+    const actualDuration = moment
+      .duration(
+        moment(product.actualJobEndTime).diff(
+          moment(product.actualJobStartTime)
+        )
+      )
+      .minutes();
+
+    // Calculate the difference in duration
+    const durationDifference = actualDuration - scheduledDuration;
+
+    // Determine status based on the difference
+    let status = "";
+    let differenceMessage = "";
+    if (!isNaN(durationDifference)) {
+      if (durationDifference === 0) {
+        status = "ontime";
+        differenceMessage = "on time.";
+      } else if (durationDifference < 0) {
+        status = "early";
+        const minute = `${Math.abs(durationDifference)}`;
+        differenceMessage = formatDuration(minute);
+      } else {
+        status = "late";
+        const minute = `${Math.abs(durationDifference)}`;
+        differenceMessage = formatDuration(minute);
+      }
+    }
+
+    const completedActivityCount = product?.task?.activityList?.filter(
+      (activity) => activity.actvityStatus === "Completed"
+    ).length;
+    const completedPercent =
+      (100 * completedActivityCount) / product?.task?.activityList?.length;
+
+    const now = new Date();
+
+    // Count the number of activities where scheduledActivityEndTime is less than or equal to the current date and time
+    const pastActivitiesCount = product?.task?.activityList?.filter(
+      (activity) => new Date(activity.scheduledActivityEndTime) <= now
+    ).length;
+    const pastActivitiesPercent =
+      (100 * pastActivitiesCount) / product?.task?.activityList?.length;
+
+    // console.log("completedActivityCount", completedActivityCount);
+    // console.log("completedPercent", completedPercent);
+
+    const avatarLabel = getAvatarLabel(product?.approver);
+    const tooltipText = getTooltipText(product?.approver);
 
     return (
       <div className="col-6 p-1" key={product.jobId}>
@@ -615,7 +794,19 @@ export default function CardDataView({ products, header }) {
                         marginRight: "0.5rem",
                       }}
                     >
-                      <Chip label="00" size="small" color="primary" />
+                      {!isNaN(durationDifference) && (
+                        <Chip
+                          label={`${differenceMessage}`}
+                          size="small"
+                          color={
+                            status === "ontime"
+                              ? "success"
+                              : status === "early"
+                              ? "info"
+                              : "warning"
+                          }
+                        />
+                      )}
                     </div>
                   </Grid>
                 </Grid>
@@ -631,10 +822,31 @@ export default function CardDataView({ products, header }) {
                   }}
                 >
                   <Carousel
-                    value={product.task?.activityList || []}
+                    value={
+                      product.task
+                        ? [...product.task.activityList].sort((a, b) => {
+                            if (
+                              a.actvityStatus === "Started" &&
+                              b.actvityStatus !== "Started"
+                            ) {
+                              return -1;
+                            } else if (
+                              a.actvityStatus !== "Started" &&
+                              b.actvityStatus === "Started"
+                            ) {
+                              return 1;
+                            }
+                            return a.sequence - b.sequence; // Sorting by sequence
+                          })
+                        : []
+                    }
                     itemTemplate={activityTemplate}
                     numVisible={1}
                     numScroll={1}
+                    // tabIndex={1}
+                    // activeIndex={product.task?.activityList.findIndex(
+                    //   (activity) => activity.actvityStatus === "Started"
+                    // )}
                     showIndicators={false}
                     verticalViewPortHeight="338px"
                     orientation="vertical"
@@ -688,7 +900,7 @@ export default function CardDataView({ products, header }) {
                         <Grid
                           container
                           spacing={1}
-                          sx={{ borderRight: "1px solid #bcaeae" }}
+                          //sx={{ borderRight: "1px solid #bcaeae" }}
                         >
                           <Grid container xs={12}>
                             <Grid
@@ -741,9 +953,7 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {formatDateTime(
-                                  products[0].scheduledJobEndTime
-                                )}
+                                {formatDateTime(product.scheduledJobEndTime)}
                               </Typography>
                             </Grid>
                             <Grid
@@ -775,7 +985,7 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {formatDateTime(products[0].actualJobStartTime)}
+                                {formatDateTime(product.actualJobStartTime)}
                               </Typography>
                             </Grid>
                           </Grid>
@@ -833,10 +1043,8 @@ export default function CardDataView({ products, header }) {
                               >
                                 {`${moment
                                   .duration(
-                                    moment(
-                                      products[0].scheduledJobEndTime
-                                    ).diff(
-                                      moment(products[0].scheduledJobStartTime)
+                                    moment(product.scheduledJobEndTime).diff(
+                                      moment(product.scheduledJobStartTime)
                                     )
                                   )
                                   .minutes()} MIN`}
@@ -871,13 +1079,23 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {`${moment
-                                  .duration(
-                                    moment(products[0].actualJobEndTime).diff(
-                                      moment(products[0].actualJobStartTime)
+                                {isNaN(
+                                  moment
+                                    .duration(
+                                      moment(product.actualJobEndTime).diff(
+                                        moment(product.actualJobStartTime)
+                                      )
                                     )
-                                  )
-                                  .minutes()} MIN`}
+                                    .minutes()
+                                )
+                                  ? "----"
+                                  : `${moment
+                                      .duration(
+                                        moment(product.actualJobEndTime).diff(
+                                          moment(product.actualJobStartTime)
+                                        )
+                                      )
+                                      .minutes()} MIN`}
                               </Typography>
                             </Grid>
                           </Grid>
@@ -911,7 +1129,7 @@ export default function CardDataView({ products, header }) {
                               width={122}
                               height={122}
                               innerRadius="90%"
-                              value={"90"}
+                              value={pastActivitiesPercent}
                               startAngle={0}
                               endAngle={180}
                               sx={(theme) => ({
@@ -936,7 +1154,7 @@ export default function CardDataView({ products, header }) {
                               width={85}
                               height={85}
                               innerRadius="90%"
-                              value={"30"}
+                              value={completedPercent}
                               startAngle={0}
                               endAngle={180}
                               sx={(theme) => ({
@@ -959,11 +1177,11 @@ export default function CardDataView({ products, header }) {
                           >
                             <Typography
                               sx={{
-                                fontSize: "0.9rem",
+                                fontSize: "0.7rem",
                                 marginBottom: "0.5rem",
                               }}
                             >
-                              30 vs 90
+                              {completedPercent} vs {pastActivitiesPercent}
                             </Typography>
                           </div>
                         </div>

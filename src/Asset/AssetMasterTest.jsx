@@ -18,6 +18,8 @@ import {
 } from "../Logbook Asset/LogbookAssetApi";
 import CustomDialog from "../components/shared/dialog/dialog.component";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import "./assetStyle.css";
 import { ProgressBar } from "primereact/progressbar";
@@ -30,35 +32,10 @@ const AssetMasterTest = () => {
   const [assetGroupId, setAssetGroupId] = useState("");
   const [assetGroupName, setAssetGroupName] = useState("");
   const [delOpen, setDelOpen] = useState(false);
+  const currentPathName = useLocation().pathname;
+  const navigate = useNavigate();
   const [isAssetAssociatedWithTask, setIsAssetAssociatedWithTask] =
     useState(false);
-  // const [groups, setGroups] = useState([
-  //   {
-  //     groupName: "Green Plant",
-  //     groupId: "M08042024111547086",
-  //     createdBy: "info@greenwave.co.in",
-  //     createdOn: "2024-07-03 14:49:46.877",
-  //   },
-  //   {
-  //     groupName: "Greenwave",
-  //     groupId: "M20240628083051005",
-  //     createdBy: "info@greenwave.co.in",
-  //     createdOn: "2024-06-28 15:08:14.053",
-  //   },
-  //   {
-  //     groupName: "Dream Plant",
-  //     groupId: "M20240703091815404",
-  //     createdBy: "info@greenwave.co.in",
-  //     createdOn: "2024-07-03 15:46:39.25",
-  //   },
-  //   {
-  //     groupName: "Hello",
-  //     groupId: "M20240703111103693",
-  //     createdBy: "info@greenwave.co.in",
-  //     createdOn: "2024-07-03 16:44:39.487",
-  //   },
-  // ]);
-
   const [groups, setGroups] = useState([]);
   const [loader, setLoader] = useState();
   const [globalFilter, setGlobalFilter] = useState(null);
@@ -75,7 +52,13 @@ const AssetMasterTest = () => {
       console.log("Asset Group data : ", data);
     }
     fetchAssetAllGroups();
+    fetchAllotedPages();
   }, []);
+
+  const fetchAllotedPages = async () => {
+    const allotedPages = await fetchAllotedPagesByUserId();
+    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+  };
 
   const renderHeader = () => {
     return (
@@ -158,18 +141,18 @@ const AssetMasterTest = () => {
 
     return !isAssetAssociated ? (
       <Tooltip title="Delete Asset">
-      <Button
-        icon="pi pi-trash"
-        className="p-button-danger disabledFocus"
-        rounded
-        text
-        raised
-        onClick={() => {
-          console.log("Suraj ", rowData.groupId);
-          setAssetGroupId(rowData.groupId);
-          setDelOpen(true);
-        }}
-      />
+        <Button
+          icon="pi pi-trash"
+          className="p-button-danger disabledFocus"
+          rounded
+          text
+          raised
+          onClick={() => {
+            console.log("Suraj ", rowData.groupId);
+            setAssetGroupId(rowData.groupId);
+            setDelOpen(true);
+          }}
+        />
       </Tooltip>
     ) : (
       <Button
@@ -211,7 +194,9 @@ const AssetMasterTest = () => {
               // tableStyle={{ minWidth: "50rem" }}
               value={groups}
               header={header}
-              footer={<Typography>Click on Group ID to View/Modify Asset</Typography>}
+              footer={
+                <Typography>Click on Group ID to View/Modify Asset</Typography>
+              }
               className="UserInfoTableStyle dataTableStyle"
               globalFilter={globalFilter}
               // paginator

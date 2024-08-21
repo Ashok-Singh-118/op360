@@ -12,7 +12,7 @@ export async function fetchAllotedPagesByUserId(){
         const userid=decryptTokenId(user)
   
       const response = await axios.get(
-        `http://localhost:8086/users/getAllotedPagesByUserIdTenantId/${userid}/${tenantid}`,
+        `${process.env.REACT_APP_USERGROUPS}/users/getAllotedPagesByUserIdTenantId/${userid}/${tenantid}`,
         {
           headers: {
             Authorization: `Bearer ${sessionStorage.getItem("token")}`,

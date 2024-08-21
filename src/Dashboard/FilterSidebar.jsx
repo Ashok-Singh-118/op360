@@ -26,6 +26,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
 import { object } from "yup";
 import TimelineContainer from "./TimelineContainer";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function Dashboard() {
   const [visible, setVisible] = useState(false);
@@ -52,7 +54,16 @@ export default function Dashboard() {
 
   const [containerSize, setContainerSize] = useState("lg");
   const tenantId = sessionStorage.getItem("tenantId");
+  const currentPathName = useLocation().pathname;
+  const navigate = useNavigate();
   // console.log("tenantId : ", tenantId);
+  useEffect(() => {
+    fetchAllotedPages();
+  }, []);
+  const fetchAllotedPages = async () => {
+    const allotedPages = await fetchAllotedPagesByUserId();
+    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+  };
   useEffect(() => {
     setLoading(true);
     fetchLogbooksAndAssets(fromDate, toDate, groupBy)

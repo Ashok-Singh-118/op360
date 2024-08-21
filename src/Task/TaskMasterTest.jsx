@@ -10,7 +10,7 @@ import { Ripple } from "primereact/ripple";
 import { Button } from "primereact/button";
 
 import { DataTable } from "primereact/datatable";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
 import {
   Avatar,
@@ -39,6 +39,8 @@ import { motion } from "framer-motion";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import CustomDialog from "../components/shared/dialog/dialog.component";
 import { CheckTaskIdExists, deleteATask } from "./TaskAPI";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
+
 export default function TaskMaster() {
   const [allTasks, setAllTasks] = useState([]);
   const [publishedTasks, setAllPublishedTasks] = useState([]);
@@ -75,7 +77,8 @@ export default function TaskMaster() {
   const [snackbarSeverity, setsnackbarSeverity] = useState("success");
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
-
+  const currentPathName = useLocation().pathname;
+  // const navigate = useNavigate();
   let options = {
     state: {
       task: {},
@@ -93,6 +96,14 @@ export default function TaskMaster() {
     const tenant = decryptTokenId(encryptedTenant);
     console.log("Current Tenant ID : ", tenant);
     return tenant;
+  };
+
+  useEffect(() => {
+    fetchAllotedPages();
+  }, []);
+  const fetchAllotedPages = async () => {
+    const allotedPages = await fetchAllotedPagesByUserId();
+    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
   };
   useEffect(() => {
     const fetchAllTasks = async () => {
