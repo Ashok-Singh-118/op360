@@ -41,6 +41,7 @@ import {
   getTasksToReviewCount,
 } from "./MenubarAPI";
 import {
+  fetchJobs,
   getgroupnamesbyuserid,
   getPerformerStats,
   getuserbyuseridandtenantid,
@@ -205,9 +206,10 @@ export default function MiniDrawer({ children }) {
   };
   const fetchActivitiesCount = async () => {
     const performerlist = await fetchPerformerGroupAndDept();
-    const activitydetails = await getActivityStatusCount(performerlist);
-    if (activitydetails) setPerformerBadge(activitydetails.notstarted);
-    else setPerformerBadge(0);
+    const jobdetails = await fetchJobs(performerlist);
+    let activitycount=0
+    jobdetails?.data?.map((job)=>activitycount=activitycount+job?.task?.activityList?.length) 
+      setPerformerBadge(activitycount);
   };
   const fetchJobsCount = async () => {
     const jobcount = await getNotStartedJobsCount();
