@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import ActivityReviewTable from "./ActivityReviewTable";
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { getPendingApprovalsForSelfJob } from "../SelfJobCreation/SelfJobCreationAPI";
@@ -73,6 +73,8 @@ export default function ActivityReviewer() {
     }
   };
   const handleUseeffectFunctions = async () => {
+    await extendTokenExpiration()
+    
     await fetchData();
     setShowpipispinner(false);
   };

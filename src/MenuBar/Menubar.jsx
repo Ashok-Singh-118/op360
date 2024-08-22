@@ -173,21 +173,32 @@ export default function MiniDrawer({ children }) {
     taskreviewcount();
     activityreviewercount()
     jobreviewercount()
-
-    const fetchUserDetailsByUserId = async () => {
-      const currentuser = await getCurrentUser();
-      if (!currentuser) {
-        sessionStorage.clear(); // Clear the sessionStorage information
-        navigate("/"); // Navigate to the '/' page if currentuser is undefined
-      } else {
-        setnewCurrentUser(currentuser);
-      }
-    };
     fetchUserDetailsByUserId();
+  }, []);
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      fetchData();
+    alReportsSize();
+    fetchActivitiesCount();
+    fetchJobsCount();
+    taskreviewcount();
+    activityreviewercount()
+    jobreviewercount()
+    fetchUserDetailsByUserId();
+    }, 5000);
+    return () => clearInterval(interval);
   }, []);
   
   //Functions
-
+  const fetchUserDetailsByUserId = async () => {
+    const currentuser = await getCurrentUser();
+    if (!currentuser) {
+      sessionStorage.clear(); // Clear the sessionStorage information
+      navigate("/"); // Navigate to the '/' page if currentuser is undefined
+    } else {
+      setnewCurrentUser(currentuser);
+    }
+  };
   const fetchPerformerGroupAndDept = async () => {
     const user = sessionStorage.getItem(REACT_APP_USERID);
     const performer = decryptTokenId(user);

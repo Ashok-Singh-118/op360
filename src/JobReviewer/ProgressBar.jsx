@@ -4,7 +4,7 @@ import { ProgressBar } from 'primereact/progressbar';
 
 export default function ActivityProgress({activityList}) {
     const progress=()=>{
-        return (activityList.filter((activity)=>activity.actvityStatus==='Completed').length*100/activityList.length)
+        return (Math.ceil(activityList.filter((activity)=>activity.actvityStatus==='Completed').length*100/activityList.length))
     }
     return (
         <div className="card">
