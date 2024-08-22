@@ -34,6 +34,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import SendIcon from "@mui/icons-material/Send";
 import {
+  Container,
   Divider,
   Grid,
   IconButton,
@@ -57,6 +58,7 @@ import {
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
+import { Fieldset } from "primereact/fieldset";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -586,95 +588,86 @@ export default function SelfJobCreation() {
         }
         allActiveFormsMap={allActiveFormsMap}
       />
-      <Grid
-        container
-        direction="row"
-        justifyContent="center"
-        alignItems="center"
-        spacing={2}
-        sx={{ columnGap: "6rem" }}
-      >
-        <Grid
-          container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-          xs={4}
-          sx={{ padding: 0 }}
-        >
-          <Card
-            sx={{
-              width: { xs: "100%", sm: "90%", md: "27rem" },
-              // width:"100%",
-              height: "34rem",
-              marginTop: "1rem",
-              borderRadius: 2,
-              boxShadow: 1,
-            }}
-            //elevation={2}
-          >
-            <Typography
+      <Container maxWidth="md">
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <Card
               sx={{
-                textAlign: "center",
-                fontSize: "1.2rem",
-                padding: "0.5rem 0",
+                //width: { xs: "100%", sm: "90%", md: "27rem" },
+                // width:"100%",
+                // height: "34rem",
+                marginLeft: "45px",
+                borderRadius: 2,
+                boxShadow: 1,
               }}
+              //elevation={2}
             >
-              Scan Barcode
-            </Typography>
-            <Divider />
-            <CardMedia
-              sx={{
-                height: 200,
-                width: 200,
-                objectFit: "contain",
-                marginLeft: "auto",
-                marginRight: "auto",
-                marginTop: "0.8rem",
-              }}
-              image={scanImg}
-              title="scanner"
-            />
-            <CardContent sx={{ textAlign: "center", margin: "0 4rem" }}>
-              <Stack direction="column" spacing={2}>
-                <TextField
-                  variant="outlined"
-                  label="Asset-ID"
-                  size="small"
-                  value={assetIdScan}
-                  InputProps={{
-                    endAdornment: clearVisible && (
-                      <InputAdornment position="end">
-                        <Tooltip title="Clear">
-                          <IconButton
-                            aria-label="clear search"
-                            onClick={() => {
-                              setAssetIdScan("");
-                              setAssetIdScanError(false);
-                            }}
-                          >
-                            <DisabledByDefaultRoundedIcon />
-                          </IconButton>
-                        </Tooltip>
-                      </InputAdornment>
-                    ),
-                  }}
-                  error={assetIdScanError}
-                  onChange={(e) => {
-                    setAssetIdScan(e.target.value);
-                    setMainLogbookSelection("");
-                    setCurrentLogbookInfo({});
-                  }}
-                ></TextField>
-                <Chip
-                  label="Or Select Logbook"
-                  variant="filled"
-                  // onClick={() => {
-                  //   console.log("Chip clicked");
-                  //   logbookSelectRef.current.click();
-                  // }}
-                />
-                {/* <FormControl fullWidth>
+              <Typography
+                sx={{
+                  textAlign: "center",
+                  fontSize: "1rem",
+                  padding: "0.5rem 0",
+                }}
+              >
+                Scan Barcode
+              </Typography>
+              <Divider />
+              <Grid container spacing={2}>
+                <Grid item xs={6}>
+                  <CardMedia
+                    sx={{
+                      height: 200,
+                      width: 200,
+                      objectFit: "contain",
+                      marginLeft: "auto",
+                      marginRight: "auto",
+                      marginTop: "0.8rem",
+                    }}
+                    image={scanImg}
+                    title="scanner"
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <CardContent sx={{ textAlign: "center", margin: "0 4rem" }}>
+                    <Stack direction="column" spacing={2}>
+                      <TextField
+                        variant="outlined"
+                        label="Asset-ID"
+                        size="small"
+                        value={assetIdScan}
+                        InputProps={{
+                          endAdornment: clearVisible && (
+                            <InputAdornment position="end">
+                              <Tooltip title="Clear">
+                                <IconButton
+                                  aria-label="clear search"
+                                  onClick={() => {
+                                    setAssetIdScan("");
+                                    setAssetIdScanError(false);
+                                  }}
+                                >
+                                  <DisabledByDefaultRoundedIcon />
+                                </IconButton>
+                              </Tooltip>
+                            </InputAdornment>
+                          ),
+                        }}
+                        error={assetIdScanError}
+                        onChange={(e) => {
+                          setAssetIdScan(e.target.value);
+                          setMainLogbookSelection("");
+                          setCurrentLogbookInfo({});
+                        }}
+                      ></TextField>
+                      <Chip
+                        label="Or Select Logbook"
+                        variant="filled"
+                        // onClick={() => {
+                        //   console.log("Chip clicked");
+                        //   logbookSelectRef.current.click();
+                        // }}
+                      />
+                      {/* <FormControl fullWidth>
                 <InputLabel id="Select Logbook">Select Logbook</InputLabel>
                 <Select
                   value={mainLogbookSelection}
@@ -697,160 +690,256 @@ export default function SelfJobCreation() {
                     ))}
                 </Select>
               </FormControl> */}
-                <PrimeReactDropdown
-                  value={mainLogbookSelection}
-                  onChange={(e) => handleMainLogbookChange(e)}
-                  placeholder="Select Logbook"
-                  filter
-                  optionLabel="formName"
-                  options={Array.from(allActiveFormsMap.values())}
-                />
-                <Chip
-                  label="Or Select An Asset"
-                  variant="filled"
-                  onClick={handleSelectAssetModal}
-                />
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        <Grid container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-          xs={4}
-          sx={{ padding: 0 }}>
-           <Card
- sx={{
-              width: { xs: "100%", sm: "90%", md: "27rem" },
-              // width:"100%",
-              height: "34rem",
-              marginTop: "1rem",
-              borderRadius: 2,
-              boxShadow: 1,
-            }}
-  >
-          <Typography
-            sx={{
-              textAlign: "center",
-              fontSize: "1.2rem",
-              padding: "0.5rem 0",
-            }}
-          >
-            Selected Logbook Info
-          </Typography>
-          <Divider />
-          <CardContent
-            sx={{
-              marginLeft: "1.5rem",
-              marginTop: "1.5rem",
-              marginRight: "1.5rem",
-              padding:"0"
-            }}
-          >
-            {logbookAssetPropsName.map((element, index) => (
-              <Fragment key={index}>
-                <Stack direction="row" alignItems="center" spacing={4} sx={{marginBottom:"1rem"}}>
-                  <Stack direction="column" spacing={4} width={"170px"}>
-                    <div style={{ fontWeight: "500" }}>{element}</div>
-                  </Stack>
-                  <Stack direction="column" spacing={4}>
-                    <div>
-                      {currentAssetInfo[logbookAssetPropsValues[index]]}
-                    </div>
-                  </Stack>
-                </Stack>
-                
-              </Fragment>
-            ))}
-            {logBookProps.map((element, index) => (
-              <Fragment key={index}>
-                <Stack direction="row" spacing={4} sx={{marginBottom:"1rem"}} alignItems="center">
-                  <Stack direction="column" spacing={4} width={"170px"}>
-                    <div style={{ fontWeight: "500" }}>{element}</div>
-                  </Stack>
-                  <Stack direction="column" spacing={4}>
-                    <div style={{ marginTop: "0px" }}>
-                    {currentLogbookInfo[logBookPropsValue[index]] === null || currentLogbookInfo[logBookPropsValue[index]] === undefined ? "": <Chip label={currentLogbookInfo[logBookPropsValue[index]]}/>}
-                    </div>
-                  </Stack>
-                </Stack>
-                
-              </Fragment>
-            ))}
-            <Stack direction="row" spacing={4} sx={{marginBottom:"1rem"}} alignItems="center">
-              <Stack direction="column" spacing={4} width={"170px"} >
-                <div style={{ fontWeight: "500" }}>Select Approver</div>
-              </Stack>
-              <Stack direction="column" spacing={4}>
-                <div style={{ marginTop: "0px" }}>
-                  <UsersDropdown
-                  
-                    usersDropdownList={approverList}
-                    selectedOption={currentLogbookApprover}
-                    disabled={booleanSelfApproved}
-                    handleDropdownChange={(e) => {
-                      setCurrentLogbookApprover(e.target.value);
-                      // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
-                    }}
-                    style={{ height: "30px", width: "12rem" }}
-                  />
-                </div>
-              </Stack>
-            </Stack>
-            
-            <Stack direction="row" spacing={4} sx={{marginBottom:"1rem"}} alignItems="center">
-              <Stack direction="column" spacing={4} width={"170px"}>
-                <div style={{ fontWeight: "500" }}>Self Approved</div>
-              </Stack>
-              <Stack direction="column" spacing={4}>
-                <div style={{ marginTop: "0px" }}>
-                  <Checkbox
-                    checked={booleanSelfApproved}
-                    onChange={(event) => handleSelfApproverChange(event)}
-                    inputProps={{ "aria-label": "controlled" }}
-                  />
-                </div>
-              </Stack>
-            </Stack>
-            
-            {currentLogbookApprover.length > 0 && currentLogbookInfo.formID && (
-              <Stack direction="row" spacing={4} sx={{marginBottom:"1.5rem"}} alignItems="center">
-                <Stack direction="column" spacing={4} width={"170px"}>
-                  <div style={{ fontWeight: "500" }}>Auto Job Name</div>
-                </Stack>
-                <Stack direction="column" spacing={4}>
-                  <div style={{ marginTop: "0px" }}>
-                    <TextField
-                    size="small"
-                    fullWidth
-                      value={currentAutoJobName}
-                      label="Job Name"
-                      variant="outlined"
-                      onChange={(e) => setCurrentAutoJobNAme(e.target.value)}
-                    />
-                  </div>
-                </Stack>
-              </Stack>
-            )}
-          
-            {currentLogbookApprover.length > 0 && currentLogbookInfo.formID && (
-              <Button
-                variant="contained"
-                color="success"
-                size="small"
-                startIcon={<SendIcon />}
-                onClick={handleFinalProceedClick}
+                      <PrimeReactDropdown
+                        value={mainLogbookSelection}
+                        onChange={(e) => handleMainLogbookChange(e)}
+                        placeholder="Select Logbook"
+                        filter
+                        optionLabel="formName"
+                        options={Array.from(allActiveFormsMap.values())}
+                      />
+                      <Chip
+                        label="Or Select An Asset"
+                        variant="filled"
+                        onClick={handleSelectAssetModal}
+                      />
+                    </Stack>
+                  </CardContent>
+                </Grid>
+              </Grid>
+            </Card>
+          </Grid>
+          <Grid item xs={12}>
+            <Card
+              sx={{
+                //width: { xs: "100%", sm: "90%", md: "27rem" },
+                // width:"100%",
+                // height: "34rem",
+                marginLeft: "45px",
+                borderRadius: 2,
+                boxShadow: 1,
+              }}
+            >
+              <Typography
+                sx={{
+                  textAlign: "center",
+                  fontSize: "1rem",
+                  padding: "0.5rem 0",
+                }}
               >
-                Proceed
-              </Button>
-            )}
-            
-          </CardContent>
-        </Card> 
+                Selected Logbook Info
+              </Typography>
+              <Divider />
+
+              <CardContent
+                sx={{
+                  marginLeft: "0.9rem",
+                  marginTop: "0.2rem",
+                  marginRight: "0.9rem",
+                  padding: "0",
+                }}
+              >
+                <Grid container spacing={2}>
+                  <Grid item xs={12}>
+                    <Fieldset
+                      className="fieldSetStyle"
+                      style={{ marginTop: "0.5rem" }}
+                      legend="Asset Info"
+                    >
+                      {logbookAssetPropsName.map((element, index) => (
+                        <Fragment key={index}>
+                          <Stack
+                            direction="row"
+                            alignItems="center"
+                            spacing={4}
+                            sx={{ marginBottom: "0.7rem" }}
+                          >
+                            <Stack
+                              direction="column"
+                              spacing={4}
+                              width={"170px"}
+                            >
+                              <div style={{ fontWeight: "500" }}>{element}</div>
+                            </Stack>
+                            <Stack direction="column" spacing={4}>
+                              <div>
+                                {
+                                  currentAssetInfo[
+                                    logbookAssetPropsValues[index]
+                                  ]
+                                }
+                              </div>
+                            </Stack>
+                          </Stack>
+                        </Fragment>
+                      ))}
+                    </Fieldset>
+                  </Grid>
+                  <Grid item xs={12}>
+                    <Fieldset
+                      className="fieldSetStyle"
+                      style={{ marginTop: "0rem" }}
+                      legend="Logbook Info"
+                    >
+                      {logBookProps.map((element, index) => (
+                        <Fragment key={index}>
+                          <Stack
+                            direction="row"
+                            spacing={4}
+                            sx={{ marginBottom: "0.7rem" }}
+                            alignItems="center"
+                          >
+                            <Stack
+                              direction="column"
+                              spacing={4}
+                              width={"170px"}
+                            >
+                              <div style={{ fontWeight: "500" }}>{element}</div>
+                            </Stack>
+                            <Stack direction="column" spacing={4}>
+                              <div style={{ marginTop: "0px" }}>
+                                {currentLogbookInfo[
+                                  logBookPropsValue[index]
+                                ] === null ||
+                                currentLogbookInfo[logBookPropsValue[index]] ===
+                                  undefined ? (
+                                  ""
+                                ) : (
+                                  <Chip
+                                    label={
+                                      currentLogbookInfo[
+                                        logBookPropsValue[index]
+                                      ]
+                                    }
+                                  />
+                                )}
+                              </div>
+                            </Stack>
+                          </Stack>
+                        </Fragment>
+                      ))}
+                    </Fieldset>
+                  </Grid>
+                  <Grid item xs={12}>
+                    <Fieldset
+                      className="fieldSetStyle"
+                      style={{ marginTop: "0rem",marginBottom:"0.5rem" }}
+                      legend="Approver Info"
+                    >
+                    <div style={{display:"flex",justifyContent:"space-between"}}>
+                      <Stack
+                        direction="row"
+                        spacing={4}
+                        sx={{ marginBottom: "0.7rem" }}
+                        alignItems="center"
+                      >
+                        <Stack direction="column" spacing={4} width={"170px"}>
+                          <div style={{ fontWeight: "500" }}>
+                            Select Approver
+                          </div>
+                        </Stack>
+                        <Stack direction="column" spacing={4}>
+                          <div style={{ marginTop: "0px" }}>
+                            <UsersDropdown
+                              usersDropdownList={approverList}
+                              selectedOption={currentLogbookApprover}
+                              disabled={booleanSelfApproved}
+                              handleDropdownChange={(e) => {
+                                setCurrentLogbookApprover(e.target.value);
+                                // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
+                              }}
+                              style={{ height: "30px", width: "12rem" }}
+                            />
+                          </div>
+                        </Stack>
+                      </Stack>
+
+                      <Stack
+                        direction="row"
+                        spacing={4}
+                        sx={{ marginBottom: "1rem" }}
+                        alignItems="center"
+                      >
+                        <Stack direction="column" spacing={4} width={"170px"}>
+                          <div style={{ fontWeight: "500" }}>Self Approved</div>
+                        </Stack>
+                        <Stack direction="column" spacing={4}>
+                          <div style={{ marginTop: "0px" }}>
+                            <Checkbox
+                              checked={booleanSelfApproved}
+                              onChange={(event) =>
+                                handleSelfApproverChange(event)
+                              }
+                              inputProps={{ "aria-label": "controlled" }}
+                            />
+                          </div>
+                        </Stack>
+                      </Stack>
+</div>
+                      {currentLogbookApprover.length > 0 &&
+                        currentLogbookInfo.formID && (
+                          <Stack
+                            direction="row"
+                            spacing={4}
+                            sx={{ marginBottom: "1.5rem" }}
+                            alignItems="center"
+                          >
+                            <Stack
+                              direction="column"
+                              spacing={4}
+                              width={"170px"}
+                            >
+                              <div style={{ fontWeight: "500" }}>
+                                Auto Job Name
+                              </div>
+                            </Stack>
+                            <Stack direction="column" spacing={4}>
+                              <div style={{ marginTop: "0px" }}>
+                                <TextField
+                                  size="small"
+                                  style={{width:"12rem"}}
+                                  value={currentAutoJobName}
+                                  label="Job Name"
+                                  variant="outlined"
+                                  onChange={(e) =>
+                                    setCurrentAutoJobNAme(e.target.value)
+                                  }
+                                />
+                              </div>
+                            </Stack>
+                          </Stack>
+                        )}
+                    </Fieldset>
+                  </Grid>
+                </Grid>
+              </CardContent>
+              <Divider />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {currentLogbookApprover.length > 0 &&
+                  currentLogbookInfo.formID && (
+                    <Button
+                      variant="contained"
+                      color="success"
+                      size="small"
+                      sx={{ margin: "0.5rem 0" }}
+                      startIcon={<SendIcon />}
+                      onClick={handleFinalProceedClick}
+                    >
+                      Proceed
+                    </Button>
+                  )}
+              </div>
+            </Card>
+          </Grid>
         </Grid>
-      </Grid>
+      </Container>
+
       <SnackbarComponent
         openPopup={snackbarOpen}
         setOpenPopup={setSnackbarOpen}

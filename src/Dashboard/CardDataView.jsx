@@ -424,6 +424,362 @@ export default function CardDataView({ products, header }) {
     );
   };
 
+  const activityTemplateForListView = (activity) => {
+    const scheduledTime = moment(activity.scheduledActivityStartTime);
+    const actualTime = moment(activity.actualActivityStartTime);
+
+    const differenceInMinutes = actualTime.diff(scheduledTime, "minutes");
+    let status;
+    let differenceMessage;
+
+    if (differenceInMinutes === 0) {
+      status = "ontime";
+      differenceMessage = "On Time";
+    } else if (differenceInMinutes < 0) {
+      status = "early";
+      const minute = `${Math.abs(differenceInMinutes)}`;
+      differenceMessage = formatDuration(minute);
+      // differenceMessage = `${Math.abs(differenceInMinutes)} min`;
+    } else {
+      status = "late";
+      const minute = `${Math.abs(differenceInMinutes)}`;
+      differenceMessage = formatDuration(minute);
+    }
+    console.log("Status : ", status);
+    console.log("differenceMessage : ", differenceMessage);
+
+    return (
+      <div className="activity-item">
+        <div
+          style={{
+            borderRadius: "0.5rem",
+            boxShadow: "1",
+          }}
+        >
+          <Grid container spacing={1}>
+            <Grid item xs={12} className="activity-header">
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  columnGap: "0.5rem",
+                  justifyContent: "space-between",
+                  borderBottom: "1px solid #bcaeae",
+                  borderTop: "1px solid #d6d4d4",
+                  background: "#e2e1e1",
+                  padding: "0.7rem",
+                }}
+              >
+                <MuiTooltip title={activity.activityId} placement="top">
+                  <Typography sx={{ fontWeight: "600", fontSize: "0.8rem" }}>
+                    {activity.activityName}
+                    {activity.actvityStatus === "Started" ? (
+                      <i
+                        className="pi pi-spin pi-spinner"
+                        style={{
+                          fontSize: "0.8rem",
+                          marginLeft: "0.5rem",
+                          color: "#ffecb3",
+                          background: "#ff8f00",
+                          padding: "0.2rem",
+                          borderRadius: "50%",
+                          fontWeight: 600,
+                        }}
+                      ></i>
+                    ) : activity.actvityStatus === "Completed" ? (
+                      <i
+                        className="pi pi-check"
+                        style={{
+                          fontSize: "0.8rem",
+                          marginLeft: "0.5rem",
+                          color: "#2e7d32",
+                          background: "#c8e6c9",
+                          padding: "0.2rem",
+                          borderRadius: "50%",
+                          fontWeight: 600,
+                        }}
+                      ></i>
+                    ) : (
+                      ""
+                    )}
+
+                    {/* {activity.actvityStatus} */}
+                  </Typography>
+                </MuiTooltip>
+
+                <Chip
+                  label={`${differenceMessage}`}
+                  size="small"
+                  color={
+                    status === "ontime"
+                      ? "success"
+                      : status === "early"
+                      ? "info"
+                      : "error"
+                  }
+                />
+              </div>
+            </Grid>
+
+            <Grid item xs={12}>
+              <Grid container spacing={1}>
+              <Grid container xs={8}>
+                <Grid container xs={12}>
+                  <Grid
+                    justifyContent="center"
+                    alignItems="center"
+                    container
+                    xs={12}
+                    sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
+                  >
+                    <Typography
+                      sx={{
+                        fontSize: "0.75rem",
+                        margin: "0.2rem 0",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Start Time
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
+                      Schedule
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
+                      {formatDateTime(activity.scheduledActivityStartTime)}
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
+                      Actual
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
+                      {formatDateTime(activity.actualActivityStartTime)}
+                    </Typography>
+                  </Grid>
+                </Grid>
+
+                <Grid container xs={12}>
+                  <Grid
+                    justifyContent="center"
+                    alignItems="center"
+                    container
+                    xs={12}
+                    sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
+                  >
+                    <Typography
+                      sx={{
+                        fontSize: "0.75rem",
+                        margin: "0.2rem 0",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Duration
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
+                      Benchmark
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
+                      {`${moment
+                        .duration(
+                          moment(activity.scheduledActivityEndTime).diff(
+                            moment(activity.scheduledActivityStartTime)
+                          )
+                        )
+                        .minutes()} MIN`}
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
+                      Actual
+                      {/* {console.log("Asset Name obj : ", activity)}
+                      {console.log("Asset Name : ", activity.assetName)} */}
+                    </Typography>
+                  </Grid>
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={6}
+                    sx={{ marginBottom: "0.5rem" }}
+                  >
+                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
+                      {isNaN ||
+                      activity?.actualActivityStartTime ===
+                        null(
+                          moment
+                            .duration(
+                              moment(activity.actualActivityEndTime).diff(
+                                moment(activity.actualActivityStartTime)
+                              )
+                            )
+                            .minutes()
+                        )
+                        ? "----"
+                        : `${moment
+                            .duration(
+                              moment(activity.actualActivityEndTime).diff(
+                                moment(activity.actualActivityStartTime)
+                              )
+                            )
+                            .minutes()} MIN`}
+                    </Typography>
+                  </Grid>
+                </Grid>
+                </Grid>
+                <Grid container xs={4}>
+                <Grid
+                  container
+                  direction="column"
+                  justifyContent="center"
+                  alignItems="center"
+                  xs={12}
+                  sx={{ margin: "0.7rem 0" }}
+                >
+                <div style={{display:"flex",alignItems:"center",justifyItems:"center",columnGap:"0.5rem"}}>
+                 {/* <Typography sx={{ fontSize: "0.65rem",marginBottom:"0.5rem" }}>
+                 Asset Name
+                    </Typography> */}
+                  <MuiTooltip title="Asset Name" placement="top">
+                    <Chip
+                      size="small"
+                      color="info"
+                      label={
+                        activity.assetName === null ||
+                        activity.assetName === undefined ||
+                        activity.assetName === ""
+                          ? "NA"
+                          : activity.assetName
+                      }
+                    />
+                  </MuiTooltip>
+                  </div>
+                </Grid>
+                <Grid item xs={12}>
+                  <div
+                    style={{
+                      display: "grid",
+                      justifyItems: "center",
+                      rowGap: "0.4rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <MuiTooltip title={activity.performer} placement="top">
+                      <MuiAvatar
+                        style={{
+                          backgroundColor: "#2196F3",
+                          color: "#ffffff",
+                          width: 32,
+                          height: 32,
+                          fontSize: "1.15rem",
+                        }}
+                        shape="circle"
+                      >
+                        {getInitials(activity.performer)}
+                      </MuiAvatar>
+                    </MuiTooltip>
+                    <Typography sx={{ fontSize: "0.65rem" }}>
+                      Performer
+                    </Typography>
+                  </div>
+                </Grid>
+                <Grid item xs={12}>
+                  <div
+                    style={{
+                      display: "grid",
+                      justifyItems: "center",
+                      rowGap: "0.4rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <MuiTooltip title={activity.approver} placement="top">
+                      <MuiAvatar
+                        style={{
+                          backgroundColor: "#2196F3",
+                          color: "#ffffff",
+                          width: 32,
+                          height: 32,
+                          fontSize: "1.15rem",
+                        }}
+                        shape="circle"
+                      >
+                        {getInitials(activity.approver)}
+                      </MuiAvatar>
+                    </MuiTooltip>
+                    <Typography sx={{ fontSize: "0.65rem" }}>
+                      Reviewer
+                    </Typography>
+                  </div>
+                </Grid>
+                </Grid>
+              </Grid>
+            </Grid>
+          </Grid>
+        </div>
+      </div>
+    );
+  };
+
+
   const getSeverity = (priority) => {
     switch (priority) {
       case "Critical":
@@ -481,83 +837,558 @@ export default function CardDataView({ products, header }) {
     const avatarLabel = getAvatarLabel(product.currentPerformer);
     const tooltipText = getTooltipText(product.currentPerformer);
 
+    const scheduledDuration = moment
+      .duration(
+        moment(product.scheduledJobEndTime).diff(
+          moment(product.scheduledJobStartTime)
+        )
+      )
+      .minutes();
+
+    const actualDuration = moment
+      .duration(
+        moment(product.actualJobEndTime).diff(
+          moment(product.actualJobStartTime)
+        )
+      )
+      .minutes();
+
+    // Calculate the difference in duration
+    const durationDifference = actualDuration - scheduledDuration;
+
+    // Determine status based on the difference
+    let status = "";
+    let differenceMessage = "";
+    if (!isNaN(durationDifference)) {
+      if (durationDifference === 0) {
+        status = "ontime";
+        differenceMessage = "on time.";
+      } else if (durationDifference < 0) {
+        status = "early";
+        const minute = `${Math.abs(durationDifference)}`;
+        differenceMessage = formatDuration(minute);
+      } else {
+        status = "late";
+        const minute = `${Math.abs(durationDifference)}`;
+        differenceMessage = formatDuration(minute);
+      }
+    }
+
+    const completedActivityCount = product?.task?.activityList?.filter(
+      (activity) => activity.actvityStatus === "Completed"
+    ).length;
+    const completedPercent = Math.floor(
+      (100 * completedActivityCount) / product?.task?.activityList?.length
+    );
+
+    const now = new Date();
+
+    // Count the number of activities where scheduledActivityEndTime is less than or equal to the current date and time
+    const pastActivitiesCount = product?.task?.activityList?.filter(
+      (activity) => new Date(activity.scheduledActivityEndTime) <= now
+    ).length;
+    const pastActivitiesPercent = Math.floor(
+      (100 * pastActivitiesCount) / product?.task?.activityList?.length
+    );
+
+    // console.log("completedActivityCount", completedActivityCount);
+    // console.log("completedPercent", completedPercent);
+
+//For List View
+
     return (
-      <div
-        className="col-12"
-        key={index}
-        style={{
-          padding: "0.5rem 0.5rem 0rem 0.5rem",
-          boxSizing: "border-box",
-        }}
-      >
-        {/* <div
-          className="product-list-item"
+      <div className="col-12 p-1" key={product.jobId}>
+        <div
+          className="product-grid-item"
           style={{
-            border: "1px solid #ccc",
+            border: "1px solid #f0ebeb",
             borderRadius: "8px",
-            padding: "1em",
-            backgroundColor: "#f9f9f9",
+            padding: "0.5em",
+            backgroundColor: "white",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div className="product-details">
-              <Tooltip target=".tag" position="right" />
-              <Tag
-                icon="pi pi-check"
-                value={
-                  <div>
-                    {product.jobName} ({product.jobId})
-                  </div>
-                }
-                severity={getSeverity(product.priority)}
-                style={{ marginBottom: "0.7em" }}
-                className="tag" // Add a class name to target the Tag component
-                data-pr-tooltip={product.jobId}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  columnGap: "0.7rem",
-                  marginBottom: "0.5rem",
-                }}
+          
+
+          <div
+            className="new-Card-style"
+            style={{
+              borderRadius: "8px",
+            }}
+          >
+            <Grid container spacing={1}>
+              <Grid
+                container
+                direction="column"
+                justifyContent="center"
+                alignItems="center"
+                item
+                xs={2}
               >
-                <Chip label={product.asset} />
-                <Tag
-                  rounded
-                  value={product.priority === " " ? "NA" : product.priority}
-                  severity={getSeverityWithIcon(product.priority)}
+                <Avatar
+                  label={avatarLabel}
+                  style={{
+                    backgroundColor: "#2196F3",
+                    color: "#ffffff",
+                  }}
+                  shape="circle"
+                  data-pr-tooltip={tooltipText}
                 />
-              </div>
-            </div>
-            <div style={{ display: "grid" }}>
-              <Tag
-                rounded
-                value={product.workStatus === " " ? "NA" : product.workStatus}
-                severity={getSeverityWithIcon(product.workStatus)}
-                style={{ marginBottom: "0.5em" }}
-              />
-              <Chip label={product.statusMsg} />
-            </div>
+              </Grid>
+              <Grid item xs={10}>
+                <Grid
+                  container
+                  sx={{
+                    background: "#f5f5f5",
+                    borderRadius: "2rem",
+                    margin: "0.5rem 0.5rem 0.5rem 0rem",
+                    padding: "0.5rem",
+                  }}
+                >
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                    xs={6}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        marginLeft: "0.5rem",
+                        columnGap: "0.5rem",
+                      }}
+                    >
+                      <CircleIcon
+                        fontSize="14px"
+                        color={getpriorityColor(product.priority)}
+                      />
+                      <MuiTooltip title={product.jobId} placement="top">
+                        <Typography
+                          sx={{
+                            fontWeight: "600",
+                            fontSize: "0.8rem",
+                            width: "18rem",
+                          }}
+                        >
+                          {product.jobName}
+                        </Typography>
+                      </MuiTooltip>
+                    </div>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        marginRight: "0.5rem",
+                      }}
+                    >
+                      {!isNaN(durationDifference) && (
+                        <Chip
+                          label={`${differenceMessage}`}
+                          size="small"
+                          color={
+                            status === "ontime"
+                              ? "success"
+                              : status === "early"
+                              ? "info"
+                              : "error"
+                          }
+                        />
+                      )}
+                    </div>
+                  </Grid>
+                </Grid>
+              </Grid>
+
+              <Grid item xs={6}>
+                <div
+                  style={{
+                    background: "#f5f5f5",
+                    borderRadius: "0.5rem",
+                    boxShadow:
+                      "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
+                  }}
+                >
+                  <Carousel
+                    value={
+                      product.task
+                        ? [...product.task.activityList].sort((a, b) => {
+                            if (
+                              a.actvityStatus === "Started" &&
+                              b.actvityStatus !== "Started"
+                            ) {
+                              return -1;
+                            } else if (
+                              a.actvityStatus !== "Started" &&
+                              b.actvityStatus === "Started"
+                            ) {
+                              return 1;
+                            }
+                            return a.sequence - b.sequence; // Sorting by sequence
+                          })
+                        : []
+                    }
+                    itemTemplate={activityTemplateForListView}
+                    numVisible={1}
+                    numScroll={1}
+                    // tabIndex={1}
+                    // activeIndex={product.task?.activityList.findIndex(
+                    //   (activity) => activity.actvityStatus === "Started"
+                    // )}
+                    showIndicators={false}
+                    verticalViewPortHeight="220px"
+                    orientation="vertical"
+                  />
+                </div>
+              </Grid>
+              <Grid item xs={6}>
+                <div
+                  style={{
+                    background: "#f5f5f5",
+                    borderRadius: "0.5rem",
+                    marginTop: "0.5rem",
+                    boxShadow:
+                      "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
+                  }}
+                >
+                  <div
+                    style={{
+                      borderRadius: "0.5rem",
+                      boxShadow: "1",
+                    }}
+                  >
+                    <Grid container spacing={1}>
+                      <Grid item xs={12} className="activity-header">
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            marginTop: "1.6rem",
+                            columnGap: "0.5rem",
+                            justifyContent: "center",
+                            borderBottom: "1px solid #bcaeae",
+                            borderTop: "1px solid #d6d4d4",
+                            background: "#e2e1e1",
+                            padding: "0.85rem",
+                          }}
+                        >
+                          <Typography
+                            sx={{
+                              fontWeight: "600",
+                              fontSize: "0.8rem",
+                              textAlign: "center",
+                            }}
+                          >
+                            Job Information 
+                          </Typography>
+                        </div>
+                      </Grid>
+
+                      <Grid item xs={8}>
+                        <Grid
+                          container
+                          spacing={1}
+                          //sx={{ borderRight: "1px solid #bcaeae" }}
+                        >
+                          <Grid container xs={12}>
+                            <Grid
+                              justifyContent="center"
+                              alignItems="center"
+                              container
+                              xs={12}
+                              sx={{
+                                background: "#eeeeee",
+                                marginLeft: "0.5rem",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  fontSize: "0.75rem",
+                                  margin: "0.2rem 0",
+                                  fontWeight: "600",
+                                }}
+                              >
+                                Start Time
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{
+                                paddingBottom: "0.5rem",
+                                borderRight: "1px solid #e5e7eb",
+                              }}
+                            >
+                              <Typography
+                                sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                              >
+                                Expected
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{ paddingBottom: "0.5rem" }}
+                            >
+                              <Typography
+                                textAlign="center"
+                                sx={{ fontSize: "0.75rem" }}
+                              >
+                                {formatDateTime(product.scheduledJobEndTime)}
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{
+                                paddingBottom: "0.5rem",
+                                borderRight: "1px solid #e5e7eb",
+                              }}
+                            >
+                              <Typography
+                                sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                              >
+                                Actual
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{ marginBottom: "0.5rem" }}
+                            >
+                              <Typography
+                                textAlign="center"
+                                sx={{ fontSize: "0.75rem" }}
+                              >
+                                {formatDateTime(product.actualJobStartTime)}
+                              </Typography>
+                            </Grid>
+                          </Grid>
+
+                          <Grid container xs={12}>
+                            <Grid
+                              justifyContent="center"
+                              alignItems="center"
+                              container
+                              xs={12}
+                              sx={{
+                                background: "#eeeeee",
+                                marginLeft: "0.5rem",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  fontSize: "0.75rem",
+                                  margin: "0.2rem 0",
+                                  fontWeight: "600",
+                                }}
+                              >
+                                Duration
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{
+                                paddingBottom: "0.5rem",
+                                borderRight: "1px solid #e5e7eb",
+                              }}
+                            >
+                              <Typography
+                                sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                              >
+                                Expected
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{ paddingBottom: "0.5rem" }}
+                            >
+                              <Typography
+                                textAlign="center"
+                                sx={{ fontSize: "0.75rem" }}
+                              >
+                                {`${moment
+                                  .duration(
+                                    moment(product.scheduledJobEndTime).diff(
+                                      moment(product.scheduledJobStartTime)
+                                    )
+                                  )
+                                  .minutes()} MIN`}
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{
+                                paddingBottom: "0.5rem",
+                                borderRight: "1px solid #e5e7eb",
+                              }}
+                            >
+                              <Typography
+                                sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                              >
+                                Actual
+                              </Typography>
+                            </Grid>
+                            <Grid
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                              xs={6}
+                              sx={{ marginBottom: "0.5rem" }}
+                            >
+                              <Typography
+                                textAlign="center"
+                                sx={{ fontSize: "0.75rem" }}
+                              >
+                                {isNaN(
+                                  moment
+                                    .duration(
+                                      moment(product.actualJobEndTime).diff(
+                                        moment(product.actualJobStartTime)
+                                      )
+                                    )
+                                    .minutes()
+                                )
+                                  ? "----"
+                                  : `${moment
+                                      .duration(
+                                        moment(product.actualJobEndTime).diff(
+                                          moment(product.actualJobStartTime)
+                                        )
+                                      )
+                                      .minutes()} MIN`}
+                              </Typography>
+                            </Grid>
+                          </Grid>
+                        </Grid>
+                      </Grid>
+                      <Grid
+                        container
+                        direction="column"
+                        justifyContent="center"
+                        alignItems="center"
+                        xs={4}
+                      >
+                        <div
+                          style={{
+                            position: "relative",
+                            width: "122px",
+                            height: "122px",
+                            marginLeft: "3rem",
+                            marginTop: "0.2rem",
+                          }}
+                        >
+                          <div
+                            style={{
+                              position: "absolute",
+                              top: "0",
+                              left: "0",
+                              zIndex: 2,
+                            }}
+                          >
+                            <Gauge
+                              width={122}
+                              height={122}
+                              innerRadius="90%"
+                              value={pastActivitiesPercent}
+                              startAngle={0}
+                              endAngle={180}
+                              sx={(theme) => ({
+                                [`& .${gaugeClasses.valueArc}`]: {
+                                  fill: "#ff5722",
+                                },
+                                "& .MuiGauge-valueText": {
+                                  display: "none",
+                                },
+                              })}
+                            />
+                          </div>
+                          <div
+                            style={{
+                              position: "absolute",
+                              top: "19px",
+                              left: "10px",
+                              zIndex: 2,
+                            }}
+                          >
+                            <Gauge
+                              width={85}
+                              height={85}
+                              innerRadius="90%"
+                              value={completedPercent}
+                              startAngle={0}
+                              endAngle={180}
+                              sx={(theme) => ({
+                                [`& .${gaugeClasses.valueArc}`]: {
+                                  fill: "#40c4ff",
+                                },
+                                "& .MuiGauge-valueText": {
+                                  display: "none",
+                                },
+                              })}
+                            />
+                          </div>
+                          <div
+                            style={{
+                              position: "absolute",
+                              top: "52px",
+                              left: "0px",
+                              zIndex: 2,
+                            }}
+                          >
+                            <Typography
+                              sx={{
+                                fontSize: "0.7rem",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              {completedPercent} vs {pastActivitiesPercent}
+                            </Typography>
+                          </div>
+                        </div>
+                        <Typography
+                          sx={{ fontSize: "0.75rem", marginBottom: "0.5rem" }}
+                        >
+                          Actual vs Plan
+                        </Typography>
+                      </Grid>
+                      <Grid sx={{ padding: "1.55rem",}} item xs={12}></Grid>
+                    </Grid>
+                  </div>
+                </div>
+              </Grid>
+            </Grid>
           </div>
-          <div className="product-progress">
-            <p style={{ margin: "0 0 0.5em 0" }}>Actual</p>
-            <ProgressBar
-              value={product.progress}
-              displayValueTemplate={() => `${product.progress}%`}
-              style={{ height: "12px", marginBottom: "0.5em" }}
-            />
-            <p style={{ margin: "0 0 0.5em 0" }}>Plan</p>
-            <ProgressBar
-              value={product.plannedProgress}
-              className="p-mt-2"
-              color="#64b5f6"
-              displayValueTemplate={() => `${product.plannedProgress}%`}
-              style={{ height: "12px" }}
-            />
-          </div>
-        </div> */}
-        
+        </div>
       </div>
     );
   };
@@ -611,8 +1442,9 @@ export default function CardDataView({ products, header }) {
     const completedActivityCount = product?.task?.activityList?.filter(
       (activity) => activity.actvityStatus === "Completed"
     ).length;
-    const completedPercent =
-    (Math.floor((100 * completedActivityCount) / product?.task?.activityList?.length))
+    const completedPercent = Math.floor(
+      (100 * completedActivityCount) / product?.task?.activityList?.length
+    );
 
     const now = new Date();
 
@@ -620,8 +1452,9 @@ export default function CardDataView({ products, header }) {
     const pastActivitiesCount = product?.task?.activityList?.filter(
       (activity) => new Date(activity.scheduledActivityEndTime) <= now
     ).length;
-    const pastActivitiesPercent =
-    (Math.floor((100 * pastActivitiesCount) / product?.task?.activityList?.length))
+    const pastActivitiesPercent = Math.floor(
+      (100 * pastActivitiesCount) / product?.task?.activityList?.length
+    );
 
     // console.log("completedActivityCount", completedActivityCount);
     // console.log("completedPercent", completedPercent);
@@ -1237,14 +2070,31 @@ export default function CardDataView({ products, header }) {
                 alignItems: "center",
               }}
             >
-               <>
-          <div className="card flex flex-wrap gap-2 ml-1">
-            
-            <Chip label="Low" color="info" variant="outlined" size="small" icon=<CircleIcon/> />
-            <Chip label="Normal" color="success" variant="outlined" size="small" icon=<CircleIcon/> />
-            <Chip label="Critical" color="error" variant="outlined"  size="small" icon=<CircleIcon/> />
-          </div>
-        </>
+              <>
+                <div className="card flex flex-wrap gap-2 ml-1">
+                  <Chip
+                    label="Low"
+                    color="info"
+                    variant="outlined"
+                    size="small"
+                    icon=<CircleIcon />
+                  />
+                  <Chip
+                    label="Normal"
+                    color="success"
+                    variant="outlined"
+                    size="small"
+                    icon=<CircleIcon />
+                  />
+                  <Chip
+                    label="Critical"
+                    color="error"
+                    variant="outlined"
+                    size="small"
+                    icon=<CircleIcon />
+                  />
+                </div>
+              </>
 
               <DataViewLayoutOptions
                 layout={layout}
