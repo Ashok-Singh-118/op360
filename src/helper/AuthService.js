@@ -56,6 +56,11 @@ export const login = async (username, password) => {
         encryptedUserName
       );
 
+      await localStorage.setItem(
+        process.env.REACT_APP_USERID,
+        encryptedUserName
+      );
+
       console.log("res : : ", res);
 
       return res.user;
