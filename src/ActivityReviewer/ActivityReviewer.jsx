@@ -7,7 +7,10 @@ import {
   Skeleton,
   TextField,
   CircularProgress,
+  Fab,
+  Typography,
 } from "@mui/material";
+
 import ActivityReviewTable from "./ActivityReviewTable";
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
@@ -41,9 +44,8 @@ export default function ActivityReviewer() {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [selfjobs, setSelfJobs] = useState([]);
-  const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
-  const REACT_APP_USERID=process.env.REACT_APP_USERID
-
+  const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
+  const REACT_APP_USERID = process.env.REACT_APP_USERID;
 
   const [selfjobfilter, setSelfjobfilter] = useState("");
   // const reviewer='info@greenwave.co.in'
@@ -53,6 +55,7 @@ export default function ActivityReviewer() {
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);
   const [renderTrigger, setRenderTrigger] = useState(0);
+  const [isActivityReviewer, setIsActivityReviewer] = useState(true);
 
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
@@ -73,8 +76,8 @@ export default function ActivityReviewer() {
     }
   };
   const handleUseeffectFunctions = async () => {
-    await extendTokenExpiration()
-    
+    await extendTokenExpiration();
+
     await fetchData();
     setShowpipispinner(false);
   };
@@ -133,17 +136,19 @@ export default function ActivityReviewer() {
                 Activities To Review
               </Typography> */}
                   </Paper>
-                  <Paper elevation={1}>
-                    <ActivityReviewTable
-                      renderTrigger={renderTrigger}
-                      setRenderTrigger={setRenderTrigger}
-                      filter={filter}
-                      setFilter={setFilter}
-                      rows={jobs}
-                      isDisabled={isDisabled}
-                      setDisabled={setDisabled}
-                    />
-                  </Paper>
+                  {isActivityReviewer && (
+                    <Paper elevation={1}>
+                      <ActivityReviewTable
+                        renderTrigger={renderTrigger}
+                        setRenderTrigger={setRenderTrigger}
+                        filter={filter}
+                        setFilter={setFilter}
+                        rows={jobs}
+                        isDisabled={isDisabled}
+                        setDisabled={setDisabled}
+                      />
+                    </Paper>
+                  )}
                 </Container>
                 <Container maxWidth="lg" style={{ marginTop: 30 }}>
                   <Paper
@@ -163,6 +168,7 @@ export default function ActivityReviewer() {
                 Activities To Review
               </Typography> */}
                   </Paper>
+                  {isActivityReviewer===false &&
                   <Paper elevation={1}>
                     <SelfJobTable
                       renderTrigger={renderTrigger}
@@ -174,10 +180,30 @@ export default function ActivityReviewer() {
                       setDisabled={setDisabled}
                     />
                   </Paper>
+}
                 </Container>
               </Grid>
             </Grid>
           </Grid>
+          <Fab
+            size="medium"
+            color="primary"
+            variant="extended"
+            sx={{
+              position: "fixed",
+              right: "3%",
+              bottom: "8%",
+            }}
+            onClick={() => {
+              setIsActivityReviewer(!isActivityReviewer);
+            }}
+          >
+            {isActivityReviewer === true ? (
+              <Typography>Review Self Job</Typography>
+            ) : (
+              <Typography>Review Activities</Typography>
+            )}
+          </Fab>
         </Container>
       )}
     </div>

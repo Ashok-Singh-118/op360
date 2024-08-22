@@ -129,7 +129,7 @@ const JobReviewer = () => {
       {/* {!showpipispinner && ( */}
       <>
         <Container maxWidth="lg">
-          <Grid container columnSpacing={2}>
+          {/* <Grid container columnSpacing={2}>
             <Grid item xs={4}>
               {showpipispinner ? (
                 <Skeleton height="12rem"></Skeleton>
@@ -240,7 +240,7 @@ const JobReviewer = () => {
                 </>
               )}
             </Grid>
-          </Grid>
+          </Grid> */}
           <Grid container mt={3}>
             <Grid item xs={12}>
               {showpipispinner ? (
