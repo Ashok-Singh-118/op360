@@ -490,7 +490,7 @@ export default function CardDataView({ products, header }) {
           boxSizing: "border-box",
         }}
       >
-        <div
+        {/* <div
           className="product-list-item"
           style={{
             border: "1px solid #ccc",
@@ -556,7 +556,8 @@ export default function CardDataView({ products, header }) {
               style={{ height: "12px" }}
             />
           </div>
-        </div>
+        </div> */}
+        
       </div>
     );
   };
