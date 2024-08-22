@@ -46,7 +46,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import SelectAssetModal from "./SelectAssetModal";
 import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 import { fetchAllUsers, getUserDetailsByUserID } from "../Admin/UserModuleAPi";
 import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
@@ -222,6 +222,7 @@ export default function SelfJobCreation() {
   };
   useEffect(() => {
     console.log("UseEffect called");
+    extendTokenExpiration();
     userHasPageAccess();
     fetchAllActiveForms();
     getAllUsers();
