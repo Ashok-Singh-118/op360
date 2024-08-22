@@ -40,7 +40,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { Skeleton } from "primereact/skeleton";
 import EllipsisText from "../Dashboard/EllipsisText";
 
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
 import { ProgressBar } from "primereact/progressbar";
 import {
@@ -170,7 +170,7 @@ export default function UserOverview() {
       //     setLoader(false);
       //   });
     };
-
+    extendTokenExpiration();
     fetchData();
   }, []);
 

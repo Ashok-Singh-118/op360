@@ -58,7 +58,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import { RotatingLines } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 import { duration } from "moment/moment";
 import {
@@ -350,6 +350,7 @@ const JobAssign = () => {
 
   useEffect(() => {
     console.log("UseEffect Main JobAssign Page");
+    extendTokenExpiration();
     userHasPageAccess();
     // fetchDepartmentMapDetails();
     fetchAllUserGroupData();
