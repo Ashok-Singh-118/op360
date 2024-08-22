@@ -70,7 +70,7 @@ function Label({
 
   return (
     <>
-      <Typography title={elem.aliasId} variant="h6">
+      <Typography title={elem.aliasId} variant="h6" sx={{fontSize:"1rem"}}>
         {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
         {elem.value || elem.value === 0 ? elem.value : elem.aliasId}
       </Typography>

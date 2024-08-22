@@ -1754,14 +1754,15 @@ function LogbookForm() {
 
   return (
     <>
-      <Container maxWidth="lg" sx={{ padding: "0" }}>
+      <div style={{marginLeft:"3rem"}}> 
+      {/* Above the div section is used for improved visibility */}
         <Grid style={containerStyle}>
           {gridDataTest.map((item, index) =>
             item.cellData.map((elem, ind) => (
               <Paper
                 key={elem.cellId}
                 style={{
-                  padding: "0.8rem",
+                  //padding: "0.8rem",
                   fontSize: "0.8rem",
                   gridColumn: `span ${elem.colsSpan}`,
                   gridRow: `span ${elem.rowSpan}`,
@@ -2352,7 +2353,7 @@ function LogbookForm() {
             </Box>
           </Box>
         </Modal>
-      </Container>
+      </div>
       <br />
     </>
   );

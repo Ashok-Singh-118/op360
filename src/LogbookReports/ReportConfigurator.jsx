@@ -370,6 +370,7 @@ export default function ReportConfigurator() {
                 {!showReportConfigWithData && (
                   <Dropdown
                     value={selectedLogbookInfo}
+                    filter
                     onChange={(e) => {
                       setSelectedCells([]);
                       setSelectedLogbookInfo(e.value);
