@@ -154,14 +154,14 @@ const JobReviewer = () => {
                     </PaddedPaper>
                   </Grid>
                   <Grid item container mt={1}>
-                    <Grid item xs={12}>
+                    {/* <Grid item xs={12}>
                       <PaddedPaper elevation={2}>
                         <Chart
                           data={pendingCount}
                           nullText={"No Pending Jobs"}
                         />
                       </PaddedPaper>
-                    </Grid>
+                    </Grid> */}
                   </Grid>
                 </>
               )}
@@ -191,14 +191,14 @@ const JobReviewer = () => {
                     </PaddedPaper>
                   </Grid>
                   <Grid item container mt={1}>
-                    <Grid item xs={12}>
+                    {/* <Grid item xs={12}>
                       <PaddedPaper elevation={2}>
                         <Chart
                           data={approvedCount}
                           nullText={"No Approved Jobs"}
                         />
                       </PaddedPaper>
-                    </Grid>
+                    </Grid> */}
                   </Grid>
                 </>
               )}
@@ -228,14 +228,14 @@ const JobReviewer = () => {
                     </PaddedPaper>
                   </Grid>
                   <Grid item container mt={1}>
-                    <Grid item xs={12}>
+                    {/* <Grid item xs={12}>
                       <PaddedPaper elevation={2}>
                         <Chart
                           data={rejectedCount}
                           nullText={"No Rejected Jobs"}
                         />
                       </PaddedPaper>
-                    </Grid>
+                    </Grid> */}
                   </Grid>
                 </>
               )}

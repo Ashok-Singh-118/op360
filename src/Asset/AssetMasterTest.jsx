@@ -11,6 +11,7 @@ import { Card, Chip } from "@mui/material";
 import AssetCreation from "./AssetCreation";
 import { Button } from "primereact/button";
 import React, { useEffect, useState } from "react";
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import {
   CheckAssetGroupExists,
   deleteAnAssetGroup,
@@ -157,7 +158,7 @@ const AssetMasterTest = () => {
     ) : (
       <Button
         icon="pi pi-trash"
-        className="p-button-info disabledFocus"
+        className="p-button-secondary disabledFocus"
         rounded
         text
         raised
@@ -195,7 +196,7 @@ const AssetMasterTest = () => {
               value={groups}
               header={header}
               footer={
-                <Typography>Click on Group ID to View/Modify Asset</Typography>
+                <Chip icon=<InfoOutlinedIcon/> size="small" label="Click on Group ID to View/Modify Asset" />
               }
               className="UserInfoTableStyle dataTableStyle"
               globalFilter={globalFilter}
