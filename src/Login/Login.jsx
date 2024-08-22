@@ -352,14 +352,14 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
-                  <Box
+                  {/* <Box
                     sx={{
                       display: "flex",
                       justifyContent: "flex-start",
                       mb: 1,
                     }}
                   >
-                    <FormControlLabel
+                     <FormControlLabel
                       control={
                         <Checkbox
                           checked={remember}
@@ -367,8 +367,8 @@ function Login() {
                         />
                       }
                       label="Remember me"
-                    />
-                  </Box>
+                    /> 
+                  </Box> */}
                   <Button
                     variant="contained"
                     fullWidth
