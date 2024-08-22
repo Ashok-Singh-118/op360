@@ -619,7 +619,7 @@ function findCellValue(cellId, elem, gridData) {
       }
       if (cellId.startsWith("lv_")) {
         // console.log("cellId => ", cellId);
-        return localStorage.getItem(cellId);
+        return "'" + localStorage.getItem(cellId) + "'";
       }
       // if (cellId.startsWith("lv_user")) {
       //   return "'" + localStorage.getItem(cellId.split(".")[1]) + "'";
@@ -1540,13 +1540,13 @@ function LogbookForm() {
                       // }
                     } else {
                       let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-                      // console.log("sqlT", sql);
-                      // console.log("sqlResT", sqlRes);
+                      console.log("sqlT", sql);
+                      console.log("sqlResT", sqlRes);
                       if (element.isExpression) {
                         // console.log("element", element);
                         // change the logic later.
                         if (element.depSql.startsWith("{{lv_")) {
-                          element.value = sql;
+                          element.value = sql.replaceAll("'", "");
                         } else {
                           let val = await findCellValue(
                             element.cellId,
