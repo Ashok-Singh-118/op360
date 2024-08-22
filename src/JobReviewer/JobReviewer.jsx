@@ -19,7 +19,7 @@ import Chart from "./Chart";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchApprovedJobsCount, fetchJobsToReview } from "./JobReviewerAPI";
 import { decrypt } from "crypto-js/aes";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { Skeleton } from "primereact/skeleton";
 
@@ -92,6 +92,8 @@ const JobReviewer = () => {
     return check; // Return the result
   };
   const handleUseeffectFunctions = async () => {
+    await extendTokenExpiration()
+    
     await fetchData();
     setShowpipispinner(false);
   };

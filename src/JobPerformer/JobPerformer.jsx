@@ -40,7 +40,7 @@ import {
   getPerformerStats,
   getuserbyuseridandtenantid,
 } from "./JobPerformerAPI";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import Stats from "./Stats";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -435,7 +435,9 @@ const JobPerformer = () => {
       // console.error(error);
     }
   };
+  
   const handleUseeffectFunctions = async () => {
+    await extendTokenExpiration()
     await fetchData();
     setShowpipispinner(false);
   };
