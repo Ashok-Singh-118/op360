@@ -62,17 +62,6 @@ function Login() {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   useEffect(() => {
-    if (localStorage.getItem(process.env.REACT_APP_PASSWORD)) {
-      const localStorageUserName = decryptTokenId(
-        localStorage.getItem(process.env.REACT_APP_USERID)
-      );
-      const localStoragePassword = decryptTokenId(
-        localStorage.getItem(process.env.REACT_APP_PASSWORD)
-      );
-      setUsername(localStorageUserName);
-      setPassword(localStoragePassword);
-      handleLogin(localStorageUserName, localStoragePassword);
-    }
     if (sessionStorage.getItem(process.env.REACT_APP_PASSWORD)) {
       setUsername(
         decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID))
@@ -151,10 +140,6 @@ function Login() {
         } else {
           if (remember) {
             sessionStorage.setItem(
-              process.env.REACT_APP_PASSWORD,
-              encryptTokenId(password)
-            );
-            localStorage.setItem(
               process.env.REACT_APP_PASSWORD,
               encryptTokenId(password)
             );
