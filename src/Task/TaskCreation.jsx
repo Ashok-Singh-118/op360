@@ -2642,7 +2642,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   marginBottom: "0.5rem",
                                 }}
                               >
-                                Set Hours
+                                Hours
                               </label>
                               <InputNumber
                                 //buttonLayout="vertical"
@@ -2667,7 +2667,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   marginBottom: "0.5rem",
                                 }}
                               >
-                                Set Minutes
+                                Minutes
                               </label>
                               <InputNumber
                                 required
