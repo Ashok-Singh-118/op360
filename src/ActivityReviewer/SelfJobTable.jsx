@@ -143,15 +143,13 @@ export default function SelfJobTable({
   };
 
   async function handleLinkClick(row) {
-    localStorage.setItem("jobId", row.jobid);
-    localStorage.setItem("activityId", row.activityid);
-    localStorage.setItem("formName", row.formname);
-    localStorage.setItem("versionNumber", row.logbookversion);
+    // localStorage.setItem("jobId", row.jobid);
+    // localStorage.setItem("activityId", row.activityid);
     setLocalVariablesForSelfJob(
-      row.jobid,
+      row.jobid,row.activityid,
       row.jobname,
-      row.reviewer,
-      row.status,
+      row.reviewer,row.performer,
+      row.status,row.remarks,row.formname,row.logbookversion,
       row.activitystarttime,
       row.activityendtime,
       row.reviewstarttime
