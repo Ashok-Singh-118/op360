@@ -1015,7 +1015,7 @@ const JobAssign = () => {
     const repeatHour_value = repeatHour;
     const repeatMinute_value = repeatMinute;
     const repeatTill_value = dayjs(repeatJobDate).add(1,'day'); //to include the day including the day it was selected
-    console.log("WeekDay Selected : ", weekdays); //By default set to 6 i.e excluding sunday
+    console.log("WeekDay Selected : ", weekdays); 
     console.log("Last Scheduled formatted Start Time : ", lastStartTime);
     console.log("Last Scheduled formatted Stop Time : ", lastStopTime);
     console.log(
@@ -1119,7 +1119,7 @@ const JobAssign = () => {
       if (futureJobStartTime.isBefore(repeatTill_value)) {
         jobcount=jobcount+1;
         await new Promise((resolve) => setTimeout(resolve, 10));
-        let currentnewJob = createNewJob(futureJobStartTime, futureJobStopTime,jobcount);
+        let currentnewJob =await createNewJob(futureJobStartTime, futureJobStopTime,jobcount);
         console.log("Current new Job : ", currentnewJob);
         finalRepeatableJobsArray.push(currentnewJob);
       }
@@ -1127,6 +1127,7 @@ const JobAssign = () => {
 
       //}
     }
+    console.log('finalRepeatableJobsArray : ',finalRepeatableJobsArray)
     if(finalRepeatableJobsArray.includes(null))
     {
       console.error("Job cannot be assigned because some of the performers are not available")
@@ -1182,7 +1183,7 @@ const JobAssign = () => {
     // // return true;
   };
 
-  const createNewJob = (futureJobStartTime, futureJobStopTime,jobcount) => {
+  const createNewJob = async(futureJobStartTime, futureJobStopTime,jobcount) => {
     console.log(
       "CreateNewJob() : ",
       futureJobStartTime.format("YYYY-MM-DDTHH:mm"),
@@ -1203,38 +1204,77 @@ const JobAssign = () => {
       "copyJob after just changing the main start and stop : ",
       copyJob
     );
-    const performersAvailabilityCheck=[]
-    let newActivityList = copyJob.task.activityList.map(async(data) => {
-      const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-      const endTime = current_starttime
+//     const performersAvailabilityCheck=[]
+//     let newActivityList = copyJob.task.activityList.map(async(data) => {
+//       const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+//       const endTime = current_starttime
+//         .add(data.duration, "minute")
+//         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+//       current_starttime = current_starttime.add(data.duration, "minute");
+//       const isCurrentActivityGroupOrDept=data.groupOrDept
+//       if(!isCurrentActivityGroupOrDept)//i.e the  currentActivity is not group or dept
+//       {
+//         const checkPerformerAvailability=await getPerformerAvailability(startTime,endTime,data.performer)
+//         console.log('checkPerformerAvailability() ? ',checkPerformerAvailability)
+//         if(!checkPerformerAvailability  || checkPerformerAvailability.length>0)
+//         {
+
+//           performersAvailabilityCheck.push(false)
+//         }
+//       }
+     
+//       return {
+//         ...data,
+//         scheduledActivityStartTime: startTime,
+//         scheduledActivityEndTime: endTime,
+//       };
+//     });
+
+//     console.log("newActivityList: ", newActivityList);
+//     copyJob.task.activityList = newActivityList;
+//  // The question is the jobs get automatically assigned to the performer who is free or will discard the entire job....
+//  console.log('performersAvailabilityCheck : ',performersAvailabilityCheck,performersAvailabilityCheck.length,performersAvailabilityCheck.includes(false))
+//  if(performersAvailabilityCheck.includes(false))
+//   {
+//     console.log("performersAvailabilityCheck includes false",performersAvailabilityCheck)
+//     return null;
+//   }
+const performersAvailabilityCheck = [];
+const newActivityList = await Promise.all(copyJob.task.activityList.map(async (data) => {
+    const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    const endTime = current_starttime
         .add(data.duration, "minute")
         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-      current_starttime = current_starttime.add(data.duration, "minute");
-      const isCurrentActivityGroupOrDept=data.groupOrDeptName
-      if(!isCurrentActivityGroupOrDept)//i.e the  currentActivity is not group or dept
-      {
-        const checkPerformerAvailability=await getPerformerAvailability(startTime,endTime,data.performer)
-        if(checkPerformerAvailability.length>0)
-        {
-          performersAvailabilityCheck.push(false)
+    current_starttime = current_starttime.add(data.duration, "minute");
+    
+    const isCurrentActivityGroupOrDept = data.groupOrDept;
+    if (!isCurrentActivityGroupOrDept) { // i.e., the currentActivity is not group or dept
+      const formattedStart=dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS")
+      const formattedStop=dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS")
+        const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
+        console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
+        
+        if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
+            performersAvailabilityCheck.push(false);
         }
-      }
-     
-      return {
+    }
+
+    return {
         ...data,
         scheduledActivityStartTime: startTime,
         scheduledActivityEndTime: endTime,
-      };
-    });
+    };
+}));
 
-    console.log("newActivityList: ", newActivityList);
-    copyJob.task.activityList = newActivityList;
- // The question is the jobs get automatically assigned to the performer who is free or will discard the entire job....
- if(performersAvailabilityCheck.includes(false))
-  {
-    console.log("performersAvailabilityCheck includes false",performersAvailabilityCheck)
+console.log("newActivityList:", newActivityList);
+copyJob.task.activityList = newActivityList;
+
+console.log('performersAvailabilityCheck:', performersAvailabilityCheck, performersAvailabilityCheck.length, performersAvailabilityCheck.includes(false));
+if (performersAvailabilityCheck.includes(false)) {
+    console.log("performersAvailabilityCheck includes false", performersAvailabilityCheck);
     return null;
-  }
+}
+
     return copyJob;
   };
 
