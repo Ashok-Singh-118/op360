@@ -12,7 +12,7 @@ export default function TransactionTable({ jobId, activityId }) {
       try {
         const tenantId = getTenantID();
         const response = await fetch(
-          `http://localhost:8090/dashboard/fetchTransaction/${tenantId}?jobId=${jobId}&activityId=${activityId}`
+          `${process.env.REACT_APP_DASHBOARDAPI}/dashboard/fetchTransaction/${tenantId}?jobId=${jobId}&activityId=${activityId}`
         );
         const jsonData = await response.json();
         setData(jsonData);
@@ -26,7 +26,9 @@ export default function TransactionTable({ jobId, activityId }) {
     fetchData();
   }, [jobId, activityId]);
   const getTenantID = () => {
-    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const encryptedTenant = sessionStorage.getItem(
+      process.env.REACT_APP_TENANTID
+    );
     const tenant = decryptTokenId(encryptedTenant);
     console.log("Current Tenant ID : ", tenant);
     return tenant;
@@ -37,7 +39,10 @@ export default function TransactionTable({ jobId, activityId }) {
 
   return (
     <div className="datatable">
-      <DataTable value={data}  className="UserInfoTableStyle dataTableStyle HeaderColor">
+      <DataTable
+        value={data}
+        className="UserInfoTableStyle dataTableStyle HeaderColor"
+      >
         <Column field="transactionid" header="Transaction ID" />
         <Column field="remarks" header="Remarks" />
         <Column field="userRemaks" header="User Remarks" />

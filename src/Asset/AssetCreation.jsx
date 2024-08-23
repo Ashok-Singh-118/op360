@@ -1117,6 +1117,7 @@ export default function AssetCreation({
         setSelectedUnit("");
         setSerialNo("");
         setLocation("");
+        setAutogenId(false);
         setVisible(false);
 
         setsnackbarSeverity();
@@ -1639,8 +1640,8 @@ export default function AssetCreation({
                                     filter
                                     fullWidth
                                     placeholder="Select Groups"
-                                   // className="w-140rem"
-                                   style={{width:"31.5rem"}}
+                                    // className="w-140rem"
+                                    style={{ width: "31.5rem" }}
                                   />
                                   {!loading ? <></> : <CircularProgress />}
                                 </div>
@@ -1657,8 +1658,8 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a Category"
-                                   //className="w-14rem"
-                                   style={{width:"31.5rem"}}
+                                  //className="w-14rem"
+                                  style={{ width: "31.5rem" }}
                                 />
 
                                 {/* {departmentList} */}
@@ -1693,8 +1694,8 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a unit"
-                                   //className="w-14rem"
-                                   style={{width:"31.5rem"}}
+                                  //className="w-14rem"
+                                  style={{ width: "31.5rem" }}
                                 />
                                 <br />
                                 <br />
@@ -1760,7 +1761,7 @@ export default function AssetCreation({
                                     />
                                   </div>
                                 )} */}
-                                
+
                                 <br />
                                 <CustomButton
                                   className="button"
@@ -1768,11 +1769,10 @@ export default function AssetCreation({
                                   color="primary"
                                   onClick={handleChildNodeAdd}
                                   buttontext={"Add Asset"}
-                                  startIcon=<AddCircleIcon/>
+                                  startIcon=<AddCircleIcon />
                                 ></CustomButton>
                               </Box>
                               <br />
-                            
                             </center>
                           </Dialog>
                         </div>

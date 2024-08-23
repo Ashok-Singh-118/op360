@@ -11,7 +11,7 @@ import {
 } from "./LogbookReportsApi";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import axios from "axios";
-import { Chip, Container, Divider, Fab, Typography } from "@mui/material";
+import { Box, Chip, Container, Divider, Fab, Typography } from "@mui/material";
 import { Sidebar } from "primereact/sidebar";
 import SearchIcon from "@mui/icons-material/Search";
 export default function ReportView() {
@@ -238,7 +238,7 @@ export default function ReportView() {
         maxWidth="lg"
         sx={{ padding: "0 !important", background: "white" }}
       >
-        {allLogbookReports.length > 0 && (
+        {allLogbookReports.length > 0 ? (
           <>
             <div
               style={{
@@ -274,6 +274,12 @@ export default function ReportView() {
               ))}
             </DataTable>
           </>
+        ) : (
+          <Box display={"flex"} alignItems={"center"} justifyContent={"center"}>
+            <Typography variant="h5" color={"red"}>
+              No Data Present
+            </Typography>
+          </Box>
         )}
       </Container>
     </>
