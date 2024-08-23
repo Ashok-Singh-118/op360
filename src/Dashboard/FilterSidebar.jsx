@@ -8,6 +8,7 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import {
+  AvatarGroup,
   Box,
   Checkbox,
   Chip,
@@ -360,17 +361,33 @@ export default function Dashboard() {
                 labelId="logbook-label"
                 id="logbook-select"
                 multiple
+                //size="small"
                 value={selectedLogbook}
+                //style={{maxHeight:"1rem"}}
+                //className="setMaxHeight"
                 onChange={handleSelectLogbookChange}
                 input={<OutlinedInput label="Select Logbook" />}
                 // renderValue={(selected) => selected.join(", ")}
-                renderValue={(selected) => (
+                renderValue={(selected) => {
+                  const displayedValues = selected.slice(0, 2);
+                  return(
+                    <>
                   <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-                    {selected.map((value) => (
+                    {displayedValues.map((value,index) => (
+                      <>
                       <Chip key={value} label={value} />
+                      
+                      </>
                     ))}
+                   {selected.length > 2 ? 
+                      (
+                      <Chip label={`+${selected.length-2}`} />
+                      ): ""
+                   }
                   </Box>
-                )}
+                  </>
+                  )
+                }}
               >
                 <MenuItem>
                   <Checkbox

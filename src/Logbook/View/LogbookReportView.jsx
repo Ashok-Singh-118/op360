@@ -12,6 +12,8 @@ import {
 } from "../../LogbookReports/LogbookReportsApi";
 import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
 import {
+  Alert,
+  AlertTitle,
   Button,
   Card,
   Chip,
@@ -590,7 +592,7 @@ const LogbookReportView = () => {
                     >
                       <div
                         className="FooterLeftSide"
-                        style={{ marginLeft: "2rem" }}
+                        style={{ marginLeft: "5rem" }}
                       >
                         {/* <p>Greenwave Solutions Pvt Ltd.</p>
                         <p>
@@ -630,18 +632,18 @@ const LogbookReportView = () => {
                       </div>
                       <div
                         className="FooterRightSide"
-                        style={{ marginRight: "2rem" }}
+                        style={{ marginRight: "5rem" }}
                       >
-                        <p>Task Name: {taskName} </p>
-                        <p>Job Id: {gridData[currentIndex].jobId} </p>
-                        <p>Activity Name: {activityName} </p>
-                        <p>Asset: {assetName} </p>
-                        <p>Activity Id: {gridData[currentIndex].activityId} </p>
+                        <Typography>Task Name: {taskName} </Typography>
+                        <Typography>Job Id: {gridData[currentIndex].jobId} </Typography>
+                        <Typography>Activity Name: {activityName} </Typography>
+                        <Typography>Asset: {assetName} </Typography>
+                        <Typography>Activity Id: {gridData[currentIndex].activityId} </Typography>
                       </div>
                     </div>
                     <Divider />
                     {gridData.length > 0 && (
-                      <div style={{ background: "#f7f7f7" }}>
+                      <div style={{ background: "#f7f7f7",display:"flex",justifyContent:"space-between",alignItems:"center" }}>
                         <IconButton
                           disabled={currentIndex === 0}
                           onClick={handlePrev}
@@ -666,11 +668,15 @@ const LogbookReportView = () => {
                 </>
               ) : (
                 <div>
-                  <Typography variant="h6" component="h6">
+                  {/* <Typography variant="h6" component="h6" sx={{padding:"1.2rem"}}>
                     No Logbook found between Date Range{" "}
                     {formatDateForMSSQL(fromDate)} and{" "}
                     {formatDateForMSSQL(toDate)}
-                  </Typography>
+                  </Typography> */}
+                  <Alert  sx={{padding:"1.2rem"}} severity="warning"> <AlertTitle>Warning</AlertTitle>
+                   No Logbook found between Date Range{" "}
+                    {formatDateForMSSQL(fromDate)} and{" "}
+                    {formatDateForMSSQL(toDate)}</Alert>
                 </div>
               )}
             </div>

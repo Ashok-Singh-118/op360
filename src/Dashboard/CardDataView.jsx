@@ -372,7 +372,7 @@ export default function CardDataView({ products, header }) {
                     <MuiTooltip title={activity.performer} placement="top">
                       <MuiAvatar
                         style={{
-                          backgroundColor: "#2196F3",
+                          backgroundColor: "#43a047",
                           color: "#ffffff",
                           width: 32,
                           height: 32,
@@ -383,7 +383,7 @@ export default function CardDataView({ products, header }) {
                         {getInitials(activity.performer)}
                       </MuiAvatar>
                     </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.65rem" }}>
+                    <Typography sx={{ fontSize: "0.65rem",color:"#43a047" }}>
                       Performer
                     </Typography>
                   </div>
@@ -400,7 +400,7 @@ export default function CardDataView({ products, header }) {
                     <MuiTooltip title={activity.approver} placement="top">
                       <MuiAvatar
                         style={{
-                          backgroundColor: "#2196F3",
+                          backgroundColor: "#ff1744",
                           color: "#ffffff",
                           width: 32,
                           height: 32,
@@ -411,7 +411,7 @@ export default function CardDataView({ products, header }) {
                         {getInitials(activity.approver)}
                       </MuiAvatar>
                     </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.65rem" }}>
+                    <Typography sx={{ fontSize: "0.65rem",color:"#ff1744" }}>
                       Reviewer
                     </Typography>
                   </div>
@@ -726,7 +726,7 @@ export default function CardDataView({ products, header }) {
                     <MuiTooltip title={activity.performer} placement="top">
                       <MuiAvatar
                         style={{
-                          backgroundColor: "#2196F3",
+                          backgroundColor: "#43a047",
                           color: "#ffffff",
                           width: 32,
                           height: 32,
@@ -737,7 +737,7 @@ export default function CardDataView({ products, header }) {
                         {getInitials(activity.performer)}
                       </MuiAvatar>
                     </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.65rem" }}>
+                    <Typography sx={{ fontSize: "0.72rem",color:"#43a047" }}>
                       Performer
                     </Typography>
                   </div>
@@ -754,7 +754,7 @@ export default function CardDataView({ products, header }) {
                     <MuiTooltip title={activity.approver} placement="top">
                       <MuiAvatar
                         style={{
-                          backgroundColor: "#2196F3",
+                          backgroundColor: "#ff1744",
                           color: "#ffffff",
                           width: 32,
                           height: 32,
@@ -765,7 +765,7 @@ export default function CardDataView({ products, header }) {
                         {getInitials(activity.approver)}
                       </MuiAvatar>
                     </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.65rem" }}>
+                    <Typography sx={{ fontSize: "0.72rem",color:"#ff1744" }}>
                       Reviewer
                     </Typography>
                   </div>
@@ -924,7 +924,7 @@ export default function CardDataView({ products, header }) {
                 item
                 xs={2}
               >
-                <Avatar
+                {/* <Avatar
                   label={avatarLabel}
                   style={{
                     backgroundColor: "#2196F3",
@@ -932,7 +932,22 @@ export default function CardDataView({ products, header }) {
                   }}
                   shape="circle"
                   data-pr-tooltip={tooltipText}
-                />
+                /> */}
+<MuiTooltip title={product?.approver} placement="top">
+                      <MuiAvatar
+                        style={{
+                          backgroundColor: "#2196F3",
+                          color: "#ffffff",
+                          width: 32,
+                          height: 32,
+                          fontSize: "1.05rem",
+                        }}
+                        shape="circle"
+                      >
+                        {getInitials(product?.approver)}
+                      </MuiAvatar>
+                    </MuiTooltip>
+
               </Grid>
               <Grid item xs={10}>
                 <Grid
@@ -1038,7 +1053,7 @@ export default function CardDataView({ products, header }) {
                     //   (activity) => activity.actvityStatus === "Started"
                     // )}
                     showIndicators={false}
-                    verticalViewPortHeight="220px"
+                    verticalViewPortHeight="240px"
                     orientation="vertical"
                   />
                 </div>
@@ -1301,10 +1316,10 @@ export default function CardDataView({ products, header }) {
                         <div
                           style={{
                             position: "relative",
-                            width: "122px",
-                            height: "122px",
+                            width: "150",
+                            height: "150",
                             marginLeft: "3rem",
-                            marginTop: "0.2rem",
+                            marginTop: "0.8rem",
                           }}
                         >
                           <div
@@ -1316,8 +1331,8 @@ export default function CardDataView({ products, header }) {
                             }}
                           >
                             <Gauge
-                              width={122}
-                              height={122}
+                              width={150}
+                              height={150}
                               innerRadius="90%"
                               value={pastActivitiesPercent}
                               startAngle={0}
@@ -1335,14 +1350,14 @@ export default function CardDataView({ products, header }) {
                           <div
                             style={{
                               position: "absolute",
-                              top: "19px",
+                              top: "20px",
                               left: "10px",
                               zIndex: 2,
                             }}
                           >
                             <Gauge
-                              width={85}
-                              height={85}
+                              width={110}
+                              height={110}
                               innerRadius="90%"
                               value={completedPercent}
                               startAngle={0}
@@ -1360,14 +1375,14 @@ export default function CardDataView({ products, header }) {
                           <div
                             style={{
                               position: "absolute",
-                              top: "52px",
+                              top: "66px",
                               left: "0px",
                               zIndex: 2,
                             }}
                           >
                             <Typography
                               sx={{
-                                fontSize: "0.7rem",
+                                fontSize: "0.85rem",
                                 marginBottom: "0.5rem",
                               }}
                             >
@@ -1376,12 +1391,12 @@ export default function CardDataView({ products, header }) {
                           </div>
                         </div>
                         <Typography
-                          sx={{ fontSize: "0.75rem", marginBottom: "0.5rem" }}
+                          sx={{ fontSize: "0.75rem", margin: "1.5rem" }}
                         >
                           Actual vs Plan
                         </Typography>
                       </Grid>
-                      <Grid sx={{ padding: "1.55rem",}} item xs={12}></Grid>
+                       <Grid sx={{ padding: "0.57rem",}} item xs={12}></Grid> 
                     </Grid>
                   </div>
                 </div>
@@ -1568,15 +1583,29 @@ export default function CardDataView({ products, header }) {
                 item
                 xs={2}
               >
-                <Avatar
+                {/* <Avatar
                   label={avatarLabel}
                   style={{
-                    backgroundColor: "#2196F3",
+                    backgroundColor: "red",
                     color: "#ffffff",
                   }}
                   shape="circle"
                   data-pr-tooltip={tooltipText}
-                />
+                /> */}
+                <MuiTooltip title={product?.approver} placement="top">
+                      <MuiAvatar
+                        style={{
+                          backgroundColor: "#2196F3",
+                          color: "#ffffff",
+                          width: 32,
+                          height: 32,
+                          fontSize: "1.05rem",
+                        }}
+                        shape="circle"
+                      >
+                        {getInitials(product?.approver)}
+                      </MuiAvatar>
+                    </MuiTooltip>
               </Grid>
               <Grid item xs={10}>
                 <Grid
@@ -1682,7 +1711,7 @@ export default function CardDataView({ products, header }) {
                     //   (activity) => activity.actvityStatus === "Started"
                     // )}
                     showIndicators={false}
-                    verticalViewPortHeight="338px"
+                    verticalViewPortHeight="345px"
                     orientation="vertical"
                   />
                 </div>
@@ -1692,7 +1721,7 @@ export default function CardDataView({ products, header }) {
                   style={{
                     background: "#f5f5f5",
                     borderRadius: "0.5rem",
-                    marginTop: "0.5rem",
+                    marginTop: "0.4rem",
                     boxShadow:
                       "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
                   }}
@@ -2004,7 +2033,7 @@ export default function CardDataView({ products, header }) {
                           <div
                             style={{
                               position: "absolute",
-                              top: "52px",
+                              top: "54px",
                               left: "0px",
                               zIndex: 2,
                             }}
@@ -2020,7 +2049,7 @@ export default function CardDataView({ products, header }) {
                           </div>
                         </div>
                         <Typography
-                          sx={{ fontSize: "0.75rem", marginBottom: "0.5rem" }}
+                          sx={{ fontSize: "0.75rem", margin: "0.52rem 0" }}
                         >
                           Actual vs Plan
                         </Typography>

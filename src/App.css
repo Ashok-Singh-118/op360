@@ -196,7 +196,10 @@ background-color: rgb(255, 0, 0) !important;
   border-color: #ff1744 !important;
   color: white !important;
 }
-
+/* Dropdown Set Max Height */
+.setMaxHeight.MuiList-root-MuiMenu-list{
+  background: red !important;
+}
 
 /* MenuBar Style */
 .MuiListItem-root{
