@@ -1299,6 +1299,7 @@ const handleFilterChange=(row,index,radioValue)=>
           className="w-full"  value={row.assetName}  onChange={(event) => handleAssetChange(event, row, index)}
             placeholder="Select Asset" filter options={row.assetNameList} 
             invalid={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
+            disabled={row.assetIDList.length===0}
           />
                 </StyledTableCell>
               </StyledTableRow>

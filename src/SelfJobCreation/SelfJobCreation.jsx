@@ -516,7 +516,8 @@ export default function SelfJobCreation() {
         "",
         currentLogbookInfo.formName,
         currentLogbookInfo.versionNumber,
-        new Date()
+        dayjs().format("DD-MM-YYYY HH:mm:ss")
+
       );
       navigate(
         "/workflow/LogbookForm"

@@ -1230,7 +1230,7 @@ console.log("All jobs pushed successfully:", pushedData);
       "YYYY-MM-DDTHH:mm:ss.SSSZ"
     );
     copyJob.jobID = "J" + dayjs().format("YYYYMMDDTHHmmssSSS");
-    copyJob.jobName=copyJob.jobName+jobcount
+    copyJob.jobName=copyJob.jobName+'_'+jobcount//*since  the jobname should be unique
     console.log(
       "copyJob after just changing the main start and stop : ",
       copyJob

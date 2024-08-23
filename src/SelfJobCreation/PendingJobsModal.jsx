@@ -215,7 +215,9 @@ export default function PendingJobsModal({
                                 ,pendingJobDetailsForSelectedAsset.remarks
                                 ,pendingJobDetailsForSelectedAsset.formname
                                 ,pendingJobDetailsForSelectedAsset.logbookversion
-                                ,new Date()
+                                // ,new Date()
+                                ,dayjs().format("DD-MM-YYYY HH:mm:ss")
+
                                
                               )
                 navigate("/workflow/LogbookForm"
@@ -281,9 +283,15 @@ export default function PendingJobsModal({
                                 ,pendingJobDetailsForSelectedAsset.remarks
                                 ,pendingJobDetailsForSelectedAsset.formname
                                 ,pendingJobDetailsForSelectedAsset.logbookversion
-                                ,pendingJobDetailsForSelectedAsset.activitystarttime
-                                ,pendingJobDetailsForSelectedAsset.activityendtime
-                                ,pendingJobDetailsForSelectedAsset.reviewstarttime
+                                ,pendingJobDetailsForSelectedAsset.activitystarttime 
+                                ? dayjs(pendingJobDetailsForSelectedAsset.activitystarttime).format("DD-MM-YYYY HH:mm:ss")
+                                : null
+                                ,pendingJobDetailsForSelectedAsset.activityendtime 
+                                ? dayjs(pendingJobDetailsForSelectedAsset.activityendtime).format("DD-MM-YYYY HH:mm:ss")
+                                : null
+                                ,pendingJobDetailsForSelectedAsset.reviewstarttime 
+                                ? dayjs(pendingJobDetailsForSelectedAsset.reviewstarttime).format("DD-MM-YYYY HH:mm:ss")
+                                : null
                               )
          navigate("/workflow/LogbookForm"
         //   , {
