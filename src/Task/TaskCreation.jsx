@@ -461,12 +461,12 @@ export default function TaskCreation({ dbTaskDetails }) {
       const abbrTooLong = activityAbbr.length > 6;
 
       // Check if the activityName or activityAbbr already exists in the activityList
-      const nameExists = activityList.some(
+      const nameExists = activityList?.some(
         (activity) =>
           activity.activityName &&
           activity.activityName.toLowerCase() === activityName.toLowerCase()
       );
-      const abbrExists = activityList.some(
+      const abbrExists = activityList?.some(
         (activity) =>
           activity.activityAbrv &&
           activity.activityAbrv.toLowerCase() === activityAbbr.toLowerCase()
@@ -1323,7 +1323,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         ? assetLogbookData[0]?.groups
         : typeof assetLogbookData[0]?.groups === "string"
         ? assetLogbookData[0]?.groups.split(", ")
-        : "";
+        : [];
 
       const newActivity = {
         taskId: taskDetails.taskId,
@@ -1553,7 +1553,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         ? assetLogbookData[0]?.groups
         : typeof assetLogbookData[0]?.groups === "string"
         ? assetLogbookData[0]?.groups.split(", ")
-        : "";
+        : [];
 
       const updatedActivity = {
         taskId: taskDetails.taskId,
@@ -1646,7 +1646,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setsnackbarSeverity("success");
 
       setTaskDetails();
-      setActivityList();
+      setActivityList([]);
       setShowCreation(false);
     } else {
       setSnackbarOpen(true);
