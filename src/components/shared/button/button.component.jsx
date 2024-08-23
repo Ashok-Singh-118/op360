@@ -11,6 +11,7 @@ export default function CustomButton({
   color,
   endIcon,
   disabled,
+  startIcon
 }) {
   return (
     <Button
@@ -21,6 +22,7 @@ export default function CustomButton({
       id={id}
       color={color}
       endIcon={endIcon}
+      startIcon={startIcon}
       disabled={disabled}
     >
       {buttontext}

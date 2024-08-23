@@ -103,12 +103,13 @@ export default function AddOrUpdateUser() {
   const [isGroupOrDepartmentEdit, setIsGroupOrDepartmentEdit] = useState(0); //1 means group ,2 means department
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const location = useLocation();
-  const env_userId=process.env.REACT_APP_USERID;
+  const env_userId = process.env.REACT_APP_USERID;
+  const env_tenantId = process.env.REACT_APP_TENANTID;
   const user = sessionStorage.getItem(env_userId);
   const current_Admin = decryptTokenId(user);
   const currentDate = dayjs().format("YYYY-MM-DD HH:mm:ss.SSS");
   // const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS');
-  const encryptedTenant = sessionStorage.getItem("tenantId");
+  const encryptedTenant = sessionStorage.getItem(env_tenantId);
   const tenant = decryptTokenId(encryptedTenant);
   const navigate = useNavigate();
 
@@ -317,13 +318,16 @@ export default function AddOrUpdateUser() {
     console.log("Tab 1 was valid ? ", validTab1);
     console.log("Current User Details : ", userDetails);
 
-    if(currentTab===4 && userDetails.workFlowHomePage===''&&userDetails.allotedPages.length>0)
-      {
-        setSnackbarSeverity("error");
-        setSnackbarMessage("Select a Homepage !");
-        setSnackbarOpen(true);
-        return;
-      }
+    if (
+      currentTab === 4 &&
+      userDetails.workFlowHomePage === "" &&
+      userDetails.allotedPages.length > 0
+    ) {
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Select a Homepage !");
+      setSnackbarOpen(true);
+      return;
+    }
 
     if (validTab1 && !hasDataExistsTrueProperty) {
       setTabValue(nextTab.toString());
@@ -335,12 +339,10 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-   
-
     // if(currentTab===1 && validTab1)
     // {
     //   setTabValidations(true)
-    console.log('Previous Tab : ',currentTab)
+    console.log("Previous Tab : ", currentTab);
     setTabValue(nextTab.toString());
     // return;
     // }
@@ -2174,7 +2176,9 @@ export default function AddOrUpdateUser() {
               }}
             >
               <div>
-                <Typography style={{marginBottom: "0.4rem"}}>OP360 Homepage</Typography>
+                <Typography style={{ marginBottom: "0.4rem" }}>
+                  OP360 Homepage
+                </Typography>
                 <Dropdown
                   className="w-full md:w-16rem"
                   value={userDetails.workFlowHomePage}
@@ -2189,12 +2193,17 @@ export default function AddOrUpdateUser() {
                     value: item.page,
                   }))}
                   placeholder="Select an OP360 Homepage"
-                  invalid={userDetails.workFlowHomePage==='' && userDetails.allotedPages.length>0}
+                  invalid={
+                    userDetails.workFlowHomePage === "" &&
+                    userDetails.allotedPages.length > 0
+                  }
                 />
               </div>
               <br />
               <div>
-                <Typography style={{marginBottom: "0.4rem"}}>G360 Homepage</Typography>
+                <Typography style={{ marginBottom: "0.4rem" }}>
+                  G360 Homepage
+                </Typography>
                 <Dropdown
                   className="w-full md:w-16rem"
                   value={userDetails.g360HomePage}
@@ -2430,7 +2439,7 @@ export default function AddOrUpdateUser() {
               icon="pi pi-arrow-left"
               severity="secondary"
               onClick={handleBack}
-              disabled={tabValue === "1" }
+              disabled={tabValue === "1"}
             />
           )}
           {tabValue !== "5" && (
@@ -2443,7 +2452,7 @@ export default function AddOrUpdateUser() {
               variant="contained"
               color="primary"
               onClick={handleChange}
-              disabled={tabValue === "5"|| userDetails.userId===''}
+              disabled={tabValue === "5" || userDetails.userId === ""}
             />
           )}
         </div>

@@ -48,7 +48,7 @@ export default function TaskReviewer() {
         },
       };
       const REACT_APP_USERID = process.env.REACT_APP_USERID;
-      await fetch(
+     const finalReview= await fetch(
         `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`,
         options
       )
@@ -69,7 +69,7 @@ export default function TaskReviewer() {
                 )
               : [];
 
-          console.log(filteredTask);
+          console.log("my Data : ",filteredTask);
 
           setAllTasks(filteredTask);
           setDataLoading(false);

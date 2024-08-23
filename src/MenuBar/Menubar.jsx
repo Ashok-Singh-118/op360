@@ -175,19 +175,19 @@ export default function MiniDrawer({ children }) {
     jobreviewercount()
     fetchUserDetailsByUserId();
   }, []);
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      fetchData();
-    alReportsSize();
-    fetchActivitiesCount();
-    fetchJobsCount();
-    taskreviewcount();
-    activityreviewercount()
-    jobreviewercount()
-    fetchUserDetailsByUserId();
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  // React.useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     fetchData();
+  //   alReportsSize();
+  //   fetchActivitiesCount();
+  //   fetchJobsCount();
+  //   taskreviewcount();
+  //   activityreviewercount()
+  //   jobreviewercount()
+  //   fetchUserDetailsByUserId();
+  //   }, 5000);
+  //   return () => clearInterval(interval);
+  // }, []);
   
   //Functions
   const fetchUserDetailsByUserId = async () => {

@@ -526,23 +526,23 @@ const LogbookReportView = () => {
                   <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
                     <Grid xs={3}>
                       <p>
-                        Version Nuddmber:{" "}
+                        Version Number:{" "}
                         <span>{gridData[currentIndex].formversion}</span>
                       </p>
                     </Grid>
                     <Grid xs={3}>
-                      <p>Format id: {formatId}</p>
+                      <p>Format Id: {formatId}</p>
                     </Grid>
                     <Grid xs={3}>
-                      <p>Document id: {documentId}</p>
+                      <p>Document Id: {documentId}</p>
                     </Grid>
                     <Grid xs={3}>
                       <p>
-                        Time Stamp:{" "}
+                        Timestamp:{" "}
                         {new Date(gridData[currentIndex].transactionTimestamp)
                           .toISOString()
                           .replace("T", " ")
-                          .substring(0, 19)}
+                          .substring(0, 16)}
                       </p>
                     </Grid>
                   </Grid>

@@ -130,9 +130,11 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
           filterDisplay="menu"
           header={header}
           value={data}
+          stripedRows
           resizableColumns
           columnResizeMode="fit"
           removableSort
+          paginator rows={5} //rowsPerPageOptions={[5, 10, 25, 50]}
         >
           {groupBy === "User" && (
             <Column
@@ -168,16 +170,28 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
           ></Column>
           <Column
             field="activityStartTime"
-            header="Activity Start Time"
-            body={(rowData) => renderDateTime(rowData.activityStartTime)}
-            sortable
+            header="Activity Start Time vs Stop Time"
+            //body={(rowData) => renderDateTime(rowData.activityStartTime)}
+            body={(rowData) => {
+              return(
+                <>
+        <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+          {renderDateTime(rowData.activityStartTime)}
+        </p>
+        <p style={{ margin: 0, padding: 0 }}>
+          {renderDateTime(rowData.activityStoptime)}
+        </p>{" "}
+      </>
+              )
+            }}
+            //sortable
           ></Column>
-          <Column
+          {/* <Column
             field="activityStoptime"
             header="Activity Stop Time"
             body={(rowData) => renderDateTime(rowData.activityStoptime)}
             sortable
-          ></Column>
+          ></Column> */}
           <Column
             field="jobElapsedTime"
             header="Elapsed Time"

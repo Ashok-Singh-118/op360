@@ -10,6 +10,7 @@ import {
   Fab,
   Typography,
 } from "@mui/material";
+import { TabView, TabPanel } from "primereact/tabview";
 
 import ActivityReviewTable from "./ActivityReviewTable";
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
@@ -55,7 +56,7 @@ export default function ActivityReviewer() {
   const [showpipispinner, setShowpipispinner] = useState(true);
   const [isDisabled, setDisabled] = useState([]);
   const [renderTrigger, setRenderTrigger] = useState(0);
-  const [isActivityReviewer, setIsActivityReviewer] = useState(true);
+  const [isActivityReviewer, setIsActivityReviewer] = useState(0);
 
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
@@ -100,7 +101,7 @@ export default function ActivityReviewer() {
   }, []);
 
   return (
-    <div>
+    <Container>
       {showpipispinner && (
         <div
           style={{
@@ -115,97 +116,39 @@ export default function ActivityReviewer() {
       )}
       {!showpipispinner && (
         <Container maxWidth="xl" style={{ padding: "0 !important" }}>
-          <Grid container sx={{ padding: "0 !important" }}>
-            <Grid container spacing={5} style={{ padding: "0 !important" }}>
-              <Grid item xs={12} mt={2}>
-                <Container maxWidth="lg" style={{ padding: "0 !important" }}>
-                  <Paper
-                    elevation={4}
-                    sx={{
-                      display: "flex",
-                      justifyContent: "center",
-                      //height: "10vh",
-                      alignItems: "center",
-                    }}
-                  >
-                    {/* <Typography
-                variant="body1"
-                fontWeight="bold"
-                sx={{ fontFamily: "Arial, sans-serif" }}
-              >
-                Activities To Review
-              </Typography> */}
-                  </Paper>
-                  {isActivityReviewer && (
-                    <Paper elevation={1}>
-                      <ActivityReviewTable
-                        renderTrigger={renderTrigger}
-                        setRenderTrigger={setRenderTrigger}
-                        filter={filter}
-                        setFilter={setFilter}
-                        rows={jobs}
-                        isDisabled={isDisabled}
-                        setDisabled={setDisabled}
-                      />
-                    </Paper>
-                  )}
-                </Container>
-                <Container maxWidth="lg" style={{ marginTop: 30 }}>
-                  <Paper
-                    elevation={4}
-                    sx={{
-                      display: "flex",
-                      justifyContent: "center",
-                      //height: "10vh",
-                      alignItems: "center",
-                    }}
-                  >
-                    {/* <Typography
-                variant="body1"
-                fontWeight="bold"
-                sx={{ fontFamily: "Arial, sans-serif" }}
-              >
-                Activities To Review
-              </Typography> */}
-                  </Paper>
-                  {isActivityReviewer===false &&
-                  <Paper elevation={1}>
-                    <SelfJobTable
-                      renderTrigger={renderTrigger}
-                      setRenderTrigger={setRenderTrigger}
-                      filter={selfjobfilter}
-                      setFilter={setSelfjobfilter}
-                      rows={selfjobs}
-                      isDisabled={isDisabled}
-                      setDisabled={setDisabled}
-                    />
-                  </Paper>
-}
-                </Container>
-              </Grid>
-            </Grid>
-          </Grid>
-          <Fab
-            size="medium"
-            color="primary"
-            variant="extended"
-            sx={{
-              position: "fixed",
-              right: "3%",
-              bottom: "8%",
-            }}
-            onClick={() => {
-              setIsActivityReviewer(!isActivityReviewer);
-            }}
+          <TabView
+            activeIndex={isActivityReviewer}
+            onTabChange={(e) => setIsActivityReviewer(e.index)}
           >
-            {isActivityReviewer === true ? (
-              <Typography>Review Self Job</Typography>
-            ) : (
-              <Typography>Review Activities</Typography>
-            )}
-          </Fab>
+            <TabPanel header="Activities To Review">
+              <Paper elevation={1}>
+                <ActivityReviewTable
+                  renderTrigger={renderTrigger}
+                  setRenderTrigger={setRenderTrigger}
+                  filter={filter}
+                  setFilter={setFilter}
+                  rows={jobs}
+                  isDisabled={isDisabled}
+                  setDisabled={setDisabled}
+                />
+              </Paper>
+            </TabPanel>
+            <TabPanel header="Self Jobs To Review">
+              <Paper elevation={1}>
+                <SelfJobTable
+                  renderTrigger={renderTrigger}
+                  setRenderTrigger={setRenderTrigger}
+                  filter={selfjobfilter}
+                  setFilter={setSelfjobfilter}
+                  rows={selfjobs}
+                  isDisabled={isDisabled}
+                  setDisabled={setDisabled}
+                />
+              </Paper>
+            </TabPanel>
+          </TabView>
         </Container>
       )}
-    </div>
+    </Container>
   );
 }
