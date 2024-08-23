@@ -2528,7 +2528,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <TextField
                           id="outlined-basic"
                           style={{ marginTop: "10px" }}
-                          label="Activity Abbreviation"
+                          label="Activity Identifier"
                           variant="outlined"
                           required
                           error={abbrError}
