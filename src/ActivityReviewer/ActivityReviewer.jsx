@@ -67,6 +67,7 @@ export default function ActivityReviewer() {
   const countActivitiesAndSelfJobs=()=>{
     let activitycount=0
     let selfjobcount=selfjobs?.length
+    console.log("Self job count::",selfjobcount)
     jobs?.map((job)=>activitycount=activitycount+job?.task?.activityList?.length)
     return {activitycount,selfjobcount}
   }
@@ -147,7 +148,7 @@ export default function ActivityReviewer() {
             </TabPanel>
             <TabPanel
               header={
-                <Badge badgeContent={countActivitiesAndSelfJobs.selfjobcount}>
+                <Badge badgeContent={countActivitiesAndSelfJobs().selfjobcount} color="info">
                   <Typography>Self Jobs To Review</Typography>
                 </Badge>
               }
