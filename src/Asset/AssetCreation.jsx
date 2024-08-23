@@ -20,7 +20,7 @@ import { Toast } from "primereact/toast";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CircularProgress from "@mui/material/CircularProgress";
 import HomeIcon from "@mui/icons-material/Home";
-
+//import AddCircleIcon from '@mui/icons-material/AddCircle';
 import AddIcon from "@mui/icons-material/Add";
 import {
   Button,
@@ -1637,8 +1637,10 @@ export default function AssetCreation({
                                     disabled={loading}
                                     display="chip"
                                     filter
+                                    fullWidth
                                     placeholder="Select Groups"
-                                    className="w-full md:w-20rem"
+                                   // className="w-140rem"
+                                   style={{width:"31.5rem"}}
                                   />
                                   {!loading ? <></> : <CircularProgress />}
                                 </div>
@@ -1655,7 +1657,8 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a Category"
-                                  className="w-full md:w-14rem"
+                                   //className="w-14rem"
+                                   style={{width:"31.5rem"}}
                                 />
 
                                 {/* {departmentList} */}
@@ -1690,7 +1693,8 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a unit"
-                                  className="w-full md:w-14rem"
+                                   //className="w-14rem"
+                                   style={{width:"31.5rem"}}
                                 />
                                 <br />
                                 <br />
@@ -1736,15 +1740,15 @@ export default function AssetCreation({
                                 />
                                 <br />
                                 <br />
-                                <div>
+                                {/* <div>
                                   <input
                                     type="file"
                                     accept="image/*"
                                     onChange={handleImageChange}
                                   />
-                                </div>
+                                </div> */}
 
-                                {selectedImage && (
+                                {/* {selectedImage && (
                                   <div className="image-preview">
                                     Preview:
                                     <br />
@@ -1755,8 +1759,8 @@ export default function AssetCreation({
                                       alt="Preview"
                                     />
                                   </div>
-                                )}
-                                <br />
+                                )} */}
+                                
                                 <br />
                                 <CustomButton
                                   className="button"
@@ -1764,11 +1768,11 @@ export default function AssetCreation({
                                   color="primary"
                                   onClick={handleChildNodeAdd}
                                   buttontext={"Add Asset"}
+                                  startIcon=<AddCircleIcon/>
                                 ></CustomButton>
                               </Box>
                               <br />
-                              <br />
-                              <br />
+                            
                             </center>
                           </Dialog>
                         </div>
