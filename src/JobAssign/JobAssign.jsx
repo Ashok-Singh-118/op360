@@ -458,7 +458,7 @@ const JobAssign = () => {
         dayjs().format("YYYY-MM-DD") === dateselected.startStr
       );
       if (dayjs().format("YYYY-MM-DD") === dateselected.startStr)
-        setFromdate(new Date(dayjs()));
+        setFromdate(new Date(dayjs().add(2,'minute')));
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
       //   title,
@@ -752,7 +752,7 @@ const JobAssign = () => {
     );
     const updatedCopyActivityDetailsObject =
       currentCopyActivityDetailsObject.map((item) => {
-        const { filterSelection, groupWiseList, departmentWiseList, ...rest } =
+        const { filterSelection, groupWiseList, departmentWiseList,performerAvlReasons, ...rest } =
           item;
         return rest;
       }); //! this is necessary to remove the property which was used in the ActivityDetails  page
@@ -902,9 +902,9 @@ const JobAssign = () => {
       // const assetunAvailable = currentActivityDetailsObject.find(
       //   (data) => data.assetAvailable === false
       // );//* Wheteher the asset is available or not it should be involved
-      const performerunAvailable = currentActivityDetailsObject.find(
-        (data) => data.available === false
-      );
+      // const performerunAvailable = currentActivityDetailsObject.find(
+      //   (data) => data.available === false
+      // );
 
       const isBlankPerformerAvailable = currentActivityDetailsObject.find(
         (data) => data?.groupOrDept === false && data.performer === ""
@@ -917,26 +917,30 @@ const JobAssign = () => {
       console.log("isBlankPerformerAvailable ? ", isBlankPerformerAvailable);
       console.log("isBlankGroupOrDept ? ", isBlankGroupOrDept);
       // console.log('isBlankDepartment ? ',isBlankDepartment)
-
-      if (isBlankPerformerAvailable || isBlankGroupOrDept || blankapprover) {
+      //* Even if the performer is unavailable it will be allowed oto perform | usecase when the performer is associated with multiple projects
+      if (isBlankPerformerAvailable || isBlankGroupOrDept || blankapprover || blankasset) {
         setValidationForActivityDetails(true);
+        // setValidationForActivityDetails(true); //The asset check is done but if and only if list of assets are there or not
+        setSeverityType("error");
+        setSeverityText("Fill the required fields!");
+        setSnackbarOpen(true);
         return;
       }
       // else if (assetunAvailable || (isBlankPerformerAvailable&& performerunAvailable) ){
-      else if (isBlankPerformerAvailable && performerunAvailable) {
-        setSeverityType("error");
-        // setSeverityText("Asset or Performer Not Available !");
-        setSeverityText(" Performer Not Available !");
+      // else if (isBlankPerformerAvailable && performerunAvailable) {
+      //   setSeverityType("error");
+      //   // setSeverityText("Asset or Performer Not Available !");
+      //   setSeverityText(" Performer Not Available !");
 
-        setSnackbarOpen(true);
-        return;
-      } else if (blankasset) {
-        setValidationForActivityDetails(true); //The asset check is done but if and only if list of assets are there or not
-        setSeverityType("error");
-        setSeverityText("Asset should be selected!");
-        setSnackbarOpen(true);
-        return;
-      }
+      //   setSnackbarOpen(true);
+      //   return;
+      // } else if (blankasset) {
+      //   setValidationForActivityDetails(true); //The asset check is done but if and only if list of assets are there or not
+      //   setSeverityType("error");
+      //   setSeverityText("Asset should be selected!");
+      //   setSnackbarOpen(true);
+      //   return;
+      // }
       // } else {
       //   console.log(
       //     "Toggle is unchecked, the validations for performer will now not be active "
@@ -1127,12 +1131,12 @@ const JobAssign = () => {
 
       //}
     }
-    console.log('finalRepeatableJobsArray : ',finalRepeatableJobsArray)
-    if(finalRepeatableJobsArray.includes(null))
-    {
-      console.error("Job cannot be assigned because some of the performers are not available")
-      return false;
-    }
+    // console.log('finalRepeatableJobsArray : ',finalRepeatableJobsArray)
+    // if(finalRepeatableJobsArray.includes(null))
+    // {
+    //   console.error("Job cannot be assigned because some of the performers are not available")
+    //   return false;
+    // }
     finalRepeatableJobsArray.unshift(finalJob);
     //ask what happens if the user selects a repeat till that doesn't meet the target date to feed all the activities
     //whether i would create until that last activity of the job
@@ -1140,27 +1144,54 @@ const JobAssign = () => {
     // whether i ask the user to provide more repeat till
     // console.log('Repeatable Jobs Time array => ',JobScheduledDateTimeList)
     console.log("Final Jobs for Push : ", finalRepeatableJobsArray);
-    let count = 0;
+    // let count = 0;
+    // let pushedData = null;
+    // try {
+    //   pushedData = await Promise.all(
+    //     finalRepeatableJobsArray.map(async (data) => {
+    //       try {
+    //         const success = await updateJobAndActivity(data);
+    //         if (success?.status === 200) {
+    //           console.log("Job Saved Successfully");
+    //           return data;
+    //         }
+    //       } catch (error) {
+    //         console.error("Error saving job:", error);
+    //         return null;
+    //         // throw error;
+    //       }
+    //     })
+    //   );
+    // } catch (e) {
+    //   console.log("Error in pushing jobs to the database," + e);
+    // }
     let pushedData = null;
-    try {
-      pushedData = await Promise.all(
-        finalRepeatableJobsArray.map(async (data) => {
-          try {
-            const success = await updateJobAndActivity(data);
-            if (success?.status === 200) {
-              console.log("Job Saved Successfully");
-              return data;
-            }
-          } catch (error) {
-            console.error("Error saving job:", error);
-            return null;
-            // throw error;
-          }
-        })
-      );
-    } catch (e) {
-      console.log("Error in pushing jobs to the database," + e);
-    }
+try {
+  pushedData = await Promise.all(
+    finalRepeatableJobsArray.map(async (data) => {
+      try {
+        const success = await updateJobAndActivity(data);
+        if (success?.status === 200) {
+          console.log("Job Saved Successfully");
+          return data;
+        } else {
+          throw new Error(`Job failed to save: ${JSON.stringify(data)}`);
+        }
+      } catch (error) {
+        console.error("Error saving job:", error);
+        throw error; // Rethrow the error to be caught in the outer catch block
+      }
+    })
+  );
+} catch (e) {
+  console.error("Error in pushing jobs to the database:", e);
+  // throw new Error("One or more jobs failed to push to the database.");
+  console.error("One or more jobs failed to push to the database.")
+  return false;
+}
+
+console.log("All jobs pushed successfully:", pushedData);
+
 
     console.log(pushedData.length, finalRepeatableJobsArray?.length);
      if (pushedData.length=== finalRepeatableJobsArray.length) {
@@ -1239,7 +1270,7 @@ const JobAssign = () => {
 //     console.log("performersAvailabilityCheck includes false",performersAvailabilityCheck)
 //     return null;
 //   }
-const performersAvailabilityCheck = [];
+// const performersAvailabilityCheck = [];
 const newActivityList = await Promise.all(copyJob.task.activityList.map(async (data) => {
     const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
     const endTime = current_starttime
@@ -1247,17 +1278,17 @@ const newActivityList = await Promise.all(copyJob.task.activityList.map(async (d
         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
     current_starttime = current_starttime.add(data.duration, "minute");
     
-    const isCurrentActivityGroupOrDept = data.groupOrDept;
-    if (!isCurrentActivityGroupOrDept) { // i.e., the currentActivity is not group or dept
-      const formattedStart=dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS")
-      const formattedStop=dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS")
-        const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
-        console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
+    // const isCurrentActivityGroupOrDept = data.groupOrDept;
+    // if (!isCurrentActivityGroupOrDept) { // i.e., the currentActivity is not group or dept
+    //   const formattedStart=dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS")
+    //   const formattedStop=dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS")
+        // const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
+        // console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
         
-        if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
-            performersAvailabilityCheck.push(false);
-        }
-    }
+        // if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
+        //     performersAvailabilityCheck.push(false);
+        // }
+    // }
 
     return {
         ...data,
@@ -1269,11 +1300,11 @@ const newActivityList = await Promise.all(copyJob.task.activityList.map(async (d
 console.log("newActivityList:", newActivityList);
 copyJob.task.activityList = newActivityList;
 
-console.log('performersAvailabilityCheck:', performersAvailabilityCheck, performersAvailabilityCheck.length, performersAvailabilityCheck.includes(false));
-if (performersAvailabilityCheck.includes(false)) {
-    console.log("performersAvailabilityCheck includes false", performersAvailabilityCheck);
-    return null;
-}
+// console.log('performersAvailabilityCheck:', performersAvailabilityCheck, performersAvailabilityCheck.length, performersAvailabilityCheck.includes(false));
+// if (performersAvailabilityCheck.includes(false)) {
+//     console.log("performersAvailabilityCheck includes false", performersAvailabilityCheck);
+//     return null;
+// }
 
     return copyJob;
   };
@@ -1288,7 +1319,7 @@ if (performersAvailabilityCheck.includes(false)) {
       console.log("From Date  should not be in past ! ");
       setSeverityText(
         "Job can't be assigned in past ! Selected Time : " +
-          fromdate.format("YYYY-MM-DD HH:mm")
+          dayjs(fromdate).format("YYYY-MM-DD HH:mm")
       );
       setSeverityType("error");
       setSnackbarOpen(true);
