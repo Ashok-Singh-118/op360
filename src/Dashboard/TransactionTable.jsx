@@ -11,8 +11,20 @@ export default function TransactionTable({ jobId, activityId }) {
     const fetchData = async () => {
       try {
         const tenantId = getTenantID();
-        const response = await fetch(
+        console.log(
+          "Transaction API : ",
           `${process.env.REACT_APP_DASHBOARDAPI}/dashboard/fetchTransaction/${tenantId}?jobId=${jobId}&activityId=${activityId}`
+        );
+        const response = await fetch(
+          `${process.env.REACT_APP_DASHBOARDAPI}/dashboard/fetchTransaction/${tenantId}?jobId=${jobId}&activityId=${activityId}`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+              // Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            },
+          }
         );
         const jsonData = await response.json();
         setData(jsonData);
@@ -40,10 +52,12 @@ export default function TransactionTable({ jobId, activityId }) {
   return (
     <div className="datatable">
       <DataTable
+        showGridlines
         value={data}
+        removableSort
         className="UserInfoTableStyle dataTableStyle HeaderColor"
       >
-        <Column field="transactionid" header="Transaction ID" />
+        <Column sortable field="transactionid" header="Transaction ID" />
         <Column field="remarks" header="Remarks" />
         <Column field="userRemaks" header="User Remarks" />
       </DataTable>
