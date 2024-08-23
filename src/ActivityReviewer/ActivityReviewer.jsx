@@ -9,6 +9,7 @@ import {
   CircularProgress,
   Fab,
   Typography,
+  Badge,
 } from "@mui/material";
 import { TabView, TabPanel } from "primereact/tabview";
 
@@ -63,7 +64,12 @@ export default function ActivityReviewer() {
     console.log("Path in performer:", currentPathName);
     if (!allotedPages.includes(currentPathName)) navigate("/restricted");
   };
-
+  const countActivitiesAndSelfJobs=()=>{
+    let activitycount=0
+    let selfjobcount=selfjobs?.length
+    jobs?.map((job)=>activitycount=activitycount+job?.task?.activityList?.length)
+    return {activitycount,selfjobcount}
+  }
   const fetchData = async () => {
     try {
       const response = await getActivitiesToReview(reviewer);
@@ -120,7 +126,13 @@ export default function ActivityReviewer() {
             activeIndex={isActivityReviewer}
             onTabChange={(e) => setIsActivityReviewer(e.index)}
           >
-            <TabPanel header="Activities To Review">
+            <TabPanel
+              header={
+                <Badge badgeContent={countActivitiesAndSelfJobs().activitycount} color="info">
+                  <Typography>Activities To Review</Typography>
+                </Badge>
+              }
+            >
               <Paper elevation={1}>
                 <ActivityReviewTable
                   renderTrigger={renderTrigger}
@@ -133,7 +145,13 @@ export default function ActivityReviewer() {
                 />
               </Paper>
             </TabPanel>
-            <TabPanel header="Self Jobs To Review">
+            <TabPanel
+              header={
+                <Badge badgeContent={countActivitiesAndSelfJobs.selfjobcount}>
+                  <Typography>Self Jobs To Review</Typography>
+                </Badge>
+              }
+            >
               <Paper elevation={1}>
                 <SelfJobTable
                   renderTrigger={renderTrigger}
