@@ -264,12 +264,14 @@ export default function AddOrUpdateUser() {
   const checkTabVablidationsforFirstTab = () => {
     console.log("checkTabVablidationsforFirstTab() called");
     console.log("Current User Details : ", userDetails);
-    console.log("Current Group : ", userDetails.department.length);
+    console.log("Current Group : ", userDetails?.department?.length);
 
     if (
       userDetails.userId.length === 0 ||
       userDetails.userName.length === 0 ||
       // || userDetails.phone.length===0
+      !userDetails.department ||
+      !userDetails.group ||
       userDetails.group.length === 0 ||
       userDetails.department.length === 0 ||
       !validateEmail(userDetails.userId)
@@ -569,6 +571,8 @@ export default function AddOrUpdateUser() {
           .add(currentUser.passwordExpiryDuration, "day")
           .format("YYYY-MM-DD HH:mm:ss.SSS");
     }
+
+    currentUser.department=currentUser.department??createDepartment("","",tenant)
 
     console.log("Final User : ", currentUser);
     const success = await saveUser(currentUser);
@@ -1294,11 +1298,12 @@ export default function AddOrUpdateUser() {
               <br />
               <Grid container spacing={2}>
                 <Grid xs={4}>
-                  <Typography>User Departments </Typography>
+                  <Typography>User Department </Typography>
                 </Grid>
                 <Grid xs={6}>
                   <Dropdown
                     className="w-full md:w-16rem"
+                    showClear
                     // value={allDepartments.find(
                     //   (data) => data.deptId === userDetails?.department
                     // )}
@@ -1313,12 +1318,14 @@ export default function AddOrUpdateUser() {
                       }));
                       // console.log("Current UserDetails : ", userDetails);
                     }}
+                    filter
                     options={allDepartments}
                     placeholder="Select a department"
                     optionLabel="deptName"
                     invalid={
-                      tabValidations &&
-                      userDetails?.department?.deptId?.length === 0
+                      (tabValidations &&
+                        userDetails?.department?.deptId?.length === 0) ||
+                      (tabValidations && !userDetails?.department)
                     }
                   />
                 </Grid>
@@ -1826,6 +1833,11 @@ export default function AddOrUpdateUser() {
                                 field="active"
                                 header="Status"
                                 sortable
+                                body={(rowData) =>
+                                  rowData.active ? (
+                                    <PrimeReactButton size="small" rounded raised label="Active" severity="success" />
+                                  ) : <PrimeReactButton size="small"  label="Inactve" severity="danger" />
+                                }
                               ></Column>
                             </DataTable>
                           </div>
@@ -2031,7 +2043,8 @@ export default function AddOrUpdateUser() {
                           passwordExpiryDuration: e.value,
                         }));
                       }}
-                      min={0}
+                      min={1}
+                      max={365}
                       showButtons
                     />
                   </Grid>
@@ -2188,6 +2201,7 @@ export default function AddOrUpdateUser() {
                       workFlowHomePage: e.value,
                     }));
                   }}
+                  filter
                   options={userDetails.workflowAllottedPageList.map((item) => ({
                     label: item.aliasName,
                     value: item.page,
@@ -2213,6 +2227,7 @@ export default function AddOrUpdateUser() {
                       g360HomePage: e.value,
                     }));
                   }}
+                  filter
                   options={userDetails.g360AllottedPageList.map((item) => ({
                     label: item.aliasName,
                     value: item.page,
@@ -2417,7 +2432,7 @@ export default function AddOrUpdateUser() {
                 onClick={handleSaveOrUpdateUser}
                 // disabled={tabValue === "1"}
               >
-                {location.state?.userId ? "Update" : "Create"} User
+                {location.state?.userId ? "Update" : "Add"} User
               </Button>
             </center>
           </TabPanel>
