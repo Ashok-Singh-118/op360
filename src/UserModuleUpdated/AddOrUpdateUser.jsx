@@ -269,7 +269,7 @@ export default function AddOrUpdateUser() {
     if (
       userDetails.userId.length === 0 ||
       userDetails.userName.length === 0 ||
-      // || userDetails.phone.length===0
+     ( userDetails.phone.toString().length > 0 && userDetails.phone.toString().length !== 10) ||
       !userDetails.department ||
       !userDetails.group ||
       userDetails.group.length === 0 ||
@@ -1220,7 +1220,8 @@ export default function AddOrUpdateUser() {
                 </Grid>
               </Grid>
 
-              {/* { 'Hello'+tabValidations} */}
+             
+              {/* { 'Hello'+(userDetails.phone.length > 0 && userDetails.phone.length !== 10)+userDetails.phone.toString().length}+{typeof(userDetails.phone)} */}
 
               <br />
               <Grid container spacing={2}>
@@ -1229,10 +1230,14 @@ export default function AddOrUpdateUser() {
                 </Grid>
                 <Grid xs={8}>
                   <FloatLabel>
+              
+
                     <InputText
                       id="phone"
                       type="text"
                       value={userDetails.phone}
+                     invalid={tabValidations && userDetails.phone.toString().length > 0 && userDetails.phone.toString().length !== 10}
+
                       onChange={(event) => {
                         const inputValue = event.target.value;
                         const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters

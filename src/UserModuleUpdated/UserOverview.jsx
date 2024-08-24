@@ -848,7 +848,7 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            {oldData.department.deptName}
+            {oldData?.department?.deptName}
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -1076,7 +1076,7 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            {newData.department.deptName}
+            {newData?.department?.deptName}
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
