@@ -8,7 +8,7 @@ export default function ActivityProgress({activityList}) {
     }
     return (
         <div className="card">
-            <ProgressBar value={progress()}></ProgressBar>
+            <ProgressBar style={{borderRadius:"10px"}} value={progress()}></ProgressBar>
         </div>
     );
 }

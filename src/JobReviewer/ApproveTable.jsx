@@ -7,7 +7,7 @@ import TableBody from "@mui/material/TableBody";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import IconButton from "@mui/material/IconButton";
-
+import { Tooltip as MuiTooltip } from "@mui/material";
 import DoneIcon from "@mui/icons-material/Done";
 import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
@@ -21,6 +21,7 @@ import {
   TextField,
   Tooltip,
 } from "@mui/material";
+import { Button as PrimeReactButton } from "primereact/button";
 import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
@@ -133,21 +134,21 @@ export default function ApproveTable({
     }
     // Create a Date object from the ISO string
     const startDate = new Date(startTime);
- 
+
     // Define formatting options for day, month, and time
     const optionsDate = {
       day: "numeric", // Day of the month
       month: "short", // Short month name
     };
- 
+
     const optionsTime = {
       hour: "2-digit", // Hour in 12-hour format
       minute: "2-digit", // Minutes
     };
- 
+
     // Helper function to get short year
     const getShortYear = (date) => date.getFullYear().toString().slice(-2);
- 
+
     // Format the date and time
     const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
       "en-US",
@@ -156,7 +157,7 @@ export default function ApproveTable({
     const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
       startDate
     );
- 
+
     return `${formattedDate}, ${formattedTime}`;
   }
 
@@ -304,7 +305,7 @@ export default function ApproveTable({
       </Box>
       <TableContainer
         component={Paper}
-        sx={{ border: "1px solid #e0e0e0", boxShadow: "none",maxHeight:1000 }}
+        sx={{ border: "1px solid #e0e0e0", boxShadow: "none", maxHeight: 1000 }}
       >
         <Table aria-label="collapsible table" stickyHeader>
           <TableHead>
@@ -362,7 +363,7 @@ export default function ApproveTable({
                   <TableRow
                     sx={{ "& > *": { borderBottom: "unset" } }}
                     style={{
-                      backgroundColor: isEvenRow ? "#f3f4f6" : "white",
+                      backgroundColor: isEvenRow ? "#f5f5f5" : "white",
                       padding: "10px",
                     }}
                   >
@@ -388,7 +389,11 @@ export default function ApproveTable({
                       <ActivityProgress activityList={row.task.activityList} />
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
-                      {row.groupId === null ? "" : <Chip label={row.groupId} />}
+                      {row.groupId === null ? (
+                        ""
+                      ) : (
+                        <Chip variant="filled" label={row.groupId} />
+                      )}
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       <Chip
@@ -411,20 +416,10 @@ export default function ApproveTable({
                     </TableCell>
 
                     <TableCell sx={styles.tableCell} align="center">
-                      <Chip
-                        //variant="outlined"
+                      {/* <Chip
+                        
                         size="small"
-                        // icon={
-                        //   row.jobStatus === "Started" ? (
-                        //     <PlayCircleIcon />
-                        //   ) : row.jobStatus === "Not Started" ? (
-                        //     <StopCircleIcon />
-                        //   ) : row.jobStatus === "Rejected" ? (
-                        //     <CancelIcon />
-                        //   ) : (
-                        //     ""
-                        //   )
-                        // }
+                        
                         label={row.jobStatus}
                         color={
                           row.jobStatus.toLowerCase() === "started"
@@ -438,7 +433,127 @@ export default function ApproveTable({
                             ? "error"
                             : "default"
                         }
-                      />
+                      /> */}
+                      <>
+                        {row.jobStatus === "Completed" ? (
+                          <MuiTooltip title="Completed" placement="right">
+                            <PrimeReactButton
+                              icon="pi pi-check"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#e3f2fd",
+                              }}
+                              aria-label="Filter"
+                            />
+                          </MuiTooltip>
+                        ) : row.jobStatus === "Rejected" ? (
+                          <MuiTooltip title="Rejected" placement="right">
+                            <PrimeReactButton
+                              icon="pi pi-times"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              severity="danger"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#fce4ec",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : row.jobStatus === "Sent For Approval" ? (
+                          <MuiTooltip
+                            title="Sent For Approval"
+                            placement="right"
+                          >
+                            <PrimeReactButton
+                              icon="pi pi-send"
+                              rounded
+                              text
+                              raised
+                              // size="small"
+                              severity="success"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#e8f5e9",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : row.jobStatus === "Started" ? (
+                          <MuiTooltip title="Started" placement="right">
+                            <PrimeReactButton
+                              icon="pi pi-play"
+                              rounded
+                              text
+                              raised
+                              size="small"
+                              severity="help"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#ede7f6",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : row.jobStatus === "Review Started" ? (
+                          <MuiTooltip title="Review Started" placement="right">
+                            <PrimeReactButton
+                              icon="pi pi-file-check"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              severity="secondary"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#e0e0e0",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : row.jobStatus === "Not Started" ? (
+                          <MuiTooltip title="Not Started" placement="right">
+                            <PrimeReactButton
+                              //icon="pi pi-stopwatch"
+                              icon=<i
+                                className="pi pi-stopwatch"
+                                style={{ color: "#616161" }}
+                              ></i>
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              //severity="secondary"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#eeeeee",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : (
+                          ""
+                        )}
+                      </>
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {row.reviewStarted &&
@@ -482,11 +597,20 @@ export default function ApproveTable({
                         <Box sx={{ margin: 1 }}>
                           <Table size="small" aria-label="purchases">
                             <TableHead>
-                              <TableRow>
+                              <TableRow
+                                style={{
+                                  backgroundColor: isEvenRow
+                                    ? "#f5f5f5"
+                                    : "white",
+                                  padding: "10px",
+                                }}
+                              >
                                 <TableCell
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
+                                    width: "7%",
+                                    //background:"blue"
                                   }}
                                 >
                                   Order
@@ -495,6 +619,8 @@ export default function ApproveTable({
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
+                                    width: "14%",
+                                    //background:"blue"
                                   }}
                                 >
                                   Activity Name
@@ -503,6 +629,8 @@ export default function ApproveTable({
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
+                                    width: "10%",
+                                    // background:"blue"
                                   }}
                                 >
                                   Performer
@@ -511,7 +639,7 @@ export default function ApproveTable({
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
-                                    width: "14%",
+                                    //width: "10%",
                                   }}
                                 >
                                   Log book
@@ -520,12 +648,13 @@ export default function ApproveTable({
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
-                                    width: "14%",
+                                    width: "26%",
+                                    // background:"red"
                                   }}
                                 >
-                                  Schedule Start Time
+                                  Schedule Start Time vs Stop Time
                                 </TableCell>
-                                <TableCell
+                                {/* <TableCell
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
@@ -533,18 +662,18 @@ export default function ApproveTable({
                                   }}
                                 >
                                   Schedule Stop Time
-                                </TableCell>
+                                </TableCell> */}
                                 <TableCell
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
 
-                                    width: "14%",
+                                    width: "26%",
                                   }}
                                 >
-                                  Actual Start Time
+                                  Actual Start Time vs Stop Time
                                 </TableCell>
-                                <TableCell
+                                {/* <TableCell
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
@@ -552,12 +681,12 @@ export default function ApproveTable({
                                   }}
                                 >
                                   Actual Stop Time
-                                </TableCell>
+                                </TableCell> */}
                                 <TableCell
                                   sx={{
                                     ...styles.activityHead,
                                     ...styles.typography,
-                                    width: "14%",
+                                    width: "10%",
                                   }}
                                 >
                                   Status
@@ -593,7 +722,7 @@ export default function ApproveTable({
                                     </TableCell>
                                     <TableCell align="center">
                                       <Tooltip
-                                        placement="right"
+                                        placement="top"
                                         title={
                                           activity.performer?.length > 0
                                             ? activity.performer
@@ -601,35 +730,47 @@ export default function ApproveTable({
                                         }
                                       >
                                         <Badge
-                                          color={
-                                            activity.performerType ===
-                                            "Performer"
-                                              ? "info"
-                                              : "secondary"
-                                          }
+                                          sx={{
+                                            "& .MuiBadge-badge": {
+                                              backgroundColor:
+                                                activity.performerType ===
+                                                "Performer"
+                                                  ? "#29b6f6"
+                                                  : "#ff9800",
+                                            },
+                                          }}
                                           overlap="circular"
                                           badgeContent={
                                             activity.performerType ===
                                             "Performer" ? (
                                               <PersonIcon
-                                                sx={{ fontSize: "0.65rem" }}
+                                                sx={{
+                                                  fontSize: "0.65rem",
+                                                  background: "#29b6f6",
+                                                  color: "white",
+                                                }}
                                               />
                                             ) : (
                                               <GroupIcon
-                                                sx={{ fontSize: "0.65rem" }}
+                                                sx={{
+                                                  fontSize: "0.65rem",
+                                                  color: "white",
+                                                }}
                                               />
                                             )
                                           }
                                         >
                                           <Avatar
-                                            sizes={20}
+                                            //sizes={10}
                                             sx={{
                                               bgcolor:
                                                 activity.performerType ===
                                                 "Performer"
-                                                  ? "#0288d1"
-                                                  : "#9c27b0",
-                                              //fontSize: "0.95rem",
+                                                  ? "#29b6f6"
+                                                  : "#ff9800",
+                                              fontSize: "0.90rem",
+                                              width: "35px",
+                                              height: "35px",
                                             }}
                                           >
                                             {activity.performer?.length > 0
@@ -652,24 +793,30 @@ export default function ApproveTable({
                                       {activity.actvityStatus !==
                                         "Not Started" &&
                                       activity.actvityStatus !== "Rejected" ? (
-                                        <Button
-                                          // to={`/logbook`}
-                                          // to={`/LogbookForm`,
-                                          // state: {
-                                          //   jobId: row.jobID,
-                                          //   activityId: activity.activityId,
-                                          //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-                                          //   formName: activity.logbook,
-                                          //   versionNumber: null,
-                                          //   transactionData:null,//for the first time the transaction data is null
-                                          // },
-                                          //  }
-                                          onClick={() => {
-                                            handleLinkClick(row, activity);
-                                          }}
+                                        <Tooltip
+                                          title="Click Here to View Logbook"
+                                          placement="top"
                                         >
-                                          {activity.logbook}
-                                        </Button>
+                                          <Button
+                                            size="small"
+                                            // to={`/logbook`}
+                                            // to={`/LogbookForm`,
+                                            // state: {
+                                            //   jobId: row.jobID,
+                                            //   activityId: activity.activityId,
+                                            //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
+                                            //   formName: activity.logbook,
+                                            //   versionNumber: null,
+                                            //   transactionData:null,//for the first time the transaction data is null
+                                            // },
+                                            //  }
+                                            onClick={() => {
+                                              handleLinkClick(row, activity);
+                                            }}
+                                          >
+                                            {activity.logbook}
+                                          </Button>
+                                        </Tooltip>
                                       ) : (
                                         <span>{activity.logbook}</span>
                                       )}
@@ -681,11 +828,28 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      {convertToDate(
+                                      {/* {convertToDate(
                                         activity.scheduledActivityStartTime
-                                      )}
+                                      )} */}
+                                      <>
+                                        <p
+                                          style={{
+                                            margin: "0 0 4px 0",
+                                            padding: 0,
+                                          }}
+                                        >
+                                          {convertToDate(
+                                            activity.scheduledActivityStartTime
+                                          )}
+                                        </p>
+                                        <p style={{ margin: 0, padding: 0 }}>
+                                          {convertToDate(
+                                            activity.scheduledActivityEndTime
+                                          )}
+                                        </p>
+                                      </>
                                     </TableCell>
-                                    <TableCell
+                                    {/* <TableCell
                                       sx={{
                                         ...styles.tableCell,
                                       }}
@@ -694,7 +858,7 @@ export default function ApproveTable({
                                       {convertToDate(
                                         activity.scheduledActivityEndTime
                                       )}
-                                    </TableCell>
+                                    </TableCell> */}
                                     <TableCell
                                       sx={{
                                         ...styles.tableCell,
@@ -703,13 +867,36 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      {activity.actualActivityStartTime === null
+                                      {/* {activity.actualActivityStartTime === null
                                         ? "-"
                                         : convertToDate(
                                             activity.actualActivityStartTime
-                                          )}
+                                          )} */}
+                                      <>
+                                        <p
+                                          style={{
+                                            margin: "0 0 4px 0",
+                                            padding: 0,
+                                          }}
+                                        >
+                                          {activity.actualActivityStartTime ===
+                                          null
+                                            ? "-"
+                                            : convertToDate(
+                                                activity.actualActivityStartTime
+                                              )}
+                                        </p>
+                                        <p style={{ margin: 0, padding: 0 }}>
+                                          {activity.actualActivityEndTime ===
+                                          null
+                                            ? "-"
+                                            : convertToDate(
+                                                activity.actualActivityEndTime
+                                              )}
+                                        </p>
+                                      </>
                                     </TableCell>
-                                    <TableCell
+                                    {/* <TableCell
                                       sx={{
                                         ...styles.tableCell,
                                       }}
@@ -720,14 +907,14 @@ export default function ApproveTable({
                                         : convertToDate(
                                             activity.actualActivityEndTime
                                           )}
-                                    </TableCell>
+                                    </TableCell> */}
                                     <TableCell
                                       sx={{
                                         ...styles.tableCell,
                                       }}
                                       align="center"
                                     >
-                                      <Chip
+                                      {/* <Chip
                                         size="small"
                                         label={activity.actvityStatus}
                                         color={
@@ -738,18 +925,149 @@ export default function ApproveTable({
                                             ? "primary"
                                             : "default"
                                         }
-                                        // icon={
-                                        //   activity.actvityStatus ===
-                                        //   "Completed" ? (
-                                        //     <CheckCircleIcon />
-                                        //   ) : activity.actvityStatus ===
-                                        //     "Not Started" ? (
-                                        //     <StopCircleIcon />
-                                        //   ) : (
-                                        //     <CancelIcon />
-                                        //   )
-                                        // }
-                                      />
+                                        
+                                      /> */}
+                                      <>
+                                        {activity.actvityStatus ===
+                                        "Completed" ? (
+                                          <MuiTooltip
+                                            title="Completed"
+                                            placement="right"
+                                          >
+                                            <PrimeReactButton
+                                              icon="pi pi-check"
+                                              rounded
+                                              text
+                                              raised
+                                              //size="small"
+                                              style={{
+                                                height: "2.2rem",
+                                                width: "2.2rem",
+                                                cursor: "default",
+                                                boxShadow: "none",
+                                                background: "#e3f2fd",
+                                              }}
+                                              aria-label="Filter"
+                                            />
+                                          </MuiTooltip>
+                                        ) : activity.actvityStatus ===
+                                          "Rejected" ? (
+                                          <MuiTooltip
+                                            title="Rejected"
+                                            placement="right"
+                                          >
+                                            <PrimeReactButton
+                                              icon="pi pi-times"
+                                              rounded
+                                              text
+                                              raised
+                                              //size="small"
+                                              severity="danger"
+                                              style={{
+                                                height: "2.2rem",
+                                                width: "2.2rem",
+                                                cursor: "default",
+                                                boxShadow: "none",
+                                                background: "#fce4ec",
+                                              }}
+                                            />
+                                          </MuiTooltip>
+                                        ) : activity.actvityStatus ===
+                                          "Sent For Approval" ? (
+                                          <MuiTooltip
+                                            title="Sent For Approval"
+                                            placement="right"
+                                          >
+                                            <PrimeReactButton
+                                              icon="pi pi-send"
+                                              rounded
+                                              text
+                                              raised
+                                              // size="small"
+                                              severity="success"
+                                              style={{
+                                                height: "2.2rem",
+                                                width: "2.2rem",
+                                                cursor: "default",
+                                                boxShadow: "none",
+                                                background: "#e8f5e9",
+                                              }}
+                                            />
+                                          </MuiTooltip>
+                                        ) : activity.actvityStatus ===
+                                          "Started" ? (
+                                          <MuiTooltip
+                                            title="Started"
+                                            placement="right"
+                                          >
+                                            <PrimeReactButton
+                                              icon="pi pi-play"
+                                              rounded
+                                              text
+                                              raised
+                                              size="small"
+                                              severity="help"
+                                              style={{
+                                                height: "2.2rem",
+                                                width: "2.2rem",
+                                                cursor: "default",
+                                                boxShadow: "none",
+                                                background: "#ede7f6",
+                                              }}
+                                            />
+                                          </MuiTooltip>
+                                        ) : activity.actvityStatus ===
+                                          "Review Started" ? (
+                                          <MuiTooltip
+                                            title="Review Started"
+                                            placement="right"
+                                          >
+                                            <PrimeReactButton
+                                              icon="pi pi-file-check"
+                                              rounded
+                                              text
+                                              raised
+                                              //size="small"
+                                              severity="secondary"
+                                              style={{
+                                                height: "2.2rem",
+                                                width: "2.2rem",
+                                                cursor: "default",
+                                                boxShadow: "none",
+                                                background: "#e0e0e0",
+                                              }}
+                                            />
+                                          </MuiTooltip>
+                                        ) : activity.actvityStatus ===
+                                          "Not Started" ? (
+                                          <MuiTooltip
+                                            title="Not Started"
+                                            placement="right"
+                                          >
+                                            <PrimeReactButton
+                                              //icon="pi pi-stopwatch"
+                                              icon=<i
+                                                className="pi pi-stopwatch"
+                                                style={{ color: "#616161" }}
+                                              ></i>
+                                              rounded
+                                              text
+                                              raised
+                                              //size="small"
+                                              //severity="secondary"
+                                              style={{
+                                                height: "2.2rem",
+                                                width: "2.2rem",
+                                                cursor: "default",
+                                                boxShadow: "none",
+                                                background: "#eeeeee",
+                                              }}
+                                            />
+                                          </MuiTooltip>
+                                        ) : (
+                                          ""
+                                        )}
+                                      </>
                                     </TableCell>
                                   </TableRow>
                                 )
