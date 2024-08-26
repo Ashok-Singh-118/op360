@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 const LViewWithProps = ({ jobId, activityId }) => {
   const [transactionData, setTransactionData] = useState();
   const [error, setError] = useState("");
-  const [showDataGrid, setShowDataGrid] = useState(false);
+  const [showDataGrid, setShowDataGrid] = useState(true);
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);

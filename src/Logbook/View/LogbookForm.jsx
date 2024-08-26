@@ -1754,8 +1754,8 @@ function LogbookForm() {
 
   return (
     <>
-      <div style={{marginLeft:"3rem"}}> 
-      {/* Above the div section is used for improved visibility */}
+      <div style={{ marginLeft: "3rem" }}>
+        {/* Above the div section is used for improved visibility */}
         <Grid style={containerStyle}>
           {gridDataTest.map((item, index) =>
             item.cellData.map((elem, ind) => (

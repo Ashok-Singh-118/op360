@@ -383,7 +383,7 @@ export default function CardDataView({ products, header }) {
                         {getInitials(activity.performer)}
                       </MuiAvatar>
                     </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.65rem",color:"#43a047" }}>
+                    <Typography sx={{ fontSize: "0.65rem", color: "#43a047" }}>
                       Performer
                     </Typography>
                   </div>
@@ -411,7 +411,7 @@ export default function CardDataView({ products, header }) {
                         {getInitials(activity.approver)}
                       </MuiAvatar>
                     </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.65rem",color:"#ff1744" }}>
+                    <Typography sx={{ fontSize: "0.65rem", color: "#ff1744" }}>
                       Reviewer
                     </Typography>
                   </div>
@@ -523,253 +523,284 @@ export default function CardDataView({ products, header }) {
 
             <Grid item xs={12}>
               <Grid container spacing={1}>
-              <Grid container xs={8}>
-                <Grid container xs={12}>
-                  <Grid
-                    justifyContent="center"
-                    alignItems="center"
-                    container
-                    xs={12}
-                    sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
-                  >
-                    <Typography
-                      sx={{
-                        fontSize: "0.75rem",
-                        margin: "0.2rem 0",
-                        fontWeight: "600",
-                      }}
+                <Grid container xs={8}>
+                  <Grid container xs={12}>
+                    <Grid
+                      justifyContent="center"
+                      alignItems="center"
+                      container
+                      xs={12}
+                      sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
                     >
-                      Start Time
-                    </Typography>
+                      <Typography
+                        sx={{
+                          fontSize: "0.75rem",
+                          margin: "0.2rem 0",
+                          fontWeight: "600",
+                        }}
+                      >
+                        Start Time
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                      >
+                        Schedule
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        textAlign="center"
+                        sx={{ fontSize: "0.75rem" }}
+                      >
+                        {formatDateTime(activity.scheduledActivityStartTime)}
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                      >
+                        Actual
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        textAlign="center"
+                        sx={{ fontSize: "0.75rem" }}
+                      >
+                        {formatDateTime(activity.actualActivityStartTime)}
+                      </Typography>
+                    </Grid>
                   </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
-                      Schedule
-                    </Typography>
-                  </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
-                      {formatDateTime(activity.scheduledActivityStartTime)}
-                    </Typography>
-                  </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
-                      Actual
-                    </Typography>
-                  </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
-                      {formatDateTime(activity.actualActivityStartTime)}
-                    </Typography>
-                  </Grid>
-                </Grid>
 
-                <Grid container xs={12}>
-                  <Grid
-                    justifyContent="center"
-                    alignItems="center"
-                    container
-                    xs={12}
-                    sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
-                  >
-                    <Typography
-                      sx={{
-                        fontSize: "0.75rem",
-                        margin: "0.2rem 0",
-                        fontWeight: "600",
-                      }}
+                  <Grid container xs={12}>
+                    <Grid
+                      justifyContent="center"
+                      alignItems="center"
+                      container
+                      xs={12}
+                      sx={{ background: "#eeeeee", marginBottom: "0.5rem" }}
                     >
-                      Duration
-                    </Typography>
-                  </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
-                      Benchmark
-                    </Typography>
-                  </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
-                      {`${moment
-                        .duration(
-                          moment(activity.scheduledActivityEndTime).diff(
-                            moment(activity.scheduledActivityStartTime)
+                      <Typography
+                        sx={{
+                          fontSize: "0.75rem",
+                          margin: "0.2rem 0",
+                          fontWeight: "600",
+                        }}
+                      >
+                        Duration
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                      >
+                        Benchmark
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        textAlign="center"
+                        sx={{ fontSize: "0.75rem" }}
+                      >
+                        {`${moment
+                          .duration(
+                            moment(activity.scheduledActivityEndTime).diff(
+                              moment(activity.scheduledActivityStartTime)
+                            )
                           )
-                        )
-                        .minutes()} MIN`}
-                    </Typography>
-                  </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
-                      Actual
-                      {/* {console.log("Asset Name obj : ", activity)}
+                          .minutes()} MIN`}
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        sx={{ fontSize: "0.75rem", fontWeight: "500" }}
+                      >
+                        Actual
+                        {/* {console.log("Asset Name obj : ", activity)}
                       {console.log("Asset Name : ", activity.assetName)} */}
-                    </Typography>
-                  </Grid>
-                  <Grid
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
-                  >
-                    <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
-                      {isNaN ||
-                      activity?.actualActivityStartTime ===
-                        null(
-                          moment
-                            .duration(
-                              moment(activity.actualActivityEndTime).diff(
-                                moment(activity.actualActivityStartTime)
+                      </Typography>
+                    </Grid>
+                    <Grid
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      xs={6}
+                      sx={{ marginBottom: "0.5rem" }}
+                    >
+                      <Typography
+                        textAlign="center"
+                        sx={{ fontSize: "0.75rem" }}
+                      >
+                        {isNaN ||
+                        activity?.actualActivityStartTime ===
+                          null(
+                            moment
+                              .duration(
+                                moment(activity.actualActivityEndTime).diff(
+                                  moment(activity.actualActivityStartTime)
+                                )
                               )
-                            )
-                            .minutes()
-                        )
-                        ? "----"
-                        : `${moment
-                            .duration(
-                              moment(activity.actualActivityEndTime).diff(
-                                moment(activity.actualActivityStartTime)
+                              .minutes()
+                          )
+                          ? "----"
+                          : `${moment
+                              .duration(
+                                moment(activity.actualActivityEndTime).diff(
+                                  moment(activity.actualActivityStartTime)
+                                )
                               )
-                            )
-                            .minutes()} MIN`}
-                    </Typography>
+                              .minutes()} MIN`}
+                      </Typography>
+                    </Grid>
                   </Grid>
-                </Grid>
                 </Grid>
                 <Grid container xs={4}>
-                <Grid
-                  container
-                  direction="column"
-                  justifyContent="center"
-                  alignItems="center"
-                  xs={12}
-                  sx={{ margin: "0.7rem 0" }}
-                >
-                <div style={{display:"flex",alignItems:"center",justifyItems:"center",columnGap:"0.5rem"}}>
-                 {/* <Typography sx={{ fontSize: "0.65rem",marginBottom:"0.5rem" }}>
+                  <Grid
+                    container
+                    direction="column"
+                    justifyContent="center"
+                    alignItems="center"
+                    xs={12}
+                    sx={{ margin: "0.7rem 0" }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyItems: "center",
+                        columnGap: "0.5rem",
+                      }}
+                    >
+                      {/* <Typography sx={{ fontSize: "0.65rem",marginBottom:"0.5rem" }}>
                  Asset Name
                     </Typography> */}
-                  <MuiTooltip title="Asset Name" placement="top">
-                    <Chip
-                      size="small"
-                      color="info"
-                      label={
-                        activity.assetName === null ||
-                        activity.assetName === undefined ||
-                        activity.assetName === ""
-                          ? "NA"
-                          : activity.assetName
-                      }
-                    />
-                  </MuiTooltip>
-                  </div>
-                </Grid>
-                <Grid item xs={12}>
-                  <div
-                    style={{
-                      display: "grid",
-                      justifyItems: "center",
-                      rowGap: "0.4rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <MuiTooltip title={activity.performer} placement="top">
-                      <MuiAvatar
-                        style={{
-                          backgroundColor: "#43a047",
-                          color: "#ffffff",
-                          width: 32,
-                          height: 32,
-                          fontSize: "1.15rem",
-                        }}
-                        shape="circle"
+                      <MuiTooltip title="Asset Name" placement="top">
+                        <Chip
+                          size="small"
+                          color="info"
+                          label={
+                            activity.assetName === null ||
+                            activity.assetName === undefined ||
+                            activity.assetName === ""
+                              ? "NA"
+                              : activity.assetName
+                          }
+                        />
+                      </MuiTooltip>
+                    </div>
+                  </Grid>
+                  <Grid item xs={12}>
+                    <div
+                      style={{
+                        display: "grid",
+                        justifyItems: "center",
+                        rowGap: "0.4rem",
+                        marginBottom: "1rem",
+                      }}
+                    >
+                      <MuiTooltip title={activity.performer} placement="top">
+                        <MuiAvatar
+                          style={{
+                            backgroundColor: "#43a047",
+                            color: "#ffffff",
+                            width: 32,
+                            height: 32,
+                            fontSize: "1.15rem",
+                          }}
+                          shape="circle"
+                        >
+                          {getInitials(activity.performer)}
+                        </MuiAvatar>
+                      </MuiTooltip>
+                      <Typography
+                        sx={{ fontSize: "0.72rem", color: "#43a047" }}
                       >
-                        {getInitials(activity.performer)}
-                      </MuiAvatar>
-                    </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.72rem",color:"#43a047" }}>
-                      Performer
-                    </Typography>
-                  </div>
-                </Grid>
-                <Grid item xs={12}>
-                  <div
-                    style={{
-                      display: "grid",
-                      justifyItems: "center",
-                      rowGap: "0.4rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    <MuiTooltip title={activity.approver} placement="top">
-                      <MuiAvatar
-                        style={{
-                          backgroundColor: "#ff1744",
-                          color: "#ffffff",
-                          width: 32,
-                          height: 32,
-                          fontSize: "1.15rem",
-                        }}
-                        shape="circle"
+                        Performer
+                      </Typography>
+                    </div>
+                  </Grid>
+                  <Grid item xs={12}>
+                    <div
+                      style={{
+                        display: "grid",
+                        justifyItems: "center",
+                        rowGap: "0.4rem",
+                        marginBottom: "1rem",
+                      }}
+                    >
+                      <MuiTooltip title={activity.approver} placement="top">
+                        <MuiAvatar
+                          style={{
+                            backgroundColor: "#ff1744",
+                            color: "#ffffff",
+                            width: 32,
+                            height: 32,
+                            fontSize: "1.15rem",
+                          }}
+                          shape="circle"
+                        >
+                          {getInitials(activity.approver)}
+                        </MuiAvatar>
+                      </MuiTooltip>
+                      <Typography
+                        sx={{ fontSize: "0.72rem", color: "#ff1744" }}
                       >
-                        {getInitials(activity.approver)}
-                      </MuiAvatar>
-                    </MuiTooltip>
-                    <Typography sx={{ fontSize: "0.72rem",color:"#ff1744" }}>
-                      Reviewer
-                    </Typography>
-                  </div>
-                </Grid>
+                        Reviewer
+                      </Typography>
+                    </div>
+                  </Grid>
                 </Grid>
               </Grid>
             </Grid>
@@ -778,7 +809,6 @@ export default function CardDataView({ products, header }) {
       </div>
     );
   };
-
 
   const getSeverity = (priority) => {
     switch (priority) {
@@ -894,10 +924,10 @@ export default function CardDataView({ products, header }) {
     // console.log("completedActivityCount", completedActivityCount);
     // console.log("completedPercent", completedPercent);
 
-//For List View
+    //For List View
 
     return (
-      <div className="col-12 p-1" key={product.jobId}>
+      <div className="col-12 p-1" key={product.jobID}>
         <div
           className="product-grid-item"
           style={{
@@ -907,8 +937,6 @@ export default function CardDataView({ products, header }) {
             backgroundColor: "white",
           }}
         >
-          
-
           <div
             className="new-Card-style"
             style={{
@@ -933,21 +961,20 @@ export default function CardDataView({ products, header }) {
                   shape="circle"
                   data-pr-tooltip={tooltipText}
                 /> */}
-<MuiTooltip title={product?.approver} placement="top">
-                      <MuiAvatar
-                        style={{
-                          backgroundColor: "#2196F3",
-                          color: "#ffffff",
-                          width: 32,
-                          height: 32,
-                          fontSize: "1.05rem",
-                        }}
-                        shape="circle"
-                      >
-                        {getInitials(product?.approver)}
-                      </MuiAvatar>
-                    </MuiTooltip>
-
+                <MuiTooltip title={product?.approver} placement="top">
+                  <MuiAvatar
+                    style={{
+                      backgroundColor: "#2196F3",
+                      color: "#ffffff",
+                      width: 32,
+                      height: 32,
+                      fontSize: "1.05rem",
+                    }}
+                    shape="circle"
+                  >
+                    {getInitials(product?.approver)}
+                  </MuiAvatar>
+                </MuiTooltip>
               </Grid>
               <Grid item xs={10}>
                 <Grid
@@ -978,7 +1005,7 @@ export default function CardDataView({ products, header }) {
                         fontSize="14px"
                         color={getpriorityColor(product.priority)}
                       />
-                      <MuiTooltip title={product.jobId} placement="top">
+                      <MuiTooltip title={product.jobID} placement="top">
                         <Typography
                           sx={{
                             fontWeight: "600",
@@ -1096,7 +1123,7 @@ export default function CardDataView({ products, header }) {
                               textAlign: "center",
                             }}
                           >
-                            Job Information 
+                            Job Information
                           </Typography>
                         </div>
                       </Grid>
@@ -1396,7 +1423,7 @@ export default function CardDataView({ products, header }) {
                           Actual vs Plan
                         </Typography>
                       </Grid>
-                       <Grid sx={{ padding: "0.57rem",}} item xs={12}></Grid> 
+                      <Grid sx={{ padding: "0.57rem" }} item xs={12}></Grid>
                     </Grid>
                   </div>
                 </div>
@@ -1478,7 +1505,7 @@ export default function CardDataView({ products, header }) {
     const tooltipText = getTooltipText(product?.approver);
 
     return (
-      <div className="col-6 p-1" key={product.jobId}>
+      <div className="col-6 p-1" key={product.jobID}>
         <div
           className="product-grid-item"
           style={{
@@ -1517,7 +1544,7 @@ export default function CardDataView({ products, header }) {
                     severity={getSeverity(product.priority)}
                     className="tag" // Add a class name to target the Tag component
                     tooltip={product.jobName}
-                    data-pr-tooltip={product.jobId}
+                    data-pr-tooltip={product.jobID}
                   />
                 </div>
                 <Chip label={product.asset} style={{ marginBottom: "0.5em" }} />
@@ -1593,19 +1620,19 @@ export default function CardDataView({ products, header }) {
                   data-pr-tooltip={tooltipText}
                 /> */}
                 <MuiTooltip title={product?.approver} placement="top">
-                      <MuiAvatar
-                        style={{
-                          backgroundColor: "#2196F3",
-                          color: "#ffffff",
-                          width: 32,
-                          height: 32,
-                          fontSize: "1.05rem",
-                        }}
-                        shape="circle"
-                      >
-                        {getInitials(product?.approver)}
-                      </MuiAvatar>
-                    </MuiTooltip>
+                  <MuiAvatar
+                    style={{
+                      backgroundColor: "#2196F3",
+                      color: "#ffffff",
+                      width: 32,
+                      height: 32,
+                      fontSize: "1.05rem",
+                    }}
+                    shape="circle"
+                  >
+                    {getInitials(product?.approver)}
+                  </MuiAvatar>
+                </MuiTooltip>
               </Grid>
               <Grid item xs={10}>
                 <Grid
@@ -1636,7 +1663,7 @@ export default function CardDataView({ products, header }) {
                         fontSize="14px"
                         color={getpriorityColor(product.priority)}
                       />
-                      <MuiTooltip title={product.jobId} placement="top">
+                      <MuiTooltip title={product.jobID} placement="top">
                         <Typography
                           sx={{
                             fontWeight: "600",
