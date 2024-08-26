@@ -1,5 +1,8 @@
+import dayjs from "dayjs";
+
 export async function addJobDetailsInLocalStorage(details)  {
     // Retrieve environment variables for keys
+    console.log("Details::",details)
     const jobNameKey = process.env.REACT_APP_JOBNAME;
     const jobIdKey = process.env.REACT_APP_JOBID;
     const assignerKey = process.env.REACT_APP_ASSIGNER;
@@ -31,11 +34,11 @@ export async function addJobDetailsInLocalStorage(details)  {
    localStorage.setItem(jobIdKey, details.jobID || '');
    localStorage.setItem(assignerKey, details.assigner || '');
    localStorage.setItem(approverKey, details.approver || '');
-   localStorage.setItem(scheduledJobStartTimeKey, details.scheduledJobStartTime || '');
-   localStorage.setItem(scheduledJobEndTimeKey, details.scheduledJobEndTime || '');
-   localStorage.setItem(actualJobStartTimeKey, details.actualJobStartTime || '');
-   localStorage.setItem(actualJobEndTimeKey, details.actualJobEndTime || '');
-   localStorage.setItem(reviewerIntimationTimeKey, details.reviewerIntimationTime || '');
+   localStorage.setItem(scheduledJobStartTimeKey, dayjs(details.scheduledJobStartTime).format('DD-MM-YYYY HH:mm:ss') || '');
+   localStorage.setItem(scheduledJobEndTimeKey, dayjs(details.scheduledJobEndTime).format('DD-MM-YYYY HH:mm:ss') || '');
+   localStorage.setItem(actualJobStartTimeKey, dayjs(details.actualJobStartTime).format('DD-MM-YYYY HH:mm:ss') || '');
+   localStorage.setItem(actualJobEndTimeKey, dayjs(details.actualJobEndTime).format('DD-MM-YYYY HH:mm:ss') || '');
+   localStorage.setItem(reviewerIntimationTimeKey, dayjs(details.reviewerIntimationTime).format('DD-MM-YYYY HH:mm:ss') || '');
    localStorage.setItem(priorityKey, details.priority || '');
    localStorage.setItem(instrumentKey, details.instrument || '');
    localStorage.setItem(groupIdKey, details.groupId || '');
