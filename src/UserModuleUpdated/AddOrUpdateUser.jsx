@@ -1228,7 +1228,7 @@ export default function AddOrUpdateUser() {
                 <Grid xs={4}>
                   <Typography>Phone Number </Typography>
                 </Grid>
-                <Grid xs={8}>
+                <Grid xs={6}>
                   <FloatLabel>
               
 
@@ -1252,6 +1252,13 @@ export default function AddOrUpdateUser() {
                     {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
                     {/* <label for="phone">Phone Number</label> */}
                   </FloatLabel>
+                </Grid>
+                <Grid xs={2}>
+                  {tabValidations && userDetails.phone.toString().length > 0 && userDetails.phone.toString().length !== 10&& (
+                    <small className="p-error">
+                      10 digits are allowed
+                    </small>
+                  )}
                 </Grid>
               </Grid>
 
