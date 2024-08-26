@@ -5,7 +5,7 @@ import { Dialog } from "primereact/dialog";
 // import "primereact/resources/themes/saga-blue/theme.css";
 // import "primereact/resources/primereact.min.css";
 // import "primeicons/primeicons.css";
-import { Container, Fab, Tooltip, Typography } from "@mui/material";
+import { Badge, Container, Fab, Tooltip, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { Card, Chip } from "@mui/material";
 import AssetCreation from "./AssetCreation";
@@ -156,6 +156,8 @@ const AssetMasterTest = () => {
         />
       </Tooltip>
     ) : (
+      <Tooltip title="The Asset Is Already Associated With The Task">
+      <Badge   badgeContent=" " variant={<></>}>
       <Button
         icon="pi pi-trash"
         className="p-button-secondary disabledFocus"
@@ -169,6 +171,8 @@ const AssetMasterTest = () => {
         //   setShowCreation(true);
         // }}
       />
+      </Badge>
+      </Tooltip>
     );
   };
   const header = renderHeader();
@@ -244,6 +248,7 @@ const AssetMasterTest = () => {
             >
               <p>{selectedGroupId}</p>
             </Dialog>
+            <Tooltip title="Add Asset" placement="top">
             <Fab
               color="primary"
               aria-label="add"
@@ -262,7 +267,7 @@ const AssetMasterTest = () => {
             >
               <AddIcon />
             </Fab>
-
+</Tooltip>
             <CustomDialog
               open={delOpen}
               setOpen={setDelOpen}
