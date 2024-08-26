@@ -258,20 +258,53 @@ const JobPerformer = () => {
       setJobDetails(responsejobs);
       const responseStats = await getPerformerStats(userlist);
       setStats(responseStats);
-      function getFormattedDateTime(currentDate) {
-        var options = {
-          //timeZone: 'Asia/Kolkata',
-          hour12: false, // Use 24-hour format
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        };
+      // function getFormattedDateTime(currentDate) {
+      //   var options = {
+      //     //timeZone: 'Asia/Kolkata',
+      //     hour12: false, // Use 24-hour format
+      //     day: "2-digit",
+      //     month: "2-digit",
+      //     year: "numeric",
+      //     hour: "2-digit",
+      //     minute: "2-digit",
+      //   };
 
-        if (currentDate === undefined) return null;
-        let date = new Date(currentDate);
-        return date.toLocaleString("en-IN", options).replace(/\//g, "-");
+      //   if (currentDate === undefined) return null;
+      //   let date = new Date(currentDate);
+      //   return date.toLocaleString("en-IN", options).replace(/\//g, "-");
+      // }
+
+      function getFormattedDateTime(startTime) {
+        if (!startTime) {
+          return "---";
+        }
+        // Create a Date object from the ISO string
+        const startDate = new Date(startTime);
+     
+        // Define formatting options for day, month, and time
+        const optionsDate = {
+          day: "numeric", // Day of the month
+          month: "short", // Short month name
+        };
+     
+        const optionsTime = {
+          hour: "2-digit", // Hour in 12-hour format
+          minute: "2-digit", // Minutes
+        };
+     
+        // Helper function to get short year
+        const getShortYear = (date) => date.getFullYear().toString().slice(-2);
+     
+        // Format the date and time
+        const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
+          "en-US",
+          { month: "short" }
+        ).format(startDate)} ${getShortYear(startDate)}`;
+        const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
+          startDate
+        );
+     
+        return `${formattedDate}, ${formattedTime}`;
       }
 
       function getFormattedDate(currentDate) {
