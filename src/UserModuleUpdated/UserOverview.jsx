@@ -52,6 +52,7 @@ import { Dialog } from "primereact/dialog";
 import { FloatLabel } from "primereact/floatlabel";
 import { Password } from "primereact/password";
 import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
+import dayjs from "dayjs";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -741,8 +742,18 @@ export default function UserOverview() {
     console.log(rowData); // This will log the entire row data related to the button
     const userTransactions = await getTransactionsDataByUserId(rowData.userId);
     console.log(userTransactions);
+
     if (userTransactions) {
-      setTransactionsDialogData(userTransactions);
+      const formattedTransactions = userTransactions.map(transaction => {
+        return {
+            ...transaction,
+            timestamp: dayjs(transaction.timestamp).format('D MMM YY h:mm A') // Formats the timestamp to AM/PM
+        };
+    });
+ 
+
+      console.log('Transactions Data : ', formattedTransactions )
+      setTransactionsDialogData(formattedTransactions);
       setTransactionsDialog(true);
     }
   };
@@ -910,7 +921,8 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            {oldData.modifiedOn}
+            
+            {dayjs(oldData?.modifiedOn)?.format('D MMM YY h:mm A') }
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -1138,7 +1150,7 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            {newData.modifiedOn}
+            {dayjs(newData?.modifiedOn)?.format('D MMM YY h:mm A') }
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
