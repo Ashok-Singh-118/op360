@@ -14,18 +14,18 @@ export const decryptTokenId = (encryptedTokenId) => {
   if (!encryptedTokenId) return;
   const decryptedBytes = AES.decrypt(encryptedTokenId, secretKey);
   const decrypted = decryptedBytes.toString(Utf8);
-  console.log("Decrypted tenantid:", decrypted);
+  // console.log("Decrypted tenantid:", decrypted);
   return decrypted;
 };
 
 export const encryptTokenId = (value) => {
   const encrypted = AES.encrypt(value, secretKey).toString();
-  console.log("Encrypted tenantid:", encrypted);
+  // console.log("Encrypted tenantid:", encrypted);
   return encrypted;
 };
 
 export const login = async (username, password) => {
-  console.log(`${AUTH_API}/auth/signin`);
+  // console.log(`${AUTH_API}/auth/signin`);
   try {
     const response = await axios.post(`${AUTH_API}/auth/signin`, {
       username,
@@ -34,16 +34,16 @@ export const login = async (username, password) => {
 
     if (response.status === 200) {
       const res = response.data;
-      console.log("token : ", res);
+      // console.log("token : ", res);
 
       const encryptedTenantId = AES.encrypt(res.tenantId, secretKey).toString();
-      console.log("Encrypted tenantid : ", encryptedTenantId);
+      // console.log("Encrypted tenantid : ", encryptedTenantId);
 
       const encryptedUserName = AES.encrypt(username, secretKey).toString();
-      console.log("Encrypted username : ", encryptedUserName);
+      // console.log("Encrypted username : ", encryptedUserName);
 
-      console.log("decrypted tenentid : ", decryptTokenId(encryptedTenantId));
-      console.log("decrypted username : ", decryptTokenId(encryptedUserName));
+      // console.log("decrypted tenentid : ", decryptTokenId(encryptedTenantId));
+      // console.log("decrypted username : ", decryptTokenId(encryptedUserName));
 
       // await sessionStorage.setItem("token", res.token);
       await sessionStorage.setItem("token", res.token);
@@ -56,7 +56,7 @@ export const login = async (username, password) => {
         encryptedUserName
       );
 
-      console.log("res : : ", res);
+      // console.log("res : : ", res);
 
       return res.user;
     } else {
@@ -130,7 +130,7 @@ export const passwordUpdateHandler = async (
         },
       }
     );
-    console.log("=====Change=====", response.data);
+    // console.log("=====Change=====", response.data);
     // setTimeout(() => {
     //   window.location.href = "/";
     // }, 1000);

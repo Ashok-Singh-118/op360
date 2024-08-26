@@ -195,6 +195,11 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
   formattedToDate
 ) => {
   try {
+    console.log(
+      `${logbook}/logbookreport/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      )}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`
+    );
     const response = await axios.get(
       `${logbook}/logbookreport/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
