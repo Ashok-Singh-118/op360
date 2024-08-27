@@ -175,6 +175,12 @@ background-color: rgb(255, 0, 0) !important;
 {
   padding: 0rem;
 }
+.noPadding.p-panel .p-panel-content {
+  padding: 0 !important;
+}
+.noPadding.p-panel.p-panel-toggleable .p-panel-header{
+  padding: 0.2rem 1.25rem !important; 
+}
 
 
 /* toggle-button */
