@@ -392,7 +392,7 @@ export default function PendingJobsModal({
                   <div style={{ marginTop: "10px" }}>
                     {dayjs(
                       pendingJobDetailsForSelectedAsset.activitystarttime
-                    ).format("DD-MM-YYYY HH:mm:ss.SSS")}
+                    ).format('D MMM YY h:mm A') }
                   </div>
                 </Stack>
               </Stack>
