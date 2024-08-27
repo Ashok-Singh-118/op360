@@ -91,22 +91,53 @@ export default function ActivityReviewTable({
     ).toUpperCase();
     return initials;
   };
-  const convertToDate = (date) => {
-    const dateParts = date.split(/[T\-:]/);
-    let formattedDate =
-      dateParts[0] +
-      "-" +
-      dateParts[1] +
-      "-" +
-      dateParts[2] +
-      "," +
-      dateParts[3] +
-      ":" +
-      dateParts[4];
+  // const convertToDate = (date) => {
+  //   const dateParts = date.split(/[T\-:]/);
+  //   let formattedDate =
+  //     dateParts[0] +
+  //     "-" +
+  //     dateParts[1] +
+  //     "-" +
+  //     dateParts[2] +
+  //     "," +
+  //     dateParts[3] +
+  //     ":" +
+  //     dateParts[4];
 
-    return formattedDate;
-  };
-
+  //   return formattedDate;
+  // };
+  function convertToDate(startTime) {
+    if (!startTime) {
+      return "---";
+    }
+    // Create a Date object from the ISO string
+    const startDate = new Date(startTime);
+ 
+    // Define formatting options for day, month, and time
+    const optionsDate = {
+      day: "numeric", // Day of the month
+      month: "short", // Short month name
+    };
+ 
+    const optionsTime = {
+      hour: "2-digit", // Hour in 12-hour format
+      minute: "2-digit", // Minutes
+    };
+ 
+    // Helper function to get short year
+    const getShortYear = (date) => date.getFullYear().toString().slice(-2);
+ 
+    // Format the date and time
+    const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
+      "en-US",
+      { month: "short" }
+    ).format(startDate)} ${getShortYear(startDate)}`;
+    const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
+      startDate
+    );
+ 
+    return `${formattedDate}, ${formattedTime}`;
+  }
   const handleFilterChange = (event) => {
     setFilter(event.target.value.trim());
   };

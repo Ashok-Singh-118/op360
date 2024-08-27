@@ -1,27 +1,32 @@
-import { Container, Grid, Paper, TextField } from "@mui/material";
+import { Container, Grid, Paper, Typography, Divider } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
 import Image from "../../components/shared/Image/Image.component";
 import { extendTokenExpiration } from "../../helper/AuthService";
+import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
 
-export default function LogbookReportViewComponent({ gridData }) {
+export default function LogbookReportViewComponent({
+  gridData,
+  formatId,
+  documentId,
+  isLoading,
+  tenentUserData,
+  taskName,
+  activityName,
+  assetName,
+}) {
   const [colTot, setColTot] = useState();
   const [cellData, setCellData] = useState([]);
   const [rowTot, setRowTot] = useState();
 
+  console.log("tenentUserData : ", tenentUserData);
+
   useEffect(() => {
     extendTokenExpiration();
-    console.log(
-      "LogbookReportViewComponent gridData.formName :=>  ",
-      gridData.formName
-    );
-    console.log("LogbookReportViewComponent gridData :=>  ", gridData);
     async function fetchData() {
       let data = await getAllCellInfoByFormNameAndVersion(
         gridData.formName,
         gridData.formversion
       );
-      console.log("getAllCellInfoByFormNameAndVersion is : ", data);
       setCellData(data);
       setColTot(() =>
         data[0].cellData.reduce((sum, elem) => sum + elem.colsSpan, 0)
@@ -29,14 +34,12 @@ export default function LogbookReportViewComponent({ gridData }) {
       setRowTot(() => data.length);
     }
     fetchData();
-  }, []);
+  }, [gridData.formName, gridData.formversion]);
 
   const containerStyle = {
     display: "grid",
     gridTemplateColumns: `repeat(${colTot}, 1fr)`,
     gap: "2px",
-    //position: "relative",
-    //maxHeight: `${containerStyleHeight}px`,
   };
 
   const convertCssStringToMuiStyles = (cssString) => {
@@ -60,24 +63,6 @@ export default function LogbookReportViewComponent({ gridData }) {
     return muiStyles;
   };
 
-  // const renderContent = (elem) => {
-  //   if (elem.editable && elem.fieldType !== "Image") {
-  //     return gridData.logbookData.hasOwnProperty(elem.cellId)
-  //       ? gridData.logbookData[elem.cellId].value
-  //       : elem.aliasId;
-  //   } else if (!elem.editable && elem.fieldType === "Text") {
-  //     // return elem.aliasId;
-  //     return gridData.logbookData.hasOwnProperty(elem.cellId)
-  //       ? gridData.logbookData[elem.cellId].value
-  //         ? gridData.logbookData[elem.cellId].value
-  //         : elem.aliasId
-  //       : elem.aliasId;
-  //   } else if (elem.fieldType === "Image") {
-  //     return <Image height={elem.imgHeight} width={elem.imgWidth} />;
-  //   }
-  //   return null;
-  // };
-
   const renderContent = (elem) => {
     if (elem.fieldType === "Image") {
       return <Image height={elem.imgHeight} width={elem.imgWidth} />;
@@ -90,84 +75,88 @@ export default function LogbookReportViewComponent({ gridData }) {
   };
 
   return (
-    // <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
     <div>
-      <Grid style={containerStyle}>
-        {cellData.map((item, index) =>
-          item.cellData.map((elem, ind) => (
-            <Paper
-              key={elem.cellId}
+      <Divider sx={{ opacity: 1 }} />
+      <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
+        <Grid item xs={3}>
+          <Typography>
+            Version Number: <span>{gridData.formversion}</span>
+          </Typography>
+        </Grid>
+        <Grid item xs={3}>
+          <Typography>Format Id: {formatId}</Typography>
+        </Grid>
+        <Grid item xs={3}>
+          <Typography>Document Id: {documentId}</Typography>
+        </Grid>
+        <Grid item xs={3}>
+          <Typography>
+            Timestamp:{" "}
+            {new Date(gridData.transactionTimestamp)
+              .toISOString()
+              .replace("T", " ")
+              .substring(0, 16)}
+          </Typography>
+        </Grid>
+      </Grid>
+      <Divider />
+      <div>
+        {isLoading ? (
+          <div>Loading...</div>
+        ) : (
+          <div>
+            <Grid style={containerStyle}>
+              {cellData.map((item) =>
+                item.cellData.map((elem) => (
+                  <Paper
+                    key={elem.cellId}
+                    style={{
+                      padding: "1rem",
+                      fontSize: "0.8rem",
+                      gridColumn: `span ${elem.colsSpan}`,
+                      gridRow: `span ${elem.rowSpan}`,
+                      ...convertCssStringToMuiStyles(elem.cellCss),
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    {renderContent(elem)}
+                  </Paper>
+                ))
+              )}
+            </Grid>
+            <div
+              className="footer"
               style={{
-                padding: "1rem",
-                fontSize: "0.8rem",
-                gridColumn: `span ${elem.colsSpan}`,
-                gridRow: `span ${elem.rowSpan}`,
-                ...convertCssStringToMuiStyles(elem.cellCss),
                 display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
               }}
             >
-              {renderContent(elem)}
-            </Paper>
-          ))
+              <div className="FooterLeftSide" style={{ marginLeft: "5rem" }}>
+                <Typography>{tenentUserData.plantName || "NA"}</Typography>
+                <Typography>{tenentUserData.address || "NA"}</Typography>
+                <Typography>
+                  Division: {tenentUserData.division || "NA"}
+                </Typography>
+                <Typography>
+                  Phone: {tenentUserData.phoneNumber || "0000"}
+                </Typography>
+                <Typography>Email: {tenentUserData.email || "NA"}</Typography>
+              </div>
+              <div className="FooterRightSide" style={{ marginRight: "5rem" }}>
+                <Typography>Task Name: {taskName}</Typography>
+                <Typography>Job Id: {gridData.jobId}</Typography>
+                <Typography>Activity Name: {activityName}</Typography>
+                <Typography>Asset: {assetName}</Typography>
+                <Typography>Activity Id: {gridData.activityId}</Typography>
+              </div>
+            </div>
+          </div>
         )}
-        {/* <Paper
-          key="footer"
-          style={{
-            padding: "1rem",
-            fontSize: "0.8rem",
-            gridColumn: `span ${colTot}`,
-            gridRow: "span 1",
-            backgroundColor: "rgba(0,0,0,0.5)",
-          }}
-        >
-          Footer
-        </Paper> */}
-      </Grid>
+      </div>
+      <Divider />
     </div>
   );
 }
-
-//   return (
-//     <div style={{ height: `${rowTot * containerStyleHeight}px` }}>
-//       <Grid style={containerStyle}>
-//         {cellData.map((item, index) =>
-//           item.cellData.map((elem, ind) => (
-//             <Paper
-//               key={elem.cellId}
-//               style={{
-//                 padding: "20px",
-//                 gridColumn: `span ${elem.colsSpan}`,
-//                 gridRow: `span ${elem.rowSpan}`,
-//                 ...convertCssStringToMuiStyles(elem.cellCss),
-//               }}
-//             >
-//               {elem.editable &&
-//                 elem.fieldType !== "Image" &&
-//                 (gridData.logbookData.hasOwnProperty(elem.cellId) ? (
-//                   // <TextField value={gridData.logbookData[elem.cellId].value} />
-//                   {gridData.logbookData[elem.cellId].value}
-//                 ) : (
-//                   // <TextField value={elem.aliasId} disabled="true" />
-//                   {elem.aliasId}
-//                 ))}
-//               {!elem.editable && elem.fieldType === "Text" && (
-//                 // <TextField
-//                 //   value={elem.aliasId}
-//                 //   InputProps={{
-//                 //     readOnly: true,
-//                 //   }}
-//                 // />
-//                 {elem.aliasId}
-//               )}
-//               {elem.fieldType === "Image" && (
-//                 <Image height={elem.imgHeight} width={elem.imgWidth} />
-//               )}
-//             </Paper>
-//           ))
-//         )}
-//       </Grid>
-//     </div>
-//   );
-// }

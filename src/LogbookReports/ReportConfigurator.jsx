@@ -6,7 +6,6 @@ import { DataTable } from "primereact/datatable";
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
 import { Avatar } from "primereact/avatar";
-import { Tooltip } from "primereact/tooltip";
 import { InputText } from "primereact/inputtext";
 import {
   Alert,
@@ -16,6 +15,7 @@ import {
   Divider,
   Slide,
   Snackbar,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import {
@@ -28,6 +28,7 @@ import {
 } from "./LogbookReportsApi";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { ProgressBar } from "primereact/progressbar";
+import { OverlayPanel } from "primereact/overlaypanel";
 
 export default function ReportConfigurator() {
   const creator = decryptTokenId(
@@ -74,6 +75,39 @@ export default function ReportConfigurator() {
   const [snackbarText, setSnackbarText] = useState("");
   const [snackbarSeverity, setsnackbarSeverity] = useState("");
   const [isFormValid, setIsFormValid] = useState(false);
+
+  const resetAllStates = () => {
+    setSelectedLogbookInfo(null);
+    setSelectedCells([]);
+    setForm(null);
+    setCellData([]);
+    setDialogVisible(false);
+    setSelectedUsers([]);
+    setuser([]);
+    setShowReportConfig(false);
+    setShowReportConfigWithData(false);
+    setEditedReportAliasIds({});
+    setReportName("");
+    setSelectedAvailableReportSharedUser([]);
+    setSelectedAvailableReportInfo([]);
+    setReportConfig({
+      formId: 0,
+      reportName: "",
+      formName: "",
+      versionNumber: 0,
+      creator: "",
+      sharedUser: "",
+      cellId: "",
+      reportAliasId: "",
+      formAliasId: "",
+    });
+    setReportData({
+      cellId: "",
+      reportAliasId: "",
+      formAliasId: "",
+      fieldType: "",
+    });
+  };
 
   const handleClose = (event, reason) => {
     if (reason === "clickaway") {
@@ -191,7 +225,8 @@ export default function ReportConfigurator() {
       sharedUserListString
     );
     console.log("saveLogbookConfig : ", data);
-    await window.location.reload();
+    // await window.location.reload();
+    await resetAllStates();
   };
 
   const fetchUser = async () => {
@@ -312,22 +347,32 @@ export default function ReportConfigurator() {
                         style={{ display: "flex", justifyContent: "center" }}
                       >
                         {names.map((name, index) => (
-                          <div
-                            style={{ display: "flex" }}
-                            key={`${index}_div${name.fullName}`}
-                          >
-                            <Avatar
-                              style={{
-                                backgroundColor: "#66bb6a",
-                                color: "#ffffff",
-                                marginLeft: "0.3rem",
-                              }}
-                              key={`${index}_avatar${name.fullName}`}
-                              label={name.initials}
-                              className={name.initials}
-                              shape="circle"
-                            />
-                          </div>
+                          <Tooltip title={name.fullName}>
+                            <div
+                              style={{ display: "flex" }}
+                              key={`${index}_div${name.fullName}`}
+                            >
+                              <Avatar
+                                style={{
+                                  backgroundColor: "#66bb6a",
+                                  color: "#ffffff",
+                                  marginLeft: "0.3rem",
+                                }}
+                                key={`${index}_avatar${name.fullName}`}
+                                label={name.initials}
+                                className={name.initials}
+                                shape="circle"
+                                onClick={(e) => {
+                                  console.log(name.fullName);
+                                  // return (
+                                  //   <OverlayPanel>
+                                  //     <Typography>{name.fullName}</Typography>
+                                  //   </OverlayPanel>
+                                  // );
+                                }}
+                              />
+                            </div>
+                          </Tooltip>
                         ))}
                       </div>
                     );
@@ -723,7 +768,8 @@ export default function ReportConfigurator() {
                   aria-label="Cancel"
                   onClick={() => {
                     setShowReportConfig(false);
-                    window.location.reload();
+                    // window.location.reload();
+                    resetAllStates();
                   }}
                 />
                 {!showReportConfigWithData && (

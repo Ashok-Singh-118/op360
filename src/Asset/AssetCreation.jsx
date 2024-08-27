@@ -1404,7 +1404,7 @@ export default function AssetCreation({
                           }}
                         >
                           <HomeIcon fontSize="small" />
-                          {assetGroupName}
+                          {assetGroupName === "" || assetGroupName === null || assetGroupName === undefined ? "Create An Asset" : assetGroupName}
                         </div>
                       }
                       onClick={() => {

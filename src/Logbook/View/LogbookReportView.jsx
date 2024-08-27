@@ -43,7 +43,8 @@ import SearchIcon from "@mui/icons-material/Search";
 // } from "@react-pdf/renderer";
 
 const LogbookReportView = () => {
-  const [selectedDepartment, setSelectedDepartment] = useState("");
+  // const [selectedDepartment, setSelectedDepartment] = useState("");
+  const [selectedGroup, setSelectedGroup] = useState("");
   const [selectedVersion, setSelectedVersion] = useState(0);
   const [selectedLogbook, setSelectedLogbook] = useState("");
   const [allFormInfo, setAllFormInfo] = useState([]);
@@ -51,7 +52,8 @@ const LogbookReportView = () => {
   const [toDate, setToDate] = useState(new Date());
   const [transactionData, setTransactionData] = useState([]);
   const [error, setError] = useState("");
-  const [departments, setDepartments] = useState([]);
+  // const [departments, setDepartments] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [logbooks, setLogbooks] = useState([]);
   const [versions, setVersions] = useState([]);
   const [showDataGrid, setShowDataGrid] = useState(false);
@@ -73,7 +75,10 @@ const LogbookReportView = () => {
 
   useEffect(() => {
     fetchAllFormInfo();
-  }, [selectedDepartment]);
+  }, [
+    // selectedDepartment,
+    selectedGroup,
+  ]);
 
   useEffect(() => {
     if (selectedLogbook !== "") {
@@ -114,13 +119,17 @@ const LogbookReportView = () => {
 
   useEffect(() => {
     setIsFormValid(
-      selectedDepartment &&
-        selectedLogbook &&
-        selectedVersion &&
-        fromDate &&
-        toDate
+      // selectedDepartment &&
+      selectedGroup && selectedLogbook && selectedVersion && fromDate && toDate
     );
-  }, [selectedDepartment, selectedLogbook, selectedVersion, fromDate, toDate]);
+  }, [
+    // selectedDepartment,
+    selectedGroup,
+    selectedLogbook,
+    selectedVersion,
+    fromDate,
+    toDate,
+  ]);
 
   const handleNext = () => {
     // setActivityName("NA");
@@ -140,25 +149,54 @@ const LogbookReportView = () => {
 
   const fetchAllFormInfo = async () => {
     const data = await fetchAllFormInfoApi();
-    const uniqueDepartments = new Set();
+    // const uniqueDepartments = new Set();
+    const uniqueGroups = new Set();
     const uniqueLogbooks = new Set();
+    let GroupArray = [];
     if (data) {
       console.log("fetchAllFormInfo : ", data);
       setAllFormInfo(data);
+      // data.forEach((item) => {
+      //   let splitGroups = item.userGroup.split(",");
+      //   GroupArray.push(...splitGroups);
+      //   console.log("item.userGroup : ", item.userGroup);
+      //   if (
+      //     item.userGroup === selectedGroup
+      //   ) {
+      //     uniqueLogbooks.add(item.formName);
+      //   }
+      // });
       data.forEach((item) => {
-        uniqueDepartments.add(item.department);
-        if (
-          item.department === selectedDepartment
-          // && item.isActiveForm === true
-        ) {
+        let splitGroups = item.userGroup.split(",");
+        GroupArray.push(...splitGroups);
+        console.log("item.userGroup : ", item.userGroup);
+        if (splitGroups.includes(selectedGroup)) {
           uniqueLogbooks.add(item.formName);
         }
       });
-      setDepartments(Array.from(uniqueDepartments).sort());
+      console.log("GroupArray : ", GroupArray);
+      GroupArray.forEach((item) => {
+        console.log("userGroups : ", item);
+        uniqueGroups.add(item);
+      });
+      console.log("uniqueGroups : ", uniqueGroups);
+      // data.forEach((item) => {
+      //   console.log("item.department : ", item.department);
+      //   uniqueDepartments.add(item.department);
+      //   if (
+      //     item.department === selectedDepartment
+      //     // && item.isActiveForm === true
+      //   ) {
+      //     uniqueLogbooks.add(item.formName);
+      //   }
+      // });
+      // setDepartments(Array.from(uniqueDepartments).sort());
       setLogbooks(Array.from(uniqueLogbooks).sort());
+      setGroups(Array.from(uniqueGroups).sort());
     } else {
       setAllFormInfo([]);
-      setDepartments([]);
+      // setDepartments([]);
+      setGroups([]);
       setLogbooks([]);
     }
   };
@@ -384,13 +422,25 @@ const LogbookReportView = () => {
                         }
                       }
                     >
-                      <label style={{ marginBottom: "1rem" }}>
+                      {/* <label style={{ marginBottom: "1rem" }}>
                         Select Department
                         <Dropdown
                           value={selectedDepartment}
                           options={departments}
                           onChange={(e) => setSelectedDepartment(e.value)}
                           placeholder="Select a Department"
+                          required
+                          filter
+                          style={{ width: "14rem" }}
+                        />
+                      </label> */}
+                      <label style={{ marginBottom: "1rem" }}>
+                        Select Group
+                        <Dropdown
+                          value={selectedGroup}
+                          options={groups}
+                          onChange={(e) => setSelectedGroup(e.value)}
+                          placeholder="Select a Group"
                           required
                           filter
                           style={{ width: "14rem" }}
@@ -524,7 +574,7 @@ const LogbookReportView = () => {
                     </Grid>
                   </Grid>
 
-                  <Divider sx={{ opacity: 1 }} />
+                  {/* <Divider sx={{ opacity: 1 }} />
                   <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
                     <Grid xs={3}>
                       <p>
@@ -547,7 +597,7 @@ const LogbookReportView = () => {
                           .substring(0, 16)}
                       </p>
                     </Grid>
-                  </Grid>
+                  </Grid> */}
                   <Divider />
 
                   {/* <div>
@@ -575,13 +625,22 @@ const LogbookReportView = () => {
                   </div> */}
                   <div>
                     {isLoading ? (
-                      <div>Loading...</div>
+                      <div>
+                        <CircularProgress />
+                      </div>
                     ) : (
                       <LogbookReportViewComponent
                         gridData={gridData[currentIndex]}
+                        formatId={formatId}
+                        documentId={documentId}
+                        isLoading={isLoading}
+                        tenentUserData={tenentUserData}
+                        taskName={taskName}
+                        activityName={activityName}
+                        assetName={assetName}
                       />
                     )}
-                    <div
+                    {/* <div
                       className="footer"
                       style={{
                         display: "flex",
@@ -594,15 +653,7 @@ const LogbookReportView = () => {
                         className="FooterLeftSide"
                         style={{ marginLeft: "5rem" }}
                       >
-                        {/* <p>Greenwave Solutions Pvt Ltd.</p>
-                        <p>
-                          Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
-                        </p>
-                        <p>
-                          Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
-                        </p>
-                        <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
-                        <p>Email-info@greenwave.co.in</p> */}
+                       
                         <p>
                           {tenentUserData.plantName
                             ? tenentUserData.plantName
@@ -635,15 +686,26 @@ const LogbookReportView = () => {
                         style={{ marginRight: "5rem" }}
                       >
                         <Typography>Task Name: {taskName} </Typography>
-                        <Typography>Job Id: {gridData[currentIndex].jobId} </Typography>
+                        <Typography>
+                          Job Id: {gridData[currentIndex].jobId}{" "}
+                        </Typography>
                         <Typography>Activity Name: {activityName} </Typography>
                         <Typography>Asset: {assetName} </Typography>
-                        <Typography>Activity Id: {gridData[currentIndex].activityId} </Typography>
+                        <Typography>
+                          Activity Id: {gridData[currentIndex].activityId}{" "}
+                        </Typography>
                       </div>
-                    </div>
+                    </div> */}
                     <Divider />
                     {gridData.length > 0 && (
-                      <div style={{ background: "#f7f7f7",display:"flex",justifyContent:"space-between",alignItems:"center" }}>
+                      <div
+                        style={{
+                          background: "#f7f7f7",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
                         <IconButton
                           disabled={currentIndex === 0}
                           onClick={handlePrev}
@@ -673,10 +735,13 @@ const LogbookReportView = () => {
                     {formatDateForMSSQL(fromDate)} and{" "}
                     {formatDateForMSSQL(toDate)}
                   </Typography> */}
-                  <Alert  sx={{padding:"1.2rem"}} severity="warning"> <AlertTitle>Warning</AlertTitle>
-                   No Logbook found between Date Range{" "}
+                  <Alert sx={{ padding: "1.2rem" }} severity="warning">
+                    {" "}
+                    <AlertTitle>Warning</AlertTitle>
+                    No Logbook found between Date Range{" "}
                     {formatDateForMSSQL(fromDate)} and{" "}
-                    {formatDateForMSSQL(toDate)}</Alert>
+                    {formatDateForMSSQL(toDate)}
+                  </Alert>
                 </div>
               )}
             </div>
