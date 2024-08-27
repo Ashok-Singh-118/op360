@@ -880,7 +880,8 @@ const JobDetailForModal = ({
         </Grid>
 
         <Grid item xs={12}>
-          <FormControl disabled={assetGroup === ""}>
+          <FormControl disabled={assetGroup === ""} error={ weekdays === "5" &&
+              (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)}>
             <FormLabel id="demo-controlled-radio-buttons-group">
               Weekdays
             </FormLabel>
@@ -944,6 +945,8 @@ const JobDetailForModal = ({
             hourFormat="12"
             disabled={task === ""}
             minDate={new Date()}
+            invalid={ weekdays === "5" &&
+              (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)}
           />
         </Grid>
 

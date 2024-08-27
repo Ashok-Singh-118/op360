@@ -845,7 +845,7 @@ const JobAssign = () => {
         console.log(
           "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
         );
-        setSeverityText("Weekdays and From Date selection is not valid !");
+        setSeverityText("Weekdays and Start Time selection is not valid !");
         setSeverityType("error");
         setSnackbarOpen(true);
         return;
