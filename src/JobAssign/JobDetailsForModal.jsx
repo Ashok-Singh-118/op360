@@ -880,8 +880,10 @@ const JobDetailForModal = ({
         </Grid>
 
         <Grid item xs={12}>
-          <FormControl disabled={assetGroup === ""} error={ weekdays === "5" &&
-              (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)}>
+          <FormControl disabled={assetGroup === ""} error={ 
+              (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)) || 
+              (weekdays === "6" && dayjs(fromdate).day() === 0)
+            }>
             <FormLabel id="demo-controlled-radio-buttons-group">
               Weekdays
             </FormLabel>
@@ -945,8 +947,11 @@ const JobDetailForModal = ({
             hourFormat="12"
             disabled={task === ""}
             minDate={new Date()}
-            invalid={ weekdays === "5" &&
-              (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)}
+            invalid={ 
+              (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)) || 
+              (weekdays === "6" && dayjs(fromdate).day() === 0)
+            }
+            
           />
         </Grid>
 
@@ -1014,6 +1019,7 @@ const JobDetailForModal = ({
                   component={motion.div}
                   whileHover={{ scale: 1.1, originX: 0 }}
                   transition={{ type: "spring", stiffness: 300 }}
+                  style={{ color: itm.toLowerCase() === "critical" ? "#B80000" : itm.toLowerCase()==="normal"?"#610C9F":"#1B3C73" ,fontWeight:"bold"}} 
                 >
                   {itm}
                 </MenuItem>
