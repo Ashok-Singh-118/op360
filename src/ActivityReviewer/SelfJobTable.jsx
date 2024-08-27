@@ -125,7 +125,7 @@ export default function SelfJobTable({
     setActivityHandleConfirm(null);
     setValueHandleConfirm(null);
   };
-  
+
   // const convertToDate = (date) => {
   //   const dateParts = date.split(/[T\-:]/);
   //   let formattedDate =
@@ -147,21 +147,21 @@ export default function SelfJobTable({
     }
     // Create a Date object from the ISO string
     const startDate = new Date(startTime);
- 
+
     // Define formatting options for day, month, and time
     const optionsDate = {
       day: "numeric", // Day of the month
       month: "short", // Short month name
     };
- 
+
     const optionsTime = {
       hour: "2-digit", // Hour in 12-hour format
       minute: "2-digit", // Minutes
     };
- 
+
     // Helper function to get short year
     const getShortYear = (date) => date.getFullYear().toString().slice(-2);
- 
+
     // Format the date and time
     const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
       "en-US",
@@ -170,17 +170,22 @@ export default function SelfJobTable({
     const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
       startDate
     );
- 
+
     return `${formattedDate}, ${formattedTime}`;
   }
   async function handleLinkClick(row) {
     // localStorage.setItem("jobId", row.jobid);
     // localStorage.setItem("activityId", row.activityid);
     setLocalVariablesForSelfJob(
-      row.jobid,row.activityid,
+      row.jobid,
+      row.activityid,
       row.jobname,
-      row.reviewer,row.performer,
-      row.status,row.remarks,row.formname,row.logbookversion,
+      row.reviewer,
+      row.performer,
+      row.status,
+      row.remarks,
+      row.formname,
+      row.logbookversion,
       row.activitystarttime,
       row.activityendtime,
       row.reviewstarttime
@@ -235,11 +240,41 @@ export default function SelfJobTable({
   return (
     <Box>
       <Panel
+      className="tabViewStyle forBorderRadius noPadding"
         ref={ref}
-        header={<Typography fontWeight="bold">Self Jobs To Review</Typography>}
+        header={
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              width: "100%",
+              padding: "0.5rem 0rem",
+            }}
+          >
+            {/* <Typography fontWeight="bold">Self Jobs To Review</Typography> */}
+            <TextField
+              size="small"
+              id="search1"
+              label="Search"
+              value={filter}
+              placeholder="Enter Job Id"
+              onChange={handleFilterChange}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton>
+                      <SearchIcon />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Box>
+        }
         toggleable
       >
-      <TextField
+        {/* <TextField
         size="small"
         id="search1"
         label="Search"
@@ -255,172 +290,186 @@ export default function SelfJobTable({
             </InputAdornment>
           ),
         }}
-      />
-      <TableContainer
-        component={Paper}
-        sx={{ maxHeight: 1000, border: "1px solid #e0e0e0", boxShadow: "none" }}
-      >
-        <Table aria-label="table" stickyHeader>
-          <TableHead>
-            <TableRow sx={{ width: "max-content" }}>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Job Name
-                </Typography>
-              </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Logbook
-                </Typography>
-              </TableCell>
+      /> */}
+        <TableContainer
+          component={Paper}
+          sx={{
+            maxHeight: 1000,
+            border: "1px solid #e0e0e0",
+            boxShadow: "none",
+          }}
+        >
+          <Table aria-label="table" stickyHeader>
+            <TableHead>
+              <TableRow sx={{ width: "max-content" }}>
+                <TableCell align="center" sx={styles.jobHead}>
+                  <Typography variant="body1" sx={styles.typography}>
+                    Job Name
+                  </Typography>
+                </TableCell>
+                <TableCell align="center" sx={styles.jobHead}>
+                  <Typography variant="body1" sx={styles.typography}>
+                    Logbook
+                  </Typography>
+                </TableCell>
 
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Performer
-                </Typography>
-              </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Start Time
-                </Typography>
-              </TableCell>
+                <TableCell align="center" sx={styles.jobHead}>
+                  <Typography variant="body1" sx={styles.typography}>
+                    Performer
+                  </Typography>
+                </TableCell>
+                <TableCell align="center" sx={styles.jobHead}>
+                  <Typography variant="body1" sx={styles.typography}>
+                    Start Time
+                  </Typography>
+                </TableCell>
 
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  End Time
-                </Typography>
-              </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Remarks
-                </Typography>
-              </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Action
-                </Typography>
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {filteredRows.map((row, index) => {
-              return (
-                <React.Fragment key={index}>
-                  <TableRow key={index}>
-                    <TableCell align="center">
-                      <Tooltip title={row.jobid}>
-                        <Chip label={row.jobname} />
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell align="center">
-                      {row.status.trim().toLowerCase() === "review started" && (
-                        <Button
-                          sx={{ fontSize: "0.9rem", fontWeight: 400 }}
-                          onClick={() => {
-                            handleLinkClick(row);
-                          }}
-                        >
-                          {row.formname}
-                        </Button>
-                      )}
-                      {row.status.trim().toLowerCase() !== "review started" && (
-                        <Typography
-                          sx={{ fontSize: "0.9rem", fontWeight: 400 }}
-                        >
-                          {row.formname}
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell align="center">
-                      <Tooltip title={row.performer}>
-                        <Avatar
-                          sx={{
-                            bgcolor: deepPurple[500],
-                            
-                          }}
-                          style={{width:"30px",height:"30px",fontSize:"0.85rem"}}
-                        >
-                          {deriveInitials(row.performer)}
-                        </Avatar>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell align="center">
-                      {convertToDate(row.activitystarttime)}
-                    </TableCell>
-                    <TableCell align="center">
-                      {convertToDate(row.activityendtime)}
-                    </TableCell>
-                    <TableCell align="center">
-                      {row.status === "Review Started" ? (
-                        <TextField
-                          id="remarks"
-                          label="Remarks"
-                          variant="outlined"
-                          onChange={handleRemarksChange}
-                        ></TextField>
-                      ) : (
-                        <Typography>{row.remarks}</Typography>
-                      )}
-                    </TableCell>
-                    <TableCell align="center">
-                      {console.log("Self job status", row.status)}
-                      {row.status.trim().toLowerCase() ===
-                        "sent for approval" && (
-                        <Button
-                          variant="contained"
-                          color="info"
-                          size="small"
-                          onClick={() => handleReview(row)}
-                          // disabled={isDisabled.includes(activity)}
-                        >
-                          <Typography fontSize="10px">Start Review</Typography>
-                        </Button>
-                      )}
-                      {row.status.trim().toLowerCase() === "review started" && (
-                        <Box
-                          sx={{
-                            display: "flex",
-                            flexDirection: "row",
-                          }}
-                        >
-                          <Tooltip title="Approve">
-                            <IconButton
-                              variant="contained"
-                              color="success"
-                              onClick={() =>
-                                handleApproveReject(row, "Approved")
-                              }
-                              // disabled={isDisabled.includes(activity)}
-                            >
-                              <DoneIcon />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Reject">
-                            <IconButton
-                              color="error"
-                              onClick={() =>
-                                handleApproveReject(row, "Rejected")
-                              }
-                              // disabled={isDisabled.includes(activity)}
-                            >
-                              <CloseIcon />
-                            </IconButton>
-                          </Tooltip>
-                        </Box>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                </React.Fragment>
-              );
-            })}
-          </TableBody>
-        </Table>
-        <ConfirmationDialog
-          setOpen={setOpenDialog}
-          open={openDialog}
-          handleConfirm={handleConfirm}
-        />
-      </TableContainer>
+                <TableCell align="center" sx={styles.jobHead}>
+                  <Typography variant="body1" sx={styles.typography}>
+                    End Time
+                  </Typography>
+                </TableCell>
+                <TableCell align="center" sx={styles.jobHead}>
+                  <Typography variant="body1" sx={styles.typography}>
+                    Remarks
+                  </Typography>
+                </TableCell>
+                <TableCell align="center" sx={styles.jobHead}>
+                  <Typography variant="body1" sx={styles.typography}>
+                    Action
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {filteredRows.map((row, index) => {
+                return (
+                  <React.Fragment key={index}>
+                    <TableRow key={index}>
+                      <TableCell align="center">
+                        <Tooltip title={row.jobid}>
+                          <Chip label={row.jobname} />
+                        </Tooltip>
+                      </TableCell>
+                      <TableCell align="center">
+                        {row.status.trim().toLowerCase() ===
+                          "review started" && (
+                          <Button
+                            sx={{ fontSize: "0.9rem", fontWeight: 400 }}
+                            onClick={() => {
+                              handleLinkClick(row);
+                            }}
+                          >
+                            {row.formname}
+                          </Button>
+                        )}
+                        {row.status.trim().toLowerCase() !==
+                          "review started" && (
+                          <Typography
+                            sx={{ fontSize: "0.9rem", fontWeight: 400 }}
+                          >
+                            {row.formname}
+                          </Typography>
+                        )}
+                      </TableCell>
+                      <TableCell align="center">
+                      <div style={{display:"grid",justifyItems:"center"}}>
+                        <Tooltip title={row.performer}>
+                          <Avatar
+                            sx={{
+                              bgcolor: deepPurple[500],
+                            }}
+                            style={{
+                              width: "30px",
+                              height: "30px",
+                              fontSize: "0.85rem",
+                            }}
+                          >
+                            {deriveInitials(row.performer)}
+                          </Avatar>
+                        </Tooltip>
+                        </div>
+                      </TableCell>
+                      <TableCell align="center">
+                        {convertToDate(row.activitystarttime)}
+                      </TableCell>
+                      <TableCell align="center">
+                        {convertToDate(row.activityendtime)}
+                      </TableCell>
+                      <TableCell align="center">
+                        {row.status === "Review Started" ? (
+                          <TextField
+                            id="remarks"
+                            label="Remarks"
+                            variant="outlined"
+                            onChange={handleRemarksChange}
+                          ></TextField>
+                        ) : (
+                          <Typography>{row.remarks}</Typography>
+                        )}
+                      </TableCell>
+                      <TableCell align="center">
+                        {console.log("Self job status", row.status)}
+                        {row.status.trim().toLowerCase() ===
+                          "sent for approval" && (
+                          <Button
+                            variant="contained"
+                            color="info"
+                            size="small"
+                            onClick={() => handleReview(row)}
+                            // disabled={isDisabled.includes(activity)}
+                          >
+                            <Typography fontSize="10px">
+                              Start Review
+                            </Typography>
+                          </Button>
+                        )}
+                        {row.status.trim().toLowerCase() ===
+                          "review started" && (
+                          <Box
+                            sx={{
+                              display: "flex",
+                              flexDirection: "row",
+                            }}
+                          >
+                            <Tooltip title="Approve">
+                              <IconButton
+                                variant="contained"
+                                color="success"
+                                onClick={() =>
+                                  handleApproveReject(row, "Approved")
+                                }
+                                // disabled={isDisabled.includes(activity)}
+                              >
+                                <DoneIcon />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Reject">
+                              <IconButton
+                                color="error"
+                                onClick={() =>
+                                  handleApproveReject(row, "Rejected")
+                                }
+                                // disabled={isDisabled.includes(activity)}
+                              >
+                                <CloseIcon />
+                              </IconButton>
+                            </Tooltip>
+                          </Box>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  </React.Fragment>
+                );
+              })}
+            </TableBody>
+          </Table>
+          <ConfirmationDialog
+            setOpen={setOpenDialog}
+            open={openDialog}
+            handleConfirm={handleConfirm}
+          />
+        </TableContainer>
       </Panel>
     </Box>
   );
