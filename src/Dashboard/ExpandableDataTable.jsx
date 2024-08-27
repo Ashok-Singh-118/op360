@@ -184,10 +184,72 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           )
         }
         size="small"
+        // disabled={
+        //   rowData.actvityStatus.toLowerCase() === "Not Started".toLowerCase()
+        // }
         label={rowData.activityName}
       />
     );
   };
+  const isYearLessThan2000 = (datetime) => {
+    const year = new Date(datetime).getFullYear();
+    return year < 2000;
+  };
+  function formatDateTime(startTime) {
+    console.log("DATETIME : ", startTime);
+    const d = isYearLessThan2000(startTime);
+    if (d) {
+      return "----";
+    }
+    if (!startTime) {
+      return "---";
+    }
+
+    let startDate;
+
+    // Check if the input is in ISO format
+    if (startTime.includes("T")) {
+      startDate = new Date(startTime);
+    } else {
+      // Handle "DD/MM/YYYY HH:MM:SS" format
+      const [datePart, timePart] = startTime.split(" ");
+      const [day, month, year] = datePart.split("/").map(Number);
+      const [hours, minutes, seconds] = timePart.split(":").map(Number);
+      startDate = new Date(year, month - 1, day, hours, minutes, seconds);
+    }
+
+    // Define formatting options for time
+    const optionsTime = {
+      hour: "2-digit", // Hour in 12-hour format
+      minute: "2-digit", // Minutes
+      hour12: true, // AM/PM format
+    };
+
+    // Helper function to get short year
+    const getShortYear = (date) => date.getFullYear().toString().slice(-2);
+
+    // Format the date and time
+    const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
+      "en-US",
+      { month: "short" }
+    ).format(startDate)} ${getShortYear(startDate)}`;
+    const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
+      startDate
+    );
+
+    return `${formattedDate} ${formattedTime}`;
+  }
+
+  // Testing the function with both date formats
+  const startTimeISO = "2024-08-26T07:34:03.000+00:00";
+  const startTimeCustom = "26/08/2024 11:28:03";
+
+  console.log(formatDateTime(startTimeISO)); // Output: "26 Aug 24, 07:34 AM"
+  console.log(formatDateTime(startTimeCustom)); // Output: "26 Aug 24, 11:28 AM"
+
+  // const starttime = "26/08/2024 11:28:03";
+  // console.log(formatDateTime(starttime)); // Output: "26 Aug 24, 11:28 AM"
+
   const logbookBodyTemplate = (jobId) => (rowData) => {
     console.log("rowData.logbook", rowData.logbook);
     return (
@@ -198,6 +260,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           <Chip
             size="small"
             style={{ cursor: "pointer" }}
+            // disabled={
+            //   rowData.actvityStatus.toLowerCase() ===
+            //   "Not Started".toLowerCase()
+            // }
             variant="outlined"
             color="info"
             onClick={() => onLogbookClick(rowData, jobId)}
@@ -214,10 +280,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return (
       <>
         <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-          {formatDate(rowData.scheduledActivityStartTime)}
+          {formatDateTime(rowData.scheduledActivityStartTime)}
         </p>
         <p style={{ margin: 0, padding: 0 }}>
-          {formatDate(rowData.scheduledActivityEndTime)}
+          {formatDateTime(rowData.scheduledActivityEndTime)}
         </p>{" "}
       </>
     );
@@ -227,30 +293,30 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return (
       <>
         <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-          {formatDate(rowData.actualActivityStartTime)}
+          {formatDateTime(rowData.actualActivityStartTime)}
         </p>
         <p style={{ margin: 0, padding: 0 }}>
-          {formatDate(rowData.actualActivityEndTime)}
+          {formatDateTime(rowData.actualActivityEndTime)}
         </p>{" "}
       </>
     );
   };
 
-  const formatDate = (datetime) => {
-    const d = isYearLessThan2000(datetime);
-    if (d) {
-      return "----";
-    }
+  // const formatDate = (datetime) => {
+  //   const d = isYearLessThan2000(datetime);
+  //   if (d) {
+  //     return "----";
+  //   }
 
-    const date = new Date(datetime);
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const year = date.getFullYear();
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
-    const seconds = String(date.getSeconds()).padStart(2, "0");
-    return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
-  };
+  //   const date = new Date(datetime);
+  //   const day = String(date.getDate()).padStart(2, "0");
+  //   const month = String(date.getMonth() + 1).padStart(2, "0");
+  //   const year = date.getFullYear();
+  //   const hours = String(date.getHours()).padStart(2, "0");
+  //   const minutes = String(date.getMinutes()).padStart(2, "0");
+  //   const seconds = String(date.getSeconds()).padStart(2, "0");
+  //   return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+  // };
 
   const rowExpansionTemplate = (rowData, jobId) => {
     // console.log("rowData.activityList => ", rowData.actvityList);
@@ -420,6 +486,60 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
+        ) : rowData.jobstatus === "Not Started" ? (
+          <MuiTooltip title="Not Started" placement="right">
+            <Button
+              icon="pi pi-stopwatch"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="secondary"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e0e0e0",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.jobstatus === "Review Started" ? (
+          <MuiTooltip title="Review Started" placement="right">
+            <Button
+              icon="pi pi-file-check"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="secondary"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e0e0e0",
+              }}
+            />
+          </MuiTooltip>
+        ) : rowData.jobstatus === "Approved" ? (
+          <MuiTooltip title="Approved" placement="right">
+            <Button
+              icon="pi pi-check-square"
+              rounded
+              text
+              raised
+              //size="small"
+              severity="secondary"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#e0e0e0",
+              }}
+            />
+          </MuiTooltip>
         ) : (
           ""
         )}
@@ -441,10 +561,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return (
       <>
         <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-          {renderDateTime(rowData.jobActualStartTime)}
+          {formatDateTime(rowData.jobActualStartTime)}
         </p>
         <p style={{ margin: 0, padding: 0 }}>
-          {renderDateTime(rowData.jobActualStopTime)}
+          {formatDateTime(rowData.jobActualStopTime)}
         </p>{" "}
       </>
     );
@@ -583,7 +703,8 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     const currentActivity = getCurrentStartedActivity(rowData);
     // console.log("RowData A : ", JSON.stringify(rowData));
     const initials = currentActivity?.performer
-      ?.split("@")[0].split(".")
+      ?.split("@")[0]
+      .split(".")
       .map((name) => name.charAt(0).toUpperCase())
       .join("");
     //console.log("dateCheck", rowData.assets);
@@ -664,10 +785,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const renderDateTime = (datetime) => {
     return isYearLessThan2000(datetime) ? "---" : datetime;
   };
-  const isYearLessThan2000 = (datetime) => {
-    const year = new Date(datetime).getFullYear();
-    return year < 2000;
-  };
+  // const isYearLessThan2000 = (datetime) => {
+  //   const year = new Date(datetime).getFullYear();
+  //   return year < 2000;
+  // };
   const onActivityNameClick = (rowData, jobId) => {
     setactivityNameClick(true);
     setLogbookClick(false);
@@ -831,7 +952,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             //headerStyle={{ maxWidth: "10rem" }}
             //bodyStyle={{ maxWidth: "10rem" }}
             header="Assign Time"
-            body={(rowData) => renderDateTime(rowData.jobScheduleStartTime)}
+            body={(rowData) => formatDateTime(rowData.jobScheduleStartTime)}
             sortable
           />
           <Column

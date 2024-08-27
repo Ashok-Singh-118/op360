@@ -57,7 +57,7 @@ export default function CardDataView({ products, header }) {
       startDate
     );
 
-    return `${formattedDate}, ${formattedTime}`;
+    return `${formattedDate} ${formattedTime}`;
   }
   const getInitials = (email) => {
     if (!email) {

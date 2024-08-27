@@ -63,6 +63,7 @@ const LViewWithProps = ({ jobId, activityId }) => {
       setError("");
       setShowDataGrid(true);
     } catch (error) {
+      setShowDataGrid(false);
       setError("Error fetching logbook data");
       console.error(error);
       setShowDataGrid(false);
