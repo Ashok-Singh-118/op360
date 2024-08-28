@@ -18,8 +18,8 @@ export default function ReportView() {
   // const creator = "info@greenwave.co.in";
   const creator = decryptTokenId(sessionStorage.getItem("username"));
   const [allLogbookReportNames, setAllLogbookReportNames] = useState([]);
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
+  const [fromDate, setFromDate] = useState(new Date());
+  const [toDate, setToDate] = useState(new Date());
   const [reportName, setReportName] = useState(null);
   const [allLogbookReports, setAllLogbookReports] = useState([]);
   const [visible, setVisible] = useState(false);
