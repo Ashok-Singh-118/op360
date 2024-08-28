@@ -1,16 +1,15 @@
 import React from "react";
-import logo from "./Greenwave.jpg";
 
-function Image({ height, width }) {
+function Image({ elem, height, width }) {
   return (
     <>
       <img
         // src={`/resources/logbookImages/${elem.imagePath}`}
         // src="D:/ReactSideBar/my-sidebar/public/logo512.png"
-        src={logo}
-        height={height}
-        width={width}
-        alt="NA"
+        src={"data:image/png;base64," + elem.fileContent}
+        height={elem.imgHeight}
+        width={elem.imgWidth}
+        alt={elem.imagePath}
         style={{ display: "block" }}
       />
     </>
