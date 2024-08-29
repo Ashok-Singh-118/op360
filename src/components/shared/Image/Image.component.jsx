@@ -10,7 +10,7 @@ function Image({ elem, height, width }) {
         height={elem.imgHeight}
         width={elem.imgWidth}
         alt={elem.imagePath}
-        style={{ display: "block" }}
+        // style={{ display: "block" }}
       />
     </>
   );

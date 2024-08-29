@@ -214,7 +214,7 @@ const onTextChange = async (
     // Get SQL query result
     const sql = await findSQL(elem.globalSql, elem, updatedGridDataTest);
     const sqltest = await getQueryResultForGlobalCellUpdate(sql);
-    // console.log(sqltest);
+    // console.log("sqltest", sqltest);
 
     // Update cell values based on SQL test result
     updatedGridDataTest = gridDataTest.map((item) => ({
@@ -224,6 +224,7 @@ const onTextChange = async (
           sqltest.hasOwnProperty(cell.cellId) ||
           sqltest.hasOwnProperty(cell.aliasId)
         ) {
+          // console.log("cell.aliasId", cell.aliasId);
           return {
             ...cell,
             value:
@@ -1460,9 +1461,7 @@ function LogbookForm() {
     process.env.REACT_APP_VERSIONNUMBER
   );
   // const transactionData = state.transactionData;
-  const pageUrl = "please remove this variable";
 
-  console.log("pageUrl", pageUrl);
   // console.log("User Id in Logbook : ", state.userId);
   // console.log("transactionData ", transactionData);
 
@@ -1551,7 +1550,7 @@ function LogbookForm() {
                           let val = await findCellValue(
                             element.cellId,
                             element,
-                            gridDataTest // gridDataTest, data
+                            data // gridDataTest, data
                           );
                           element.value = eval(val);
                         }
@@ -1590,18 +1589,18 @@ function LogbookForm() {
                   element.disableExpression.trim().length > 0
                 ) {
                   if (element.disabledExpType) {
-                    console.log("disabledExpType Test", element.cellId);
+                    // console.log("disabledExpType Test", element.cellId);
                     let exp = await findSQL(
                       element.disableExpression,
                       element,
                       data
                     );
                     let expop = eval(exp);
-                    console.log("element.disabled", element.disabled);
+                    // console.log("element.disabled", element.disabled);
                     element.disabled = expop ? true : false;
                   } else {
                     let disableSql = element.disableExpression.trim();
-                    console.log("disableSQL Test", element.cellId);
+                    // console.log("disableSQL Test", element.cellId);
                     if (disableSql.length) {
                       let sql = await findSQL(element.depSql, element, data);
                       let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
@@ -1756,17 +1755,19 @@ function LogbookForm() {
     <>
       <div style={{ marginLeft: "3rem" }}>
         {/* Above the div section is used for improved visibility */}
+        {/* <Container maxWidth="lg" sx={{ padding: "0" }}> */}
         <Grid style={containerStyle}>
           {gridDataTest.map((item, index) =>
             item.cellData.map((elem, ind) => (
               <Paper
                 key={elem.cellId}
-                style={{
-                  //padding: "0.8rem",
+                sx={{
+                  padding: "0.8rem",
                   fontSize: "0.8rem",
                   gridColumn: `span ${elem.colsSpan}`,
                   gridRow: `span ${elem.rowSpan}`,
-                  ...convertCssStringToMuiStyles(elem.cellCss),
+                  alignContent: "center",
+                  ...convertCssStringToMuiStyles(elem.cellCSS),
                 }}
               >
                 {Object.keys(transactionData).length !== 0 && elem.editable && (
@@ -1785,15 +1786,11 @@ function LogbookForm() {
                   />
                 )}
                 {elem.fieldType === "Image" && (
-                  // <img
-                  //   // src={`/resources/logbookImages/${elem.imagePath}`}
-                  //   src="D:/ReactSideBar/my-sidebar/public/logo512.png"
-                  //   height={elem.imgHeight}
-                  //   width={elem.imgWidth}
-                  //   alt="NA"
-                  //   style={{ display: "block" }}
-                  // />
-                  <Image height={elem.imgHeight} width={elem.imgWidth} />
+                  <Image
+                    elem={elem}
+                    height={elem.imgHeight}
+                    width={elem.imgWidth}
+                  />
                 )}
                 {elem.fieldType === "File" && (
                   <Button
@@ -1887,22 +1884,12 @@ function LogbookForm() {
                   // </Typography>
                 )}
                 {elem.editable && elem.fieldType === "Text" && (
-                  // <TextField
-                  //   fullWidth
-                  //   label={elem.aliasId}
-                  //   // value={elem.value ? elem.value : ""}
-                  //   defaultValue={elem.value ? elem.value : ""}
-                  //   // onChange={(e) => onTextValueChange(e, elem)}
-                  //   // onBlur={() => onCellValueChange(col)}
-                  //   type="text"
-                  //   disabled={elem.disabled}
-                  //   required={elem.requiredfield}
-                  // />
                   <InputTextBox
-                    label={elem.aliasId}
-                    value={elem.value}
-                    disabled={elem.disabled}
-                    required={elem.requiredfield}
+                    // label={elem.aliasId}
+                    // value={elem.value}
+                    // disabled={elem.disabled}
+                    // required={elem.requiredfield}
+                    elem={elem}
                     onTextChange={(e) =>
                       onTextChange(
                         e,
@@ -2353,6 +2340,7 @@ function LogbookForm() {
             </Box>
           </Box>
         </Modal>
+        {/* </Container> */}
       </div>
       <br />
     </>
