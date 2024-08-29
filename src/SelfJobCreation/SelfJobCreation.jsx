@@ -757,7 +757,7 @@ export default function SelfJobCreation() {
                             <Stack
                               direction="column"
                               spacing={4}
-                              width={"170px"}
+                              width={"120px"}
                             >
                               <div
                                 style={{
@@ -907,8 +907,7 @@ export default function SelfJobCreation() {
                           </Stack>
                         </Stack> 
                       </div>
-                      {currentLogbookApprover.length > 0 &&
-                        currentLogbookInfo.formID && (
+                      { (
                           <Stack
                             direction="row"
                             spacing={4}
@@ -932,6 +931,8 @@ export default function SelfJobCreation() {
                             <Stack direction="column" spacing={4}>
                               <div style={{ marginTop: "0px" }}>
                                 <TextField
+                                disabled={!(currentLogbookApprover.length > 0 &&
+                        currentLogbookInfo.formID) }
                                   size="small"
                                   style={{ width: "10rem" }}
                                   value={currentAutoJobName}
@@ -957,8 +958,7 @@ export default function SelfJobCreation() {
                   justifyContent: "center",
                 }}
               >
-                {currentLogbookApprover.length > 0 &&
-                  currentLogbookInfo.formID && (
+                { (
                     <Button
                       variant="contained"
                       color="success"
@@ -966,6 +966,8 @@ export default function SelfJobCreation() {
                       sx={{ marginBottom: "0.5rem" }}
                       startIcon={<SendIcon />}
                       onClick={handleFinalProceedClick}
+                      disabled={!(currentLogbookApprover.length > 0 &&
+                        currentLogbookInfo.formID) }
                     >
                       Proceed
                     </Button>
