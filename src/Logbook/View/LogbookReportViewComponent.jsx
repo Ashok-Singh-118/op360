@@ -67,9 +67,15 @@ export default function LogbookReportViewComponent({
     if (elem.fieldType === "Image") {
       return <Image height={elem.imgHeight} width={elem.imgWidth} />;
     } else if (elem.editable) {
-      return gridData?.logbookData?.[elem.cellId]?.value || elem.aliasId;
+      return gridData?.logbookData?.[elem.cellId]?.value
+        ? gridData?.logbookData?.[elem.cellId]?.value
+        : elem.aliasId;
     } else if (elem.fieldType === "Text") {
-      return gridData?.logbookData?.[elem.cellId]?.value || elem.aliasId;
+      return gridData?.logbookData?.[elem.cellId]?.value
+        ? gridData?.logbookData?.[elem.cellId]?.value
+        : elem.dependent
+        ? ""
+        : elem.aliasId;
     }
     return null;
   };
