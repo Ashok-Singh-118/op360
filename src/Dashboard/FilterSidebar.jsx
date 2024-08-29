@@ -276,10 +276,10 @@ export default function Dashboard() {
       // style={{ zIndex: "-99999999999999999" }}
     >
       <Sidebar
-        style={{ zIndex: "99999999999999999", margin: "55px" }}
+        // style={{ zIndex: "99999999999999999", margin: "55px" }}
         visible={visible}
         onHide={() => setVisible(false)}
-        position="left"
+        position="right"
       >
         <div>
           <div className="flex-auto" style={{ marginTop: "0.7rem" }}>
@@ -370,23 +370,22 @@ export default function Dashboard() {
                 // renderValue={(selected) => selected.join(", ")}
                 renderValue={(selected) => {
                   const displayedValues = selected.slice(0, 2);
-                  return(
+                  return (
                     <>
-                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-                    {displayedValues.map((value,index) => (
-                      <>
-                      <Chip key={value} label={value} />
-                      
-                      </>
-                    ))}
-                   {selected.length > 2 ? 
-                      (
-                      <Chip label={`+${selected.length-2}`} />
-                      ): ""
-                   }
-                  </Box>
-                  </>
-                  )
+                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                        {displayedValues.map((value, index) => (
+                          <>
+                            <Chip key={value} label={value} />
+                          </>
+                        ))}
+                        {selected.length > 2 ? (
+                          <Chip label={`+${selected.length - 2}`} />
+                        ) : (
+                          ""
+                        )}
+                      </Box>
+                    </>
+                  );
                 }}
               >
                 <MenuItem>
@@ -477,7 +476,7 @@ export default function Dashboard() {
           size="small"
           sx={{
             position: "fixed",
-            left: "6%",
+            left: "94%",
             top: "0.5%",
           }}
           onClick={() => {

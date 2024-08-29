@@ -10,6 +10,7 @@ import { Avatar as MuiAvatar } from "@mui/material";
 import { Panel } from "primereact/panel";
 import { Tooltip } from "primereact/tooltip";
 import { Tooltip as MuiTooltip } from "@mui/material";
+import { Chip as PrimeChip } from "primereact/chip";
 import { Divider, Grid, Typography } from "@mui/material";
 import { Divider as PrimereactDivider } from "primereact/divider";
 import "primeicons/primeicons.css";
@@ -22,9 +23,12 @@ import CircleIcon from "@mui/icons-material/Circle";
 import { Carousel } from "primereact/carousel";
 import moment from "moment";
 import { Badge } from "primereact/badge";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import HistoryIcon from "@mui/icons-material/History";
+import TimerOffOutlinedIcon from "@mui/icons-material/TimerOffOutlined";
 
 export default function CardDataView({ products, header }) {
-  console.log("Json Data Products : ", JSON.stringify(products));
+  // console.log("Json Data Products : ", JSON.stringify(products));
   const [layout, setLayout] = useState("grid");
 
   function formatDateTime(startTime) {
@@ -80,7 +84,9 @@ export default function CardDataView({ products, header }) {
   // };
   const activityTemplate = (activity) => {
     const scheduledTime = moment(activity.scheduledActivityStartTime);
-    const actualTime = moment(activity.actualActivityStartTime);
+    const actualTime = activity.actualActivityStartTime
+      ? moment(activity.actualActivityStartTime)
+      : moment();
 
     const differenceInMinutes = actualTime.diff(scheduledTime, "minutes");
     let status;
@@ -99,8 +105,6 @@ export default function CardDataView({ products, header }) {
       const minute = `${Math.abs(differenceInMinutes)}`;
       differenceMessage = formatDuration(minute);
     }
-    console.log("Status : ", status);
-    console.log("differenceMessage : ", differenceMessage);
 
     return (
       <div className="activity-item">
@@ -161,17 +165,28 @@ export default function CardDataView({ products, header }) {
                   </Typography>
                 </MuiTooltip>
 
-                <Chip
-                  label={`${differenceMessage}`}
-                  size="small"
-                  color={
-                    status === "ontime"
-                      ? "success"
-                      : status === "early"
-                      ? "info"
-                      : "error"
-                  }
-                />
+                <MuiTooltip title={status} placement="top">
+                  <Chip
+                    label={`${differenceMessage}`}
+                    size="small"
+                    color={
+                      status === "ontime"
+                        ? "success"
+                        : status === "early"
+                        ? "info"
+                        : "error"
+                    }
+                    icon={
+                      status === "ontime" ? (
+                        <ScheduleIcon />
+                      ) : status === "early" ? (
+                        <HistoryIcon />
+                      ) : (
+                        <TimerOffOutlinedIcon />
+                      )
+                    }
+                  />
+                </MuiTooltip>
               </div>
             </Grid>
 
@@ -359,6 +374,9 @@ export default function CardDataView({ products, header }) {
                       }
                     />
                   </MuiTooltip>
+                  {/* <Typography sx={{ fontSize: "0.65rem", color: "#43a047" }}>
+                      Performer
+                    </Typography> */}
                 </Grid>
                 <Grid item xs={6}>
                   <div
@@ -426,9 +444,12 @@ export default function CardDataView({ products, header }) {
 
   const activityTemplateForListView = (activity) => {
     const scheduledTime = moment(activity.scheduledActivityStartTime);
+
+    // Use current date and time if actualActivityStartTime is null
     const actualTime = moment(activity.actualActivityStartTime);
 
     const differenceInMinutes = actualTime.diff(scheduledTime, "minutes");
+
     let status;
     let differenceMessage;
 
@@ -437,16 +458,13 @@ export default function CardDataView({ products, header }) {
       differenceMessage = "On Time";
     } else if (differenceInMinutes < 0) {
       status = "early";
-      const minute = `${Math.abs(differenceInMinutes)}`;
-      differenceMessage = formatDuration(minute);
-      // differenceMessage = `${Math.abs(differenceInMinutes)} min`;
+      const minutes = Math.abs(differenceInMinutes); // Directly get the absolute difference
+      differenceMessage = formatDuration(minutes);
     } else {
       status = "late";
-      const minute = `${Math.abs(differenceInMinutes)}`;
-      differenceMessage = formatDuration(minute);
+      const minutes = Math.abs(differenceInMinutes); // Directly get the absolute difference
+      differenceMessage = formatDuration(minutes);
     }
-    console.log("Status : ", status);
-    console.log("differenceMessage : ", differenceMessage);
 
     return (
       <div className="activity-item">
@@ -516,6 +534,15 @@ export default function CardDataView({ products, header }) {
                       : status === "early"
                       ? "info"
                       : "error"
+                  }
+                  icon={
+                    status === "ontime" ? (
+                      <ScheduleIcon />
+                    ) : status === "early" ? (
+                      <HistoryIcon />
+                    ) : (
+                      <TimerOffOutlinedIcon />
+                    )
                   }
                 />
               </div>
@@ -1036,6 +1063,15 @@ export default function CardDataView({ products, header }) {
                               : status === "early"
                               ? "info"
                               : "error"
+                          }
+                          icon={
+                            status === "ontime" ? (
+                              <ScheduleIcon />
+                            ) : status === "early" ? (
+                              <HistoryIcon />
+                            ) : (
+                              <TimerOffOutlinedIcon />
+                            )
                           }
                         />
                       )}
@@ -1694,6 +1730,15 @@ export default function CardDataView({ products, header }) {
                               : status === "early"
                               ? "info"
                               : "error"
+                          }
+                          icon={
+                            status === "ontime" ? (
+                              <ScheduleIcon />
+                            ) : status === "early" ? (
+                              <HistoryIcon />
+                            ) : (
+                              <TimerOffOutlinedIcon />
+                            )
                           }
                         />
                       )}

@@ -125,7 +125,7 @@ export default function ReportView() {
           color="inherit"
           sx={{
             position: "fixed",
-            left: "6%",
+            left: "94%",
             top: "5%",
           }}
           onClick={() => {
@@ -137,10 +137,10 @@ export default function ReportView() {
         </Fab>
 
         <Sidebar
-          style={{ zIndex: "99999999999999999", margin: "55px" }}
+          // style={{ zIndex: "99999999999999999", margin: "55px" }}
           visible={visible}
           onHide={() => setVisible(false)}
-          position="left"
+          position="right"
         >
           <div>
             <Divider color="info">

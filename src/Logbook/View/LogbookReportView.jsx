@@ -388,7 +388,7 @@ const LogbookReportView = () => {
             color="inherit"
             sx={{
               position: "fixed",
-              left: "6%",
+              left: "94%",
               top: "2%",
             }}
             onClick={() => {
@@ -400,10 +400,10 @@ const LogbookReportView = () => {
           </Fab>
 
           <Sidebar
-            style={{ zIndex: "99999999999999999", margin: "55px" }}
+            // style={{ zIndex: "99999999999999999", margin: "55px" }}
             visible={visible}
             onHide={() => setVisible(false)}
-            position="left"
+            position="right"
           >
             <div>
               <Divider>
