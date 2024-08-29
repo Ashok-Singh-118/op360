@@ -164,10 +164,10 @@ background-color: rgb(255, 0, 0) !important;
   background: #ebebeb;
   font-weight: 700;
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-size: 0.68rem;
 }
 .fieldSetStyle.p-fieldset .p-fieldset-content {
-  padding: 0.5rem;
+  padding: 0.2rem;
 }
 
 /* Primereact Tab View */

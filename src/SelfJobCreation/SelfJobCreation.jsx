@@ -517,7 +517,6 @@ export default function SelfJobCreation() {
         currentLogbookInfo.formName,
         currentLogbookInfo.versionNumber,
         dayjs().format("DD-MM-YYYY HH:mm:ss")
-
       );
       navigate(
         "/workflow/LogbookForm"
@@ -590,14 +589,14 @@ export default function SelfJobCreation() {
         allActiveFormsMap={allActiveFormsMap}
       />
       <Container maxWidth="md">
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
+        <Grid container spacing={12}>
+          <Grid item xs={6}>
             <Card
               sx={{
                 //width: { xs: "100%", sm: "90%", md: "27rem" },
                 // width:"100%",
                 // height: "34rem",
-                marginLeft: "45px",
+                //marginLeft: "45px",
                 borderRadius: 2,
                 boxShadow: 1,
               }}
@@ -614,11 +613,11 @@ export default function SelfJobCreation() {
               </Typography>
               <Divider />
               <Grid container spacing={2}>
-                <Grid item xs={6}>
+                <Grid item xs={12}>
                   <CardMedia
                     sx={{
-                      height: 200,
-                      width: 200,
+                      height: 265,
+                      width: 265,
                       objectFit: "contain",
                       marginLeft: "auto",
                       marginRight: "auto",
@@ -628,7 +627,7 @@ export default function SelfJobCreation() {
                     title="scanner"
                   />
                 </Grid>
-                <Grid item xs={6}>
+                <Grid item xs={12}>
                   <CardContent sx={{ textAlign: "center", margin: "0 4rem" }}>
                     <Stack direction="column" spacing={2}>
                       <TextField
@@ -710,13 +709,13 @@ export default function SelfJobCreation() {
               </Grid>
             </Card>
           </Grid>
-          <Grid item xs={12}>
+          <Grid item xs={6}>
             <Card
               sx={{
                 //width: { xs: "100%", sm: "90%", md: "27rem" },
                 // width:"100%",
                 // height: "34rem",
-                marginLeft: "45px",
+                // marginLeft: "45px",
                 borderRadius: 2,
                 boxShadow: 1,
               }}
@@ -760,10 +759,17 @@ export default function SelfJobCreation() {
                               spacing={4}
                               width={"170px"}
                             >
-                              <div style={{ fontWeight: "500" }}>{element}</div>
+                              <div
+                                style={{
+                                  fontWeight: "500",
+                                  fontSize: "0.85rem",
+                                }}
+                              >
+                                {element}
+                              </div>
                             </Stack>
                             <Stack direction="column" spacing={4}>
-                              <div>
+                              <div style={{ fontSize: "0.85rem" }}>
                                 {
                                   currentAssetInfo[
                                     logbookAssetPropsValues[index]
@@ -793,12 +799,24 @@ export default function SelfJobCreation() {
                             <Stack
                               direction="column"
                               spacing={4}
-                              width={"170px"}
+                              width={"120px"}
                             >
-                              <div style={{ fontWeight: "500" }}>{element}</div>
+                              <div
+                                style={{
+                                  fontWeight: "500",
+                                  fontSize: "0.85rem",
+                                }}
+                              >
+                                {element}
+                              </div>
                             </Stack>
                             <Stack direction="column" spacing={4}>
-                              <div style={{ marginTop: "0px" }}>
+                              <div
+                                style={{
+                                  marginTop: "0px",
+                                  fontSize: "0.85rem",
+                                }}
+                              >
                                 {currentLogbookInfo[
                                   logBookPropsValue[index]
                                 ] === null ||
@@ -807,6 +825,7 @@ export default function SelfJobCreation() {
                                   ""
                                 ) : (
                                   <Chip
+                                    size="small"
                                     label={
                                       currentLogbookInfo[
                                         logBookPropsValue[index]
@@ -824,73 +843,89 @@ export default function SelfJobCreation() {
                   <Grid item xs={12}>
                     <Fieldset
                       className="fieldSetStyle"
-                      style={{ marginTop: "0rem",marginBottom:"0.5rem" }}
+                      style={{ marginTop: "0rem", marginBottom: "0.5rem" }}
                       legend="Approver Info"
                     >
-                    <div style={{display:"flex",justifyContent:"space-between"}}>
-                      <Stack
-                        direction="row"
-                        spacing={4}
-                        sx={{ marginBottom: "0.7rem" }}
-                        alignItems="center"
+                      <div
+                        // style={{
+                        //   display: "flex",
+                        //   justifyContent: "space-between",
+                        // }}
                       >
-                        <Stack direction="column" spacing={4} width={"170px"}>
-                          <div style={{ fontWeight: "500" }}>
-                            Select Approver
-                          </div>
+                        <Stack
+                          direction="row"
+                          spacing={4}
+                          sx={{ marginBottom: "0.2rem" }}
+                          alignItems="center"
+                        >
+                          <Stack direction="column" spacing={4} width={"120px"}>
+                            <div
+                              style={{ fontWeight: "500", fontSize: "0.85rem" }}
+                            >
+                              Select Approver
+                            </div>
+                          </Stack>
+                          <Stack direction="column" spacing={4}>
+                            <div style={{ marginTop: "0px" }}>
+                              <UsersDropdown
+                                usersDropdownList={approverList}
+                                selectedOption={currentLogbookApprover}
+                                disabled={booleanSelfApproved}
+                                handleDropdownChange={(e) => {
+                                  setCurrentLogbookApprover(e.target.value);
+                                  // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
+                                }}
+                                style={{ height: "30px", width: "10rem" }}
+                              />
+                            </div>
+                          </Stack>
                         </Stack>
-                        <Stack direction="column" spacing={4}>
-                          <div style={{ marginTop: "0px" }}>
-                            <UsersDropdown
-                              usersDropdownList={approverList}
-                              selectedOption={currentLogbookApprover}
-                              disabled={booleanSelfApproved}
-                              handleDropdownChange={(e) => {
-                                setCurrentLogbookApprover(e.target.value);
-                                // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
-                              }}
-                              style={{ height: "30px", width: "12rem" }}
-                            />
-                          </div>
-                        </Stack>
-                      </Stack>
 
-                      <Stack
-                        direction="row"
-                        spacing={4}
-                        sx={{ marginBottom: "1rem" }}
-                        alignItems="center"
-                      >
-                        <Stack direction="column" spacing={4} width={"170px"}>
-                          <div style={{ fontWeight: "500" }}>Self Approved</div>
-                        </Stack>
-                        <Stack direction="column" spacing={4}>
-                          <div style={{ marginTop: "0px" }}>
-                            <Checkbox
-                              checked={booleanSelfApproved}
-                              onChange={(event) =>
-                                handleSelfApproverChange(event)
-                              }
-                              inputProps={{ "aria-label": "controlled" }}
-                            />
-                          </div>
-                        </Stack>
-                      </Stack>
-</div>
+                         <Stack
+                          direction="row"
+                          spacing={4}
+                          sx={{ marginBottom: "0.2rem" }}
+                          alignItems="center"
+                        >
+                          <Stack direction="column" spacing={4} width={"120px"}>
+                            <div
+                              style={{ fontWeight: "500", fontSize: "0.85rem" }}
+                            >
+                              Self Approved
+                            </div>
+                          </Stack>
+                          <Stack direction="column" spacing={4}>
+                            <div style={{ marginTop: "0px" }}>
+                              <Checkbox
+                                checked={booleanSelfApproved}
+                                onChange={(event) =>
+                                  handleSelfApproverChange(event)
+                                }
+                                inputProps={{ "aria-label": "controlled" }}
+                              />
+                            </div>
+                          </Stack>
+                        </Stack> 
+                      </div>
                       {currentLogbookApprover.length > 0 &&
                         currentLogbookInfo.formID && (
                           <Stack
                             direction="row"
                             spacing={4}
-                            sx={{ marginBottom: "1.5rem" }}
+                            sx={{ marginBottom: "0.2rem" }}
                             alignItems="center"
                           >
                             <Stack
                               direction="column"
                               spacing={4}
-                              width={"170px"}
+                              width={"120px"}
                             >
-                              <div style={{ fontWeight: "500" }}>
+                              <div
+                                style={{
+                                  fontWeight: "500",
+                                  fontSize: "0.85rem",
+                                }}
+                              >
                                 Auto Job Name
                               </div>
                             </Stack>
@@ -898,7 +933,7 @@ export default function SelfJobCreation() {
                               <div style={{ marginTop: "0px" }}>
                                 <TextField
                                   size="small"
-                                  style={{width:"12rem"}}
+                                  style={{ width: "10rem" }}
                                   value={currentAutoJobName}
                                   label="Job Name"
                                   variant="outlined"
@@ -914,7 +949,7 @@ export default function SelfJobCreation() {
                   </Grid>
                 </Grid>
               </CardContent>
-              <Divider />
+              
               <div
                 style={{
                   display: "flex",
@@ -928,7 +963,7 @@ export default function SelfJobCreation() {
                       variant="contained"
                       color="success"
                       size="small"
-                      sx={{ margin: "0.5rem 0" }}
+                      sx={{ marginBottom: "0.5rem" }}
                       startIcon={<SendIcon />}
                       onClick={handleFinalProceedClick}
                     >
