@@ -214,7 +214,7 @@ export default function ActivityDetailTable({
             }
           }
         });
-
+//Check git repo
         // Assuming updateJobAndActivity is an async function, await its completion
         if (foundJob) {
           await updateJobAndActivity(foundJob).then(() => {
