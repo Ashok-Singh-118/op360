@@ -29,6 +29,7 @@ export default function UserHomeDashboard() {
   const [oldPassword, setOldPassword] = useState();
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
+  const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
@@ -61,7 +62,7 @@ export default function UserHomeDashboard() {
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/userbyuseridandtenantid/"+userID+"/"+decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_TENANTID)),
+        `${REACT_APP_USERMODULE}/usermodule/userbyuseridandtenantid/`+userID+"/"+decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_TENANTID)),
         options
       )
         .then((resp) => resp.json())
@@ -95,7 +96,7 @@ export default function UserHomeDashboard() {
 
     const getTransactions = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
+        `${REACT_APP_USERMODULE}/usermodule/gettransactionbyuserid?userId=` +
           userId,
         options
       )
@@ -206,7 +207,7 @@ export default function UserHomeDashboard() {
 
     const update = async () => {
       await fetch(
-        `http://localhost:8082/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
+        `${REACT_APP_USERMODULE}/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
         options
       )
         .then((resp) => resp.json())

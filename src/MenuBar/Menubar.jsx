@@ -211,7 +211,7 @@ export default function MiniDrawer({ children }) {
       ",",
       dept?.deptId?.trim(),
       ",",
-      groups.join(",")
+      groups?.join(",")
     );
     return userGroupDeptList;
   };
