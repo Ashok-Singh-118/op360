@@ -159,6 +159,20 @@ export default function CardDataView({ products, header }) {
                           fontWeight: 600,
                         }}
                       ></i>
+                    ) : new Date(activity?.scheduledActivityStartTime) <
+                      new Date() ? (
+                      <i
+                        className="pi pi-spin pi-cog"
+                        style={{
+                          fontSize: "0.8rem",
+                          marginLeft: "0.5rem",
+                          // color: "#2e7d32",
+                          // background: "#c8e6c9",
+                          padding: "0.2rem",
+                          borderRadius: "50%",
+                          fontWeight: 600,
+                        }}
+                      ></i>
                     ) : (
                       ""
                     )}
@@ -518,6 +532,20 @@ export default function CardDataView({ products, header }) {
                           marginLeft: "0.5rem",
                           color: "#2e7d32",
                           background: "#c8e6c9",
+                          padding: "0.2rem",
+                          borderRadius: "50%",
+                          fontWeight: 600,
+                        }}
+                      ></i>
+                    ) : new Date(activity?.scheduledActivityStartTime) <
+                      new Date() ? (
+                      <i
+                        className="pi pi-spin pi-cog"
+                        style={{
+                          fontSize: "0.8rem",
+                          marginLeft: "0.5rem",
+                          // color: "#2e7d32",
+                          // background: "#c8e6c9",
                           padding: "0.2rem",
                           borderRadius: "50%",
                           fontWeight: 600,
