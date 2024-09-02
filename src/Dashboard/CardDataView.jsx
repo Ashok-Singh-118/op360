@@ -26,6 +26,8 @@ import { Badge } from "primereact/badge";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import HistoryIcon from "@mui/icons-material/History";
 import TimerOffOutlinedIcon from "@mui/icons-material/TimerOffOutlined";
+import NotStartedOutlinedIcon from "@mui/icons-material/NotStartedOutlined";
+import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 
 export default function CardDataView({ products, header }) {
   // console.log("Json Data Products : ", JSON.stringify(products));
@@ -174,15 +176,19 @@ export default function CardDataView({ products, header }) {
                         ? "success"
                         : status === "early"
                         ? "info"
-                        : "error"
+                        : status === "late"
+                        ? "error"
+                        : "warning"
                     }
                     icon={
                       status === "ontime" ? (
                         <ScheduleIcon />
                       ) : status === "early" ? (
                         <HistoryIcon />
-                      ) : (
+                      ) : status === "late" ? (
                         <TimerOffOutlinedIcon />
+                      ) : (
+                        <NotStartedOutlinedIcon />
                       )
                     }
                   />
@@ -533,15 +539,19 @@ export default function CardDataView({ products, header }) {
                       ? "success"
                       : status === "early"
                       ? "info"
-                      : "error"
+                      : status === "late"
+                      ? "error"
+                      : "warning"
                   }
                   icon={
                     status === "ontime" ? (
                       <ScheduleIcon />
                     ) : status === "early" ? (
                       <HistoryIcon />
-                    ) : (
+                    ) : status === "late" ? (
                       <TimerOffOutlinedIcon />
+                    ) : (
+                      <NotStartedOutlinedIcon />
                     )
                   }
                 />
@@ -912,10 +922,10 @@ export default function CardDataView({ products, header }) {
 
     // Calculate the difference in duration
     const durationDifference = actualDuration - scheduledDuration;
-
+    console.log("job datetime : ", durationDifference);
     // Determine status based on the difference
     let status = "";
-    let differenceMessage = "";
+    let differenceMessage = "N";
     if (!isNaN(durationDifference)) {
       if (durationDifference === 0) {
         status = "ontime";
@@ -1062,15 +1072,19 @@ export default function CardDataView({ products, header }) {
                               ? "success"
                               : status === "early"
                               ? "info"
-                              : "error"
+                              : status === "late"
+                              ? "error"
+                              : "warning"
                           }
                           icon={
                             status === "ontime" ? (
                               <ScheduleIcon />
                             ) : status === "early" ? (
                               <HistoryIcon />
-                            ) : (
+                            ) : status === "late" ? (
                               <TimerOffOutlinedIcon />
+                            ) : (
+                              <NotStartedOutlinedIcon />
                             )
                           }
                         />
@@ -1515,6 +1529,23 @@ export default function CardDataView({ products, header }) {
         const minute = `${Math.abs(durationDifference)}`;
         differenceMessage = formatDuration(minute);
       }
+    } else {
+      if (product?.jobStatus === "Not Started") {
+        status = "Not Started";
+        differenceMessage = "Not Started";
+      }
+      if (product?.jobStatus === "Started") {
+        status = "Started";
+        differenceMessage = "Started";
+      }
+      if (product?.jobStatus === "Sent For Approval") {
+        status = "Sent For Approval";
+        differenceMessage = "Sent For Approval";
+      }
+      if (product?.jobStatus === "Completed") {
+        status = "Completed";
+        differenceMessage = "Completed";
+      }
     }
 
     const completedActivityCount = product?.task?.activityList?.filter(
@@ -1720,28 +1751,42 @@ export default function CardDataView({ products, header }) {
                         marginRight: "0.5rem",
                       }}
                     >
-                      {!isNaN(durationDifference) && (
-                        <Chip
-                          label={`${differenceMessage}`}
-                          size="small"
-                          color={
-                            status === "ontime"
-                              ? "success"
-                              : status === "early"
-                              ? "info"
-                              : "error"
-                          }
-                          icon={
-                            status === "ontime" ? (
-                              <ScheduleIcon />
-                            ) : status === "early" ? (
-                              <HistoryIcon />
-                            ) : (
-                              <TimerOffOutlinedIcon />
-                            )
-                          }
-                        />
-                      )}
+                      {
+                        <MuiTooltip title={product.jobStatus} placement="top">
+                          <Chip
+                            label={`${differenceMessage}`}
+                            size="small"
+                            color={
+                              status === "ontime"
+                                ? "success"
+                                : status === "early"
+                                ? "info"
+                                : status === "late"
+                                ? "error"
+                                : status === "Not Started"
+                                ? "info"
+                                : status === "Started"
+                                ? "success"
+                                : "warning"
+                            }
+                            icon={
+                              status === "ontime" ? (
+                                <ScheduleIcon />
+                              ) : status === "early" ? (
+                                <HistoryIcon />
+                              ) : status === "late" ? (
+                                <TimerOffOutlinedIcon />
+                              ) : status === "Not Started" ? (
+                                <NotStartedOutlinedIcon />
+                              ) : status === "Started" ? (
+                                <PlayCircleOutlineIcon />
+                              ) : (
+                                ""
+                              )
+                            }
+                          />
+                        </MuiTooltip>
+                      }
                     </div>
                   </Grid>
                 </Grid>

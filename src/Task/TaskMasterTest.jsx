@@ -652,6 +652,23 @@ export default function TaskMaster() {
     ));
   };
 
+  const taskNameTemplate = (rowData) => {
+    return (
+      <>
+        <Badge
+          badgeContent={
+            <Tooltip title={rowData.description} placement="top">
+              <InfoOutlinedIcon className="iconStyle" />
+            </Tooltip>
+          }
+        >
+          <Tooltip title={rowData.taskId} placement="top">
+            <Typography>{rowData.taskName}</Typography>
+          </Tooltip>
+        </Badge>
+      </>
+    );
+  };
   const cretetorInfo = (rowData) => {
     const backgroundColor = newColors[0];
     console.log(`checkColor ${backgroundColor}`);
@@ -1237,6 +1254,7 @@ export default function TaskMaster() {
               }}
               sortable
               header="Task Name"
+              body={taskNameTemplate}
             ></Column>
             {/* <Column field="creator" sortable header="Creator"></Column> */}
             <Column
@@ -1273,6 +1291,7 @@ export default function TaskMaster() {
               )}
               header="Description"
             ></Column>
+            <Column field="remarks" sortable header="Remarks"></Column>
             <Column
               bodyStyle={{
                 minWidth: "6rem",

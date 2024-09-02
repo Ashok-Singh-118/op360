@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import Timeline, { CursorMarker } from "react-calendar-timeline";
+import React from "react";
+import Timeline from "react-calendar-timeline";
 import "react-calendar-timeline/lib/Timeline.css";
 import moment from "moment";
 
@@ -21,49 +21,47 @@ const jsonData = [
         actualActivityStartTime: "2024-08-13T10:02:18.000+00:00",
         actualActivityEndTime: "2024-08-13T10:20:20.000+00:00",
       },
+      {
+        activityId: "A20240807T162006339",
+        activityName: "Act3",
+        actualActivityStartTime: "2024-08-13T07:30:19.000+00:00",
+        actualActivityEndTime: "2024-08-13T10:02:14.000+00:00",
+      },
     ],
   },
 ];
 
-// Transform data
-const groups = jsonData.map((job, index) => ({
-  id: index + 1,
-  title: job.jobName,
-}));
+// Transform data to create a group for each activity
+const groups = [];
+const items = [];
+let groupId = 1;
 
-const items = jsonData.flatMap((job) =>
-  job.actvityList.map((activity) => {
+jsonData.forEach((job) => {
+  job.actvityList.forEach((activity) => {
     const start = moment(activity.actualActivityStartTime);
     const end = moment(activity.actualActivityEndTime);
     const duration = moment.duration(end.diff(start)).humanize();
-    return {
+
+    // Create a new group for each activity to prevent overlapping
+    groups.push({
+      id: groupId,
+      title: `${job.jobName} - ${activity.activityName}`,
+    });
+
+    items.push({
       id: activity.activityId,
-      group: jsonData.indexOf(job) + 1,
-      title: activity.activityName,
+      group: groupId,
+      title: `${activity.activityName} (${duration})`,
       start_time: start.toDate(),
       end_time: end.toDate(),
       duration,
-    };
-  })
-);
+    });
+
+    groupId += 1; // Increment groupId for the next activity
+  });
+});
 
 const ReactCalendarTimeline = () => {
-  const [cursorText, setCursorText] = useState("");
-
-  const handleItemHover = (item) => {
-    if (item) {
-      setCursorText(
-        `${item.title} | Duration: ${item.duration} | Start: ${moment(
-          item.start_time
-        ).format("HH:mm:ss")} | End: ${moment(item.end_time).format(
-          "HH:mm:ss"
-        )}`
-      );
-    } else {
-      setCursorText("");
-    }
-  };
-
   return (
     <div>
       <Timeline
@@ -73,28 +71,31 @@ const ReactCalendarTimeline = () => {
         defaultTimeEnd={moment().endOf("day").toDate()}
         canMove
         canResize
-        itemHeight={50}
+        itemHeightRatio={0.75} // Adjust height ratio for visual clarity
         sidebarWidth={150}
         lineHeight={50}
-        onItemHover={handleItemHover}
-      >
-        <CursorMarker>
-          {({ styles, cursorTime }) => (
+        stackItems={false} // Disable stacking to force separate lines
+        itemRenderer={({ item, itemContext, getItemProps, getResizeProps }) => {
+          return (
             <div
-              style={{
-                ...styles,
-                backgroundColor: "rgba(255, 255, 255, 0.7)",
-                padding: "5px",
-                borderRadius: "4px",
-                color: "black",
-                pointerEvents: "none",
-              }}
+              {...getItemProps({
+                style: {
+                  background: itemContext.selected ? "lightgreen" : "lightblue",
+                  color: "black",
+                  borderRadius: 4,
+                  border: "1px solid gray",
+                  boxShadow: "0 2px 3px rgba(0,0,0,0.2)",
+                  overflow: "hidden",
+                  whiteSpace: "nowrap",
+                  height: "100%", // Ensure full height usage for visual clarity
+                },
+              })}
             >
-              {cursorText}
+              <div style={{ padding: "4px 8px" }}>{itemContext.title}</div>
             </div>
-          )}
-        </CursorMarker>
-      </Timeline>
+          );
+        }}
+      />
     </div>
   );
 };
