@@ -7,6 +7,7 @@ import {
 } from "../../LogbookReports/LogbookReportsApi";
 import { Button, Chip } from "@mui/material";
 import { useEffect, useState } from "react";
+import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
 
 const LViewWithProps = ({ jobId, activityId }) => {
   const [transactionData, setTransactionData] = useState();
@@ -18,6 +19,8 @@ const LViewWithProps = ({ jobId, activityId }) => {
   const [activityName, setActivityName] = useState("");
   const [taskName, setTaskName] = useState("");
   const [assetName, setAssetName] = useState("");
+
+  const [tenentUserData, setTenentUserData] = useState();
 
   useEffect(() => {
     console.log("transactionData : ", transactionData);
@@ -40,6 +43,10 @@ const LViewWithProps = ({ jobId, activityId }) => {
           console.log("pdfDetails : ", data);
         };
         pdfDetails();
+      }
+      const tenentUserData = await getUserByTenantIdApi();
+      if (tenentUserData) {
+        setTenentUserData(tenentUserData);
       }
     };
     updateCurrentData();
@@ -104,7 +111,7 @@ const LViewWithProps = ({ jobId, activityId }) => {
           <div>
             {gridData && (
               <>
-                <div
+                {/* <div
                   style={{
                     width: "100%",
                     display: "flex",
@@ -124,10 +131,20 @@ const LViewWithProps = ({ jobId, activityId }) => {
                     <p>Document id: {documentId}</p>
                     <p>Time Stamp: {gridData.transactionTimestamp}</p>
                   </div>
-                </div>
+                </div> */}
                 <div>
-                  <LogbookReportViewComponent gridData={gridData} />
-                  <div
+                  <LogbookReportViewComponent
+                    gridData={gridData}
+                    formatId={formatId}
+                    documentId={documentId}
+                    // isLoading={isLoading}
+                    tenentUserData={tenentUserData}
+                    taskName={taskName}
+                    activityName={activityName}
+                    assetName={assetName}
+                  />
+                  {/* <LogbookReportViewComponent gridData={gridData} /> */}
+                  {/* <div
                     className="footer"
                     style={{
                       display: "flex",
@@ -152,8 +169,8 @@ const LViewWithProps = ({ jobId, activityId }) => {
                       <p>Activity Name: {activityName} </p>
                       <p>Asset: {assetName} </p>
                       <p>Activity Id: {gridData.activityId} </p>
-                    </div>
-                  </div>
+                    </div> 
+                  </div>*/}
                 </div>
               </>
             )}

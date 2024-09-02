@@ -98,10 +98,13 @@ export default function LogbookReportViewComponent({
         <Grid item xs={3}>
           <Typography>
             Timestamp:{" "}
-            {new Date(gridData.transactionTimestamp)
-              .toISOString()
-              .replace("T", " ")
-              .substring(0, 16)}
+            {console.log("My Date : ", gridData?.transactionTimestamp)}
+            {gridData?.transactionTimestamp
+              ? new Date(gridData.transactionTimestamp)
+                  .toISOString()
+                  .replace("T", " ")
+                  .substring(0, 16)
+              : ""}
           </Typography>
         </Grid>
       </Grid>
@@ -141,15 +144,15 @@ export default function LogbookReportViewComponent({
               }}
             >
               <div className="FooterLeftSide" style={{ marginLeft: "5rem" }}>
-                <Typography>{tenentUserData.plantName || "NA"}</Typography>
-                <Typography>{tenentUserData.address || "NA"}</Typography>
+                <Typography>{tenentUserData?.plantName || "NA"}</Typography>
+                <Typography>{tenentUserData?.address || "NA"}</Typography>
                 <Typography>
-                  Division: {tenentUserData.division || "NA"}
+                  Division: {tenentUserData?.division || "NA"}
                 </Typography>
                 <Typography>
-                  Phone: {tenentUserData.phoneNumber || "0000"}
+                  Phone: {tenentUserData?.phoneNumber || "0000"}
                 </Typography>
-                <Typography>Email: {tenentUserData.email || "NA"}</Typography>
+                <Typography>Email: {tenentUserData?.email || "NA"}</Typography>
               </div>
               <div className="FooterRightSide" style={{ marginRight: "5rem" }}>
                 <Typography>Task Name: {taskName}</Typography>
