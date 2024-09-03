@@ -170,7 +170,17 @@ const LView = () => {
                   </div>
                 </div>
                 <div>
-                  <LogbookReportViewComponent gridData={gridData} />
+                  {/* <LogbookReportViewComponent gridData={gridData} /> */}
+                  <LogbookReportViewComponent
+                    gridData={gridData}
+                    formatId={formatId}
+                    documentId={documentId}
+                    // isLoading={isLoading}
+                    tenentUserData={tenentUserData}
+                    taskName={taskName}
+                    activityName={activityName}
+                    assetName={assetName}
+                  />
                   <div
                     className="footer"
                     style={{

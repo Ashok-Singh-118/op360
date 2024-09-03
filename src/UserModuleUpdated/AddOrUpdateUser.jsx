@@ -59,6 +59,7 @@ import ReplayIcon from "@mui/icons-material/Replay";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import CustomDialog from "../components/shared/confirmationDialog/dialog.component";
+import { ProgressBar } from "primereact/progressbar";
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -1151,7 +1152,9 @@ export default function AddOrUpdateUser() {
             <Typography fontWeight="bold">User Details</Typography>
           </div>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+          {userDetails?.userId?.length === 0 && location?.state && <ProgressBar mode="indeterminate" style={{ height: '6px' }}></ProgressBar>}
             <TabList>
+            
               <Tab label="User Information" value="1" />
               <Tab label="Authentication" value="2" />
               <Tab label="Page Allocation" value="3" />
@@ -1161,6 +1164,7 @@ export default function AddOrUpdateUser() {
           </Box>
 
           <TabPanel value="1">
+          
             <Container maxWidth="sm" style={{ marginTop: "1.8rem" }}>
               <Grid container spacing={2}>
                 <Grid xs={4}>
@@ -1185,7 +1189,7 @@ export default function AddOrUpdateUser() {
                   </FloatLabel>
                 </Grid>
                 <Grid xs={2}>
-                  {!validateEmail(userDetails.userId) && (
+                  {!validateEmail(userDetails.userId) && tabValidations && (
                     <small className="p-error">
                       Please enter a valid email address
                     </small>

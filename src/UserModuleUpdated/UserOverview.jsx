@@ -53,6 +53,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { Password } from "primereact/password";
 import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
 import dayjs from "dayjs";
+import { InputText } from "primereact/inputtext";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -122,6 +123,7 @@ export default function UserOverview() {
   const [transactionsDialog, setTransactionsDialog] = useState(false);
   const [transactionsDialogData, setTransactionsDialogData] = useState({});
   const [expandedRows, setExpandedRows] = useState(null);
+  const [globalFilter, setGlobalFilter] = useState(null);
   const env_userId = process.env.REACT_APP_USERID;
 
   useEffect(() => {
@@ -532,6 +534,33 @@ export default function UserOverview() {
   //   opacity: 90,
   //   backgroundColor: "red",
   // };
+
+  const renderHeader = () => {
+    return (
+      <div
+        className="table-header"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          margin: "0rem 0.8rem",
+        }}
+      >
+        <h4 className="mx-0 my-1">Manage Asset Groups</h4>
+        <span className="p-input-icon-left">
+          <i className="pi pi-search" />
+          <InputText
+            type="search"
+            className="p-inputtext-sm"
+            onInput={(e) => setGlobalFilter(e.target.value)}
+            placeholder="Keyword Search"
+          />
+        </span>
+      </div>
+    );
+  };
+
+  const header=renderHeader()
 
   const onRowUnselect = (event) => {
     toast.current.show({
@@ -1449,6 +1478,9 @@ export default function UserOverview() {
         <Card>
           <DataTable
             value={rows}
+            paginator
+            rows={8}
+            rowsPerPageOptions={[ 8,15, 25, 50]}
             emptyMessage={
               loader ? (
                 <ProgressBar
@@ -1459,6 +1491,7 @@ export default function UserOverview() {
                 "No Data Available"
               )
             }
+            globalFilter={globalFilter}
             header={
               <div
                 style={{
@@ -1474,6 +1507,17 @@ export default function UserOverview() {
                   className="currentUserStatus"
                   usersCount={rows.filter((user) => user.active).length}
                 ></CurrentUserStatus>
+                <div>
+                <span className="p-input-icon-left">
+          <i className="pi pi-search" />
+          <InputText
+            type="search"
+            className="p-inputtext-sm"
+            onInput={(e) => setGlobalFilter(e.target.value)}
+            placeholder="Keyword Search"
+          />
+        </span>
+                </div>
               </div>
             }
             // selectionMode={rowSelectionMode}
@@ -1490,20 +1534,23 @@ export default function UserOverview() {
             tableStyle={{ fontSize: "0.9rem" }}
           >
             <Column
+            sortable
               header="User Name"
               body={userInfo}
               headerStyle={{
                 fontSize: "0.8rem",
                 width: "20rem",
               }}
+              field="userName"
               bodyStyle={{ textAlign: "center" }}
             ></Column>
             <Column
               //headerStyle={{ fontSize: "0.8rem", width: "20rem" }}
+              sortable
               field="userId"
               header="Email ID"
               bodyStyle={{ textAlign: "center" }}
-              sortable
+              
             ></Column>
             {/* <Column
               headerStyle={{ fontSize: "0.8rem" }}
@@ -1517,6 +1564,7 @@ export default function UserOverview() {
                 fontSize: "0.8rem",
                 width: "20rem",
               }}
+              sortable
               field="phone"
               header="Phone Number"
               bodyStyle={{ textAlign: "center" }}
@@ -1548,6 +1596,7 @@ export default function UserOverview() {
             ></Column> */}
 
             <Column
+            
               headerStyle={{
                 fontSize: "0.75rem",
                 width: "12rem",
@@ -1562,6 +1611,7 @@ export default function UserOverview() {
                 fontSize: "0.8rem",
                 width: "8rem",
               }}
+              
               header="Logs"
               bodyStyle={{ textAlign: "center" }}
               body={renderTransactionLogButton}

@@ -5,25 +5,52 @@ import {
   pdfDetailsApi,
   singlePdfDownloadApi,
 } from "../../LogbookReports/LogbookReportsApi";
-import { Button, Chip } from "@mui/material";
+import { Button } from "@mui/material";
 import { useEffect, useState } from "react";
+import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
 
 const LViewWithProps = ({ jobId, activityId }) => {
   const [transactionData, setTransactionData] = useState();
   const [error, setError] = useState("");
-  const [showDataGrid, setShowDataGrid] = useState(true);
+  const [showDataGrid, setShowDataGrid] = useState(false);
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);
   const [activityName, setActivityName] = useState("");
   const [taskName, setTaskName] = useState("");
   const [assetName, setAssetName] = useState("");
+  const [tenentUserData, setTenentUserData] = useState();
 
   useEffect(() => {
-    console.log("transactionData : ", transactionData);
+    if (jobId && activityId) {
+      const fetchTransactionData = async () => {
+        try {
+          const data = await getTransactionByJobidAndActivityidApi(
+            jobId,
+            activityId
+          );
+          const tenentUserData = await getUserByTenantIdApi();
+          if (tenentUserData) {
+            setTenentUserData(tenentUserData);
+          }
+          console.log("tenentUserData : ", tenentUserData);
+          setTransactionData(data);
+          console.log("allTransactionData : ", data);
+          setError("");
+          setShowDataGrid(true);
+        } catch (error) {
+          setError("Error fetching logbook data");
+          console.error(error);
+        }
+      };
+
+      fetchTransactionData();
+    }
+  }, [jobId, activityId]);
+
+  useEffect(() => {
     const updateCurrentData = async () => {
       setGridData(transactionData);
-      console.log("gridData : ", gridData);
       if (transactionData) {
         forminfoByformNameAndVersion(
           transactionData.formName,
@@ -51,31 +78,6 @@ const LViewWithProps = ({ jobId, activityId }) => {
     setDocumentId(data.documentID);
   };
 
-  const fetchTransactionData = async () => {
-    console.log("jobId : ", jobId, " : activityId : ", activityId);
-    try {
-      const data = await getTransactionByJobidAndActivityidApi(
-        jobId,
-        activityId
-      );
-      setTransactionData(data);
-      console.log("allTransactionData : ", data);
-      setError("");
-      setShowDataGrid(true);
-    } catch (error) {
-      setShowDataGrid(false);
-      setError("Error fetching logbook data");
-      console.error(error);
-      setShowDataGrid(false);
-    }
-  };
-
-  useEffect(() => {
-    if (jobId && activityId) {
-      fetchTransactionData();
-    }
-  }, [jobId, activityId]);
-
   const handleExportPDF = async () => {
     try {
       const response = await singlePdfDownloadApi(
@@ -99,63 +101,20 @@ const LViewWithProps = ({ jobId, activityId }) => {
 
   return (
     <div>
-      {showDataGrid ? (
+      <h1>Logbook View</h1>
+      {showDataGrid && (
         <>
           <div>
             {gridData && (
-              <>
-                <div
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <div className="card flex justify-content-center"></div>
-                  <div className="LogbookName">
-                    <span>{gridData.formName}</span>
-                  </div>
-                  <div className="HeaderRightSideText">
-                    <p>
-                      Version Number: <span>{gridData.formversion}</span>
-                    </p>
-                    <p>Format id: {formatId}</p>
-                    <p>Document id: {documentId}</p>
-                    <p>Time Stamp: {gridData.transactionTimestamp}</p>
-                  </div>
-                </div>
-                <div>
-                  <LogbookReportViewComponent gridData={gridData} />
-                  <div
-                    className="footer"
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-around",
-                      width: "100%",
-                    }}
-                  >
-                    <div className="FooterLeftSide">
-                      <p>Greenwave Solutions Pvt Ltd.</p>
-                      <p>
-                        Office-GB, 32/3Q Gariahat Road South, Kolkata - 700031
-                      </p>
-                      <p>
-                        Works- Webel HRDC, P1 Taratala Road, Kolkata- 700088
-                      </p>
-                      <p>Phone-033 24148203, CIN-U72200WB2010PTC150431</p>
-                      <p>Email-info@greenwave.co.in</p>
-                    </div>
-                    <div className="FooterRightSide">
-                      <p>Task Name: {taskName} </p>
-                      <p>Job Id: {gridData.jobId} </p>
-                      <p>Activity Name: {activityName} </p>
-                      <p>Asset: {assetName} </p>
-                      <p>Activity Id: {gridData.activityId} </p>
-                    </div>
-                  </div>
-                </div>
-              </>
+              <LogbookReportViewComponent
+                gridData={gridData}
+                formatId={formatId}
+                documentId={documentId}
+                tenentUserData={tenentUserData}
+                taskName={taskName}
+                activityName={activityName}
+                assetName={assetName}
+              />
             )}
           </div>
           <div>
@@ -164,12 +123,8 @@ const LViewWithProps = ({ jobId, activityId }) => {
             </Button>
           </div>
         </>
-      ) : (
-        <Chip
-          label="No Transaction History Found"
-          icon={<i className="pi pi-info-circle"></i>}
-        />
       )}
+      {error && <p>{error}</p>}
     </div>
   );
 };
