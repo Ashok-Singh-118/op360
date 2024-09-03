@@ -1366,7 +1366,7 @@ export default function AssetCreation({
   return (
     <>
       {!showCreation ? (
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" className="noPadding-sm">
           {loader && assetGroupId ? (
             <div
               style={{

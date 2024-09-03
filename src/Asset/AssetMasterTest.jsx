@@ -11,7 +11,7 @@ import { Card, Chip } from "@mui/material";
 import AssetCreation from "./AssetCreation";
 import { Button } from "primereact/button";
 import React, { useEffect, useState } from "react";
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import {
   CheckAssetGroupExists,
   deleteAnAssetGroup,
@@ -58,7 +58,7 @@ const AssetMasterTest = () => {
 
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
-    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+    if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
   };
 
   const renderHeader = () => {
@@ -157,21 +157,21 @@ const AssetMasterTest = () => {
       </Tooltip>
     ) : (
       <Tooltip title="The Asset Is Already Associated With The Task">
-      <Badge   badgeContent=" " variant={<></>}>
-      <Button
-        icon="pi pi-trash"
-        className="p-button-secondary disabledFocus"
-        rounded
-        text
-        raised
-        disabled={true}
-        // onClick={() => {
-        //   setAssetGroupId(rowData.groupId);
-        //   setAssetGroupName(rowData.groupName);
-        //   setShowCreation(true);
-        // }}
-      />
-      </Badge>
+        <Badge badgeContent=" " variant={<></>}>
+          <Button
+            icon="pi pi-trash"
+            className="p-button-secondary disabledFocus"
+            rounded
+            text
+            raised
+            disabled={true}
+            // onClick={() => {
+            //   setAssetGroupId(rowData.groupId);
+            //   setAssetGroupName(rowData.groupName);
+            //   setShowCreation(true);
+            // }}
+          />
+        </Badge>
       </Tooltip>
     );
   };
@@ -200,7 +200,11 @@ const AssetMasterTest = () => {
               value={groups}
               header={header}
               footer={
-                <Chip icon=<InfoOutlinedIcon/> size="small" label="Click on Group ID to View/Modify Asset" />
+                <Chip
+                  icon=<InfoOutlinedIcon />
+                  size="small"
+                  label="Click on Group ID to View/Modify Asset"
+                />
               }
               className="UserInfoTableStyle dataTableStyle"
               globalFilter={globalFilter}
@@ -249,25 +253,25 @@ const AssetMasterTest = () => {
               <p>{selectedGroupId}</p>
             </Dialog>
             <Tooltip title="Add Asset" placement="top">
-            <Fab
-              color="primary"
-              aria-label="add"
-              //className="fab-animation"
-              style={{
-                position: "fixed",
-                bottom: 50,
-                right: 50,
-                animation: "fadeIn 0.5s ease-in-out",
-              }}
-              onClick={() => {
-                //console.log("Suraj ", rowData.groupId);
-                setAssetGroupId(null);
-                setShowCreation(true);
-              }}
-            >
-              <AddIcon />
-            </Fab>
-</Tooltip>
+              <Fab
+                color="primary"
+                aria-label="add"
+                //className="fab-animation"
+                style={{
+                  position: "fixed",
+                  bottom: 50,
+                  right: 50,
+                  animation: "fadeIn 0.5s ease-in-out",
+                }}
+                onClick={() => {
+                  //console.log("Suraj ", rowData.groupId);
+                  setAssetGroupId(null);
+                  setShowCreation(true);
+                }}
+              >
+                <AddIcon />
+              </Fab>
+            </Tooltip>
             <CustomDialog
               open={delOpen}
               setOpen={setDelOpen}

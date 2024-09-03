@@ -266,6 +266,45 @@ background-color: rgb(255, 0, 0) !important;
   height: 2rem !important;
 }
 
+
+/* Mobile View */
+@media only screen and (max-width: 600px) {
+  /* For Commmon Use */
+  .mobileView-FontSize{
+      font-size: 0.75rem;  
+  }
+  .noPadding-sm{
+    padding: 0 !important;
+  }
+  /* For DateTable */
+  .tableHeaderSection-sm{
+    display: grid !important;
+    justify-content:center !important;
+    margin: 0 !important;
+    justify-items: center !important;
+  }
+  .UserInfoTableStyle-sm.p-datatable .p-datatable-thead > tr > th{
+    font-size: 0.7rem;  
+  }
+  .UserInfoTableStyle-sm.p-datatable .p-datatable-tbody > tr > td{
+    font-size: 0.72rem; 
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* custom scrollbar */
 ::-webkit-scrollbar {
   width: 1rem;
