@@ -43,6 +43,9 @@ import UserOverview from "./UserModuleUpdated/UserOverview";
 import Tenant from "./Tenant/Tenant";
 import PlantPage from "./Tenant/PlantPage";
 
+
+import EmailJobAssign from "./Email Template/EmailJobAssign";
+
 function App() {
   return (
     <div>
@@ -55,7 +58,8 @@ function App() {
           <Route path="Asset" element={<AssetCreation />} />
           <Route path="restricted" element={<Restricted />} />
           <Route path="/tenant" element={<Tenant />} />
-              <Route path="/plant" element={<PlantPage />} />
+          <Route path="/plant" element={<PlantPage />} />
+          <Route path="/emailTemp" element={<EmailJobAssign />} />
          
           {/* <Route path="usersoverview" element={<UserOverview />} /> */}
         </Routes>
