@@ -17,6 +17,7 @@ const getTenantID=()=>
 // const tenantId=getTenantID();
 
  const JOB_API=process.env.REACT_APP_JOBAPI
+ const MAIL_API=process.env.REACT_APP_MAILAPI
 
 //  tenantId=async()= await sessionStorage.getItem("tenantId")
 //  tenantId=async()= await sessionStorage.getItem("tenantId")
@@ -338,6 +339,33 @@ export const geAllJobsByTenant = async () => {//taskname will later be converted
   } catch (error) {
     console.error("Error fetching All JobDetails:", error);
      return null;
+  }
+};
+
+
+
+export const sendEmail = async (mailProperties) => {
+  console.log("sendEmail: ",mailProperties)
+  try {
+    const tenantId=getTenantID();
+    const response = await axios.put(`${MAIL_API}/notifications`, 
+      mailProperties,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+    if (response.status === 200) {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.error("Error occurred while sending mail : ", error);
+    return false;
   }
 };
 

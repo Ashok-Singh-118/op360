@@ -45,6 +45,7 @@ import {
   getAllDepartmentMap,
   getOnEventClickJob,
   getPerformerAvailability,
+  sendEmail,
 } from "./JobAssignAPI";
 import LinearProgress from "@mui/material/LinearProgress";
 import MuiAlert from "@mui/material/Alert";
@@ -545,6 +546,7 @@ const JobAssign = () => {
     );
     if (fetchedEventJob?.jobID) {
       console.log("Fetched Event Jobs : ", fetchedEventJob);
+      console.log('Stringified Job',JSON.stringify(fetchedEventJob) );
 
       setEventJobDetails(fetchedEventJob);
       setEventModalClick(true);
@@ -1195,24 +1197,97 @@ console.log("All jobs pushed successfully:", pushedData);
 
     console.log(pushedData.length, finalRepeatableJobsArray?.length);
      if (pushedData.length=== finalRepeatableJobsArray.length) {
+      //Now a mail will be send to inform the performers of the assigned jobs
+      const toMailList=new Set();
+      finalRepeatableJobsArray.forEach(job=>
+      {
+        job.activityList.forEach(activity=>
+        {
+          if(activity.performerType.toLowerCase()==='group')
+          {
+            console.log('Group ! ')
+            const performer = allUsersData.find(user => 
+              user.group.some(group => group.groupName === activity.groupOrDeptName)
+            );
+            
+
+            toMailList.push(performer.userId)
+          }
+          else if(activity.performerType.toLowerCase()==='department')
+          {
+            console.log('Department ! ')
+            const performer = allUsersData.find(user => 
+              user.department.some(dept => dept.deptName === activity.groupOrDeptName)
+            );
+            
+
+            toMailList.push(performer.userId)
+          }
+          else{
+            toMailList.push(activity.performer)
+          }
+        }
+        )
+      }
+      )
+      const emailSuccess=await sendEmailNotificationsForAssignedJobs(finalRepeatableJobsArray);
+      if(emailSuccess)
+      {
+        console.log("All Emails have been processed successfully ! ")
+      }
+      else
+      {
+        console.error("Error in sending mails")
+      }
       return true;
      }
      return false;
 
-    // if (pushedData.length=== finalRepeatableJobsArray.length) {
-    //   setSeverityText("Data saved successfully!");
-    //   setSeverityType("success");
-    // } else {
-    //   setSeverityText("Error!");
-    //   setSeverityType("error");
-    // }
-    // setOpenDialog(false);
-    // setIsSaveDisabled(false);
-    // setSnackbarOpen(true);
-    // // setRefreshData(!refreshData);
-    // handleReset();
-    // // return true;
   };
+
+  const sendEmailNotificationsForAssignedJobs=async(finalRepeatableJobsArray,toMailList)=>
+  {
+    console.log("sendEmailNotificationsForAssignedJobs() called ");
+    
+   
+
+    try {
+      const emailNotifications = await Promise.all(
+        finalRepeatableJobsArray.map(async (data) => {
+          try {
+            const finalMailHtml=createHtmlString(data);
+            const mailObject={
+              toMailIds:toMailList,
+              messageSubject:"Test",
+              htmlPage: finalMailHtml
+            }
+            const success = await sendEmail(mailObject);
+            if (success?.status === 200) {
+              console.log("Email Send Successfully");
+              return data;
+            } else {
+              throw new Error(`Email Error: ${JSON.stringify(data)}`);
+            }
+          } catch (error) {
+            console.error("Error saving job:", error);
+            throw error; // Rethrow the error to be caught in the outer catch block
+          }
+        })
+      );
+      if(emailNotifications.length>0)
+          return true;
+    } catch (e) {
+      console.error("Error in pushing jobs to the database:", e);
+      // throw new Error("One or more jobs failed to push to the database.");
+      console.error("One or more jobs failed to push to the database.")
+      return false;
+    }
+  }
+
+  const createHtmlString=()=>
+  {
+
+  }
 
   const createNewJob = async(futureJobStartTime, futureJobStopTime,jobcount) => {
     console.log(
@@ -1340,7 +1415,9 @@ copyJob.task.activityList = newActivityList;
       return;
     }
 
-    if (isRepeatChecked === true) {
+    if (isRepeatChecked === true)
+   {
+
       if (repeatHour === 0 && repeatInterval === 0 && repeatMinute === 0) {
         setSeverityText("Please select repeat interval");
         setSeverityType("error");
@@ -1370,32 +1447,8 @@ copyJob.task.activityList = newActivityList;
         setSeverityType("error");
         setSnackbarOpen(true);
         setIsSaveDisabled(false);
-      }
-     
+      }   
       return;
-
-      // if(success)
-      // {
-      //   console.log("Data has been posted successfully !")
-      //   setSeverityText('Events added successfully ! ')
-      //   setSeverityType('success')
-      //   setSnackbarOpen(true);
-      //   setOpenDialog(false);
-      //   handleReset();
-      //   setRefreshData(!refreshData);
-      //   return;
-      // }
-      // else{
-      // console.log("Error !!! Data has not been posted successfully !");
-      // setSeverityText("Error !");
-      // setSeverityType("error");
-      // setIsSaveDisabled(false)
-      // setSnackbarOpen(true);
-      // // setOpenDialog(false);
-      // // handleReset();
-      // // setRefreshData(!refreshData);
-      // return;
-      // }
     }
     // const calendarApi = calendarEv.view.calendar;
     // calendarApi.addEvent({
@@ -1416,6 +1469,9 @@ copyJob.task.activityList = newActivityList;
       setSeverityType("success");
       setIsSaveDisabled(false);
       setSnackbarOpen(true);
+      setOpenDialog(false);
+      handleReset();
+      setRefreshData(!refreshData);
     } else {
       console.log("Error !!! Data has not been posted successfully !");
       setSeverityText("Error !");
@@ -1423,9 +1479,7 @@ copyJob.task.activityList = newActivityList;
       setIsSaveDisabled(false);
       setSnackbarOpen(true);
     }
-    setOpenDialog(false);
-    handleReset();
-    setRefreshData(!refreshData);
+    
   };
 
   const handleFilterEvents = (newValue) => {
