@@ -1308,7 +1308,7 @@ const JobAssign = () => {
       toMailList
     );
     
-toMailList.push("Suraj.Shaw@greenwave.co.in")
+// toMailList.push("Suraj.Shaw@greenwave.co.in")
 
     try {
       const emailNotifications = await Promise.all(
