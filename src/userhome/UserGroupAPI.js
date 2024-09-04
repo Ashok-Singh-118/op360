@@ -17,9 +17,9 @@ const getTenantID=()=>
 export const getSelectedOptionTask = async (selected_asset) => {
     try {
       console.log("getSelectedOptionTask() called ", selected_asset);
-      console.log("URL : ", `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${getTenantID()} `)
+      console.log("URL : ", `${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${getTenantID()} `)
       const response = await axios.get(
-        `http://${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${getTenantID()} `,
+        `${USER_GROUP_API}/usergroup/jobAssetGroup/${selected_asset}/${getTenantID()} `,
         {
           headers: {
             // ////Authorization: "Basic " + encoded,
