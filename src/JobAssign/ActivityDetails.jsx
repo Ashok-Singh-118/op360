@@ -247,15 +247,105 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
 
     // boolean_current_groupOrDept=current_performerType==='Performer'?false:true
     
-    const newList = activityList.map(obj => {
-      // Apply the function constructor to create a new Activity object
-      const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-      current_starttime=current_starttime.add(obj.duration,'minute');
-      //const duration = endTime.diff(startTime, 'millisecond');
-      return createActivity(
+  //   const newList = activityList.map(obj => {
+  //     // Apply the function constructor to create a new Activity object
+  //     const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+  //     const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+  //     current_starttime=current_starttime.add(obj.duration,'minute');
+  //     //const duration = endTime.diff(startTime, 'millisecond');
+  //     return createActivity(
+  //       obj.taskId || null,
+  //       // obj.taskName || null,
+  //       null,
+  //       obj.jobId || null,
+  //       obj.activityId || null,
+  //       obj.activityName || null,
+  //       obj.sequence || null,
+  //       obj.logbook || null,
+  //       obj.duration || null,
+  //       obj.xPos || null,
+  //       obj.yPos || null,
+  //       obj.performer || "",
+  //       obj.approver || "",
+  //       // obj.scheduledActivityStartTime || null,
+  //       // obj.scheduledActivityEndTime || null,        
+  //       startTime,
+  //       endTIme,
+  //       obj.actualActivityStartTime || null,
+  //       obj.actualActivityEndTime || null,
+  //       obj.notBelongToPerformer || false,
+  //       obj.notBelongToApprover || false,
+  //        obj.actvityStatus || "Not Started",
+  //       // "Not Started",
+  //       obj.isActvityBtnDisableOnCompletion || false,
+  //       obj.isActvityBtnDisbleForActvtOrder || false,
+  //       obj.actAbrv || null,
+  //       obj.available || true,
+  //       obj.performerAvlReasons || [],
+  //       obj.assetAvailable || true,
+  //       obj.assetAvlReasons || [],
+  //       obj.actualActvtyStrt || null,
+  //       obj.actualActvtEnd || null,
+  //       obj.reviewerActivityStartTime || null,
+  //       obj.reviewerActivityStopTime || null,
+  //       obj.remarks || null,
+  //       obj.assetId || "",
+  //       obj.assetName || "",
+  //       obj.assetIDList || [],
+  //       obj.assetNameList || [],
+  //       obj.groupOrDept || false,
+  //       obj.groupOrDeptName || '',
+  //       obj.performerType || null,
+  //       // boolean_current_groupOrDept,
+  //       // current_groupOrDept,
+  //       // current_performerType,
+  //       obj.getGroupOrDeptWisePerformer || null,
+  //       obj.completedActivity || 0,
+  //       obj.pendingActivity || 0,
+  //       obj.rejectedActivity || 0,
+  //       obj.date || null,
+  //       obj.actvtCount || 0,
+  //       obj.actFile || null,
+  //       obj.buffer || 0,
+  //       obj.delayDueToBuffer || null,
+  //       obj.enforce || false,
+  //       obj.selectedAssetList || null,
+  //       obj.selectedAssetIdsList || null,
+  //       obj.activityUserGroupList||[],
+  //       obj.activityDepartment||'',
+  //       obj.filterSelection||'individuals'
+  //     );
+  // });
+  // Initialize objects to store start and end times for each sequence
+const sequenceStartTimes = {};
+const sequenceMaxEndTimes = {};
+
+const newList = activityList.map(obj => {
+    let startTime;
+    let endTime;
+
+    // If the sequence has already been processed, use its start and end times
+    if (sequenceStartTimes[obj.sequence]) {
+        startTime = sequenceStartTimes[obj.sequence];
+    } else {
+        // For the first activity of a sequence, set the start time
+        startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        sequenceStartTimes[obj.sequence] = startTime;
+    }
+
+    // Calculate the end time for the current activity
+    endTime = dayjs(startTime).add(obj.duration, 'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+
+    // Update the maximum end time for the sequence
+    if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
+        sequenceMaxEndTimes[obj.sequence] = dayjs(endTime).add(obj.buffer,'minute');
+    }
+
+    // Update current_starttime to the highest end time of this sequence
+    current_starttime = dayjs(sequenceMaxEndTimes[obj.sequence]);
+
+    return createActivity(
         obj.taskId || null,
-        // obj.taskName || null,
         null,
         obj.jobId || null,
         obj.activityId || null,
@@ -267,16 +357,13 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
         obj.yPos || null,
         obj.performer || "",
         obj.approver || "",
-        // obj.scheduledActivityStartTime || null,
-        // obj.scheduledActivityEndTime || null,        
         startTime,
-        endTIme,
+        endTime,
         obj.actualActivityStartTime || null,
         obj.actualActivityEndTime || null,
         obj.notBelongToPerformer || false,
         obj.notBelongToApprover || false,
-         obj.actvityStatus || "Not Started",
-        // "Not Started",
+        obj.actvityStatus || "Not Started",
         obj.isActvityBtnDisableOnCompletion || false,
         obj.isActvityBtnDisbleForActvtOrder || false,
         obj.actAbrv || null,
@@ -296,9 +383,6 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
         obj.groupOrDept || false,
         obj.groupOrDeptName || '',
         obj.performerType || null,
-        // boolean_current_groupOrDept,
-        // current_groupOrDept,
-        // current_performerType,
         obj.getGroupOrDeptWisePerformer || null,
         obj.completedActivity || 0,
         obj.pendingActivity || 0,
@@ -311,11 +395,12 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
         obj.enforce || false,
         obj.selectedAssetList || null,
         obj.selectedAssetIdsList || null,
-        obj.activityUserGroupList||[],
-        obj.activityDepartment||'',
-        obj.filterSelection||'individuals'
-      );
-  });
+        obj.activityUserGroupList || [],
+        obj.activityDepartment || '',
+        obj.filterSelection || 'individuals'
+    );
+});
+
   return newList;
   }
 
@@ -455,6 +540,7 @@ setAllDepartmentsList(departmentMap)
           currentAssetForSelectedTask.activityList
         );
         console.log("Updated Activity List : ", updatedActivityList);
+        JSON.stringify(updatedActivityList)
         setCurrentActivityDetailsObject(updatedActivityList);
       }
     }

@@ -327,10 +327,25 @@ const JobDetailForModal = ({
     if (currentAssetData) {
       console.log("Current Asset Data : ", currentAssetData);
       setCurrentAssetForSelectedTask(currentAssetData);
-      let total_activity_duration = 0;
-      currentAssetData?.activityList?.forEach((item) => {
-        total_activity_duration += item.duration;
-      });
+
+
+      const sequenceDurationMap = currentAssetData?.activityList?.reduce((acc, activity) => {
+        const { sequence, duration } = activity;
+        if (!acc[sequence] || acc[sequence] < duration) {
+          acc[sequence] = duration;
+        }
+        return acc;
+      }, {});
+  
+      const total_activity_duration = Object.values(sequenceDurationMap).reduce(
+        (sum, duration) => sum + duration,
+        0
+      );
+      console.log("Task Total Duration : ", total_activity_duration);
+      // let total_activity_duration = 0;
+      // currentAssetData?.activityList?.forEach((item) => {
+      //   total_activity_duration += item.duration;
+      // });
       console.log("Total Activity Duration : ", total_activity_duration);
       setCurrentTotalActivityDuration(total_activity_duration);
       setTask(event.target.value);

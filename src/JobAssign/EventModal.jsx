@@ -385,110 +385,212 @@ export default function EventModal({
     );
     console.log("New Event Job : ", copyEventJob);
     let newList = null;
-    try {
-      newList = await Promise.all(
-        copyEventJob?.task?.activityList?.map(async (obj) => {
-          // Apply the function constructor to create a new Activity object
-          const startTime = newStartDate.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-          const endTime = newStartDate
-            .add(obj.duration, "minute")
-            .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-          newStartDate = newStartDate.add(obj.duration, "minute");
-          //const duration = endTime.diff(startTime, 'millisecond');
-          console.log("Current Performer : ", obj.performer);
+    // try {
+    //   newList = await Promise.all(
+    //     copyEventJob?.task?.activityList?.map(async (obj) => {
+    //       // Apply the function constructor to create a new Activity object
+    //       const startTime = newStartDate.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //       const endTime = newStartDate
+    //         .add(obj.duration, "minute")
+    //         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //       newStartDate = newStartDate.add(obj.duration, "minute");
+    //       //const duration = endTime.diff(startTime, 'millisecond');
+    //       console.log("Current Performer : ", obj.performer);
 
-          //* Check for the Asset or the Performer is available or not
-          const performerAvailabilityList = await getPerformerAvailability(
-            newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
-            newStartDate
-              .add(obj.duration, "minute")
-              .format("YYYY-MM-DD HH:mm:ss.SSS"),
-            obj.performer
-          );
-          console.log(
-            "Performer Available ? ",
-            performerAvailabilityList.length === 0
-          );
+    //       //* Check for the Asset or the Performer is available or not
+    //       // const performerAvailabilityList = await getPerformerAvailability(
+    //       //   newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
+    //       //   newStartDate
+    //       //     .add(obj.duration, "minute")
+    //       //     .format("YYYY-MM-DD HH:mm:ss.SSS"),
+    //       //   obj.performer
+    //       // );
+    //       // console.log(
+    //       //   "Performer Available ? ",
+    //       //   performerAvailabilityList.length === 0
+    //       // );
 
-          // let assetAvailabilityList = [];
-          // if (obj.assetId) {
-          //   assetAvailabilityList = await getAssetAvailability(
-          //     newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
-          //     newStartDate
-          //       .add(obj.duration, "minute")
-          //       .format("YYYY-MM-DD HH:mm:ss.SSS"),
-          //     obj.assetId
-          //   );
-          // }
+    //       // let assetAvailabilityList = [];
+    //       // if (obj.assetId) {
+    //       //   assetAvailabilityList = await getAssetAvailability(
+    //       //     newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
+    //       //     newStartDate
+    //       //       .add(obj.duration, "minute")
+    //       //       .format("YYYY-MM-DD HH:mm:ss.SSS"),
+    //       //     obj.assetId
+    //       //   );
+    //       // }
 
-          if (performerAvailabilityList?.length > 0)
-            performerAvailable.push(false);
+    //       // if (performerAvailabilityList?.length > 0)
+    //       //   performerAvailable.push(false);
 
-          // if (
-          //   obj.assetId &&
-          //   obj.assetId.length > 0 &&
-          //   assetAvailabilityList?.length > 0
-          // )
-            // performerOrAssetAvailable.push(false);
+    //       // if (
+    //       //   obj.assetId &&
+    //       //   obj.assetId.length > 0 &&
+    //       //   assetAvailabilityList?.length > 0
+    //       // )
+    //         // performerOrAssetAvailable.push(false);
 
-          return createActivity(
-            obj.taskId || null,
-            // obj.taskName || null,
-            null,
-            obj.jobId || null,
-            obj.activityId || null,
-            obj.activityName || null,
-            obj.sequence || null,
-            obj.logbook || null,
-            obj.duration || null,
-            obj.xPos || null,
-            obj.yPos || null,
-            obj.performer || "",
-            obj.approver || "",
-            // obj.scheduledActivityStartTime || null,
-            // obj.scheduledActivityEndTime || null,
-            startTime,
-            endTime,
-            obj.actualActivityStartTime || null,
-            obj.actualActivityEndTime || null,
-            obj.notBelongToPerformer || false,
-            obj.notBelongToApprover || false,
-            obj.actvityStatus || "Not Started",
-            obj.isActvityBtnDisableOnCompletion || false,
-            obj.isActvityBtnDisbleForActvtOrder || false,
-            obj.actAbrv || null,
-            obj.available || true,
-            obj.performerAvlReasons || [],
-            obj.assetAvailable || true,
-            obj.assetAvlReasons || [],
-            obj.actualActvtyStrt || null,
-            obj.actualActvtEnd || null,
-            obj.reviewerActivityStartTime || null,
-            obj.reviewerActivityStopTime || null,
-            obj.remarks || null,
-            obj.assetId || "",
-            obj.assetName || "",
-            obj.assetIDList || [],
-            obj.assetNameList || [],
-            obj.groupOrDept || false,
-            obj.groupOrDeptName || null,
-            obj.performerType || null,
-            obj.getGroupOrDeptWisePerformer || null,
-            obj.completedActivity || 0,
-            obj.pendingActivity || 0,
-            obj.rejectedActivity || 0,
-            obj.date || null,
-            obj.actvtCount || 0,
-            obj.actFile || null,
-            obj.buffer || 0,
-            obj.delayDueToBuffer || null,
-            obj.enforce || false,
-            obj.selectedAssetList || null,
-            obj.selectedAssetIdsList || null
-          );
-        })
-      );
-    } catch (e) {
+    //       return createActivity(
+    //         obj.taskId || null,
+    //         // obj.taskName || null,
+    //         null,
+    //         obj.jobId || null,
+    //         obj.activityId || null,
+    //         obj.activityName || null,
+    //         obj.sequence || null,
+    //         obj.logbook || null,
+    //         obj.duration || null,
+    //         obj.xPos || null,
+    //         obj.yPos || null,
+    //         obj.performer || "",
+    //         obj.approver || "",
+    //         // obj.scheduledActivityStartTime || null,
+    //         // obj.scheduledActivityEndTime || null,
+    //         startTime,
+    //         endTime,
+    //         obj.actualActivityStartTime || null,
+    //         obj.actualActivityEndTime || null,
+    //         obj.notBelongToPerformer || false,
+    //         obj.notBelongToApprover || false,
+    //         obj.actvityStatus || "Not Started",
+    //         obj.isActvityBtnDisableOnCompletion || false,
+    //         obj.isActvityBtnDisbleForActvtOrder || false,
+    //         obj.actAbrv || null,
+    //         obj.available || true,
+    //         obj.performerAvlReasons || [],
+    //         obj.assetAvailable || true,
+    //         obj.assetAvlReasons || [],
+    //         obj.actualActvtyStrt || null,
+    //         obj.actualActvtEnd || null,
+    //         obj.reviewerActivityStartTime || null,
+    //         obj.reviewerActivityStopTime || null,
+    //         obj.remarks || null,
+    //         obj.assetId || "",
+    //         obj.assetName || "",
+    //         obj.assetIDList || [],
+    //         obj.assetNameList || [],
+    //         obj.groupOrDept || false,
+    //         obj.groupOrDeptName || null,
+    //         obj.performerType || null,
+    //         obj.getGroupOrDeptWisePerformer || null,
+    //         obj.completedActivity || 0,
+    //         obj.pendingActivity || 0,
+    //         obj.rejectedActivity || 0,
+    //         obj.date || null,
+    //         obj.actvtCount || 0,
+    //         obj.actFile || null,
+    //         obj.buffer || 0,
+    //         obj.delayDueToBuffer || null,
+    //         obj.enforce || false,
+    //         obj.selectedAssetList || null,
+    //         obj.selectedAssetIdsList || null
+    //       );
+    //     })
+    //   );
+    // } 
+    const sequenceStartTimes = {};
+const sequenceMaxEndTimes = {};
+
+try {
+  newList = await Promise.all(
+    copyEventJob?.task?.activityList
+      ?.sort((a, b) => a.sequence - b.sequence) // Sort by sequence
+      .map(async (obj) => {
+        let startTime;
+        let endTime;
+
+        // Check if the sequence has already been processed
+        if (sequenceStartTimes[obj.sequence]) {
+          startTime = sequenceStartTimes[obj.sequence];
+        } else {
+          // For the first activity in a sequence, set the start time based on newStartDate
+          startTime = newStartDate.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+          sequenceStartTimes[obj.sequence] = startTime;
+        }
+
+        // Calculate the end time for the current activity
+        endTime = dayjs(startTime).add(obj.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+
+        // Update the maximum end time for the sequence
+        if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
+          sequenceMaxEndTimes[obj.sequence] = endTime;
+        }
+
+        // Update newStartDate to the highest end time of the current sequence
+        newStartDate = dayjs(sequenceMaxEndTimes[obj.sequence]);
+
+        // Optional performer availability check
+        // Uncomment and adjust this part if needed
+        // const formattedStart = dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+        // const formattedStop = dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+        // const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, obj.performer);
+        // console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
+
+        // let assetAvailabilityList = [];
+        // if (obj.assetId) {
+        //   assetAvailabilityList = await getAssetAvailability(formattedStart, formattedStop, obj.assetId);
+        // }
+
+        // if (checkPerformerAvailability?.length > 0) performerAvailable.push(false);
+        // if (obj.assetId && assetAvailabilityList?.length > 0) performerOrAssetAvailable.push(false);
+
+        return createActivity(
+          obj.taskId || null,
+          null,
+          obj.jobId || null,
+          obj.activityId || null,
+          obj.activityName || null,
+          obj.sequence || null,
+          obj.logbook || null,
+          obj.duration || null,
+          obj.xPos || null,
+          obj.yPos || null,
+          obj.performer || "",
+          obj.approver || "",
+          startTime,
+          endTime,
+          obj.actualActivityStartTime || null,
+          obj.actualActivityEndTime || null,
+          obj.notBelongToPerformer || false,
+          obj.notBelongToApprover || false,
+          obj.actvityStatus || "Not Started",
+          obj.isActvityBtnDisableOnCompletion || false,
+          obj.isActvityBtnDisbleForActvtOrder || false,
+          obj.actAbrv || null,
+          obj.available || true,
+          obj.performerAvlReasons || [],
+          obj.assetAvailable || true,
+          obj.assetAvlReasons || [],
+          obj.actualActvtyStrt || null,
+          obj.actualActvtEnd || null,
+          obj.reviewerActivityStartTime || null,
+          obj.reviewerActivityStopTime || null,
+          obj.remarks || null,
+          obj.assetId || "",
+          obj.assetName || "",
+          obj.assetIDList || [],
+          obj.assetNameList || [],
+          obj.groupOrDept || false,
+          obj.groupOrDeptName || null,
+          obj.performerType || null,
+          obj.getGroupOrDeptWisePerformer || null,
+          obj.completedActivity || 0,
+          obj.pendingActivity || 0,
+          obj.rejectedActivity || 0,
+          obj.date || null,
+          obj.actvtCount || 0,
+          obj.actFile || null,
+          obj.buffer || 0,
+          obj.delayDueToBuffer || null,
+          obj.enforce || false,
+          obj.selectedAssetList || null,
+          obj.selectedAssetIdsList || null
+        );
+      })
+  );
+}
+    catch (e) {
       console.error("Error Occurred while checking availability : ", e);
       setSeverityText("Error!");
       setSeverityType("error");
@@ -496,44 +598,44 @@ export default function EventModal({
       return;
     }
 
-    if (performerAvailable.includes(false)) {
-      console.log("Resetting ... Performer  unavailable");
-      setSeverityText("Performer unavailable !");
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      console.log(
-        "Iso String ",
-        dayjs(copyPrevEventJobDetails.scheduledJobStartTime).toISOString()
-      );
-      // copyPrevEventJobDetails.scheduledJobStartTime='2024-06-21T09:57:02.000Z'//'2023-03-02T00:00:00.000Z' // 2024-06-21T09:57:02.000Z
-      const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
+    // if (performerAvailable.includes(false)) {
+    //   console.log("Resetting ... Performer  unavailable");
+    //   setSeverityText("Performer unavailable !");
+    //   setSeverityType("error");
+    //   setSnackbarOpen(true);
+    //   console.log(
+    //     "Iso String ",
+    //     dayjs(copyPrevEventJobDetails.scheduledJobStartTime).toISOString()
+    //   );
+    //   // copyPrevEventJobDetails.scheduledJobStartTime='2024-06-21T09:57:02.000Z'//'2023-03-02T00:00:00.000Z' // 2024-06-21T09:57:02.000Z
+    //   const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
 
-      parsedEventJobDetails.scheduledJobStartTime = dayjs(
-        parsedEventJobDetails.scheduledJobStartTime
-      )
-        .second(0)
-        .millisecond(0)
-        .toISOString();
-      parsedEventJobDetails.scheduledJobEndTime = dayjs(
-        parsedEventJobDetails.scheduledJobEndTime
-      )
-        .second(0)
-        .millisecond(0)
-        .toISOString();
-      console.log("Reset Object ", parsedEventJobDetails);
-      setEventJobDetails(parsedEventJobDetails);
-      setEventFromDateChange(
-        dayjs(parsedEventJobDetails.scheduledJobStartTime)
-          .second(0)
-          .millisecond(0)
-          .toISOString()
-      );
-      setIsLoading(false);
+    //   parsedEventJobDetails.scheduledJobStartTime = dayjs(
+    //     parsedEventJobDetails.scheduledJobStartTime
+    //   )
+    //     .second(0)
+    //     .millisecond(0)
+    //     .toISOString();
+    //   parsedEventJobDetails.scheduledJobEndTime = dayjs(
+    //     parsedEventJobDetails.scheduledJobEndTime
+    //   )
+    //     .second(0)
+    //     .millisecond(0)
+    //     .toISOString();
+    //   console.log("Reset Object ", parsedEventJobDetails);
+    //   setEventJobDetails(parsedEventJobDetails);
+    //   setEventFromDateChange(
+    //     dayjs(parsedEventJobDetails.scheduledJobStartTime)
+    //       .second(0)
+    //       .millisecond(0)
+    //       .toISOString()
+    //   );
+    //   setIsLoading(false);
 
-      return;
-    }
+    //   return;
+    // }
     // setEventJobDetails()
-    console.log(" Performer or Asset available changing");
+    console.log(" Performer or Asset available ,changing");
     copyEventJob.task.activityList = newList;
     console.log("Json after datetime change : ", copyEventJob);
     setIsLoading(false);

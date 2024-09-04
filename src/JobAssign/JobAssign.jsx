@@ -1416,33 +1416,86 @@ const JobAssign = () => {
     //     return null;
     //   }
     // const performersAvailabilityCheck = [];
-    const newActivityList = await Promise.all(
-      copyJob.task.activityList.map(async (data) => {
-        const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-        const endTime = current_starttime
-          .add(data.duration, "minute")
-          .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-        current_starttime = current_starttime.add(data.duration, "minute");
+//     const sequenceEndTimes = {};
 
-        // const isCurrentActivityGroupOrDept = data.groupOrDept;
-        // if (!isCurrentActivityGroupOrDept) { // i.e., the currentActivity is not group or dept
-        //   const formattedStart=dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS")
-        //   const formattedStop=dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS")
-        // const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
-        // console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
+// const newActivityList = await Promise.all(
+//   copyJob.task.activityList.map(async (data) => {
+//     let startTime;
 
-        // if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
-        //     performersAvailabilityCheck.push(false);
-        // }
-        // }
+//     // Determine the start time based on the highest end time of the previous sequence
+//     if (sequenceEndTimes[data.sequence]) {
+//       startTime = sequenceEndTimes[data.sequence];
+//     } else {
+//       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+//     }
 
-        return {
-          ...data,
-          scheduledActivityStartTime: startTime,
-          scheduledActivityEndTime: endTime,
-        };
-      })
-    );
+//     // Calculate the end time for the current activity
+//     const endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+
+//     // Update the highest end time for the sequence
+//     sequenceEndTimes[data.sequence] = endTime;
+
+//     // Set the current_starttime for the next sequence
+//     current_starttime = dayjs(sequenceEndTimes[data.sequence]);
+
+//     // Optional performer availability check
+//     // Uncomment and adjust this part if needed
+//     // if (!data.groupOrDept) {
+//     //   const formattedStart = dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+//     //   const formattedStop = dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+//     //   const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
+//     //   console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
+
+//     //   if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
+//     //     performersAvailabilityCheck.push(false);
+//     //   }
+//     // }
+
+//     return {
+//       ...data,
+//       scheduledActivityStartTime: startTime,
+//       scheduledActivityEndTime: endTime,
+//     };
+//   })
+// );
+
+const sequenceStartTimes = {};
+const sequenceMaxEndTimes = {};
+
+const newActivityList = await Promise.all(
+  copyJob.task.activityList.map(async (data) => {
+    let startTime;
+    let endTime;
+
+    // Check if the sequence has already been processed
+    if (sequenceStartTimes[data.sequence]) {
+      startTime = sequenceStartTimes[data.sequence];
+    } else {
+      // If it's the first activity in the sequence, set the start time based on current_starttime
+      startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+      sequenceStartTimes[data.sequence] = startTime;
+    }
+
+    // Calculate the end time for the current activity
+    endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+
+    // Update the maximum end time for the sequence
+    if (!sequenceMaxEndTimes[data.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[data.sequence])) {
+      sequenceMaxEndTimes[data.sequence] = endTime;
+    }
+
+    // Update current_starttime to the highest end time of the current sequence
+    current_starttime = dayjs(sequenceMaxEndTimes[data.sequence]);
+
+    return {
+      ...data,
+      scheduledActivityStartTime: startTime,
+      scheduledActivityEndTime: endTime,
+    };
+  })
+);
+
+
 
     console.log("newActivityList:", newActivityList);
     copyJob.task.activityList = newActivityList;
