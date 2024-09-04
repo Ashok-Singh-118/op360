@@ -2,7 +2,7 @@ import axios from "axios";
 
 import { decryptTokenId } from '../helper/AuthService'
  
-const USER_GROUP_API = 'localhost:8086';
+const USER_GROUP_API = process.env.REACT_APP_USERGROUPS;
 //  const tenant=sessionStorage.getItem("tenantId");
 // const tenantId = tenant?decryptTokenId(tenant):null;
 const getTenantID=()=>

@@ -1307,6 +1307,7 @@ const JobAssign = () => {
       "toMailList in sendEmailNotificationsForAssignedJobs",
       toMailList
     );
+    const homePage=process.env.REACT_APP_HOME;
     
 // toMailList.push("Suraj.Shaw@greenwave.co.in")
 
@@ -1314,7 +1315,7 @@ const JobAssign = () => {
       const emailNotifications = await Promise.all(
         finalRepeatableJobsArray.map(async (data) => {
           try {
-            let finalMailHtml = createHtmlString(data,"http://localhost:3001");
+            let finalMailHtml = createHtmlString(data,homePage);
             finalMailHtml = finalMailHtml
               .replace(/^<div>/, "")
               .replace(/<\/div>$/, "");
