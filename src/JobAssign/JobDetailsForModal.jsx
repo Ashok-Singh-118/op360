@@ -441,6 +441,7 @@ const JobDetailForModal = ({
     );
     console.log("Current calculated toDate Time :", newDateTime);
     setTodate(new Date(newDateTime));
+    setCopytoallperformer(false)
     //performerAndAssetReset(); //Because we nned to check the performer and asset availability  on the basis of changed time
 
     // setCurrentActivityDetailsObject([])// If the user is changing the task then related activities time will change
@@ -1005,6 +1006,7 @@ const JobDetailForModal = ({
               Priority
             </InputLabel>
             <Select
+            sx={{ color: priority.toLowerCase() === "critical" ? "#B80000" : priority.toLowerCase()==="normal"?"#610C9F":"#1B3C73" ,fontWeight:"bold"}}
               labelId="demo-simple-select-required-label"
               id="demo-simple-select-required"
               label="Priority"

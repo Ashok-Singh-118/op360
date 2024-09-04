@@ -78,28 +78,28 @@ const handleSnackBarClose = (event, reason,setSnackbarOpen) => {
 const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityDetailsObject,selectedOption,currentAssetForSelectedTask,userEditedActivityDetails,setUserEditedActivityDetails
   ,performerList, setPerformerList,approverList, setApproverList,fromdate,todate,toggleChecked,userGroupMap, allUsersData,setCopytoallperformer,copytoallperformer,validationForActivityDetails,
   setIsLoading,departmentMap,allGroupedUsersData
-  // ,severityText,
-  // setSeverityText,
-  // severityType,
-  // setSeverityType,
-  // snackbarOpen,
-  // setSnackbarOpen,
+  ,severityText,
+  setSeverityText,
+  severityType,
+  setSeverityType,
+  snackbarOpen,
+  setSnackbarOpen,
 }) => {
   //const [openSnack, setOpenSnack] = useState(false);
   
-const [severityText,setSeverityText]=useState("")
-const [severityType,setSeverityType]=useState("info")
-const [snackbarOpen,setSnackbarOpen]=useState(false) 
+// const [severityText,setSeverityText]=useState("")
+// const [severityType,setSeverityType]=useState("info")
+// const [snackbarOpen,setSnackbarOpen]=useState(false) 
 const [allPerformersList,setAllperformersList]=useState([])
 const [allDepartmentsList,setAllDepartmentsList]=useState([])
 
-const handleSnackBarClose = (event, reason) => {
-  if (reason === "clickaway") {
-    return;
-  }
+// const handleSnackBarClose = (event, reason) => {
+//   if (reason === "clickaway") {
+//     return;
+//   }
 
-  setSnackbarOpen(false);
-};
+//   setSnackbarOpen(false);
+// };
   // const [performer, setPerformer] = useState("");
   // //const [performerList, setPerformerList] = useState([]);
   // const [asset, setAsset] = useState("");
@@ -851,7 +851,7 @@ const handleFilterChange=(row,index,radioValue)=>
 
   return (
     <>
-      <Snackbar
+      {/* <Snackbar
         open={snackbarOpen}
         autoHideDuration={6000}
         onClose={(event, reason) => handleSnackBarClose(event, reason)}
@@ -866,7 +866,7 @@ const handleFilterChange=(row,index,radioValue)=>
         >
           {severityText}
         </MuiAlert>
-      </Snackbar>
+      </Snackbar> */}
 
       <div
         style={{

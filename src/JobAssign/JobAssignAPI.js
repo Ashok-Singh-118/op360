@@ -348,7 +348,8 @@ export const sendEmail = async (mailProperties) => {
   console.log("sendEmail: ",mailProperties)
   try {
     const tenantId=getTenantID();
-    const response = await axios.put(`${MAIL_API}/notifications`, 
+    console.log(" Stringified Mail  : ",JSON.stringify(mailProperties))
+    const response = await axios.post(`${MAIL_API}/mail/notifications`, 
       mailProperties,
       {
         headers: {
@@ -359,9 +360,9 @@ export const sendEmail = async (mailProperties) => {
     );
 
     if (response.status === 200) {
-      return true;
+      return response;
     } else {
-      return false;
+      return null;
     }
   } catch (error) {
     console.error("Error occurred while sending mail : ", error);

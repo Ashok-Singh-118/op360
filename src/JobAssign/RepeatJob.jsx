@@ -142,7 +142,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
             sx={{ width: "100%" }}
           />
         </LocalizationProvider> */}
-        <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={repeatJobDate}  onChange={(e) => setRepeatJobDate(e.value)} showTime hourFormat="12" 
+        <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={repeatJobDate}  onChange={(e) => setRepeatJobDate(e.value)} minDate={new Date(fromdate)} showTime hourFormat="12" 
          />
       </Grid>
     </Grid>

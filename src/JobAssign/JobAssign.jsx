@@ -69,6 +69,8 @@ import {
 } from "../Admin/UserModuleAPi";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
+import EmailJobAssign from "../Email Template/EmailJobAssign";
+import ReactDOMServer from "react-dom/server";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -98,8 +100,7 @@ const style = {
 };
 
 const JobAssign = () => {
-
-  const env_userId=process.env.REACT_APP_USERID;
+  const env_userId = process.env.REACT_APP_USERID;
   // const theme = useTheme();
   // const colors = tokens(theme.palette.mode);
 
@@ -302,7 +303,7 @@ const JobAssign = () => {
       userValue: userValue,
     };
   }
-  const  getAllApprover=async() =>{
+  const getAllApprover = async () => {
     console.log("getAllApprover()");
     const userList = await fetchAllUsers();
     console.log("User List from API : ", userList);
@@ -313,7 +314,11 @@ const JobAssign = () => {
     if (userList) {
       let approverList = [];
       userList?.forEach((user) => {
-        if (user.allotedPages.some((data)=>data?.page?.toLowerCase()==='job reviewer'))
+        if (
+          user.allotedPages.some(
+            (data) => data?.page?.toLowerCase() === "job reviewer"
+          )
+        )
           approverList.push(
             createUserDropdown("(" + user.userName + ")", user.userId)
           );
@@ -322,7 +327,7 @@ const JobAssign = () => {
 
       setApproverList(approverList);
     }
-  }
+  };
   const fetchAllUserGroupData = async () => {
     let allgroup_data = await getAllGroupDetails();
     console.log("All User Group Details Data : ", allgroup_data);
@@ -364,6 +369,7 @@ const JobAssign = () => {
     console.log("UseEffect for refreshData called");
     //fetchDepartmentMapDetails();
     fetchAllCalendarEvents();
+    fetchAllJobs();
   }, [refreshData]);
 
   const fetchDepartmentMapDetails = async () => {
@@ -459,7 +465,7 @@ const JobAssign = () => {
         dayjs().format("YYYY-MM-DD") === dateselected.startStr
       );
       if (dayjs().format("YYYY-MM-DD") === dateselected.startStr)
-        setFromdate(new Date(dayjs().add(2,'minute')));
+        setFromdate(new Date(dayjs().add(2, "minute")));
       // calendarApi.addEvent({
       //   id: `${selected.dateStr}-${title}`,
       //   title,
@@ -546,7 +552,7 @@ const JobAssign = () => {
     );
     if (fetchedEventJob?.jobID) {
       console.log("Fetched Event Jobs : ", fetchedEventJob);
-      console.log('Stringified Job',JSON.stringify(fetchedEventJob) );
+      console.log("Stringified Job", JSON.stringify(fetchedEventJob));
 
       setEventJobDetails(fetchedEventJob);
       setEventModalClick(true);
@@ -754,8 +760,13 @@ const JobAssign = () => {
     );
     const updatedCopyActivityDetailsObject =
       currentCopyActivityDetailsObject.map((item) => {
-        const { filterSelection, groupWiseList, departmentWiseList,performerAvlReasons, ...rest } =
-          item;
+        const {
+          filterSelection,
+          groupWiseList,
+          departmentWiseList,
+          performerAvlReasons,
+          ...rest
+        } = item;
         return rest;
       }); //! this is necessary to remove the property which was used in the ActivityDetails  page
 
@@ -823,7 +834,7 @@ const JobAssign = () => {
     if (activeStep === 0) {
       console.log("Previous Page was Job Details");
       if (dayjs().isAfter(fromdate)) {
-        console.log('Current From Date : ',fromdate)
+        console.log("Current From Date : ", fromdate);
         console.error("From Date should be greater than current datetime ! ");
         console.log("From Date  should not be in past ! ");
         setSeverityText(
@@ -920,7 +931,12 @@ const JobAssign = () => {
       console.log("isBlankGroupOrDept ? ", isBlankGroupOrDept);
       // console.log('isBlankDepartment ? ',isBlankDepartment)
       //* Even if the performer is unavailable it will be allowed oto perform | usecase when the performer is associated with multiple projects
-      if (isBlankPerformerAvailable || isBlankGroupOrDept || blankapprover || blankasset) {
+      if (
+        isBlankPerformerAvailable ||
+        isBlankGroupOrDept ||
+        blankapprover ||
+        blankasset
+      ) {
         setValidationForActivityDetails(true);
         // setValidationForActivityDetails(true); //The asset check is done but if and only if list of assets are there or not
         setSeverityType("error");
@@ -1020,8 +1036,8 @@ const JobAssign = () => {
     const repeatInterval_value = repeatInterval;
     const repeatHour_value = repeatHour;
     const repeatMinute_value = repeatMinute;
-    const repeatTill_value = dayjs(repeatJobDate).add(1,'day'); //to include the day including the day it was selected
-    console.log("WeekDay Selected : ", weekdays); 
+    const repeatTill_value = dayjs(repeatJobDate).add(1, "day"); //to include the day including the day it was selected
+    console.log("WeekDay Selected : ", weekdays);
     console.log("Last Scheduled formatted Start Time : ", lastStartTime);
     console.log("Last Scheduled formatted Stop Time : ", lastStopTime);
     console.log(
@@ -1050,7 +1066,7 @@ const JobAssign = () => {
     );
 
     let finalRepeatableJobsArray = [];
-    let jobcount=0;
+    let jobcount = 0;
     while (futureJobStartTime.isBefore(repeatTill_value)) {
       console.log(
         "Previous futureJobStartTime : ",
@@ -1123,9 +1139,13 @@ const JobAssign = () => {
       console.log("Next iteration futureJobStartTime : ", futureJobStartTime);
       // if(futureJobStartTime.isBefore(repeatTill_value)&&futureJobStopTime.isBefore(repeatTill_value))
       if (futureJobStartTime.isBefore(repeatTill_value)) {
-        jobcount=jobcount+1;
+        jobcount = jobcount + 1;
         await new Promise((resolve) => setTimeout(resolve, 10));
-        let currentnewJob =await createNewJob(futureJobStartTime, futureJobStopTime,jobcount);
+        let currentnewJob = await createNewJob(
+          futureJobStartTime,
+          futureJobStopTime,
+          jobcount
+        );
         console.log("Current new Job : ", currentnewJob);
         finalRepeatableJobsArray.push(currentnewJob);
       }
@@ -1168,99 +1188,142 @@ const JobAssign = () => {
     //   console.log("Error in pushing jobs to the database," + e);
     // }
     let pushedData = null;
-try {
-  pushedData = await Promise.all(
-    finalRepeatableJobsArray.map(async (data) => {
-      try {
-        const success = await updateJobAndActivity(data);
-        if (success?.status === 200) {
-          console.log("Job Saved Successfully");
-          return data;
-        } else {
-          throw new Error(`Job failed to save: ${JSON.stringify(data)}`);
-        }
-      } catch (error) {
-        console.error("Error saving job:", error);
-        throw error; // Rethrow the error to be caught in the outer catch block
-      }
-    })
-  );
-} catch (e) {
-  console.error("Error in pushing jobs to the database:", e);
-  // throw new Error("One or more jobs failed to push to the database.");
-  console.error("One or more jobs failed to push to the database.")
-  return false;
-}
+    try {
+      pushedData = await Promise.all(
+        finalRepeatableJobsArray.map(async (data) => {
+          try {
+            const success = await updateJobAndActivity(data);
+            if (success?.status === 200) {
+              console.log("Job Saved Successfully");
+              return data;
+            } else {
+              throw new Error(`Job failed to save: ${JSON.stringify(data)}`);
+            }
+          } catch (error) {
+            console.error("Error saving job:", error);
+            throw error; // Rethrow the error to be caught in the outer catch block
+          }
+        })
+      );
+    } catch (e) {
+      console.error("Error in pushing jobs to the database:", e);
+      // throw new Error("One or more jobs failed to push to the database.");
+      console.error("One or more jobs failed to push to the database.");
+      return false;
+    }
 
-console.log("All jobs pushed successfully:", pushedData);
-
+    console.log("All jobs pushed successfully:", pushedData);
 
     console.log(pushedData.length, finalRepeatableJobsArray?.length);
-     if (pushedData.length=== finalRepeatableJobsArray.length) {
+    if (pushedData.length === finalRepeatableJobsArray.length) {
       //Now a mail will be send to inform the performers of the assigned jobs
-      const toMailList=new Set();
-      finalRepeatableJobsArray.forEach(job=>
-      {
-        job.activityList.forEach(activity=>
-        {
-          if(activity.performerType.toLowerCase()==='group')
-          {
-            console.log('Group ! ')
-            const performer = allUsersData.find(user => 
-              user.group.some(group => group.groupName === activity.groupOrDeptName)
-            );
-            
+      // const toMailList = new Set();
+      // finalRepeatableJobsArray.forEach((job) => {
+      //   job.task.activityList.forEach((activity) => {
+      //     if (activity.performerType.toLowerCase() === "group") {
+      //       console.log("Group ! ");
+      //       const performers = allUsersData
+      //         .filter((user) =>
+      //           user.group.some(
+      //             (group) => group.groupName === activity.groupOrDeptName
+      //           )
+      //         )
+      //         .map((user) => user.userId);
 
-            toMailList.push(performer.userId)
-          }
-          else if(activity.performerType.toLowerCase()==='department')
-          {
-            console.log('Department ! ')
-            const performer = allUsersData.find(user => 
-              user.department.some(dept => dept.deptName === activity.groupOrDeptName)
-            );
-            
+      //       performers.forEach((userId) => toMailList.add(userId));
+      //     } else if (activity.performerType.toLowerCase() === "department") {
+      //       console.log("Department ! ");
+      //       const performers = allUsersData
+      //         .find((user) =>
+      //           user.department.some(
+      //             (dept) => dept.deptName === activity.groupOrDeptName
+      //           )
+      //         )
+      //         .map((user) => user.userId);
 
-            toMailList.push(performer.userId)
-          }
-          else{
-            toMailList.push(activity.performer)
-          }
-        }
-        )
-      }
-      )
-      const emailSuccess=await sendEmailNotificationsForAssignedJobs(finalRepeatableJobsArray);
-      if(emailSuccess)
-      {
-        console.log("All Emails have been processed successfully ! ")
-      }
-      else
-      {
-        console.error("Error in sending mails")
+      //       performers.forEach((userId) => toMailList.add(userId));
+      //     } else {
+      //       toMailList.add(activity.performer);
+      //     }
+      //   });
+      // });
+      const toMailList = generateToMailUsers(finalRepeatableJobsArray);
+      const emailSuccess = await sendEmailNotificationsForAssignedJobs(
+        finalRepeatableJobsArray,
+        [...toMailList]
+      );
+      if (emailSuccess) {
+        console.log("All Emails have been processed successfully ! ");
+      } else {
+        console.error("Error in sending mails");
       }
       return true;
-     }
-     return false;
-
+    }
+    return false;
   };
 
-  const sendEmailNotificationsForAssignedJobs=async(finalRepeatableJobsArray,toMailList)=>
+  const generateToMailUsers=(finalRepeatableJobsArray)=>
   {
+    const toMailList = new Set();
+    finalRepeatableJobsArray.forEach((job) => {
+      job.task.activityList.forEach((activity) => {
+        if (activity.performerType.toLowerCase() === "group") {
+          console.log("Group ! ");
+          const performers = allUsersData
+            .filter((user) =>
+              user.group.some(
+                (group) => group.groupName === activity.groupOrDeptName
+              )
+            )
+            .map((user) => user.userId);
+
+          performers.forEach((userId) => toMailList.add(userId));
+        } else if (activity.performerType.toLowerCase() === "department") {
+          console.log("Department ! ");
+          const performers = allUsersData
+            .find((user) =>
+              user.department.some(
+                (dept) => dept.deptName === activity.groupOrDeptName
+              )
+            )
+            .map((user) => user.userId);
+
+          performers.forEach((userId) => toMailList.add(userId));
+        } else {
+          toMailList.add(activity.performer);
+        }
+      });
+    });
+    return toMailList;
+  }
+
+
+  const sendEmailNotificationsForAssignedJobs = async (
+    finalRepeatableJobsArray,
+    toMailList
+  ) => {
     console.log("sendEmailNotificationsForAssignedJobs() called ");
+    console.log(
+      "toMailList in sendEmailNotificationsForAssignedJobs",
+      toMailList
+    );
     
-   
+toMailList.push("Suraj.Shaw@greenwave.co.in")
 
     try {
       const emailNotifications = await Promise.all(
         finalRepeatableJobsArray.map(async (data) => {
           try {
-            const finalMailHtml=createHtmlString(data);
-            const mailObject={
-              toMailIds:toMailList,
-              messageSubject:"Test",
-              htmlPage: finalMailHtml
-            }
+            let finalMailHtml = createHtmlString(data,"http://localhost:3001");
+            finalMailHtml = finalMailHtml
+              .replace(/^<div>/, "")
+              .replace(/<\/div>$/, "");
+            console.log("HTML : ", finalMailHtml);
+            const mailObject = {
+              toMailIds: toMailList,
+              messageSubject: "Job",
+              htmlPage: finalMailHtml,
+            };
             const success = await sendEmail(mailObject);
             if (success?.status === 200) {
               console.log("Email Send Successfully");
@@ -1269,27 +1332,33 @@ console.log("All jobs pushed successfully:", pushedData);
               throw new Error(`Email Error: ${JSON.stringify(data)}`);
             }
           } catch (error) {
-            console.error("Error saving job:", error);
+            console.error("Error sending mail:", error);
             throw error; // Rethrow the error to be caught in the outer catch block
           }
         })
       );
-      if(emailNotifications.length>0)
-          return true;
+      if (emailNotifications.length > 0) return true;
     } catch (e) {
-      console.error("Error in pushing jobs to the database:", e);
+      console.error("Error in sending  mails :", e);
       // throw new Error("One or more jobs failed to push to the database.");
-      console.error("One or more jobs failed to push to the database.")
+      // console.error("One or more jobs failed to push to the database.");
       return false;
     }
-  }
+  };
+  const createHtmlString = (data,forwardLink) => {
+    console.log('forwardLink in createHtml', forwardLink)
+    const updatedData={...data,forwardLink:forwardLink} 
+    const htmlData = ReactDOMServer.renderToString(
+      <EmailJobAssign data={updatedData} />
+    );
+    return htmlData;
+  };
 
-  const createHtmlString=()=>
-  {
-
-  }
-
-  const createNewJob = async(futureJobStartTime, futureJobStopTime,jobcount) => {
+  const createNewJob = async (
+    futureJobStartTime,
+    futureJobStopTime,
+    jobcount
+  ) => {
     console.log(
       "CreateNewJob() : ",
       futureJobStartTime.format("YYYY-MM-DDTHH:mm"),
@@ -1305,81 +1374,83 @@ console.log("All jobs pushed successfully:", pushedData);
       "YYYY-MM-DDTHH:mm:ss.SSSZ"
     );
     copyJob.jobID = "J" + dayjs().format("YYYYMMDDTHHmmssSSS");
-    copyJob.jobName=copyJob.jobName+'_'+jobcount//*since  the jobname should be unique
+    copyJob.jobName = copyJob.jobName + "_" + jobcount; //*since  the jobname should be unique
     console.log(
       "copyJob after just changing the main start and stop : ",
       copyJob
     );
-//     const performersAvailabilityCheck=[]
-//     let newActivityList = copyJob.task.activityList.map(async(data) => {
-//       const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-//       const endTime = current_starttime
-//         .add(data.duration, "minute")
-//         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-//       current_starttime = current_starttime.add(data.duration, "minute");
-//       const isCurrentActivityGroupOrDept=data.groupOrDept
-//       if(!isCurrentActivityGroupOrDept)//i.e the  currentActivity is not group or dept
-//       {
-//         const checkPerformerAvailability=await getPerformerAvailability(startTime,endTime,data.performer)
-//         console.log('checkPerformerAvailability() ? ',checkPerformerAvailability)
-//         if(!checkPerformerAvailability  || checkPerformerAvailability.length>0)
-//         {
+    //     const performersAvailabilityCheck=[]
+    //     let newActivityList = copyJob.task.activityList.map(async(data) => {
+    //       const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //       const endTime = current_starttime
+    //         .add(data.duration, "minute")
+    //         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //       current_starttime = current_starttime.add(data.duration, "minute");
+    //       const isCurrentActivityGroupOrDept=data.groupOrDept
+    //       if(!isCurrentActivityGroupOrDept)//i.e the  currentActivity is not group or dept
+    //       {
+    //         const checkPerformerAvailability=await getPerformerAvailability(startTime,endTime,data.performer)
+    //         console.log('checkPerformerAvailability() ? ',checkPerformerAvailability)
+    //         if(!checkPerformerAvailability  || checkPerformerAvailability.length>0)
+    //         {
 
-//           performersAvailabilityCheck.push(false)
-//         }
-//       }
-     
-//       return {
-//         ...data,
-//         scheduledActivityStartTime: startTime,
-//         scheduledActivityEndTime: endTime,
-//       };
-//     });
+    //           performersAvailabilityCheck.push(false)
+    //         }
+    //       }
 
-//     console.log("newActivityList: ", newActivityList);
-//     copyJob.task.activityList = newActivityList;
-//  // The question is the jobs get automatically assigned to the performer who is free or will discard the entire job....
-//  console.log('performersAvailabilityCheck : ',performersAvailabilityCheck,performersAvailabilityCheck.length,performersAvailabilityCheck.includes(false))
-//  if(performersAvailabilityCheck.includes(false))
-//   {
-//     console.log("performersAvailabilityCheck includes false",performersAvailabilityCheck)
-//     return null;
-//   }
-// const performersAvailabilityCheck = [];
-const newActivityList = await Promise.all(copyJob.task.activityList.map(async (data) => {
-    const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-    const endTime = current_starttime
-        .add(data.duration, "minute")
-        .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-    current_starttime = current_starttime.add(data.duration, "minute");
-    
-    // const isCurrentActivityGroupOrDept = data.groupOrDept;
-    // if (!isCurrentActivityGroupOrDept) { // i.e., the currentActivity is not group or dept
-    //   const formattedStart=dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS")
-    //   const formattedStop=dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS")
+    //       return {
+    //         ...data,
+    //         scheduledActivityStartTime: startTime,
+    //         scheduledActivityEndTime: endTime,
+    //       };
+    //     });
+
+    //     console.log("newActivityList: ", newActivityList);
+    //     copyJob.task.activityList = newActivityList;
+    //  // The question is the jobs get automatically assigned to the performer who is free or will discard the entire job....
+    //  console.log('performersAvailabilityCheck : ',performersAvailabilityCheck,performersAvailabilityCheck.length,performersAvailabilityCheck.includes(false))
+    //  if(performersAvailabilityCheck.includes(false))
+    //   {
+    //     console.log("performersAvailabilityCheck includes false",performersAvailabilityCheck)
+    //     return null;
+    //   }
+    // const performersAvailabilityCheck = [];
+    const newActivityList = await Promise.all(
+      copyJob.task.activityList.map(async (data) => {
+        const startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+        const endTime = current_starttime
+          .add(data.duration, "minute")
+          .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+        current_starttime = current_starttime.add(data.duration, "minute");
+
+        // const isCurrentActivityGroupOrDept = data.groupOrDept;
+        // if (!isCurrentActivityGroupOrDept) { // i.e., the currentActivity is not group or dept
+        //   const formattedStart=dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS")
+        //   const formattedStop=dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS")
         // const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
         // console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
-        
+
         // if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
         //     performersAvailabilityCheck.push(false);
         // }
+        // }
+
+        return {
+          ...data,
+          scheduledActivityStartTime: startTime,
+          scheduledActivityEndTime: endTime,
+        };
+      })
+    );
+
+    console.log("newActivityList:", newActivityList);
+    copyJob.task.activityList = newActivityList;
+
+    // console.log('performersAvailabilityCheck:', performersAvailabilityCheck, performersAvailabilityCheck.length, performersAvailabilityCheck.includes(false));
+    // if (performersAvailabilityCheck.includes(false)) {
+    //     console.log("performersAvailabilityCheck includes false", performersAvailabilityCheck);
+    //     return null;
     // }
-
-    return {
-        ...data,
-        scheduledActivityStartTime: startTime,
-        scheduledActivityEndTime: endTime,
-    };
-}));
-
-console.log("newActivityList:", newActivityList);
-copyJob.task.activityList = newActivityList;
-
-// console.log('performersAvailabilityCheck:', performersAvailabilityCheck, performersAvailabilityCheck.length, performersAvailabilityCheck.includes(false));
-// if (performersAvailabilityCheck.includes(false)) {
-//     console.log("performersAvailabilityCheck includes false", performersAvailabilityCheck);
-//     return null;
-// }
 
     return copyJob;
   };
@@ -1415,9 +1486,7 @@ copyJob.task.activityList = newActivityList;
       return;
     }
 
-    if (isRepeatChecked === true)
-   {
-
+    if (isRepeatChecked === true) {
       if (repeatHour === 0 && repeatInterval === 0 && repeatMinute === 0) {
         setSeverityText("Please select repeat interval");
         setSeverityType("error");
@@ -1430,8 +1499,7 @@ copyJob.task.activityList = newActivityList;
         finalJob.scheduledJobEndTime
       ); //snackbar info is already grtting invoked in the above method
 
-      if(success)
-      {
+      if (success) {
         setSeverityText("Jobs saved successfully");
         setSeverityType("success");
         setSnackbarOpen(true);
@@ -1439,15 +1507,12 @@ copyJob.task.activityList = newActivityList;
         setRefreshData(!refreshData);
         setOpenDialog(false);
         handleReset();
-    
-      }
-      else
-      {
+      } else {
         setSeverityText("Error !");
         setSeverityType("error");
         setSnackbarOpen(true);
         setIsSaveDisabled(false);
-      }   
+      }
       return;
     }
     // const calendarApi = calendarEv.view.calendar;
@@ -1461,9 +1526,22 @@ copyJob.task.activityList = newActivityList;
     console.log("Single Post Final Job => ", finalJob);
     // const success = await saveJobDetails(finalJob);
     const success = await updateJobAndActivity(finalJob);
-
+   
     //const success=true
     if (success?.status === 200) {
+      //process mail
+      const finalRepeatableJobsArray=[]
+      finalRepeatableJobsArray.push(finalJob)
+      const toMailList = generateToMailUsers(finalRepeatableJobsArray);
+      const emailSuccess = await sendEmailNotificationsForAssignedJobs(
+        finalRepeatableJobsArray,
+        [...toMailList]
+      );
+      if (emailSuccess) {
+        console.log("Single Mail have been processed successfully ! ");
+      } else {
+        console.error("Error in sending mails");
+      }
       console.log("Data has been posted successfully !");
       setSeverityText("Data saved successfully ! ");
       setSeverityType("success");
@@ -1479,7 +1557,6 @@ copyJob.task.activityList = newActivityList;
       setIsSaveDisabled(false);
       setSnackbarOpen(true);
     }
-    
   };
 
   const handleFilterEvents = (newValue) => {
@@ -1788,7 +1865,7 @@ copyJob.task.activityList = newActivityList;
         </Alert>
       </Snackbar> */}
         <Modal
-        sx={{zIndex:500}}
+          sx={{ zIndex: 500 }}
           open={openDialog}
           onClose={(event, reason) => handleDialogClose(event, reason)}
           aria-labelledby="modal-title"
@@ -1822,7 +1899,7 @@ copyJob.task.activityList = newActivityList;
                   maxHeight: "500px",
                   width: "1000px",
                   overflow: "auto",
-                   p: 0,
+                  p: 0,
                   // background: "red",
                 }}
               >
@@ -1840,10 +1917,9 @@ copyJob.task.activityList = newActivityList;
                 </IconButton>
                 <DialogTitle sx={{ m: 0 }} id="customized-dialog-title">
                   <motion.div
-                    // initial={{ y: -250, opacity: 0 }}
-                    // transition={{ type: "spring", stiffness: 200 }}
-                    // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
-                    
+                  // initial={{ y: -250, opacity: 0 }}
+                  // transition={{ type: "spring", stiffness: 200 }}
+                  // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
                   >
                     Job Details
                   </motion.div>
@@ -2206,7 +2282,7 @@ copyJob.task.activityList = newActivityList;
           aria-describedby="modal-description"
           disableEscapeKeyDown
           disableScrollLock
-          sx={{zIndex:500}}
+          sx={{ zIndex: 500 }}
         >
           <Box sx={style}>
             <Box
@@ -2220,25 +2296,32 @@ copyJob.task.activityList = newActivityList;
                 p: 0,
               }}
             >
-              
-              <DialogTitle sx={{ margin: "0.2rem 0 0 0", p: 2,fontSize:"1.2rem",position:"sticky" }} id="customized-dialog-title">
+              <DialogTitle
+                sx={{
+                  margin: "0.2rem 0 0 0",
+                  p: 2,
+                  fontSize: "1.2rem",
+                  position: "sticky",
+                }}
+                id="customized-dialog-title"
+              >
                 <Typography>Job Details</Typography>
                 <IconButton
-                aria-label="close"
-                onClick={(event, reason) =>
-                  handleEventDialogClose(event, reason)
-                }
-                sx={{
-                  position: "absolute",
-                  right: 8,
-                  top: 8,
-                  color: (theme) => theme.palette.grey[500],
-                }}
-              >
-                <CloseIcon />
-              </IconButton>
+                  aria-label="close"
+                  onClick={(event, reason) =>
+                    handleEventDialogClose(event, reason)
+                  }
+                  sx={{
+                    position: "absolute",
+                    right: 8,
+                    top: 8,
+                    color: (theme) => theme.palette.grey[500],
+                  }}
+                >
+                  <CloseIcon />
+                </IconButton>
               </DialogTitle>
-              <DialogContent sx={{padding:0}} dividers>
+              <DialogContent sx={{ padding: 0 }} dividers>
                 <Box sx={{ width: "100%" }}>
                   <React.Fragment>
                     <Grid container>
