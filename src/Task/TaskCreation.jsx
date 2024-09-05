@@ -1629,9 +1629,24 @@ export default function TaskCreation({ dbTaskDetails }) {
       setShowCreation(false);
       return;
     }
-
-    const updatedData = { ...taskDetails, status: "Pending" };
-    console.log("status chnage : ", updatedData);
+    const loggedInUserIncrpited = sessionStorage.getItem(
+      process.env.REACT_APP_USERID
+    );
+    const loggedInUser = decryptTokenId(loggedInUserIncrpited);
+    let updatedData = {};
+    if (loggedInUser?.toLowerCase() === taskDetails.reviewer?.toLowerCase()) {
+      updatedData = { ...taskDetails, status: "Published" };
+      console.log("Self Approved : ", updatedData);
+    } else {
+      console.log("user : ", loggedInUser?.toLowerCase());
+      console.log("Approver :", taskDetails.reviewer?.toLowerCase());
+      console.log(
+        "check ",
+        loggedInUser?.toLowerCase() === taskDetails.reviewer.toLowerCase()
+      );
+      updatedData = { ...taskDetails, status: "Pending" };
+      console.log("Pending Status : ", updatedData);
+    }
 
     const apiStatus = await handleSaveTask(updatedData);
     if (
