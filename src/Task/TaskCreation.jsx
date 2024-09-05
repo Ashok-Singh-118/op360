@@ -59,7 +59,7 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { InputText } from "primereact/inputtext";
 import CustomDialog from "../components/shared/dialog/dialog.component";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import {
   getActivityConnections,
   getAllTaskByTenantId,
@@ -164,8 +164,28 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [nameError, setNameError] = useState(false);
   const [abbrError, setAbbrError] = useState(false);
   // const debounceTimeout = 300;
+
+  useEffect(() => {
+    const handleBeforeUnload = (event) => {
+      // Customize the message to show in the confirmation dialog
+      const confirmationMessage = "Are you sure you want to leave?";
+
+      // Set the confirmation message
+      event.returnValue = confirmationMessage; // Standard
+      return confirmationMessage; // For older browsers
+    };
+
+    // Add event listener
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    // Cleanup event listener on component unmount
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
   useEffect(() => {
     async function fetchData() {
+      await extendTokenExpiration();
       // let getAllDepartment = await getAllDepartments();
       // setDepartmentList(getAllDepartment);
       //let getAllGrp = await getAllGroup();
@@ -464,12 +484,14 @@ export default function TaskCreation({ dbTaskDetails }) {
       const nameExists = activityList?.some(
         (activity) =>
           activity.activityName &&
-          activity.activityName.toLowerCase() === activityName.toLowerCase()
+          activity.activityName.toLowerCase() === activityName.toLowerCase() &&
+          activity.activityId !== selectedNodeId
       );
       const abbrExists = activityList?.some(
         (activity) =>
           activity.activityAbrv &&
-          activity.activityAbrv.toLowerCase() === activityAbbr.toLowerCase()
+          activity.activityAbrv.toLowerCase() === activityAbbr.toLowerCase() &&
+          activity.activityId !== selectedNodeId
       );
 
       setNameError(nameExists);
@@ -2778,6 +2800,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                               rounded
                               size="small"
                               severity="success"
+                              disabled={
+                                !activityAbbr ||
+                                !activityName ||
+                                nameError ||
+                                abbrError
+                              }
                               onClick={updateNodeName}
                             ></Button>
                             <Button

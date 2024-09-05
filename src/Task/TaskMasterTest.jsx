@@ -33,7 +33,7 @@ import "primeicons/primeicons.css"; // Icons
 import "primeflex/primeflex.css"; // Flex utilities (optional)
 import TouchRipple from "@mui/material/ButtonBase/TouchRipple";
 import { Gauge, gaugeClasses } from "@mui/x-charts";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import TaskCreation from "./TaskCreation";
 import { motion } from "framer-motion";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
@@ -97,11 +97,29 @@ export default function TaskMaster() {
     console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
+  useEffect(() => {
+    const handleBeforeUnload = (event) => {
+      // Customize the message to show in the confirmation dialog
+      const confirmationMessage = "Are you sure you want to leave?";
 
+      // Set the confirmation message
+      event.returnValue = confirmationMessage; // Standard
+      return confirmationMessage; // For older browsers
+    };
+
+    // Add event listener
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    // Cleanup event listener on component unmount
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
   useEffect(() => {
     fetchAllotedPages();
   }, []);
   const fetchAllotedPages = async () => {
+    await extendTokenExpiration();
     const allotedPages = await fetchAllotedPagesByUserId();
     if (!allotedPages.includes(currentPathName)) navigate("/restricted");
   };
