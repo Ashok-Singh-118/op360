@@ -41,7 +41,7 @@ function Dropdown({ elem, onCellValueChange }) {
             {elem?.labelStr}
           </MenuItem>
         )}
-        {elem?.drpItems?.map((itm, index) => (
+        {elem?.dropDownFields?.map((itm, index) => (
           <MenuItem key={index} value={itm.itemValue}>
             {itm.itemLabel}
           </MenuItem>

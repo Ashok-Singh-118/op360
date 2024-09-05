@@ -40,7 +40,7 @@ function LabelApi({
   if (cellObj === undefined)
     cellObj = {
       autoRefresh: false,
-      refreshInterval: null,
+      pollInterval: null,
       cell: null,
     };
   // console.log("cellObj", cellObj);
@@ -76,7 +76,7 @@ function LabelApi({
       });
     },
     // Passing in the delay parameter. null stops the counter.
-    cellObj.autoRefresh ? cellObj.refreshInterval * 1000 : null
+    cellObj.autoRefresh ? cellObj.pollInterval * 1000 : null
   );
   return (
     <>

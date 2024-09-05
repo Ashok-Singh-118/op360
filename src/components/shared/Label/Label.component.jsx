@@ -40,7 +40,7 @@ function Label({
   if (cellObj === undefined)
     cellObj = {
       autoRefresh: false,
-      refreshInterval: null,
+      pollInterval: null,
       cell: null,
     };
 
@@ -65,12 +65,12 @@ function Label({
       });
     },
     // Passing in the delay parameter. null stops the counter.
-    cellObj.autoRefresh ? cellObj.refreshInterval * 1000 : null
+    cellObj.autoRefresh ? cellObj.pollInterval * 1000 : null
   );
 
   return (
     <>
-      <Typography title={elem.aliasId} variant="h6" sx={{fontSize:"1rem"}}>
+      <Typography title={elem.aliasId} variant="h6" sx={{ fontSize: "1rem" }}>
         {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
         {elem.value || elem.value === 0 ? elem.value : elem.aliasId}
       </Typography>
