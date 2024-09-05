@@ -48,6 +48,7 @@ import ViewComfyIcon from "@mui/icons-material/ViewComfy";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import dayjs from "dayjs";
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -369,6 +370,17 @@ const JobPerformer = () => {
               activityActualend !== null
                 ? getFormattedDateTime(activityActualend)
                 : "-",
+                //Datetimes to display in ui
+                scheduledStart: dayjs(scheduledStartTime).format('lll'),
+                scheduledEnd: dayjs(scheduledEndTime).format('lll'),
+                activitystart:
+                activityActualstart !== null
+                  ? dayjs(activityActualstart).format('lll')
+                  : "-",
+              activityend:
+                activityActualend !== null
+                  ? dayjs(activityActualend).format('lll')
+                  : "-",   
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
