@@ -44,7 +44,7 @@ import { motion } from "framer-motion";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { Calendar } from "primereact/calendar";
-import { adjustForWeekdays, skipSundays, skipWeekends } from "./helper";
+import { adjustForWeekdays, calculateTotalDuration, skipSundays, skipWeekends } from "./helper";
 // assetGroup,
 // assetGroupList,
 // selectedOption,
@@ -330,24 +330,25 @@ const JobDetailForModal = ({
       setCurrentAssetForSelectedTask(currentAssetData);
 
 
-      const sequenceDurationMap = currentAssetData?.activityList?.reduce((acc, activity) => {
-        const { sequence, duration } = activity;
-        if (!acc[sequence] || acc[sequence] < duration) {
-          acc[sequence] = duration;
-        }
-        return acc;
-      }, {});
+      // const sequenceDurationMap = currentAssetData?.activityList?.reduce((acc, activity) => {
+      //   const { sequence, duration } = activity;
+      //   if (!acc[sequence] || acc[sequence] < duration) {
+      //     acc[sequence] = duration;
+      //   }
+      //   return acc;
+      // }, {});
   
-      const total_activity_duration = Object.values(sequenceDurationMap).reduce(
-        (sum, duration) => sum + duration,
-        0
-      );
-      console.log("Task Total Duration : ", total_activity_duration);
-      // let total_activity_duration = 0;
-      // currentAssetData?.activityList?.forEach((item) => {
-      //   total_activity_duration += item.duration;
-      // });
-      console.log("Total Activity Duration : ", total_activity_duration);
+      // const total_activity_duration = Object.values(sequenceDurationMap).reduce(
+      //   (sum, duration) => sum + duration,
+      //   0
+      // );
+      // console.log("Task Total Duration : ", total_activity_duration);
+      // // let total_activity_duration = 0;
+      // // currentAssetData?.activityList?.forEach((item) => {
+      // //   total_activity_duration += item.duration;
+      // // });
+      // console.log("Total Activity Duration : ", total_activity_duration);
+      const total_activity_duration=calculateTotalDuration(currentAssetData.activityList);
       setCurrentTotalActivityDuration(total_activity_duration);
       setTask(event.target.value);
     } else {

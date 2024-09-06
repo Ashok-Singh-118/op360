@@ -52,7 +52,7 @@ import { motion, AnimatePresence, stagger } from "framer-motion";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Calendar } from "primereact/calendar";
 import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";
-import { adjustForWeekdays, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
+import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -788,19 +788,20 @@ export default function EventModal({
     setEventFromDateChange(parsedEventJobDetails.scheduledJobStartTime);
 
 
-    const sequenceDurationMap = parsedEventJobDetails?.task.activityList?.reduce((acc, activity) => {
-      const { sequence, duration } = activity;
-      if (!acc[sequence] || acc[sequence] < duration) {
-        acc[sequence] = duration;
-      }
-      return acc;
-    }, {});
+    // const sequenceDurationMap = parsedEventJobDetails?.task.activityList?.reduce((acc, activity) => {
+    //   const { sequence, duration } = activity;
+    //   if (!acc[sequence] || acc[sequence] < duration) {
+    //     acc[sequence] = duration;
+    //   }
+    //   return acc;
+    // }, {});
 
-    const total_activity_duration = Object.values(sequenceDurationMap).reduce(
-      (sum, duration) => sum + duration,
-      0
-    );
+    // const total_activity_duration = Object.values(sequenceDurationMap).reduce(
+    //   (sum, duration) => sum + duration,
+    //   0
+    // );
     // const totalDuration=dayjs(parsedEventJobDetails.scheduledJobEndTime).diff(parsedEventJobDetails.scheduledJobStartTime,'minute');
+    const total_activity_duration=calculateTotalDuration(parsedEventJobDetails?.task.activityList)
     console.log('duration :', total_activity_duration)
     setTotalEventActvityDuration(total_activity_duration)
     // fetchAllUserData();

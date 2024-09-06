@@ -303,4 +303,36 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
         console.log(`\nFinal Adjusted End Date and Time: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
         return adjustedEndDate;
       }
+
+
+      export function calculateTotalDuration(activityList)
+      {
+        console.log('calculateTotalDuration() called')
+        const sequenceDurationMap = activityList?.reduce((acc, activity) => {
+            const { sequence, duration } = activity;
+            if (!acc[sequence] || acc[sequence] < duration) {
+              acc[sequence] = duration;
+            }
+            return acc;
+          }, {});
+      
+          const total_activity_duration = Object.values(sequenceDurationMap).reduce(
+            (sum, duration) => sum + duration,
+            0
+          );
+          console.log("Task Total Duration : ", total_activity_duration);
+          // let total_activity_duration = 0;
+          // currentAssetData?.activityList?.forEach((item) => {
+          //   total_activity_duration += item.duration;
+          // });
+          console.log("Total Activity Duration : ", total_activity_duration);
+          const bufferTotal = activityList.reduce((accumulator, activity) => {
+            return accumulator + (activity.buffer || 0); // Add buffer, defaulting to 0 if it's not present
+          }, 0);
+          
+          console.log("Total Buffer Time: ", bufferTotal);
+          
+          return total_activity_duration+bufferTotal
+
+      }
       
