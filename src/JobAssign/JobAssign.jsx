@@ -71,6 +71,7 @@ import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 import EmailJobAssign from "../Email Template/EmailJobAssign";
 import ReactDOMServer from "react-dom/server";
+import { adjustForWeekdays, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -451,6 +452,7 @@ const JobAssign = () => {
       setSnackbarOpen(true);
     } else {
       setOpenDialog(true);
+      setWeekdays("7")
       // if (dateselected.start.toLocaleDateString() === currentDate) {
       //   setFromdate(dayjs());
       //   setSnackbarOpen(false)
@@ -1141,6 +1143,7 @@ const JobAssign = () => {
       if (futureJobStartTime.isBefore(repeatTill_value)) {
         jobcount = jobcount + 1;
         await new Promise((resolve) => setTimeout(resolve, 10));
+        console.log("Current Final Job :",finalJob)
         let currentnewJob = await createNewJob(
           futureJobStartTime,
           futureJobStopTime,
@@ -1153,6 +1156,40 @@ const JobAssign = () => {
 
       //}
     }
+
+     finalRepeatableJobsArray = finalRepeatableJobsArray.map((job) => {
+      // Clone the job object to avoid mutation
+      const copyJob = { ...job };
+    
+      // Convert scheduledJobEndTime to a Day.js object if it is not already
+      // const jobStop = dayjs(copyJob.scheduledJobEndTime);
+    
+      // let adjustedDateTime;
+      // if (weekdays === "5") {
+      //   // Adjust for weekends (Saturday and Sunday)
+      //   adjustedDateTime = skipWeekends(jobStop, currentTotalActivityDuration);
+      // } else if (weekdays === "6") {
+      //   // Adjust for Sundays only
+      //   adjustedDateTime = skipSundays(jobStop, currentTotalActivityDuration);
+      // } else {
+      //   // No adjustment needed
+      //   adjustedDateTime = jobStop;
+      // }
+    const adjustedDateTime=adjustForWeekdays(copyJob.scheduledJobStartTime,currentTotalActivityDuration,weekdays)
+      // Update the job with the new end time
+      copyJob.scheduledJobEndTime = dayjs(adjustedDateTime).format(
+        "YYYY-MM-DDTHH:mm:ss.SSSZ"
+      ); // Ensure it’s in the correct format
+
+      console.log("Current CopyJob Start Time : ",copyJob.scheduledJobStartTime)
+    
+      // Update the activity list
+      const newList = fetchCurrentActivityList(copyJob.task.activityList, copyJob.scheduledJobStartTime, weekdays);
+      copyJob.task.activityList = newList;
+    
+      return copyJob;
+    });
+    
     // console.log('finalRepeatableJobsArray : ',finalRepeatableJobsArray)
     // if(finalRepeatableJobsArray.includes(null))
     // {
@@ -1360,6 +1397,7 @@ const JobAssign = () => {
     futureJobStopTime,
     jobcount
   ) => {
+    console.log('Current Final Job in createNewJob', finalJob)
     console.log(
       "CreateNewJob() : ",
       futureJobStartTime.format("YYYY-MM-DDTHH:mm"),
@@ -1459,44 +1497,45 @@ const JobAssign = () => {
 //   })
 // );
 
-const sequenceStartTimes = {};
-const sequenceMaxEndTimes = {};
+// const sequenceStartTimes = {};
+// const sequenceMaxEndTimes = {};
 
-const newActivityList = await Promise.all(
-  copyJob.task.activityList.map(async (data) => {
-    let startTime;
-    let endTime;
+// const newActivityList = await Promise.all(
+//   copyJob.task.activityList.map(async (data) => {
+//     let startTime;
+//     let endTime;
 
-    // Check if the sequence has already been processed
-    if (sequenceStartTimes[data.sequence]) {
-      startTime = sequenceStartTimes[data.sequence];
-    } else {
-      // If it's the first activity in the sequence, set the start time based on current_starttime
-      startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-      sequenceStartTimes[data.sequence] = startTime;
-    }
+//     // Check if the sequence has already been processed
+//     if (sequenceStartTimes[data.sequence]) {
+//       startTime = sequenceStartTimes[data.sequence];
+//     } else {
+//       // If it's the first activity in the sequence, set the start time based on current_starttime
+//       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+//       sequenceStartTimes[data.sequence] = startTime;
+//     }
 
-    // Calculate the end time for the current activity
-    endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+//     // Calculate the end time for the current activity
+//     endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+//     endTime=adjustForWeekdays(endTime,weekdays)
 
-    // Update the maximum end time for the sequence
-    if (!sequenceMaxEndTimes[data.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[data.sequence])) {
-      sequenceMaxEndTimes[data.sequence] = endTime;
-    }
+//     // Update the maximum end time for the sequence
+//     if (!sequenceMaxEndTimes[data.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[data.sequence])) {
+//       sequenceMaxEndTimes[data.sequence] = endTime;
+//     }
 
-    // Update current_starttime to the highest end time of the current sequence
-    current_starttime = dayjs(sequenceMaxEndTimes[data.sequence]);
+//     // Update current_starttime to the highest end time of the current sequence
+//     current_starttime = dayjs(sequenceMaxEndTimes[data.sequence]);
 
-    return {
-      ...data,
-      scheduledActivityStartTime: startTime,
-      scheduledActivityEndTime: endTime,
-    };
-  })
-);
+//     return {
+//       ...data,
+//       scheduledActivityStartTime: startTime,
+//       scheduledActivityEndTime: endTime,
+//     };
+//   })
+// );
 
 
-
+const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob.scheduledJobStartTime,weekdays)
     console.log("newActivityList:", newActivityList);
     copyJob.task.activityList = newActivityList;
 
@@ -1582,15 +1621,18 @@ const newActivityList = await Promise.all(
     const success = await updateJobAndActivity(finalJob);
    
     //const success=true
+    //! MAIL SERVICE
     if (success?.status === 200) {
       //process mail
       const finalRepeatableJobsArray=[]
       finalRepeatableJobsArray.push(finalJob)
       const toMailList = generateToMailUsers(finalRepeatableJobsArray);
-      const emailSuccess = await sendEmailNotificationsForAssignedJobs(
-        finalRepeatableJobsArray,
-        [...toMailList]
-      );
+      // const emailSuccess = await sendEmailNotificationsForAssignedJobs(
+      //   finalRepeatableJobsArray,
+      //   [...toMailList]
+      // );
+      console.error("Mail Service is deactivated")
+      const emailSuccess=true
       if (emailSuccess) {
         console.log("Single Mail have been processed successfully ! ");
       } else {
@@ -2222,6 +2264,7 @@ const newActivityList = await Promise.all(
                               setIsLoading={setIsLoading}
                               departmentMap={departmentMap}
                               allGroupedUsersData={allGroupedUsersData}
+                              weekdays={weekdays}
                             />
                             <Box
                               sx={{
@@ -2397,6 +2440,8 @@ const newActivityList = await Promise.all(
                             setSeverityType={setSeverityType}
                             refreshData={refreshData}
                             setRefreshData={setRefreshData}
+                            weekdays={weekdays}
+                            setWeekdays={setWeekdays}
                           />
                         </Container>
                       </Grid>

@@ -2,6 +2,7 @@ import {
   Alert,
   ButtonGroup,
   Checkbox,
+  Chip,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -43,6 +44,9 @@ import GroupIcon from '@mui/icons-material/Group';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import HowToRegIcon from '@mui/icons-material/HowToReg';
+import { fetchCurrentActivityList } from "./helper";
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+
 
 
 
@@ -84,6 +88,7 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
   setSeverityType,
   snackbarOpen,
   setSnackbarOpen,
+  weekdays
 }) => {
   //const [openSnack, setOpenSnack] = useState(false);
   
@@ -234,175 +239,175 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
   // }
 
 
-  const fetchCurrentActivityList=(activityList)=>
-  {
-    //let current_duration =0;
-    let current_starttime=dayjs(fromdate);
+//   const fetchCurrentActivityList=(activityList,fromdate)=>
+//   {
+//     //let current_duration =0;
+//     let current_starttime=dayjs(fromdate);
 
-    // let current_performerType=null;
-    // let current_groupOrDept=null;
-    // let boolean_current_groupOrDept=false;
-    // current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
-    // current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
+//     // let current_performerType=null;
+//     // let current_groupOrDept=null;
+//     // let boolean_current_groupOrDept=false;
+//     // current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
+//     // current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
 
-    // boolean_current_groupOrDept=current_performerType==='Performer'?false:true
+//     // boolean_current_groupOrDept=current_performerType==='Performer'?false:true
     
-  //   const newList = activityList.map(obj => {
-  //     // Apply the function constructor to create a new Activity object
-  //     const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-  //     const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-  //     current_starttime=current_starttime.add(obj.duration,'minute');
-  //     //const duration = endTime.diff(startTime, 'millisecond');
-  //     return createActivity(
-  //       obj.taskId || null,
-  //       // obj.taskName || null,
-  //       null,
-  //       obj.jobId || null,
-  //       obj.activityId || null,
-  //       obj.activityName || null,
-  //       obj.sequence || null,
-  //       obj.logbook || null,
-  //       obj.duration || null,
-  //       obj.xPos || null,
-  //       obj.yPos || null,
-  //       obj.performer || "",
-  //       obj.approver || "",
-  //       // obj.scheduledActivityStartTime || null,
-  //       // obj.scheduledActivityEndTime || null,        
-  //       startTime,
-  //       endTIme,
-  //       obj.actualActivityStartTime || null,
-  //       obj.actualActivityEndTime || null,
-  //       obj.notBelongToPerformer || false,
-  //       obj.notBelongToApprover || false,
-  //        obj.actvityStatus || "Not Started",
-  //       // "Not Started",
-  //       obj.isActvityBtnDisableOnCompletion || false,
-  //       obj.isActvityBtnDisbleForActvtOrder || false,
-  //       obj.actAbrv || null,
-  //       obj.available || true,
-  //       obj.performerAvlReasons || [],
-  //       obj.assetAvailable || true,
-  //       obj.assetAvlReasons || [],
-  //       obj.actualActvtyStrt || null,
-  //       obj.actualActvtEnd || null,
-  //       obj.reviewerActivityStartTime || null,
-  //       obj.reviewerActivityStopTime || null,
-  //       obj.remarks || null,
-  //       obj.assetId || "",
-  //       obj.assetName || "",
-  //       obj.assetIDList || [],
-  //       obj.assetNameList || [],
-  //       obj.groupOrDept || false,
-  //       obj.groupOrDeptName || '',
-  //       obj.performerType || null,
-  //       // boolean_current_groupOrDept,
-  //       // current_groupOrDept,
-  //       // current_performerType,
-  //       obj.getGroupOrDeptWisePerformer || null,
-  //       obj.completedActivity || 0,
-  //       obj.pendingActivity || 0,
-  //       obj.rejectedActivity || 0,
-  //       obj.date || null,
-  //       obj.actvtCount || 0,
-  //       obj.actFile || null,
-  //       obj.buffer || 0,
-  //       obj.delayDueToBuffer || null,
-  //       obj.enforce || false,
-  //       obj.selectedAssetList || null,
-  //       obj.selectedAssetIdsList || null,
-  //       obj.activityUserGroupList||[],
-  //       obj.activityDepartment||'',
-  //       obj.filterSelection||'individuals'
-  //     );
-  // });
-  // Initialize objects to store start and end times for each sequence
-const sequenceStartTimes = {};
-const sequenceMaxEndTimes = {};
+//   //   const newList = activityList.map(obj => {
+//   //     // Apply the function constructor to create a new Activity object
+//   //     const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//   //     const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//   //     current_starttime=current_starttime.add(obj.duration,'minute');
+//   //     //const duration = endTime.diff(startTime, 'millisecond');
+//   //     return createActivity(
+//   //       obj.taskId || null,
+//   //       // obj.taskName || null,
+//   //       null,
+//   //       obj.jobId || null,
+//   //       obj.activityId || null,
+//   //       obj.activityName || null,
+//   //       obj.sequence || null,
+//   //       obj.logbook || null,
+//   //       obj.duration || null,
+//   //       obj.xPos || null,
+//   //       obj.yPos || null,
+//   //       obj.performer || "",
+//   //       obj.approver || "",
+//   //       // obj.scheduledActivityStartTime || null,
+//   //       // obj.scheduledActivityEndTime || null,        
+//   //       startTime,
+//   //       endTIme,
+//   //       obj.actualActivityStartTime || null,
+//   //       obj.actualActivityEndTime || null,
+//   //       obj.notBelongToPerformer || false,
+//   //       obj.notBelongToApprover || false,
+//   //        obj.actvityStatus || "Not Started",
+//   //       // "Not Started",
+//   //       obj.isActvityBtnDisableOnCompletion || false,
+//   //       obj.isActvityBtnDisbleForActvtOrder || false,
+//   //       obj.actAbrv || null,
+//   //       obj.available || true,
+//   //       obj.performerAvlReasons || [],
+//   //       obj.assetAvailable || true,
+//   //       obj.assetAvlReasons || [],
+//   //       obj.actualActvtyStrt || null,
+//   //       obj.actualActvtEnd || null,
+//   //       obj.reviewerActivityStartTime || null,
+//   //       obj.reviewerActivityStopTime || null,
+//   //       obj.remarks || null,
+//   //       obj.assetId || "",
+//   //       obj.assetName || "",
+//   //       obj.assetIDList || [],
+//   //       obj.assetNameList || [],
+//   //       obj.groupOrDept || false,
+//   //       obj.groupOrDeptName || '',
+//   //       obj.performerType || null,
+//   //       // boolean_current_groupOrDept,
+//   //       // current_groupOrDept,
+//   //       // current_performerType,
+//   //       obj.getGroupOrDeptWisePerformer || null,
+//   //       obj.completedActivity || 0,
+//   //       obj.pendingActivity || 0,
+//   //       obj.rejectedActivity || 0,
+//   //       obj.date || null,
+//   //       obj.actvtCount || 0,
+//   //       obj.actFile || null,
+//   //       obj.buffer || 0,
+//   //       obj.delayDueToBuffer || null,
+//   //       obj.enforce || false,
+//   //       obj.selectedAssetList || null,
+//   //       obj.selectedAssetIdsList || null,
+//   //       obj.activityUserGroupList||[],
+//   //       obj.activityDepartment||'',
+//   //       obj.filterSelection||'individuals'
+//   //     );
+//   // });
+//   // Initialize objects to store start and end times for each sequence
+// const sequenceStartTimes = {};
+// const sequenceMaxEndTimes = {};
 
-const newList = activityList.map(obj => {
-    let startTime;
-    let endTime;
+// const newList = activityList.map(obj => {
+//     let startTime;
+//     let endTime;
 
-    // If the sequence has already been processed, use its start and end times
-    if (sequenceStartTimes[obj.sequence]) {
-        startTime = sequenceStartTimes[obj.sequence];
-    } else {
-        // For the first activity of a sequence, set the start time
-        startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-        sequenceStartTimes[obj.sequence] = startTime;
-    }
+//     // If the sequence has already been processed, use its start and end times
+//     if (sequenceStartTimes[obj.sequence]) {
+//         startTime = sequenceStartTimes[obj.sequence];
+//     } else {
+//         // For the first activity of a sequence, set the start time
+//         startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//         sequenceStartTimes[obj.sequence] = startTime;
+//     }
 
-    // Calculate the end time for the current activity
-    endTime = dayjs(startTime).add(obj.duration, 'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+//     // Calculate the end time for the current activity
+//     endTime = dayjs(startTime).add(obj.duration, 'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ').add(obj.buffer,'minute');
 
-    // Update the maximum end time for the sequence
-    if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
-        sequenceMaxEndTimes[obj.sequence] = dayjs(endTime).add(obj.buffer,'minute');
-    }
+//     // Update the maximum end time for the sequence
+//     if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
+//         sequenceMaxEndTimes[obj.sequence] = dayjs(endTime)
+//     }
 
-    // Update current_starttime to the highest end time of this sequence
-    current_starttime = dayjs(sequenceMaxEndTimes[obj.sequence]);
+//     // Update current_starttime to the highest end time of this sequence
+//     current_starttime = dayjs(sequenceMaxEndTimes[obj.sequence]);
 
-    return createActivity(
-        obj.taskId || null,
-        null,
-        obj.jobId || null,
-        obj.activityId || null,
-        obj.activityName || null,
-        obj.sequence || null,
-        obj.logbook || null,
-        obj.duration || null,
-        obj.xPos || null,
-        obj.yPos || null,
-        obj.performer || "",
-        obj.approver || "",
-        startTime,
-        endTime,
-        obj.actualActivityStartTime || null,
-        obj.actualActivityEndTime || null,
-        obj.notBelongToPerformer || false,
-        obj.notBelongToApprover || false,
-        obj.actvityStatus || "Not Started",
-        obj.isActvityBtnDisableOnCompletion || false,
-        obj.isActvityBtnDisbleForActvtOrder || false,
-        obj.actAbrv || null,
-        obj.available || true,
-        obj.performerAvlReasons || [],
-        obj.assetAvailable || true,
-        obj.assetAvlReasons || [],
-        obj.actualActvtyStrt || null,
-        obj.actualActvtEnd || null,
-        obj.reviewerActivityStartTime || null,
-        obj.reviewerActivityStopTime || null,
-        obj.remarks || null,
-        obj.assetId || "",
-        obj.assetName || "",
-        obj.assetIDList || [],
-        obj.assetNameList || [],
-        obj.groupOrDept || false,
-        obj.groupOrDeptName || '',
-        obj.performerType || null,
-        obj.getGroupOrDeptWisePerformer || null,
-        obj.completedActivity || 0,
-        obj.pendingActivity || 0,
-        obj.rejectedActivity || 0,
-        obj.date || null,
-        obj.actvtCount || 0,
-        obj.actFile || null,
-        obj.buffer || 0,
-        obj.delayDueToBuffer || null,
-        obj.enforce || false,
-        obj.selectedAssetList || null,
-        obj.selectedAssetIdsList || null,
-        obj.activityUserGroupList || [],
-        obj.activityDepartment || '',
-        obj.filterSelection || 'individuals'
-    );
-});
+//     return createActivity(
+//         obj.taskId || null,
+//         null,
+//         obj.jobId || null,
+//         obj.activityId || null,
+//         obj.activityName || null,
+//         obj.sequence || null,
+//         obj.logbook || null,
+//         obj.duration || null,
+//         obj.xPos || null,
+//         obj.yPos || null,
+//         obj.performer || "",
+//         obj.approver || "",
+//         startTime,
+//         endTime,
+//         obj.actualActivityStartTime || null,
+//         obj.actualActivityEndTime || null,
+//         obj.notBelongToPerformer || false,
+//         obj.notBelongToApprover || false,
+//         obj.actvityStatus || "Not Started",
+//         obj.isActvityBtnDisableOnCompletion || false,
+//         obj.isActvityBtnDisbleForActvtOrder || false,
+//         obj.actAbrv || null,
+//         obj.available || true,
+//         obj.performerAvlReasons || [],
+//         obj.assetAvailable || true,
+//         obj.assetAvlReasons || [],
+//         obj.actualActvtyStrt || null,
+//         obj.actualActvtEnd || null,
+//         obj.reviewerActivityStartTime || null,
+//         obj.reviewerActivityStopTime || null,
+//         obj.remarks || null,
+//         obj.assetId || "",
+//         obj.assetName || "",
+//         obj.assetIDList || [],
+//         obj.assetNameList || [],
+//         obj.groupOrDept || false,
+//         obj.groupOrDeptName || '',
+//         obj.performerType || null,
+//         obj.getGroupOrDeptWisePerformer || null,
+//         obj.completedActivity || 0,
+//         obj.pendingActivity || 0,
+//         obj.rejectedActivity || 0,
+//         obj.date || null,
+//         obj.actvtCount || 0,
+//         obj.actFile || null,
+//         obj.buffer || 0,
+//         obj.delayDueToBuffer || null,
+//         obj.enforce || false,
+//         obj.selectedAssetList || null,
+//         obj.selectedAssetIdsList || null,
+//         obj.activityUserGroupList || [],
+//         obj.activityDepartment || '',
+//         obj.filterSelection || 'individuals'
+//     );
+// });
 
-  return newList;
-  }
+//   return newList;
+//   }
 
   function createUserDropdown(userName, userValue) {
     return {
@@ -537,7 +542,7 @@ setAllDepartmentsList(departmentMap)
         // getAllPerformerAndApprover();
         console.log("Fetched Activity List : ", currentAssetForSelectedTask);
         let updatedActivityList = fetchCurrentActivityList(
-          currentAssetForSelectedTask.activityList
+          currentAssetForSelectedTask.activityList,fromdate,weekdays
         );
         console.log("Updated Activity List : ", updatedActivityList);
         JSON.stringify(updatedActivityList)
@@ -715,13 +720,13 @@ const handleGroupChange=(event,row,index)=>
     }
 
 
-const handleCopyToAllPerformers=async(event)=>
+const handleCopyToAllPerformers=async()=>
 {
   console.log("handleCopyToAllPerformers() called")
   setIsLoading(true)
   console.log("Current Activity Details ",currentActivityDetailsObject)
   console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
-  setCopytoallperformer(false)
+  // setCopytoallperformer(false)
 
   const isfirstRowGroup=currentActivityDetailsObject[0].filterSelection==='usergroup'
   const isfirstRowDepartment=currentActivityDetailsObject[0].filterSelection==='department'
@@ -969,7 +974,7 @@ const handleFilterChange=(row,index,radioValue)=>
           </span>
         </div> */}
         <div>
-          Copy to All Performer
+          {/* Copy to All Performer
           <Checkbox
             checked={copytoallperformer}
             // onChange={(event) => {
@@ -978,7 +983,10 @@ const handleFilterChange=(row,index,radioValue)=>
             //value={copytoallperformer}
             onChange={(event) => handleCopyToAllPerformers(event)}
             inputProps={{ "aria-label": "controlled" }}
-          />
+          /> */}
+          <Tooltip title="First row data will be copied to all activities"  placement="top-start">
+          <Chip label="Copy to All Performer" color="primary" variant="outlined" onClick={handleCopyToAllPerformers} icon={<ContentCopyIcon/>} />
+          </Tooltip>
         </div>
       </div>
 

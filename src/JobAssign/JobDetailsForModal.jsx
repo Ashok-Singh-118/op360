@@ -44,6 +44,7 @@ import { motion } from "framer-motion";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { Calendar } from "primereact/calendar";
+import { adjustForWeekdays, skipSundays, skipWeekends } from "./helper";
 // assetGroup,
 // assetGroupList,
 // selectedOption,
@@ -438,6 +439,50 @@ const JobDetailForModal = ({
   //   setAllGroupedUsersData(allgroup_data);
   // };
 
+  // const skipWeekends = (startDate, duration) => {
+  //   let adjustedEndDate = dayjs(startDate);
+  //   let daysAdded = 0;
+  
+  //   while (daysAdded < duration) {
+  //     const dayOfWeek = adjustedEndDate.day();
+  
+  //     // If it's Saturday (6) or Sunday (0), skip to Monday
+  //     if (dayOfWeek === 6) {
+  //       adjustedEndDate = adjustedEndDate.add(2, "day"); // Skip to Monday
+  //     } else if (dayOfWeek === 0) {
+  //       adjustedEndDate = adjustedEndDate.add(1, "day"); // Skip to Monday
+  //     } else {
+  //       // Only add minutes on weekdays
+  //       adjustedEndDate = adjustedEndDate.add(1, "minute");
+  //       daysAdded++;
+  //     }
+  //   }
+  
+  //   return adjustedEndDate;
+  // };
+  
+
+  // const skipSundays = (startDate, duration) => {
+  //   let adjustedEndDate = dayjs(startDate);
+  //   let minutesAdded = 0;
+  
+  //   while (minutesAdded < duration) {
+  //     const dayOfWeek = adjustedEndDate.day();
+  
+  //     if (dayOfWeek === 0) {
+  //       // If it's Sunday, skip to Monday
+  //       adjustedEndDate = adjustedEndDate.add(1, "day");
+  //     } else {
+  //       // Only add minutes on non-Sunday days
+  //       adjustedEndDate = adjustedEndDate.add(1, "minute");
+  //       minutesAdded++;
+  //     }
+  //   }
+  
+  //   return adjustedEndDate;
+  // };
+  
+
   useEffect(() => {
     console.log("UseEffect() called for JobDetailForModal");
     fetchDataForAssetGroup();
@@ -450,18 +495,61 @@ const JobDetailForModal = ({
   useEffect(() => {
     console.log("useEffect() for currentTotalActivityDuration called ");
     console.log("Current Duration : ", currentTotalActivityDuration);
-    const newDateTime = dayjs(fromdate).add(
-      currentTotalActivityDuration,
-      "minute"
-    );
-    console.log("Current calculated toDate Time :", newDateTime);
-    setTodate(new Date(newDateTime));
-    setCopytoallperformer(false)
-    //performerAndAssetReset(); //Because we nned to check the performer and asset availability  on the basis of changed time
-
-    // setCurrentActivityDetailsObject([])// If the user is changing the task then related activities time will change
-    // setUserEditedActivityDetails(false);
-  }, [currentTotalActivityDuration, setTodate, fromdate, setFromdate]);
+  
+    // Calculate the initial newDateTime
+    // const initialDateTime = dayjs(fromdate).add(currentTotalActivityDuration, "minute");
+    // console.log("Current calculated toDate Time :", initialDateTime);
+    // let adjustedDateTime=null;
+    // if(weekdays==="5")
+    // {
+    //   adjustedDateTime=skipWeekends(fromdate,currentTotalActivityDuration)
+    // }
+    // else if(weekdays==="6")
+    // {
+    //   adjustedDateTime= skipSundays(fromdate,currentTotalActivityDuration)
+    // }
+    // else{
+    //   adjustedDateTime=initialDateTime
+    // }
+  
+    // Function to adjust date based on weekdays
+    // const adjustForWeekdays = (date, weekdays) => {
+    //   let adjustedDate = dayjs(date);
+  
+    //   // Skip weekends based on the value of weekdays
+    //   switch (weekdays) {
+    //     case "5": // Skip Saturday and Sunday
+    //       while (adjustedDate.day() === 6 || adjustedDate.day() === 0) { // 6 = Saturday, 0 = Sunday
+    //         adjustedDate = adjustedDate.add(1, "day");
+    //       }
+    //       break;
+    //     case "6": // Skip only Sunday
+    //       while (adjustedDate.day() === 0) { // 0 = Sunday
+    //         adjustedDate = adjustedDate.add(1, "day");
+    //       }
+    //       break;
+    //     default:
+    //       break; // No adjustment for other values
+    //   }
+  
+    //   return adjustedDate;
+    // };
+  
+    // Adjust newDateTime based on weekdays
+    // const adjustedDateTime = adjustForWeekdays(initialDateTime, weekdays);
+    const adjustedDateTime=adjustForWeekdays(fromdate,currentTotalActivityDuration,weekdays)
+    console.log("Adjusted toDate Time :", adjustedDateTime);
+    console.log("Adjusted ToDate in 12 hr",adjustedDateTime?.format('D MMM YY h:mm A'))
+  
+    // Update state
+    setTodate(new Date(adjustedDateTime));
+    setCopytoallperformer(false);
+    // performerAndAssetReset(); // Uncomment if needed
+    // setCurrentActivityDetailsObject([]); // Uncomment if needed
+    // setUserEditedActivityDetails(false); // Uncomment if needed
+  }, [currentTotalActivityDuration, setTodate, fromdate, weekdays,setWeekdays]);
+  
+  
 
   const renderSelectGroup = useMemo(() => {
     return (listitem) => {
@@ -908,7 +996,9 @@ const JobDetailForModal = ({
               aria-labelledby="demo-controlled-radio-buttons-group"
               name="controlled-radio-buttons-group"
               value={weekdays}
-              onChange={(event) => setWeekdays(event.target.value)}
+              onChange={(event) =>{ 
+                console.log("Weekdays Value Changed")
+                setWeekdays(event.target.value)}}
             >
               <FormControlLabel
                 value="5"

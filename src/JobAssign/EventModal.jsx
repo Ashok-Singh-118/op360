@@ -5,10 +5,14 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import {
   Chip,
   FormControl,
+  FormControlLabel,
+  FormLabel,
   Grid,
   InputLabel,
   MenuItem,
   Paper,
+  Radio,
+  RadioGroup,
   Select,
   Snackbar,
   Table,
@@ -48,6 +52,7 @@ import { motion, AnimatePresence, stagger } from "framer-motion";
 import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Calendar } from "primereact/calendar";
 import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";
+import { adjustForWeekdays, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -83,6 +88,8 @@ export default function EventModal({
   setSeverityType,
   refreshData,
   setRefreshData,
+  // weekdays,
+  // setWeekdays
 }) {
   //   const [totalActivityDuration,setTotalActivityDuration]=useState(0)
 
@@ -102,6 +109,14 @@ export default function EventModal({
   const [copyPrevEventJobDetails, setCopyPrevEventJobDetails] = useState({});
 
   const [confirmationDialog, setConfirmationDialog] = useState(false);
+
+  const [totalEventActivityDuration,setTotalEventActvityDuration]=useState(0)
+
+
+  // useEffect(()=>
+  // {
+  //   handleFromDateChange(eventFromDateChange,weekdays)
+  // },[weekdays,eventFromDateChange])
 
   async function getAllApprover() {
     console.log("getAllApprover()");
@@ -139,6 +154,28 @@ export default function EventModal({
     console.log("handleEventUpdateClick() called");
     console.log("Final Json to PUT : ", eventJobDetails);
     let copyEventJob = { ...eventJobDetails };
+
+    if (
+      eventJobDetails.weekdays === "5" &&
+      (dayjs(copyEventJob.scheduledJobStartTime).day() === 6 || dayjs(copyEventJob.scheduledJobStartTime).day() === 0)
+    ) {
+      //i.e saturday or sunday selection need to be checked
+      console.log(
+        "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
+      );
+      setSeverityText("Weekdays and Start Time selection is not valid !");
+      setSeverityType("error");
+      setSnackbarOpen(true);
+      return;
+    } else if (eventJobDetails.weekdays === "6" && dayjs(copyEventJob.scheduledJobStartTime).day() === 0) {
+      console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
+      setSeverityText("Weekdays and From Date selection is not valid !");
+      setSeverityType("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
+
     console.log("Start Time Event : ", eventJobDetails.scheduledJobStartTime);
     copyEventJob.scheduledJobStartTime = dayjs(
       eventJobDetails.scheduledJobStartTime
@@ -147,6 +184,9 @@ export default function EventModal({
       eventJobDetails.scheduledJobEndTime
     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
     console.log("Job Details sent for Update => ", copyEventJob);
+
+    const newList=fetchCurrentActivityList(copyEventJob.task.activityList,copyEventJob.scheduledJobStartTime,copyEventJob.weekdays)
+    copyEventJob.task.activityList=newList
     const success = await updateJobAndActivity(copyEventJob);
     if (success.status === 200) {
       setEventModalClick(false);
@@ -303,364 +343,357 @@ export default function EventModal({
     console.log("handleFromDateChange() called ");
     console.log("The changed datetime() is : ", newvalue);
 
-    const currentTime = dayjs();
+    // const currentTime = dayjs();
     const selectedTime = dayjs(newvalue);
-
-    const currentYear = currentTime.year();
-    const currentMonth = currentTime.month() + 1; //index starts from 0 for month count
-    const currentDay = currentTime.date();
-    const currentHour = currentTime.hour();
-    const currentMinute = currentTime.minute();
-
-    const selectedYear = selectedTime.year();
-    const selectedMonth = selectedTime.month() + 1;
-    const selectedDay = selectedTime.date();
-    const selectedHour = selectedTime.hour();
-    const selectedMinute = selectedTime.minute();
-
-    if (
-      selectedYear < currentYear ||
-      (selectedYear === currentYear &&
-        (selectedMonth < currentMonth ||
-          (selectedMonth === currentMonth &&
-            (selectedDay < currentDay ||
-              (selectedDay === currentDay &&
-                (selectedHour < currentHour ||
-                  (selectedHour === currentHour &&
-                    selectedMinute < currentMinute)))))))
-    ) {
-      console.log("Past Time selected !");
-      setSeverityText("Past time cannot be selected");
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
-
-      parsedEventJobDetails.scheduledJobStartTime = dayjs(
-        parsedEventJobDetails.scheduledJobStartTime
-      )
-        .second(0)
-        .millisecond(0)
-        .toISOString();
-      parsedEventJobDetails.scheduledJobEndTime = dayjs(
-        parsedEventJobDetails.scheduledJobEndTime
-      )
-        .second(0)
-        .millisecond(0)
-        .toISOString();
-      console.log("Reset Object ", parsedEventJobDetails);
-      setEventJobDetails(parsedEventJobDetails);
-      setEventFromDateChange(
-        dayjs(parsedEventJobDetails.scheduledJobStartTime)
-          .second(0)
-          .millisecond(0)
-          .toISOString()
-      );
-      setIsLoading(false);
-      // setFromDate(dayjs());
-      return;
-    }
-
-    setIsLoading(true);
-    // const copyPrevEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
-    let copyEventJob = { ...eventJobDetails };
-    let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(
-      copyEventJob.scheduledJobStartTime,
-      "minute"
-    );
-    console.log("Minute Difference : ", differenceInMinutes);
-    console.log(
-      "Current Job Object Time : ",
-      dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss")
-    );
-    console.log("Event Job Details : ", eventJobDetails);
-
-    //* Check for the Asset or the Performer is available or not
-    const performerAvailable = [];
-
-    let newStartDate = dayjs(newvalue);
-    copyEventJob.scheduledJobStartTime = newStartDate;
-    copyEventJob.scheduledJobEndTime = newStartDate.add(
-      differenceInMinutes,
-      "minute"
-    );
-    console.log("New Event Job : ", copyEventJob);
-    let newList = null;
-    // try {
-    //   newList = await Promise.all(
-    //     copyEventJob?.task?.activityList?.map(async (obj) => {
-    //       // Apply the function constructor to create a new Activity object
-    //       const startTime = newStartDate.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-    //       const endTime = newStartDate
-    //         .add(obj.duration, "minute")
-    //         .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-    //       newStartDate = newStartDate.add(obj.duration, "minute");
-    //       //const duration = endTime.diff(startTime, 'millisecond');
-    //       console.log("Current Performer : ", obj.performer);
-
-    //       //* Check for the Asset or the Performer is available or not
-    //       // const performerAvailabilityList = await getPerformerAvailability(
-    //       //   newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
-    //       //   newStartDate
-    //       //     .add(obj.duration, "minute")
-    //       //     .format("YYYY-MM-DD HH:mm:ss.SSS"),
-    //       //   obj.performer
-    //       // );
-    //       // console.log(
-    //       //   "Performer Available ? ",
-    //       //   performerAvailabilityList.length === 0
-    //       // );
-
-    //       // let assetAvailabilityList = [];
-    //       // if (obj.assetId) {
-    //       //   assetAvailabilityList = await getAssetAvailability(
-    //       //     newStartDate.format("YYYY-MM-DD HH:mm:ss.SSS"),
-    //       //     newStartDate
-    //       //       .add(obj.duration, "minute")
-    //       //       .format("YYYY-MM-DD HH:mm:ss.SSS"),
-    //       //     obj.assetId
-    //       //   );
-    //       // }
-
-    //       // if (performerAvailabilityList?.length > 0)
-    //       //   performerAvailable.push(false);
-
-    //       // if (
-    //       //   obj.assetId &&
-    //       //   obj.assetId.length > 0 &&
-    //       //   assetAvailabilityList?.length > 0
-    //       // )
-    //         // performerOrAssetAvailable.push(false);
-
-    //       return createActivity(
-    //         obj.taskId || null,
-    //         // obj.taskName || null,
-    //         null,
-    //         obj.jobId || null,
-    //         obj.activityId || null,
-    //         obj.activityName || null,
-    //         obj.sequence || null,
-    //         obj.logbook || null,
-    //         obj.duration || null,
-    //         obj.xPos || null,
-    //         obj.yPos || null,
-    //         obj.performer || "",
-    //         obj.approver || "",
-    //         // obj.scheduledActivityStartTime || null,
-    //         // obj.scheduledActivityEndTime || null,
-    //         startTime,
-    //         endTime,
-    //         obj.actualActivityStartTime || null,
-    //         obj.actualActivityEndTime || null,
-    //         obj.notBelongToPerformer || false,
-    //         obj.notBelongToApprover || false,
-    //         obj.actvityStatus || "Not Started",
-    //         obj.isActvityBtnDisableOnCompletion || false,
-    //         obj.isActvityBtnDisbleForActvtOrder || false,
-    //         obj.actAbrv || null,
-    //         obj.available || true,
-    //         obj.performerAvlReasons || [],
-    //         obj.assetAvailable || true,
-    //         obj.assetAvlReasons || [],
-    //         obj.actualActvtyStrt || null,
-    //         obj.actualActvtEnd || null,
-    //         obj.reviewerActivityStartTime || null,
-    //         obj.reviewerActivityStopTime || null,
-    //         obj.remarks || null,
-    //         obj.assetId || "",
-    //         obj.assetName || "",
-    //         obj.assetIDList || [],
-    //         obj.assetNameList || [],
-    //         obj.groupOrDept || false,
-    //         obj.groupOrDeptName || null,
-    //         obj.performerType || null,
-    //         obj.getGroupOrDeptWisePerformer || null,
-    //         obj.completedActivity || 0,
-    //         obj.pendingActivity || 0,
-    //         obj.rejectedActivity || 0,
-    //         obj.date || null,
-    //         obj.actvtCount || 0,
-    //         obj.actFile || null,
-    //         obj.buffer || 0,
-    //         obj.delayDueToBuffer || null,
-    //         obj.enforce || false,
-    //         obj.selectedAssetList || null,
-    //         obj.selectedAssetIdsList || null
-    //       );
-    //     })
-    //   );
-    // } 
-    const sequenceStartTimes = {};
-const sequenceMaxEndTimes = {};
-
-try {
-  newList = await Promise.all(
-    copyEventJob?.task?.activityList
-      ?.sort((a, b) => a.sequence - b.sequence) // Sort by sequence
-      .map(async (obj) => {
-        let startTime;
-        let endTime;
-
-        // Check if the sequence has already been processed
-        if (sequenceStartTimes[obj.sequence]) {
-          startTime = sequenceStartTimes[obj.sequence];
-        } else {
-          // For the first activity in a sequence, set the start time based on newStartDate
-          startTime = newStartDate.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-          sequenceStartTimes[obj.sequence] = startTime;
-        }
-
-        // Calculate the end time for the current activity
-        endTime = dayjs(startTime).add(obj.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-
-        // Update the maximum end time for the sequence
-        if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
-          sequenceMaxEndTimes[obj.sequence] = endTime;
-        }
-
-        // Update newStartDate to the highest end time of the current sequence
-        newStartDate = dayjs(sequenceMaxEndTimes[obj.sequence]);
-
-        // Optional performer availability check
-        // Uncomment and adjust this part if needed
-        // const formattedStart = dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-        // const formattedStop = dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-        // const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, obj.performer);
-        // console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
-
-        // let assetAvailabilityList = [];
-        // if (obj.assetId) {
-        //   assetAvailabilityList = await getAssetAvailability(formattedStart, formattedStop, obj.assetId);
-        // }
-
-        // if (checkPerformerAvailability?.length > 0) performerAvailable.push(false);
-        // if (obj.assetId && assetAvailabilityList?.length > 0) performerOrAssetAvailable.push(false);
-
-        return createActivity(
-          obj.taskId || null,
-          null,
-          obj.jobId || null,
-          obj.activityId || null,
-          obj.activityName || null,
-          obj.sequence || null,
-          obj.logbook || null,
-          obj.duration || null,
-          obj.xPos || null,
-          obj.yPos || null,
-          obj.performer || "",
-          obj.approver || "",
-          startTime,
-          endTime,
-          obj.actualActivityStartTime || null,
-          obj.actualActivityEndTime || null,
-          obj.notBelongToPerformer || false,
-          obj.notBelongToApprover || false,
-          obj.actvityStatus || "Not Started",
-          obj.isActvityBtnDisableOnCompletion || false,
-          obj.isActvityBtnDisbleForActvtOrder || false,
-          obj.actAbrv || null,
-          obj.available || true,
-          obj.performerAvlReasons || [],
-          obj.assetAvailable || true,
-          obj.assetAvlReasons || [],
-          obj.actualActvtyStrt || null,
-          obj.actualActvtEnd || null,
-          obj.reviewerActivityStartTime || null,
-          obj.reviewerActivityStopTime || null,
-          obj.remarks || null,
-          obj.assetId || "",
-          obj.assetName || "",
-          obj.assetIDList || [],
-          obj.assetNameList || [],
-          obj.groupOrDept || false,
-          obj.groupOrDeptName || null,
-          obj.performerType || null,
-          obj.getGroupOrDeptWisePerformer || null,
-          obj.completedActivity || 0,
-          obj.pendingActivity || 0,
-          obj.rejectedActivity || 0,
-          obj.date || null,
-          obj.actvtCount || 0,
-          obj.actFile || null,
-          obj.buffer || 0,
-          obj.delayDueToBuffer || null,
-          obj.enforce || false,
-          obj.selectedAssetList || null,
-          obj.selectedAssetIdsList || null
-        );
-      })
-  );
-}
-    catch (e) {
-      console.error("Error Occurred while checking availability : ", e);
-      setSeverityText("Error!");
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      return;
-    }
-
-    // if (performerAvailable.includes(false)) {
-    //   console.log("Resetting ... Performer  unavailable");
-    //   setSeverityText("Performer unavailable !");
-    //   setSeverityType("error");
-    //   setSnackbarOpen(true);
-    //   console.log(
-    //     "Iso String ",
-    //     dayjs(copyPrevEventJobDetails.scheduledJobStartTime).toISOString()
-    //   );
-    //   // copyPrevEventJobDetails.scheduledJobStartTime='2024-06-21T09:57:02.000Z'//'2023-03-02T00:00:00.000Z' // 2024-06-21T09:57:02.000Z
-    //   const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
-
-    //   parsedEventJobDetails.scheduledJobStartTime = dayjs(
-    //     parsedEventJobDetails.scheduledJobStartTime
-    //   )
-    //     .second(0)
-    //     .millisecond(0)
-    //     .toISOString();
-    //   parsedEventJobDetails.scheduledJobEndTime = dayjs(
-    //     parsedEventJobDetails.scheduledJobEndTime
-    //   )
-    //     .second(0)
-    //     .millisecond(0)
-    //     .toISOString();
-    //   console.log("Reset Object ", parsedEventJobDetails);
-    //   setEventJobDetails(parsedEventJobDetails);
-    //   setEventFromDateChange(
-    //     dayjs(parsedEventJobDetails.scheduledJobStartTime)
-    //       .second(0)
-    //       .millisecond(0)
-    //       .toISOString()
-    //   );
-    //   setIsLoading(false);
-
-    //   return;
+    console.log("Selected Date", selectedTime.format('D MMM YY h:mm A'),"Total Duraion : ",totalEventActivityDuration)
+    // let updatedToDate=selectedTime.add(totalEventActivityDuration,'minute')
+    // console.log("After Adding duration : ",updatedToDate.format('D MMM YY h:mm A'))
+    console.log("Selected Time DAy : ",selectedTime.day())
+    // if(selectedTime.day()===6)
+    // {
+    //   console.log("Saturday was selected")
+    //   updatedToDate= updatedToDate.add(1,"day")
+    //   console.log("After adding 1 Day : ",updatedToDate)
     // }
-    // setEventJobDetails()
-    console.log(" Performer or Asset available ,changing");
-    copyEventJob.task.activityList = newList;
-    console.log("Json after datetime change : ", copyEventJob);
-    setIsLoading(false);
-    setEventJobDetails(copyEventJob);
-    copyEventJob.scheduledJobStartTime = dayjs(
-      copyEventJob.scheduledJobStartTime
-    )
-      .second(0)
-      .millisecond(0)
-      .toISOString();
-    copyEventJob.scheduledJobEndTime = dayjs(copyEventJob.scheduledJobEndTime)
-      .second(0)
-      .millisecond(0)
-      .toISOString();
-    console.log("New Job Object ", copyEventJob);
-    setEventJobDetails(copyEventJob);
-    setEventFromDateChange(
-      dayjs(copyEventJob.scheduledJobStartTime)
-        .second(0)
-        .millisecond(0)
-        .toISOString()
-    );
-    setIsLoading(false);
+    const finalToDate=adjustForWeekdays(selectedTime,totalEventActivityDuration,eventJobDetails.weekdays)
+    console.log('Final To date : ',finalToDate.format('D MMM YY h:mm A'))
+    setEventJobDetails({...eventJobDetails,scheduledJobStartTime:selectedTime,scheduledJobEndTime:finalToDate})
+    setEventFromDateChange(selectedTime)
+
+//     const currentYear = currentTime.year();
+//     const currentMonth = currentTime.month() + 1; //index starts from 0 for month count
+//     const currentDay = currentTime.date();
+//     const currentHour = currentTime.hour();
+//     const currentMinute = currentTime.minute();
+
+//     const selectedYear = selectedTime.year();
+//     const selectedMonth = selectedTime.month() + 1;
+//     const selectedDay = selectedTime.date();
+//     const selectedHour = selectedTime.hour();
+//     const selectedMinute = selectedTime.minute();
+
+//     if (
+//       selectedYear < currentYear ||
+//       (selectedYear === currentYear &&
+//         (selectedMonth < currentMonth ||
+//           (selectedMonth === currentMonth &&
+//             (selectedDay < currentDay ||
+//               (selectedDay === currentDay &&
+//                 (selectedHour < currentHour ||
+//                   (selectedHour === currentHour &&
+//                     selectedMinute < currentMinute)))))))
+//     ) {
+//       console.log("Past Time selected !");
+//       setSeverityText("Past time cannot be selected");
+//       setSeverityType("error");
+//       setSnackbarOpen(true);
+//       const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
+//       //need to convert it to milisecond
+//       parsedEventJobDetails.scheduledJobStartTime = dayjs(
+//         parsedEventJobDetails.scheduledJobStartTime
+//       )
+//         .second(0)
+//         .millisecond(0)
+//         ?.toISOString();
+//       parsedEventJobDetails.scheduledJobEndTime = dayjs(
+//         parsedEventJobDetails.scheduledJobEndTime
+//       )
+//         .second(0)
+//         .millisecond(0)
+//         ?.toISOString();
+//       console.log("Reset Object ", parsedEventJobDetails);
+//       setEventJobDetails(parsedEventJobDetails);
+//       setEventFromDateChange(
+//         dayjs(parsedEventJobDetails.scheduledJobStartTime)
+//           .second(0)
+//           .millisecond(0)
+//           .toISOString()
+//       );
+//       setIsLoading(false);
+//       // setFromDate(dayjs());
+//       return;
+//     }
+
+//     setIsLoading(true);
+//     // const copyPrevEventJobDetails=JSON.parse(JSON.stringify(eventJobDetails))
+//     let copyEventJob = { ...eventJobDetails };
+//     let differenceInMinutes = dayjs(copyEventJob.scheduledJobEndTime).diff(
+//       copyEventJob.scheduledJobStartTime,
+//       "minute"
+//     );
+//     console.log("Minute Difference : ", differenceInMinutes);
+//     console.log(
+//       "Current Job Object Time : ",
+//       dayjs(copyEventJob.scheduledJobStartTime).format("DD-MM-YYYY HH:mm:ss")
+//     );
+//     console.log("Event Job Details : ", eventJobDetails);
+
+//     //* Check for the Asset or the Performer is available or not
+//     // const performerAvailable = [];
+
+//     let newStartDate = dayjs(newvalue);
+//     copyEventJob.scheduledJobStartTime = newStartDate;
+//     // copyEventJob.scheduledJobEndTime = newStartDate.add(
+//     //   totalEventActivityDuration,
+//     //   "minute"
+//     // );
+//     let adjustedDateTime=null;
+//     if(weekdays==="5")
+//       {
+//         adjustedDateTime=skipWeekends(copyEventJob.scheduledJobStartTime,totalEventActivityDuration)
+//       }
+//       else if(weekdays==="6")
+//       {
+//         adjustedDateTime= skipSundays(copyEventJob.scheduledJobStartTime,totalEventActivityDuration)
+//       }
+//       else{
+//         adjustedDateTime=newStartDate.add(
+//             totalEventActivityDuration,
+//             "minute"
+//           );
+//       }
+//        copyEventJob.scheduledJobEndTime =adjustedDateTime
+
+
+//     console.log("New Event Job : ", copyEventJob);
+//     let newList = null;
+//     try{
+//       newList=fetchCurrentActivityList(copyEventJob.task.activityList,copyEventJob.scheduledJobStartTime,weekdays)
+   
+// //     const sequenceStartTimes = {};
+// // const sequenceMaxEndTimes = {};
+
+// // try {
+// //   newList = await Promise.all(
+// //     copyEventJob?.task?.activityList
+// //       ?.sort((a, b) => a.sequence - b.sequence) // Sort by sequence
+// //       .map(async (obj) => {
+// //         let startTime;
+// //         let endTime;
+
+// //         // Check if the sequence has already been processed
+// //         if (sequenceStartTimes[obj.sequence]) {
+// //           startTime = sequenceStartTimes[obj.sequence];
+// //         } else {
+// //           // For the first activity in a sequence, set the start time based on newStartDate
+// //           startTime = newStartDate.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+// //           sequenceStartTimes[obj.sequence] = startTime;
+// //         }
+
+// //         // Calculate the end time for the current activity
+// //         endTime = dayjs(startTime).add(obj.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+// //         endTime=adjustForWeekdays(endTime,weekdays)//! A new column need  to be added to update the weekdays 
+
+// //         // Update the maximum end time for the sequence
+// //         if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
+// //           sequenceMaxEndTimes[obj.sequence] = endTime;
+// //         }
+
+// //         // Update newStartDate to the highest end time of the current sequence
+// //         newStartDate = dayjs(sequenceMaxEndTimes[obj.sequence]);
+
+// //         // Optional performer availability check
+// //         // Uncomment and adjust this part if needed
+// //         // const formattedStart = dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+// //         // const formattedStop = dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+// //         // const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, obj.performer);
+// //         // console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
+
+// //         // let assetAvailabilityList = [];
+// //         // if (obj.assetId) {
+// //         //   assetAvailabilityList = await getAssetAvailability(formattedStart, formattedStop, obj.assetId);
+// //         // }
+
+// //         // if (checkPerformerAvailability?.length > 0) performerAvailable.push(false);
+// //         // if (obj.assetId && assetAvailabilityList?.length > 0) performerOrAssetAvailable.push(false);
+
+// //         return createActivity(
+// //           obj.taskId || null,
+// //           null,
+// //           obj.jobId || null,
+// //           obj.activityId || null,
+// //           obj.activityName || null,
+// //           obj.sequence || null,
+// //           obj.logbook || null,
+// //           obj.duration || null,
+// //           obj.xPos || null,
+// //           obj.yPos || null,
+// //           obj.performer || "",
+// //           obj.approver || "",
+// //           startTime,
+// //           endTime,
+// //           obj.actualActivityStartTime || null,
+// //           obj.actualActivityEndTime || null,
+// //           obj.notBelongToPerformer || false,
+// //           obj.notBelongToApprover || false,
+// //           obj.actvityStatus || "Not Started",
+// //           obj.isActvityBtnDisableOnCompletion || false,
+// //           obj.isActvityBtnDisbleForActvtOrder || false,
+// //           obj.actAbrv || null,
+// //           obj.available || true,
+// //           obj.performerAvlReasons || [],
+// //           obj.assetAvailable || true,
+// //           obj.assetAvlReasons || [],
+// //           obj.actualActvtyStrt || null,
+// //           obj.actualActvtEnd || null,
+// //           obj.reviewerActivityStartTime || null,
+// //           obj.reviewerActivityStopTime || null,
+// //           obj.remarks || null,
+// //           obj.assetId || "",
+// //           obj.assetName || "",
+// //           obj.assetIDList || [],
+// //           obj.assetNameList || [],
+// //           obj.groupOrDept || false,
+// //           obj.groupOrDeptName || null,
+// //           obj.performerType || null,
+// //           obj.getGroupOrDeptWisePerformer || null,
+// //           obj.completedActivity || 0,
+// //           obj.pendingActivity || 0,
+// //           obj.rejectedActivity || 0,
+// //           obj.date || null,
+// //           obj.actvtCount || 0,
+// //           obj.actFile || null,
+// //           obj.buffer || 0,
+// //           obj.delayDueToBuffer || null,
+// //           obj.enforce || false,
+// //           obj.selectedAssetList || null,
+// //           obj.selectedAssetIdsList || null
+// //         );
+// //       })
+// //   );
+// }
+//     catch (e) {
+//       console.error("Error Occurred while checking availability : ", e);
+//       setSeverityText("Error!");
+//       setSeverityType("error");
+//       setSnackbarOpen(true);
+//       return;
+//     }
+
+//     // if (performerAvailable.includes(false)) {
+//     //   console.log("Resetting ... Performer  unavailable");
+//     //   setSeverityText("Performer unavailable !");
+//     //   setSeverityType("error");
+//     //   setSnackbarOpen(true);
+//     //   console.log(
+//     //     "Iso String ",
+//     //     dayjs(copyPrevEventJobDetails.scheduledJobStartTime).toISOString()
+//     //   );
+//     //   // copyPrevEventJobDetails.scheduledJobStartTime='2024-06-21T09:57:02.000Z'//'2023-03-02T00:00:00.000Z' // 2024-06-21T09:57:02.000Z
+//     //   const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
+
+//     //   parsedEventJobDetails.scheduledJobStartTime = dayjs(
+//     //     parsedEventJobDetails.scheduledJobStartTime
+//     //   )
+//     //     .second(0)
+//     //     .millisecond(0)
+//     //     .toISOString();
+//     //   parsedEventJobDetails.scheduledJobEndTime = dayjs(
+//     //     parsedEventJobDetails.scheduledJobEndTime
+//     //   )
+//     //     .second(0)
+//     //     .millisecond(0)
+//     //     .toISOString();
+//     //   console.log("Reset Object ", parsedEventJobDetails);
+//     //   setEventJobDetails(parsedEventJobDetails);
+//     //   setEventFromDateChange(
+//     //     dayjs(parsedEventJobDetails.scheduledJobStartTime)
+//     //       .second(0)
+//     //       .millisecond(0)
+//     //       .toISOString()
+//     //   );
+//     //   setIsLoading(false);
+
+//     //   return;
+//     // }
+//     // setEventJobDetails()
+//     console.log(" Performer or Asset available ,changing");
+//     copyEventJob.task.activityList = newList;
+//     console.log("Json after datetime change : ", copyEventJob);
+//     setIsLoading(false);
+//     // setEventJobDetails(copyEventJob);
+//     copyEventJob.scheduledJobStartTime = dayjs(
+//       copyEventJob.scheduledJobStartTime
+//     )
+//       .second(0)
+//       .millisecond(0)
+//       .toISOString();
+//     copyEventJob.scheduledJobEndTime = dayjs(copyEventJob.scheduledJobEndTime)
+//       .second(0)
+//       .millisecond(0)
+//       .toISOString();
+//     console.log("New Job Object ", copyEventJob);
+
+
+//     setEventJobDetails(copyEventJob);
+//     setEventFromDateChange(
+//       dayjs(copyEventJob.scheduledJobStartTime)
+//         .second(0)
+//         .millisecond(0)
+//         ?.toISOString()
+//     );
+//     setIsLoading(false);
     // setEventFromDateChange(newvalue)
   };
+
+
+  const handleWeekdaysChange=(event)=>
+  {
+    console.log('handleWeekdaysChange() called ! '+event.target.value)
+    const updatedWeekdays=event.target.value
+    // setWeekdays(updatedWeekdays)
+    console.log("Current FromDate Value : ",dayjs(eventFromDateChange).format('D MMM YY h:mm A'))
+   const updatedToDate=dayjs(eventFromDateChange).add(totalEventActivityDuration,'minute')
+   console.log("After adding duration : ",updatedToDate.format('D MMM YY h:mm A'))
+   console.log('Current Total Activity Duration : ',totalEventActivityDuration)
+    const finalToDate=adjustForWeekdays(updatedToDate,updatedWeekdays)
+    console.log("After adjusting todate with weekdays : ",finalToDate.format('D MMM YY h:mm A'))
+    setEventJobDetails({...eventJobDetails,scheduledJobStartTime:eventFromDateChange,scheduledJobEndTime:finalToDate,weekdays:updatedWeekdays})
+    // setEventFromDateChange(selectedTime)
+    // let copyJob={...eventJobDetails,weekdays:updatedWeekdays}
+    // let copyJob=JSON.parse(JSON.stringify(eventJobDetails))
+    //     // setEventJobDetails(copyJob)
+    // let current_starttime = dayjs(copyJob.scheduledJobStartTime);
+    // const sequenceStartTimes = {};
+    // const sequenceMaxEndTimes = {};
+    // const newActivityList = await Promise.all(
+    //   copyJob.task.activityList.map(async (data) => {
+    //     let startTime;
+    //     let endTime;
+    
+    //     // Check if the sequence has already been processed
+    //     if (sequenceStartTimes[data.sequence]) {
+    //       startTime = sequenceStartTimes[data.sequence];
+    //     } else {
+    //       // If it's the first activity in the sequence, set the start time based on current_starttime
+    //       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //       sequenceStartTimes[data.sequence] = startTime;
+    //     }
+    
+    //     // Calculate the end time for the current activity
+    //     endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //     endTime=adjustForWeekdays(endTime,weekdays)
+    
+    //     // Update the maximum end time for the sequence
+    //     if (!sequenceMaxEndTimes[data.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[data.sequence])) {
+    //       sequenceMaxEndTimes[data.sequence] = endTime;
+    //     }
+    
+    //     // Update current_starttime to the highest end time of the current sequence
+    //     current_starttime = dayjs(sequenceMaxEndTimes[data.sequence]);
+    
+    //     return {
+    //       ...data,
+    //       scheduledActivityStartTime: startTime,
+    //       scheduledActivityEndTime: endTime,
+    //     };
+    //   })
+    // );
+    // copyJob.activityList= newActivityList
+    // copyJob.weekdays=updatedWeekdays
+    // setEventJobDetails(copyJob);
+
+  }
 
   //   const handleFromDateChange = (newvalue) => {
   //     console.log('handleFromDateChange() called ');
@@ -753,6 +786,23 @@ try {
     const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
     // setCopyPrevEventJobDetails(parsedEventJobDetails)
     setEventFromDateChange(parsedEventJobDetails.scheduledJobStartTime);
+
+
+    const sequenceDurationMap = parsedEventJobDetails?.task.activityList?.reduce((acc, activity) => {
+      const { sequence, duration } = activity;
+      if (!acc[sequence] || acc[sequence] < duration) {
+        acc[sequence] = duration;
+      }
+      return acc;
+    }, {});
+
+    const total_activity_duration = Object.values(sequenceDurationMap).reduce(
+      (sum, duration) => sum + duration,
+      0
+    );
+    // const totalDuration=dayjs(parsedEventJobDetails.scheduledJobEndTime).diff(parsedEventJobDetails.scheduledJobStartTime,'minute');
+    console.log('duration :', total_activity_duration)
+    setTotalEventActvityDuration(total_activity_duration)
     // fetchAllUserData();
   }, []);
 
@@ -801,7 +851,8 @@ try {
                 isLoading ||
                 eventJobDetails.jobStatus === null ||
                 (eventJobDetails.jobStatus &&
-                  eventJobDetails.jobStatus.toLowerCase() !== "not started")
+                  eventJobDetails.jobStatus.toLowerCase() !== "not started")|| (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
+                  (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
               }
               startIcon=<PublishedWithChangesIcon />
 
@@ -836,7 +887,8 @@ try {
                 isLoading ||
                 eventJobDetails.jobStatus === null ||
                 (eventJobDetails.jobStatus &&
-                  eventJobDetails.jobStatus.toLowerCase() !== "not started")
+                  eventJobDetails.jobStatus.toLowerCase() !== "not started")|| (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
+                  (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
               }
               startIcon=<DeleteIcon />
             >
@@ -994,17 +1046,27 @@ try {
               </FormControl>
             </Grid>
 
-            {/* <Grid item xs={12}>
-        <FormControl>
-          <FormLabel id="demo-controlled-radio-buttons-group">
+            <Grid item xs={12}>
+              {dayjs(eventJobDetails.scheduledJobStartTime).format('D MMM YY h:mm A')+"weekdays"+eventJobDetails.weekdays}
+        <FormControl error={ 
+              (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
+              (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+            }>
+          <FormLabel id="demo-controlled-radio-buttons-group" >
             Weekdays
           </FormLabel>
           <RadioGroup
             row
             aria-labelledby="demo-controlled-radio-buttons-group"
             name="controlled-radio-buttons-group"
-            value={weekdays}
-            onChange={(event) => setWeekdays(event.target.value)}
+            value={eventJobDetails.weekdays.toString()}
+            onChange={(event) => {
+              // const updatedWeekdays=event.target.value
+              // setWeekdays(updatedWeekdays)
+              
+              // setEventJobDetails({...eventJobDetails,weekdays:updatedWeekdays})
+              handleWeekdaysChange(event)
+            }}
           >
             <FormControlLabel
               value="5"
@@ -1019,7 +1081,7 @@ try {
             <FormControlLabel value="7" control={<Radio />} label="All" />
           </RadioGroup>
         </FormControl>
-      </Grid> */}
+      </Grid>
 
             <Grid
               item
@@ -1076,6 +1138,10 @@ try {
                 showTime
                 hourFormat="12"
                 minDate={new Date()}
+                invalid={ 
+                  (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
+                  (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                }
               />
             </Grid>
 
