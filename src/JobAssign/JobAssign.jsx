@@ -71,7 +71,7 @@ import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 import EmailJobAssign from "../Email Template/EmailJobAssign";
 import ReactDOMServer from "react-dom/server";
-import { adjustForWeekdays, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
+import { adjustForWeekdays, createJobDetails, createTask, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -607,65 +607,65 @@ const JobAssign = () => {
   //   return step === 1;
   // };
 
-  function createJobDetails(
-    task,
-    jobName,
-    jobID,
-    instrument,
-    assigner,
-    approver,
-    scheduledJobStartTime,
-    scheduledJobEndTime,
-    actualJobStartTime,
-    actualJobEndTime,
-    priority,
-    groupId,
-    weekdays,
-    jobStatus
-  ) {
-    return {
-      task: task || null,
-      jobName: jobName || null, //This will be populated with the JobName
-      jobID: jobID || null,
-      instrument: instrument || null,
-      assigner: assigner || null,
-      approver: approver || null,
-      scheduledJobStartTime: scheduledJobStartTime || null,
-      scheduledJobEndTime: scheduledJobEndTime || null,
-      actualJobStartTime: actualJobStartTime || null,
-      actualJobEndTime: actualJobEndTime || null,
-      priority: priority || null,
-      groupId: groupId || null,
-      weekdays: weekdays || null, //remember in the pojo itself the weekdays is set to 5
-      jobStatus: "Not Started", //By default every new job create will have a default status of Not Started
-    };
-  }
+  // function createJobDetails(
+  //   task,
+  //   jobName,
+  //   jobID,
+  //   instrument,
+  //   assigner,
+  //   approver,
+  //   scheduledJobStartTime,
+  //   scheduledJobEndTime,
+  //   actualJobStartTime,
+  //   actualJobEndTime,
+  //   priority,
+  //   groupId,
+  //   weekdays,
+  //   jobStatus
+  // ) {
+  //   return {
+  //     task: task || null,
+  //     jobName: jobName || null, //This will be populated with the JobName
+  //     jobID: jobID || null,
+  //     instrument: instrument || null,
+  //     assigner: assigner || null,
+  //     approver: approver || null,
+  //     scheduledJobStartTime: scheduledJobStartTime || null,
+  //     scheduledJobEndTime: scheduledJobEndTime || null,
+  //     actualJobStartTime: actualJobStartTime || null,
+  //     actualJobEndTime: actualJobEndTime || null,
+  //     priority: priority || null,
+  //     groupId: groupId || null,
+  //     weekdays: weekdays || null, //remember in the pojo itself the weekdays is set to 5
+  //     jobStatus: "Not Started", //By default every new job create will have a default status of Not Started
+  //   };
+  // }
 
-  function createTask(
-    creationTime,
-    taskName,
-    taskId,
-    status,
-    reviewer,
-    remarks,
-    description,
-    creator,
-    hourMinutes,
-    activityList
-  ) {
-    return {
-      creationTime: creationTime || null,
-      taskName: taskName || null,
-      taskId: taskId || null,
-      status: status || null,
-      reviewer: reviewer || null,
-      remarks: remarks || null,
-      description: description || null,
-      creator: creator || null,
-      hourMinutes: hourMinutes || null,
-      activityList: activityList || [],
-    };
-  }
+  // function createTask(
+  //   creationTime,
+  //   taskName,
+  //   taskId,
+  //   status,
+  //   reviewer,
+  //   remarks,
+  //   description,
+  //   creator,
+  //   hourMinutes,
+  //   activityList
+  // ) {
+  //   return {
+  //     creationTime: creationTime || null,
+  //     taskName: taskName || null,
+  //     taskId: taskId || null,
+  //     status: status || null,
+  //     reviewer: reviewer || null,
+  //     remarks: remarks || null,
+  //     description: description || null,
+  //     creator: creator || null,
+  //     hourMinutes: hourMinutes || null,
+  //     activityList: activityList || [],
+  //   };
+  // }
 
   // const isStepSkipped = (step) => {
   //   return skipped.has(step);
