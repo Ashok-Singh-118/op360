@@ -14,6 +14,7 @@ import {
   RadioGroup,
   Select,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 
@@ -314,7 +315,7 @@ const JobDetailForModal = ({
     //   return;
     // console.log("Selected value:", event.target.value);
     console.log("Selected value:", event.value);
-    const currentTask = event.value.taskName;
+    const currentTask = event.value?.taskName;
 
     setIsLoading(true);
 
@@ -322,8 +323,8 @@ const JobDetailForModal = ({
     setUserEditedActivityDetails(false);
     setCopytoallperformer(false);
     console.log("Current Asset Data : ", assetDataFromDb);
-    const currentAssetData = assetDataFromDb.find(
-      (assets) => assets.taskName === currentTask
+    const currentAssetData = assetDataFromDb?.find(
+      (assets) => assets?.taskName === currentTask
     );
     if (currentAssetData) {
       console.log("Current Asset Data : ", currentAssetData);
@@ -989,9 +990,11 @@ const JobDetailForModal = ({
               (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)) || 
               (weekdays === "6" && dayjs(fromdate).day() === 0)
             }>
+              <Tooltip sx={{cursor:"pointer"}} title="Specifies the days when the job will be performed" placement="top-start">
             <FormLabel id="demo-controlled-radio-buttons-group">
               Weekdays
             </FormLabel>
+            </Tooltip>
             <RadioGroup
               row
               aria-labelledby="demo-controlled-radio-buttons-group"
