@@ -169,3 +169,24 @@ export async function getJobDetailsBasedOnJobId (jobid)  {
     console.log(error);
   }
 };
+
+export async function updateEnforcedActivitiesDetails() {
+  const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+  const tenantid = decryptTokenId(tenant);
+  try {
+    const response = await axios.put(
+      `${REACT_APP_JOBAPI}/jobperform/updateEnforcedActivitiesDetails/${tenantid}`,
+      {}, // Request body is empty if there's no data to send
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error in updateEnforcedActivitiesDetails:", error);
+    throw error; // Optionally rethrow the error if you want to handle it further up the call stack
+  }
+}
