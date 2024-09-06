@@ -39,6 +39,7 @@ import {
   getLast10JobDetails,
   getPerformerStats,
   getuserbyuseridandtenantid,
+  updateEnforcedActivitiesDetails,
 } from "./JobPerformerAPI";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import Stats from "./Stats";
@@ -81,11 +82,13 @@ const JobPerformer = () => {
 
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
+  //State to hold 
   const [showCalendar, setshowCalendar] = useState(true);
   const [tabvalue, setTabvalue] = useState("1");
   const [currentActivityDetails, setCurrentActivityDetails] = useState([]);
   const [pendingActivityDetails, setPendingActivityDetails] = useState([]);
   const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]);
+  const [enforcedActivityDetails,setEnforcedActivityDetails]=useState([])
   const [allActivityDetails, setAllActivityDetails] = useState([]);
   const [upcomingActivityCount, setUpcomingActivityCount] = useState(0);
   const [approvedActivityCount, setApprovedActivityCount] = useState(0);
@@ -251,6 +254,8 @@ const JobPerformer = () => {
         ",",
         groups.join(",")
       );
+
+      await updateEnforcedActivitiesDetails();
       const response = await fetchJobs(userlist);
 
       let data = response.data;
@@ -327,6 +332,7 @@ const JobPerformer = () => {
       let pendingActivity = [];
       let currentActivity = [];
       let allActivities = [];
+      let enforcedActivity=[]
       let calenderDetails = [];
       let approvedCount = 0;
       let rejectedCount = 0;
@@ -384,6 +390,7 @@ const JobPerformer = () => {
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
+            enforce:activity.enforce
           };
           allActivities = [...allActivities, jobDetail];
           setAllActivityDetails(allActivities);
@@ -438,6 +445,8 @@ const JobPerformer = () => {
                   : "red",
             },
           ];
+          if(activity.enforce===true&&activityStatus==='Started')
+            enforcedActivity=[...enforcedActivity,jobDetail]
           if (scheduledStart > twelveHoursLater) {
             upcomingActivity = [...upcomingActivity, jobDetail];
             const sevenDaysDate =
@@ -473,6 +482,7 @@ const JobPerformer = () => {
       setApprovedActivityCount(approvedCount);
       setRejectedActivityCount(rejectedCount);
       setUpcomingActivityCount(upcomingCount);
+      setEnforcedActivityDetails(enforcedActivity)
       handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
@@ -738,6 +748,26 @@ const JobPerformer = () => {
                                     }
                                     value="3"
                                   />
+                                  <Tab
+                                    label={
+                                      <Badge
+                                        badgeContent={
+                                          enforcedActivityDetails.length
+                                        }
+                                        color="info"
+                                      >
+                                        <Typography
+                                          sx={{
+                                            fontSize: "0.85rem",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Enforced Activity
+                                        </Typography>
+                                      </Badge>
+                                    }
+                                    value="4"
+                                  />
                                 </TabList>
                               </Box>
                               <TabPanel value="1" sx={{ padding: 0 }}>
@@ -788,6 +818,26 @@ const JobPerformer = () => {
                                   activityDetails={upcomingActivityDetails}
                                   setActivityDetails={
                                     setUpcomingActivityDetails
+                                  }
+                                  jobDetails={jobData}
+                                  isDisabled={isDisabledButton}
+                                  setDisabled={setDisabledButton}
+                                  uploadFileDisabled={uploadFileDisabled}
+                                  setUploadFileDisabled={setUploadFileDisabled}
+                                />
+                              </TabPanel>
+                              <TabPanel value="4" sx={{ padding: 0 }}>
+                                <AcitivityDetailTable
+                                  tableType={tableType}
+                                  setBadgeValue={setBadgeValue}
+                                  setTableType={setTableType}
+                                  setRenderTrigger={setRenderTrigger}
+                                  renderTrigger={renderTrigger}
+                                  filter={filter}
+                                  setFilter={setFilter}
+                                  activityDetails={enforcedActivityDetails}
+                                  setActivityDetails={
+                                    setEnforcedActivityDetails
                                   }
                                   jobDetails={jobData}
                                   isDisabled={isDisabledButton}
