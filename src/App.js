@@ -44,7 +44,7 @@ import Tenant from "./Tenant/Tenant";
 import PlantPage from "./Tenant/PlantPage";
 
 
-import EmailJobAssign from "./Email Template/EmailJobAssign";
+import EmailJobAssign from "./Email Template/EmailActivityReview";
 
 function App() {
   return (

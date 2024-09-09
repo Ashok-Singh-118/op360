@@ -19,7 +19,13 @@ import ListItemText from "@mui/material/ListItemText";
 import InboxIcon from "@mui/icons-material/MoveToInbox";
 import MailIcon from "@mui/icons-material/Mail";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Avatar, Button, Collapse, Tooltip } from "@mui/material";
+import {
+  Avatar,
+  Button,
+  Collapse,
+  Tooltip,
+  useMediaQuery,
+} from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import axios from "axios";
 import { decryptTokenId, logout } from "../helper/AuthService";
@@ -49,8 +55,8 @@ import {
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
 
-const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
-const REACT_APP_USERID=process.env.REACT_APP_USERID
+const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
+const REACT_APP_USERID = process.env.REACT_APP_USERID;
 
 library.add(fas);
 const drawerWidth = 240;
@@ -122,7 +128,7 @@ const Drawer = styled(MuiDrawer, {
 
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
-
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
   const [menuJson, SetMenuJson] = React.useState([]);
@@ -137,10 +143,9 @@ export default function MiniDrawer({ children }) {
   const [allReportsLength, setAllReportsLength] = React.useState(0);
   const [performerBadge, setPerformerBadge] = React.useState(0);
   const [assignerBadge, setAssignerBadge] = React.useState(0);
-  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); 
-  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); 
-  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); 
-  
+  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0);
+  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0);
+  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0);
 
   const alReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
@@ -150,20 +155,20 @@ export default function MiniDrawer({ children }) {
     const tasksToReviewCount = await getTasksToReviewCount();
     setTaskReviewerBadge(tasksToReviewCount);
   };
-  const activityreviewercount=async()=>{
-    const details=await getActivitiesToReview(userid)
-    let actcount=0
-    details?.data?.map((job)=>{
-      actcount=actcount+(job?.task?.activityList?.length)
-    })
-    setActivityReviewerBadge(actcount)
-  }
-  const jobreviewercount=async()=>{
-    const details=await fetchJobsToReview(userid)
-    let jobcount=details?.data?.length
-    
-    setJobReviewerBadge(jobcount)
-  }
+  const activityreviewercount = async () => {
+    const details = await getActivitiesToReview(userid);
+    let actcount = 0;
+    details?.data?.map((job) => {
+      actcount = actcount + job?.task?.activityList?.length;
+    });
+    setActivityReviewerBadge(actcount);
+  };
+  const jobreviewercount = async () => {
+    const details = await fetchJobsToReview(userid);
+    let jobcount = details?.data?.length;
+
+    setJobReviewerBadge(jobcount);
+  };
   //UseEffects
   React.useEffect(() => {
     fetchData();
@@ -171,8 +176,8 @@ export default function MiniDrawer({ children }) {
     fetchActivitiesCount();
     fetchJobsCount();
     taskreviewcount();
-    activityreviewercount()
-    jobreviewercount()
+    activityreviewercount();
+    jobreviewercount();
     fetchUserDetailsByUserId();
   }, []);
   // React.useEffect(() => {
@@ -188,7 +193,7 @@ export default function MiniDrawer({ children }) {
   //   }, 5000);
   //   return () => clearInterval(interval);
   // }, []);
-  
+
   //Functions
   const fetchUserDetailsByUserId = async () => {
     const currentuser = await getCurrentUser();
@@ -218,9 +223,11 @@ export default function MiniDrawer({ children }) {
   const fetchActivitiesCount = async () => {
     const performerlist = await fetchPerformerGroupAndDept();
     const jobdetails = await fetchJobs(performerlist);
-    let activitycount=0
-    jobdetails?.data?.map((job)=>activitycount=activitycount+job?.task?.activityList?.length) 
-      setPerformerBadge(activitycount);
+    let activitycount = 0;
+    jobdetails?.data?.map(
+      (job) => (activitycount = activitycount + job?.task?.activityList?.length)
+    );
+    setPerformerBadge(activitycount);
   };
   const fetchJobsCount = async () => {
     const jobcount = await getNotStartedJobsCount();
@@ -271,6 +278,8 @@ export default function MiniDrawer({ children }) {
     }
   };
   const location = useLocation();
+  console.log("isMobile", isMobile);
+
   const renderTree = (items) => {
     return items.map((item, index) => {
       const isSelected = location.pathname === item.path;
@@ -330,7 +339,7 @@ export default function MiniDrawer({ children }) {
                       <MuiBadge badgeContent={performerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    )  : item.label === "Reports" ? (
+                    ) : item.label === "Reports" ? (
                       <MuiBadge badgeContent={allReportsLength} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
@@ -338,18 +347,18 @@ export default function MiniDrawer({ children }) {
                       <MuiBadge badgeContent={taskReviewerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) 
-                    : item.label === "Activity Reviewer" ? (
-                      <MuiBadge badgeContent={activityReviewerBadge} color="info">
+                    ) : item.label === "Activity Reviewer" ? (
+                      <MuiBadge
+                        badgeContent={activityReviewerBadge}
+                        color="info"
+                      >
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) 
-                    : item.label === "Job Reviewer" ? (
+                    ) : item.label === "Job Reviewer" ? (
                       <MuiBadge badgeContent={jobReviewerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) 
-                    : (
+                    ) : (
                       <FontAwesomeIcon icon={item.logo} />
                     )}
                   </ListItemIcon>
@@ -484,28 +493,27 @@ export default function MiniDrawer({ children }) {
 
   return (
     <>
-      <Box sx={{ marginTop: "-45px",zIndex:"300" }}>
+      <Box sx={{ marginTop:isMobile? "0": "-45px", zIndex: "300" }}>
         <CssBaseline />
 
         <AppBar position="fixed" open={open}>
-          {/* <Toolbar>
-        <IconButton
-          color="inherit"
-          aria-label="open drawer"
-          onClick={handleDrawerOpen}
-          edge="start"
-          sx={{
-            marginRight: 5,
-            ...(open && { display: "none" }),
-          }}
-        >
-          <MenuIcon />
-        </IconButton>
-        <Typography variant="h6" noWrap component="div">
-          Operations 360
-        </Typography>
-      </Toolbar> */}
+          {isMobile && (
+            <Toolbar>
+              <IconButton
+                color="inherit"
+                aria-label="open drawer"
+                //onClick={handleDrawerOpen}
+                edge="start"
+              >
+                <MenuIcon />
+              </IconButton>
+              <Typography variant="h6" noWrap component="div">
+                Operations 360
+              </Typography>
+            </Toolbar>
+          )}
         </AppBar>
+        {isMobile || (
         <Drawer variant="permanent" open={open} className="muiMeunuBarZIndex">
           <div
             className="fixedSection"
@@ -562,7 +570,7 @@ export default function MiniDrawer({ children }) {
             {logbookReports &&
               logbookReports.map((itemLogbook, itemindex) => {
                 const params = new URLSearchParams(location.search); // Parse the query string
-                const selectedReport = params.get("selectedReport"); 
+                const selectedReport = params.get("selectedReport");
                 const isSelected = selectedReport === itemLogbook.label;
                 return (
                   <ListItem
@@ -700,6 +708,7 @@ export default function MiniDrawer({ children }) {
             </div>
           </div>
         </Drawer>
+        )}
         <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
           <DrawerHeader />
           {children}
