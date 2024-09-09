@@ -687,6 +687,27 @@ const JobPerformer = () => {
                                   }
                                   aria-label="lab API tabs example"
                                 >
+                                {enforcedActivityDetails.length>0 &&
+                                <Tab
+                                    label={
+                                      <Badge
+                                        badgeContent={
+                                          enforcedActivityDetails.length
+                                        }
+                                        color="info"
+                                      >
+                                        <Typography
+                                          sx={{
+                                            fontSize: "0.85rem",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Enforced Activity
+                                        </Typography>
+                                      </Badge>
+                                    }
+                                    value="1"
+                                  />}
                                   <Tab
                                     label={
                                       <Badge
@@ -705,7 +726,7 @@ const JobPerformer = () => {
                                         </Typography>
                                       </Badge>
                                     }
-                                    value="1"
+                                    value="2"
                                   />
                                   <Tab
                                     label={
@@ -725,7 +746,7 @@ const JobPerformer = () => {
                                         </Typography>
                                       </Badge>
                                     }
-                                    value="2"
+                                    value="3"
                                   />
                                   <Tab
                                     label={
@@ -745,28 +766,9 @@ const JobPerformer = () => {
                                         </Typography>
                                       </Badge>
                                     }
-                                    value="3"
-                                  />
-                                  <Tab
-                                    label={
-                                      <Badge
-                                        badgeContent={
-                                          enforcedActivityDetails.length
-                                        }
-                                        color="info"
-                                      >
-                                        <Typography
-                                          sx={{
-                                            fontSize: "0.85rem",
-                                            fontWeight: "600",
-                                          }}
-                                        >
-                                          Enforced Activity
-                                        </Typography>
-                                      </Badge>
-                                    }
                                     value="4"
                                   />
+                                  
                                 </TabList>
                               </Box>
                               <TabPanel value="1" sx={{ padding: 0 }}>
