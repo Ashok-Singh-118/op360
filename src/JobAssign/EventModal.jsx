@@ -1048,7 +1048,9 @@ export default function EventModal({
             </Grid>
 
             <Grid item xs={12}>
-              {dayjs(eventJobDetails.scheduledJobStartTime).format('D MMM YY h:mm A')+"weekdays"+eventJobDetails.weekdays}
+              {/* <div>
+            {dayjs(eventJobDetails.scheduledJobStartTime).format('D MMM YY h:mm A')+"weekdays"+eventJobDetails.weekdays}
+            </div> */}
         <FormControl error={ 
               (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
               (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)

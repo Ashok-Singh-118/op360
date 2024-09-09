@@ -260,7 +260,7 @@ const JobAssign = () => {
           id: event.jobId,
           title: event.jobname,
           start: start,
-          // end: end,
+          end: end,
           eventEndTime: end,
           description: `Priority: ${event.priority} Job ID: ${event.jobId} JobName: ${event.jobname}`,
         };
@@ -1910,7 +1910,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                   right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
                 }}
                 initialView="dayGridMonth"
-                editable={true}
+                // editable={true}
                 selectable={true}
                 selectMirror={true}
                 dayMaxEvents={true}
@@ -1925,6 +1925,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                 eventClick={(e) => handleEventClick(e)}
                 //eventsSet={(events) => setCurrentEvents(events)}
                 events={currentEvents}
+                // droppable={false}
                 // initialEvents={[
                 //   {
                 //     id: "12315",
