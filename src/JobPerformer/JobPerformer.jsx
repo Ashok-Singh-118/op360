@@ -250,8 +250,7 @@ const JobPerformer = () => {
       let groups = responseUserGroupName.data;
       let userlist = performer.concat(
         ",",
-        dept.deptId.trim(),
-        ",",
+        
         groups.join(",")
       );
 

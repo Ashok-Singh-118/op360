@@ -206,11 +206,11 @@ export default function MiniDrawer({ children }) {
     const responseUserGroupName = await getgroupnamesbyuserid();
     const responsedata = responseUserGroup?.data;
     let dept = responsedata?.department;
+    console.log("Dept:::",dept)
     let groups = responseUserGroupName?.data;
     let userGroupDeptList = performer?.concat(
       ",",
-      dept?.deptId?.trim(),
-      ",",
+      
       groups?.join(",")
     );
     return userGroupDeptList;
