@@ -569,8 +569,8 @@ console.log("emailData.data : ",emailData.data)
                                 >
                                   <span class="tinyMce-placeholder"
                                     >
-                                    <strong class="main-text" style="background-color: yellow; color: black; padding: 2px;">
-                                    Performer Name : ${activity.groupOrDept?activity.groupOrDeptName:activity.performer}
+                                    <strong class="main-text" ">
+                                    Performer Name : <span style="background-color: #e4e3f4; color: black; padding: 2px,border-radius: 10px;>${activity.groupOrDept?activity.groupOrDeptName:activity.performer}</span>
                                     </strong>
                                     </span>
                                 </h1>
@@ -945,7 +945,7 @@ console.log("emailData.data : ",emailData.data)
                                       margin-bottom: 0;
                                     "
                                   >
-                                   <strong class="main-text" style="background-color: yellow; color: black; padding: 2px;">
+                                   <strong class="main-text" style="background-color: #e4e3f4; color: black; padding: 5px;border-radius: 10px;">
                                         Job Name : ${emailData.data.jobName}
                                     </strong>
 
@@ -1346,7 +1346,7 @@ console.log("emailData.data : ",emailData.data)
                                   >
                                     <span class="tinyMce-placeholder"
                                       >
-                                      <strong class="main-text" style="background-color: yellow; color: black; padding: 2px;">
+                                      <strong class="main-text" style="color: black; padding: 2px;">
                                       ${emailData.data.jobID}
                                       </strong>
                                       </span
