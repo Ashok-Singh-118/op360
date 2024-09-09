@@ -89,6 +89,7 @@ export async function getgroupnamesbyuserid() {
         },
       }
     );
+    console.log("User groups::",responseUserGroup)
     return responseUserGroup;
   } catch (error) {
     console.error("Error in getuserbyuseridandtenantid", error);
@@ -100,6 +101,7 @@ export async function fetchJobs(userlist) {
     const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
+    console.log(`${REACT_APP_JOBAPI}/jobperform/joblistperformerlist/${tenantid}/${userlist}`)
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
       {
