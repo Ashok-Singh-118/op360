@@ -107,6 +107,7 @@ const Tenant = () => {
       console.log("selectedPlant : ", selectedPlant);
       setFormData({
         ...formData,
+        tenantId: selectedPlant ? selectedPlant.plantID : "",
         plantID: selectedPlant ? selectedPlant.plantID : "",
         plantName: newValue,
         address: selectedPlant ? selectedPlant.address : "",
@@ -116,6 +117,7 @@ const Tenant = () => {
     } else {
       setFormData({
         ...formData,
+        tenantId: "",
         plantID: "",
         plantName: "",
         address: "",
@@ -169,6 +171,140 @@ const Tenant = () => {
           <Box noValidate>
             <Grid container spacing={2}>
               <Grid item xs={6}>
+                <Autocomplete
+                  value={formData.plantName}
+                  disablePortal
+                  fullWidth
+                  id="plantName"
+                  options={plantList.map((p) => p.plantName)}
+                  getOptionLabel={(option) => option}
+                  onChange={handleAutocompleteChange}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Plant Name"
+                      error={formErrors.plantName}
+                      helperText={
+                        formErrors.plantName && "Plant Name must be filled"
+                      }
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <FormControl fullWidth error={formErrors.plantID}>
+                  <InputLabel htmlFor="PlantID">PlantID</InputLabel>
+                  <OutlinedInput
+                    inputProps={{
+                      readOnly: true,
+                    }}
+                    label="PlantID"
+                    autoComplete="PlantID"
+                    name="PlantID"
+                    required
+                    fullWidth
+                    id="PlantID"
+                    value={formData.plantID}
+                  />
+                  {formErrors.plantID && (
+                    <FormHelperText>Plant ID must be filled</FormHelperText>
+                  )}
+                </FormControl>
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  inputProps={{
+                    readOnly: true,
+                  }}
+                  required
+                  fullWidth
+                  name="address"
+                  label="Address"
+                  id="address"
+                  autoComplete="address"
+                  value={formData.address}
+                  error={formErrors.address}
+                  helperText={formErrors.address && "Address must be filled"}
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  inputProps={{
+                    readOnly: true,
+                  }}
+                  required
+                  fullWidth
+                  name="division"
+                  label="Division"
+                  id="division"
+                  autoComplete="division"
+                  value={formData.division}
+                  error={formErrors.division}
+                  helperText={formErrors.division && "Division must be filled"}
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  inputProps={{
+                    readOnly: true,
+                  }}
+                  required
+                  fullWidth
+                  name="customer"
+                  label="Customer"
+                  id="customer"
+                  autoComplete="customer"
+                  value={formData.customerName}
+                  error={formErrors.customerName}
+                  helperText={
+                    formErrors.customerName && "Customer Name must be filled"
+                  }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <FormControl fullWidth error={formErrors.packageName}>
+                  <InputLabel id="packageName-label">packageName</InputLabel>
+                  <Select
+                    labelId="packageName-label"
+                    label="Package Name"
+                    id="packageName"
+                    value={formData.packageName}
+                    onChange={(e) => {
+                      const selectedpackageName = e.target.value;
+                      setFormData({
+                        ...formData,
+                        packageName: selectedpackageName,
+                      });
+                      if (selectedpackageName !== "") {
+                        setFormErrors({
+                          ...formErrors,
+                          packageName: false,
+                        });
+                      } else {
+                        setFormErrors({
+                          ...formErrors,
+                          packageName: true,
+                        });
+                      }
+                    }}
+                  >
+                    <MenuItem value="">
+                      <h5>Select packageName</h5>
+                    </MenuItem>
+                    {packageNameList.map((pkg) => (
+                      <MenuItem key={pkg} value={pkg}>
+                        {pkg}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  {formErrors.packageName && (
+                    <FormHelperText>
+                      packageName must be selected
+                    </FormHelperText>
+                  )}
+                </FormControl>
+              </Grid>
+              <Grid item xs={6}>
                 <TextField
                   name="tenantId"
                   required
@@ -176,23 +312,26 @@ const Tenant = () => {
                   id="tenantId"
                   label="Tenant ID"
                   autoFocus
-                  value={formData.tenantId}
-                  onBlur={(e) => {
-                    setFormData({
-                      ...formData,
-                      tenantId: e.target.value.trim(),
-                    });
+                  value={formData.plantID}
+                  inputProps={{
+                    readOnly: true,
                   }}
-                  onChange={(e) => {
-                    setFormData({
-                      ...formData,
-                      tenantId: removeAllExceptNumberAndString(e.target.value),
-                    });
-                    setFormErrors({
-                      ...formErrors,
-                      tenantId: e.target.value.trim() === "",
-                    });
-                  }}
+                  // onBlur={(e) => {
+                  //   setFormData({
+                  //     ...formData,
+                  //     tenantId: e.target.value.trim(),
+                  //   });
+                  // }}
+                  // onChange={(e) => {
+                  //   setFormData({
+                  //     ...formData,
+                  //     tenantId: removeAllExceptNumberAndString(e.target.value),
+                  //   });
+                  //   setFormErrors({
+                  //     ...formErrors,
+                  //     tenantId: e.target.value.trim() === "",
+                  //   });
+                  // }}
                   error={formErrors.tenantId}
                   helperText={formErrors.tenantId && "Tenant ID must be filled"}
                 />
@@ -622,142 +761,131 @@ const Tenant = () => {
                 </FormControl>
               </Grid>
               <Grid item xs={6}>
-                <Autocomplete
-                  value={formData.plantName}
-                  disablePortal
-                  fullWidth
-                  id="plantName"
-                  options={plantList.map((p) => p.plantName)}
-                  getOptionLabel={(option) => option}
-                  onChange={handleAutocompleteChange}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Plant Name"
-                      error={formErrors.plantName}
-                      helperText={
-                        formErrors.plantName && "Plant Name must be filled"
-                      }
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <FormControl fullWidth error={formErrors.plantID}>
-                  <InputLabel htmlFor="PlantID">PlantID</InputLabel>
-                  <OutlinedInput
-                    inputProps={{
-                      readOnly: true,
-                    }}
-                    label="PlantID"
-                    autoComplete="PlantID"
-                    name="PlantID"
-                    required
-                    fullWidth
-                    id="PlantID"
-                    value={formData.plantID}
-                  />
-                  {formErrors.plantID && (
-                    <FormHelperText>Plant ID must be filled</FormHelperText>
-                  )}
-                </FormControl>
-              </Grid>
-              <Grid item xs={6}>
                 <TextField
-                  inputProps={{
-                    readOnly: true,
-                  }}
                   required
                   fullWidth
-                  name="address"
-                  label="Address"
-                  id="address"
-                  autoComplete="address"
-                  value={formData.address}
-                  error={formErrors.address}
-                  helperText={formErrors.address && "Address must be filled"}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  inputProps={{
-                    readOnly: true,
+                  name="databaseName"
+                  label="Database Name"
+                  id="databaseName"
+                  value={formData.databaseName}
+                  onBlur={(e) => {
+                    setFormData({
+                      ...formData,
+                      databaseName: e.target.value.trim(),
+                    });
                   }}
-                  required
-                  fullWidth
-                  name="division"
-                  label="Division"
-                  id="division"
-                  autoComplete="division"
-                  value={formData.division}
-                  error={formErrors.division}
-                  helperText={formErrors.division && "Division must be filled"}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  inputProps={{
-                    readOnly: true,
+                  onChange={(e) => {
+                    setFormData({
+                      ...formData,
+                      databaseName: e.target.value.trim(),
+                    });
+                    setFormErrors({
+                      ...formErrors,
+                      databaseName: e.target.value.trim() === "",
+                    });
                   }}
-                  required
-                  fullWidth
-                  name="customer"
-                  label="Customer"
-                  id="customer"
-                  autoComplete="customer"
-                  value={formData.customerName}
-                  error={formErrors.customerName}
+                  error={formErrors.databaseName}
                   helperText={
-                    formErrors.customerName && "Customer Name must be filled"
+                    formErrors.databaseName && "Database Name must be filled"
                   }
                 />
               </Grid>
               <Grid item xs={6}>
-                <FormControl fullWidth error={formErrors.packageName}>
-                  <InputLabel id="packageName-label">packageName</InputLabel>
-                  <Select
-                    labelId="packageName-label"
-                    label="Package Name"
-                    id="packageName"
-                    value={formData.packageName}
-                    onChange={(e) => {
-                      const selectedpackageName = e.target.value;
-                      setFormData({
-                        ...formData,
-                        packageName: selectedpackageName,
-                      });
-                      if (selectedpackageName !== "") {
-                        setFormErrors({
-                          ...formErrors,
-                          packageName: false,
-                        });
-                      } else {
-                        setFormErrors({
-                          ...formErrors,
-                          packageName: true,
-                        });
-                      }
-                    }}
-                  >
-                    <MenuItem value="">
-                      <h5>Select packageName</h5>
-                    </MenuItem>
-                    {packageNameList.map((pkg) => (
-                      <MenuItem key={pkg} value={pkg}>
-                        {pkg}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  {formErrors.packageName && (
-                    <FormHelperText>
-                      packageName must be selected
-                    </FormHelperText>
-                  )}
-                </FormControl>
+                <TextField
+                  required
+                  fullWidth
+                  name="databaseIP"
+                  label="Database IP"
+                  id="databaseIP"
+                  value={formData.databaseIP}
+                  onBlur={(e) => {
+                    setFormData({
+                      ...formData,
+                      databaseIP: e.target.value.trim(),
+                    });
+                  }}
+                  onChange={(e) => {
+                    setFormData({
+                      ...formData,
+                      databaseIP: e.target.value.trim(),
+                    });
+                    setFormErrors({
+                      ...formErrors,
+                      databaseIP: e.target.value.trim() === "",
+                    });
+                  }}
+                  error={formErrors.databaseIP}
+                  helperText={
+                    formErrors.databaseIP && "Database IP must be filled"
+                  }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  required
+                  fullWidth
+                  name="databaseUsername"
+                  label="Database Username"
+                  id="databaseUsername"
+                  value={formData.databaseUsername}
+                  onBlur={(e) => {
+                    setFormData({
+                      ...formData,
+                      databaseUsername: e.target.value.trim(),
+                    });
+                  }}
+                  onChange={(e) => {
+                    setFormData({
+                      ...formData,
+                      databaseUsername: e.target.value.trim(),
+                    });
+                    setFormErrors({
+                      ...formErrors,
+                      databaseUsername: e.target.value.trim() === "",
+                    });
+                  }}
+                  error={formErrors.databaseUsername}
+                  helperText={
+                    formErrors.databaseUsername &&
+                    "Database Username must be filled"
+                  }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  required
+                  fullWidth
+                  name="databasePassword"
+                  label="Database Password"
+                  id="databasePassword"
+                  type="password"
+                  value={formData.databasePassword}
+                  onBlur={(e) => {
+                    setFormData({
+                      ...formData,
+                      databasePassword: e.target.value.trim(),
+                    });
+                  }}
+                  onChange={(e) => {
+                    setFormData({
+                      ...formData,
+                      databasePassword: e.target.value.trim(),
+                    });
+                    setFormErrors({
+                      ...formErrors,
+                      databasePassword: e.target.value.trim() === "",
+                    });
+                  }}
+                  error={formErrors.databasePassword}
+                  helperText={
+                    formErrors.databasePassword &&
+                    "Database Password must be filled"
+                  }
+                />
               </Grid>
             </Grid>
-            <Box sx={{ mt: 2,display:"flex",justifyContent:"center" }}>
-              <Button type="submit"  variant="contained" color="success">
+            <Box sx={{ mt: 2, display: "flex", justifyContent: "center" }}>
+              <Button type="submit" variant="contained" color="success">
                 Submit
               </Button>
             </Box>
