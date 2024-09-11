@@ -1289,7 +1289,10 @@ export default function EmailJobReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder"
-                                      >#ScheduleStart&Stop
+                                      >#ScheduleStartTime
+                                    </span>
+                                    <span class="tinyMce-placeholder"
+                                      >#ScheduleStopTime
                                     </span>
                                   </h1>
                                 </td>
@@ -1439,7 +1442,10 @@ export default function EmailJobReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder">
-                                      #ActualStart&Stop
+                                      #ActualStartTime
+                                    </span>
+                                    <span class="tinyMce-placeholder">
+                                      #ActualStopTime
                                     </span>
                                   </h1>
                                 </td>

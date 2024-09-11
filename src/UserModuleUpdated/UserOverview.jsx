@@ -13,10 +13,14 @@ import { Column } from "primereact/column";
 import CurrentUserStatus from "../Admin/CurrentUserStatus";
 import { Tag } from "primereact/tag";
 import MyContext from "../taskmaster/MyContext";
-import { styled } from "@mui/material/styles";
+import { styled, useTheme } from "@mui/material/styles";
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import {
+  AppBar,
   Avatar,
   Badge,
+  BottomNavigation,
+  BottomNavigationAction,
   Card,
   Chip,
   Container,
@@ -24,6 +28,7 @@ import {
   Grid,
   IconButton,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 
 import {
@@ -77,6 +82,8 @@ import { InputText } from "primereact/inputtext";
 
 export default function UserOverview() {
   const [rows, setRows] = useState([]);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   // let [visible, setVisible] = useState(false);
   // let [dashBoardVisible, setDashBoardVisible] = useState(false);
   // let [selectedUser, setSelectedUser] = useState({});
@@ -1454,7 +1461,7 @@ export default function UserOverview() {
             </Tooltip>
           </>
           <div style={{ display: "grid", justifyItems: "start" }}>
-            <Typography>{rowData.userName}</Typography>
+            <Typography sx={{fontSize:"0.9rem"}}>{rowData.userName}</Typography>
             {renderAdminButton(rowData)}
           </div>
         </div>
@@ -1463,6 +1470,7 @@ export default function UserOverview() {
   };
 
   return (
+    <>
     <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
       <div className="Admin">
         <Toast ref={toast} style={{ zIndex: "9999" }} />
@@ -1477,6 +1485,8 @@ export default function UserOverview() {
           <DataTable
             value={rows}
             paginator
+            stripedRows
+            showGridlines={isMobile?true:false}
             rows={8}
             rowsPerPageOptions={[8, 15, 25, 50]}
             emptyMessage={
@@ -1491,35 +1501,45 @@ export default function UserOverview() {
             }
             globalFilter={globalFilter}
             header={
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-              >
-                <Typography sx={{ fontWeight: 600 }}>
-                  Edit Existing User
-                </Typography>
-                <div style={{ display: "flex",
-                  alignItems: "center",}}>
-                <CurrentUserStatus
-                  className="currentUserStatus"
-                  usersCount={rows.filter((user) => user.active).length}
-                ></CurrentUserStatus>
-                <div>
-                  <span className="p-input-icon-left">
-                    <i className="pi pi-search" />
-                    <InputText
-                      type="search"
-                      className="p-inputtext-sm"
-                      onInput={(e) => setGlobalFilter(e.target.value)}
-                      placeholder="Keyword Search"
-                    />
-                  </span>
+              <>
+                <div
+                  style={{
+                    display: isMobile ? "" : "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Typography
+                    sx={{ fontWeight: 600, fontSize: isMobile ? "0.8rem" : "" }}
+                  >
+                    Edit Existing User
+                  </Typography>
+                  <div
+                    style={{
+                      display: isMobile ? "grid" : "flex",
+                      alignItems: "center",
+                      justifyItems:"center"
+                    }}
+                  >
+                    <CurrentUserStatus
+                      className="currentUserStatus"
+                      usersCount={rows.filter((user) => user.active).length}
+                    ></CurrentUserStatus>
+                    <div>
+                      <span className="p-input-icon-left">
+                        <i className="pi pi-search" />
+                        <InputText
+                          type="search"
+                          size=""
+                          className="p-inputtext-sm"
+                          onInput={(e) => setGlobalFilter(e.target.value)}
+                          placeholder="Keyword Search"
+                        />
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                </div>
-              </div>
+              </>
             }
             // selectionMode={rowSelectionMode}
             selectionMode={"single"}
@@ -1620,6 +1640,7 @@ export default function UserOverview() {
         {/* <Button style={buttonStyle} label="" onClick={() => setVisible(true)}>
           <i className="pi pi-user-plus"></i>
         </Button> */}
+        {isMobile ||
         <Tooltip title="Add User" placement="top">
           <Fab
             size="large"
@@ -1638,6 +1659,7 @@ export default function UserOverview() {
             ></Badge>
           </Fab>
         </Tooltip>
+        }
         {/* <AddUserDialog
           visible={visible}
           onHideHandler={() => setVisible(false)}
@@ -1677,7 +1699,7 @@ export default function UserOverview() {
         <Dialog
           header="Change Password"
           visible={changePassowordDialogvisible}
-          style={{ width: "50vw" }}
+          style={{ width:isMobile?"95%" :"50vw" }}
           onHide={() => {
             if (!changePassowordDialogvisible) return;
             setChangePasswordData({
@@ -1734,7 +1756,7 @@ export default function UserOverview() {
         {/* TransactionsDialog */}
         <Dialog
           visible={transactionsDialog}
-          style={{ width: "80vw" }}
+          style={{ width:isMobile?"95%" :"50vw" }}
           onHide={() => {
             if (!transactionsDialog) return;
             setTransactionsDialog(false);
@@ -1760,6 +1782,15 @@ export default function UserOverview() {
           </div>
         </Dialog>
       </div>
+     
     </Container>
+    {isMobile &&
+    <AppBar position="fixed" color="primary" sx={{ top: 'auto', bottom: 0 }}>
+    <BottomNavigation showLabels >
+        <BottomNavigationAction label="Add User" onClick={() => navigate("/workflow/userDetails")} icon={<PersonAddIcon color="primary"/>} />
+      </BottomNavigation>
+      </AppBar>
+    }
+    </>
   );
 }

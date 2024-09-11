@@ -190,6 +190,11 @@ background-color: rgb(255, 0, 0) !important;
   padding: 8px 12px; /* Adjust the padding as needed */
   border-radius: 8px;
 }
+.p-inputnumber-buttons-stacked .p-inputnumber-input {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  width: 7rem;
+}
 .toggle-button-active .p-button{
   background-color: #43a047 !important;
   border-color: #43a047 !important;

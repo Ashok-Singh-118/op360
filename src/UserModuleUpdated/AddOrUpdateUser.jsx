@@ -15,11 +15,14 @@ import {
   Card,
   Chip,
   Container,
+  Divider,
   Grid,
   Icon,
   IconButton,
   Tooltip,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { Button as PrimeReactButton } from "primereact/button";
 import { InputNumber } from "primereact/inputnumber";
@@ -115,7 +118,8 @@ export default function AddOrUpdateUser() {
   const navigate = useNavigate();
 
   const [globalFilter, setGlobalFilter] = useState(null);
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const init = async () => {
     console.log("Current Admin : ", current_Admin);
     console.log("Current Tenant : ", tenant);
@@ -270,7 +274,8 @@ export default function AddOrUpdateUser() {
     if (
       userDetails.userId.length === 0 ||
       userDetails.userName.length === 0 ||
-     ( userDetails.phone.toString().length > 0 && userDetails.phone.toString().length !== 10) ||
+      (userDetails.phone.toString().length > 0 &&
+        userDetails.phone.toString().length !== 10) ||
       !userDetails.department ||
       !userDetails.group ||
       userDetails.group.length === 0 ||
@@ -573,7 +578,8 @@ export default function AddOrUpdateUser() {
           .format("YYYY-MM-DD HH:mm:ss.SSS");
     }
 
-    currentUser.department=currentUser.department??createDepartment("","",tenant)
+    currentUser.department =
+      currentUser.department ?? createDepartment("", "", tenant);
 
     console.log("Final User : ", currentUser);
     const success = await saveUser(currentUser);
@@ -1140,21 +1146,30 @@ export default function AddOrUpdateUser() {
         }}
       >
         <TabContext value={tabValue}>
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <IconButton
+          <div style={{ display: "flex", alignItems: "center",padding:"0.5rem"}}>
+            <Chip
+              icon={
+                <HomeIcon
+                  sx={{ cursor: "pointer" }}
+                  onClick={() => {
+                    navigate("/workflow/admin");
+                  }}
+                />
+              }
+              label={<Typography fontWeight="bold" sx={{fontSize:"0.85rem"}}>User Details</Typography>}
+              variant="filled"
               color="info"
-              onClick={() => {
-                navigate("/workflow/admin");
-              }}
-            >
-              <HomeIcon />
-            </IconButton>
-            <Typography fontWeight="bold">User Details</Typography>
+            />
           </div>
+          <Divider />
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-          {userDetails?.userId?.length === 0 && location?.state && <ProgressBar mode="indeterminate" style={{ height: '6px' }}></ProgressBar>}
+            {userDetails?.userId?.length === 0 && location?.state && (
+              <ProgressBar
+                mode="indeterminate"
+                style={{ height: "6px" }}
+              ></ProgressBar>
+            )}
             <TabList>
-            
               <Tab label="User Information" value="1" />
               <Tab label="Authentication" value="2" />
               <Tab label="Page Allocation" value="3" />
@@ -1164,13 +1179,12 @@ export default function AddOrUpdateUser() {
           </Box>
 
           <TabPanel value="1">
-          
             <Container maxWidth="sm" style={{ marginTop: "1.8rem" }}>
               <Grid container spacing={2}>
-                <Grid xs={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>Email Id </Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   <FloatLabel>
                     <InputText
                       id="userId"
@@ -1188,7 +1202,7 @@ export default function AddOrUpdateUser() {
                     {/* <label for="Email Id">Email Id</label> */}
                   </FloatLabel>
                 </Grid>
-                <Grid xs={2}>
+                <Grid  xs={12} sm={12} md={12} lg={2} xl={2}>
                   {!validateEmail(userDetails.userId) && tabValidations && (
                     <small className="p-error">
                       Please enter a valid email address
@@ -1199,10 +1213,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid xs={4}>
+                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Name </Typography>
                 </Grid>
-                <Grid xs={8}>
+                <Grid  xs={12} sm={12} md={12} lg={8} xl={8}>
                   <FloatLabel>
                     <InputText
                       id="phone"
@@ -1224,24 +1238,24 @@ export default function AddOrUpdateUser() {
                 </Grid>
               </Grid>
 
-             
               {/* { 'Hello'+(userDetails.phone.length > 0 && userDetails.phone.length !== 10)+userDetails.phone.toString().length}+{typeof(userDetails.phone)} */}
 
               <br />
               <Grid container spacing={2}>
-                <Grid xs={4}>
+                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>Phone Number </Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
                   <FloatLabel>
-              
-
                     <InputText
                       id="phone"
                       type="text"
                       value={userDetails.phone}
-                     invalid={tabValidations && userDetails.phone.toString().length > 0 && userDetails.phone.toString().length !== 10}
-
+                      invalid={
+                        tabValidations &&
+                        userDetails.phone.toString().length > 0 &&
+                        userDetails.phone.toString().length !== 10
+                      }
                       onChange={(event) => {
                         const inputValue = event.target.value;
                         const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
@@ -1257,21 +1271,21 @@ export default function AddOrUpdateUser() {
                     {/* <label for="phone">Phone Number</label> */}
                   </FloatLabel>
                 </Grid>
-                <Grid xs={2}>
-                  {tabValidations && userDetails.phone.toString().length > 0 && userDetails.phone.toString().length !== 10&& (
-                    <small className="p-error">
-                      10 digits are allowed
-                    </small>
-                  )}
+                <Grid  xs={12} sm={12} md={12} lg={2} xl={2}>
+                  {tabValidations &&
+                    userDetails.phone.toString().length > 0 &&
+                    userDetails.phone.toString().length !== 10 && (
+                      <small className="p-error">10 digits are allowed</small>
+                    )}
                 </Grid>
               </Grid>
 
               <br />
               <Grid container spacing={2}>
-                <Grid xs={4}>
+                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Groups </Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
                   {" "}
                   <MultiSelect
                     // style={{
@@ -1296,13 +1310,14 @@ export default function AddOrUpdateUser() {
                     optionLabel="groupName"
                   />
                 </Grid>
-                <Grid xs={2}>
+                <Grid xs={12} sm={12} md={12} lg={2} xl={2} sx={{display:"flex",justifyContent:"center",margin:isMobile?"0.5rem":""}}>
                   <Tooltip title="Add Group" placement="right">
                     <PrimeReactButton
                       icon="pi pi-plus"
                       rounded
                       text
                       raised
+                      label={isMobile?"Add Group":""}
                       severity="info"
                       onClick={handleGroupDialogOpen}
                       aria-label="Notification"
@@ -1313,10 +1328,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid xs={4}>
+                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Department </Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
                   <Dropdown
                     className="w-full md:w-16rem"
                     showClear
@@ -1345,7 +1360,7 @@ export default function AddOrUpdateUser() {
                     }
                   />
                 </Grid>
-                <Grid xs={2}>
+                <Grid  xs={12} sm={12} md={12} lg={2} xl={2} sx={{display:"flex",justifyContent:"center",margin:isMobile?"0.5rem":""}}>
                   {" "}
                   <Tooltip title="Add Departmant" placement="right">
                     <PrimeReactButton
@@ -1353,6 +1368,7 @@ export default function AddOrUpdateUser() {
                       rounded
                       text
                       raised
+                      label={isMobile?"Add Departmant":""}
                       severity="info"
                       onClick={handleDepartmentDialogOpen}
                       aria-label="Notification"
@@ -1363,10 +1379,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid xs={4}>
+                <Grid  xs={6} sm={6} md={6} lg={4} xl={4}>
                   <Typography>G360 Admin </Typography>
                 </Grid>
-                <Grid xs={8}>
+                <Grid  xs={6} sm={6} md={6} lg={8} xl={8}>
                   <ToggleButton
                     className={`custom-toggle-button ${
                       userDetails.g360Admin
@@ -1389,10 +1405,10 @@ export default function AddOrUpdateUser() {
               </Grid>
               <br />
               <Grid container spacing={2}>
-                <Grid xs={4}>
+                <Grid  xs={6} sm={6} md={6} lg={4} xl={4}>
                   <Typography>Status </Typography>
                 </Grid>
-                <Grid xs={8}>
+                <Grid  xs={6} sm={6} md={6} lg={8} xl={8}>
                   <ToggleButton
                     className={`custom-toggle-button ${
                       userDetails.active
@@ -1851,8 +1867,20 @@ export default function AddOrUpdateUser() {
                                 sortable
                                 body={(rowData) =>
                                   rowData.active ? (
-                                    <PrimeReactButton size="small" rounded raised label="Active" severity="success" />
-                                  ) : <PrimeReactButton size="small"  label="Inactve" severity="danger" />
+                                    <PrimeReactButton
+                                      size="small"
+                                      rounded
+                                      raised
+                                      label="Active"
+                                      severity="success"
+                                    />
+                                  ) : (
+                                    <PrimeReactButton
+                                      size="small"
+                                      label="Inactve"
+                                      severity="danger"
+                                    />
+                                  )
                                 }
                               ></Column>
                             </DataTable>
@@ -2052,6 +2080,7 @@ export default function AddOrUpdateUser() {
                   </Grid>
                   <Grid xs={6}>
                     <InputNumber
+                      
                       value={userDetails.passwordExpiryDuration}
                       onValueChange={(e) => {
                         setUserDetails((prevState) => ({
@@ -2072,8 +2101,8 @@ export default function AddOrUpdateUser() {
           <TabPanel value="3">
             <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
               <Grid container spacing={2}>
-                <Grid xs={5}>
-                  <Typography>OP360 Pages</Typography>
+                <Grid  xs={12} sm={12} md={12} lg={5} xl={5}>
+                  <Typography  sx={{textAlign:isMobile?"center":""}}>OP360 Pages</Typography>
                   <ListBox
                     listStyle={{ height: "250px" }}
                     filter
@@ -2131,9 +2160,9 @@ export default function AddOrUpdateUser() {
                   />
                 </Grid>
                 <Grid xs={2}></Grid>
-                <Grid xs={5}>
+                <Grid  xs={12} sm={12} md={12} lg={5} xl={5} sx={{marginTop:isMobile?"1rem":""}}>
                   <div>
-                    <Typography>G360 Pages</Typography>
+                    <Typography sx={{textAlign:isMobile?"center":""}}>G360 Pages</Typography>
                     <ListBox
                       filter
                       multiple
@@ -2263,7 +2292,7 @@ export default function AddOrUpdateUser() {
               }}
             >
               <div style={{ minWidth: "170px", fontWeight: "bold" }}>Email</div>
-              <div>{userDetails.userId}</div>
+              <div style={{ width:isMobile?"100px":""}}>{userDetails.userId}</div>
             </div>
 
             <div
@@ -2274,9 +2303,9 @@ export default function AddOrUpdateUser() {
               }}
             >
               <div style={{ minWidth: "170px", fontWeight: "bold" }}>
-                UserName
+                User Name
               </div>
-              <div>{userDetails.userName}</div>
+              <div >{userDetails.userName}</div>
             </div>
 
             <div
@@ -2321,7 +2350,7 @@ export default function AddOrUpdateUser() {
                   marginBottom: "5px",
                 }}
               >
-                UserGroups
+                User Groups
               </div>
               <div
                 style={{
@@ -2330,6 +2359,7 @@ export default function AddOrUpdateUser() {
                   flexWrap: "wrap",
                   columnGap: "0.5rem",
                   rowGap: "0.5rem",
+                   width:isMobile?"100px":""
                 }}
               >
                 {userDetails.group.map((page, index) => (
@@ -2367,6 +2397,7 @@ export default function AddOrUpdateUser() {
                   flexWrap: "wrap",
                   columnGap: "0.5rem",
                   rowGap: "0.5rem",
+                  width:isMobile?"100px":""
                 }}
               >
                 {userDetails?.allotedPages?.map((group, index) => (
