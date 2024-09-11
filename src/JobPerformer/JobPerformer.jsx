@@ -258,6 +258,7 @@ const JobPerformer = () => {
       const response = await fetchJobs(userlist);
 
       let data = response.data;
+      console.log("Fetched data in performer:::",JSON.stringify(data))
       setJobData(data);
       const responsejobs = await getLast10JobDetails(userlist);
       setJobDetails(responsejobs);
@@ -367,14 +368,8 @@ const JobPerformer = () => {
             logbook: logbook,
             remarks: activity.remarks,
             activityStatus: activityStatus,
-            activityActualstart:
-              activityActualstart !== null
-                ? getFormattedDateTime(activityActualstart)
-                : "-",
-            activityActualend:
-              activityActualend !== null
-                ? getFormattedDateTime(activityActualend)
-                : "-",
+            activityActualstart:activityActualstart ,
+            activityActualend:activityActualend ,
                 //Datetimes to display in ui
                 scheduledStart: dayjs(scheduledStartTime).format('lll'),
                 scheduledEnd: dayjs(scheduledEndTime).format('lll'),
@@ -774,6 +769,26 @@ const JobPerformer = () => {
                               <TabPanel value="1" sx={{ padding: 0 }}>
                                 <AcitivityDetailTable
                                   tableType={tableType}
+                                  setBadgeValue={setBadgeValue}
+                                  setTableType={setTableType}
+                                  setRenderTrigger={setRenderTrigger}
+                                  renderTrigger={renderTrigger}
+                                  filter={filter}
+                                  setFilter={setFilter}
+                                  activityDetails={enforcedActivityDetails}
+                                  setActivityDetails={
+                                    setEnforcedActivityDetails
+                                  }
+                                  jobDetails={jobData}
+                                  isDisabled={isDisabledButton}
+                                  setDisabled={setDisabledButton}
+                                  uploadFileDisabled={uploadFileDisabled}
+                                  setUploadFileDisabled={setUploadFileDisabled}
+                                />
+                              </TabPanel>
+                              <TabPanel value="2" sx={{ padding: 0 }}>
+                                <AcitivityDetailTable
+                                  tableType={tableType}
                                   setTableType={setTableType}
                                   setBadgeValue={setBadgeValue}
                                   filter={filter}
@@ -789,7 +804,7 @@ const JobPerformer = () => {
                                   setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
-                              <TabPanel value="2" sx={{ padding: 0 }}>
+                              <TabPanel value="3" sx={{ padding: 0 }}>
                                 <AcitivityDetailTable
                                   filter={filter}
                                   tableType={tableType}
@@ -807,7 +822,7 @@ const JobPerformer = () => {
                                   setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
-                              <TabPanel value="3" sx={{ padding: 0 }}>
+                              <TabPanel value="4" sx={{ padding: 0 }}>
                                 <AcitivityDetailTable
                                   tableType={tableType}
                                   setBadgeValue={setBadgeValue}
@@ -827,26 +842,7 @@ const JobPerformer = () => {
                                   setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
-                              <TabPanel value="4" sx={{ padding: 0 }}>
-                                <AcitivityDetailTable
-                                  tableType={tableType}
-                                  setBadgeValue={setBadgeValue}
-                                  setTableType={setTableType}
-                                  setRenderTrigger={setRenderTrigger}
-                                  renderTrigger={renderTrigger}
-                                  filter={filter}
-                                  setFilter={setFilter}
-                                  activityDetails={enforcedActivityDetails}
-                                  setActivityDetails={
-                                    setEnforcedActivityDetails
-                                  }
-                                  jobDetails={jobData}
-                                  isDisabled={isDisabledButton}
-                                  setDisabled={setDisabledButton}
-                                  uploadFileDisabled={uploadFileDisabled}
-                                  setUploadFileDisabled={setUploadFileDisabled}
-                                />
-                              </TabPanel>
+                              
                             </TabContext>
                           </Box>
                         ) : (

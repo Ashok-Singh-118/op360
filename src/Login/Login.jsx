@@ -33,7 +33,7 @@ import {
   login,
   passwordUpdateHandler,
 } from "../helper/AuthService";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -61,7 +61,14 @@ function Login() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
+  const location = useLocation();
+  const urlParams = new URLSearchParams(location.search);
+
   useEffect(() => {
+    const tenantId = urlParams.get("tenant");
+    if (tenantId) {
+      console.log("tenant : ", tenantId);
+    }
     if (sessionStorage.getItem(process.env.REACT_APP_PASSWORD)) {
       setUsername(
         decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID))
@@ -70,18 +77,15 @@ function Login() {
         decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
       );
       // setRemember(true);
-      console.error(
-        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID))
-      );
-      console.error(
-        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
-      );
+      // console.error(decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID)));
+      // console.error(decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD)));
       handleLogin(
         decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID)),
-        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
+        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD)),
+        tenantId
       );
     }
-  }, []);
+  }, [location.search]);
 
   const handleClick = () => {
     setOpen(true);
@@ -94,7 +98,7 @@ function Login() {
     setOpen(false);
   };
 
-  const handleLogin = async (username, password) => {
+  const handleLogin = async (username, password, tenantId) => {
     // event.preventDefault();
     if (!username || !password) {
       handleClick();
@@ -110,7 +114,7 @@ function Login() {
     //       decryptTokenId(sessionStorage.getItem("password"))
     //     )
     //   : await login(username, password);
-    const loggedIn = await login(username, password);
+    const loggedIn = await login(username, password, tenantId);
     let token = "";
     if (loggedIn !== null) {
       setLoggedInUser(loggedIn);
@@ -150,7 +154,7 @@ function Login() {
               data.aliasName.toLowerCase() ===
               loggedIn.workFlowHomePage.toLowerCase()
           )?.pageUrl;
-          console.log("required page::", requiredPage);
+          // console.log("required page::", requiredPage);
           // if (requiredPage) navigate(requiredPage);
           if (
             requiredPage !== undefined &&
@@ -172,7 +176,7 @@ function Login() {
         token = sessionStorage.getItem("token");
       }
       if (token !== null) {
-        console.log("Logged in");
+        // console.log("Logged in");
       } else {
         handleClick();
         setSnackbarText("Failed to login. Check User ID and password");
@@ -250,7 +254,7 @@ function Login() {
               confirmPassword,
               loggedInUser.tenantId
             );
-            console.log("response : : ", response);
+            // console.log("response : : ", response);
             if (response) {
               // navigate("/");
               const allPages = await fetchAllPageDetails();

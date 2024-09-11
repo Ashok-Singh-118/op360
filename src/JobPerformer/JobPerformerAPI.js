@@ -118,12 +118,13 @@ export async function fetchJobs(userlist) {
 }
 export async function updateJobAndActivity(job) {
   try {
+    console.log("Update job activity",job)
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
     const user = sessionStorage.getItem(REACT_APP_USERID);
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
     const response = await axios.put(
-      `${REACT_APP_TASKAPI}/task/addUpdateJobDetails/${tenantid}/${job.task.taskId}`,
+      `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}/${job.task.taskId}`,
       job,
       {
         headers: {
@@ -132,6 +133,7 @@ export async function updateJobAndActivity(job) {
         },
       }
     );
+    console.log("Updated successfully")
     return response;
   } catch (error) {
     console.error("Error in updateJobandActivity:", error);
@@ -155,10 +157,10 @@ export async function updateActivityStatus(job) {
     console.error("Error in updateActivityStatus:", error);
   }
 }
-export async function getJobDetailsBasedOnJobId (jobid)  {
+export async function getJobDetailsBasedOnJobId (jobid,tenantid)  {
   try {
     const response = await axios.get(
-      `${REACT_APP_JOBAPI}/jobperform/getJobDetailsBasedOnJobId/${jobid}`,
+      `${REACT_APP_JOBAPI}/jobperform/getJobDetailsBasedOnJobId/${jobid}/${tenantid}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,

@@ -24,12 +24,13 @@ export const encryptTokenId = (value) => {
   return encrypted;
 };
 
-export const login = async (username, password) => {
+export const login = async (username, password, tenantId) => {
   // console.log(`${AUTH_API}/auth/signin`);
   try {
     const response = await axios.post(`${AUTH_API}/auth/signin`, {
       username,
       password,
+      tenantId,
     });
 
     if (response.status === 200) {
