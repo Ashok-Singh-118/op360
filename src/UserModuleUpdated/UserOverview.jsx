@@ -560,7 +560,7 @@ export default function UserOverview() {
     );
   };
 
-  const header=renderHeader()
+  const header = renderHeader();
 
   const onRowUnselect = (event) => {
     toast.current.show({
@@ -773,15 +773,14 @@ export default function UserOverview() {
     console.log(userTransactions);
 
     if (userTransactions) {
-      const formattedTransactions = userTransactions.map(transaction => {
+      const formattedTransactions = userTransactions.map((transaction) => {
         return {
-            ...transaction,
-            timestamp: dayjs(transaction.timestamp).format('D MMM YY h:mm A') // Formats the timestamp to AM/PM
+          ...transaction,
+          timestamp: dayjs(transaction.timestamp).format("D MMM YY h:mm A"), // Formats the timestamp to AM/PM
         };
-    });
- 
+      });
 
-      console.log('Transactions Data : ', formattedTransactions )
+      console.log("Transactions Data : ", formattedTransactions);
       setTransactionsDialogData(formattedTransactions);
       setTransactionsDialog(true);
     }
@@ -950,8 +949,7 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            
-            {dayjs(oldData?.modifiedOn)?.format('D MMM YY h:mm A') }
+            {dayjs(oldData?.modifiedOn)?.format("D MMM YY h:mm A")}
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -1179,7 +1177,7 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            {dayjs(newData?.modifiedOn)?.format('D MMM YY h:mm A') }
+            {dayjs(newData?.modifiedOn)?.format("D MMM YY h:mm A")}
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -1480,7 +1478,7 @@ export default function UserOverview() {
             value={rows}
             paginator
             rows={8}
-            rowsPerPageOptions={[ 8,15, 25, 50]}
+            rowsPerPageOptions={[8, 15, 25, 50]}
             emptyMessage={
               loader ? (
                 <ProgressBar
@@ -1503,20 +1501,23 @@ export default function UserOverview() {
                 <Typography sx={{ fontWeight: 600 }}>
                   Edit Existing User
                 </Typography>
+                <div style={{ display: "flex",
+                  alignItems: "center",}}>
                 <CurrentUserStatus
                   className="currentUserStatus"
                   usersCount={rows.filter((user) => user.active).length}
                 ></CurrentUserStatus>
                 <div>
-                <span className="p-input-icon-left">
-          <i className="pi pi-search" />
-          <InputText
-            type="search"
-            className="p-inputtext-sm"
-            onInput={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Keyword Search"
-          />
-        </span>
+                  <span className="p-input-icon-left">
+                    <i className="pi pi-search" />
+                    <InputText
+                      type="search"
+                      className="p-inputtext-sm"
+                      onInput={(e) => setGlobalFilter(e.target.value)}
+                      placeholder="Keyword Search"
+                    />
+                  </span>
+                </div>
                 </div>
               </div>
             }
@@ -1534,7 +1535,7 @@ export default function UserOverview() {
             tableStyle={{ fontSize: "0.9rem" }}
           >
             <Column
-            sortable
+              sortable
               header="User Name"
               body={userInfo}
               headerStyle={{
@@ -1550,7 +1551,6 @@ export default function UserOverview() {
               field="userId"
               header="Email ID"
               bodyStyle={{ textAlign: "center" }}
-              
             ></Column>
             {/* <Column
               headerStyle={{ fontSize: "0.8rem" }}
@@ -1596,7 +1596,6 @@ export default function UserOverview() {
             ></Column> */}
 
             <Column
-            
               headerStyle={{
                 fontSize: "0.75rem",
                 width: "12rem",
@@ -1611,7 +1610,6 @@ export default function UserOverview() {
                 fontSize: "0.8rem",
                 width: "8rem",
               }}
-              
               header="Logs"
               bodyStyle={{ textAlign: "center" }}
               body={renderTransactionLogButton}

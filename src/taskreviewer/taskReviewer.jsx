@@ -7,7 +7,7 @@ import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Accordion, AccordionTab } from "primereact/accordion";
 import { Toast } from "primereact/toast";
 import { InputText } from "primereact/inputtext";
-import { Container, Divider, Grid, Paper, Typography } from "@mui/material";
+import { Chip, Container, Divider, Grid, Paper, Typography } from "@mui/material";
 import TaskDetailsDialog from "./TaskDetailsDialog";
 import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
 import { ProgressBar } from "primereact/progressbar";
@@ -280,7 +280,10 @@ export default function TaskReviewer() {
           <Column field="creationTime" header="Creation Time"></Column>
           <Column field="creator" header="Creator"></Column>
           <Column
-            field="hourMinutes"
+            //field="hourMinutes"
+            body={(rowData) => {
+    return <Chip label={rowData.hourMinutes} color="info" />;
+  }}
             style={{ width: "7rem" }}
             header="Total Duration"
           ></Column>
