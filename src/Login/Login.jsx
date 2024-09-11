@@ -68,6 +68,8 @@ function Login() {
     const tenantId = urlParams.get("tenant");
     if (tenantId) {
       console.log("tenant : ", tenantId);
+    } else {
+      console.error("Tenant ID not found in URL");
     }
     if (sessionStorage.getItem(process.env.REACT_APP_PASSWORD)) {
       setUsername(
@@ -378,7 +380,9 @@ function Login() {
                     fullWidth
                     size="medium"
                     sx={{ mb: 3, mt: 2.5 }}
-                    onClick={() => handleLogin(username, password)}
+                    onClick={() =>
+                      handleLogin(username, password, urlParams.get("tenant"))
+                    }
                     autoFocus
                   >
                     Log In

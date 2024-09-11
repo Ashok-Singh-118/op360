@@ -25,6 +25,7 @@ export const encryptTokenId = (value) => {
 };
 
 export const login = async (username, password, tenantId) => {
+  console.log("tenantId while login : ", tenantId);
   // console.log(`${AUTH_API}/auth/signin`);
   try {
     const response = await axios.post(`${AUTH_API}/auth/signin`, {
