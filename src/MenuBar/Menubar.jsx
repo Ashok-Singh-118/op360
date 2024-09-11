@@ -496,9 +496,9 @@ export default function MiniDrawer({ children }) {
       <Box sx={{ marginTop:isMobile? "0": "-45px", zIndex: "300" }}>
         <CssBaseline />
 
-        <AppBar position="fixed" open={open}>
+        <AppBar position="fixed" open={open} sx={{zIndex:500}}>
           {isMobile && (
-            <Toolbar>
+            <Toolbar >
               <IconButton
                 color="inherit"
                 aria-label="open drawer"
@@ -507,7 +507,7 @@ export default function MiniDrawer({ children }) {
               >
                 <MenuIcon />
               </IconButton>
-              <Typography variant="h6" noWrap component="div">
+              <Typography variant="h6" sx={{fontSize:"0.8rem"}} noWrap component="div">
                 Operations 360
               </Typography>
             </Toolbar>
@@ -709,7 +709,10 @@ export default function MiniDrawer({ children }) {
           </div>
         </Drawer>
         )}
-        <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+
+
+        
+        <Box component="main" sx={{ flexGrow: 1, p: isMobile?2:3 }}>
           <DrawerHeader />
           {children}
         </Box>
