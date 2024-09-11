@@ -100,13 +100,15 @@ export default function ActivityDetailTable({
   });
 
   function parseDateTime(dateTimeString) {
-    let [datePart, timePart] = dateTimeString.split(", ");
-    if (timePart === undefined)
-      [datePart, timePart] = dateTimeString.split(" ");
-    const [day, month, year] = datePart.split("-").map(Number);
-    const [hours, minutes, seconds] = timePart.split(":").map(Number);
+    // let [datePart, timePart] = dateTimeString.split(", ");
+    // if (timePart === undefined)
+    //   [datePart, timePart] = dateTimeString.split(" ");
+    // const [day, month, year] = datePart.split("-").map(Number);
+    // const [hours, minutes, seconds] = timePart.split(":").map(Number);
 
-    return new Date(year, month - 1, day, hours, minutes, seconds);
+    // return new Date(year, month - 1, day, hours, minutes, seconds);
+
+    return dateTimeString
   }
 
   async function handleLinkClick(row) {
@@ -137,7 +139,7 @@ export default function ActivityDetailTable({
     localStorage.setItem("location", location.pathname);
     localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid);
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid,tenantId);
     addJobDetailsInLocalStorage(jobdetails);
     navigate("/workflow/LogbookForm");
 
@@ -250,16 +252,20 @@ export default function ActivityDetailTable({
       data.activityActualstart !== "-" && data.activityActualstart !== null
         ? parseDateTime(data.activityActualstart)
         : null;
+        console.log("Start::",startTime)
     let stopTime =
       data.activityActualend !== "-" && data.activityActualend !== null
         ? parseDateTime(data.activityActualend)
         : null;
+        console.log("Start::",startTime)
+        console.log("Stop::",stopTime)
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
     if (data.activityStatus === "Started") stopTime = new Date();
     else startTime = new Date();
     let foundJob = null;
     jobDetails.forEach((job) => {
       if (job.jobID === data.jobid) {
+        console.log("Found job:::::::",job)
         // Filter the activity list to keep only the activity with the matching ID
         const matchingActivity = job.task.activityList
           .map((activity) => {
