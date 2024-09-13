@@ -13,8 +13,11 @@ import { DataTable } from "primereact/datatable";
 import { useLocation, useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
 import {
+  AppBar,
   Avatar,
   Badge,
+  BottomNavigation,
+  BottomNavigationAction,
   Chip,
   Container,
   Divider,
@@ -22,10 +25,12 @@ import {
   Grid,
   Tooltip,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { ProgressBar } from "primereact/progressbar";
-//
+import NoteAddIcon from '@mui/icons-material/NoteAdd';
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
 import "primereact/resources/primereact.min.css"; // Core CSS
@@ -83,6 +88,8 @@ export default function TaskMaster() {
   const [delOpen, setDelOpen] = useState(false);
   const currentPathName = useLocation().pathname;
   // const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   let options = {
     state: {
       task: {},
@@ -399,7 +406,7 @@ export default function TaskMaster() {
   useEffect(() => {
     setAllCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#1c1936",
       color: "white",
@@ -412,7 +419,7 @@ export default function TaskMaster() {
 
     setPublishCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -420,7 +427,7 @@ export default function TaskMaster() {
 
     setPendingCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -428,7 +435,7 @@ export default function TaskMaster() {
 
     setDraftStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -436,7 +443,7 @@ export default function TaskMaster() {
 
     setRejectedCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -878,7 +885,7 @@ export default function TaskMaster() {
       <div
         className="table-header"
         style={{
-          display: "flex",
+          display: isMobile ? "grid" : "flex ",
           justifyContent: "space-between",
           alignItems: "center",
           margin: "0rem 0.8rem",
@@ -964,6 +971,7 @@ export default function TaskMaster() {
               justifyContent: "center",
               textAlign: "center",
               position: "static",
+              flexWrap: isMobile ? "wrap" : "",
             }}
           >
             <Card
@@ -1299,16 +1307,32 @@ export default function TaskMaster() {
               body={(rowData) => <ActionButton rowData={rowData} />}
             />
           </DataTable>
-
+          {isMobile && (
+            <AppBar
+              position="fixed"
+              color="primary"
+              sx={{ top: "auto", bottom: 0 }}
+            >
+              <BottomNavigation showLabels>
+                <BottomNavigationAction
+                  label="Add New Task"
+                  icon={<NoteAddIcon color="primary"/>}
+                  onClick={() => {
+                    setShowCreation(true);
+                  }}
+                />
+              </BottomNavigation>
+            </AppBar>
+          )}
           {/* <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
        activityConnections={activityConnections} activityNodePositions={activityNodePositions} visible={taskDialogVisible} onHide={() => {
-        
-        setTaskDialogVisible(false);
+            
+            setTaskDialogVisible(false);
 
-        setSelectedTask(null);
+            setSelectedTask(null);
 
-        }}
-       updateTaskHandler={updateTaskHandler} logbooks={[]}/>  */}
+            }}
+          updateTaskHandler={updateTaskHandler} logbooks={[]}/>  */}
 
           {/*========/==========THIS IS FOR ADDING A NEW TASK}==========/===========*/}
 
@@ -1324,6 +1348,7 @@ export default function TaskMaster() {
       >
         <i className="pi pi-plus-circle"></i>
       </Button> */}
+      {isMobile ||
           <Tooltip title="Add New Task" placement="top">
             <Fab
               color="primary"
@@ -1346,6 +1371,7 @@ export default function TaskMaster() {
               <AddIcon />
             </Fab>
           </Tooltip>
+      }
           <CustomDialog
             open={delOpen}
             setOpen={setDelOpen}
@@ -1360,20 +1386,20 @@ export default function TaskMaster() {
             snackbarSeverity={snackbarSeverity}
           ></SnackbarComponent>
           {/* <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
-       logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
+            logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
         </Container>
       ) : (
         <>
           {/* <motion.div
            className="box"
-      initial={{ opacity: 0, scale: 0.5 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{
-        duration: 0.8,
-        delay: 0.5,
-        ease: [0, 0.71, 0.2, 1.01]
-      }}
-          > */}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              duration: 0.8,
+              delay: 0.5,
+              ease: [0, 0.71, 0.2, 1.01]
+            }}
+                > */}
           <div class="fadeindown animation-duration-300 ">
             <TaskCreation dbTaskDetails={taskDetails}></TaskCreation>
           </div>

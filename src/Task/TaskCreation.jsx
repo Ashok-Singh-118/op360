@@ -10,6 +10,8 @@ import {
   TextField,
   Tooltip,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import FormHelperText from "@mui/material/FormHelperText";
 import { Card, Container } from "react-bootstrap";
@@ -164,7 +166,8 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [nameError, setNameError] = useState(false);
   const [abbrError, setAbbrError] = useState(false);
   // const debounceTimeout = 300;
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   useEffect(() => {
     const handleBeforeUnload = (event) => {
       // Customize the message to show in the confirmation dialog
@@ -1232,7 +1235,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       <div
         className="table-header"
         style={{
-          display: "flex",
+          display: isMobile?"grid":"flex",
           justifyContent: "space-between",
           alignItems: "center",
           margin: "0rem 0.8rem",
@@ -1742,7 +1745,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     );
   };
   const formGroupStyle = {
-    display: "flex",
+    display: isMobile?"grid":"flex",
     alignItems: "center",
     marginBottom: "1rem",
   };
@@ -1918,7 +1921,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             <div
               style={{
                 background: "white",
-                marginLeft: "4%",
+                marginLeft: isMobile?"":"4%",
                 borderRadius: "1rem",
                 boxShadow:
                   "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
@@ -1928,7 +1931,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                 <div>
                   <div
                     style={{
-                      padding: "0.2rem 1.1rem",
+                      padding:isMobile?"":"0.2rem 1.1rem",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -2266,7 +2269,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ ml:isMobile?0:7 }}>
                                   Task Name
                                 </Typography>
                               </Grid>
@@ -2289,7 +2292,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ml:isMobile?0:7 }}>
                                   Description
                                 </Typography>
                               </Grid>
@@ -2313,7 +2316,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>Approver</Typography>
+                                <Typography sx={{ ml:isMobile?0:7 }}>Approver</Typography>
                               </Grid>
 
                               <Grid
@@ -2323,9 +2326,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography>
-                                  {taskDetails ? taskDetails.reviewer : ""}
-                                </Typography>
+                                <>
+                                  <Chip label={taskDetails ? taskDetails.reviewer : ""}/>
+                                </>
                               </Grid>
                               <Grid
                                 sx={{
@@ -2334,7 +2337,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ ml:isMobile?0:7}}>
                                   Asset Group
                                 </Typography>
                               </Grid>
@@ -2358,7 +2361,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ ml:isMobile?0:7 }}>
                                   Total Duration
                                 </Typography>
                               </Grid>
@@ -2857,7 +2860,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     }
                     visible={assetDlg}
                     maximizable
-                    style={{ width: "50vw" }}
+                    style={{ width:isMobile?"90%":"50vw" }}
                     onHide={() => {
                       if (!assetDlg) return;
                       setAssetDlg(false);
