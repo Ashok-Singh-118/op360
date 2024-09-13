@@ -1035,7 +1035,10 @@ export default function AddOrUpdateUser() {
     return (
       <div
         className="table-header"
-        style={{ display: "flex ", justifyContent: "space-between" }}
+        style={{
+          display: isMobile ? "grid" : "flex ",
+          justifyContent: "space-between",
+        }}
       >
         {/* <h5 className="mx-0 my-1">Groups</h5> */}
 
@@ -1122,6 +1125,7 @@ export default function AddOrUpdateUser() {
           <i className="pi pi-search" />
           <InputText
             type="search"
+            className="p-inputtext-sm"
             onInput={(e) => setGlobalFilter(e.target.value)}
             placeholder="Search.."
           />
@@ -1146,7 +1150,9 @@ export default function AddOrUpdateUser() {
         }}
       >
         <TabContext value={tabValue}>
-          <div style={{ display: "flex", alignItems: "center",padding:"0.5rem"}}>
+          <div
+            style={{ display: "flex", alignItems: "center", padding: "0.5rem" }}
+          >
             <Chip
               icon={
                 <HomeIcon
@@ -1156,7 +1162,11 @@ export default function AddOrUpdateUser() {
                   }}
                 />
               }
-              label={<Typography fontWeight="bold" sx={{fontSize:"0.85rem"}}>User Details</Typography>}
+              label={
+                <Typography fontWeight="bold" sx={{ fontSize: "0.85rem" }}>
+                  User Details
+                </Typography>
+              }
               variant="filled"
               color="info"
             />
@@ -1202,7 +1212,7 @@ export default function AddOrUpdateUser() {
                     {/* <label for="Email Id">Email Id</label> */}
                   </FloatLabel>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={2} xl={2}>
+                <Grid xs={12} sm={12} md={12} lg={2} xl={2}>
                   {!validateEmail(userDetails.userId) && tabValidations && (
                     <small className="p-error">
                       Please enter a valid email address
@@ -1213,10 +1223,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Name </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={8} xl={8}>
+                <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                   <FloatLabel>
                     <InputText
                       id="phone"
@@ -1242,10 +1252,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>Phone Number </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
+                <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   <FloatLabel>
                     <InputText
                       id="phone"
@@ -1271,7 +1281,7 @@ export default function AddOrUpdateUser() {
                     {/* <label for="phone">Phone Number</label> */}
                   </FloatLabel>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={2} xl={2}>
+                <Grid xs={12} sm={12} md={12} lg={2} xl={2}>
                   {tabValidations &&
                     userDetails.phone.toString().length > 0 &&
                     userDetails.phone.toString().length !== 10 && (
@@ -1282,10 +1292,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Groups </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
+                <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   {" "}
                   <MultiSelect
                     // style={{
@@ -1310,14 +1320,25 @@ export default function AddOrUpdateUser() {
                     optionLabel="groupName"
                   />
                 </Grid>
-                <Grid xs={12} sm={12} md={12} lg={2} xl={2} sx={{display:"flex",justifyContent:"center",margin:isMobile?"0.5rem":""}}>
+                <Grid
+                  xs={12}
+                  sm={12}
+                  md={12}
+                  lg={2}
+                  xl={2}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    margin: isMobile ? "0.5rem" : "",
+                  }}
+                >
                   <Tooltip title="Add Group" placement="right">
                     <PrimeReactButton
                       icon="pi pi-plus"
                       rounded
                       text
                       raised
-                      label={isMobile?"Add Group":""}
+                      label={isMobile ? "Add Group" : ""}
                       severity="info"
                       onClick={handleGroupDialogOpen}
                       aria-label="Notification"
@@ -1328,10 +1349,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Department </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
+                <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   <Dropdown
                     className="w-full md:w-16rem"
                     showClear
@@ -1360,7 +1381,18 @@ export default function AddOrUpdateUser() {
                     }
                   />
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={2} xl={2} sx={{display:"flex",justifyContent:"center",margin:isMobile?"0.5rem":""}}>
+                <Grid
+                  xs={12}
+                  sm={12}
+                  md={12}
+                  lg={2}
+                  xl={2}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    margin: isMobile ? "0.5rem" : "",
+                  }}
+                >
                   {" "}
                   <Tooltip title="Add Departmant" placement="right">
                     <PrimeReactButton
@@ -1368,7 +1400,7 @@ export default function AddOrUpdateUser() {
                       rounded
                       text
                       raised
-                      label={isMobile?"Add Departmant":""}
+                      label={isMobile ? "Add Departmant" : ""}
                       severity="info"
                       onClick={handleDepartmentDialogOpen}
                       aria-label="Notification"
@@ -1379,10 +1411,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={6} sm={6} md={6} lg={4} xl={4}>
+                <Grid xs={6} sm={6} md={6} lg={4} xl={4}>
                   <Typography>G360 Admin </Typography>
                 </Grid>
-                <Grid  xs={6} sm={6} md={6} lg={8} xl={8}>
+                <Grid xs={6} sm={6} md={6} lg={8} xl={8}>
                   <ToggleButton
                     className={`custom-toggle-button ${
                       userDetails.g360Admin
@@ -1405,10 +1437,10 @@ export default function AddOrUpdateUser() {
               </Grid>
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={6} sm={6} md={6} lg={4} xl={4}>
+                <Grid xs={6} sm={6} md={6} lg={4} xl={4}>
                   <Typography>Status </Typography>
                 </Grid>
-                <Grid  xs={6} sm={6} md={6} lg={8} xl={8}>
+                <Grid xs={6} sm={6} md={6} lg={8} xl={8}>
                   <ToggleButton
                     className={`custom-toggle-button ${
                       userDetails.active
@@ -1603,7 +1635,7 @@ export default function AddOrUpdateUser() {
                   (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
                 }
                 visible={isDialogOpen}
-                // style={{ width: "90vw" }}
+                style={{ width: isMobile ? "95%" : "55vw" }}
                 onHide={() => {
                   setIsDialogOpen(false);
                   // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
@@ -1621,10 +1653,23 @@ export default function AddOrUpdateUser() {
                   <div>
                     <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
                       <Grid container spacing={2}>
-                        <Grid xs={4}>
-                          <div id="edit-group">
-                            <br />
-                            {/* {updateGroupValue.groupName}
+                        <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
+                          <div
+                            id="edit-group"
+                            style={{
+                              boxShadow: "5px 5px 5px #f4ecec",
+                              marginBottom: isMobile?"1rem":0,
+                              borderRadius: "1rem",
+                              border: "1px solid #e9e3e3",
+                              display:"grid",
+                              justifyItems:"center",
+                              padding:"0.5rem 0",
+                              marginRight:isMobile?"":"0.7rem"
+                            }}
+                          >
+                            <>
+                              <br />
+                              {/* {updateGroupValue.groupName}
                         <Dropdown
                           value={allGroupMap.find(
                             (data) => data.groupId === updateGroupValue.groupId
@@ -1645,174 +1690,179 @@ export default function AddOrUpdateUser() {
                           optionLabel="groupName"
                         /> */}
 
-                            {/* <br /> */}
-                            {/* <br /> */}
-                            <FloatLabel>
-                              <InputText
-                                id="groupId"
-                                // type="number"
-                                value={newGroup.groupId}
-                                onChange={(event) => {
-                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    groupId: event.target.value,
-                                  }));
-                                }}
-                                invalid={dataAlreadyExists.group}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="groupId">Group Id</label>
-                            </FloatLabel>
-                            <br />
-                            <br />
-                            <FloatLabel>
-                              <InputText
-                                id="groupName"
-                                // type="number"
-                                value={newGroup.groupName}
-                                onChange={(event) => {
-                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    groupName: event.target.value,
-                                  }));
-                                }}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="groupName">Group Name</label>
-                            </FloatLabel>
-                            <br />
-                            <br />
-                            <FloatLabel>
-                              <InputText
-                                id="homePage"
-                                // type="number"
-                                value={newGroup.homePage}
-                                onChange={(event) => {
-                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    homePage: event.target.value,
-                                  }));
-                                }}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="homePage">HomePage</label>
-                            </FloatLabel>
-                            <br />
-                            <br />
-                            <FloatLabel>
-                              <InputText
-                                id="phoneNumber"
-                                type="text"
-                                value={newGroup.phoneNumber}
-                                onChange={(event) => {
-                                  const inputValue = event.target.value;
-                                  const numericValue = inputValue.replace(
-                                    /\D/g,
-                                    ""
-                                  ); // Remove non-numeric characters
-                                  const formattedValue = numericValue.slice(
-                                    0,
-                                    10
-                                  ); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    phoneNumber: formattedValue,
-                                  }));
-                                }}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="phoneNumber">Phone Number</label>
-                            </FloatLabel>
-                            <br />
-                            <div
-                              style={{
-                                margin: 0,
-                                paddingBottom: "5px",
-                                fontSize: ".9rem",
-                              }}
-                            >
-                              Status
-                            </div>
-                            <ToggleButton
-                              // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-                              // style={{background:'red !important'}}
-                              // style={inactiveStyle}
-                              onLabel="Active"
-                              offLabel="Inactive"
-                              onIcon="pi pi-check"
-                              offIcon="pi pi-times"
-                              checked={newGroup.active}
-                              onChange={(e) => {
-                                setNewGroup((prevState) => ({
-                                  ...prevState,
-                                  active: e.value,
-                                }));
-                              }}
-                            />
-                            <br />
-                            <br />
-                            <center>
-                              {editMode && (
-                                <Button
-                                  variant="contained"
-                                  color="success"
-                                  onClick={handleGroupSave}
-                                  disabled={
-                                    newGroup.groupId.length === 0 ||
-                                    newGroup.groupName.length === 0
-                                  }
-                                >
-                                  Add
-                                </Button>
-                              )}
-                              {!editMode && (
-                                <IconButton onClick={resetGrouporDepartment}>
-                                  <ReplayIcon />
-                                </IconButton>
-                              )}
-
-                              {!editMode && (
-                                <Button
-                                  variant="contained"
-                                  color="success"
-                                  onClick={updateGroupRow}
-                                >
-                                  Update
-                                </Button>
-                              )}
-
-                              {!editMode && (
-                                <Button
-                                  variant="contained"
-                                  color="error"
-                                  onClick={() => {
-                                    setConfirmDialog(true);
+                              {/* <br /> */}
+                              {/* <br /> */}
+                              <FloatLabel>
+                                <InputText
+                                className="w-5rem"
+                                  id="groupId"
+                                  // type="number"
+                                  value={newGroup.groupId}
+                                  onChange={(event) => {
+                                    // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      groupId: event.target.value,
+                                    }));
                                   }}
-                                >
-                                  Delete
-                                </Button>
-                              )}
-                            </center>
+                                  invalid={dataAlreadyExists.group}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="groupId">Group Id</label>
+                              </FloatLabel>
+                              <br />
+                              <br />
+                              <FloatLabel>
+                                <InputText
+                                  id="groupName"
+                                  // type="number"
+                                  value={newGroup.groupName}
+                                  onChange={(event) => {
+                                    // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      groupName: event.target.value,
+                                    }));
+                                  }}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="groupName">Group Name</label>
+                              </FloatLabel>
+                              <br />
+                              <br />
+                              <FloatLabel>
+                                <InputText
+                                  id="homePage"
+                                  // type="number"
+                                  value={newGroup.homePage}
+                                  onChange={(event) => {
+                                    // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      homePage: event.target.value,
+                                    }));
+                                  }}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="homePage">HomePage</label>
+                              </FloatLabel>
+                              <br />
+                              <br />
+                              <FloatLabel>
+                                <InputText
+                                  id="phoneNumber"
+                                  type="text"
+                                  value={newGroup.phoneNumber}
+                                  onChange={(event) => {
+                                    const inputValue = event.target.value;
+                                    const numericValue = inputValue.replace(
+                                      /\D/g,
+                                      ""
+                                    ); // Remove non-numeric characters
+                                    const formattedValue = numericValue.slice(
+                                      0,
+                                      10
+                                    ); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      phoneNumber: formattedValue,
+                                    }));
+                                  }}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="phoneNumber">Phone Number</label>
+                              </FloatLabel>
+                              <br />
+                              <div
+                                style={{
+                                  margin: 0,
+                                  paddingBottom: "5px",
+                                  fontSize: ".9rem",
+                                }}
+                              >
+                                Status
+                              </div>
+                              <ToggleButton
+                                // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                                // style={{background:'red !important'}}
+                                // style={inactiveStyle}
+                                className="activeBtn"
+                                onLabel="Active"
+                                offLabel="Inactive"
+                                // onIcon="pi pi-check"
+                                // offIcon="pi pi-times"
+                                checked={newGroup.active}
+                                onChange={(e) => {
+                                  setNewGroup((prevState) => ({
+                                    ...prevState,
+                                    active: e.value,
+                                  }));
+                                }}
+                              />
+                              <br />
+                              
+                              <center>
+                                {editMode && (
+                                  <Button
+                                    variant="contained"
+                                    color="success"
+                                    onClick={handleGroupSave}
+                                    disabled={
+                                      newGroup.groupId.length === 0 ||
+                                      newGroup.groupName.length === 0
+                                    }
+                                  >
+                                    Add
+                                  </Button>
+                                )}
+                                {!editMode && (
+                                  <IconButton onClick={resetGrouporDepartment}>
+                                    <ReplayIcon />
+                                  </IconButton>
+                                )}
+
+                                {!editMode && (
+                                  <Button
+                                    variant="contained"
+                                    color="success"
+                                    onClick={updateGroupRow}
+                                  >
+                                    Update
+                                  </Button>
+                                )}
+
+                                {!editMode && (
+                                  <Button
+                                    variant="contained"
+                                    color="error"
+                                    onClick={() => {
+                                      setConfirmDialog(true);
+                                    }}
+                                  >
+                                    Delete
+                                  </Button>
+                                )}
+                              </center>
+                            </>
                           </div>
                         </Grid>
-                        <Grid xs={8}>
+                        <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                           <div id="group-table">
                             <DataTable
                               paginator
                               rows={5}
                               rowsPerPageOptions={[5, 10, 25, 50]}
-                              className="UserInfoTableStyle dataTableStyle"
+                              stripedRows
+                              showGridlines={isMobile?true:false}
+                              className="UserInfoTableStyle dataTableStyle HeaderColor"
                               value={allGroupMap}
                               removableSort
                               header={header}
@@ -1847,8 +1897,9 @@ export default function AddOrUpdateUser() {
                                 sortable
                               ></Column>
                               <Column
-                                field="groupName"
+                                //field="groupName"
                                 header="Group Name"
+                                body={(rowData) =><Chip label={rowData.groupName}/>}
                                 sortable
                               ></Column>
                               <Column
@@ -2080,7 +2131,6 @@ export default function AddOrUpdateUser() {
                   </Grid>
                   <Grid xs={6}>
                     <InputNumber
-                      
                       value={userDetails.passwordExpiryDuration}
                       onValueChange={(e) => {
                         setUserDetails((prevState) => ({
@@ -2101,8 +2151,10 @@ export default function AddOrUpdateUser() {
           <TabPanel value="3">
             <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={5} xl={5}>
-                  <Typography  sx={{textAlign:isMobile?"center":""}}>OP360 Pages</Typography>
+                <Grid xs={12} sm={12} md={12} lg={5} xl={5}>
+                  <Typography sx={{ textAlign: isMobile ? "center" : "" }}>
+                    OP360 Pages
+                  </Typography>
                   <ListBox
                     listStyle={{ height: "250px" }}
                     filter
@@ -2160,9 +2212,18 @@ export default function AddOrUpdateUser() {
                   />
                 </Grid>
                 <Grid xs={2}></Grid>
-                <Grid  xs={12} sm={12} md={12} lg={5} xl={5} sx={{marginTop:isMobile?"1rem":""}}>
+                <Grid
+                  xs={12}
+                  sm={12}
+                  md={12}
+                  lg={5}
+                  xl={5}
+                  sx={{ marginTop: isMobile ? "1rem" : "" }}
+                >
                   <div>
-                    <Typography sx={{textAlign:isMobile?"center":""}}>G360 Pages</Typography>
+                    <Typography sx={{ textAlign: isMobile ? "center" : "" }}>
+                      G360 Pages
+                    </Typography>
                     <ListBox
                       filter
                       multiple
@@ -2292,7 +2353,9 @@ export default function AddOrUpdateUser() {
               }}
             >
               <div style={{ minWidth: "170px", fontWeight: "bold" }}>Email</div>
-              <div style={{ width:isMobile?"100px":""}}>{userDetails.userId}</div>
+              <div style={{ width: isMobile ? "100px" : "" }}>
+                <Chip size="medium" label={userDetails.userId} />
+              </div>
             </div>
 
             <div
@@ -2305,7 +2368,7 @@ export default function AddOrUpdateUser() {
               <div style={{ minWidth: "170px", fontWeight: "bold" }}>
                 User Name
               </div>
-              <div >{userDetails.userName}</div>
+              <div>{userDetails.userName}</div>
             </div>
 
             <div
@@ -2359,7 +2422,7 @@ export default function AddOrUpdateUser() {
                   flexWrap: "wrap",
                   columnGap: "0.5rem",
                   rowGap: "0.5rem",
-                   width:isMobile?"100px":""
+                  width: isMobile ? "100px" : "",
                 }}
               >
                 {userDetails.group.map((page, index) => (
@@ -2397,7 +2460,7 @@ export default function AddOrUpdateUser() {
                   flexWrap: "wrap",
                   columnGap: "0.5rem",
                   rowGap: "0.5rem",
-                  width:isMobile?"100px":""
+                  width: isMobile ? "100px" : "",
                 }}
               >
                 {userDetails?.allotedPages?.map((group, index) => (
@@ -2475,6 +2538,7 @@ export default function AddOrUpdateUser() {
               <Button
                 variant="contained"
                 startIcon={<SaveIcon />}
+                sx={{ borderRadius: "2rem" }}
                 color="success"
                 onClick={handleSaveOrUpdateUser}
                 // disabled={tabValue === "1"}
