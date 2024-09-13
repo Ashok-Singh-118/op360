@@ -38,7 +38,11 @@ import TaskCreation from "./TaskCreation";
 import { motion } from "framer-motion";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import CustomDialog from "../components/shared/dialog/dialog.component";
-import { CheckTaskIdExists, deleteATask } from "./TaskAPI";
+import {
+  CheckTaskIdExists,
+  deleteATask,
+  getActivityConnections,
+} from "./TaskAPI";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 export default function TaskMaster() {
@@ -133,12 +137,10 @@ export default function TaskMaster() {
         },
       };
       const tenantId = getTenantID();
-      console.log(
-        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`
-      );
+      console.log(`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`);
 
       await fetch(
-        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`,
+        `${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -300,22 +302,18 @@ export default function TaskMaster() {
     };
 
     const fetchAllActivityConnections = async () => {
-      await fetch(
-        `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          setActivityConnections(data.payload);
-
-          // if (options.state) options.state.activityConnections = data.payload;
-
-          console.log(data);
-
-          console.log(data.payload);
-
-          if (options && options.state) options.state.edges = data.payload;
-        });
+      // const tenantId = getTenantID();
+      // await fetch(
+      //   `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`,
+      //   options
+      // )
+      //   .then((resp) => resp.json())
+      //   .then((data) => {
+      //     setActivityConnections(data);
+      //     // if (options.state) options.state.activityConnections = data.payload;
+      //     console.log("Connections : ", data);
+      //     if (options && options.state) options.state.edges = data;
+      //   });
       // .catch(e => navigate('/'));
     };
 
@@ -332,17 +330,16 @@ export default function TaskMaster() {
     };
 
     const fetchAllNodePositions = async () => {
-      if (selectedTask)
-        await fetch(
-          `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityNodePositionsByTaskId?taskId=${selectedTask.taskId}`,
-          options
-        )
-          .then((resp) => resp.json())
-          .then((data) => {
-            setActivityNodePositions(data.payload);
-
-            console.log(data.payload);
-          });
+      // if (selectedTask)
+      //   await fetch(
+      //     `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityNodePositionsByTaskId?taskId=${selectedTask.taskId}`,
+      //     options
+      //   )
+      //     .then((resp) => resp.json())
+      //     .then((data) => {
+      //       setActivityNodePositions(data.payload);
+      //       console.log(data.payload);
+      //     });
       // .catch(e => navigate('/'));
     };
 
@@ -811,39 +808,10 @@ export default function TaskMaster() {
 
   useEffect(() => {
     const fetchAllActivityConnections = (taskId) => {
-      const option = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
-
-      const fetchActivityConnections = async () => {
-        console.log(selectedTask);
-
-        if (selectedTask && selectedTask.taskId) {
-          await fetch(
-            `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`,
-            option
-          )
-            .then((resp) => resp.json())
-            .then((data) => {
-              setActivityConnections(data.payload);
-
-              console.log(data);
-
-              console.log(data.payload);
-
-              console.log(data.payload);
-
-              console.log(activityConnections);
-            });
-          // .catch(e => navigate('/'));
-        }
-      };
-
-      fetchActivityConnections();
+      if (selectedTask && selectedTask.taskId) {
+        const data = getActivityConnections(selectedTask.taskId);
+        setActivityConnections(data);
+      }
     };
 
     fetchAllActivityConnections();

@@ -7,7 +7,7 @@ import ActivityDetails from "../taskmaster/ActivityDetails";
 import { Accordion, AccordionTab } from "primereact/accordion";
 import { Toast } from "primereact/toast";
 import { InputText } from "primereact/inputtext";
-import { Chip, Container, Divider, Grid, Paper, Typography } from "@mui/material";
+import { Container, Divider, Grid, Paper, Typography } from "@mui/material";
 import TaskDetailsDialog from "./TaskDetailsDialog";
 import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
 import { ProgressBar } from "primereact/progressbar";
@@ -48,8 +48,8 @@ export default function TaskReviewer() {
         },
       };
       const REACT_APP_USERID = process.env.REACT_APP_USERID;
-     const finalReview= await fetch(
-        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`,
+      const finalReview = await fetch(
+        `${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -69,7 +69,7 @@ export default function TaskReviewer() {
                 )
               : [];
 
-          console.log("my Data : ",filteredTask);
+          console.log("my Data : ", filteredTask);
 
           setAllTasks(filteredTask);
           setDataLoading(false);
@@ -99,7 +99,7 @@ export default function TaskReviewer() {
     const fetchAllActivityConnections = async () => {
       const tenantId = getTenantID();
       await fetch(
-        `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}&tenantId=${tenantId}`,
+        `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${selectedTask.taskId}/${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -280,10 +280,7 @@ export default function TaskReviewer() {
           <Column field="creationTime" header="Creation Time"></Column>
           <Column field="creator" header="Creator"></Column>
           <Column
-            //field="hourMinutes"
-            body={(rowData) => {
-    return <Chip label={rowData.hourMinutes} color="info" />;
-  }}
+            field="hourMinutes"
             style={{ width: "7rem" }}
             header="Total Duration"
           ></Column>

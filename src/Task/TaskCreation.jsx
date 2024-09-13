@@ -230,6 +230,8 @@ export default function TaskCreation({ dbTaskDetails }) {
             },
           }));
 
+          console.log("linksData : ", linksData);
+
           setEdges(linksData);
         }
       }
@@ -356,7 +358,9 @@ export default function TaskCreation({ dbTaskDetails }) {
           value: logbook.formName,
         }));
 
-        setSelectedLogbooks(options.map((option) => option.value));
+        // setSelectedLogbooks(
+        //   options.map((option) => (option.value ? option.value : ""))
+        // );
         setLogbookOptions(options);
         setLoading(false);
       }
@@ -1058,11 +1062,11 @@ export default function TaskCreation({ dbTaskDetails }) {
       apiStatus !== null &&
       apiStatus !== undefined &&
       apiStatus !== "" &&
-      apiStatus === 200 &&
+      (apiStatus === 200 || apiStatus === 201) &&
       apiStatus1 !== null &&
       apiStatus1 !== undefined &&
       apiStatus1 !== "" &&
-      apiStatus1 === 200
+      (apiStatus1 === 200 || apiStatus1 === 201)
     ) {
       setSnackbarOpen(true);
       setSnackbarText("Acvities Saved Successfully");
@@ -1157,6 +1161,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setsnackbarSeverity("success");
       // setSelectedAssetGroup("");
       setSelectedLogbooks("");
+      setSelectedGroups();
       setSelectedNode(null);
 
       return;
@@ -1179,25 +1184,34 @@ export default function TaskCreation({ dbTaskDetails }) {
       }
     }
 
-    const userGroup = assetLogbookData.some((asset) =>
-      (asset.groups?.trim() === selectedGroups?.trim()) === undefined ||
-      selectedGroups?.trim() === null
-        ? ""
-        : selectedLogbooks?.trim()
+    const userGroup = assetLogbookData?.some(
+      (asset) => asset?.groups?.trim() === selectedGroups?.trim()
     );
+    console.log("My Group : ", userGroup);
 
-    const logbookExists = assetLogbookData.some(
-      (asset) =>
-        asset.logbook?.trim() ===
-        (selectedLogbooks?.trim() === undefined ||
-        selectedLogbooks?.trim() === null
+    const logbookExists = assetLogbookData?.some((asset) => {
+      console.log("asset.logbook:", asset?.logbook);
+
+      return (
+        (asset?.logbook === undefined || asset?.logbook === null
           ? ""
-          : selectedLogbooks?.trim())
-    );
+          : asset?.logbook) ===
+        (selectedLogbooks === undefined || selectedLogbooks === null
+          ? ""
+          : selectedLogbooks)
+      );
+    });
+
+    console.log("My Logbook : ", logbookExists);
+    console.log("My selected Logbook : ", selectedLogbooks);
+    console.log("My Asset Logbook Data : ", assetLogbookData);
+
     if (userGroup) {
       if (logbookExists) {
         setAssetLogbookData([...assetLogbookData, newAssetLogbook]);
-
+        setSelectedLogbooks("");
+        setSelectedGroups();
+        setSelectedNode(null);
         setSnackbarOpen(true);
         setSnackbarText("Added successfully");
         setsnackbarSeverity("success");
@@ -1349,7 +1363,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
       const newActivity = {
         taskId: taskDetails.taskId,
-        activityAbrv: activityAbbr,
+        actAbrv: activityAbbr,
         activityId: newNode.id,
         activityName: newNode.data.label,
         xPos: newNode.position.x,
@@ -1377,6 +1391,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             : activityGroups === ""
             ? ""
             : activityGroups?.join(),
+        activityUserGroupList: activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1579,7 +1594,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
       const updatedActivity = {
         taskId: taskDetails.taskId,
-        activityAbrv: activityAbbr,
+        actAbrv: activityAbbr,
         activityId: selectedNodeId,
         activityName: activityName,
         xPos: tempNode !== null ? tempNode.position.x : 0,
@@ -1605,6 +1620,7 @@ export default function TaskCreation({ dbTaskDetails }) {
           activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
             : activityGroups?.join(),
+        activityUserGroupList: activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -2429,6 +2445,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Column
                                   field="duration"
                                   header="Duration(Minutes)"
+                                  sortable
+                                  //style={{ width: "25%" }}
+                                />
+                                <Column
+                                  field="buffer"
+                                  header="Buffer(Minutes)"
                                   sortable
                                   //style={{ width: "25%" }}
                                 />

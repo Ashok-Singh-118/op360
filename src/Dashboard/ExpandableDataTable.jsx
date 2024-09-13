@@ -167,6 +167,10 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     // console.log(jobId);
     return (
       <Chip
+        disabled={
+          rowData.actvityStatus.toLowerCase() === "Not Started".toLowerCase() ||
+          rowData.actvityStatus.toLowerCase() === "Started".toLowerCase()
+        }
         style={{ cursor: "pointer" }}
         onClick={() => onActivityNameClick(rowData, jobId)}
         // variant="outlined"
@@ -260,10 +264,11 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           <Chip
             size="small"
             style={{ cursor: "pointer" }}
-            // disabled={
-            //   rowData.actvityStatus.toLowerCase() ===
-            //   "Not Started".toLowerCase()
-            // }
+            disabled={
+              rowData.actvityStatus.toLowerCase() ===
+                "Not Started".toLowerCase() ||
+              rowData.actvityStatus.toLowerCase() === "Started".toLowerCase()
+            }
             variant="outlined"
             color="info"
             onClick={() => onLogbookClick(rowData, jobId)}

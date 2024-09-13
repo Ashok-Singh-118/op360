@@ -67,9 +67,10 @@ export default function TaskDetailsDialog(props) {
   };
   const fetchUpdateTaskStatus = async (task) => {
     console.log("Calling Inside the Update : ");
+    const tenantId = getTenantID();
     try {
       const response = await fetch(
-        `${process.env.REACT_APP_TASKAPI}/tasks/updateTaskStatus`,
+        `${process.env.REACT_APP_TASKAPI}/task/updateStatusOrRemarks/${tenantId}`,
         {
           method: "PUT",
           headers: {

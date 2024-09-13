@@ -118,7 +118,7 @@ export async function getTasksToReviewCount() {
   
   try {
     const response = await fetch(
-      `${REACT_APP_TASKAPI}/tasks/alltasks?tenantId=` +
+      `${REACT_APP_TASKAPI}/task/alltask/` +
         decryptTokenId(sessionStorage.getItem(REACT_APP_TENANTID)),
       options
     );

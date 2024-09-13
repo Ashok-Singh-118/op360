@@ -51,7 +51,7 @@ export default function ActivityDetails(props) {
     setActivityUpdated,
     edgesUpdatable,
     connections,
-    setConnections
+    setConnections,
   } = props;
 
   console.log(task);
@@ -59,10 +59,11 @@ export default function ActivityDetails(props) {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
-//==================CREATING NODES AND EDGES OUT OF ACTIVITIES=======================//
+  //==================CREATING NODES AND EDGES OUT OF ACTIVITIES=======================//
 
   useEffect(() => {
     if (task && task.activityList) {
+      console.log("My Activity ", task.activityList);
       const initialNodes = task.activityList
         ? task.activityList.map((activity) => {
             if (activity) {
@@ -73,7 +74,8 @@ export default function ActivityDetails(props) {
                   y: Number(activity.yPos),
                 },
                 data: {
-                  label: activity.actAbrv + " (" + activity.duration + " mins)",
+                  label:
+                    activity.activityName + " (" + activity.duration + " mins)",
                 },
               };
             } else return null;
@@ -109,143 +111,141 @@ export default function ActivityDetails(props) {
     console.log(edges);
   }, [task]);
 
-
   //===================ADDING NODE POSITIONS AND CONNECTIONS================//
 
-  useEffect(() => {
-    let edgesData = [];
+  useEffect(
+    () => {
+      let edgesData = [];
 
-    console.log(edges);
+      console.log(edges);
 
-    if (edges) {
-      edgesData = edges.map((edge) => {
-        let source = [];
-        let target = [];
+      if (edges) {
+        edgesData = edges.map((edge) => {
+          let source = [];
+          let target = [];
 
-        if (task && task.activityList) {
-          source = task.activityList.filter(
-            (activity) => activity.activityId === edge.source
+          if (task && task.activityList) {
+            source = task.activityList.filter(
+              (activity) => activity.activityId === edge.source
+            );
+
+            if (source && source.length) source = source[0];
+          }
+
+          target = task.activityList.filter(
+            (activity) => activity.activityId === edge.target
           );
 
-          if (source && source.length) source = source[0];
-        }
+          if (target && target.length) target = target[0];
 
-        target = task.activityList.filter(
-          (activity) => activity.activityId === edge.target
-        );
-
-        if (target && target.length) target = target[0];
-
-        return {
-          taskId: task.taskId,
-          source: source.activityAbrv,
-          sourceId: edge.source,
-          target: target.activityAbrv,
-          targetId: edge.target,
-        };
-      });
-
-      console.log(edgesData);
-
-      // if(edgesData){
-
-      //   let sourceList = edgesData.map(edgesData => edgesData.source);
-
-      //   let targetList = edgesData.map(edgesData => edgesData.target);
-
-      //   let activityIdList = [];
-
-      //   if(task && task.activityList) {
-
-      //       task.activityList.forEach(activity => {
-
-      //           if((task.activityList.length > 1) && !sourceList.includes(activity) && !targetList.includes(activity)){
-
-      //             alert('all activities should be connected');
-
-      //             return;
-      //           }
-
-      //       });
-
-      //   }
-
-      // }
-
-      // if (typeof addConnections === "function" && edgesData.length) {
-      //   addConnections(edgesData);
-      // }
-    }
-
-    let nodesData = [];
-
-    if (nodes) {
-      nodes.forEach((node) => {
-        nodesData.push({
-          taskId: task.taskId,
-          activityId: node.id,
-          posX: node.position.x,
-          posY: node.position.y,
+          return {
+            taskId: task.taskId,
+            source: source.activityAbrv,
+            sourceId: edge.source,
+            target: target.activityAbrv,
+            targetId: edge.target,
+          };
         });
-      });
 
-      console.log(nodesData);
+        console.log(edgesData);
 
-      if (typeof setActivityNodePositions === "function")
-        setActivityNodePositions(nodesData);
+        // if(edgesData){
 
-      // if (typeof setNodeDataCreated === "function")
+        //   let sourceList = edgesData.map(edgesData => edgesData.source);
+
+        //   let targetList = edgesData.map(edgesData => edgesData.target);
+
+        //   let activityIdList = [];
+
+        //   if(task && task.activityList) {
+
+        //       task.activityList.forEach(activity => {
+
+        //           if((task.activityList.length > 1) && !sourceList.includes(activity) && !targetList.includes(activity)){
+
+        //             alert('all activities should be connected');
+
+        //             return;
+        //           }
+
+        //       });
+
+        //   }
+
+        // }
+
+        // if (typeof addConnections === "function" && edgesData.length) {
+        //   addConnections(edgesData);
+        // }
+      }
+
+      let nodesData = [];
+
+      if (nodes) {
+        nodes.forEach((node) => {
+          nodesData.push({
+            taskId: task.taskId,
+            activityId: node.id,
+            posX: node.position.x,
+            posY: node.position.y,
+          });
+        });
+
+        console.log(nodesData);
+
+        if (typeof setActivityNodePositions === "function")
+          setActivityNodePositions(nodesData);
+
+        // if (typeof setNodeDataCreated === "function")
         // setNodeDataCreated(!nodeDataCreated);
-    }
-  },
-  //  [nextButtonClicked,nodes]
-   [nextButtonClicked]
+      }
+    },
+    //  [nextButtonClicked,nodes]
+    [nextButtonClicked]
   );
 
+  //     useEffect(() => {
 
-//     useEffect(() => {
+  //       let edgesData = [];
 
-//       let edgesData = [];
+  //     console.log(edges);
 
-//     console.log(edges);
+  //     if (edges) {
+  //       edgesData = edges.map((edge) => {
+  //         let source = [];
+  //         let target = [];
 
-//     if (edges) {
-//       edgesData = edges.map((edge) => {
-//         let source = [];
-//         let target = [];
+  //         if (task && task.activityList) {
+  //           source = task.activityList.filter(
+  //             (activity) => activity.activityId === edge.source
+  //           );
 
-//         if (task && task.activityList) {
-//           source = task.activityList.filter(
-//             (activity) => activity.activityId === edge.source
-//           );
+  //           if (source && source.length) source = source[0];
+  //         }
 
-//           if (source && source.length) source = source[0];
-//         }
+  //         target = task.activityList.filter(
+  //           (activity) => activity.activityId === edge.target
+  //         );
 
-//         target = task.activityList.filter(
-//           (activity) => activity.activityId === edge.target
-//         );
+  //         if (target && target.length) target = target[0];
 
-//         if (target && target.length) target = target[0];
+  //         return {
+  //           taskId: task.taskId,
+  //           source: source.activityAbrv,
+  //           sourceId: edge.source,
+  //           target: target.activityAbrv,
+  //           targetId: edge.target,
+  //         };
+  //       });
 
-//         return {
-//           taskId: task.taskId,
-//           source: source.activityAbrv,
-//           sourceId: edge.source,
-//           target: target.activityAbrv,
-//           targetId: edge.target,
-//         };
-//       });
+  //       console.log(edgesData);
 
-//       console.log(edgesData);
+  //         if (edgesData && edgesData.length) {
+  //         addConnections(edgesData);
+  //       }
 
-//         if (edgesData && edgesData.length) {
-//         addConnections(edgesData);
-//       }
-
-// }
-//     },[edges]);
-  
+  // }
+  //     },[edges]);
 
   // useEffect(() => {
   //   console.log(activityNodePositions);
@@ -266,48 +266,44 @@ export default function ActivityDetails(props) {
       setEdges((eds) => addEdge(params, eds));
 
       console.log(params);
-
     },
-    [setEdges]);
+    [setEdges]
+  );
 
+  const onNodeDragStop = () => {
+    let nodesData = [];
 
-    const onNodeDragStop = () => {
-
-      let nodesData = [];
-
-      if (nodes) {
-
-       nodesData = nodes.map((node) => {
-        
+    if (nodes) {
+      nodesData = nodes.map((node) => {
         return {
-            taskId: task.taskId,
-            activityId: node.id,
-            posX: node.position.x,
-            posY: node.position.y,
-          }
-        });
-  
-        console.log(nodesData);
-  
-        if (typeof setActivityNodePositions === "function")
-          setActivityNodePositions(nodesData);
+          taskId: task.taskId,
+          activityId: node.id,
+          posX: node.position.x,
+          posY: node.position.y,
+        };
+      });
 
-        setNodeDataCreated()  
+      console.log(nodesData);
 
-        // saveNodePositions(nodesData);
+      if (typeof setActivityNodePositions === "function")
+        setActivityNodePositions(nodesData);
 
+      setNodeDataCreated();
+
+      // saveNodePositions(nodesData);
     }
-  }
+  };
 
   console.log(edges);
   console.log(nodes);
 
-  useEffect(() => {
-    if (typeof setNodePositionChanged === "function")
-      setNodePositionChanged(true);
-  },
-  // []
-   [nodes]
+  useEffect(
+    () => {
+      if (typeof setNodePositionChanged === "function")
+        setNodePositionChanged(true);
+    },
+    // []
+    [nodes]
   );
 
   const createAddNodesAndEdges = () => {
@@ -390,13 +386,10 @@ export default function ActivityDetails(props) {
         // addConnections(edgesData);
       }
 
-      if (typeof setActivityConnections === "function") 
+      if (typeof setActivityConnections === "function")
         setActivityConnections(edgesData);
     }
   };
-
-
-
 
   // const Item = styled(Paper)(({ theme }) => ({
   //   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -410,64 +403,63 @@ export default function ActivityDetails(props) {
   //   if (typeof createAddNodesAndEdges === "function") createAddNodesAndEdges();
   // }, [activityUpdated]);
 
-  useEffect(() => {
-    let edgesData = [];
+  useEffect(
+    () => {
+      let edgesData = [];
 
-    console.log(edges);
+      console.log(edges);
 
-    if (edges) {
-      edgesData = edges.map((edge) => {
-        let source = [];
+      if (edges) {
+        edgesData = edges.map((edge) => {
+          let source = [];
 
-        let target = [];
+          let target = [];
 
-        if (task && task.activityList) {
-          source = task.activityList.filter(
-            (activity) => activity.activityId === edge.source
-          );
+          if (task && task.activityList) {
+            source = task.activityList.filter(
+              (activity) => activity.activityId === edge.source
+            );
 
-          if (source && source.length) source = source[0];
-        
+            if (source && source.length) source = source[0];
 
-        target = task.activityList.filter(
-          (activity) => activity.activityId === edge.target
-        );
+            target = task.activityList.filter(
+              (activity) => activity.activityId === edge.target
+            );
 
-        if (target && target.length) target = target[0];
+            if (target && target.length) target = target[0];
+          }
+
+          return {
+            taskId: task.taskId,
+            source: source.activityAbrv,
+            sourceId: edge.source,
+            target: target.activityAbrv,
+            targetId: edge.target,
+          };
+        });
+
+        console.log(edgesData);
+
+        if (typeof setActivityConnections === "function")
+          setActivityConnections(edgesData);
       }
-
-        return {
-          taskId: task.taskId,
-          source: source.activityAbrv,
-          sourceId: edge.source,
-          target: target.activityAbrv,
-          targetId: edge.target,
-        };
-      });
-
-      console.log(edgesData);
-
-      if (typeof setActivityConnections === "function")
-        setActivityConnections(edgesData);
-    }
 
       // if(edges && edges.length && typeof addConnections === "function")
       // addConnections(edgesData);
-  }, 
-  // []
-  [edges]
-);
+    },
+    // []
+    [edges]
+  );
 
+  //   useEffect(() => {
 
-//   useEffect(() => {
+  //     if (typeof setConnections === "function")
+  //     setConnections(edges);
 
-//     if (typeof setConnections === "function")
-//     setConnections(edges);
-
-//   },
-//   // []
-//   [edges]
-// );
+  //   },
+  //   // []
+  //   [edges]
+  // );
 
   return (
     <>
