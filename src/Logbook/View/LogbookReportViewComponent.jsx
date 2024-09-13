@@ -14,6 +14,14 @@ export default function LogbookReportViewComponent({
   activityName,
   assetName,
 }) {
+  console.log("gridData ::--> ", gridData);
+  console.log("formatId ::--> ", formatId);
+  console.log("documentId ::--> ", documentId);
+  console.log("isLoading ::--> ", isLoading);
+  console.log("tenentUserData ::--> ", tenentUserData);
+  console.log("taskName ::--> ", taskName);
+  console.log("activityName ::--> ", activityName);
+  console.log("assetName ::--> ", assetName);
   const [colTot, setColTot] = useState();
   const [cellData, setCellData] = useState([]);
   const [rowTot, setRowTot] = useState();
@@ -27,9 +35,10 @@ export default function LogbookReportViewComponent({
         gridData.formName,
         gridData.formversion
       );
+      console.log("data ::--> ", data);
       setCellData(data);
       setColTot(() =>
-        data[0].cellData.reduce((sum, elem) => sum + elem.colsSpan, 0)
+        data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
       );
       setRowTot(() => data.length);
     }
@@ -65,7 +74,14 @@ export default function LogbookReportViewComponent({
 
   const renderContent = (elem) => {
     if (elem.fieldType === "Image") {
-      return <Image height={elem.imgHeight} width={elem.imgWidth} />;
+      return (
+        <img
+          src={"data:image/png;base64," + elem.fileContent}
+          height={elem.imgHeight}
+          width={elem.imgWidth}
+          alt="logo"
+        />
+      );
     } else if (elem.editable) {
       return gridData?.logbookData?.[elem.cellId]?.value
         ? gridData?.logbookData?.[elem.cellId]?.value
@@ -122,7 +138,7 @@ export default function LogbookReportViewComponent({
                     style={{
                       padding: "1rem",
                       fontSize: "0.8rem",
-                      gridColumn: `span ${elem.colsSpan}`,
+                      gridColumn: `span ${elem.colSpan}`,
                       gridRow: `span ${elem.rowSpan}`,
                       ...convertCssStringToMuiStyles(elem.cellCss),
                       display: "flex",

@@ -81,7 +81,6 @@ export const getAllTransactions = async (
           activityId: activityId,
           formName: selectedFormName,
           formVersion: selectedVersion,
-          tenantId: getTenantID(),
         },
         headers: {
           // Authorization: "Basic " + encoded,
