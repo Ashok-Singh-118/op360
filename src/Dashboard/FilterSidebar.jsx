@@ -8,7 +8,10 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import {
+  AppBar,
   AvatarGroup,
+  BottomNavigation,
+  BottomNavigationAction,
   Box,
   Checkbox,
   Chip,
@@ -17,6 +20,8 @@ import {
   Fab,
   ListItemText,
   OutlinedInput,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import "./styles.css";
 import ManufacturingTablesContainer from "./ManufacturingTablesContainer";
@@ -29,7 +34,7 @@ import { object } from "yup";
 import TimelineContainer from "./TimelineContainer";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
-
+import ContentPasteSearchIcon from '@mui/icons-material/ContentPasteSearch';
 export default function Dashboard() {
   const [visible, setVisible] = useState(false);
   const [fromDate, setFromDate] = useState(new Date());
@@ -58,6 +63,8 @@ export default function Dashboard() {
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
   // console.log("tenantId : ", tenantId);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   useEffect(() => {
     fetchAllotedPages();
   }, []);
@@ -471,6 +478,7 @@ export default function Dashboard() {
           }}
         />
       </div> */}
+      {isMobile ||
       <div>
         <Fab
           size="small"
@@ -493,6 +501,25 @@ export default function Dashboard() {
           />
         </Fab>
       </div>
+      }
+      {isMobile && (
+        <AppBar
+          position="fixed"
+          color="primary"
+          sx={{ top: "auto", bottom: 0 }}
+        >
+          <BottomNavigation showLabels>
+            <BottomNavigationAction
+              label="Search"
+              onClick={() => {
+                console.log("visible ", visible);
+                setVisible(true);
+              }}
+              icon={<ContentPasteSearchIcon/>}
+            />
+          </BottomNavigation>
+        </AppBar>
+      )}
       <Container
         // maxWidth={"lg"}
         maxWidth={containerSize}
