@@ -12,7 +12,7 @@ const getTenantID=()=>
   }
  const User_API=process.env.REACT_APP_USERMODULE
 
-export const getAllUserGroupsData = async () => {
+ const getAllUserGroupsData = async () => {
   try {
     console.log("getAllUserGroupsData() called ");
     const tenantId=getTenantID();
@@ -40,7 +40,7 @@ export const getAllUserGroupsData = async () => {
 };
   
   
-  export const fetchAllUsers = async () => {
+   export const fetchAllUsers = async () => {//ask sreepriya to change the import
     try {
       const response = await axios.get(`${User_API}/usermodule/allusersbytenantid/${getTenantID()}`, {
         headers: {
@@ -102,7 +102,7 @@ export const getAllUserGroupsData = async () => {
   // }
 
 
-  export const getAllGroupDetails= async () => {
+  export const getAllGroupDetails= async () => { //ask ashok to change the import
       try {
         const response = await axios.get(`${User_API}/usermodule/getallgroupdetails/${getTenantID()}`,
          {
@@ -133,7 +133,7 @@ export const getAllUserGroupsData = async () => {
 
   }
 
-  export const getAllDepartmentDetails= async () => {
+   const getAllDepartmentDetails= async () => {
     try {
       const response = await axios.get(`${User_API}/usermodule/getalldepartmentdetails/${getTenantID()}`,
        {
@@ -162,7 +162,7 @@ export const getAllUserGroupsData = async () => {
   }
 
 
-    export const saveUser= async (userDetails) => {
+     const saveUser= async (userDetails) => {
       try {
         const response = await axios.post(`${User_API}/usermodule/adduser`,userDetails,
          {
@@ -192,7 +192,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const fetchAllPageDetails= async () => {
+    export const fetchAllPageDetails= async () => {//ask tredipta to change the import 
       try {
         const response = await axios.get(`${User_API}/usermodule/getallpagedetails`,
          {
@@ -219,7 +219,7 @@ export const getAllUserGroupsData = async () => {
         // return null;
       }
     }
-    export const fetchAllPageDetailsMap= async () => {
+     const fetchAllPageDetailsMap= async () => {
       try {
         const response = await axios.get(`${User_API}/usermodule/getallpagemap`,
          {
@@ -248,7 +248,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const saveNewGroup= async (group) => {
+     const saveNewGroup= async (group) => {
       try {
         const response = await axios.post(`${User_API}/usermodule/addgroup`,group,
          {
@@ -278,7 +278,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const saveNewDepartment= async (department) => {
+     const saveNewDepartment= async (department) => {
       try {
         const response = await axios.post(`${User_API}/usermodule/savedepartmentdetails`,department,
          {
@@ -308,7 +308,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const updateDepartmentDetails= async (department) => {//!need to change it with put
+     const updateDepartmentDetails= async (department) => {//!need to change it with put
       try {
         const response = await axios.post(`${User_API}/usermodule/savedepartmentdetails`,department,
          {
@@ -338,7 +338,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const checkGroupAssociation= async (groupId) => {
+     const checkGroupAssociation= async (groupId) => {
       try {
         // console.log('URL : ',`${User_API}/usermodule/checkgroupexists/${getTenantID()}?groupId=${groupId}`)
         const response = await axios.get(`${User_API}/usermodule/checkgroupexists/${getTenantID()}`,
@@ -370,7 +370,7 @@ export const getAllUserGroupsData = async () => {
       }
     }
 
-    export const deleteGroupById= async (group) => {
+     const deleteGroupById= async (group) => {
       console.log('The group that will be deleted : ',group)
       try {
         const response = await axios.delete(`${User_API}/usermodule/deletegroupbygroupid/${getTenantID()}`,
@@ -404,7 +404,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const checkDepartmentAssociation= async (deptId) => {
+     const checkDepartmentAssociation= async (deptId) => {
       try {
         const response = await axios.get(`${User_API}/usermodule/checkdeptexists/${getTenantID()}`,
          {
@@ -435,7 +435,7 @@ export const getAllUserGroupsData = async () => {
       }
     }
 
-    export const deleteDepartmentById= async (dept) => {
+     const deleteDepartmentById= async (dept) => {
       try {
         const response = await axios.delete(`${User_API}/usermodule/deletedepartmentbyid/${getTenantID()}`,
          {
@@ -469,7 +469,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const saveMergedGroups= async (groupId,userIdList) => {
+     const saveMergedGroups= async (groupId,userIdList) => {
       try {
         const response = await axios.post(`${User_API}/usermodule/mapgroupwithusers/${getTenantID()}?`,userIdList,
          {
@@ -503,7 +503,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const getUserDetailsByUserID= async (userId) => {
+     const getUserDetailsByUserID= async (userId) => {
       try {
         const response = await axios.get(`${User_API}/usermodule/userbyuseridandtenantid/${userId}/${getTenantID()}`,
          {
@@ -532,7 +532,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const getTransactionsDataByUserId= async (userId) => {
+     const getTransactionsDataByUserId= async (userId) => {
       try {
         const tenantId=getTenantID()
         const response = await axios.get(`${User_API}/usermodule/gettransactionbyuseridandtenantid`,
@@ -565,7 +565,7 @@ export const getAllUserGroupsData = async () => {
     }
 
 
-    export const getAllUsersData= async (userId) => {
+     const getAllUsersData= async (userId) => {
       try {
         const tenantId=getTenantID();
         const response = await axios.get(`${User_API}/usermodule/allusersbytenantid/${tenantId}`,
@@ -598,10 +598,13 @@ export const getAllUserGroupsData = async () => {
       }
     }
 
-    export const changeUserPassword= async (user) => {
+     const changeUserPassword= async (user) => {
       try {
+        const env_userId = process.env.REACT_APP_USERID;
+        const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
+        const updatedUser={...user,modifiedBy:currentUser}
         const tenantId=getTenantID();
-        const response = await axios.put(`${User_API}/usermodule/changepassword`,user,
+        const response = await axios.put(`${User_API}/usermodule/changepassword`,updatedUser,
          {
           headers: {
             ////Authorization: "Basic " + encoded,

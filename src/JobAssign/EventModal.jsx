@@ -49,10 +49,11 @@ import CustomDialog from "../components/shared/confirmationDialog/dialog.compone
 import { RotatingLines } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { motion, AnimatePresence, stagger } from "framer-motion";
-import { fetchAllUsers } from "../Admin/UserModuleAPi";
+// import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Calendar } from "primereact/calendar";
 import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";
 import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
+import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -135,7 +136,7 @@ export default function EventModal({
             (data) => data.page.toLowerCase() === "job reviewer"
           )
         )
-          approverList.push(user.userId);
+          approverList.push(user.userID);
       });
 
       setApproverList(approverList);

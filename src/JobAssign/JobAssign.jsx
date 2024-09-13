@@ -63,7 +63,7 @@ import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 import { duration } from "moment/moment";
 import {
-  fetchAllUsers,
+  
   getAllGroupDetails,
   getAllUserGroupsData,
 } from "../Admin/UserModuleAPi";
@@ -72,6 +72,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import EmailJobAssign from "../Email Template/EmailJobAssign";
 import ReactDOMServer from "react-dom/server";
 import { adjustForWeekdays, createJobDetails, createTask, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
+import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -321,7 +322,7 @@ const JobAssign = () => {
           )
         )
           approverList.push(
-            createUserDropdown("(" + user.userName + ")", user.userId)
+            createUserDropdown("(" + user.userName + ")", user.userID)
           );
       });
       console.log("Final Approver List : ", approverList);
@@ -1312,9 +1313,9 @@ const JobAssign = () => {
                 (group) => group.groupName === activity.groupOrDeptName
               )
             )
-            .map((user) => user.userId);
+            .map((user) => user.userID);
 
-          performers.forEach((userId) => toMailList.add(userId));
+          performers.forEach((user) => toMailList.add(user));
         } else if (activity.performerType.toLowerCase() === "department") {
           console.log("Department ! ");
           const performers = allUsersData
@@ -1323,9 +1324,9 @@ const JobAssign = () => {
                 (dept) => dept.deptName === activity.groupOrDeptName
               )
             )
-            .map((user) => user.userId);
+            .map((user) => user.userID);
 
-          performers.forEach((userId) => toMailList.add(userId));
+          performers.forEach((user) => toMailList.add(user));
         } else {
           toMailList.add(activity.performer);
         }
