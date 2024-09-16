@@ -1869,21 +1869,23 @@ function LogbookForm() {
                   ...convertCssStringToMuiStyles(elem.cellCSS),
                 }}
               >
-                {Object.keys(transactionData).length !== 0 && elem.editable && (
-                  <AccessTimeIcon
-                    onClick={(e) =>
-                      handleOpen(
-                        e,
-                        setOpen,
-                        setCellObj,
-                        elem,
-                        setCellHistoryRows,
-                        jobId,
-                        activityId
-                      )
-                    }
-                  />
-                )}
+                {Object.keys(transactionData).length !== 0 &&
+                  elem.editable &&
+                  elem.fieldType !== "Image" && (
+                    <AccessTimeIcon
+                      onClick={(e) =>
+                        handleOpen(
+                          e,
+                          setOpen,
+                          setCellObj,
+                          elem,
+                          setCellHistoryRows,
+                          jobId,
+                          activityId
+                        )
+                      }
+                    />
+                  )}
                 {elem.fieldType === "Image" && (
                   <Image
                     elem={elem}
