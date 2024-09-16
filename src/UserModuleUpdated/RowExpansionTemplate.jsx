@@ -1,0 +1,474 @@
+import { Grid, Typography } from "@mui/material";
+import { Tag } from "primereact/tag";
+import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
+import dayjs from "dayjs";
+
+const RowExpansionTemplate = ({data}) => {
+    console.log("Current Transaction Data:", data);
+    const oldData = data.userDetails;
+    console.log("Old Transaction : ", oldData);
+    const newData = data.newUserDetails;
+
+    return (
+      <div>
+        <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
+          <Grid
+            container
+            sx={{
+              justifyContent: "center",
+              padding: "0.7rem 1rem",
+              borderBottom: "1px solid #eeeeee",
+              background: "#e0e0e0",
+            }}
+            item
+            xs={12}
+          >
+            <Typography sx={{ fontWeight: "700" }}>OLD DATA</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User ID</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{oldData.userID}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User Name</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{oldData.userName}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Phone</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography> {oldData.phone}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Group</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <>
+              {" "}
+              {oldData.group
+                ? oldData.group.map((gr) => (
+                    <Tag
+                      style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
+                      rounded
+                      value={gr.groupName}
+                    ></Tag>
+                  ))
+                : ""}
+            </>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Department</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData?.department?.deptName}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>WorkFlow Home Page</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.workFlowHomePage}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>G360 Admin</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <LogButtonDashboard
+              text={oldData.g360Admin === true ? "Yes" : "No"}
+              adminStatus={oldData.g360Admin}
+            ></LogButtonDashboard>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Active</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <LogButtonDashboard
+              text={oldData.active === true ? "Yes" : "No"}
+              adminStatus={oldData.active}
+            ></LogButtonDashboard>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified On</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {dayjs(oldData?.modifiedOn).isValid() ? dayjs(oldData.modifiedOn).format("D MMM YY h:mm A") : ""}
+
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified By</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.modifiedBy}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Required For First Login</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <LogButtonDashboard
+              text={oldData.firstLoginRequired === true ? "Yes" : "No"}
+              adminStatus={oldData.firstLoginRequired}
+            ></LogButtonDashboard>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Duration</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.passwordExpiryDuration}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Alloted pages</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {oldData.allotedPages
+              ? oldData.allotedPages.map((page) => (
+                  <Tag
+                    rounded
+                    severity="success"
+                    style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
+                    value={page.aliasName}
+                  ></Tag>
+                ))
+              : ""}
+          </Grid>
+        </Grid>
+
+        <br />
+        <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
+          <Grid
+            item
+            xs={12}
+            container
+            sx={{
+              justifyContent: "center",
+              padding: "0.7rem 1rem",
+              borderBottom: "1px solid #eeeeee",
+              background: "#e0e0e0",
+            }}
+          >
+            <Typography sx={{ fontWeight: "bold" }}>NEW DATA</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User ID</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{newData.userID}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>User Name</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>{newData.userName}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Phone</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography> {newData.phone}</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Group</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <>
+              {" "}
+              {newData.group
+                ? newData.group.map((gr) => (
+                    <Tag
+                      style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
+                      rounded
+                      value={gr.groupName}
+                    ></Tag>
+                  ))
+                : ""}
+            </>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Department</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData?.department?.deptName}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>WorkFlow Home Page</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.workFlowHomePage}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>G360 Admin</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <LogButtonDashboard
+              text={newData.g360Admin === true ? "Yes" : "No"}
+              adminStatus={newData.g360Admin}
+            ></LogButtonDashboard>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Active</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <LogButtonDashboard
+              text={newData.active === true ? "Yes" : "No"}
+              adminStatus={newData.active}
+            ></LogButtonDashboard>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified On</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {dayjs(newData?.modifiedOn).isValid() ? dayjs(newData.modifiedOn).format("D MMM YY h:mm A") : ""}
+
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Modified By</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.modifiedBy}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Required For First Login</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <LogButtonDashboard
+              text={newData.firstLoginRequired === true ? "Yes" : "No"}
+              adminStatus={newData.firstLoginRequired}
+            ></LogButtonDashboard>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Password Duration</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.passwordExpiryDuration}
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            <Typography>Alloted pages</Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
+            item
+            xs={6}
+          >
+            {newData.allotedPages
+              ? newData.allotedPages.map((page) => (
+                  <Tag
+                    rounded
+                    severity="success"
+                    style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
+                    value={page.aliasName}
+                  ></Tag>
+                ))
+              : ""}
+          </Grid>
+        </Grid>
+      </div>
+    );
+  };
+
+  export default RowExpansionTemplate;

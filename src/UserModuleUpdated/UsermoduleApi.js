@@ -1,5 +1,6 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
+import { getCurrentUser } from "./helper";
 
 const getTenantID=()=>
   {
@@ -11,17 +12,7 @@ const getTenantID=()=>
     return tenant;
   }
 
-  const getCurrentUser=()=>
-  {
-
   
-
-  const env_userId = process.env.REACT_APP_USERID;
-  
-  const user = sessionStorage.getItem(env_userId);
-  const current_Admin = decryptTokenId(user);
-  return current_Admin;
-  }
 
 
 

@@ -71,7 +71,7 @@ import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 import EmailJobAssign from "../Email Template/EmailJobAssign";
 import ReactDOMServer from "react-dom/server";
-import { adjustForWeekdays, createJobDetails, createTask, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
+import { adjustForWeekdays, createJobDetails, createTask, createUserDropdown, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
@@ -299,12 +299,12 @@ const JobAssign = () => {
       setfilteredEventsList(filteredEvents);
     }
   };
-  function createUserDropdown(userName, userValue) {
-    return {
-      userName: userName,
-      userValue: userValue,
-    };
-  }
+  // function createUserDropdown(userName, userValue) {
+  //   return {
+  //     userName: userName,
+  //     userValue: userValue,
+  //   };
+  // }
   const getAllApprover = async () => {
     console.log("getAllApprover()");
     const userList = await fetchAllUsers();

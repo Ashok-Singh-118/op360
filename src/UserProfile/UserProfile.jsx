@@ -17,7 +17,7 @@ import { Message } from "primereact/message";
 import { useNavigate } from "react-router-dom";
 import { decryptTokenId } from "../helper/AuthService";
 import { changeUserPassword, checkOldPassword, getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
-import { createUser } from "../UserModuleUpdated/helper";
+import { createUser, getCurrentUser } from "../UserModuleUpdated/helper";
 import { FloatLabel } from "primereact/floatlabel";
 import { TabContext, TabPanel } from '@mui/lab';
 
@@ -63,13 +63,13 @@ export default function UserProfile() {
     setValue(newValue);
   };
 
-  const getCurrentUser = () => {
-    const env_userId = process.env.REACT_APP_USERID;
+//   const getCurrentUser = () => {
+//     const env_userId = process.env.REACT_APP_USERID;
 
-    const user = sessionStorage.getItem(env_userId);
-    const current_Admin = decryptTokenId(user);
-    return current_Admin;
-  };
+//     const user = sessionStorage.getItem(env_userId);
+//     const current_Admin = decryptTokenId(user);
+//     return current_Admin;
+//   };
 
 
   const handleCheckPassword=async()=>

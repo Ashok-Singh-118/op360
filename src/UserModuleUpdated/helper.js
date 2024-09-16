@@ -1,3 +1,5 @@
+import { decryptTokenId } from "../helper/AuthService";
+
 export function createUser({
     userID,
     userName,
@@ -77,3 +79,11 @@ export function createUser({
       tenantId: tenantId || "",
     };
   }
+
+  export const getCurrentUser = () => {
+    const env_userId = process.env.REACT_APP_USERID;
+
+    const user = sessionStorage.getItem(env_userId);
+    const current_Admin = decryptTokenId(user);
+    return current_Admin;
+  };

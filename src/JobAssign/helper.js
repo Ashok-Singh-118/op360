@@ -396,4 +396,12 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
           jobStatus: "Not Started", //By default every new job create will have a default status of Not Started
         };
       }
+
+
+       export function createUserDropdown(userName, userValue) {
+    return {
+      userName: userName,
+      userValue: userValue,
+    };
+  }
       

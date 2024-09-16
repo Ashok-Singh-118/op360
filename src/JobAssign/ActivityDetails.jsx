@@ -44,7 +44,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import HowToRegIcon from '@mui/icons-material/HowToReg';
-import { fetchCurrentActivityList } from "./helper";
+import { createUserDropdown, fetchCurrentActivityList } from "./helper";
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 
@@ -409,12 +409,12 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
 //   return newList;
 //   }
 
-  function createUserDropdown(userName, userValue) {
-    return {
-      userName: userName,
-      userValue: userValue
-    };
-  }
+  // function createUserDropdown(userName, userValue) {
+  //   return {
+  //     userName: userName,
+  //     userValue: userValue
+  //   };
+  // }
   
 
   const getAllPerformerAndApprover = () => {
@@ -520,11 +520,11 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
       allUsersData.forEach((user) => {
         if (user.allotedPages.some((data)=>data.page.toLowerCase()==='performer'))
         {
-          fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
+          fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userID));
           
   }
   if (user.allotedPages.some((data)=>data.page.toLowerCase()==='activity reviewer')){
-          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
+          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userID));
         }
 
 })
