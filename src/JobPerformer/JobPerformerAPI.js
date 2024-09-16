@@ -8,28 +8,7 @@ const REACT_APP_TASKAPI=process.env.REACT_APP_TASKAPI
 const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
 const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
 
-export async function getuserbyuseridandtenantid() {
-  try {
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    const user = sessionStorage.getItem(REACT_APP_USERID);
-    const tenantid = decryptTokenId(tenant);
-    const performer = decryptTokenId(user);
 
-    // const performer=sessionStorage.getItem("username")
-    const responseUserGroup = await axios.get(
-      `${REACT_APP_USERMODULE}/usermodule/userbyuseridandtenantid/${performer}/${tenantid}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      }
-    );
-    return responseUserGroup;
-  } catch (error) {
-    console.error("Error in getuserbyuseridandtenantid", error);
-  }
-}
 export async function getLast10JobDetails(userlist) {
   try {
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
@@ -49,7 +28,7 @@ export async function getLast10JobDetails(userlist) {
 
     return response.data;
   } catch (error) {
-    console.error("Error in getuserbyuseridandtenantid", error);
+    console.error("Error in getLast10JobDetails", error);
   }
 }
 export async function getPerformerStats(userlist) {
@@ -73,28 +52,6 @@ export async function getPerformerStats(userlist) {
   }
 }
 
-export async function getgroupnamesbyuserid() {
-  try {
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    const user = sessionStorage.getItem(REACT_APP_USERID);
-    const tenantid = decryptTokenId(tenant);
-    const performer = decryptTokenId(user);
-    // const performer=sessionStorage.getItem("username")
-    const responseUserGroup = await axios.get(
-      `${REACT_APP_USERMODULE}/usermodule/getgroupnamesbyuseridandtenantid?userId=${performer}&tenantId=${tenantid}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      }
-    );
-    console.log("User groups::",responseUserGroup)
-    return responseUserGroup;
-  } catch (error) {
-    console.error("Error in getuserbyuseridandtenantid", error);
-  }
-}
 export async function fetchJobs(userlist) {
   try {
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);

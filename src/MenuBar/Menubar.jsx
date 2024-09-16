@@ -41,17 +41,13 @@ import { Badge as MuiBadge } from "@mui/material";
 
 import {
   getActivityStatusCount,
-  getCurrentUser,
+  // getCurrentUser,
   getMenuDetails,
   getNotStartedJobsCount,
   getTasksToReviewCount,
 } from "./MenubarAPI";
-import {
-  fetchJobs,
-  getgroupnamesbyuserid,
-  getPerformerStats,
-  getuserbyuseridandtenantid,
-} from "../JobPerformer/JobPerformerAPI";
+import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
+import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
 
@@ -196,7 +192,11 @@ export default function MiniDrawer({ children }) {
 
   //Functions
   const fetchUserDetailsByUserId = async () => {
-    const currentuser = await getCurrentUser();
+    const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
+    const userid = decryptTokenId(user);
+    const userdetails = await getUserDetailsByUserID(userid);
+    console.log("User details", JSON.stringify(userdetails));
+    const currentuser = userdetails.userName;
     if (!currentuser) {
       sessionStorage.clear(); // Clear the sessionStorage information
       navigate("/"); // Navigate to the '/' page if currentuser is undefined
@@ -205,18 +205,20 @@ export default function MiniDrawer({ children }) {
     }
   };
   const fetchPerformerGroupAndDept = async () => {
-    const user = sessionStorage.getItem(REACT_APP_USERID);
+    const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
     const performer = decryptTokenId(user);
-    const responseUserGroup = await getuserbyuseridandtenantid();
-    const responseUserGroupName = await getgroupnamesbyuserid();
-    const responsedata = responseUserGroup?.data;
-    let dept = responsedata?.department;
-    console.log("Dept:::",dept)
-    let groups = responseUserGroupName?.data;
+    const responsedata = await getUserDetailsByUserID(performer);
+    const responseUserGroupName = responsedata.group;
+    
+    let groups = "";
+    responseUserGroupName.forEach((group) => {
+      groups += group.groupName + ","; // Concatenate group names with a comma
+    });
+    // let groups = responseUserGroupName?.data;
     let userGroupDeptList = performer?.concat(
       ",",
-      
-      groups?.join(",")
+
+      groups
     );
     return userGroupDeptList;
   };
@@ -493,12 +495,12 @@ export default function MiniDrawer({ children }) {
 
   return (
     <>
-      <Box sx={{ marginTop:isMobile? "0": "-45px", zIndex: "300" }}>
+      <Box sx={{ marginTop: isMobile ? "0" : "-45px", zIndex: "300" }}>
         <CssBaseline />
 
-        <AppBar position="fixed" open={open} sx={{zIndex:500}}>
+        <AppBar position="fixed" open={open} sx={{ zIndex: 500 }}>
           {isMobile && (
-            <Toolbar >
+            <Toolbar>
               <IconButton
                 color="inherit"
                 aria-label="open drawer"
@@ -507,124 +509,129 @@ export default function MiniDrawer({ children }) {
               >
                 <MenuIcon />
               </IconButton>
-              <Typography variant="h6" sx={{fontSize:"0.8rem"}} noWrap component="div">
+              <Typography
+                variant="h6"
+                sx={{ fontSize: "0.8rem" }}
+                noWrap
+                component="div"
+              >
                 Operations 360
               </Typography>
             </Toolbar>
           )}
         </AppBar>
         {isMobile || (
-        <Drawer variant="permanent" open={open} className="muiMeunuBarZIndex">
-          <div
-            className="fixedSection"
-            style={{
-              position: "sticky",
-              top: "0",
-              left: "0",
-              background: "white",
-              zIndex: "+1",
-            }}
-          >
-            <DrawerHeader variant="permanent">
-              <>
-                <IconButton
-                  color="inherit"
-                  aria-label="open drawer"
-                  onClick={handleDrawerOpen}
-                  //edge="start"
-                  sx={{
-                    marginLeft: "50px",
-                    //...(open && { display: "none" }),
-                  }}
-                >
-                  {" "}
-                  {menuShow && <MenuIcon />}
-                </IconButton>
-              </>
-              {!menuShow && (
-                <IconButton onClick={handleDrawerClose}>
-                  {theme.direction === "rtl" ? (
-                    <ChevronRightIcon />
-                  ) : (
-                    <ChevronLeftIcon />
-                  )}
-                </IconButton>
-              )}
-            </DrawerHeader>
-            <Divider />
-          </div>
-          <List>
-            {menuJson && logbookReports === null && renderTree(menuJson)}
-          </List>
-          {/* Rendering of Logbook reports */}
-          <List>
-            {logbookReports && (
-              <Button
-                onClick={() => {
-                  setLogbookReports(null);
-                }}
-              >
-                <i class="fa fa-arrow-left" aria-hidden="true"></i>
-              </Button>
-            )}
-            {logbookReports &&
-              logbookReports.map((itemLogbook, itemindex) => {
-                const params = new URLSearchParams(location.search); // Parse the query string
-                const selectedReport = params.get("selectedReport");
-                const isSelected = selectedReport === itemLogbook.label;
-                return (
-                  <ListItem
+          <Drawer variant="permanent" open={open} className="muiMeunuBarZIndex">
+            <div
+              className="fixedSection"
+              style={{
+                position: "sticky",
+                top: "0",
+                left: "0",
+                background: "white",
+                zIndex: "+1",
+              }}
+            >
+              <DrawerHeader variant="permanent">
+                <>
+                  <IconButton
+                    color="inherit"
+                    aria-label="open drawer"
+                    onClick={handleDrawerOpen}
+                    //edge="start"
                     sx={{
-                      borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-                      background: isSelected ? "#e9eff7" : "inherit",
+                      marginLeft: "50px",
+                      //...(open && { display: "none" }),
                     }}
                   >
-                    <Tooltip placement="right" title={itemLogbook.label}>
-                      <ListItemButton
-                        key={itemindex}
-                        sx={{
-                          minHeight: 48,
-                          justifyContent: open ? "initial" : "center",
-                          color: isSelected ? "#4097FF" : "",
-                          marginLeft: isSelected ? "-5px" : "",
-                        }}
-                        onClick={() =>
-                          handleLinkClick(itemLogbook.path, itemLogbook.label)
-                        }
-                      >
-                        <ListItemIcon
+                    {" "}
+                    {menuShow && <MenuIcon />}
+                  </IconButton>
+                </>
+                {!menuShow && (
+                  <IconButton onClick={handleDrawerClose}>
+                    {theme.direction === "rtl" ? (
+                      <ChevronRightIcon />
+                    ) : (
+                      <ChevronLeftIcon />
+                    )}
+                  </IconButton>
+                )}
+              </DrawerHeader>
+              <Divider />
+            </div>
+            <List>
+              {menuJson && logbookReports === null && renderTree(menuJson)}
+            </List>
+            {/* Rendering of Logbook reports */}
+            <List>
+              {logbookReports && (
+                <Button
+                  onClick={() => {
+                    setLogbookReports(null);
+                  }}
+                >
+                  <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                </Button>
+              )}
+              {logbookReports &&
+                logbookReports.map((itemLogbook, itemindex) => {
+                  const params = new URLSearchParams(location.search); // Parse the query string
+                  const selectedReport = params.get("selectedReport");
+                  const isSelected = selectedReport === itemLogbook.label;
+                  return (
+                    <ListItem
+                      sx={{
+                        borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+                        background: isSelected ? "#e9eff7" : "inherit",
+                      }}
+                    >
+                      <Tooltip placement="right" title={itemLogbook.label}>
+                        <ListItemButton
+                          key={itemindex}
                           sx={{
-                            minWidth: 0,
-                            mr: open ? 3 : "auto",
-                            justifyContent: "center",
-                            alignItems: "center",
+                            minHeight: 48,
+                            justifyContent: open ? "initial" : "center",
                             color: isSelected ? "#4097FF" : "",
+                            marginLeft: isSelected ? "-5px" : "",
                           }}
+                          onClick={() =>
+                            handleLinkClick(itemLogbook.path, itemLogbook.label)
+                          }
                         >
-                          <FontAwesomeIcon icon="fa-solid fa-file-lines" />
-                        </ListItemIcon>
-                        <ListItemText
-                          primary={itemLogbook.label}
-                          sx={{ opacity: open ? 1 : 0 }}
-                        />
-                      </ListItemButton>
-                    </Tooltip>
-                  </ListItem>
-                );
-              })}
-          </List>
-          <Divider />
-          <div
-            className="fixedSection"
-            style={{
-              position: "sticky",
-              bottom: "0",
-              left: "0",
-              background: "white",
-              zIndex: "+1",
-            }}
-          >
-            {/* <DrawerHeader variant="permanent">
+                          <ListItemIcon
+                            sx={{
+                              minWidth: 0,
+                              mr: open ? 3 : "auto",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              color: isSelected ? "#4097FF" : "",
+                            }}
+                          >
+                            <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                          </ListItemIcon>
+                          <ListItemText
+                            primary={itemLogbook.label}
+                            sx={{ opacity: open ? 1 : 0 }}
+                          />
+                        </ListItemButton>
+                      </Tooltip>
+                    </ListItem>
+                  );
+                })}
+            </List>
+            <Divider />
+            <div
+              className="fixedSection"
+              style={{
+                position: "sticky",
+                bottom: "0",
+                left: "0",
+                background: "white",
+                zIndex: "+1",
+              }}
+            >
+              {/* <DrawerHeader variant="permanent">
               <Avatar>H</Avatar>
               <div>
                 <Tooltip title="Logout" position="right">
@@ -639,59 +646,59 @@ export default function MiniDrawer({ children }) {
                 </Tooltip>
               </div>
             </DrawerHeader> */}
-            <div>
-              <Divider />
-              <ListItemButton
-                sx={{
-                  minHeight: 48,
-                  justifyContent: open ? "initial" : "center",
-                }}
-              >
-                <ListItemIcon
+              <div>
+                <Divider />
+                <ListItemButton
                   sx={{
-                    minWidth: 0,
-                    mr: open ? 3 : "auto",
-                    justifyContent: "center",
-                    alignItems: "center",
+                    minHeight: 48,
+                    justifyContent: open ? "initial" : "center",
                   }}
                 >
-                  <Tooltip title={newCurrentUser} placement="right">
-                    <Avatar
-                      sx={{
-                        width: 35,
-                        height: 35,
-                        fontSize: "0.9rem",
-                        background: "#4097FF",
-                        color: "white",
-                      }}
-                    >
-                      {convertToInitials(newCurrentUser)}
-                    </Avatar>
-                  </Tooltip>
-                </ListItemIcon>
-                <ListItemText
-                  sx={{
-                    opacity: open ? 1 : 0,
-
-                    // display: "flex !important",
-                    // justifyContent: "center !important",
-                  }}
-                  primary={
-                    <>
-                      <Button
-                        disabled={!open}
-                        size="small"
-                        onClick={() => {
-                          handleLogout();
-                          navigate("/");
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 0,
+                      mr: open ? 3 : "auto",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Tooltip title={newCurrentUser} placement="right">
+                      <Avatar
+                        sx={{
+                          width: 35,
+                          height: 35,
+                          fontSize: "0.9rem",
+                          background: "#4097FF",
+                          color: "white",
                         }}
-                        startIcon={<LogoutIcon />}
-                        variant="outlined"
-                        color="error"
                       >
-                        Logout
-                      </Button>
-                      {/* <Tooltip title="Logout" position="right">
+                        {convertToInitials(newCurrentUser)}
+                      </Avatar>
+                    </Tooltip>
+                  </ListItemIcon>
+                  <ListItemText
+                    sx={{
+                      opacity: open ? 1 : 0,
+
+                      // display: "flex !important",
+                      // justifyContent: "center !important",
+                    }}
+                    primary={
+                      <>
+                        <Button
+                          disabled={!open}
+                          size="small"
+                          onClick={() => {
+                            handleLogout();
+                            navigate("/");
+                          }}
+                          startIcon={<LogoutIcon />}
+                          variant="outlined"
+                          color="error"
+                        >
+                          Logout
+                        </Button>
+                        {/* <Tooltip title="Logout" position="right">
                         <LogoutIcon
                           sx={{ marginRight: "0.4rem" }}
                           fontSize="small"
@@ -701,18 +708,16 @@ export default function MiniDrawer({ children }) {
                           }}
                         />
                       </Tooltip> */}
-                    </>
-                  }
-                />
-              </ListItemButton>
+                      </>
+                    }
+                  />
+                </ListItemButton>
+              </div>
             </div>
-          </div>
-        </Drawer>
+          </Drawer>
         )}
 
-
-        
-        <Box component="main" sx={{ flexGrow: 1, p: isMobile?2:3 }}>
+        <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
           <DrawerHeader />
           {children}
         </Box>
