@@ -381,13 +381,13 @@ export const pdfDetailsApi = async (jobId, activityId) => {
 
 export const getActiveFormInfoApi = async () => {
   console.log(
-    `${logbook}/logbook/activeforminfo?tenantId=${decryptTokenId(
+    `${logbook}/logbook/activeforminfo/${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`
   );
   try {
     const response = await axios.get(
-      `${logbook}/logbook/activeforminfo?tenantId=${decryptTokenId(
+      `${logbook}/logbook/activeforminfo/${decryptTokenId(
         sessionStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {

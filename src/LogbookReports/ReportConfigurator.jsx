@@ -747,7 +747,13 @@ export default function ReportConfigurator() {
                       selectionMode="multiple"
                       headerStyle={{ width: "3rem" }}
                     ></Column>
-                    <Column field="userId" header="userID" />
+                    <Column
+                      filter
+                      filterPlaceholder="Search by name"
+                      style={{ minWidth: "12rem" }}
+                      field="userId"
+                      header="userID"
+                    />
                   </DataTable>
                 </Dialog>
               </div>
@@ -772,9 +778,19 @@ export default function ReportConfigurator() {
                     resetAllStates();
                   }}
                 />
+                <Button
+                  label="Share"
+                  size="small"
+                  style={{ margin: "0 1rem" }}
+                  rounded
+                  icon="pi pi-share-alt"
+                  onClick={() => {
+                    setDialogVisible(true);
+                  }}
+                />
                 {!showReportConfigWithData && (
                   <div>
-                    <Button
+                    {/* <Button
                       label="Share"
                       size="small"
                       style={{ margin: "0 1rem" }}
@@ -783,7 +799,7 @@ export default function ReportConfigurator() {
                       onClick={() => {
                         setDialogVisible(true);
                       }}
-                    />
+                    /> */}
                     <Button
                       label="Save Report"
                       size="small"
