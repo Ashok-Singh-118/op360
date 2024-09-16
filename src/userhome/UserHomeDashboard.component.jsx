@@ -15,106 +15,124 @@ import { Toast } from "primereact/toast";
 import { Message } from "primereact/message";
 import { useNavigate } from "react-router-dom";
 import { decryptTokenId } from "../helper/AuthService";
+import { changeUserPassword, checkOldPassword, getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
+import { createUser } from "../UserModuleUpdated/helper";
+import { FloatLabel } from "primereact/floatlabel";
 
 export default function UserHomeDashboard() {
   const [currentUser, setCurrentUser] = useState({});
   const [content, setContent] = useState();
   const [transactions, setTransactions] = useState([]);
-  let [password, setPassword] = useState("");
+  // let [password, setPassword] = useState("");
   const toast = useRef(null);
 
-  const [userId, setUserId] = useState(sessionStorage.getItem("username"));
+  // const [userId, setUserId] = useState(sessionStorage.getItem("username"));
   const [value, setValue] = useState(0);
 
-  const [oldPassword, setOldPassword] = useState();
-  const [newPassword, setNewPassword] = useState();
-  const [confirmPassword, setConfirmPassword] = useState();
-  const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  // const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
+  const env_userId = process.env.REACT_APP_USERID;
+  // const env_tenantId = process.env.REACT_APP_TENANTID;
+  const user = sessionStorage.getItem(env_userId);
+  const current_Admin = decryptTokenId(user);
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
 
   const navigate = useNavigate();
-
-  useEffect(() => {
-    // setCurrentUser({ userId: sessionStorage.getItem("username") });
-
-    //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
-
-    let userID = '';
-
-    if (sessionStorage) {
-
-      userID = decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID));
-
-      setUserId(userID);
-
+  const getCurrentUser=()=>
+    {
+  
+    
+  
+    const env_userId = process.env.REACT_APP_USERID;
+    
+    const user = sessionStorage.getItem(env_userId);
+    const current_Admin = decryptTokenId(user);
+    return current_Admin;
     }
 
-    const fetchUserDetailsByUserId = async () => {
-      const options = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
+  // useEffect(() => {
+  //   // setCurrentUser({ userId: sessionStorage.getItem("username") });
 
-      await fetch(
-        `${REACT_APP_USERMODULE}/usermodule/userbyuseridandtenantid/`+userID+"/"+decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_TENANTID)),
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log("userbyuseri", data);
+  //   //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
 
-          setCurrentUser(data);
+  //   let userID = '';
 
-          console.log(currentUser);
+  //   if (sessionStorage) {
 
-          setContent(
-            <UserDetails user={data} transactions={transactions} />
-          );
-        })
-        .catch((e) => {
-          navigate("/");
-        });
-    };
+  //     userID = decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID));
 
-    fetchUserDetailsByUserId();
-  }, []);
+  //     setUserId(userID);
 
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  //   }
 
-    const getTransactions = async () => {
-      await fetch(
-        `${REACT_APP_USERMODULE}/usermodule/gettransactionbyuserid?userId=` +
-          userId,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data);
+  //   const fetchUserDetailsByUserId = async () => {
+  //     const options = {
+  //       method: "GET",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       },
+  //     };
 
-          setTransactions(data);
+  //     await fetch(
+  //       `${REACT_APP_USERMODULE}/usermodule/userbyuseridandtenantid/`+userID+"/"+decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_TENANTID)),
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         console.log("userbyuseri", data);
 
-          console.log("transactions", transactions);
-        })
-        .catch((e) => {
-          navigate("/");
-        });
-    };
+  //         setCurrentUser(data);
 
-    getTransactions();
-  }, []);
+  //         console.log(currentUser);
+
+  //         setContent(
+  //           <UserDetails user={data} transactions={transactions} />
+  //         );
+  //       })
+  //       .catch((e) => {
+  //         navigate("/");
+  //       });
+  //   };
+
+  //   fetchUserDetailsByUserId();
+  // }, []);
+
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
+
+  //   const getTransactions = async () => {
+  //     await fetch(
+  //       `${REACT_APP_USERMODULE}/usermodule/gettransactionbyuserid?userId=` +
+  //         userId,
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         console.log(data);
+
+  //         setTransactions(data);
+
+  //         console.log("transactions", transactions);
+  //       })
+  //       .catch((e) => {
+  //         navigate("/");
+  //       });
+  //   };
+
+  //   getTransactions();
+  // }, []);
 
   // const passwordSubmitHandler = () => {
 
@@ -173,88 +191,173 @@ export default function UserHomeDashboard() {
   //   changePassword();
   // };
 
-  const passwordUpdateHandler = () => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
-    const oldPassword = document.getElementById("oldPassword").value; // Ensure you have an input with id 'oldPassword'
-    const newPassword = document.getElementById("newPassword").value; // Ensure you have an input with id 'newPassword'
-    if (!oldPassword) {
-      toast.current.show({
-        severity: "error",
-        summary: "Error",
-        detail: "Old password is required",
-        life: 3000,
-      });
-      return; // Stop execution if oldPassword is invalid
+  // const passwordUpdateHandler = () => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
+  //   const oldPassword = document.getElementById("oldPassword").value; // Ensure you have an input with id 'oldPassword'
+  //   const newPassword = document.getElementById("newPassword").value; // Ensure you have an input with id 'newPassword'
+  //   if (!oldPassword) {
+  //     toast.current.show({
+  //       severity: "error",
+  //       summary: "Error",
+  //       detail: "Old password is required",
+  //       life: 3000,
+  //     });
+  //     return; // Stop execution if oldPassword is invalid
+  //   }
+
+  //   if (!newPassword) {
+  //     toast.current.show({
+  //       severity: "error",
+  //       summary: "Error",
+  //       detail: "New password is required",
+  //       life: 3000,
+  //     });
+  //     return; // Stop execution if newPassword is invalid
+  //   }
+
+  //   console.log("userinfo", userId, oldPassword, newPassword);
+
+  //   const update = async () => {
+  //     await fetch(
+  //       `${REACT_APP_USERMODULE}/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         console.log("=====Change=====", data);
+  //         if (data.status_code == 200) {
+  //           toast.current.show({
+  //             severity: "success",
+  //             summary: "Success",
+  //             detail: "Password updated successfully",
+  //             life: 3000,
+  //           });
+  //           setTimeout(() => {
+  //             window.location.href = "/"; // Redirect to the login page
+  //           }, 1000);
+  //         } else {
+  //           toast.current.show({
+  //             severity: "error",
+  //             summary: "Error",
+  //             detail: "Failed to update password. Please try again",
+  //             life: 3000,
+  //           });
+  //         }
+  //       })
+  //       .catch((error) => {
+  //         console.error("Error updating password:", error);
+  //         toast.current.show({
+  //           severity: "error",
+  //           summary: "Error",
+  //           detail: "Failed to update password",
+  //           life: 3000,
+  //         });
+  //       });
+  //   };
+
+  //   update();
+  // };
+  // const handlePasswordChange = (e) => {
+  //   const pswrd = e.target.value;
+  //   console.log("Current input value:", pswrd);
+  //   setOldPassword(pswrd);
+  //   console.log("oldpassword", oldPassword);
+  // };
+
+  // useEffect(() => {
+  //   console.log("Updated", newPassword); // Log after state has been updated
+  // }, [newPassword]);
+
+
+  useEffect(()=>
+  {
+    console.log("UseEffect() called for UserHomeDashboard  ")
+    fetchUserDetails();
+    
+
+  },[])
+
+  const fetchUserDetails= async()=>
+  {
+    const userData=await getUserDetailsByUserID(current_Admin);
+    console.log("User Details from API ",userData)
+    if(userData)
+    {
+      setCurrentUser(userData);
+      setContent(
+                  <UserDetails user={userData}  />
+                );
     }
+   
+  }
 
-    if (!newPassword) {
-      toast.current.show({
-        severity: "error",
-        summary: "Error",
-        detail: "New password is required",
-        life: 3000,
-      });
-      return; // Stop execution if newPassword is invalid
-    }
+  const handleChangePassword=async()=>
+  {
+    console.log("handleChangePassword() called ");
+    console.log("Old Password : ",oldPassword)
+    const isOldPasswordVerified= await checkOldPassword(oldPassword);
+    console.log("isOldPasswordVerified",isOldPasswordVerified);
+    if(isOldPasswordVerified)
+    {
+      console.log("Old Password is verified now the new Password Change will get invoked")
+      if(newPassword!==confirmPassword)
+      {
+        toast.current.show({
+                    severity: "error",
+                    summary: "Error",
+                    detail: "Please  enter the same password in both fields",
 
-    console.log("userinfo", userId, oldPassword, newPassword);
-
-    const update = async () => {
-      await fetch(
-        `${REACT_APP_USERMODULE}/usermodule/changepassworduserdashboard?userId=${userId}&oldPassword=${oldPassword}&newPassword=${newPassword}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log("=====Change=====", data);
-          if (data.status_code == 200) {
-            toast.current.show({
-              severity: "success",
-              summary: "Success",
-              detail: "Password updated successfully",
-              life: 3000,
-            });
-            setTimeout(() => {
-              window.location.href = "/"; // Redirect to the login page
-            }, 1000);
-          } else {
-            toast.current.show({
-              severity: "error",
-              summary: "Error",
-              detail: "Failed to update password. Please try again",
-              life: 3000,
-            });
-          }
-        })
-        .catch((error) => {
-          console.error("Error updating password:", error);
+                    life: 3000,
+                  });
+      }
+      else
+      {
+        console.log("New Password and Confirm Password are same now the API call will get invoked")
+        const user=createUser(getCurrentUser(),"",newPassword);
+        const isPasswordChanged=changeUserPassword(user);
+        if(isPasswordChanged)
+        {
+          toast.current.show({
+                        severity: "success",
+                        summary: "Success",
+                        detail: "Password updated successfully",
+                        life: 3000,
+                      });
+            setConfirmPassword('')
+            setNewPassword('')
+            setOldPassword('')
+        }
+        else
+        {
           toast.current.show({
             severity: "error",
             summary: "Error",
-            detail: "Failed to update password",
+            detail: "Please  enter the same password in both fields",
+
             life: 3000,
           });
-        });
-    };
+        }
+      }
+    }
+    else
+    {
+      toast.current.show({
+        severity: "error",
+        summary: "Error",
+        detail: "Old Password not matching!",
 
-    update();
-  };
-  const handlePasswordChange = (e) => {
-    const pswrd = e.target.value;
-    console.log("Current input value:", pswrd);
-    setOldPassword(pswrd);
-    console.log("oldpassword", oldPassword);
-  };
+        life: 3000,
+      });
+    }
 
-  useEffect(() => {
-    console.log("Updated", newPassword); // Log after state has been updated
-  }, [newPassword]);
+
+  }
 
   const renderChangePassword = () => {
     return (
@@ -340,19 +443,20 @@ export default function UserHomeDashboard() {
           <Button label="Confirm" onClick={passwordSubmitHandler}></Button>
         </div> */}
 
-        <div
+        {/* <div
           className="card"
           style={{ display: "grid", justifyItems: "center" }}
         >
           <div className="flex flex-wrap align-items-center mb-3 mt-3 gap-2">
-            <label htmlFor="old password" className="p-sr-only">
+            <label htmlFor="oldPassword" className="p-sr-only">
               Old Password
             </label>
+            {oldPassword}
             <InputText
               required
               id="oldPassword"
               placeholder="Old Password"
-              className="p-invalid mr-2 p-inputtext-sm"
+              // className="p-invalid mr-2 p-inputtext-sm"
               toggleMask
               value={oldPassword}
               //onChange={handlePasswordChange}
@@ -364,14 +468,14 @@ export default function UserHomeDashboard() {
 
                 // oldPassword = pswrd;
               }}
-            />
+            /> */}
 
             {/* {oldPassword ? null : (
               <Message severity="error" text="Old password is required" />
             )} */}
-          </div>
+          {/* </div> */}
 
-          <div className="flex flex-wrap align-items-center mb-3 gap-2">
+          {/* <div className="flex flex-wrap align-items-center mb-3 gap-2">
             <label htmlFor="new password" className="p-sr-only">
               New Password
             </label>
@@ -379,46 +483,84 @@ export default function UserHomeDashboard() {
               id="newPassword"
               placeholder="New Password"
               required
-              className="p-invalid mr-2 p-inputtext-sm"
+              // className={`mr-2 p-inputtext-sm ${
+              //   newPassword ? "" : "p-invalid"
+              // }`}
               onChange={(e) => {
+                console.log("Event: ", e); // Logs the entire event object
+                console.log("Event target value: ", e.target.value); // Logs the specific value entered
                 let pswrd = e.target.value.trim();
                 setNewPassword(pswrd);
-
-                console.log(newPassword);
               }}
               value={newPassword}
-            />
+            /> */}
 
             {/* {newPassword ? null : (
               <Message severity="error" text="New password is required" />
             )} */}
-          </div>
+          {/* </div> */}
 
-          <div className="flex flex-wrap align-items-center mb-3 gap-2">
+          {/* <div className="flex flex-wrap align-items-center mb-3 gap-2">
             <label htmlFor="username" className="p-sr-only">
               Confirm Password
             </label>
             <InputText
-              id="confirm password"
-              placeholder="confirm Password"
-              className="p-invalid mr-2 p-inputtext-sm"
+              id="confirmPassword"
+              placeholder="Confirm Password"
+              // className={`mr-2 p-inputtext-sm ${
+              //   confirmPassword ? "" : "p-invalid"
+              // }`}
               onChange={(e) => {
                 let pswrd = e.target.value.trim();
+                setConfirmPassword(pswrd); // Setting confirmPassword state
 
-                setConfirmPassword(pswrd);
-                //setConfirmPassword(pswrd);
-
-                // confirmPassword = pswrd;
-
-                console.log(confirmPassword);
+                console.log("Confirm Password:", pswrd); // Log the trimmed value instead of the state
               }}
               value={confirmPassword}
-            />
+            /> */}
 
             {/* {confirmPassword ? null : (
               <Message severity="error" text="Confirm password is required" />
             )} */}
-          </div>
+          {/* </div> */}
+
+          <FloatLabel>
+  <Password
+    id="oldPassword"
+    value={oldPassword}
+    feedback={false}  // Disable password strength feedback if not needed
+    invalid={oldPassword === ""}
+    onChange={(e) => setOldPassword(e.target.value)}
+    placeholder="Old Password"
+  />
+  <label htmlFor="oldPassword">Old Password</label>
+</FloatLabel>
+
+<FloatLabel>
+  <Password
+    id="newPassword"
+    value={newPassword}
+    feedback={false}
+    invalid={newPassword === ""}
+    onChange={(e) => setNewPassword(e.target.value)}
+    placeholder="New Password"
+  />
+  <label htmlFor="newPassword">New Password</label>
+</FloatLabel>
+
+<FloatLabel>
+  <Password
+    id="confirmPassword"
+    value={confirmPassword}
+    feedback={false}
+    invalid={confirmPassword === ""}
+    onChange={(e) => setConfirmPassword(e.target.value)}
+    placeholder="Confirm Password"
+  />
+  <label htmlFor="confirmPassword">Confirm Password</label>
+</FloatLabel>
+
+
 
           <div className="flex flex-wrap align-items-center mb-3 gap-2">
             <label htmlFor="bt" className="p-sr-only">
@@ -433,7 +575,7 @@ export default function UserHomeDashboard() {
               placeholder="Confirm Password"
               label="Change Password"
               className="p-invalid mr-2"
-              onClick={passwordUpdateHandler}
+              onClick={handleChangePassword}
             />
 
             {/* {newPassword !== confirmPassword ? null : (
@@ -441,16 +583,17 @@ export default function UserHomeDashboard() {
             )} */}
           </div>
         </div>
-      </div>
+    
     );
   };
 
   return (
     <>
-      <Toast ref={toast} />
+      {/* <Toast ref={toast} /> */}
       <Container maxWidth="lg">
         <Card sx={{ padding: "0.8rem" }}>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+          <Toast ref={toast} style={{ zIndex: "9999" }} />
             <Tabs
               value={value}
               onChange={handleChange}

@@ -37,7 +37,7 @@ export function createUser({
       modifiedOn: modifiedOn,
       createdBy: createdBy || "",
       modifiedBy: modifiedBy || "",
-      department: department || "",
+      department: department || createDepartment("","",""),
       firstLoginRequired: firstLoginRequired || true,
       passwordExpiryDuration: passwordExpiryDuration,
       passwordExpiryDate: passwordExpiryDate,

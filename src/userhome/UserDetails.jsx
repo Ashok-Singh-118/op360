@@ -11,11 +11,12 @@ export default function UserDetails(props) {
   console.log(props);
 
   useEffect(() => {
+    console.log("User Props : ",props.user)
     setUser(props.user);
 
     // setTransactions(props.transactions);
 
-    console.log("logsINfo",props.transactions);
+    console.log("logs Info",props.transactions);
   }, [props]);
 
   return (
@@ -54,7 +55,7 @@ export default function UserDetails(props) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? user.userId : ""}
+            {user ? user.userID : ""}
           </Typography>
         </Grid>
         <Grid

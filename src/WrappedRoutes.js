@@ -52,6 +52,7 @@ import Example1 from "./Test Ground/Example1";
 import ReactCalendarTimeline from "./Dashboard/ReactCalendarTimeline";
 import { ActivityCarousel } from "./Test Ground/ActivityCarousel";
 import AssetOrUserTableContainer from "./Dashboard/AssetOrUserTableContainer";
+import UserProfile from "./UserProfile/UserProfile";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -75,7 +76,7 @@ export default function WrappedRoutes() {
               {/* <Route path="/admin" element={<Admin />} /> */}
               <Route path="/admin" element={<UserOverview />} />
               <Route path="/userDetails" element={<AddOrUpdateUser />} />
-              <Route path="/userprofile" element={<UserHomeDashboard />} />
+              <Route path="/userprofile" element={<UserProfile />} />
               <Route path="/taskmaster" element={<TaskMaster />} />
               <Route path="/taskreview" element={<TaskReviewer />} />
               {/* <Route path="/login" element={<Login />} /> */}

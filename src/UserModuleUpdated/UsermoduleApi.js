@@ -10,6 +10,21 @@ const getTenantID=()=>
     console.log('Current Tenant ID : ',tenant)
     return tenant;
   }
+
+  const getCurrentUser=()=>
+  {
+
+  
+
+  const env_userId = process.env.REACT_APP_USERID;
+  
+  const user = sessionStorage.getItem(env_userId);
+  const current_Admin = decryptTokenId(user);
+  return current_Admin;
+  }
+
+
+
  const User_API=process.env.REACT_APP_NEWUSERMODULE
 
  export const fetchAllUsers = async () => {
@@ -413,7 +428,7 @@ export const getAllDepartmentDetails= async () => {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
         },
       });
-      console.log("Department that was updated : ",response)
+      console.log("Group was updated : ",response)
       if(response.status===200)
       {
         // console.log("Current response for All Users  : ",response.data)
@@ -586,5 +601,33 @@ export  const saveMergedGroups= async (groupID,userIdList) => {
       // return null;
     }
   }
+
+  export const checkOldPassword = async (oldPassword) => {
+    try {
+        console.log("checkOldPassword() called : ")
+      const response = await axios.get(`${User_API}/users/password/${getCurrentUser()}/${getTenantID()}/${oldPassword}`, {
+        headers: {
+          ////Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      console.log("Current Response for checkOldPassword : ",response)
+      if(response.status===200)
+      {
+        console.log("Current response for checkOldPassword  : ",response.data)
+        // let approverList=[];
+        // response.data.forEach(user=>{if(
+        //   user.allotedPages.includes("JobReviewer"))
+        //   approverList.push(user.userId
+        //     )})
+        // console.log("Current response for All Approvers  : ",approverList)
+    
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error in  checkOldPassword:", error);
+      // return null;
+    }
+  };
 
 
