@@ -25,7 +25,7 @@ const getTenantID=()=>
 
 
 
- const User_API=process.env.REACT_APP_NEWUSERMODULE
+ const User_API=process.env.REACT_APP_USERMODULE
 
  export const fetchAllUsers = async () => {
     try {
