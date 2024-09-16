@@ -81,11 +81,11 @@ function Login() {
       // setRemember(true);
       // console.error(decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID)));
       // console.error(decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD)));
-      handleLogin(
-        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID)),
-        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD)),
-        tenantId
-      );
+      // handleLogin(
+      //   decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID)),
+      //   decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD)),
+      //   tenantId
+      // );
     }
   }, [location.search]);
 
