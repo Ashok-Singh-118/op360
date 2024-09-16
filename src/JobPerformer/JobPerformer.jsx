@@ -35,12 +35,11 @@ import JobDetails from "./JobDetails";
 import axios from "axios";
 import {
   fetchJobs,
-  getgroupnamesbyuserid,
   getLast10JobDetails,
   getPerformerStats,
-  getuserbyuseridandtenantid,
   updateEnforcedActivitiesDetails,
 } from "./JobPerformerAPI";
+import {getUserDetailsByUserID,getAllGroupDetails} from "../UserModuleUpdated/UsermoduleApi"
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import Stats from "./Stats";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
@@ -167,8 +166,7 @@ const JobPerformer = () => {
         return dateObj.date === obj;
       });
     if (!match) {
-      // console.log("Date based 4");
-
+      
       setDateBasedRows([]);
       setshowCalendar(true);
       setSelectedDate(null);
@@ -195,14 +193,12 @@ const JobPerformer = () => {
       });
 
       obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj);
-      // console.log("Date based 5");
-
+      
       setDateBasedRows(matchingObjects);
       setshowCalendar(false);
     }
   };
   const handleCalendarEventClick = (inf) => {
-    // console.log("Calendar event click");
     setTableType(
       inf.event.extendedProps.performerType === "Performer"
         ? "Individual"
@@ -236,29 +232,31 @@ const JobPerformer = () => {
       return yearMatches && monthMatches && dayMatches;
     });
     if (matchingObjects) {
-      // console.log("Date based 1:", selectedDate);
       setDateBasedRows(matchingObjects);
     }
   };
   
   const fetchData = async () => {
     try {
-      const responseUserGroup = await getuserbyuseridandtenantid();
-      const responseUserGroupName = await getgroupnamesbyuserid();
-      const responsedata = responseUserGroup.data;
-      let dept = responsedata.department;
-      let groups = responseUserGroupName.data;
-      let userlist = performer.concat(
-        ",",
-        
-        groups.join(",")
-      );
+      
+      const responsedata = await getUserDetailsByUserID();
+      
+      const responseUserGroupName = responsedata.group;
+    
+    let groups = "";
+    responseUserGroupName.forEach((group) => {
+      groups += group.groupName + ","; // Concatenate group names with a comma
+    });
+    // let groups = responseUserGroupName?.data;
+    let userlist = performer?.concat(
+      ",",
 
+      groups
+    );
       await updateEnforcedActivitiesDetails();
       const response = await fetchJobs(userlist);
 
       let data = response.data;
-      console.log("Fetched data in performer:::",JSON.stringify(data))
       setJobData(data);
       const responsejobs = await getLast10JobDetails(userlist);
       setJobDetails(responsejobs);
@@ -460,8 +458,7 @@ const JobPerformer = () => {
         });
       });
       if (calenderDetails.length === 0) {
-        // console.log("Date based 2");
-
+        
         setDateBasedRows([]);
         setshowCalendar(true);
         setSelectedDate(null);
@@ -480,7 +477,7 @@ const JobPerformer = () => {
       handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
-      // console.error(error);
+      console.error(error);
     }
   };
   
@@ -571,8 +568,7 @@ const JobPerformer = () => {
                             const newValue = !showCalendar;
                             setshowCalendar(newValue);
                             if (newValue === true) {
-                              // console.log("Date based 3");
-
+                              
                               setDateBasedRows([]);
                               setSelectedDate(null);
                             }

@@ -6,7 +6,7 @@ import { Rating } from "primereact/rating";
 import { Button } from "primereact/button";
 import { ProgressBar } from "primereact/progressbar";
 import { Avatar } from "primereact/avatar";
-import { Avatar as MuiAvatar } from "@mui/material";
+import { Avatar as MuiAvatar, useMediaQuery, useTheme } from "@mui/material";
 import { Panel } from "primereact/panel";
 import { Tooltip } from "primereact/tooltip";
 import { Tooltip as MuiTooltip } from "@mui/material";
@@ -32,7 +32,8 @@ import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 export default function CardDataView({ products, header }) {
   // console.log("Json Data Products : ", JSON.stringify(products));
   const [layout, setLayout] = useState("grid");
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   function formatDateTime(startTime) {
     if (!startTime) {
       return "---";
@@ -1600,7 +1601,10 @@ export default function CardDataView({ products, header }) {
     const tooltipText = getTooltipText(product?.approver);
 
     return (
-      <div className="col-6 p-1" key={product.jobID}>
+      <div
+        className="xl:col-6 lg:col-6 md:col-6 sm:col-12 p-1"
+        key={product.jobID}
+      >
         <div
           className="product-grid-item"
           style={{
@@ -2119,8 +2123,8 @@ export default function CardDataView({ products, header }) {
                         <div
                           style={{
                             position: "relative",
-                            width: "122px",
-                            height: "122px",
+                            width: isMobile ? "85px" : "122px",
+                            height: isMobile ? "85px" : "122px",
                             marginLeft: "3rem",
                             marginTop: "0.2rem",
                           }}
@@ -2134,8 +2138,8 @@ export default function CardDataView({ products, header }) {
                             }}
                           >
                             <Gauge
-                              width={122}
-                              height={122}
+                              width={isMobile ? 80 : 122}
+                              height={isMobile ? 80 : 122}
                               innerRadius="90%"
                               value={pastActivitiesPercent}
                               startAngle={0}
@@ -2153,14 +2157,14 @@ export default function CardDataView({ products, header }) {
                           <div
                             style={{
                               position: "absolute",
-                              top: "19px",
-                              left: "10px",
+                              top: isMobile ? "13px" : "19px",
+                              left: isMobile ? "7px" : "10px",
                               zIndex: 2,
                             }}
                           >
                             <Gauge
-                              width={85}
-                              height={85}
+                              width={isMobile ? 55 : 85}
+                              height={isMobile ? 55 : 85}
                               innerRadius="90%"
                               value={completedPercent}
                               startAngle={0}
@@ -2178,8 +2182,8 @@ export default function CardDataView({ products, header }) {
                           <div
                             style={{
                               position: "absolute",
-                              top: "54px",
-                              left: "0px",
+                              top: isMobile ? "34px" : "54px",
+                              left: isMobile ? "-10px" : "0px",
                               zIndex: 2,
                             }}
                           >
@@ -2270,10 +2274,28 @@ export default function CardDataView({ products, header }) {
                 </div>
               </>
 
-              <DataViewLayoutOptions
-                layout={layout}
-                onChange={(e) => setLayout(e.value)}
-              />
+              {isMobile ? (
+                <>
+                  <div className="flex justify-content-end">
+                    <i
+                      className="pi pi-th-large"
+                      style={{
+                        fontSize: "1rem",
+                        marginRight: "1rem",
+                        background: "#0288d1",
+                        padding: "0.3rem",
+                        color: "white",
+                        borderRadius: "5px",
+                      }}
+                    ></i>
+                  </div>
+                </>
+              ) : (
+                <DataViewLayoutOptions
+                  layout={layout}
+                  onChange={(e) => setLayout(e.value)}
+                />
+              )}
             </div>
           }
         />

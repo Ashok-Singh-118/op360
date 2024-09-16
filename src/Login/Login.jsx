@@ -37,7 +37,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { fetchAllPageDetails } from "../Admin/UserModuleAPi";
+import { fetchAllPageDetails } from "../UserModuleUpdated/UsermoduleApi";
 import { InputText } from "primereact/inputtext";
 
 function Login() {

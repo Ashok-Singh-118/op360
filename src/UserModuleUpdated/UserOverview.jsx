@@ -48,17 +48,14 @@ import EllipsisText from "../Dashboard/EllipsisText";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { useNavigate } from "react-router-dom";
 import { ProgressBar } from "primereact/progressbar";
-import {
-  changeUserPassword,
-  getAllUsersData,
-  getTransactionsDataByUserId,
-} from "../Admin/UserModuleAPi";
+
 import { Dialog } from "primereact/dialog";
 import { FloatLabel } from "primereact/floatlabel";
 import { Password } from "primereact/password";
 import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
 import dayjs from "dayjs";
 import { InputText } from "primereact/inputtext";
+import { changeUserPassword, fetchAllUsers, getTransactionsDataByUserId } from "./UsermoduleApi";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -138,7 +135,7 @@ export default function UserOverview() {
       setLoader(true);
 
       const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
-      const responseData = await getAllUsersData(currentUser);
+      const responseData = await fetchAllUsers();
       if (!responseData) {
         toast.current.show({ severity: "error", summary: "Error", life: 3000 });
         setLoader(false);
@@ -776,7 +773,7 @@ export default function UserOverview() {
 
   const handleTransactions = async (rowData) => {
     console.log(rowData); // This will log the entire row data related to the button
-    const userTransactions = await getTransactionsDataByUserId(rowData.userId);
+    const userTransactions = await getTransactionsDataByUserId(rowData.userID);
     console.log(userTransactions);
 
     if (userTransactions) {
@@ -795,9 +792,9 @@ export default function UserOverview() {
 
   const rowExpansionTemplate = (data) => {
     console.log("Current Transaction Data:", data);
-    const oldData = JSON.parse(data.olddata);
+    const oldData = data.userDetails;
     console.log("Old Transaction : ", oldData);
-    const newData = JSON.parse(data.newdata);
+    const newData = data.newUserDetails;
 
     return (
       <div>
@@ -827,7 +824,7 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            <Typography>{oldData.userId}</Typography>
+            <Typography>{oldData.userID}</Typography>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -956,7 +953,8 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            {dayjs(oldData?.modifiedOn)?.format("D MMM YY h:mm A")}
+            {dayjs(oldData?.modifiedOn).isValid() ? dayjs(oldData.modifiedOn).format("D MMM YY h:mm A") : ""}
+
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -1055,7 +1053,7 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            <Typography>{newData.userId}</Typography>
+            <Typography>{newData.userID}</Typography>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -1184,7 +1182,8 @@ export default function UserOverview() {
             item
             xs={6}
           >
-            {dayjs(newData?.modifiedOn)?.format("D MMM YY h:mm A")}
+            {dayjs(newData?.modifiedOn).isValid() ? dayjs(newData.modifiedOn).format("D MMM YY h:mm A") : ""}
+
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -1337,7 +1336,7 @@ export default function UserOverview() {
     const fullGroupDate = rowData.group?.map((group) => group.groupName);
     let groupsStr = fullGroupDate.join(",");
     let groupArray = fullGroupDate.length;
-    console.log(`arrayLenght${groupArray}`);
+    console.log(`arrayLength${groupArray}`);
     return (
       <>
         <Tooltip
@@ -1568,7 +1567,7 @@ export default function UserOverview() {
             <Column
               //headerStyle={{ fontSize: "0.8rem", width: "20rem" }}
               sortable
-              field="userId"
+              field="userID"
               header="Email ID"
               bodyStyle={{ textAlign: "center" }}
             ></Column>
@@ -1697,7 +1696,18 @@ export default function UserOverview() {
         {/* Change Password Dialog */}
 
         <Dialog
-          header="Change Password"
+       header={(
+        <>
+            Change Password: 
+            <Chip 
+                label={changePasswordData.userData.userName+" ( "+changePasswordData.userData.userID+" )"} 
+                variant="filled" 
+                color="primary" 
+                size="small" 
+                style={{ marginLeft: 8 }}
+            />
+        </>
+    )}
           visible={changePassowordDialogvisible}
           style={{ width:isMobile?"95%" :"50vw" }}
           onHide={() => {
@@ -1772,6 +1782,7 @@ export default function UserOverview() {
               dataKey="transaction_id"
               header="Transactions"
               stripedRows
+              	
             >
               <Column expander />
               <Column field="transaction_id" header="Transaction ID" sortable />

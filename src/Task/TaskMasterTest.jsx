@@ -13,8 +13,11 @@ import { DataTable } from "primereact/datatable";
 import { useLocation, useNavigate } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
 import {
+  AppBar,
   Avatar,
   Badge,
+  BottomNavigation,
+  BottomNavigationAction,
   Chip,
   Container,
   Divider,
@@ -22,10 +25,12 @@ import {
   Grid,
   Tooltip,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { ProgressBar } from "primereact/progressbar";
-//
+import NoteAddIcon from '@mui/icons-material/NoteAdd';
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
 import "primereact/resources/primereact.min.css"; // Core CSS
@@ -38,7 +43,11 @@ import TaskCreation from "./TaskCreation";
 import { motion } from "framer-motion";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import CustomDialog from "../components/shared/dialog/dialog.component";
-import { CheckTaskIdExists, deleteATask } from "./TaskAPI";
+import {
+  CheckTaskIdExists,
+  deleteATask,
+  getActivityConnections,
+} from "./TaskAPI";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 export default function TaskMaster() {
@@ -79,6 +88,8 @@ export default function TaskMaster() {
   const [delOpen, setDelOpen] = useState(false);
   const currentPathName = useLocation().pathname;
   // const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   let options = {
     state: {
       task: {},
@@ -133,12 +144,10 @@ export default function TaskMaster() {
         },
       };
       const tenantId = getTenantID();
-      console.log(
-        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`
-      );
+      console.log(`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`);
 
       await fetch(
-        `${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`,
+        `${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`,
         options
       )
         .then((resp) => resp.json())
@@ -300,22 +309,18 @@ export default function TaskMaster() {
     };
 
     const fetchAllActivityConnections = async () => {
-      await fetch(
-        `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          setActivityConnections(data.payload);
-
-          // if (options.state) options.state.activityConnections = data.payload;
-
-          console.log(data);
-
-          console.log(data.payload);
-
-          if (options && options.state) options.state.edges = data.payload;
-        });
+      // const tenantId = getTenantID();
+      // await fetch(
+      //   `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`,
+      //   options
+      // )
+      //   .then((resp) => resp.json())
+      //   .then((data) => {
+      //     setActivityConnections(data);
+      //     // if (options.state) options.state.activityConnections = data.payload;
+      //     console.log("Connections : ", data);
+      //     if (options && options.state) options.state.edges = data;
+      //   });
       // .catch(e => navigate('/'));
     };
 
@@ -332,17 +337,16 @@ export default function TaskMaster() {
     };
 
     const fetchAllNodePositions = async () => {
-      if (selectedTask)
-        await fetch(
-          `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityNodePositionsByTaskId?taskId=${selectedTask.taskId}`,
-          options
-        )
-          .then((resp) => resp.json())
-          .then((data) => {
-            setActivityNodePositions(data.payload);
-
-            console.log(data.payload);
-          });
+      // if (selectedTask)
+      //   await fetch(
+      //     `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityNodePositionsByTaskId?taskId=${selectedTask.taskId}`,
+      //     options
+      //   )
+      //     .then((resp) => resp.json())
+      //     .then((data) => {
+      //       setActivityNodePositions(data.payload);
+      //       console.log(data.payload);
+      //     });
       // .catch(e => navigate('/'));
     };
 
@@ -402,7 +406,7 @@ export default function TaskMaster() {
   useEffect(() => {
     setAllCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#1c1936",
       color: "white",
@@ -415,7 +419,7 @@ export default function TaskMaster() {
 
     setPublishCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -423,7 +427,7 @@ export default function TaskMaster() {
 
     setPendingCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -431,7 +435,7 @@ export default function TaskMaster() {
 
     setDraftStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -439,7 +443,7 @@ export default function TaskMaster() {
 
     setRejectedCardStyle({
       height: 100,
-      width: "33%",
+      width: isMobile ? "100%" : "33%",
       margin: 20,
       backgroundColor: "#eeeeee",
       color: "black",
@@ -811,39 +815,10 @@ export default function TaskMaster() {
 
   useEffect(() => {
     const fetchAllActivityConnections = (taskId) => {
-      const option = {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
-
-      const fetchActivityConnections = async () => {
-        console.log(selectedTask);
-
-        if (selectedTask && selectedTask.taskId) {
-          await fetch(
-            `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${selectedTask.taskId}`,
-            option
-          )
-            .then((resp) => resp.json())
-            .then((data) => {
-              setActivityConnections(data.payload);
-
-              console.log(data);
-
-              console.log(data.payload);
-
-              console.log(data.payload);
-
-              console.log(activityConnections);
-            });
-          // .catch(e => navigate('/'));
-        }
-      };
-
-      fetchActivityConnections();
+      if (selectedTask && selectedTask.taskId) {
+        const data = getActivityConnections(selectedTask.taskId);
+        setActivityConnections(data);
+      }
     };
 
     fetchAllActivityConnections();
@@ -910,7 +885,7 @@ export default function TaskMaster() {
       <div
         className="table-header"
         style={{
-          display: "flex",
+          display: isMobile ? "grid" : "flex ",
           justifyContent: "space-between",
           alignItems: "center",
           margin: "0rem 0.8rem",
@@ -996,6 +971,7 @@ export default function TaskMaster() {
               justifyContent: "center",
               textAlign: "center",
               position: "static",
+              flexWrap: isMobile ? "wrap" : "",
             }}
           >
             <Card
@@ -1331,16 +1307,32 @@ export default function TaskMaster() {
               body={(rowData) => <ActionButton rowData={rowData} />}
             />
           </DataTable>
-
+          {isMobile && (
+            <AppBar
+              position="fixed"
+              color="primary"
+              sx={{ top: "auto", bottom: 0 }}
+            >
+              <BottomNavigation showLabels>
+                <BottomNavigationAction
+                  label="Add New Task"
+                  icon={<NoteAddIcon color="primary"/>}
+                  onClick={() => {
+                    setShowCreation(true);
+                  }}
+                />
+              </BottomNavigation>
+            </AppBar>
+          )}
           {/* <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
        activityConnections={activityConnections} activityNodePositions={activityNodePositions} visible={taskDialogVisible} onHide={() => {
-        
-        setTaskDialogVisible(false);
+            
+            setTaskDialogVisible(false);
 
-        setSelectedTask(null);
+            setSelectedTask(null);
 
-        }}
-       updateTaskHandler={updateTaskHandler} logbooks={[]}/>  */}
+            }}
+          updateTaskHandler={updateTaskHandler} logbooks={[]}/>  */}
 
           {/*========/==========THIS IS FOR ADDING A NEW TASK}==========/===========*/}
 
@@ -1356,6 +1348,7 @@ export default function TaskMaster() {
       >
         <i className="pi pi-plus-circle"></i>
       </Button> */}
+      {isMobile ||
           <Tooltip title="Add New Task" placement="top">
             <Fab
               color="primary"
@@ -1378,6 +1371,7 @@ export default function TaskMaster() {
               <AddIcon />
             </Fab>
           </Tooltip>
+      }
           <CustomDialog
             open={delOpen}
             setOpen={setDelOpen}
@@ -1392,20 +1386,20 @@ export default function TaskMaster() {
             snackbarSeverity={snackbarSeverity}
           ></SnackbarComponent>
           {/* <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
-       logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
+            logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
         </Container>
       ) : (
         <>
           {/* <motion.div
            className="box"
-      initial={{ opacity: 0, scale: 0.5 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{
-        duration: 0.8,
-        delay: 0.5,
-        ease: [0, 0.71, 0.2, 1.01]
-      }}
-          > */}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              duration: 0.8,
+              delay: 0.5,
+              ease: [0, 0.71, 0.2, 1.01]
+            }}
+                > */}
           <div class="fadeindown animation-duration-300 ">
             <TaskCreation dbTaskDetails={taskDetails}></TaskCreation>
           </div>

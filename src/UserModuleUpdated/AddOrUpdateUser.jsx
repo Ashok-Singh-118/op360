@@ -30,23 +30,7 @@ import { ListBox } from "primereact/listbox";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { useEffect } from "react";
-import {
-  checkDepartmentAssociation,
-  checkGroupAssociation,
-  deleteDepartmentById,
-  deleteGroupById,
-  fetchAllPageDetails,
-  fetchAllPageDetailsMap,
-  fetchAllUsers,
-  getAllDepartmentDetails,
-  getAllGroupDetails,
-  getUserDetailsByUserID,
-  saveMergedGroups,
-  saveNewDepartment,
-  saveNewGroup,
-  saveUser,
-  updateDepartmentDetails,
-} from "../Admin/UserModuleAPi";
+
 import { getAllDepartments } from "../Logbook Asset/LogbookAssetApi";
 import dayjs from "dayjs";
 import { decryptTokenId } from "../helper/AuthService";
@@ -63,6 +47,8 @@ import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import CustomDialog from "../components/shared/confirmationDialog/dialog.component";
 import { ProgressBar } from "primereact/progressbar";
+import { createDepartment, createGroup, createUser } from "./helper";
+import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetailsMap, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, getUserDetailsByUserID, saveMergedGroups, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails, updateGroupDetails } from "./UsermoduleApi";
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -95,7 +81,7 @@ export default function AddOrUpdateUser() {
   const [confirmDialog, setConfirmDialog] = useState(false);
 
   const [dataAlreadyExists, setDataAlreadyExists] = useState({
-    userId: false,
+    userID: false,
     group: false,
     department: false,
   });
@@ -128,7 +114,7 @@ export default function AddOrUpdateUser() {
 
     // Initialize a default user object
     let current_user = createUser({
-      userId: "",
+      userID: "",
       userName: "",
       password: "user_123",
       phone: "",
@@ -159,6 +145,7 @@ export default function AddOrUpdateUser() {
     // If user data is passed through location state, use it
     if (location.state) {
       const data = location.state; // On row click, the user data will be populated, else default state
+      console.log("Data from State : ",location.state)
       let updatedUser = { ...data };
       delete updatedUser.avatarBgColor;
       current_user = updatedUser;
@@ -181,7 +168,7 @@ export default function AddOrUpdateUser() {
       // setAllDepartments(allDepartments);
 
       const foundDepartment = departmentDetails.find(
-        (dept) => dept?.deptId?.trim() === copyUserDetails.department
+        (dept) => dept?.deptID?.trim() === copyUserDetails.department
       );
       if (foundDepartment) {
         copyUserDetails.department = foundDepartment;
@@ -200,7 +187,7 @@ export default function AddOrUpdateUser() {
       // const currentUserGroupList = [];
       // copyUserDetails.group.forEach((data) => {
       //   const foundGrp = groupDetails.find(
-      //     (group) => group?.groupId?.trim() === data?.trim()
+      //     (group) => group?.groupID?.trim() === data?.trim()
       //   );
       //   if (foundGrp?.groupName) {
       //     currentUserGroupList.push(foundGrp.groupName);
@@ -224,6 +211,7 @@ export default function AddOrUpdateUser() {
       copyUserDetails.department ?? createDepartment("", "", tenant);
 
     // Finalize and set the user details
+    // console.log("Final User Details : ",copyUserDetails)
     setUserDetails(copyUserDetails);
   };
 
@@ -244,7 +232,7 @@ export default function AddOrUpdateUser() {
     //!currently assuming the user to be abhishek
     const allUsers = await fetchAllUsers();
     const currentUser = allUsers.find(
-      (data) => data.userId === "abhishek.bhowmick@greenwave.co.in"
+      (data) => data.userID === "abhishek.bhowmick@greenwave.co.in"
     );
     console.log(currentUser);
     setUserDetails(currentUser);
@@ -272,7 +260,7 @@ export default function AddOrUpdateUser() {
     console.log("Current Group : ", userDetails?.department?.length);
 
     if (
-      userDetails.userId.length === 0 ||
+      userDetails.userID.length === 0 ||
       userDetails.userName.length === 0 ||
       (userDetails.phone.toString().length > 0 &&
         userDetails.phone.toString().length !== 10) ||
@@ -280,7 +268,7 @@ export default function AddOrUpdateUser() {
       !userDetails.group ||
       userDetails.group.length === 0 ||
       userDetails.department.length === 0 ||
-      !validateEmail(userDetails.userId)
+      !validateEmail(userDetails.userID)
     ) {
       return false;
     }
@@ -296,16 +284,16 @@ export default function AddOrUpdateUser() {
 
     if (
       currentTab === 1 &&
-      userDetails.userId.length !== 0 &&
-      !location.state?.userId
+      userDetails.userID.length !== 0 &&
+      !location.state?.userID
     ) {
       console.log("Entered for User Check ! ");
       // const allUsers = await fetchAllUsers();
       const userExists = allUsers.find(
-        (data) => data.userId.toLowerCase() === userDetails.userId.toLowerCase()
+        (data) => data.userID.toLowerCase() === userDetails.userID.toLowerCase()
       );
       if (userExists) {
-        const dataFound = { ...dataAlreadyExists, userId: true };
+        const dataFound = { ...dataAlreadyExists, userID: true };
         setDataAlreadyExists(dataFound);
         setSnackbarSeverity("error");
         setSnackbarMessage("User ID already exists !");
@@ -316,7 +304,7 @@ export default function AddOrUpdateUser() {
 
     //otherwise reset
 
-    const dataFound = { ...dataAlreadyExists, userId: false };
+    const dataFound = { ...dataAlreadyExists, userID: false };
     setDataAlreadyExists(dataFound);
     const hasDataExistsTrueProperty = Object.values(dataFound).some(
       (value) => value === true
@@ -350,6 +338,21 @@ export default function AddOrUpdateUser() {
     // if(currentTab===1 && validTab1)
     // {
     //   setTabValidations(true)
+    // console.log("Current Tab : ",currentTab)
+    // if(currentTab===3)
+    // {
+    //   const foundWorkflowPage=userDetails.allWorkflowPageList.find(data=>data.page===userDetails.workFlowHomePage)
+    //   console.log("Found WorkflowHomePage : ",foundWorkflowPage)
+    //   if(!foundWorkflowPage)
+    //   {
+    //     setUserDetails({...userDetails,workFlowHomePage:""});
+    //   }
+    //   const foundG360Page=userDetails.allG360PageList.find(data=>data.page===userDetails.g360HomePage)
+    //   if(!foundG360Page)
+    //     {
+    //       setUserDetails({...userDetails,g360HomePage:""});
+    //     }
+    // }
     console.log("Previous Tab : ", currentTab);
     setTabValue(nextTab.toString());
     // return;
@@ -358,7 +361,7 @@ export default function AddOrUpdateUser() {
   };
 
   // function createUser(
-  //     userId,
+  //     userID,
   //     userName,
   //     password,
   //     phone,
@@ -386,7 +389,7 @@ export default function AddOrUpdateUser() {
   //     allWorkflowPageList
   // ) {
   //     return {
-  //         userId: userId,
+  //         userID: userID,
   //         userName: userName,
   //         password: password,
   //         phone: phone,
@@ -415,85 +418,85 @@ export default function AddOrUpdateUser() {
   //     };
   // }
 
-  function createUser({
-    userId,
-    userName,
-    password,
-    phone,
-    g360HomePage,
-    workFlowHomePage,
-    g360Admin,
-    active,
-    createdOn,
-    modifiedOn,
-    createdBy,
-    modifiedBy,
-    department,
-    firstLoginRequired,
-    passwordExpiryDuration,
-    passwordExpiryDate,
-    lastLogIn,
-    tenantId,
-    group,
-    allotedPages,
-    g360AllottedPageList,
-    workflowAllottedPageList,
-    allG360PageList,
-    allWorkflowPageList,
-  }) {
-    return {
-      userId: userId || "",
-      userName: userName || "",
-      password: password || "user_123",
-      phone: phone || "",
-      g360HomePage: g360HomePage || "",
-      workFlowHomePage: workFlowHomePage || "",
-      g360Admin: g360Admin || false,
-      active: active || true,
-      createdOn: createdOn,
-      modifiedOn: modifiedOn,
-      createdBy: createdBy || "",
-      modifiedBy: modifiedBy || "",
-      department: department || "",
-      firstLoginRequired: firstLoginRequired || true,
-      passwordExpiryDuration: passwordExpiryDuration,
-      passwordExpiryDate: passwordExpiryDate,
-      lastLogIn: lastLogIn || null,
-      tenantId: tenantId || "",
-      group: group || [],
-      allotedPages: allotedPages || [],
-      g360AllottedPageList: g360AllottedPageList || [],
-      workflowAllottedPageList: workflowAllottedPageList || [],
-      allG360PageList: allG360PageList || new Set(),
-      allWorkflowPageList: allWorkflowPageList || new Set(),
-    };
-  }
+  // function createUser({
+  //   userID,
+  //   userName,
+  //   password,
+  //   phone,
+  //   g360HomePage,
+  //   workFlowHomePage,
+  //   g360Admin,
+  //   active,
+  //   createdOn,
+  //   modifiedOn,
+  //   createdBy,
+  //   modifiedBy,
+  //   department,
+  //   firstLoginRequired,
+  //   passwordExpiryDuration,
+  //   passwordExpiryDate,
+  //   lastLogIn,
+  //   tenantId,
+  //   group,
+  //   allotedPages,
+  //   g360AllottedPageList,
+  //   workflowAllottedPageList,
+  //   allG360PageList,
+  //   allWorkflowPageList,
+  // }) {
+  //   return {
+  //     userID: userID || "",
+  //     userName: userName || "",
+  //     password: password || "user_123",
+  //     phone: phone || "",
+  //     g360HomePage: g360HomePage || "",
+  //     workFlowHomePage: workFlowHomePage || "",
+  //     g360Admin: g360Admin || false,
+  //     active: active || true,
+  //     createdOn: createdOn,
+  //     modifiedOn: modifiedOn,
+  //     createdBy: createdBy || "",
+  //     modifiedBy: modifiedBy || "",
+  //     department: department || "",
+  //     firstLoginRequired: firstLoginRequired || true,
+  //     passwordExpiryDuration: passwordExpiryDuration,
+  //     passwordExpiryDate: passwordExpiryDate,
+  //     lastLogIn: lastLogIn || null,
+  //     tenantId: tenantId || "",
+  //     group: group || [],
+  //     allotedPages: allotedPages || [],
+  //     g360AllottedPageList: g360AllottedPageList || [],
+  //     workflowAllottedPageList: workflowAllottedPageList || [],
+  //     allG360PageList: allG360PageList || new Set(),
+  //     allWorkflowPageList: allWorkflowPageList || new Set(),
+  //   };
+  // }
 
-  function createGroup(
-    groupId,
-    groupName,
-    phoneNumber,
-    homePage,
-    active,
-    tenantId
-  ) {
-    return {
-      groupId: groupId || "",
-      groupName: groupName || "",
-      phoneNumber: phoneNumber || "",
-      homePage: homePage || "",
-      active: active || false, // Set a default boolean value for 'active'
-      tenantId: tenantId || "",
-    };
-  }
+  // function createGroup(
+  //   groupID,
+  //   groupName,
+  //   phoneNumber,
+  //   homePage,
+  //   active,
+  //   tenantId
+  // ) {
+  //   return {
+  //     groupID: groupID || "",
+  //     groupName: groupName || "",
+  //     phoneNumber: phoneNumber || "",
+  //     homePage: homePage || "",
+  //     active: active || false, // Set a default boolean value for 'active'
+  //     tenantId: tenantId || "",
+  //   };
+  // }
 
-  function createDepartment(deptId, deptName, tenantId) {
-    return {
-      deptId: deptId || "",
-      deptName: deptName || "",
-      tenantId: tenantId || "",
-    };
-  }
+  // function createDepartment(deptID, deptName, tenantId) {
+  //   return {
+  //     deptID: deptID || "",
+  //     deptName: deptName || "",
+  //     tenantId: tenantId || "",
+  //   };
+  // }
 
   // console.log(user);
 
@@ -532,7 +535,7 @@ export default function AddOrUpdateUser() {
     const { value } = e.target;
     setUserDetails((prevState) => ({
       ...prevState,
-      userId: value,
+      userID: value,
     }));
   };
 
@@ -550,7 +553,7 @@ export default function AddOrUpdateUser() {
   const handleSaveOrUpdateUser = async () => {
     console.log("handleSaveOrUpdateUser() called");
     const currentUser = { ...userDetails }; //will take care of department later on
-    currentUser.userId = currentUser.userId.trim();
+    currentUser.userID = currentUser.userID.trim();
     currentUser.userName = currentUser.userName.trim();
     // const groupIdArray=[]
     // currentUser.group.forEach(data=>
@@ -558,16 +561,16 @@ export default function AddOrUpdateUser() {
     //   const foundGroupId=allGroupMap.find(group=>group.groupName===data)
     //   if(foundGroupId)
     //   {
-    //     groupIdArray.push(foundGroupId.groupId)
+    //     groupIdArray.push(foundGroupId.groupID)
     //   }
     // }
     // )
     // console.log('Current Group ID Array : ',groupIdArray)
     // currentUser.group=groupIdArray
-    // currentUser.department=currentUser.department.deptId
+    // currentUser.department=currentUser.department.deptID
     currentUser.passwordExpiryDate = dayjs()
       .add(currentUser.passwordExpiryDuration, "day")
-      .format("YYYY-MM-DD HH:mm:ss.SSS"); //!adding the
+      .format("YYYY-MM-DD"); //!adding the
     if (location.state) {
       //!i.e existing user is getting updated
       currentUser.modifiedOn = dayjs().format("YYYY-MM-DD HH:mm:ss.SSS");
@@ -624,10 +627,10 @@ export default function AddOrUpdateUser() {
     console.log("handleGroupSave() called");
     const trimmedGroup = {
       ...newGroup,
-      groupId:
-        typeof newGroup.groupId === "string"
-          ? newGroup.groupId.trim()
-          : newGroup.groupId,
+      groupID:
+        typeof newGroup.groupID === "string"
+          ? newGroup.groupID.trim()
+          : newGroup.groupID,
       groupName:
         typeof newGroup.groupName === "string"
           ? newGroup.groupName.trim()
@@ -638,7 +641,7 @@ export default function AddOrUpdateUser() {
     //check for group already exists or not
     const groupExists = allGroupMap.some(
       (data) =>
-        data.groupId.toLowerCase() === trimmedGroup.groupId.toLowerCase() ||
+        data.groupID.toLowerCase() === trimmedGroup.groupID.toLowerCase() ||
         data.groupName.toLowerCase() === trimmedGroup.groupName.toLowerCase()
     );
 
@@ -653,7 +656,7 @@ export default function AddOrUpdateUser() {
     }
 
     const isGroupInvolved = await checkGroupAssociation(
-      trimmedGroup.groupId.toLowerCase()
+      trimmedGroup.groupID.toLowerCase()
     );
     if (isGroupInvolved) {
       console.log("Group already exists");
@@ -698,10 +701,10 @@ export default function AddOrUpdateUser() {
     console.log("handleDepartmentSave() called");
     const trimmedDepartment = {
       ...newDepartment,
-      deptId:
-        typeof newDepartment.deptId === "string"
-          ? newDepartment.deptId.trim()
-          : newDepartment.deptId,
+      deptID:
+        typeof newDepartment.deptID === "string"
+          ? newDepartment.deptID.trim()
+          : newDepartment.deptID,
       deptName:
         typeof newDepartment.deptName === "string"
           ? newDepartment.deptName.trim()
@@ -712,7 +715,7 @@ export default function AddOrUpdateUser() {
     //Check for Department already exists or not
     const deptExists = allDepartments.some(
       (data) =>
-        data.deptId.toLowerCase() === trimmedDepartment.deptId.toLowerCase() ||
+        data.deptID.toLowerCase() === trimmedDepartment.deptID.toLowerCase() ||
         data.deptName.toLowerCase() === trimmedDepartment.deptName.toLowerCase()
     );
 
@@ -728,7 +731,7 @@ export default function AddOrUpdateUser() {
     }
 
     const isDepartmentInvolved = await checkDepartmentAssociation(
-      trimmedDepartment.deptId.toLowerCase()
+      trimmedDepartment.deptID.toLowerCase()
     );
     if (isDepartmentInvolved) {
       console.log("Department already exists");
@@ -769,16 +772,16 @@ export default function AddOrUpdateUser() {
     console.log("updateGroupRow() called", newGroup);
     const trimmedGroup = {
       ...newGroup,
-      groupId:
-        typeof newGroup.groupId === "string"
-          ? newGroup.groupId.trim()
-          : newGroup.groupId,
+      groupID:
+        typeof newGroup.groupID === "string"
+          ? newGroup.groupID.trim()
+          : newGroup.groupID,
       groupName:
         typeof newGroup.groupName === "string"
           ? newGroup.groupName.trim()
           : newGroup.groupName,
     };
-    const success = await saveNewGroup(trimmedGroup);
+    const success = await updateGroupDetails(trimmedGroup);
     if (success) {
       console.log("Group has been saved successfully !");
       // const allGroupNames = [];
@@ -802,10 +805,10 @@ export default function AddOrUpdateUser() {
     console.log("handleDepartmentRowUpdate() called");
     const trimmedDepartment = {
       ...newDepartment,
-      deptId:
-        typeof newDepartment.deptId === "string"
-          ? newDepartment.deptId.trim()
-          : newDepartment.deptId,
+      deptID:
+        typeof newDepartment.deptID === "string"
+          ? newDepartment.deptID.trim()
+          : newDepartment.deptID,
       deptName:
         typeof newDepartment.deptName === "string"
           ? newDepartment.deptName.trim()
@@ -844,7 +847,7 @@ export default function AddOrUpdateUser() {
   const deleteGroupRow = async () => {
     console.log("deleteGroupRow() called");
     let groupExists = false;
-    groupExists = await checkGroupAssociation(newGroup.groupId);
+    groupExists = await checkGroupAssociation(newGroup.groupID);
     if (groupExists) {
       setSnackbarSeverity("error");
       setSnackbarMessage("Group already associated !");
@@ -859,8 +862,9 @@ export default function AddOrUpdateUser() {
         return;
       }
       console.log("Group is free and can be deleted");
-      const newGroupList = await deleteGroupById(newGroup);
-      if (newGroupList) {
+      const success = await deleteGroupById(newGroup);
+      if (success) {
+        const newGroupList=allGroupMap.filter(group=>group.groupID !== newGroup.groupID)
         setAllGroupMap(newGroupList);
         setSnackbarSeverity("success");
         setSnackbarMessage("Group Deleted syccessfully");
@@ -878,7 +882,7 @@ export default function AddOrUpdateUser() {
     console.log("deleteDepartmentRow() called");
 
     let deptExists = false;
-    deptExists = await checkDepartmentAssociation(newDepartment.deptId);
+    deptExists = await checkDepartmentAssociation(newDepartment.deptID);
     if (deptExists) {
       setSnackbarSeverity("error");
       setSnackbarMessage("Department already associated !");
@@ -892,11 +896,12 @@ export default function AddOrUpdateUser() {
         return;
       }
       console.log("Department is free and can be deleted");
-      const newDeptList = await deleteDepartmentById(newDepartment);
-      if (newDeptList) {
-        setAllDepartments(newDeptList); //!correct the response
+      const success = await deleteDepartmentById(newDepartment);
+      if (success) {
+        const newDeptList=allDepartments.filter(dept=>dept.deptID !== newDepartment.deptID)
+        setAllDepartments(newDeptList);
         setSnackbarSeverity("success");
-        setSnackbarMessage("Department deleted syccessfully");
+        setSnackbarMessage("Department deleted successfully");
         setSnackbarOpen(true);
         resetGrouporDepartment();
       } else {
@@ -928,10 +933,10 @@ export default function AddOrUpdateUser() {
     //** First the group name or Id need to be checked then  */
     const trimmedGroup = {
       ...mergeGroupDetails,
-      groupId:
-        typeof mergeGroupDetails.groupId === "string"
-          ? mergeGroupDetails.groupId.trim()
-          : newGroup.groupId,
+      groupID:
+        typeof mergeGroupDetails.groupID === "string"
+          ? mergeGroupDetails.groupID.trim()
+          : newGroup.groupID,
       groupName:
         typeof mergeGroupDetails.groupName === "string"
           ? mergeGroupDetails.groupName.trim()
@@ -942,7 +947,7 @@ export default function AddOrUpdateUser() {
     //check for group already exists or not
     const groupExists = allGroupMap.some(
       (data) =>
-        data.groupId.toLowerCase() === trimmedGroup.groupId.toLowerCase() ||
+        data.groupID.toLowerCase() === trimmedGroup.groupID.toLowerCase() ||
         data.groupName.toLowerCase() === trimmedGroup.groupName.toLowerCase()
     );
 
@@ -957,7 +962,7 @@ export default function AddOrUpdateUser() {
     }
 
     const isGroupInvolved = await checkGroupAssociation(
-      trimmedGroup.groupId.toLowerCase()
+      trimmedGroup.groupID.toLowerCase()
     );
     if (isGroupInvolved) {
       console.log("Group already exists");
@@ -981,10 +986,10 @@ export default function AddOrUpdateUser() {
         setAllGroupMap(groupDetails);
         //* Once the group has been saved then only the api for merging the groups would be called
         const selectedUserIds = selectedUsersToMerge.map((user) => {
-          return user.userId;
+          return user.userID;
         });
         const mergeSuccess = saveMergedGroups(
-          trimmedGroup.groupId,
+          trimmedGroup.groupID,
           selectedUserIds
         );
         if (mergeSuccess) {
@@ -995,9 +1000,9 @@ export default function AddOrUpdateUser() {
           setSelectedUsersToMerge([]);
           setMergeGroupDialogActive(false);
           setIsMergeGroupActive(false);
-          if (location?.state?.userId) {
+          if (location?.state?.userID) {
             const updatedUser = await getUserDetailsByUserID(
-              location?.state?.userId
+              location?.state?.userID
             );
             if (updatedUser) {
               setUserDetails(updatedUser);
@@ -1035,7 +1040,10 @@ export default function AddOrUpdateUser() {
     return (
       <div
         className="table-header"
-        style={{ display: "flex ", justifyContent: "space-between" }}
+        style={{
+          display: isMobile ? "grid" : "flex ",
+          justifyContent: "space-between",
+        }}
       >
         {/* <h5 className="mx-0 my-1">Groups</h5> */}
 
@@ -1075,13 +1083,13 @@ export default function AddOrUpdateUser() {
                     );
                     const selectedGroupsUsersList = [];
                     const allGroupIds = selectedGroups.map((group) => {
-                      return group.groupId;
+                      return group.groupID;
                     });
                     console.log("Group Id List ", allGroupIds);
                     console.log("All Users : ", allUsers);
                     allUsers.forEach((user) => {
                       const found = user.group.some((group) =>
-                        allGroupIds.includes(group.groupId)
+                        allGroupIds.includes(group.groupID)
                       );
                       console.log("Found?", found);
                       if (found) {
@@ -1122,6 +1130,7 @@ export default function AddOrUpdateUser() {
           <i className="pi pi-search" />
           <InputText
             type="search"
+            className="p-inputtext-sm"
             onInput={(e) => setGlobalFilter(e.target.value)}
             placeholder="Search.."
           />
@@ -1146,7 +1155,9 @@ export default function AddOrUpdateUser() {
         }}
       >
         <TabContext value={tabValue}>
-          <div style={{ display: "flex", alignItems: "center",padding:"0.5rem"}}>
+          <div
+            style={{ display: "flex", alignItems: "center", padding: "0.5rem" }}
+          >
             <Chip
               icon={
                 <HomeIcon
@@ -1156,14 +1167,18 @@ export default function AddOrUpdateUser() {
                   }}
                 />
               }
-              label={<Typography fontWeight="bold" sx={{fontSize:"0.85rem"}}>User Details</Typography>}
+              label={
+                <Typography fontWeight="bold" sx={{ fontSize: "0.85rem" }}>
+                  User Details
+                </Typography>
+              }
               variant="filled"
               color="info"
             />
           </div>
           <Divider />
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-            {userDetails?.userId?.length === 0 && location?.state && (
+            {userDetails?.userID?.length === 0 && location?.state && (
               <ProgressBar
                 mode="indeterminate"
                 style={{ height: "6px" }}
@@ -1187,23 +1202,23 @@ export default function AddOrUpdateUser() {
                 <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   <FloatLabel>
                     <InputText
-                      id="userId"
-                      value={userDetails.userId}
+                      id="userID"
+                      value={userDetails.userID}
                       onChange={handleInputChange}
                       invalid={
-                        !validateEmail(userDetails.userId) ||
-                        (tabValidations && userDetails.userId.length === 0) ||
-                        dataAlreadyExists.userId
+                        !validateEmail(userDetails.userID) ||
+                        (tabValidations && userDetails.userID.length === 0) ||
+                        dataAlreadyExists.userID
                       }
-                      disabled={location.state?.userId ? true : false}
+                      disabled={location.state?.userID ? true : false}
                     />
                     {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                    {/* {!validateEmail(userDetails.userId)||(tabValidations && userDetails.userId.length===0 )} */}
+                    {/* {!validateEmail(userDetails.userID)||(tabValidations && userDetails.userID.length===0 )} */}
                     {/* <label for="Email Id">Email Id</label> */}
                   </FloatLabel>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={2} xl={2}>
-                  {!validateEmail(userDetails.userId) && tabValidations && (
+                <Grid xs={12} sm={12} md={12} lg={2} xl={2}>
+                  {!validateEmail(userDetails.userID) && tabValidations && (
                     <small className="p-error">
                       Please enter a valid email address
                     </small>
@@ -1213,10 +1228,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Name </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={8} xl={8}>
+                <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                   <FloatLabel>
                     <InputText
                       id="phone"
@@ -1242,10 +1257,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>Phone Number </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
+                <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   <FloatLabel>
                     <InputText
                       id="phone"
@@ -1271,7 +1286,7 @@ export default function AddOrUpdateUser() {
                     {/* <label for="phone">Phone Number</label> */}
                   </FloatLabel>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={2} xl={2}>
+                <Grid xs={12} sm={12} md={12} lg={2} xl={2}>
                   {tabValidations &&
                     userDetails.phone.toString().length > 0 &&
                     userDetails.phone.toString().length !== 10 && (
@@ -1282,10 +1297,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Groups </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
+                <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   {" "}
                   <MultiSelect
                     // style={{
@@ -1310,14 +1325,25 @@ export default function AddOrUpdateUser() {
                     optionLabel="groupName"
                   />
                 </Grid>
-                <Grid xs={12} sm={12} md={12} lg={2} xl={2} sx={{display:"flex",justifyContent:"center",margin:isMobile?"0.5rem":""}}>
+                <Grid
+                  xs={12}
+                  sm={12}
+                  md={12}
+                  lg={2}
+                  xl={2}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    margin: isMobile ? "0.5rem" : "",
+                  }}
+                >
                   <Tooltip title="Add Group" placement="right">
                     <PrimeReactButton
                       icon="pi pi-plus"
                       rounded
                       text
                       raised
-                      label={isMobile?"Add Group":""}
+                      label={isMobile ? "Add Group" : ""}
                       severity="info"
                       onClick={handleGroupDialogOpen}
                       aria-label="Notification"
@@ -1328,18 +1354,18 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={4} xl={4}>
+                <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                   <Typography>User Department </Typography>
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={6} xl={6}>
+                <Grid xs={12} sm={12} md={12} lg={6} xl={6}>
                   <Dropdown
                     className="w-full md:w-16rem"
                     showClear
                     // value={allDepartments.find(
-                    //   (data) => data.deptId === userDetails?.department
+                    //   (data) => data.deptID === userDetails?.department
                     // )}
                     value={allDepartments.find(
-                      (data) => data.deptId === userDetails?.department?.deptId
+                      (data) => data.deptID === userDetails?.department?.deptID
                     )}
                     // value={userDetails.department}
                     onChange={(e) => {
@@ -1355,12 +1381,23 @@ export default function AddOrUpdateUser() {
                     optionLabel="deptName"
                     invalid={
                       (tabValidations &&
-                        userDetails?.department?.deptId?.length === 0) ||
+                        userDetails?.department?.deptID?.length === 0) ||
                       (tabValidations && !userDetails?.department)
                     }
                   />
                 </Grid>
-                <Grid  xs={12} sm={12} md={12} lg={2} xl={2} sx={{display:"flex",justifyContent:"center",margin:isMobile?"0.5rem":""}}>
+                <Grid
+                  xs={12}
+                  sm={12}
+                  md={12}
+                  lg={2}
+                  xl={2}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    margin: isMobile ? "0.5rem" : "",
+                  }}
+                >
                   {" "}
                   <Tooltip title="Add Departmant" placement="right">
                     <PrimeReactButton
@@ -1368,7 +1405,7 @@ export default function AddOrUpdateUser() {
                       rounded
                       text
                       raised
-                      label={isMobile?"Add Departmant":""}
+                      label={isMobile ? "Add Departmant" : ""}
                       severity="info"
                       onClick={handleDepartmentDialogOpen}
                       aria-label="Notification"
@@ -1379,10 +1416,10 @@ export default function AddOrUpdateUser() {
 
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={6} sm={6} md={6} lg={4} xl={4}>
+                <Grid xs={6} sm={6} md={6} lg={4} xl={4}>
                   <Typography>G360 Admin </Typography>
                 </Grid>
-                <Grid  xs={6} sm={6} md={6} lg={8} xl={8}>
+                <Grid xs={6} sm={6} md={6} lg={8} xl={8}>
                   <ToggleButton
                     className={`custom-toggle-button ${
                       userDetails.g360Admin
@@ -1405,10 +1442,10 @@ export default function AddOrUpdateUser() {
               </Grid>
               <br />
               <Grid container spacing={2}>
-                <Grid  xs={6} sm={6} md={6} lg={4} xl={4}>
+                <Grid xs={6} sm={6} md={6} lg={4} xl={4}>
                   <Typography>Status </Typography>
                 </Grid>
-                <Grid  xs={6} sm={6} md={6} lg={8} xl={8}>
+                <Grid xs={6} sm={6} md={6} lg={8} xl={8}>
                   <ToggleButton
                     className={`custom-toggle-button ${
                       userDetails.active
@@ -1456,14 +1493,14 @@ export default function AddOrUpdateUser() {
 
                     <FloatLabel>
                       <InputText
-                        id="groupId"
+                        id="groupID"
                         // type="number"
-                        value={mergeGroupDetails.groupId}
+                        value={mergeGroupDetails.groupID}
                         onChange={(event) => {
                           // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
                           setMergeGroupDetails((prevState) => ({
                             ...prevState,
-                            groupId: event.target.value,
+                            groupID: event.target.value,
                           }));
                         }}
                         // invalid={dataAlreadyExists.group}
@@ -1471,7 +1508,7 @@ export default function AddOrUpdateUser() {
                         //   invalid={true}
                       />
                       {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                      <label for="groupId">Group Id</label>
+                      <label for="groupID">Group Id</label>
                     </FloatLabel>
                     <br />
                     <br />
@@ -1519,7 +1556,7 @@ export default function AddOrUpdateUser() {
                       <InputText
                         id="phoneNumber"
                         type="text"
-                        value={mergeGroupDetails.phoneNumber}
+                        value={mergeGroupDetails.phone}
                         onChange={(event) => {
                           const inputValue = event.target.value;
                           const numericValue = inputValue.replace(/\D/g, ""); // Remove non-numeric characters
@@ -1527,7 +1564,7 @@ export default function AddOrUpdateUser() {
 
                           setMergeGroupDetails((prevState) => ({
                             ...prevState,
-                            phoneNumber: formattedValue,
+                            phone: formattedValue,
                           }));
                         }}
 
@@ -1581,7 +1618,7 @@ export default function AddOrUpdateUser() {
                           color="success"
                           onClick={handleFinalMergeUsersWithGroup}
                           disabled={
-                            mergeGroupDetails.groupId.length === 0 ||
+                            mergeGroupDetails.groupID.length === 0 ||
                             mergeGroupDetails.groupName.length === 0 ||
                             selectedUsersToMerge.length < 1
                           }
@@ -1603,7 +1640,7 @@ export default function AddOrUpdateUser() {
                   (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
                 }
                 visible={isDialogOpen}
-                // style={{ width: "90vw" }}
+                style={{ width: isMobile ? "95%" : "55vw" }}
                 onHide={() => {
                   setIsDialogOpen(false);
                   // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
@@ -1621,17 +1658,30 @@ export default function AddOrUpdateUser() {
                   <div>
                     <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
                       <Grid container spacing={2}>
-                        <Grid xs={4}>
-                          <div id="edit-group">
-                            <br />
-                            {/* {updateGroupValue.groupName}
+                        <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
+                          <div
+                            id="edit-group"
+                            style={{
+                              boxShadow: "5px 5px 5px #f4ecec",
+                              marginBottom: isMobile?"1rem":0,
+                              borderRadius: "1rem",
+                              border: "1px solid #e9e3e3",
+                              display:"grid",
+                              justifyItems:"center",
+                              padding:"0.5rem 0",
+                              marginRight:isMobile?"":"0.7rem"
+                            }}
+                          >
+                            <>
+                              <br />
+                              {/* {updateGroupValue.groupName}
                         <Dropdown
                           value={allGroupMap.find(
-                            (data) => data.groupId === updateGroupValue.groupId
+                            (data) => data.groupID === updateGroupValue.groupID
                           )}
                           onChange={(e) => {
                             const selectedGroup = allGroupMap.find(
-                              (data) => data.groupId === e.value.groupId
+                              (data) => data.groupID === e.value.groupID
                             );
                             if (selectedGroup) {
                               setUpdateGroupValue(selectedGroup);
@@ -1645,174 +1695,179 @@ export default function AddOrUpdateUser() {
                           optionLabel="groupName"
                         /> */}
 
-                            {/* <br /> */}
-                            {/* <br /> */}
-                            <FloatLabel>
-                              <InputText
-                                id="groupId"
-                                // type="number"
-                                value={newGroup.groupId}
-                                onChange={(event) => {
-                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    groupId: event.target.value,
-                                  }));
-                                }}
-                                invalid={dataAlreadyExists.group}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="groupId">Group Id</label>
-                            </FloatLabel>
-                            <br />
-                            <br />
-                            <FloatLabel>
-                              <InputText
-                                id="groupName"
-                                // type="number"
-                                value={newGroup.groupName}
-                                onChange={(event) => {
-                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    groupName: event.target.value,
-                                  }));
-                                }}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="groupName">Group Name</label>
-                            </FloatLabel>
-                            <br />
-                            <br />
-                            <FloatLabel>
-                              <InputText
-                                id="homePage"
-                                // type="number"
-                                value={newGroup.homePage}
-                                onChange={(event) => {
-                                  // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    homePage: event.target.value,
-                                  }));
-                                }}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="homePage">HomePage</label>
-                            </FloatLabel>
-                            <br />
-                            <br />
-                            <FloatLabel>
-                              <InputText
-                                id="phoneNumber"
-                                type="text"
-                                value={newGroup.phoneNumber}
-                                onChange={(event) => {
-                                  const inputValue = event.target.value;
-                                  const numericValue = inputValue.replace(
-                                    /\D/g,
-                                    ""
-                                  ); // Remove non-numeric characters
-                                  const formattedValue = numericValue.slice(
-                                    0,
-                                    10
-                                  ); // Limit to 10 digits
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    phoneNumber: formattedValue,
-                                  }));
-                                }}
-
-                                //   invalid={true}
-                              />
-                              {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                              <label for="phoneNumber">Phone Number</label>
-                            </FloatLabel>
-                            <br />
-                            <div
-                              style={{
-                                margin: 0,
-                                paddingBottom: "5px",
-                                fontSize: ".9rem",
-                              }}
-                            >
-                              Status
-                            </div>
-                            <ToggleButton
-                              // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-                              // style={{background:'red !important'}}
-                              // style={inactiveStyle}
-                              onLabel="Active"
-                              offLabel="Inactive"
-                              onIcon="pi pi-check"
-                              offIcon="pi pi-times"
-                              checked={newGroup.active}
-                              onChange={(e) => {
-                                setNewGroup((prevState) => ({
-                                  ...prevState,
-                                  active: e.value,
-                                }));
-                              }}
-                            />
-                            <br />
-                            <br />
-                            <center>
-                              {editMode && (
-                                <Button
-                                  variant="contained"
-                                  color="success"
-                                  onClick={handleGroupSave}
-                                  disabled={
-                                    newGroup.groupId.length === 0 ||
-                                    newGroup.groupName.length === 0
-                                  }
-                                >
-                                  Add
-                                </Button>
-                              )}
-                              {!editMode && (
-                                <IconButton onClick={resetGrouporDepartment}>
-                                  <ReplayIcon />
-                                </IconButton>
-                              )}
-
-                              {!editMode && (
-                                <Button
-                                  variant="contained"
-                                  color="success"
-                                  onClick={updateGroupRow}
-                                >
-                                  Update
-                                </Button>
-                              )}
-
-                              {!editMode && (
-                                <Button
-                                  variant="contained"
-                                  color="error"
-                                  onClick={() => {
-                                    setConfirmDialog(true);
+                              {/* <br /> */}
+                              {/* <br /> */}
+                              <FloatLabel>
+                                <InputText
+                                className="w-5rem"
+                                  id="groupID"
+                                  // type="number"
+                                  value={newGroup.groupID}
+                                  onChange={(event) => {
+                                    // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      groupID: event.target.value,
+                                    }));
                                   }}
-                                >
-                                  Delete
-                                </Button>
-                              )}
-                            </center>
+                                  invalid={dataAlreadyExists.group}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="groupID">Group Id</label>
+                              </FloatLabel>
+                              <br />
+                              <br />
+                              <FloatLabel>
+                                <InputText
+                                  id="groupName"
+                                  // type="number"
+                                  value={newGroup.groupName}
+                                  onChange={(event) => {
+                                    // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      groupName: event.target.value,
+                                    }));
+                                  }}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="groupName">Group Name</label>
+                              </FloatLabel>
+                              <br />
+                              <br />
+                              <FloatLabel>
+                                <InputText
+                                  id="homePage"
+                                  // type="number"
+                                  value={newGroup.homePage}
+                                  onChange={(event) => {
+                                    // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      homePage: event.target.value,
+                                    }));
+                                  }}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="homePage">HomePage</label>
+                              </FloatLabel>
+                              <br />
+                              <br />
+                              <FloatLabel>
+                                <InputText
+                                  id="phoneNumber"
+                                  type="text"
+                                  value={newGroup.phone}
+                                  onChange={(event) => {
+                                    const inputValue = event.target.value;
+                                    const numericValue = inputValue.replace(
+                                      /\D/g,
+                                      ""
+                                    ); // Remove non-numeric characters
+                                    const formattedValue = numericValue.slice(
+                                      0,
+                                      10
+                                    ); // Limit to 10 digits
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      phone: formattedValue,
+                                    }));
+                                  }}
+
+                                  //   invalid={true}
+                                />
+                                {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                                <label for="phoneNumber">Phone Number</label>
+                              </FloatLabel>
+                              <br />
+                              <div
+                                style={{
+                                  margin: 0,
+                                  paddingBottom: "5px",
+                                  fontSize: ".9rem",
+                                }}
+                              >
+                                Status
+                              </div>
+                              <ToggleButton
+                                // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                                // style={{background:'red !important'}}
+                                // style={inactiveStyle}
+                                className="activeBtn"
+                                onLabel="Active"
+                                offLabel="Inactive"
+                                // onIcon="pi pi-check"
+                                // offIcon="pi pi-times"
+                                checked={newGroup.active}
+                                onChange={(e) => {
+                                  setNewGroup((prevState) => ({
+                                    ...prevState,
+                                    active: e.value,
+                                  }));
+                                }}
+                              />
+                              <br />
+                              
+                              <center>
+                                {editMode && (
+                                  <Button
+                                    variant="contained"
+                                    color="success"
+                                    onClick={handleGroupSave}
+                                    disabled={
+                                      newGroup.groupID.length === 0 ||
+                                      newGroup.groupName.length === 0
+                                    }
+                                  >
+                                    Add
+                                  </Button>
+                                )}
+                                {!editMode && (
+                                  <IconButton onClick={resetGrouporDepartment}>
+                                    <ReplayIcon />
+                                  </IconButton>
+                                )}
+
+                                {!editMode && (
+                                  <Button
+                                    variant="contained"
+                                    color="success"
+                                    onClick={updateGroupRow}
+                                  >
+                                    Update
+                                  </Button>
+                                )}
+
+                                {!editMode && (
+                                  <Button
+                                    variant="contained"
+                                    color="error"
+                                    onClick={() => {
+                                      setConfirmDialog(true);
+                                    }}
+                                  >
+                                    Delete
+                                  </Button>
+                                )}
+                              </center>
+                            </>
                           </div>
                         </Grid>
-                        <Grid xs={8}>
+                        <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                           <div id="group-table">
                             <DataTable
                               paginator
                               rows={5}
                               rowsPerPageOptions={[5, 10, 25, 50]}
-                              className="UserInfoTableStyle dataTableStyle"
+                              stripedRows
+                              showGridlines={isMobile?true:false}
+                              className="UserInfoTableStyle dataTableStyle HeaderColor"
                               value={allGroupMap}
                               removableSort
                               header={header}
@@ -1822,7 +1877,7 @@ export default function AddOrUpdateUser() {
                                 const current_row = e.data;
                                 console.log("Event:", e);
                                 const selectedGroup = allGroupMap.find(
-                                  (data) => data.groupId === current_row.groupId
+                                  (data) => data.groupID === current_row.groupID
                                 );
                                 if (selectedGroup) {
                                   // setUpdateGroupValue(selectedGroup);
@@ -1842,17 +1897,18 @@ export default function AddOrUpdateUser() {
                                 <Column selectionMode="multiple"></Column>
                               )}
                               <Column
-                                field="groupId"
+                                field="groupID"
                                 header="Group Id"
                                 sortable
                               ></Column>
                               <Column
-                                field="groupName"
+                                //field="groupName"
                                 header="Group Name"
+                                body={(rowData) =><Chip label={rowData.groupName}/>}
                                 sortable
                               ></Column>
                               <Column
-                                field="phoneNumber"
+                                field="phone"
                                 header="Phone Number"
                                 sortable
                               ></Column>
@@ -1898,11 +1954,11 @@ export default function AddOrUpdateUser() {
                         {/* <br />
                 <Dropdown
                   value={allDepartments.find(
-                    (data) => data.deptId === updateDepartmentValue.deptId
+                    (data) => data.deptID === updateDepartmentValue.deptID
                   )}
                   onChange={(e) => {
                     const selectedDepartment = allDepartments.find(
-                      (data) => data.deptId === e.value.deptId
+                      (data) => data.deptID === e.value.deptID
                     );
                     if (selectedDepartment) {
                       setUpdateDepartmentValue(selectedDepartment);
@@ -1920,14 +1976,14 @@ export default function AddOrUpdateUser() {
 
                         <FloatLabel>
                           <InputText
-                            id="deptId"
+                            id="deptID"
                             // type="number"
-                            value={newDepartment.deptId}
+                            value={newDepartment.deptID}
                             onChange={(event) => {
                               // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
                               setNewDepartment((prevState) => ({
                                 ...prevState,
-                                deptId: event.target.value,
+                                deptID: event.target.value,
                               }));
                             }}
                             invalid={dataAlreadyExists.department}
@@ -1935,7 +1991,7 @@ export default function AddOrUpdateUser() {
                             //   invalid={true}
                           />
                           {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                          <label for="deptId">Department Id</label>
+                          <label for="deptID">Department Id</label>
                         </FloatLabel>
                         <br />
                         <FloatLabel>
@@ -1963,7 +2019,7 @@ export default function AddOrUpdateUser() {
                             color="success"
                             onClick={handleDepartmentSave}
                             disabled={
-                              newDepartment.deptId.length === 0 ||
+                              newDepartment.deptID.length === 0 ||
                               newDepartment.deptName.length === 0
                             }
                           >
@@ -2014,7 +2070,7 @@ export default function AddOrUpdateUser() {
                           const current_row = e.data;
                           console.log("Event:", e);
                           const selectedDepartment = allDepartments.find(
-                            (data) => data.deptId === current_row.deptId
+                            (data) => data.deptID === current_row.deptID
                           );
                           if (selectedDepartment) {
                             // setUpdateGroupValue(selectedGroup);
@@ -2029,7 +2085,7 @@ export default function AddOrUpdateUser() {
                         }}
                       >
                         <Column
-                          field="deptId"
+                          field="deptID"
                           header="Department Id"
                           sortable
                         ></Column>
@@ -2080,7 +2136,6 @@ export default function AddOrUpdateUser() {
                   </Grid>
                   <Grid xs={6}>
                     <InputNumber
-                      
                       value={userDetails.passwordExpiryDuration}
                       onValueChange={(e) => {
                         setUserDetails((prevState) => ({
@@ -2101,8 +2156,10 @@ export default function AddOrUpdateUser() {
           <TabPanel value="3">
             <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
               <Grid container spacing={2}>
-                <Grid  xs={12} sm={12} md={12} lg={5} xl={5}>
-                  <Typography  sx={{textAlign:isMobile?"center":""}}>OP360 Pages</Typography>
+                <Grid xs={12} sm={12} md={12} lg={5} xl={5}>
+                  <Typography sx={{ textAlign: isMobile ? "center" : "" }}>
+                    OP360 Pages
+                  </Typography>
                   <ListBox
                     listStyle={{ height: "250px" }}
                     filter
@@ -2114,24 +2171,35 @@ export default function AddOrUpdateUser() {
                       setUserDetails((prevState) => {
                         const updatedDetails = {
                           ...prevState,
-                          workflowAllottedPageList: e.value.map((val) => {
-                            return prevState.allWorkflowPageList.find(
-                              (item) => item.page === val
-                            );
-                          }),
+                          workflowAllottedPageList: e.value.map((val) =>
+                            prevState.allWorkflowPageList.find((item) => item.page === val)
+                          ),
                         };
+                    
+                        // Combine allotted pages from both lists and remove duplicates
                         const newAllottedPages = [
                           ...new Set([
                             ...updatedDetails.workflowAllottedPageList,
                             ...updatedDetails.g360AllottedPageList,
                           ]),
                         ];
-                        return {
-                          ...updatedDetails,
-                          allotedPages: newAllottedPages,
-                        };
+                    
+                        // Check if the selected workflow home page has changed
+                        if (prevState.workFlowHomePage !== e.value) {
+                          return {
+                            ...updatedDetails,
+                            allotedPages: newAllottedPages,
+                            workFlowHomePage: "", // Reset workFlowHomePage if it doesn't match
+                          };
+                        } else {
+                          return {
+                            ...updatedDetails,
+                            allotedPages: newAllottedPages,
+                          };
+                        }
                       });
                     }}
+                    
                     options={
                       userDetails?.allWorkflowPageList
                         ? Array.from(userDetails.allWorkflowPageList).map(
@@ -2160,9 +2228,18 @@ export default function AddOrUpdateUser() {
                   />
                 </Grid>
                 <Grid xs={2}></Grid>
-                <Grid  xs={12} sm={12} md={12} lg={5} xl={5} sx={{marginTop:isMobile?"1rem":""}}>
+                <Grid
+                  xs={12}
+                  sm={12}
+                  md={12}
+                  lg={5}
+                  xl={5}
+                  sx={{ marginTop: isMobile ? "1rem" : "" }}
+                >
                   <div>
-                    <Typography sx={{textAlign:isMobile?"center":""}}>G360 Pages</Typography>
+                    <Typography sx={{ textAlign: isMobile ? "center" : "" }}>
+                      G360 Pages
+                    </Typography>
                     <ListBox
                       filter
                       multiple
@@ -2185,10 +2262,19 @@ export default function AddOrUpdateUser() {
                               ...updatedDetails.g360AllottedPageList,
                             ]),
                           ];
-                          return {
-                            ...updatedDetails,
-                            allotedPages: newAllottedPages,
-                          };
+                          if (prevState.g360HomePage !== e.value) {
+                            return {
+                              ...updatedDetails,
+                              allotedPages: newAllottedPages,
+                              g360HomePage: "", // Reset workFlowHomePage if it doesn't match
+                            };
+                          } else {
+                            return {
+                              ...updatedDetails,
+                              allotedPages: newAllottedPages,
+                            };
+                          }
+                          
                         });
                       }}
                       options={
@@ -2292,7 +2378,9 @@ export default function AddOrUpdateUser() {
               }}
             >
               <div style={{ minWidth: "170px", fontWeight: "bold" }}>Email</div>
-              <div style={{ width:isMobile?"100px":""}}>{userDetails.userId}</div>
+              <div style={{ width: isMobile ? "100px" : "" }}>
+                <Chip size="medium" label={userDetails.userID} />
+              </div>
             </div>
 
             <div
@@ -2305,7 +2393,7 @@ export default function AddOrUpdateUser() {
               <div style={{ minWidth: "170px", fontWeight: "bold" }}>
                 User Name
               </div>
-              <div >{userDetails.userName}</div>
+              <div>{userDetails.userName}</div>
             </div>
 
             <div
@@ -2359,7 +2447,7 @@ export default function AddOrUpdateUser() {
                   flexWrap: "wrap",
                   columnGap: "0.5rem",
                   rowGap: "0.5rem",
-                   width:isMobile?"100px":""
+                  width: isMobile ? "100px" : "",
                 }}
               >
                 {userDetails.group.map((page, index) => (
@@ -2397,7 +2485,7 @@ export default function AddOrUpdateUser() {
                   flexWrap: "wrap",
                   columnGap: "0.5rem",
                   rowGap: "0.5rem",
-                  width:isMobile?"100px":""
+                  width: isMobile ? "100px" : "",
                 }}
               >
                 {userDetails?.allotedPages?.map((group, index) => (
@@ -2475,11 +2563,12 @@ export default function AddOrUpdateUser() {
               <Button
                 variant="contained"
                 startIcon={<SaveIcon />}
+                sx={{ borderRadius: "2rem" }}
                 color="success"
                 onClick={handleSaveOrUpdateUser}
                 // disabled={tabValue === "1"}
               >
-                {location.state?.userId ? "Update" : "Add"} User
+                {location.state?.userID ? "Update" : "Add"} User
               </Button>
             </center>
           </TabPanel>
@@ -2514,7 +2603,7 @@ export default function AddOrUpdateUser() {
               variant="contained"
               color="primary"
               onClick={handleChange}
-              disabled={tabValue === "5" || userDetails.userId === ""}
+              disabled={tabValue === "5" || userDetails.userID === ""}
             />
           )}
         </div>

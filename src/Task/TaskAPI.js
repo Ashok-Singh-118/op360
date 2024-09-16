@@ -10,27 +10,17 @@ const getTenantID=()=>
   }
 export const handleSaveTask = async (dataLocal) => {
     try {
-      // const response = await axios.post("http://192.168.7.4:9999/saveTree/", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      //   body: JSON.stringify(dataLocal),
-      // });
-      console.log("dataLocal : ", dataLocal);
-     // console.log("URL : ", POST_DATA);
+      
+      console.log("dataLocal for Post : ", dataLocal);
+      console.log("dataLocal for Post as JSON : ", JSON.stringify(dataLocal) );
+     const tenantId=getTenantID();
       const response = await axios.post(
-       `${process.env.REACT_APP_TASKAPI}/tasks/saveTask`,
-        // "http://192.168.7.28:8081/logbook/forminfo/getresultforquery",
-        // JSON.stringify(body),
+       `${process.env.REACT_APP_TASKAPI}/task/saveTaskDetails/${tenantId}`,
         dataLocal,
         {
           headers: {
-            // Authorization: "Basic " + encoded,
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-            // Accept: "application/json",
-            // "Content-type": "text/plain",
-          },
+           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+            },
         }
       );
       console.log("status : ",response.status);
@@ -45,19 +35,10 @@ export const handleSaveTask = async (dataLocal) => {
 
   export const handleSaveActivityConnections = async (dataLocal) => {
     try {
-      // const response = await axios.post("http://192.168.7.4:9999/saveTree/", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      //   body: JSON.stringify(dataLocal),
-      // });
       console.log("dataLocal : ", dataLocal);
-     // console.log("URL : ", POST_DATA);
+      const tenantId=getTenantID();
       const response = await axios.post(
-       `${process.env.REACT_APP_TASKAPI}/tasks/saveAllActivityConnections`,
-        // "http://192.168.7.28:8081/logbook/forminfo/getresultforquery",
-        // JSON.stringify(body),
+       `${process.env.REACT_APP_TASKAPI}/task/saveActivityConnection/${tenantId}`,
         dataLocal,
         {
           headers: {
@@ -80,9 +61,9 @@ export const handleSaveTask = async (dataLocal) => {
   export const getActivityConnections = async (taskId) => {//!need to import later on
     try {
        const tenantId=getTenantID();
-      console.log("Connect : ",`${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}&tenantId=${tenantId}`)
+      console.log("Connect : ",`${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`)
   
-      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityConnectionsByTaskId?taskId=${taskId}&tenantId=${tenantId}`, {
+      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`, {
         headers: {
           // //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -102,9 +83,9 @@ export const handleSaveTask = async (dataLocal) => {
   export const getAllTaskByTenantId = async () => {//!need to import later on
     try {
        const tenantId=getTenantID();
-      console.log("getAllTaskByTenantId : ",`${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`)
+      console.log("getAllTaskByTenantId : ",`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`)
   
-      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/tasks/alltasks?tenantId=${tenantId}`, {
+      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`, {
         headers: {
           // //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -124,7 +105,8 @@ export const handleSaveTask = async (dataLocal) => {
   export const CheckTaskIdExists = async (taskId) => {
     try {
       const tenantId=getTenantID();
-      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/tasks/checkjobexists?taskId=${taskId}&tenantId=${tenantId}`, {
+      console.log("Api URL JobCheck : ",`${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`)
+      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`, {
         headers: {
           // Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -141,8 +123,9 @@ export const handleSaveTask = async (dataLocal) => {
   export const deleteATask = async (task) => {
     console.log("MyTask : ",task);
     try {
+      const tenantId=getTenantID();
       const response = await axios.delete(
-        `${process.env.REACT_APP_TASKAPI}/tasks/deletebytaskidandtenantid`,
+        `${process.env.REACT_APP_TASKAPI}/task/deleteTask/${tenantId}`,
         {
           headers: {
             // Authorization: "Basic " + encoded,

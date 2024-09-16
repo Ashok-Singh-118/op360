@@ -49,16 +49,17 @@ import dayjs from "dayjs";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
-import { fetchAllUsers, getUserDetailsByUserID } from "../Admin/UserModuleAPi";
+
 import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
 import {
   getAllActiveFormInfo,
   getAllTransactions,
 } from "../Logbook/LogbookApi";
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { fetchAllotedPagesByUserId, fetchAllotedPagesByuserID } from "../CommonAPI";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
 import { Fieldset } from "primereact/fieldset";
+import { fetchAllUsers, getUserDetailsByUserID} from "../UserModuleUpdated/UsermoduleApi";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -72,7 +73,7 @@ export default function SelfJobCreation() {
   /**
    * ***************************All useStates here **********************************
    */
-  const env_userId = process.env.REACT_APP_USERID;
+  const env_userID = process.env.REACT_APP_USERID;
 
   const navigate = useNavigate();
 
@@ -167,17 +168,17 @@ export default function SelfJobCreation() {
 
   const fetchAllActiveForms = async () => {
     console.log("fetchAllActiveForms() called");
-    // const userId='info@greenwave.co.in'
-    let userId = sessionStorage.getItem(env_userId);
-    userId = decryptTokenId(userId);
-    console.log("Current UserId : ", userId);
+    // const userID='info@greenwave.co.in'
+    let userID = sessionStorage.getItem(env_userID);
+    userID = decryptTokenId(userID);
+    console.log("Current userID : ", userID);
 
-    const userDetails = await getUserDetailsByUserID(userId);
+    const userDetails = await getUserDetailsByUserID(userID);
 
     let currentUserGroupDetails = [];
     if (userDetails) {
       currentUserGroupDetails = userDetails.group.map((data) => {
-        return data.groupId;
+        return data.groupID;
       });
     }
 
@@ -212,9 +213,11 @@ export default function SelfJobCreation() {
   const userHasPageAccess = async () => {
     console.log("userHasPageAccess() called ");
     const allotedPages = await fetchAllotedPagesByUserId();
+    console.log("Alloted pages : ",allotedPages)
+    
     if (allotedPages) {
       const current_path = location.pathname;
-      const index = allotedPages.findIndex(
+      const index = allotedPages.filter(page=>page!==null).findIndex(
         (data) => data.toLowerCase() === current_path
       );
       if (index === -1) {
@@ -341,7 +344,7 @@ export default function SelfJobCreation() {
     const formDetails = currentLogbookKey;
     console.log("formDetails", formDetails);
 
-    const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
+    const currentUser = decryptTokenId(sessionStorage.getItem(env_userID));
     const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
       formDetails.formName,
       formDetails.formID,
@@ -388,7 +391,7 @@ export default function SelfJobCreation() {
           )
         )
           approverList.push(
-            createUserDropdown("(" + user.userName + ")", user.userId)
+            createUserDropdown("(" + user.userName + ")", user.userID)
           );
       });
       console.log("Current Approver List : ", approverList);
@@ -397,7 +400,7 @@ export default function SelfJobCreation() {
 
     // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it wil change dynamically
     setCurrentLogbookApprover(
-      decryptTokenId(sessionStorage.getItem(env_userId))
+      decryptTokenId(sessionStorage.getItem(env_userID))
     );
     // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
   }
@@ -409,7 +412,7 @@ export default function SelfJobCreation() {
     if (checked) {
       // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
       setCurrentLogbookApprover(
-        decryptTokenId(sessionStorage.getItem(env_userId))
+        decryptTokenId(sessionStorage.getItem(env_userID))
       );
       // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
     } else {
@@ -457,7 +460,7 @@ export default function SelfJobCreation() {
   const handleFinalProceedClick = async () => {
     // const jobId = state.jobId;
     // const activityId = state.activityId;
-    // const userId = state.userId;
+    // const userID = state.userID;
     // const formName = state.formName;
     // const versionNumber = state.versionNumber;
     // const transactionData = state.transactionData;
@@ -479,7 +482,7 @@ export default function SelfJobCreation() {
       currentLogbookInfo.formName,
       currentLogbookInfo.versionNumber,
       // "info@greenwave.co.in",
-      decryptTokenId(sessionStorage.getItem(env_userId)),
+      decryptTokenId(sessionStorage.getItem(env_userID)),
       currentLogbookApprover,
       "Started"
     );
@@ -511,7 +514,7 @@ export default function SelfJobCreation() {
         generateActivityId,
         currentAutoJobName,
         currentLogbookApprover,
-        decryptTokenId(sessionStorage.getItem(env_userId)),
+        decryptTokenId(sessionStorage.getItem(env_userID)),
         "Started",
         "",
         currentLogbookInfo.formName,
@@ -524,8 +527,8 @@ export default function SelfJobCreation() {
         //   state: {
         //     jobId: generateJobId,
         //     activityId: generateActivityId,
-        //     // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-        //     userId: currentLogbookApprover,
+        //     // userID: "info@greenwave.co.in", //Later on it will be changed dynamically
+        //     userID: currentLogbookApprover,
         //     formName: currentLogbookInfo.formName,
         //     versionNumber: currentLogbookInfo.versionNumber,
         //     transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{},

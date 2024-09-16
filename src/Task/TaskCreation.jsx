@@ -10,6 +10,8 @@ import {
   TextField,
   Tooltip,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import FormHelperText from "@mui/material/FormHelperText";
 import { Card, Container } from "react-bootstrap";
@@ -164,7 +166,8 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [nameError, setNameError] = useState(false);
   const [abbrError, setAbbrError] = useState(false);
   // const debounceTimeout = 300;
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   useEffect(() => {
     const handleBeforeUnload = (event) => {
       // Customize the message to show in the confirmation dialog
@@ -229,6 +232,8 @@ export default function TaskCreation({ dbTaskDetails }) {
               targetName: connection.target,
             },
           }));
+
+          console.log("linksData : ", linksData);
 
           setEdges(linksData);
         }
@@ -356,7 +361,9 @@ export default function TaskCreation({ dbTaskDetails }) {
           value: logbook.formName,
         }));
 
-        setSelectedLogbooks(options.map((option) => option.value));
+        // setSelectedLogbooks(
+        //   options.map((option) => (option.value ? option.value : ""))
+        // );
         setLogbookOptions(options);
         setLoading(false);
       }
@@ -1058,11 +1065,11 @@ export default function TaskCreation({ dbTaskDetails }) {
       apiStatus !== null &&
       apiStatus !== undefined &&
       apiStatus !== "" &&
-      apiStatus === 200 &&
+      (apiStatus === 200 || apiStatus === 201) &&
       apiStatus1 !== null &&
       apiStatus1 !== undefined &&
       apiStatus1 !== "" &&
-      apiStatus1 === 200
+      (apiStatus1 === 200 || apiStatus1 === 201)
     ) {
       setSnackbarOpen(true);
       setSnackbarText("Acvities Saved Successfully");
@@ -1157,6 +1164,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       setsnackbarSeverity("success");
       // setSelectedAssetGroup("");
       setSelectedLogbooks("");
+      setSelectedGroups();
       setSelectedNode(null);
 
       return;
@@ -1179,25 +1187,34 @@ export default function TaskCreation({ dbTaskDetails }) {
       }
     }
 
-    const userGroup = assetLogbookData.some((asset) =>
-      (asset.groups?.trim() === selectedGroups?.trim()) === undefined ||
-      selectedGroups?.trim() === null
-        ? ""
-        : selectedLogbooks?.trim()
+    const userGroup = assetLogbookData?.some(
+      (asset) => asset?.groups?.trim() === selectedGroups?.trim()
     );
+    console.log("My Group : ", userGroup);
 
-    const logbookExists = assetLogbookData.some(
-      (asset) =>
-        asset.logbook?.trim() ===
-        (selectedLogbooks?.trim() === undefined ||
-        selectedLogbooks?.trim() === null
+    const logbookExists = assetLogbookData?.some((asset) => {
+      console.log("asset.logbook:", asset?.logbook);
+
+      return (
+        (asset?.logbook === undefined || asset?.logbook === null
           ? ""
-          : selectedLogbooks?.trim())
-    );
+          : asset?.logbook) ===
+        (selectedLogbooks === undefined || selectedLogbooks === null
+          ? ""
+          : selectedLogbooks)
+      );
+    });
+
+    console.log("My Logbook : ", logbookExists);
+    console.log("My selected Logbook : ", selectedLogbooks);
+    console.log("My Asset Logbook Data : ", assetLogbookData);
+
     if (userGroup) {
       if (logbookExists) {
         setAssetLogbookData([...assetLogbookData, newAssetLogbook]);
-
+        setSelectedLogbooks("");
+        setSelectedGroups();
+        setSelectedNode(null);
         setSnackbarOpen(true);
         setSnackbarText("Added successfully");
         setsnackbarSeverity("success");
@@ -1218,7 +1235,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       <div
         className="table-header"
         style={{
-          display: "flex",
+          display: isMobile?"grid":"flex",
           justifyContent: "space-between",
           alignItems: "center",
           margin: "0rem 0.8rem",
@@ -1349,7 +1366,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
       const newActivity = {
         taskId: taskDetails.taskId,
-        activityAbrv: activityAbbr,
+        actAbrv: activityAbbr,
         activityId: newNode.id,
         activityName: newNode.data.label,
         xPos: newNode.position.x,
@@ -1377,6 +1394,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             : activityGroups === ""
             ? ""
             : activityGroups?.join(),
+        activityUserGroupList: activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1579,7 +1597,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
       const updatedActivity = {
         taskId: taskDetails.taskId,
-        activityAbrv: activityAbbr,
+        actAbrv: activityAbbr,
         activityId: selectedNodeId,
         activityName: activityName,
         xPos: tempNode !== null ? tempNode.position.x : 0,
@@ -1605,6 +1623,7 @@ export default function TaskCreation({ dbTaskDetails }) {
           activityGroups === null || activityGroups === undefined
             ? withoutAssetactivityGroup
             : activityGroups?.join(),
+        activityUserGroupList: activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1726,7 +1745,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     );
   };
   const formGroupStyle = {
-    display: "flex",
+    display: isMobile?"grid":"flex",
     alignItems: "center",
     marginBottom: "1rem",
   };
@@ -1902,7 +1921,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             <div
               style={{
                 background: "white",
-                marginLeft: "4%",
+                marginLeft: isMobile?"":"4%",
                 borderRadius: "1rem",
                 boxShadow:
                   "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
@@ -1912,7 +1931,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                 <div>
                   <div
                     style={{
-                      padding: "0.2rem 1.1rem",
+                      padding:isMobile?"":"0.2rem 1.1rem",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -2250,7 +2269,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ ml:isMobile?0:7 }}>
                                   Task Name
                                 </Typography>
                               </Grid>
@@ -2273,7 +2292,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ml:isMobile?0:7 }}>
                                   Description
                                 </Typography>
                               </Grid>
@@ -2297,7 +2316,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>Approver</Typography>
+                                <Typography sx={{ ml:isMobile?0:7 }}>Approver</Typography>
                               </Grid>
 
                               <Grid
@@ -2307,9 +2326,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography>
-                                  {taskDetails ? taskDetails.reviewer : ""}
-                                </Typography>
+                                <>
+                                  <Chip label={taskDetails ? taskDetails.reviewer : ""}/>
+                                </>
                               </Grid>
                               <Grid
                                 sx={{
@@ -2318,7 +2337,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ ml:isMobile?0:7}}>
                                   Asset Group
                                 </Typography>
                               </Grid>
@@ -2342,7 +2361,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml: 7 }}>
+                                <Typography sx={{ ml:isMobile?0:7 }}>
                                   Total Duration
                                 </Typography>
                               </Grid>
@@ -2429,6 +2448,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Column
                                   field="duration"
                                   header="Duration(Minutes)"
+                                  sortable
+                                  //style={{ width: "25%" }}
+                                />
+                                <Column
+                                  field="buffer"
+                                  header="Buffer(Minutes)"
                                   sortable
                                   //style={{ width: "25%" }}
                                 />
@@ -2835,7 +2860,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     }
                     visible={assetDlg}
                     maximizable
-                    style={{ width: "50vw" }}
+                    style={{ width:isMobile?"90%":"50vw" }}
                     onHide={() => {
                       if (!assetDlg) return;
                       setAssetDlg(false);

@@ -1,12 +1,13 @@
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { Calendar } from "primereact/calendar";
 import dayjs from "dayjs";
 import React from "react";
 
 function DateField({ elem, onDateChange }) {
   return (
     <>
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
+      {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DatePicker
           label="Date picker"
           // defaultValue={dayjs(elem.date)}
@@ -23,14 +24,18 @@ function DateField({ elem, onDateChange }) {
           }
           openTo="day"
         />
-      </LocalizationProvider>
-      {/* // <Calendar
-  //   value={elem.date}
-  //   onChange={(e) =>
-  //     onDateChange(e, elem, gridDataTest, setGridDataTest)
-  //   }
-  //   showIcon
-  // /> */}
+      </LocalizationProvider> */}
+      <Calendar
+        value={dayjs(elem.value) || null}
+        onChange={onDateChange}
+        showIcon
+        disabled={!elem.editable || elem.disabled}
+        dateFormat={
+          elem.datepattern.trim() === ""
+            ? "dd-mm-yy"
+            : elem.datepattern.replaceAll("/", "-").toUpperCase()
+        }
+      />
     </>
   );
 }

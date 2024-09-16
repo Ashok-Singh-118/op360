@@ -45,6 +45,7 @@ import PlantPage from "./Tenant/PlantPage";
 
 
 import EmailJobAssign from "./Email Template/EmailActivityReview";
+// import UserProfile from "./UserProfile/UserProfile";
 
 function App() {
   return (
@@ -60,6 +61,7 @@ function App() {
           <Route path="/tenant" element={<Tenant />} />
           <Route path="/plant" element={<PlantPage />} />
           <Route path="/emailTemp" element={<EmailJobAssign />} />
+          {/* <Route path="/userProfile" element={<UserProfile />} /> */}
          
           {/* <Route path="usersoverview" element={<UserOverview />} /> */}
         </Routes>
