@@ -244,7 +244,13 @@ export default function TaskCreation({ dbTaskDetails }) {
 
     async function getActivityConnectionsFromAPI(taskId) {
       const connections = await getActivityConnections(taskId);
-      return connections;
+      console.log("Connectons: ", connections);
+      const activityconnections =
+        connections === null || connections === undefined || connections === ""
+          ? []
+          : connections;
+
+      return activityconnections;
     }
   }, []);
   // useEffect(() => {
@@ -306,7 +312,11 @@ export default function TaskCreation({ dbTaskDetails }) {
       setAllGroups(groups);
       const taskList = await getAllTaskByTenantId();
       console.log("Task List : ", taskList);
-      setTaskList(taskList);
+      setTaskList(
+        taskList === null || taskList === undefined || taskList === ""
+          ? []
+          : taskList
+      );
     }
     fetchLogBookList();
   }, []);
@@ -716,20 +726,34 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
     // console.log("Asset Group data : ", data);
   }
-
+  const getloggedInUser = () => {
+    const loggedInUser = process.env.REACT_APP_USERID;
+    // console.log('Tenant Varaible from env : ',loggedInUser)
+    const encryptedUser = sessionStorage.getItem(loggedInUser);
+    const User = decryptTokenId(encryptedUser);
+    console.log("Current LoggedIn user ID : ", User);
+    return User;
+  };
   async function fetchAllUsersForReview() {
     let data = await fetchAllUsers();
+    console.log("data of all users : ", data);
+    const currUser = getloggedInUser();
+
     const options = data
-      ?.filter((user) =>
-        user.allotedPages?.some(
-          (pageObj) => pageObj.page === "Activity Reviewer"
-        )
+      ?.filter(
+        (user) =>
+          user.userId !== currUser &&
+          user.allotedPages?.some((pageObj) => {
+            return pageObj.page === "Activity Reviewer";
+          })
       )
       ?.map((user) => ({
         label: `${user.userName} (${user.userId})`,
         value: user.userId,
       }));
-    console.log("Reviewer List : ", options);
+
+    console.log("Reviewer List:", options);
+
     setReviewOptions(options);
   }
   const renderTree = (nodes) => (
@@ -1179,6 +1203,7 @@ export default function TaskCreation({ dbTaskDetails }) {
           asset.asset === selectedNode.assetName &&
           asset.assetId === selectedNode.id
       );
+      console.log("assetExists : ", assetExists);
       if (assetExists) {
         setSnackbarOpen(true);
         setSnackbarText("Asset already added");
@@ -1197,10 +1222,10 @@ export default function TaskCreation({ dbTaskDetails }) {
 
       return (
         (asset?.logbook === undefined || asset?.logbook === null
-          ? ""
+          ? false
           : asset?.logbook) ===
         (selectedLogbooks === undefined || selectedLogbooks === null
-          ? ""
+          ? false
           : selectedLogbooks)
       );
     });
@@ -1235,7 +1260,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       <div
         className="table-header"
         style={{
-          display: isMobile?"grid":"flex",
+          display: isMobile ? "grid" : "flex",
           justifyContent: "space-between",
           alignItems: "center",
           margin: "0rem 0.8rem",
@@ -1343,6 +1368,7 @@ export default function TaskCreation({ dbTaskDetails }) {
           ? assetLogbookData.map((asset) => asset.assetId).join(",")
           : "";
       console.log("Assets ID : ", assetIds);
+
       const activityLogbook =
         assetLogbookData?.length > 0 ? assetLogbookData[0].logbook : "";
       console.log("logbook : ", activityLogbook);
@@ -1386,15 +1412,28 @@ export default function TaskCreation({ dbTaskDetails }) {
         minutes: minutes,
         hours: hours,
         assetLogbookData: assetLogbookData,
-        withouAssetLogbookData: withoutAssetLogbookData,
+        withoutAssetLogbookData: withoutAssetLogbookData,
         userDept: "",
         userGroup:
-          activityGroups === null || activityGroups === undefined
+          activityGroups === null ||
+          activityGroups === undefined ||
+          activityGroups === "" ||
+          activityGroups?.length === 0
             ? withoutAssetactivityGroup
             : activityGroups === ""
             ? ""
             : activityGroups?.join(),
-        activityUserGroupList: activityGroups,
+        activityUserGroupList:
+          activityGroups === null ||
+          activityGroups === undefined ||
+          activityGroups === "" ||
+          activityGroups?.length === 0
+            ? [withoutAssetactivityGroup]
+            : activityGroups === "" ||
+              activityGroups === null ||
+              activityGroups === undefined
+            ? []
+            : activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
@@ -1475,12 +1514,13 @@ export default function TaskCreation({ dbTaskDetails }) {
     );
     console.log("Activity Founded : ", foundActivity);
     if (foundActivity) {
-      setActivityAbbr(foundActivity.activityAbrv);
+      setActivityAbbr(foundActivity.actAbrv);
       setActivityName(foundActivity.activityName);
 
       console.log("Duartion Test : ", foundActivity.duration);
       setMinutes(foundActivity.duration % 60);
       setBuffer(foundActivity.buffer);
+      setChecked(foundActivity.enforce);
       setHours(Math.floor(foundActivity.duration / 60));
       setDlgVisible(true);
       setButtonShow(false);
@@ -1495,7 +1535,7 @@ export default function TaskCreation({ dbTaskDetails }) {
               assetId: assetId,
               logbook: foundActivity.logbook,
               asset: foundActivity.assetNameList[index],
-              groups: foundActivity.userGroup,
+              groups: foundActivity?.activityUserGroupList[0],
               department: foundActivity.userDept,
             }))
           : [];
@@ -1515,18 +1555,24 @@ export default function TaskCreation({ dbTaskDetails }) {
           setAssetLogbookData(assetLogbookData);
         }
       }
-
+      console.log("before IF MyData : ", foundActivity.withoutAssetLogbookData);
       if (
-        foundActivity.withouAssetLogbookData !== null &&
-        foundActivity.withouAssetLogbookData !== undefined
+        foundActivity.withoutAssetLogbookData !== null &&
+        foundActivity.withoutAssetLogbookData !== undefined
       ) {
-        setWithoutAssetLogbookData(foundActivity.withouAssetLogbookData);
+        console.log("MyData : ", foundActivity.withoutAssetLogbookData);
+        setWithoutAssetLogbookData(foundActivity.withoutAssetLogbookData);
       } else {
-        if (foundActivity.assetId === "" && foundActivity.userGroup !== "") {
+        if (
+          (foundActivity.assetId === "" ||
+            foundActivity.assetId === null ||
+            foundActivity.assetId === undefined) &&
+          foundActivity?.activityUserGroupList[0] !== ""
+        ) {
           let WithoutAssetLogbookData = [];
           WithoutAssetLogbookData = [
             {
-              groups: foundActivity.userGroup,
+              groups: foundActivity?.activityUserGroupList[0],
               logbook: foundActivity.logbook,
             },
           ];
@@ -1577,6 +1623,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         assetLogbookData?.length > 0 ? assetLogbookData[0].logbook : "";
       console.log("logbook : ", activityLogbook);
       const duration = hours * 60 + minutes;
+
       const withoutAssetactivityGroup =
         withoutAssetLogbookData?.length > 0
           ? withoutAssetLogbookData[0]?.groups
@@ -1594,6 +1641,8 @@ export default function TaskCreation({ dbTaskDetails }) {
         : typeof assetLogbookData[0]?.groups === "string"
         ? assetLogbookData[0]?.groups.split(", ")
         : [];
+
+      console.log("activityGroups : ", activityGroups);
 
       const updatedActivity = {
         taskId: taskDetails.taskId,
@@ -1620,13 +1669,24 @@ export default function TaskCreation({ dbTaskDetails }) {
         withoutAssetLogbookData: withoutAssetLogbookData,
         userDept: activityDepartment,
         userGroup:
-          activityGroups === null || activityGroups === undefined
+          activityGroups === null ||
+          activityGroups === undefined ||
+          activityGroups === "" ||
+          activityGroups?.length === 0
             ? withoutAssetactivityGroup
             : activityGroups?.join(),
-        activityUserGroupList: activityGroups,
+        activityUserGroupList:
+          activityGroups === null ||
+          activityGroups === undefined ||
+          activityGroups === "" ||
+          activityGroups?.length === 0
+            ? [withoutAssetactivityGroup]
+            : activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
       };
+
+      console.log("upadated found Act : ", updatedActivity);
 
       const updatedActivityList = activityList.map((activity) => {
         if (activity.activityId === selectedNodeId) {
@@ -1745,7 +1805,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     );
   };
   const formGroupStyle = {
-    display: isMobile?"grid":"flex",
+    display: isMobile ? "grid" : "flex",
     alignItems: "center",
     marginBottom: "1rem",
   };
@@ -1903,6 +1963,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     dbTaskDetails?.status === "Published" || dbTaskDetails?.status === "Pending"
       ? dbTaskDetails?.hourMinutes
       : taskTotalDuration;
+
   // Action template for the delete button
   const withoutAssetActionTemplate = (rowData) => {
     return (
@@ -1921,7 +1982,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             <div
               style={{
                 background: "white",
-                marginLeft: isMobile?"":"4%",
+                marginLeft: isMobile ? "" : "4%",
                 borderRadius: "1rem",
                 boxShadow:
                   "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
@@ -1931,7 +1992,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                 <div>
                   <div
                     style={{
-                      padding:isMobile?"":"0.2rem 1.1rem",
+                      padding: isMobile ? "" : "0.2rem 1.1rem",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -2269,7 +2330,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml:isMobile?0:7 }}>
+                                <Typography sx={{ ml: isMobile ? 0 : 7 }}>
                                   Task Name
                                 </Typography>
                               </Grid>
@@ -2292,7 +2353,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ml:isMobile?0:7 }}>
+                                <Typography sx={{ ml: isMobile ? 0 : 7 }}>
                                   Description
                                 </Typography>
                               </Grid>
@@ -2316,7 +2377,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml:isMobile?0:7 }}>Approver</Typography>
+                                <Typography sx={{ ml: isMobile ? 0 : 7 }}>
+                                  Approver
+                                </Typography>
                               </Grid>
 
                               <Grid
@@ -2327,7 +2390,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 xs={6}
                               >
                                 <>
-                                  <Chip label={taskDetails ? taskDetails.reviewer : ""}/>
+                                  <Chip
+                                    label={
+                                      taskDetails ? taskDetails.reviewer : ""
+                                    }
+                                  />
                                 </>
                               </Grid>
                               <Grid
@@ -2337,7 +2404,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml:isMobile?0:7}}>
+                                <Typography sx={{ ml: isMobile ? 0 : 7 }}>
                                   Asset Group
                                 </Typography>
                               </Grid>
@@ -2361,7 +2428,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 }}
                                 xs={6}
                               >
-                                <Typography sx={{ ml:isMobile?0:7 }}>
+                                <Typography sx={{ ml: isMobile ? 0 : 7 }}>
                                   Total Duration
                                 </Typography>
                               </Grid>
@@ -2426,15 +2493,17 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   //style={{ width: "25%" }}
                                 />
                                 <Column
-                                  field="activityAbrv"
-                                  header="Activity Abrv"
+                                  field="actAbrv"
+                                  header="Identifier"
                                   sortable
                                   //style={{ width: "25%" }}
                                 />
                                 <Column
-                                  field="userGroup"
                                   header="Group"
                                   sortable
+                                  body={(rowData) =>
+                                    rowData?.activityUserGroupList[0]
+                                  }
                                   //style={{ width: "25%" }}
                                 />
                                 <Column
@@ -2860,7 +2929,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     }
                     visible={assetDlg}
                     maximizable
-                    style={{ width:isMobile?"90%":"50vw" }}
+                    style={{ width: isMobile ? "90%" : "50vw" }}
                     onHide={() => {
                       if (!assetDlg) return;
                       setAssetDlg(false);

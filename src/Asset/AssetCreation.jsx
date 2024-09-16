@@ -99,7 +99,7 @@ export default function AssetCreation({
   const [data, setData] = useState(null);
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
-  const [capacity, setCapacity] = useState("");
+  const [capacity, setCapacity] = useState(0);
   const [description, setDescription] = useState("");
   const [warrantyEndDate, setwarrantyEndDate] = useState(dayjs());
   const [supportEndDate, setSupportEndDate] = useState(dayjs());
@@ -157,7 +157,7 @@ export default function AssetCreation({
   const [filteredLogbooks, setFilteredLogbooks] = useState([]);
   const [logbookOptions, setLogbookOptions] = useState([]);
   const [selectedDept, setSelectedDept] = useState("");
-  const [autogenId, setAutogenId] = useState(false);
+  const [autogenId, setAutogenId] = useState(true);
   const [disabledText, setDisabledText] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState("");
   const [location, setLocation] = useState("");
@@ -256,6 +256,9 @@ export default function AssetCreation({
       }
     }
     fetchGroupList();
+  }, []);
+  useEffect(() => {
+    onAtuogenIdChange();
   }, []);
   useEffect(() => {
     async function fetchLogBookList() {
@@ -1105,7 +1108,7 @@ export default function AssetCreation({
         setChildNodeName("");
         setMake("");
         setModel("");
-        setCapacity("");
+        setCapacity(0);
         setwarrantyEndDate(dayjs());
         setSupportEndDate(dayjs());
         setSelectedImage(null);
@@ -1327,6 +1330,10 @@ export default function AssetCreation({
       node.children.forEach((child) => findAndDeleteNode(child, targetNodeId));
     }
   };
+  const handleClick = () => {
+    setVisible(true);
+    onAtuogenIdChange();
+  };
   const urllist = [
     { pageName: "Home", pagelink: "/admin/home" },
     { pageName: "Configuration", pagelink: "/admin/configurePage" },
@@ -1335,20 +1342,27 @@ export default function AssetCreation({
       pagelink: "/admin/DeviceConfigure",
     },
   ];
-  const onAtuogenIdChange = (e, setAutogenId, setChildNodeId) => {
+  const onAtuogenIdChange = (e) => {
     const id = `A${new Date()
       .toISOString()
       .replace(/[-:T.Z]/g, "")
       .slice(0, 19)}`;
 
-    if (e.target.checked) {
+    if (e?.target?.checked) {
       setChildNodeId(id);
       setDisabledText(true);
+      setAutogenId(e?.target?.checked);
     } else {
+      if (autogenId === true) {
+        setChildNodeId(id);
+        setDisabledText(true);
+        setAutogenId(true);
+      }
       setDisabledText(false);
       setChildNodeId("");
+      setAutogenId(e?.target?.checked);
     }
-    setAutogenId(e.target.checked);
+    // setAutogenId(e?.target?.checked);
   };
   const QRcodeGenerator = ({ value, size = 100 }) => {
     return (
@@ -1404,7 +1418,11 @@ export default function AssetCreation({
                           }}
                         >
                           <HomeIcon fontSize="small" />
-                          {assetGroupName === "" || assetGroupName === null || assetGroupName === undefined ? "Create An Asset" : assetGroupName}
+                          {assetGroupName === "" ||
+                          assetGroupName === null ||
+                          assetGroupName === undefined
+                            ? "Create An Asset"
+                            : assetGroupName}
                         </div>
                       }
                       onClick={() => {
@@ -1552,13 +1570,7 @@ export default function AssetCreation({
                                   <Checkbox
                                     title={"Auto Generated Id"}
                                     checked={autogenId}
-                                    onChange={(e) =>
-                                      onAtuogenIdChange(
-                                        e,
-                                        setAutogenId,
-                                        setChildNodeId
-                                      )
-                                    }
+                                    onChange={(e) => onAtuogenIdChange(e)}
                                   />
                                 </div>
 
@@ -1884,7 +1896,7 @@ export default function AssetCreation({
                                         color="secondary" // Use secondary color for delete button
                                         //onClick={handleDeleteNode}
 
-                                        onClick={() => setVisible(true)}
+                                        onClick={handleClick}
                                         endIcon={<AddCircleIcon />}
                                         buttontext={"Add Item"}
                                       ></CustomButton>
