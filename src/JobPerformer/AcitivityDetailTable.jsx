@@ -84,10 +84,6 @@ export default function ActivityDetailTable({
   const [openConfirmPopup, setOpenConfirmPopup] = useState(false);
   const [confirmationRow, setConfirmationRow] = useState(null);
 
-  useEffect(() => {
-    console.log("Table type:", tableType);
-  }, [tableType]);
-
   const navigate = useNavigate();
   const filteredRows = activityDetails.filter((row) => {
     if (activityDetails && activityDetails.length > 0) {
@@ -117,19 +113,11 @@ export default function ActivityDetailTable({
     activeForms.map((obj) => {
       if (obj.formName === row.logbook) version = obj.versionNumber;
     });
-    console.log("jobId for logbook:", row.jobid);
     const logbooktransaction = await getAllTransactions(
       row.jobid,
       row.activityId,
       row.logbook,
       version
-    );
-    console.log("Fetched Transaction Data in Performer : ", logbooktransaction);
-
-    console.log("Form version", version);
-    console.log(
-      "UserId in performer : ",
-      decryptTokenId(sessionStorage.getItem("username"))
     );
     localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
     localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
@@ -252,20 +240,17 @@ export default function ActivityDetailTable({
       data.activityActualstart !== "-" && data.activityActualstart !== null
         ? parseDateTime(data.activityActualstart)
         : null;
-        console.log("Start::",startTime)
     let stopTime =
       data.activityActualend !== "-" && data.activityActualend !== null
         ? parseDateTime(data.activityActualend)
         : null;
-        console.log("Start::",startTime)
-        console.log("Stop::",stopTime)
+        
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
     if (data.activityStatus === "Started") stopTime = new Date();
     else startTime = new Date();
     let foundJob = null;
     jobDetails.forEach((job) => {
       if (job.jobID === data.jobid) {
-        console.log("Found job:::::::",job)
         // Filter the activity list to keep only the activity with the matching ID
         const matchingActivity = job.task.activityList
           .map((activity) => {
@@ -303,7 +288,6 @@ export default function ActivityDetailTable({
       }
     });
     
-    console.log("Found Job", foundJob);
     setFileContent(null);
     await updateJobAndActivity(foundJob);
     // await updateJobAndActivity(foundJob).then(()=>{
@@ -426,11 +410,6 @@ export default function ActivityDetailTable({
         groupbadgeValue = groupbadgeValue + 1;
       else if (activity.performerType === "Department")
         departmentbadgeValue = departmentbadgeValue + 1;
-    });
-    console.log("Badge value use effect::", {
-      individualbadgeValue: individualbadgeValue,
-      groupbadgeValue: groupbadgeValue,
-      departmentbadgeValue: departmentbadgeValue,
     });
     setBadgeValue({
       individualbadgeValue: individualbadgeValue,
@@ -711,22 +690,8 @@ export default function ActivityDetailTable({
                               Start
                             </Typography>
                           )}
-                          {console.log(
-                            "Disabled Status : ",
-                            isDisabled.some(
-                              (isDisabledRow) =>
-                                row.activityId === isDisabledRow.activityId &&
-                                row.jobid === isDisabledRow.jobid
-                            ) ||
-                              row.activityStatus === "Sent For Approval" ||
-                              row.activityStatus === "Review Started" ||
-                              row.activityStatus === "Completed"
-                          )}
-                          {console.log("ID : ", row.activityId)}
-                          {console.log(
-                            "ACtivity Status : ",
-                            row.activityStatus
-                          )}
+                          
+                          
                         </>
                       </Button>
                     </TableCell>
@@ -944,23 +909,7 @@ export default function ActivityDetailTable({
                                   Start
                                 </Typography>
                               )}
-                              {console.log(
-                                "Disabled Status : ",
-                                isDisabled.some(
-                                  (isDisabledRow) =>
-                                    row.activityId ===
-                                      isDisabledRow.activityId &&
-                                    row.jobid === isDisabledRow.jobid
-                                ) ||
-                                  row.activityStatus === "Sent For Approval" ||
-                                  row.activityStatus === "Review Started" ||
-                                  row.activityStatus === "Completed"
-                              )}
-                              {console.log("ID : ", row.activityId)}
-                              {console.log(
-                                "ACtivity Status : ",
-                                row.activityStatus
-                              )}
+                              
                             </>
                           </Button>
                         </TableCell>
@@ -1182,23 +1131,8 @@ export default function ActivityDetailTable({
                                   Start
                                 </Typography>
                               )}
-                              {console.log(
-                                "Disabled Status : ",
-                                isDisabled.some(
-                                  (isDisabledRow) =>
-                                    row.activityId ===
-                                      isDisabledRow.activityId &&
-                                    row.jobid === isDisabledRow.jobid
-                                ) ||
-                                  row.activityStatus === "Sent For Approval" ||
-                                  row.activityStatus === "Review Started" ||
-                                  row.activityStatus === "Completed"
-                              )}
-                              {console.log("ID : ", row.activityId)}
-                              {console.log(
-                                "ACtivity Status : ",
-                                row.activityStatus
-                              )}
+                              
+                              
                             </>
                           </Button>
                         </TableCell>
