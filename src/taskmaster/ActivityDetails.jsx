@@ -75,7 +75,7 @@ export default function ActivityDetails(props) {
                 },
                 data: {
                   label:
-                    activity.activityName + " (" + activity.duration + " mins)",
+                    activity.activityName + "(" + activity.duration + "mins)",
                 },
               };
             } else return null;

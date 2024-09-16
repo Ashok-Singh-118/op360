@@ -12,6 +12,7 @@ import TaskDetailsDialog from "./TaskDetailsDialog";
 import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
 import { ProgressBar } from "primereact/progressbar";
 import { decryptTokenId } from "../helper/AuthService";
+import { getAllTaskByTenantId } from "../Task/TaskAPI";
 
 export default function TaskReviewer() {
   const [allTasks, setAllTasks] = useState([]);
@@ -35,51 +36,33 @@ export default function TaskReviewer() {
   const toast = useRef(null);
 
   useEffect(() => {
-    //===============GET THIS VALUE FROM CONTEXT =================//
-    // setApprover("somnath.deshmukh@greenwave.co.in");
-
     const fetchAllTasks = async () => {
-      const tenantId = getTenantID();
-      const options = {
-        method: "GET",
-        headers: {
-          accept: "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
-      const REACT_APP_USERID = process.env.REACT_APP_USERID;
-      const finalReview = await fetch(
-        `${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          // setAllTasks(data);
+      setDataLoading(true);
 
-          console.log(data);
+      const userId = sessionStorage.getItem(process.env.REACT_APP_USERID);
 
-          const filteredTask =
-            data && data
-              ? data.filter(
-                  (task) =>
-                    task.reviewer ===
-                      decryptTokenId(
-                        sessionStorage.getItem(REACT_APP_USERID)
-                      ) && task.status === "Pending"
-                )
-              : [];
+      const data = await getAllTaskByTenantId();
+      if (data) {
+        const tasks = data.filter(
+          (task) =>
+            task.reviewer === decryptTokenId(userId) &&
+            task.status === "Pending"
+        );
+        setAllTasks(tasks);
+      }
 
-          console.log("my Data : ", filteredTask);
-
-          setAllTasks(filteredTask);
-          setDataLoading(false);
-        });
+      setDataLoading(false);
     };
-    setDataLoading(true);
-    fetchAllTasks();
-    setDataLoading(false);
-  }, [taskDialogVisible]);
 
+    // const intervalId = setInterval(() => {
+    //   fetchAllTasks();
+    // }, 1000); // 3000 milliseconds = 5 seconds
+
+    // // Cleanup function to clear the interval
+    // return () => clearInterval(intervalId);
+
+    fetchAllTasks();
+  }, [taskDialogVisible]);
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
     const encryptedTenant = sessionStorage.getItem(env_tenant);
@@ -284,7 +267,7 @@ export default function TaskReviewer() {
             style={{ width: "7rem" }}
             header="Total Duration"
           ></Column>
-          <Column field="reviewer" header="Task Reviewer"></Column>
+          {/* <Column field="reviewer" header="Task Reviewer"></Column> */}
 
           {/* <Column field="taskId" header='Approve' body={renderApproveTag}></Column>
       <Column field="taskId" header='Reject' body={renderRejectTag}></Column> */}

@@ -23,12 +23,12 @@ import {
   getEditableFormInfoApi,
   getUserWiseReportApi,
   getUserWiseReportInfoApi,
-  getUsersApi,
   saveLogbookConfigApi,
 } from "./LogbookReportsApi";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { ProgressBar } from "primereact/progressbar";
 import { OverlayPanel } from "primereact/overlaypanel";
+import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 
 export default function ReportConfigurator() {
   const creator = decryptTokenId(
@@ -230,9 +230,9 @@ export default function ReportConfigurator() {
   };
 
   const fetchUser = async () => {
-    const data = await getUsersApi();
+    const data = await fetchAllUsers();
     console.log("fetchUser : ", data);
-    const user = data.find((user) => user.userId === creator);
+    const user = data.find((user) => user.userID === creator);
     setSelectedUsers(user);
     console.log("creator details : ", user);
     setuser(data);

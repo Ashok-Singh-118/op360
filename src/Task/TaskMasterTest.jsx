@@ -30,7 +30,7 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { ProgressBar } from "primereact/progressbar";
-import NoteAddIcon from '@mui/icons-material/NoteAdd';
+import NoteAddIcon from "@mui/icons-material/NoteAdd";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
 import "primereact/resources/primereact.min.css"; // Core CSS
@@ -915,6 +915,16 @@ export default function TaskMaster() {
       .join("");
     return initials;
   };
+  function formatDuration(rowData) {
+    const minutes = rowData.hourMinutes;
+    const days = Math.floor(minutes / 1440); // 1440 minutes in a day
+    const hours = Math.floor((minutes % 1440) / 60); // 60 minutes in an hour
+    const mins = minutes % 60;
+
+    return `${days > 0 ? `${days}d ` : ""}${
+      hours > 0 ? `${hours}h ` : ""
+    }${mins}m`;
+  }
   const deleteTask = async () => {
     const success = await deleteATask(taskForDelete);
 
@@ -1263,6 +1273,7 @@ export default function TaskMaster() {
               field="hourMinutes"
               sortable
               header="Total Duration(Min)"
+              body={formatDuration}
             ></Column>
             <Column field="noOfActivites" header="Activities" sortable></Column>
             {/* <Column header="Department" body={renderDepartment}></Column>
@@ -1316,7 +1327,7 @@ export default function TaskMaster() {
               <BottomNavigation showLabels>
                 <BottomNavigationAction
                   label="Add New Task"
-                  icon={<NoteAddIcon color="primary"/>}
+                  icon={<NoteAddIcon color="primary" />}
                   onClick={() => {
                     setShowCreation(true);
                   }}
@@ -1348,30 +1359,30 @@ export default function TaskMaster() {
       >
         <i className="pi pi-plus-circle"></i>
       </Button> */}
-      {isMobile ||
-          <Tooltip title="Add New Task" placement="top">
-            <Fab
-              color="primary"
-              aria-label="add"
-              size="medium"
-              // <Fab
-              //   color="primary"
-              //   aria-label="add"
-              //className="fab-animation"
-              style={{
-                position: "fixed",
-                bottom: 50,
-                right: 50,
-                animation: "fadeIn 0.5s ease-in-out",
-              }}
-              onClick={() => {
-                setShowCreation(true);
-              }}
-            >
-              <AddIcon />
-            </Fab>
-          </Tooltip>
-      }
+          {isMobile || (
+            <Tooltip title="Add New Task" placement="top">
+              <Fab
+                color="primary"
+                aria-label="add"
+                size="medium"
+                // <Fab
+                //   color="primary"
+                //   aria-label="add"
+                //className="fab-animation"
+                style={{
+                  position: "fixed",
+                  bottom: 50,
+                  right: 50,
+                  animation: "fadeIn 0.5s ease-in-out",
+                }}
+                onClick={() => {
+                  setShowCreation(true);
+                }}
+              >
+                <AddIcon />
+              </Fab>
+            </Tooltip>
+          )}
           <CustomDialog
             open={delOpen}
             setOpen={setDelOpen}

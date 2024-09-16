@@ -247,12 +247,13 @@ export default function TaskDetailsDialog(props) {
               />
               <Column
                 header="Groups"
-                field="userGroup"
+                // field="userGroup"
                 // body={renderAssets}
                 headerStyle={{
                   backgroundColor: "black",
                   color: "white",
                 }}
+                body={(rowData) => rowData?.activityUserGroupList[0]}
               />
               <Column
                 field="duration"
