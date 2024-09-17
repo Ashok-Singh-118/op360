@@ -44,7 +44,6 @@ import {
   getAssetGroupsList,
   getGroupByGroupId,
 } from "../Logbook Asset/LogbookAssetApi";
-import { fetchAllUsers, getAllGroupDetails } from "../Admin/UserModuleAPi";
 import ActivityFlow from "./ActivityFlow";
 import ReactFlow, {
   Background,
@@ -82,6 +81,10 @@ import "primeicons/primeicons.css"; // Icons
 import "primeflex/primeflex.css"; // Flex utilities (optional)
 import { makeStyles } from "@mui/styles";
 import { Fieldset } from "primereact/fieldset";
+import {
+  fetchAllUsers,
+  getAllGroupDetails,
+} from "../UserModuleUpdated/UsermoduleApi";
 
 const useStyles = makeStyles((theme) => ({
   errorOutline: {
@@ -350,7 +353,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             const isInSelectedGroups = await Promise.all(
               userGroups.map(async (group) => {
                 const groupByGroupId = allGroups.find(
-                  (item) => item.groupId === group
+                  (item) => item.groupID === group
                 );
                 return (
                   selectedGroups.trim() === groupByGroupId?.groupName?.trim()
@@ -434,9 +437,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                 console.log("grup Id lg : ", group);
                 console.log(
                   "check : ",
-                  withoutAssetselectedGroups.groupId?.trim() === group
+                  withoutAssetselectedGroups.groupID?.trim() === group
                 );
-                return withoutAssetselectedGroups.groupId?.trim() === group;
+                return withoutAssetselectedGroups.groupID?.trim() === group;
               })
             ).then((results) => results.some(Boolean));
             console.log("LAST ATTEMPT : ", selectedNode?.department);
@@ -742,14 +745,14 @@ export default function TaskCreation({ dbTaskDetails }) {
     const options = data
       ?.filter(
         (user) =>
-          user.userId !== currUser &&
+          user.userID !== currUser &&
           user.allotedPages?.some((pageObj) => {
             return pageObj.page === "Activity Reviewer";
           })
       )
       ?.map((user) => ({
-        label: `${user.userName} (${user.userId})`,
-        value: user.userId,
+        label: `${user.userName} (${user.userID})`,
+        value: user.userID,
       }));
 
     console.log("Reviewer List:", options);

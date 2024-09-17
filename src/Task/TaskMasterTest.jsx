@@ -184,93 +184,93 @@ export default function TaskMaster() {
     }
   }, [allTasks]);
 
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        accept: "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       accept: "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
 
-    const fetchData = async () => {
-      const tenantId = getTenantID();
-      await fetch(
-        `${process.env.REACT_APP_USERMODULE}/usermodule/allusersbytenantid/${tenantId}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          if (data) {
-            console.log(data.payload);
+  //   const fetchData = async () => {
+  //     const tenantId = getTenantID();
+  //     await fetch(
+  //       `${process.env.REACT_APP_USERMODULE}/usermodule/allusersbytenantid/${tenantId}`,
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         if (data) {
+  //           console.log(data.payload);
 
-            // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
+  //           // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
 
-            setUsers(data.payload);
-          }
+  //           setUsers(data.payload);
+  //         }
 
-          // console.log(rows);
-        });
-      // .catch(e => navigate('/'));
-    };
+  //         // console.log(rows);
+  //       });
+  //     // .catch(e => navigate('/'));
+  //   };
 
-    fetchData();
-  }, []);
+  //   fetchData();
+  // }, []);
 
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
 
-    const fetchAllGroups = async () => {
-      const tenantId = getTenantID();
-      await fetch(
-        `${process.env.REACT_APP_USERMODULE}/usermodule/getallgroupdetails/${tenantId}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          if (data) setAllGroups(data.payload);
+  //   const fetchAllGroups = async () => {
+  //     const tenantId = getTenantID();
+  //     await fetch(
+  //       `${process.env.REACT_APP_USERMODULE}/usermodule/getallgroupdetails/${tenantId}`,
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         if (data) setAllGroups(data.payload);
 
-          console.log("userGroups", allGroups);
-        });
-      // .catch(e => navigate('/'));
-    };
+  //         console.log("userGroups", allGroups);
+  //       });
+  //     // .catch(e => navigate('/'));
+  //   };
 
-    fetchAllGroups();
-  }, []);
+  //   fetchAllGroups();
+  // }, []);
 
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
+  // useEffect(() => {
+  //   const options = {
+  //     method: "GET",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //     },
+  //   };
 
-    const fetchAllDepts = async () => {
-      await fetch(
-        `${process.env.REACT_APP_USERMODULE}/usermodule/getalldeptartments`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          if (data) {
-            setAllDepts(data.payload);
+  //   const fetchAllDepts = async () => {
+  //     await fetch(
+  //       `${process.env.REACT_APP_USERMODULE}/usermodule/getalldeptartments`,
+  //       options
+  //     )
+  //       .then((resp) => resp.json())
+  //       .then((data) => {
+  //         if (data) {
+  //           setAllDepts(data.payload);
 
-            console.log("user dept", allDepts);
-          }
-        });
-      // .catch(e => navigate('/'));
-    };
+  //           console.log("user dept", allDepts);
+  //         }
+  //       });
+  //     // .catch(e => navigate('/'));
+  //   };
 
-    fetchAllDepts();
-  }, []);
+  //   fetchAllDepts();
+  // }, []);
 
   useEffect(() => {
     const options = {

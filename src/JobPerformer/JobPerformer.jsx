@@ -39,7 +39,10 @@ import {
   getPerformerStats,
   updateEnforcedActivitiesDetails,
 } from "./JobPerformerAPI";
-import {getUserDetailsByUserID,getAllGroupDetails} from "../UserModuleUpdated/UsermoduleApi"
+import {
+  getUserDetailsByUserID,
+  getAllGroupDetails,
+} from "../UserModuleUpdated/UsermoduleApi";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import Stats from "./Stats";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
@@ -49,6 +52,7 @@ import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import dayjs from "dayjs";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -81,13 +85,13 @@ const JobPerformer = () => {
 
   const currentPathName = useLocation().pathname;
   const navigate = useNavigate();
-  //State to hold 
+  //State to hold
   const [showCalendar, setshowCalendar] = useState(true);
   const [tabvalue, setTabvalue] = useState("1");
   const [currentActivityDetails, setCurrentActivityDetails] = useState([]);
   const [pendingActivityDetails, setPendingActivityDetails] = useState([]);
   const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]);
-  const [enforcedActivityDetails,setEnforcedActivityDetails]=useState([])
+  const [enforcedActivityDetails, setEnforcedActivityDetails] = useState([]);
   const [allActivityDetails, setAllActivityDetails] = useState([]);
   const [upcomingActivityCount, setUpcomingActivityCount] = useState(0);
   const [approvedActivityCount, setApprovedActivityCount] = useState(0);
@@ -166,7 +170,6 @@ const JobPerformer = () => {
         return dateObj.date === obj;
       });
     if (!match) {
-      
       setDateBasedRows([]);
       setshowCalendar(true);
       setSelectedDate(null);
@@ -193,7 +196,7 @@ const JobPerformer = () => {
       });
 
       obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj);
-      
+
       setDateBasedRows(matchingObjects);
       setshowCalendar(false);
     }
@@ -235,24 +238,24 @@ const JobPerformer = () => {
       setDateBasedRows(matchingObjects);
     }
   };
-  
+
   const fetchData = async () => {
     try {
-      
-      const responsedata = await getUserDetailsByUserID();
-      
-      const responseUserGroupName = responsedata.group;
-    
-    let groups = "";
-    responseUserGroupName.forEach((group) => {
-      groups += group.groupName + ","; // Concatenate group names with a comma
-    });
-    // let groups = responseUserGroupName?.data;
-    let userlist = performer?.concat(
-      ",",
+      const loggedInUser = getCurrentUser();
+      const responsedata = await getUserDetailsByUserID(loggedInUser);
 
-      groups
-    );
+      const responseUserGroupName = responsedata.group;
+
+      let groups = "";
+      responseUserGroupName.forEach((group) => {
+        groups += group.groupName + ","; // Concatenate group names with a comma
+      });
+      // let groups = responseUserGroupName?.data;
+      let userlist = performer?.concat(
+        ",",
+
+        groups
+      );
       await updateEnforcedActivitiesDetails();
       const response = await fetchJobs(userlist);
 
@@ -284,21 +287,21 @@ const JobPerformer = () => {
       //   }
       //   // Create a Date object from the ISO string
       //   const startDate = new Date(startTime);
-     
+
       //   // Define formatting options for day, month, and time
       //   const optionsDate = {
       //     day: "numeric", // Day of the month
       //     month: "short", // Short month name
       //   };
-     
+
       //   const optionsTime = {
       //     hour: "2-digit", // Hour in 12-hour format
       //     minute: "2-digit", // Minutes
       //   };
-     
+
       //   // Helper function to get short year
       //   const getShortYear = (date) => date.getFullYear().toString().slice(-2);
-     
+
       //   // Format the date and time
       //   const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
       //     "en-US",
@@ -307,7 +310,7 @@ const JobPerformer = () => {
       //   const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
       //     startDate
       //   );
-     
+
       //   return `${formattedDate}, ${formattedTime}`;
       // }
 
@@ -330,7 +333,7 @@ const JobPerformer = () => {
       let pendingActivity = [];
       let currentActivity = [];
       let allActivities = [];
-      let enforcedActivity=[]
+      let enforcedActivity = [];
       let calenderDetails = [];
       let approvedCount = 0;
       let rejectedCount = 0;
@@ -366,23 +369,23 @@ const JobPerformer = () => {
             logbook: logbook,
             remarks: activity.remarks,
             activityStatus: activityStatus,
-            activityActualstart:activityActualstart ,
-            activityActualend:activityActualend ,
-                //Datetimes to display in ui
-                scheduledStart: dayjs(scheduledStartTime).format('lll'),
-                scheduledEnd: dayjs(scheduledEndTime).format('lll'),
-                activitystart:
-                activityActualstart !== null
-                  ? dayjs(activityActualstart).format('lll')
-                  : "-",
-              activityend:
-                activityActualend !== null
-                  ? dayjs(activityActualend).format('lll')
-                  : "-",   
+            activityActualstart: activityActualstart,
+            activityActualend: activityActualend,
+            //Datetimes to display in ui
+            scheduledStart: dayjs(scheduledStartTime).format("lll"),
+            scheduledEnd: dayjs(scheduledEndTime).format("lll"),
+            activitystart:
+              activityActualstart !== null
+                ? dayjs(activityActualstart).format("lll")
+                : "-",
+            activityend:
+              activityActualend !== null
+                ? dayjs(activityActualend).format("lll")
+                : "-",
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
-            enforce:activity.enforce
+            enforce: activity.enforce,
           };
           allActivities = [...allActivities, jobDetail];
           setAllActivityDetails(allActivities);
@@ -414,11 +417,11 @@ const JobPerformer = () => {
             ...calenderDetails,
             {
               title: activityName,
-              
+
               extendedProps: {
                 performerType: activity.performerType,
-                jobname:jobname,
-                activityname:activityName,
+                jobname: jobname,
+                activityname: activityName,
                 date: getFormattedDate(
                   activity.scheduledActivityStartTime
                 ).toString(),
@@ -437,8 +440,8 @@ const JobPerformer = () => {
                   : "red",
             },
           ];
-          if(activity.enforce===true&&activityStatus==='Started')
-            enforcedActivity=[...enforcedActivity,jobDetail]
+          if (activity.enforce === true && activityStatus === "Started")
+            enforcedActivity = [...enforcedActivity, jobDetail];
           if (scheduledStart > twelveHoursLater) {
             upcomingActivity = [...upcomingActivity, jobDetail];
             const sevenDaysDate =
@@ -458,7 +461,6 @@ const JobPerformer = () => {
         });
       });
       if (calenderDetails.length === 0) {
-        
         setDateBasedRows([]);
         setshowCalendar(true);
         setSelectedDate(null);
@@ -473,16 +475,16 @@ const JobPerformer = () => {
       setApprovedActivityCount(approvedCount);
       setRejectedActivityCount(rejectedCount);
       setUpcomingActivityCount(upcomingCount);
-      setEnforcedActivityDetails(enforcedActivity)
+      setEnforcedActivityDetails(enforcedActivity);
       handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
       console.error(error);
     }
   };
-  
+
   const handleUseeffectFunctions = async () => {
-    await extendTokenExpiration()
+    await extendTokenExpiration();
     await fetchData();
     setShowpipispinner(false);
   };
@@ -568,7 +570,6 @@ const JobPerformer = () => {
                             const newValue = !showCalendar;
                             setshowCalendar(newValue);
                             if (newValue === true) {
-                              
                               setDateBasedRows([]);
                               setSelectedDate(null);
                             }
@@ -635,7 +636,11 @@ const JobPerformer = () => {
                         <FullCalendar
                           themeSystem="bootstrap5"
                           eventBackgroundColor="red"
-                          eventContent={(inf)=>(<Tooltip title={inf.event.extendedProps.jobname}>{inf.event.extendedProps.activityname}</Tooltip>)}
+                          eventContent={(inf) => (
+                            <Tooltip title={inf.event.extendedProps.jobname}>
+                              {inf.event.extendedProps.activityname}
+                            </Tooltip>
+                          )}
                           height="68vh"
                           plugins={[
                             dayGridPlugin,
@@ -666,7 +671,9 @@ const JobPerformer = () => {
                       </Box>
                     ) : (
                       <Box>
-                        {dateBasedRows.length === 0 ||(selectedDate===null ||selectedDate===undefined)? (
+                        {dateBasedRows.length === 0 ||
+                        selectedDate === null ||
+                        selectedDate === undefined ? (
                           <Box>
                             <TabContext value={tabvalue}>
                               <Box
@@ -678,27 +685,28 @@ const JobPerformer = () => {
                                   }
                                   aria-label="lab API tabs example"
                                 >
-                                {enforcedActivityDetails.length>0 &&
-                                <Tab
-                                    label={
-                                      <Badge
-                                        badgeContent={
-                                          enforcedActivityDetails.length
-                                        }
-                                        color="info"
-                                      >
-                                        <Typography
-                                          sx={{
-                                            fontSize: "0.85rem",
-                                            fontWeight: "600",
-                                          }}
+                                  {enforcedActivityDetails.length > 0 && (
+                                    <Tab
+                                      label={
+                                        <Badge
+                                          badgeContent={
+                                            enforcedActivityDetails.length
+                                          }
+                                          color="info"
                                         >
-                                          Enforced Activity
-                                        </Typography>
-                                      </Badge>
-                                    }
-                                    value="1"
-                                  />}
+                                          <Typography
+                                            sx={{
+                                              fontSize: "0.85rem",
+                                              fontWeight: "600",
+                                            }}
+                                          >
+                                            Enforced Activity
+                                          </Typography>
+                                        </Badge>
+                                      }
+                                      value="1"
+                                    />
+                                  )}
                                   <Tab
                                     label={
                                       <Badge
@@ -759,7 +767,6 @@ const JobPerformer = () => {
                                     }
                                     value="4"
                                   />
-                                  
                                 </TabList>
                               </Box>
                               <TabPanel value="1" sx={{ padding: 0 }}>
@@ -838,7 +845,6 @@ const JobPerformer = () => {
                                   setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
-                              
                             </TabContext>
                           </Box>
                         ) : (

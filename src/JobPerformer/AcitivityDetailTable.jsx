@@ -55,7 +55,6 @@ import ConfirmationDialog from "./ConfirmationDialog";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({
-  tenantId,
   activityDetails,
   filter,
   setFilter,
@@ -104,9 +103,16 @@ export default function ActivityDetailTable({
 
     // return new Date(year, month - 1, day, hours, minutes, seconds);
 
-    return dateTimeString
+    return dateTimeString;
   }
-
+  const getTenantID = () => {
+    const env_tenant = process.env.REACT_APP_TENANTID;
+    console.log("Tenant Varaible from env : ", env_tenant);
+    const encryptedTenant = sessionStorage.getItem(env_tenant);
+    const tenant = decryptTokenId(encryptedTenant);
+    console.log("Current Tenant ID : ", tenant);
+    return tenant;
+  };
   async function handleLinkClick(row) {
     const activeForms = await getAllActiveFormInfo();
     let version = 0;
@@ -122,12 +128,14 @@ export default function ActivityDetailTable({
     localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
     localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
     localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
-    
+    const tenantId = getTenantID();
+
     //LOCALSTORAGE NEEDED ONLY WHILE LOGBOOK IS ACCESSED FROM PERFORMER PAGE
     localStorage.setItem("location", location.pathname);
     localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid,tenantId);
+    console.log("tenantId before logbook : ", tenantId);
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId);
     addJobDetailsInLocalStorage(jobdetails);
     navigate("/workflow/LogbookForm");
 
@@ -204,7 +212,7 @@ export default function ActivityDetailTable({
             }
           }
         });
-//Check git repo
+        //Check git repo
         // Assuming updateJobAndActivity is an async function, await its completion
         if (foundJob) {
           await updateJobAndActivity(foundJob).then(() => {
@@ -218,9 +226,9 @@ export default function ActivityDetailTable({
       reader.readAsDataURL(file);
     }
   };
-  const iconColor=()=>{
-    return(tableType === "Individual" ? "primary" : "default")
-  }
+  const iconColor = () => {
+    return tableType === "Individual" ? "primary" : "default";
+  };
   const convertToDate = (date) => {
     const scheduledDateParts = date.split(/[T\-:]/);
     const scheduledDate = new Date(
@@ -244,7 +252,7 @@ export default function ActivityDetailTable({
       data.activityActualend !== "-" && data.activityActualend !== null
         ? parseDateTime(data.activityActualend)
         : null;
-        
+
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
     if (data.activityStatus === "Started") stopTime = new Date();
     else startTime = new Date();
@@ -287,7 +295,7 @@ export default function ActivityDetailTable({
         }
       }
     });
-    
+
     setFileContent(null);
     await updateJobAndActivity(foundJob);
     // await updateJobAndActivity(foundJob).then(()=>{
@@ -460,7 +468,7 @@ export default function ActivityDetailTable({
                   ? setTableType(null)
                   : setTableType("Individual");
               }}
-               color={iconColor()}
+              color={iconColor()}
             >
               <PersonIcon />
             </IconButton>
@@ -690,8 +698,6 @@ export default function ActivityDetailTable({
                               Start
                             </Typography>
                           )}
-                          
-                          
                         </>
                       </Button>
                     </TableCell>
@@ -875,10 +881,10 @@ export default function ActivityDetailTable({
                             variant="contained"
                             size="small"
                             color={
-                          row.activityStatus === "Started"
-                            ? "inherit"
-                            : "success"
-                        }
+                              row.activityStatus === "Started"
+                                ? "inherit"
+                                : "success"
+                            }
                             onClick={() => {
                               if (
                                 row.activityStatus === "Started" &&
@@ -909,7 +915,6 @@ export default function ActivityDetailTable({
                                   Start
                                 </Typography>
                               )}
-                              
                             </>
                           </Button>
                         </TableCell>
@@ -944,7 +949,9 @@ export default function ActivityDetailTable({
                     Scheduled End Time
                   </BoldTableCell> */}
                   <BoldTableCell align="center">Activity Status</BoldTableCell>
-                  <BoldTableCell align="center">Actual Start vs Stop Time</BoldTableCell>
+                  <BoldTableCell align="center">
+                    Actual Start vs Stop Time
+                  </BoldTableCell>
                   {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
                   <BoldTableCell align="center">Attachment</BoldTableCell>
                   <BoldTableCell align="center">Remarks</BoldTableCell>
@@ -993,18 +1000,17 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {
-                            
                             <>
-                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                            {row.scheduledStartTime}
-                          </p>
-                          <p style={{ margin: 0, padding: 0 }}>
-                            {row.scheduledEndTime}
-                          </p>
-                        </>
+                              <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                                {row.scheduledStartTime}
+                              </p>
+                              <p style={{ margin: 0, padding: 0 }}>
+                                {row.scheduledEndTime}
+                              </p>
+                            </>
                           }
                         </TableCell>
-                        
+
                         <TableCell align="center">
                           {
                             <Chip
@@ -1029,18 +1035,17 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {
-                           
                             <>
-                          <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                            {row.activityActualstart}
-                          </p>
-                          <p style={{ margin: 0, padding: 0 }}>
-                            {row.activityActualend}
-                          </p>
-                        </>
+                              <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                                {row.activityActualstart}
+                              </p>
+                              <p style={{ margin: 0, padding: 0 }}>
+                                {row.activityActualend}
+                              </p>
+                            </>
                           }
                         </TableCell>
-                       
+
                         <TableCell align="center">
                           {row.activityStatus === "Started" && (
                             <Tooltip title="Upload File">
@@ -1097,10 +1102,10 @@ export default function ActivityDetailTable({
                             variant="contained"
                             size="small"
                             color={
-                          row.activityStatus === "Started"
-                            ? "inherit"
-                            : "success"
-                        }
+                              row.activityStatus === "Started"
+                                ? "inherit"
+                                : "success"
+                            }
                             onClick={() => {
                               if (
                                 row.activityStatus === "Started" &&
@@ -1131,8 +1136,6 @@ export default function ActivityDetailTable({
                                   Start
                                 </Typography>
                               )}
-                              
-                              
                             </>
                           </Button>
                         </TableCell>

@@ -56,7 +56,6 @@ import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 //import Dropdown from "../components/shared/Dropdown1/dropdown";
 import {
   getAllDepartments,
-  getAllGroup,
   deleteAnAssetGroup,
   handlePostData,
   getAssetGroupTree,
@@ -68,6 +67,7 @@ import { getAllActiveFormInfo, getAllFormInfo } from "../Logbook/LogbookApi";
 import QRCode from "react-qr-code";
 import AssetMasterTest from "./AssetMasterTest";
 import { ProgressBar } from "primereact/progressbar";
+import { getAllGroupDetails } from "../UserModuleUpdated/UsermoduleApi";
 const DB_IP = process.env.REACT_APP_SERVERIP;
 
 export default function AssetCreation({
@@ -230,7 +230,11 @@ export default function AssetCreation({
 
   useEffect(() => {
     async function fetchGroupList() {
-      let getAllGrp = await getAllGroup();
+      let getAllGrp = await getAllGroupDetails();
+
+      getAllGrp = getAllGrp.map((group) => group.groupName);
+      console.log("FInal Grps : ", getAllGrp);
+
       setGroupList(getAllGrp);
       // console.log("Ashok : ", getAllGrp);
       let getAllDepartment = await getAllDepartments();
