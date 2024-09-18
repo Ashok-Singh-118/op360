@@ -18,6 +18,7 @@ import {
   styled,
   tooltipClasses,
 } from "@mui/material";
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
@@ -53,6 +54,7 @@ import TableChartIcon from "@mui/icons-material/TableChart";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import dayjs from "dayjs";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
+import CustomDialog from "../components/CustomDialog/CustomDialog";
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -109,7 +111,9 @@ const JobPerformer = () => {
   const [uploadFileDisabled, setUploadFileDisabled] = useState([]);
   const [tableType, setTableType] = useState("Individual");
   const [statsModal, setStatsModal] = useState(false);
-
+  const [customDialogVisibility,setCustomDialogVisibility]=useState(false)
+  const [customDialogContent,setCustomDialogContent]=useState("")
+  const [customDialogHeader,setCustomDialogHeader]=useState("")
   //State to call use effect on change
   const [renderTrigger, setRenderTrigger] = useState(0);
 
@@ -688,6 +692,7 @@ const JobPerformer = () => {
                                   {enforcedActivityDetails.length > 0 && (
                                     <Tab
                                       label={
+                                        <div style={{display:'flex', flexDirection:'row' ,marginLeft:1}}>
                                         <Badge
                                           badgeContent={
                                             enforcedActivityDetails.length
@@ -703,6 +708,14 @@ const JobPerformer = () => {
                                             Enforced Activity
                                           </Typography>
                                         </Badge>
+                                        <IconButton onClick={()=>{
+                                         setCustomDialogHeader("Enforced Activity") 
+                                          setCustomDialogContent("Enforced Activity will start automatically on scheduled start time. The job will get rejected if not stopped within scheduled duration")
+                                          setCustomDialogVisibility(true);
+                                          }}>
+                                        <RemoveRedEyeIcon/>
+                                        </IconButton>
+                                        </div>
                                       }
                                       value="1"
                                     />
@@ -887,6 +900,7 @@ const JobPerformer = () => {
           
         /> */}
       </Grid>
+      <CustomDialog setVisible={setCustomDialogVisibility} visible={customDialogVisibility} content={customDialogContent} header={customDialogHeader}/>
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 const getTenantID=()=>
   {
     const env_tenant=process.env.REACT_APP_TENANTID;
@@ -61,6 +62,7 @@ export const handleSaveTask = async (dataLocal) => {
   export const getActivityConnections = async (taskId) => {//!need to import later on
     try {
        const tenantId=getTenantID();
+  
       console.log("Connect : ",`${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`)
   
       const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`, {
@@ -83,7 +85,8 @@ export const handleSaveTask = async (dataLocal) => {
   export const getAllTaskByTenantId = async () => {//!need to import later on
     try {
        const tenantId=getTenantID();
-      console.log("getAllTaskByTenantId : ",`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`)
+       const loggedInuser = getCurrentUser();
+      console.log("getAllTaskByTenantId : ",`${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`)
   
       const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`, {
         headers: {
