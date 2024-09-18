@@ -540,13 +540,13 @@ const JobAssign = () => {
     //               (selectedHour === currentHour &&
     //                 selectedMinute < currentMinute)))))))
     // )
-    if (currentEventStart < dateTimeNow) {
-      console.log("Previous date was selected !");
-      setSeverityText(`Past Job cannot be modified ! `);
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      return;
-    }
+    // if (currentEventStart < dateTimeNow) {
+    //   console.log("Previous date was selected !");
+    //   setSeverityText(`Past Job cannot be modified ! `);
+    //   setSeverityType("error");
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
 
     let fetchedEventJob = await getOnEventClickJob(
       eventStart,
