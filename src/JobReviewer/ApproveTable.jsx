@@ -94,7 +94,6 @@ export default function ApproveTable({
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
   const [timelineEvent, setTimelineEvent] = useState([]);
   const navigate = useNavigate();
-
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
       return Object.values(row).some(
@@ -705,13 +704,7 @@ export default function ApproveTable({
                               </TableRow>
                             </TableHead>
                             <TableBody>
-                              <TableRow>
-                                <TableCell colSpan={9}>
-                                  <Timeline
-                                    activityList={row.task.activityList}
-                                  />
-                                </TableCell>
-                              </TableRow>
+                              
                               {row.task.activityList.map(
                                 (activity, activityIndex) => (
                                   <TableRow key={activityIndex}>
