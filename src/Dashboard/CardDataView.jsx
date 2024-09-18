@@ -352,25 +352,29 @@ export default function CardDataView({ products, header }) {
                     sx={{ marginBottom: "0.5rem" }}
                   >
                     <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
-                      {isNaN ||
-                      activity?.actualActivityStartTime ===
-                        null(
-                          moment
-                            .duration(
-                              moment(activity.actualActivityEndTime).diff(
-                                moment(activity.actualActivityStartTime)
-                              )
+                      {console.log(
+                        "actualActivityStartTime : ",
+                        activity?.actualActivityStartTime,
+                        " end  :",
+                        activity.actualActivityStartTime
+                      )}
+                      {console.log(
+                        "Diff : ",
+                        moment
+                          .duration(
+                            moment(activity.actualActivityEndTime).diff(
+                              moment(activity.actualActivityStartTime)
                             )
-                            .minutes()
-                        )
-                        ? "----"
-                        : `${moment
-                            .duration(
-                              moment(activity.actualActivityEndTime).diff(
-                                moment(activity.actualActivityStartTime)
-                              )
-                            )
-                            .minutes()} MIN`}
+                          )
+                          .minutes()
+                      )}
+                      {isNaN || activity?.actualActivityStartTime === null
+                        ? `${Math.floor(
+                            (new Date(activity.actualActivityEndTime) -
+                              new Date(activity.actualActivityStartTime)) /
+                              (1000 * 60)
+                          )} MIN`
+                        : "----"}
                     </Typography>
                   </Grid>
                 </Grid>

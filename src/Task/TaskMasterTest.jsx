@@ -47,6 +47,7 @@ import {
   CheckTaskIdExists,
   deleteATask,
   getActivityConnections,
+  getAllTaskByTenantId,
 } from "./TaskAPI";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
@@ -136,37 +137,19 @@ export default function TaskMaster() {
   };
   useEffect(() => {
     const fetchAllTasks = async () => {
-      const options = {
-        method: "GET",
-        headers: {
-          accept: "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      };
-      const tenantId = getTenantID();
-      console.log(`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`);
+      const data = await getAllTaskByTenantId();
 
-      await fetch(
-        `${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`,
-        options
-      )
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log("Newdata", data);
+      console.log(data);
+      setAllTasks(data);
+      setValues(data);
+      setDataLoading(false);
 
-          setAllTasks(data);
-
-          console.log(data);
-
-          setValues(data);
-          setDataLoading(false);
-        });
       // .catch((e) => navigate("/"));
     };
     setDataLoading(true);
     fetchAllTasks();
     setDataLoading(false);
-  }, [taskUpdated]);
+  });
 
   useEffect(() => {
     if (!allTasks) {
