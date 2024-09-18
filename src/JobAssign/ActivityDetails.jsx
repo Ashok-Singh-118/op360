@@ -44,8 +44,11 @@ import GroupIcon from '@mui/icons-material/Group';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import HowToRegIcon from '@mui/icons-material/HowToReg';
-import { createUserDropdown, fetchCurrentActivityList } from "./helper";
+import { createUserDropdown, fetchCurrentActivityList, formatDuration } from "./helper";
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import PrivacyTipIcon from '@mui/icons-material/PrivacyTip';
+import { PrivacyTip } from "@mui/icons-material";
+import TimelapseIcon from '@mui/icons-material/Timelapse';
 
 
 
@@ -88,7 +91,8 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
   setSeverityType,
   snackbarOpen,
   setSnackbarOpen,
-  weekdays
+  weekdays,
+  currentTotalActivityDuration
 }) => {
   //const [openSnack, setOpenSnack] = useState(false);
   
@@ -114,66 +118,66 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
   // const [checked, setChecked] = useState(true);
   //This is for creating activity JSON
 
-  function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
-    activityDepartment,filterSelection) {
-    return {
-        taskId: taskId,
-        taskName: taskName,
-        jobId: jobId,
-        activityId: activityId,
-        activityName: activityName,
-        sequence: sequence,
-        logbook: logbook,
-        duration: duration,
-        xPos: xPos,
-        yPos: yPos,
-        performer: performer,
-        approver: approver,
-        scheduledActivityStartTime: scheduledActivityStartTime,
-        scheduledActivityEndTime: scheduledActivityEndTime,
-        actualActivityStartTime: actualActivityStartTime,
-        actualActivityEndTime: actualActivityEndTime,
-        notBelongToPerformer: notBelongToPerformer,
-        notBelongToApprover: notBelongToApprover,
-        // actvityStatus: actvityStatus,
-        actvityStatus:'Not Started',
-        isActvityBtnDisableOnCompletion: isActvityBtnDisableOnCompletion,
-        isActvityBtnDisbleForActvtOrder: isActvityBtnDisbleForActvtOrder,
-        actAbrv: actAbrv,
-        available: available,
-        performerAvlReasons: performerAvlReasons,
-        assetAvailable: assetAvailable,
-        assetAvlReasons: assetAvlReasons,
-        actualActvtyStrt: actualActvtyStrt,
-        actualActvtEnd: actualActvtEnd,
-        reviewerActivityStartTime: reviewerActivityStartTime,
-        reviewerActivityStopTime: reviewerActivityStopTime,
-        remarks: remarks,
-        assetId: assetId,
-        assetName: assetName,
-        assetIDList: assetIDList,
-        assetNameList: assetNameList,
-        groupOrDept: groupOrDept,
-        groupOrDeptName: groupOrDeptName,
-        performerType: performerType,
-        getGroupOrDeptWisePerformer: getGroupOrDeptWisePerformer,
-        completedActivity: completedActivity,
-        pendingActivity: pendingActivity,
-        rejectedActivity: rejectedActivity,
-        date: date,
-        actvtCount: actvtCount,
-        actFile: actFile,
-        buffer: buffer,
-        delayDueToBuffer: delayDueToBuffer,
-        enforce: enforce,
-        selectedAssetList: selectedAssetList,
-        selectedAssetIdsList: selectedAssetIdsList,
-        activityUserGroupList:activityUserGroupList,
-        activityDepartment:activityDepartment,
-        filterSelection:filterSelection
+//   function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
+//     activityDepartment,filterSelection) {
+//     return {
+//         taskId: taskId,
+//         taskName: taskName,
+//         jobId: jobId,
+//         activityId: activityId,
+//         activityName: activityName,
+//         sequence: sequence,
+//         logbook: logbook,
+//         duration: duration,
+//         xPos: xPos,
+//         yPos: yPos,
+//         performer: performer,
+//         approver: approver,
+//         scheduledActivityStartTime: scheduledActivityStartTime,
+//         scheduledActivityEndTime: scheduledActivityEndTime,
+//         actualActivityStartTime: actualActivityStartTime,
+//         actualActivityEndTime: actualActivityEndTime,
+//         notBelongToPerformer: notBelongToPerformer,
+//         notBelongToApprover: notBelongToApprover,
+//         // actvityStatus: actvityStatus,
+//         actvityStatus:'Not Started',
+//         isActvityBtnDisableOnCompletion: isActvityBtnDisableOnCompletion,
+//         isActvityBtnDisbleForActvtOrder: isActvityBtnDisbleForActvtOrder,
+//         actAbrv: actAbrv,
+//         available: available,
+//         performerAvlReasons: performerAvlReasons,
+//         assetAvailable: assetAvailable,
+//         assetAvlReasons: assetAvlReasons,
+//         actualActvtyStrt: actualActvtyStrt,
+//         actualActvtEnd: actualActvtEnd,
+//         reviewerActivityStartTime: reviewerActivityStartTime,
+//         reviewerActivityStopTime: reviewerActivityStopTime,
+//         remarks: remarks,
+//         assetId: assetId,
+//         assetName: assetName,
+//         assetIDList: assetIDList,
+//         assetNameList: assetNameList,
+//         groupOrDept: groupOrDept,
+//         groupOrDeptName: groupOrDeptName,
+//         performerType: performerType,
+//         getGroupOrDeptWisePerformer: getGroupOrDeptWisePerformer,
+//         completedActivity: completedActivity,
+//         pendingActivity: pendingActivity,
+//         rejectedActivity: rejectedActivity,
+//         date: date,
+//         actvtCount: actvtCount,
+//         actFile: actFile,
+//         buffer: buffer,
+//         delayDueToBuffer: delayDueToBuffer,
+//         enforce: enforce,
+//         selectedAssetList: selectedAssetList,
+//         selectedAssetIdsList: selectedAssetIdsList,
+//         activityUserGroupList:activityUserGroupList,
+//         activityDepartment:activityDepartment,
+//         filterSelection:filterSelection
         
-    };
-}
+//     };
+// }
 
 // function JobDetails(task,jobID, instrument, assigner, approver, scheduledJobStartTime, scheduledJobEndTime, actualJobStartTime, actualJobEndTime, priority) {
 //   this.task=task||null
@@ -962,7 +966,7 @@ const handleFilterChange=(row,index,radioValue)=>
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: "space-between",
           alignItems: "center",
           marginTop: "10px",
         }}
@@ -973,6 +977,9 @@ const handleFilterChange=(row,index,radioValue)=>
             &nbsp;{task.split("=>")[0]}
           </span>
         </div> */}
+        <div>
+          <Chip  sx={{fontWeight:"bold"}} color="info" icon={<TimelapseIcon/>} label={`Total Duration: ${formatDuration(currentTotalActivityDuration)}`}></Chip>
+        </div>
         <div>
           {/* Copy to All Performer
           <Checkbox
@@ -1029,8 +1036,24 @@ const handleFilterChange=(row,index,radioValue)=>
                     <CheckCircleIcon sx={{ color: "#10aa1d" }} />
                   ) : row.performer?.length === 0 ? (
                     <div>-</div>
-                  ) : (
-                    <CancelIcon sx={{ color: "red" }} />
+                  ) : (<div style={{width:"10%", cursor:"pointer"}}>
+                    <Tooltip
+  title={
+    <>
+    <Chip color="error" sx={{fontWeight:"bold" ,fontSize:".7rem"}} label={"Performer busy 🡇"}></Chip>
+    <Chip color="info" sx={{fontWeight:"bold",fontSize:".7rem"}}  label={`Job ID: ${row.performerAvlReasons[0]?.jobId || ''}`} />
+      <Chip sx={{fontWeight:"bold",fontSize:".7rem"}} color="info" label={`Activity ID: ${row.performerAvlReasons[0]?.actId || ''}`} />
+      {row.performerAvlReasons[0]?.assetId && <Chip color="info" sx={{fontWeight:"bold",fontSize:".7rem"}} label={`Asset ID: ${row.performerAvlReasons[0]?.assetId || ''}`} />}
+      
+      <Chip color="info"  sx={{fontWeight:"bold",fontSize:".7rem"}} label={`Start: ${dayjs(row.performerAvlReasons[0]?.scheduleStart).format('D MMM YY h:mm A')  || ''}`} />
+      <Chip color="info" sx={{fontWeight:"bold",fontSize:".7rem"}}  label={`Stop: ${dayjs(row.performerAvlReasons[0]?.scheduleStop || '').format('D MMM YY h:mm A') }`} />
+    </>
+  }
+>
+                      <CancelIcon sx={{ color: "red" }} />
+                    </Tooltip>
+                  </div>
+                  
                   )}
 
                   {/* {

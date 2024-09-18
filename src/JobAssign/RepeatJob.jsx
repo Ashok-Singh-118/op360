@@ -1,13 +1,17 @@
-import { Checkbox, Grid, TextField, Typography } from "@mui/material";
+import { Checkbox, Chip, Grid, TextField, Typography } from "@mui/material";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
 import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 import { Calendar } from "primereact/calendar";
+import { formatDuration } from "./helper";
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import TimelapseIcon from '@mui/icons-material/Timelapse';
+
 
 const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
-,repeatMinute,setRepeatMinute
+,repeatMinute,setRepeatMinute,currentTotalActivityDuration
 }
 ) => {
    //const [date, setDate] = useState(dayjs());
@@ -58,8 +62,19 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
     <Grid container spacing={2}>
      
 
-      <Grid item xs={12}>
-        <Typography>Repeat Interval</Typography>
+      <Grid item xs={12} sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginTop: "10px",
+        }}>
+        <Chip
+  label="Repeat Interval"
+  icon={<ScheduleIcon />}
+/>
+        <div>
+          <Chip  sx={{fontWeight:"bold"}} color="info" icon={<TimelapseIcon/>} label={`Task Duration: ${formatDuration(currentTotalActivityDuration)}`}></Chip>
+        </div>
       </Grid>
 
       <Grid item xs={4}>

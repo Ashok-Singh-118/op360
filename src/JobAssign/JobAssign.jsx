@@ -767,7 +767,7 @@ const JobAssign = () => {
           filterSelection,
           groupWiseList,
           departmentWiseList,
-          performerAvlReasons,
+          // performerAvlReasons,
           ...rest
         } = item;
         return rest;
@@ -2230,6 +2230,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                 currentActivityDetailsObject
                               } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
                               task={task}
+                              
                               setCurrentActivityDetailsObject={
                                 setCurrentActivityDetailsObject
                               }
@@ -2267,6 +2268,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                               departmentMap={departmentMap}
                               allGroupedUsersData={allGroupedUsersData}
                               weekdays={weekdays}
+                              currentTotalActivityDuration={currentTotalActivityDuration}
                             />
                             <Box
                               sx={{
@@ -2325,6 +2327,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                     setRepeatHour={setRepeatHour}
                                     repeatMinute={repeatMinute}
                                     setRepeatMinute={setRepeatMinute}
+                                    currentTotalActivityDuration={currentTotalActivityDuration}
                                   />
                                 )}
                               </Container>

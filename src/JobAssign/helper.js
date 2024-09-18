@@ -404,4 +404,15 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
       userValue: userValue,
     };
   }
+
+  export function formatDuration(minutesToFormat) {
+    const minutes = minutesToFormat;
+    const days = Math.floor(minutes / 1440); // 1440 minutes in a day
+    const hours = Math.floor((minutes % 1440) / 60); // 60 minutes in an hour
+    const mins = minutes % 60;
+
+    return `${days > 0 ? `${days}d ` : ""}${
+      hours > 0 ? `${hours}h ` : ""
+    }${mins}m`;
+  }
       

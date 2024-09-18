@@ -1061,6 +1061,11 @@ const JobDetailForModal = ({
               (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)) || 
               (weekdays === "6" && dayjs(fromdate).day() === 0)
             }
+            disabledDays={
+              weekdays === "5" ? [0, 6] : 
+              weekdays === "6" ? [0] : 
+              []
+            }
             
           />
         </Grid>

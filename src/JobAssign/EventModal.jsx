@@ -52,8 +52,9 @@ import { motion, AnimatePresence, stagger } from "framer-motion";
 // import { fetchAllUsers } from "../Admin/UserModuleAPi";
 import { Calendar } from "primereact/calendar";
 import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";
-import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
+import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, formatDuration, skipSundays, skipWeekends } from "./helper";
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
+import TimelapseIcon from '@mui/icons-material/Timelapse';
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -853,8 +854,13 @@ export default function EventModal({
                 isLoading ||
                 eventJobDetails.jobStatus === null ||
                 (eventJobDetails.jobStatus &&
-                  eventJobDetails.jobStatus.toLowerCase() !== "not started")|| (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
-                  (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                  eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
+                (eventJobDetails.weekdays === "5" &&
+                  (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                      0)) ||
+                (eventJobDetails.weekdays === "6" &&
+                  dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
               }
               startIcon=<PublishedWithChangesIcon />
 
@@ -889,8 +895,13 @@ export default function EventModal({
                 isLoading ||
                 eventJobDetails.jobStatus === null ||
                 (eventJobDetails.jobStatus &&
-                  eventJobDetails.jobStatus.toLowerCase() !== "not started")|| (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
-                  (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                  eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
+                (eventJobDetails.weekdays === "5" &&
+                  (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                      0)) ||
+                (eventJobDetails.weekdays === "6" &&
+                  dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
               }
               startIcon=<DeleteIcon />
             >
@@ -1052,40 +1063,46 @@ export default function EventModal({
               {/* <div>
             {dayjs(eventJobDetails.scheduledJobStartTime).format('D MMM YY h:mm A')+"weekdays"+eventJobDetails.weekdays}
             </div> */}
-        <FormControl error={ 
-              (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
-              (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
-            }>
-          <FormLabel id="demo-controlled-radio-buttons-group" >
-            Weekdays
-          </FormLabel>
-          <RadioGroup
-            row
-            aria-labelledby="demo-controlled-radio-buttons-group"
-            name="controlled-radio-buttons-group"
-            value={eventJobDetails.weekdays.toString()}
-            onChange={(event) => {
-              // const updatedWeekdays=event.target.value
-              // setWeekdays(updatedWeekdays)
-              
-              // setEventJobDetails({...eventJobDetails,weekdays:updatedWeekdays})
-              handleWeekdaysChange(event)
-            }}
-          >
-            <FormControlLabel
-              value="5"
-              control={<Radio />}
-              label="Exclude Sat-Sun"
-            />
-            <FormControlLabel
-              value="6"
-              control={<Radio />}
-              label="Exclude Sunday"
-            />
-            <FormControlLabel value="7" control={<Radio />} label="All" />
-          </RadioGroup>
-        </FormControl>
-      </Grid>
+              <FormControl
+                error={
+                  (eventJobDetails.weekdays === "5" &&
+                    (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                      dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                        0)) ||
+                  (eventJobDetails.weekdays === "6" &&
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                }
+              >
+                <FormLabel id="demo-controlled-radio-buttons-group">
+                  Weekdays
+                </FormLabel>
+                <RadioGroup
+                  row
+                  aria-labelledby="demo-controlled-radio-buttons-group"
+                  name="controlled-radio-buttons-group"
+                  value={eventJobDetails.weekdays.toString()}
+                  onChange={(event) => {
+                    // const updatedWeekdays=event.target.value
+                    // setWeekdays(updatedWeekdays)
+
+                    // setEventJobDetails({...eventJobDetails,weekdays:updatedWeekdays})
+                    handleWeekdaysChange(event);
+                  }}
+                >
+                  <FormControlLabel
+                    value="5"
+                    control={<Radio />}
+                    label="Exclude Sat-Sun"
+                  />
+                  <FormControlLabel
+                    value="6"
+                    control={<Radio />}
+                    label="Exclude Sunday"
+                  />
+                  <FormControlLabel value="7" control={<Radio />} label="All" />
+                </RadioGroup>
+              </FormControl>
+            </Grid>
 
             <Grid
               item
@@ -1142,9 +1159,13 @@ export default function EventModal({
                 showTime
                 hourFormat="12"
                 minDate={new Date()}
-                invalid={ 
-                  (eventJobDetails.weekdays === "5" && (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
-                  (eventJobDetails.weekdays === "6" && dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                invalid={
+                  (eventJobDetails.weekdays === "5" &&
+                    (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                      dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                        0)) ||
+                  (eventJobDetails.weekdays === "6" &&
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
                 }
               />
             </Grid>
@@ -1264,6 +1285,23 @@ export default function EventModal({
                   />
                 )}
               />
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  alignItems: "center",
+                  marginTop: "10px",
+                }}
+              >
+                <Chip
+                  sx={{ fontWeight: "bold" }}
+                  color="info"
+                  icon={<TimelapseIcon />}
+                  label={`Task Duration: ${formatDuration(
+                    totalEventActivityDuration
+                  )}`}
+                ></Chip>
+              </div>
             </Grid>
 
             {/* <Grid item xs={12}>
