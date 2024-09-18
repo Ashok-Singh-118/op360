@@ -635,6 +635,17 @@ export default function ApproveTable({
                                 >
                                   Performer
                                 </TableCell>
+                                
+                                <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                    width: "10%",
+                                    // background:"blue"
+                                  }}
+                                >
+                                  Approver
+                                </TableCell>
                                 <TableCell
                                   sx={{
                                     ...styles.activityHead,
@@ -783,6 +794,48 @@ export default function ApproveTable({
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
+
+                                    </TableCell>
+                                    <TableCell align="center">
+                                      <Tooltip
+                                        placement="top"
+                                        title={activity.approver}
+                                      >
+                                        <Badge
+                                          sx={{
+                                            "& .MuiBadge-badge": {
+                                              backgroundColor: "#ff9800",
+                                            },
+                                          }}
+                                          overlap="circular"
+                                          badgeContent={
+                                              <PersonIcon
+                                                sx={{
+                                                  fontSize: "0.65rem",
+                                                  background: "#29b6f6",
+                                                  color: "white",
+                                                }}
+                                              />
+                                            
+                                          }
+                                        >
+                                          <Avatar
+                                            //sizes={10}
+                                            sx={{
+                                              bgcolor:
+                                                   "#ff9800",
+                                              fontSize: "0.90rem",
+                                              width: "35px",
+                                              height: "35px",
+                                            }}
+                                          >
+                                            {deriveInitials(
+                                                  activity.approver
+                                                )}
+                                          </Avatar>
+                                        </Badge>
+                                      </Tooltip>
+
                                     </TableCell>
                                     <TableCell
                                       sx={{
