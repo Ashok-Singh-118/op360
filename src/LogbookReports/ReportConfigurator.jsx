@@ -27,7 +27,7 @@ import {
 } from "./LogbookReportsApi";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { ProgressBar } from "primereact/progressbar";
-import { OverlayPanel } from "primereact/overlaypanel";
+// import { OverlayPanel } from "primereact/overlaypanel";
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 
 export default function ReportConfigurator() {
@@ -52,8 +52,7 @@ export default function ReportConfigurator() {
     selectedAvailableReportSharedUser,
     setSelectedAvailableReportSharedUser,
   ] = useState([]);
-  const [selectedAvailableReportInfo, setSelectedAvailableReportInfo] =
-    useState([]);
+  // const [selectedAvailableReportInfo, setSelectedAvailableReportInfo] = useState([]);
   const [reportConfig, setReportConfig] = useState({
     formId: 0,
     reportName: "",
@@ -71,7 +70,7 @@ export default function ReportConfigurator() {
     formAliasId: "",
     fieldType: "",
   });
-  const [passwordErrorOpen, setPasswordErrorOpen] = useState(false);
+  const [errorOpen, setErrorOpen] = useState(false);
   const [snackbarText, setSnackbarText] = useState("");
   const [snackbarSeverity, setsnackbarSeverity] = useState("");
   const [isFormValid, setIsFormValid] = useState(false);
@@ -89,7 +88,7 @@ export default function ReportConfigurator() {
     setEditedReportAliasIds({});
     setReportName("");
     setSelectedAvailableReportSharedUser([]);
-    setSelectedAvailableReportInfo([]);
+    // setSelectedAvailableReportInfo([]);
     setReportConfig({
       formId: 0,
       reportName: "",
@@ -113,11 +112,11 @@ export default function ReportConfigurator() {
     if (reason === "clickaway") {
       return;
     }
-    setPasswordErrorOpen(false);
+    setErrorOpen(false);
   };
 
   const handleClick = () => {
-    setPasswordErrorOpen(true);
+    setErrorOpen(true);
   };
 
   // const activeFormUrl = "http://localhost:8081/logbook/activeforminfo";
@@ -157,7 +156,7 @@ export default function ReportConfigurator() {
   useEffect(() => {
     if (selectedAvailableReportSharedUser.length > 0) {
       setSelectedUsers(
-        selectedAvailableReportSharedUser.map((user) => ({ userId: user }))
+        selectedAvailableReportSharedUser.map((user) => ({ userID: user }))
       );
     }
   }, [selectedAvailableReportSharedUser]);
@@ -195,13 +194,13 @@ export default function ReportConfigurator() {
     }
     let sharedUserListString = "";
     if (Array.isArray(selectedUsers)) {
-      sharedUserListString = selectedUsers.map((user) => user.userId).join(",");
+      sharedUserListString = selectedUsers.map((user) => user.userID).join(",");
     } else if (
       selectedUsers &&
       typeof selectedUsers === "object" &&
-      selectedUsers.userId
+      selectedUsers.userID
     ) {
-      sharedUserListString = selectedUsers.userId;
+      sharedUserListString = selectedUsers.userID;
     }
     if (
       selectedUsers === null ||
@@ -225,7 +224,7 @@ export default function ReportConfigurator() {
       sharedUserListString
     );
     console.log("saveLogbookConfig : ", data);
-    // await window.location.reload();
+    await window.location.reload();
     await resetAllStates();
   };
 
@@ -253,7 +252,7 @@ export default function ReportConfigurator() {
   const fetchUserWiseReportInfo = async (reportName) => {
     const data = await getUserWiseReportInfoApi(reportName);
     console.log("selectedAvailableReportInfo : ", data);
-    setSelectedAvailableReportInfo(data);
+    // setSelectedAvailableReportInfo(data);
     const sharedUsers = data[0]?.sharedUser.split(",");
     console.log("sharedUsers : ", sharedUsers);
     setSelectedAvailableReportSharedUser(data[0]?.sharedUser.split(","));
@@ -737,7 +736,7 @@ export default function ReportConfigurator() {
                       console.log("e.value[0].userID : ", e.value);
                       console.log("creator : ", creator);
                     }}
-                    dataKey="userId"
+                    dataKey="userID"
                     tableStyle={{ fontSize: "0.8rem" }}
                     className="UserInfoTableStyle"
                     defaultValue={selectedAvailableReportSharedUser}
@@ -751,7 +750,7 @@ export default function ReportConfigurator() {
                       filter
                       filterPlaceholder="Search by name"
                       style={{ minWidth: "12rem" }}
-                      field="userId"
+                      field="userID"
                       header="userID"
                     />
                   </DataTable>
@@ -774,7 +773,7 @@ export default function ReportConfigurator() {
                   aria-label="Cancel"
                   onClick={() => {
                     setShowReportConfig(false);
-                    // window.location.reload();
+                    window.location.reload();
                     resetAllStates();
                   }}
                 />
@@ -817,7 +816,7 @@ export default function ReportConfigurator() {
             </Container>
           )}
           <Snackbar
-            open={passwordErrorOpen}
+            open={errorOpen}
             autoHideDuration={3000}
             onClose={handleClose}
             TransitionComponent={Slide}
