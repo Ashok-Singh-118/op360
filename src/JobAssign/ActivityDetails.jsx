@@ -881,6 +881,168 @@ const handleCopyToAllPerformers=async()=>
   setIsLoading(false)
 }
 
+const handleCopyFirstRowPerformer=async()=>
+{
+
+  console.log("handleCopyFirstRowPerformer() called")
+  setIsLoading(true)
+  console.log("Current Activity Details ",currentActivityDetailsObject)
+  console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
+
+
+
+  const isfirstRowGroup=currentActivityDetailsObject[0].filterSelection==='usergroup'
+  // const isfirstRowDepartment=currentActivityDetailsObject[0].filterSelection==='department'
+  const isfirstRowIndividuals=currentActivityDetailsObject[0].filterSelection==='individuals'
+
+  if(isfirstRowIndividuals)
+    {
+       console.log("The first row is of type Individuals")
+      // if(currentActivityDetailsObject[0].performer.length>0&&currentActivityDetailsObject[0].approver.length>0)
+      // {
+        let currentperformer=currentActivityDetailsObject[0].performer;
+        // let currentapprover=currentActivityDetailsObject[0].approver;
+        let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+        console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+        let modifiedList=null;
+        try{
+         modifiedList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
+          let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+          let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+          console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
+          let currentPerformeruserId = currentActivityDetailsObject[0].performer; 
+          let performerAvailabilityList = await getPerformerAvailability(start, stop, currentPerformeruserId); //The performer availability for the given time is getting checked
+          console.log("Fetched Performer List : ", performerAvailabilityList);
+          if (performerAvailabilityList) {
+            data.performerAvlReasons = performerAvailabilityList;
+            if (performerAvailabilityList.length > 0) {
+              data.available = false;
+            } else {
+              data.available = true;
+            }
+          }
+          else
+          {
+            data.available = false;
+          }
+          data.performer = currentperformer;
+          data.filterSelection='individuals'
+          // data.approver = currentapprover;
+          data.groupOrDeptName=''
+          data.performerType= "Performer"
+          data.groupOrDept= false
+          return data;
+      }));
+    }
+    catch(err)
+    {
+      console.log("Error in fetching performer availability: ", err);
+      setSeverityText('Error Copying Activity ! ')
+      setSeverityType('error')
+      setSnackbarOpen(true)
+      setIsLoading(false)
+      return;
+    }
+      
+      // console.log("Copy List:", modifiedList);
+      
+        
+        console.log("Updated Activities List: ", modifiedList);
+        setCurrentActivityDetailsObject(modifiedList);
+        // setCopytoallperformer(true);
+      // }
+      // else{
+      //   setSeverityText('Please fill the first row ! ')
+      //   setSeverityType('error')
+      //   setSnackbarOpen(true)
+      //   setIsLoading(false)
+      //   return;
+      // }
+    }
+    else if(isfirstRowGroup)
+    {
+      console.log("First Row Selection is group")
+      // if(currentActivityDetailsObject[0].approver.length>0 && currentActivityDetailsObject[0]?.groupOrDeptName?.length>0)
+      // {
+        //let currentperformer=currentActivityDetailsObject[0].performer;
+        // let currentapprover=currentActivityDetailsObject[0].approver;
+        const groupName=currentActivityDetailsObject[0].groupOrDeptName;
+        let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+        console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+        
+        const updatedList = copyCurrentActivityDetails.map((data) => {
+          if(isfirstRowGroup)
+            {
+              if(data.activityUserGroupList.includes(groupName)===false)
+                return data; //!data will be returned with unmodified state
+            }
+            // else if(isfirstRowDepartment)
+            // {
+            //   if(data?.activityDepartment?.toLowerCase()!==groupName?.toLowerCase())
+            //     return data;
+            // }
+           
+            //data.performer = currentperformer;
+            // data.approver=currentapprover;
+            data.performer=''
+            data.available=false
+            data.filterSelection= isfirstRowGroup?"usergroup":"department"
+            data.groupOrDeptName= groupName
+            // data.performerType= "Group"
+            data.performerType= isfirstRowGroup?"Group":"Department"
+            data.groupOrDept= true
+            return data; 
+        })
+        
+        console.log("Updated List : ", updatedList);
+        setCurrentActivityDetailsObject(updatedList);
+        setCopytoallperformer(true);
+      // }
+      // else{
+      //   setSeverityText('Please fill the first row ! ')
+      //   setSeverityType('error')
+      //   setSnackbarOpen(true)
+      //   setIsLoading(false)
+      // }
+    }
+    
+    setIsLoading(false)
+  
+
+}
+
+
+const handleCopyFirstRowApprover=()=>
+  {
+    console.log('handleCopyFirstRowApprover() called')
+    const currentApprover=currentActivityDetailsObject[0].approver;
+    let copyCurrentActivityDetails = [...currentActivityDetailsObject];
+
+    const updatedList = copyCurrentActivityDetails.map((data) => {
+      
+        // else if(isfirstRowDepartment)
+        // {
+        //   if(data?.activityDepartment?.toLowerCase()!==groupName?.toLowerCase())
+        //     return data;
+        // }
+       
+        //data.performer = currentperformer;
+        data.approver=currentApprover;
+        // data.performer=''
+        // data.available=false
+        // data.filterSelection= isfirstRowGroup?"usergroup":"department"
+        // data.groupOrDeptName= groupName
+        // // data.performerType= "Group"
+        // data.performerType= isfirstRowGroup?"Group":"Department"
+        // data.groupOrDept= true
+        return data; 
+    })
+    
+    console.log("Updated List : ", updatedList);
+    setCurrentActivityDetailsObject(updatedList);
+    // setCopytoallperformer(true);
+  }
+
 const handleFilterChange=(row,index,radioValue)=>
   {
     console.group()
@@ -966,7 +1128,7 @@ const handleFilterChange=(row,index,radioValue)=>
       <div
         style={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
           alignItems: "center",
           marginTop: "10px",
         }}
@@ -978,9 +1140,9 @@ const handleFilterChange=(row,index,radioValue)=>
           </span>
         </div> */}
         <div>
-          <Chip  sx={{fontWeight:"bold"}} color="info" icon={<TimelapseIcon/>} label={`Total Duration: ${formatDuration(currentTotalActivityDuration)}`}></Chip>
+          <Chip  sx={{fontWeight:"bold"}} color="info" icon={<TimelapseIcon/>} label={`Task Duration: ${formatDuration(currentTotalActivityDuration)}`}></Chip>
         </div>
-        <div>
+        {/* <div> */}
           {/* Copy to All Performer
           <Checkbox
             checked={copytoallperformer}
@@ -991,10 +1153,10 @@ const handleFilterChange=(row,index,radioValue)=>
             onChange={(event) => handleCopyToAllPerformers(event)}
             inputProps={{ "aria-label": "controlled" }}
           /> */}
-          <Tooltip title="First row data will be copied to all activities"  placement="top-start">
+          {/* <Tooltip title="First row data will be copied to all activities"  placement="top-start">
           <Chip label="Copy to All Performer" color="primary" variant="outlined" onClick={handleCopyToAllPerformers} icon={<ContentCopyIcon/>} />
           </Tooltip>
-        </div>
+        </div> */}
       </div>
 
       <TableContainer component={Paper} className="dataTableStyle" sx={{ mt: 2 }}>
@@ -1187,7 +1349,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       />
                     </RadioGroup>
                   </FormControl> */}
-<div>
+<div style={{display:"flex"}}>
 
 
                   {row?.filterSelection === "individuals" && (
@@ -1293,6 +1455,13 @@ const handleFilterChange=(row,index,radioValue)=>
                       </Select>
                     </FormControl>
                   )}
+                  {index===0 && (currentActivityDetailsObject[0].performer.length>0 || currentActivityDetailsObject[0].groupOrDeptName.length>0) && (<div>
+
+
+                    <Tooltip title="Copy to all Performers"  placement="top-start">
+          <IconButton color="primary" variant="outlined" onClick={handleCopyFirstRowPerformer}  ><ContentCopyIcon/></IconButton>
+          </Tooltip>
+                  </div>)}
 </div>
                 </StyledTableCell>
                 <StyledTableCell align="center">
@@ -1327,7 +1496,7 @@ const handleFilterChange=(row,index,radioValue)=>
                     </Select>
                   </FormControl> */}
                   {/* <div  style={{marginTop:"40px"}}> */}
-                  <div >
+                  <div style={{display:"flex"}} >
                     {/* <IconButton>
                       <HowToRegIcon/>
                     </IconButton> */}
@@ -1343,6 +1512,14 @@ const handleFilterChange=(row,index,radioValue)=>
                     style={{ minWidth: "400px"}}
                   />
                   {/* </div> */}
+
+                  {index===0 && currentActivityDetailsObject[0].approver.length>0 && (<div>
+
+
+<Tooltip title="Copy to all Approvers"  placement="top-start">
+<IconButton color="primary" variant="outlined" onClick={handleCopyFirstRowApprover}  ><ContentCopyIcon/></IconButton>
+</Tooltip>
+</div>)}
                   </div>
                 </StyledTableCell>
 

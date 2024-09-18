@@ -1228,6 +1228,10 @@ export default function EventModal({
                   (eventJobDetails.weekdays === "6" &&
                     dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
                 }
+                disabledDays={
+                  eventJobDetails.weekdays === "5" ? [0, 6] : 
+                  eventJobDetails.weekdays === "6" ? [0] : 
+                  []}
               />
             </Grid>
 
