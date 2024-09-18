@@ -596,13 +596,13 @@ const JobAssign = () => {
     }
   };
 
-  const handleEventDialogClose = (event, reason) => {
-    if (reason !== "backdropClick") {
-      setEventModalClick(false);
-      setIsSaveDisabled(false);
-      // handleReset()
-    }
-  };
+  // const handleEventDialogClose = (event, reason) => {
+  //   if (reason !== "backdropClick") {
+  //     setEventModalClick(false);
+  //     setIsSaveDisabled(false);
+  //     // handleReset()
+  //   }
+  // };
 
   // const isStepOptional = (step) => {
   //   return step === 1;
@@ -2379,7 +2379,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
         </Modal>
         <Modal
           open={eventModalClick}
-          onClose={(event, reason) => handleEventDialogClose(event, reason)}
+          // onClose={(event, reason) => handleEventDialogClose(event, reason)}
           aria-labelledby="modal-title"
           aria-describedby="modal-description"
           disableEscapeKeyDown
@@ -2396,9 +2396,10 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                 width: "60rem",
                 overflow: "auto",
                 p: 0,
+                marginTop:"80px"
               }}
             >
-              <DialogTitle
+              {/* <DialogTitle
                 sx={{
                   margin: "0.2rem 0 0 0",
                   p: 2,
@@ -2422,7 +2423,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                 >
                   <CloseIcon />
                 </IconButton>
-              </DialogTitle>
+              </DialogTitle> */}
               <DialogContent sx={{ padding: 0 }} dividers>
                 <Box sx={{ width: "100%" }}>
                   <React.Fragment>
@@ -2447,6 +2448,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                             setRefreshData={setRefreshData}
                             weekdays={weekdays}
                             setWeekdays={setWeekdays}
+                            setIsSaveDisabled={setIsSaveDisabled}
                           />
                         </Container>
                       </Grid>
