@@ -40,14 +40,17 @@ export default function TaskReviewer() {
       setDataLoading(true);
 
       const userId = sessionStorage.getItem(process.env.REACT_APP_USERID);
+      console.log("Current User : ",decryptTokenId(userId))
 
       const data = await getAllTaskByTenantId();
+      console.log("Task data::",data)
       if (data) {
         const tasks = data.filter(
           (task) =>
-            task.reviewer === decryptTokenId(userId) &&
+            task.reviewer.toLowerCase() === decryptTokenId(userId).toLowerCase() &&
             task.status === "Pending"
         );
+        console.log("Filtered Task : ",tasks)
         setAllTasks(tasks);
       }
 
