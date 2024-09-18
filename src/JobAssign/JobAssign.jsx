@@ -1722,27 +1722,27 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
     );
 
     //If eventStart is less than the current date then the job should not be allowed to update/delete
-    if (
-      selectedYear < currentYear ||
-      (selectedYear === currentYear &&
-        (selectedMonth < currentMonth ||
-          (selectedMonth === currentMonth &&
-            (selectedDay < currentDay ||
-              (selectedDay === currentDay &&
-                (selectedHour < currentHour ||
-                  (selectedHour === currentHour &&
-                    selectedMinute < currentMinute)))))))
-    ) {
-      // const isSameOrBefore = require("dayjs/plugin/isSameOrBefore");
-      // dayjs.extend(isSameOrBefore);
+    // if (
+    //   selectedYear < currentYear ||
+    //   (selectedYear === currentYear &&
+    //     (selectedMonth < currentMonth ||
+    //       (selectedMonth === currentMonth &&
+    //         (selectedDay < currentDay ||
+    //           (selectedDay === currentDay &&
+    //             (selectedHour < currentHour ||
+    //               (selectedHour === currentHour &&
+    //                 selectedMinute < currentMinute)))))))
+    // ) {
+    //   // const isSameOrBefore = require("dayjs/plugin/isSameOrBefore");
+    //   // dayjs.extend(isSameOrBefore);
 
-      // if (dayjs().isSameOrBefore(dayjs(data.start))) {
-      console.log("Previous date was selected !");
-      setSeverityText(`Past Job cannot be modified ! `);
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      return;
-    }
+    //   // if (dayjs().isSameOrBefore(dayjs(data.start))) {
+    //   console.log("Previous date was selected !");
+    //   setSeverityText(`Past Job cannot be modified ! `);
+    //   setSeverityType("error");
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
     let fetchedEventJob = await getOnEventClickJob(
       eventStart,
       eventStop,
