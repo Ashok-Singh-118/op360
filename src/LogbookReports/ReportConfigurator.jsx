@@ -24,6 +24,7 @@ import {
   getUserWiseReportApi,
   getUserWiseReportInfoApi,
   saveLogbookConfigApi,
+  updateSharedUserApi,
 } from "./LogbookReportsApi";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { ProgressBar } from "primereact/progressbar";
@@ -75,14 +76,16 @@ export default function ReportConfigurator() {
   const [snackbarSeverity, setsnackbarSeverity] = useState("");
   const [isFormValid, setIsFormValid] = useState(false);
 
+  const [columnLoading, setColumnLoading] = useState(false);
+
   const resetAllStates = () => {
     setSelectedLogbookInfo(null);
     setSelectedCells([]);
-    setForm(null);
+    // setForm();
     setCellData([]);
     setDialogVisible(false);
     setSelectedUsers([]);
-    setuser([]);
+    // setuser([]);
     setShowReportConfig(false);
     setShowReportConfigWithData(false);
     setEditedReportAliasIds({});
@@ -159,13 +162,24 @@ export default function ReportConfigurator() {
         selectedAvailableReportSharedUser.map((user) => ({ userID: user }))
       );
     }
-  }, [selectedAvailableReportSharedUser]);
+  }, [selectedAvailableReportSharedUser, setSelectedAvailableReportSharedUser]);
 
   useEffect(() => {
+    // if (selectedLogbookInfo) {
+    //   const fetchCellData = async () => {
+    //     const data = await getEditableFormInfoApi(selectedLogbookInfo);
+    //     setCellData(data);
+    //   };
+    //   fetchCellData();
+    // } else {
+    //   setCellData([]);
+    // }
     if (selectedLogbookInfo) {
       const fetchCellData = async () => {
+        setColumnLoading(true); // Start loading
         const data = await getEditableFormInfoApi(selectedLogbookInfo);
         setCellData(data);
+        setColumnLoading(false); // End loading
       };
       fetchCellData();
     } else {
@@ -212,10 +226,15 @@ export default function ReportConfigurator() {
       setsnackbarSeverity("error");
       return;
     }
-    console.log("sharedUserListString : : ==> ", sharedUserListString);
+
     setReportConfig({ ...reportConfig, sharedUser: sharedUserListString });
+
     console.log("reportConfig : : ==> ", reportConfig);
     console.log("reportData : : ==> ", reportData);
+    console.log("reportName : : ==> ", reportName);
+    console.log("creator : : ==> ", creator);
+    console.log("sharedUserListString : : ==> ", sharedUserListString);
+
     const data = await saveLogbookConfigApi(
       reportName,
       reportConfig,
@@ -224,8 +243,43 @@ export default function ReportConfigurator() {
       sharedUserListString
     );
     console.log("saveLogbookConfig : ", data);
-    await window.location.reload();
+    // await window.location.reload();
+    setShowReportConfig(true);
+    fetchUserWiseReport();
     await resetAllStates();
+    if (data.status === 200) {
+      handleClick();
+      setSnackbarText(`${data.data}`);
+      setsnackbarSeverity("success");
+      return;
+    } else {
+      handleClick();
+      setSnackbarText(`${data.data}`);
+      setsnackbarSeverity("error");
+      return;
+    }
+  };
+
+  const updateSharedUsers = async (reportName, sharedUsers) => {
+    console.log("reportName : ", reportName);
+    console.log("sharedUsers : ", sharedUsers);
+    const data = await updateSharedUserApi(reportName, sharedUsers);
+    console.log("updateSharedUsers : ", data);
+    // await window.location.reload();
+    setShowReportConfig(true);
+    fetchUserWiseReport();
+    await resetAllStates();
+    if (data.status === 200) {
+      handleClick();
+      setSnackbarText(`${data.data}`);
+      setsnackbarSeverity("success");
+      return;
+    } else {
+      handleClick();
+      setSnackbarText(`${data.data}`);
+      setsnackbarSeverity("error");
+      return;
+    }
   };
 
   const fetchUser = async () => {
@@ -254,7 +308,7 @@ export default function ReportConfigurator() {
     console.log("selectedAvailableReportInfo : ", data);
     // setSelectedAvailableReportInfo(data);
     const sharedUsers = data[0]?.sharedUser.split(",");
-    console.log("sharedUsers : ", sharedUsers);
+    console.log("fetchUserWiseReportInfo sharedUsers : ", sharedUsers);
     setSelectedAvailableReportSharedUser(data[0]?.sharedUser.split(","));
     const initialSelectedCells = data.map((cell) => ({
       cellId: cell.cellId,
@@ -473,60 +527,69 @@ export default function ReportConfigurator() {
                   </Typography>
                 </div>
 
-                <div
-                  class="grid-container"
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "auto auto",
-                    padding: "0.8rem 1rem",
-                  }}
-                >
-                  {cellData.map((cell, index) => (
-                    <div key={index} style={{ paddingBottom: "10px" }}>
-                      {showReportConfigWithData ? (
-                        <Checkbox
-                          inputId={cell.cellId}
-                          // checked={selectedCells.includes(cell.cellId)}
-                          checked={selectedCells.some(
-                            (cel) => cel.cellId === cell.cellId
-                          )}
-                          disabled
-                        />
-                      ) : (
-                        <Checkbox
-                          inputId={cell.cellId}
-                          checked={selectedCells.includes(cell)}
-                          onChange={(e) => {
-                            const checkedCells = [...selectedCells];
-                            if (e.checked) {
-                              checkedCells.push(cell);
-                            } else {
-                              const index = checkedCells.indexOf(cell);
-                              if (index !== -1) {
-                                checkedCells.splice(index, 1);
+                {columnLoading ? (
+                  <ProgressBar
+                    mode="indeterminate"
+                    style={{ height: "6px" }}
+                  ></ProgressBar> // Show loading indicator
+                ) : (
+                  <div
+                    class="grid-container"
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "auto auto",
+                      padding: "0.8rem 1rem",
+                    }}
+                  >
+                    {cellData.map((cell, index) => (
+                      <div key={index} style={{ paddingBottom: "10px" }}>
+                        {showReportConfigWithData ? (
+                          <Checkbox
+                            inputId={cell.cellId}
+                            // checked={selectedCells.includes(cell.cellId)}
+                            checked={selectedCells.some(
+                              (cel) => cel.cellId === cell.cellId
+                            )}
+                            disabled
+                          />
+                        ) : (
+                          <Checkbox
+                            inputId={cell.cellId}
+                            checked={selectedCells.includes(cell)}
+                            onChange={(e) => {
+                              const checkedCells = [...selectedCells];
+                              if (e.checked) {
+                                checkedCells.push(cell);
+                              } else {
+                                const index = checkedCells.indexOf(cell);
+                                if (index !== -1) {
+                                  checkedCells.splice(index, 1);
+                                }
                               }
-                            }
-                            setSelectedCells(checkedCells);
-                            console.log("checkedCells : ", checkedCells);
-                            const reportDataList = checkedCells.map((cell) => ({
-                              cellId: cell.cellId,
-                              reportAliasId:
-                                editedReportAliasIds[cell.cellId] ||
-                                cell.aliasId,
-                              formAliasId: cell.aliasId,
-                              fieldType: cell.fieldType,
-                            }));
-                            console.log("reportDataList2 : ", reportDataList);
-                            setReportData(reportDataList);
-                          }}
-                        />
-                      )}
-                      <label htmlFor={cell.cellId}>
-                        {cell.aliasId}, {cell.cellId}
-                      </label>
-                    </div>
-                  ))}
-                </div>
+                              setSelectedCells(checkedCells);
+                              console.log("checkedCells : ", checkedCells);
+                              const reportDataList = checkedCells.map(
+                                (cell) => ({
+                                  cellId: cell.cellId,
+                                  reportAliasId:
+                                    editedReportAliasIds[cell.cellId] ||
+                                    cell.aliasId,
+                                  formAliasId: cell.aliasId,
+                                  fieldType: cell.fieldType,
+                                })
+                              );
+                              console.log("reportDataList2 : ", reportDataList);
+                              setReportData(reportDataList);
+                            }}
+                          />
+                        )}
+                        <label htmlFor={cell.cellId}>
+                          {cell.aliasId}, {cell.cellId}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
               {selectedCells.length > 0 && (
                 <div>
@@ -722,6 +785,10 @@ export default function ReportConfigurator() {
                         onClick={() => {
                           setDialogVisible(false);
                           console.log("selectedUsers : ", selectedUsers);
+                          updateSharedUsers(
+                            reportName,
+                            selectedUsers.map((user) => user.userID).join(",")
+                          );
                         }}
                       />
                     );
@@ -773,7 +840,8 @@ export default function ReportConfigurator() {
                   aria-label="Cancel"
                   onClick={() => {
                     setShowReportConfig(false);
-                    window.location.reload();
+                    // window.location.reload();
+                    fetchUserWiseReport();
                     resetAllStates();
                   }}
                 />

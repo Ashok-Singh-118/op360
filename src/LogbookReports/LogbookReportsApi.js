@@ -499,9 +499,31 @@ export const saveLogbookConfigApi = async (
         },
       }
     );
-    return response.data;
+    console.log("response : ", response);
+    return response;
   } catch (error) {
-    console.error(error);
+    console.error("error >: ", error);
+    // throw error;
+  }
+};
+
+export const updateSharedUserApi = async (reportName, sharedUserLists) => {
+  try {
+    const response = await axios.post(
+      `${logbook}/logbook/updateSharedUser/${decryptTokenId(
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      )}?reportName=${reportName}&sharedUser=${sharedUserLists}`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+    console.log("response : ", response);
+    return response;
+  } catch (error) {
+    console.error("error >: ", error);
     // throw error;
   }
 };
