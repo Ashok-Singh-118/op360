@@ -18,7 +18,7 @@ import {
   styled,
   tooltipClasses,
 } from "@mui/material";
-import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import InfoIcon from '@mui/icons-material/Info';
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
@@ -693,6 +693,7 @@ const JobPerformer = () => {
                                     <Tab
                                       label={
                                         <div style={{display:'flex', flexDirection:'row' ,marginLeft:1}}>
+                                         
                                         <Badge
                                           badgeContent={
                                             enforcedActivityDetails.length
@@ -705,16 +706,16 @@ const JobPerformer = () => {
                                               fontWeight: "600",
                                             }}
                                           >
-                                            Enforced Activity
-                                          </Typography>
-                                        </Badge>
-                                        <IconButton onClick={()=>{
+                                            <IconButton onClick={()=>{
                                          setCustomDialogHeader("Enforced Activity") 
                                           setCustomDialogContent("The job having an enforced activity will get rejected if the activity is not stopped within scheduled duration")
                                           setCustomDialogVisibility(true);
                                           }}>
-                                        <RemoveRedEyeIcon/>
-                                        </IconButton>
+                                        <InfoIcon/>
+                                        </IconButton> Enforced Activity
+                                          </Typography>
+                                        </Badge>
+                                        
                                         </div>
                                       }
                                       value="1"
@@ -734,6 +735,13 @@ const JobPerformer = () => {
                                             fontWeight: "600",
                                           }}
                                         >
+                                          <IconButton onClick={()=>{
+                                         setCustomDialogHeader("Current Activity") 
+                                          setCustomDialogContent("The activities scheduled in current date")
+                                          setCustomDialogVisibility(true);
+                                          }}>
+                                        <InfoIcon/>
+                                        </IconButton> 
                                           Current Activity
                                         </Typography>
                                       </Badge>
@@ -754,6 +762,13 @@ const JobPerformer = () => {
                                             fontWeight: "600",
                                           }}
                                         >
+                                          <IconButton onClick={()=>{
+                                         setCustomDialogHeader("Pending Activity") 
+                                          setCustomDialogContent("The activities scheduled in previous dates")
+                                          setCustomDialogVisibility(true);
+                                          }}>
+                                        <InfoIcon/>
+                                        </IconButton> 
                                           Pending Activity
                                         </Typography>
                                       </Badge>
@@ -768,12 +783,20 @@ const JobPerformer = () => {
                                         }
                                         color="info"
                                       >
+                                        
                                         <Typography
                                           sx={{
                                             fontSize: "0.85rem",
                                             fontWeight: "600",
                                           }}
                                         >
+                                          <IconButton onClick={()=>{
+                                         setCustomDialogHeader("Upcoming Activity") 
+                                          setCustomDialogContent("The activities scheduled in upcoming dates")
+                                          setCustomDialogVisibility(true);
+                                          }}>
+                                        <InfoIcon/>
+                                        </IconButton> 
                                           Upcoming Activity
                                         </Typography>
                                       </Badge>
