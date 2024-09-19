@@ -178,7 +178,7 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
     return response.data;
   } catch (error) {
     console.error(
-      "Error fetching getqueryresultforglobalcellupdate() from SQL:",
+      `Error fetching getqueryresultforglobalcellupdate() for SQL : ${body}`,
       error
     );
     return null;
