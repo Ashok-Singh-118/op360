@@ -37,7 +37,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { fetchAllPageDetails } from "../UserModuleUpdated/UsermoduleApi";
+import {
+  changeUserPassword,
+  fetchAllPageDetails,
+} from "../UserModuleUpdated/UsermoduleApi";
 import { InputText } from "primereact/inputtext";
 
 function Login() {
@@ -249,14 +252,20 @@ function Login() {
         </Button>
         <Button
           onClick={async () => {
-            const response = await passwordUpdateHandler(
-              loggedInUser.userId,
-              // loggedInUser.password,
-              password,
-              confirmPassword,
-              loggedInUser.tenantId
-            );
+            // const response = await passwordUpdateHandler(
+            //   loggedInUser.userId,
+            //   // loggedInUser.password,
+            //   password,
+            //   confirmPassword,
+            //   loggedInUser.tenantId
+            // );
             // console.log("response : : ", response);
+            const updatedLoggedInUser = {
+              ...loggedInUser,
+              password: confirmPassword,
+            };
+            // updatedLoggedInUser.password = confirmPassword;
+            const response = await changeUserPassword(updatedLoggedInUser);
             if (response) {
               // navigate("/");
               const allPages = await fetchAllPageDetails();
@@ -433,6 +442,7 @@ function Login() {
           {snackbarText}
         </Alert>
       </Snackbar>
+      {console.log("loggedInUser : ", loggedInUser)}
       {renderChangePassword(loggedInUser)}
     </Container>
   );
