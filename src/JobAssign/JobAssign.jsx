@@ -2311,6 +2311,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                   <Checkbox
                                     title="Repeat ?"
                                     value={isRepeatChecked}
+                                    checked={isRepeatChecked}
                                     onChange={(e) =>
                                       setIsRepeatChecked(!isRepeatChecked)
                                     }
