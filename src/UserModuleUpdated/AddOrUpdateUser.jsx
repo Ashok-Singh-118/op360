@@ -655,18 +655,18 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    const isGroupInvolved = await checkGroupAssociation(
-      trimmedGroup.groupID.toLowerCase()
-    );
-    if (isGroupInvolved) {
-      console.log("Group already exists");
-      const dataFound = { ...dataAlreadyExists, group: true };
-      setDataAlreadyExists(dataFound);
-      setSnackbarSeverity("error");
-      setSnackbarMessage("Group ID or Name already exists !");
-      setSnackbarOpen(true);
-      return;
-    }
+    // const isGroupInvolved = await checkGroupAssociation(
+    //   trimmedGroup.groupID.toLowerCase()
+    // );
+    // if (isGroupInvolved) {
+    //   console.log("Group already exists");
+    //   const dataFound = { ...dataAlreadyExists, group: true };
+    //   setDataAlreadyExists(dataFound);
+    //   setSnackbarSeverity("error");
+    //   setSnackbarMessage("Group ID or Name already exists !");
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
     const dataFound = { ...dataAlreadyExists, group: false };
     setDataAlreadyExists(dataFound);
     const success = await saveNewGroup(trimmedGroup);
@@ -718,6 +718,7 @@ export default function AddOrUpdateUser() {
         data.deptID.toLowerCase() === trimmedDepartment.deptID.toLowerCase() ||
         data.deptName.toLowerCase() === trimmedDepartment.deptName.toLowerCase()
     );
+    console.log('Found Department : ',deptExists)
 
     if (deptExists) {
       console.log("Department already exists");
@@ -730,18 +731,18 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    const isDepartmentInvolved = await checkDepartmentAssociation(
-      trimmedDepartment.deptID.toLowerCase()
-    );
-    if (isDepartmentInvolved) {
-      console.log("Department already exists");
-      const dataFound = { ...dataAlreadyExists, department: true };
-      setDataAlreadyExists(dataFound);
-      setSnackbarSeverity("error");
-      setSnackbarMessage("Department ID or Name already exists !");
-      setSnackbarOpen(true);
-      return;
-    }
+    // const isDepartmentInvolved = await checkDepartmentAssociation(
+    //   trimmedDepartment.deptID.toLowerCase()
+    // );
+    // if (isDepartmentInvolved) {
+    //   console.log("Department already exists");
+    //   const dataFound = { ...dataAlreadyExists, department: true };
+    //   setDataAlreadyExists(dataFound);
+    //   setSnackbarSeverity("error");
+    //   setSnackbarMessage("Department ID or Name already exists !");
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
 
     const dataFound = { ...dataAlreadyExists, department: false };
     setDataAlreadyExists(dataFound);
