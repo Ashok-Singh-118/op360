@@ -103,6 +103,15 @@ export default function ApproveTable({
       );
     }
   });
+  
+  const getTenantID = () => {
+    const env_tenant = process.env.REACT_APP_TENANTID;
+    console.log("Tenant Varaible from env : ", env_tenant);
+    const encryptedTenant = sessionStorage.getItem(env_tenant);
+    const tenant = decryptTokenId(encryptedTenant);
+    console.log("Current Tenant ID : ", tenant);
+    return tenant;
+  };
   const deriveInitials = (str) => {
     if (str === undefined || str === null || str === "") return;
     let list = str.split(".");
@@ -176,7 +185,7 @@ export default function ApproveTable({
     localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId);
     localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook);
     localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID);
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID,getTenantID());
     addJobDetailsInLocalStorage(jobdetails);
     navigate("/workflow/LogbookForm");
 
