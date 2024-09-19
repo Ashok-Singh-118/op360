@@ -2529,6 +2529,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   sortable
                                   //style={{ width: "25%" }}
                                 />
+                                <Column
+                                  field="enforce"
+                                  header="Enforce"
+                                  sortable
+                                  //style={{ width: "25%" }}
+                                />
 
                                 <Column
                                   field="assetName"
