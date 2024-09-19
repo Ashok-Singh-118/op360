@@ -181,7 +181,7 @@ export default function UserProfile() {
             <Password variant="filled" value={userPassword.oldPassword} onChange={(e) => setUserPassword(
                 {...userPassword,oldPassword:e.target.value}
                 
-                )} feedback={false} tabIndex={1} />
+                )} feedback={false} tabIndex={1} toggleMask />
                 &nbsp;
                 <Button label="Check" severity="success" icon="pi pi-check-circle" size="small" onClick={handleCheckPassword} disabled={userPassword.oldPassword===''}/>
             </div>}
@@ -191,12 +191,12 @@ export default function UserProfile() {
             <Password variant="filled" value={userPassword.newPassword} onChange={(e) => setUserPassword(
                 {...userPassword,newPassword:e.target.value}
                 
-                )} feedback={false} tabIndex={2} />
+                )} feedback={false} tabIndex={2} toggleMask />
                 &nbsp;
                 <Password variant="filled" value={userPassword.confirmPassword} onChange={(e) => setUserPassword(
                 {...userPassword,confirmPassword:e.target.value}
                 
-                )} feedback={false} tabIndex={3} />
+                )} feedback={false} tabIndex={3}  toggleMask/>
                 &nbsp;
                
         </div>

@@ -1880,7 +1880,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                           day: "numeric",
                         })} */}
                           Start Time :
-                          {dayjs(data.start).format("DD-MM-YYYY HH:MM")}
+                          {dayjs(data.start).format('D MMM YY h:mm A')}
                         </Typography>
                       }
                     />
