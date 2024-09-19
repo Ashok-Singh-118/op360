@@ -88,7 +88,7 @@ export const handleSaveTask = async (dataLocal) => {
        const loggedInuser = getCurrentUser();
       console.log("getAllTaskByTenantId : ",`${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`)
   
-      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/alltask/${tenantId}`, {
+      const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`, {
         headers: {
           // //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${sessionStorage.getItem("token")}`

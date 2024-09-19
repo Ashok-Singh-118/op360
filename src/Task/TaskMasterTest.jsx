@@ -149,7 +149,7 @@ export default function TaskMaster() {
     setDataLoading(true);
     fetchAllTasks();
     setDataLoading(false);
-  });
+  }, []);
 
   useEffect(() => {
     if (!allTasks) {
@@ -814,6 +814,7 @@ export default function TaskMaster() {
       const fetchData = async () => {
         // console.log("rowData?.groupName ->  ", rowData?.groupName);
         const result = await CheckTaskIdExists(rowData?.taskId);
+
         // console.log("setIsAssetAssociated ", result);
         setIsAssetAssociated(
           result ||
