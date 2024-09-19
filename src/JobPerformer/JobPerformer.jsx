@@ -710,7 +710,7 @@ const JobPerformer = () => {
                                         </Badge>
                                         <IconButton onClick={()=>{
                                          setCustomDialogHeader("Enforced Activity") 
-                                          setCustomDialogContent("Enforced Activity will start automatically on scheduled start time. The job will get rejected if not stopped within scheduled duration")
+                                          setCustomDialogContent("The job having an enforced activity will get rejected if the activity is not stopped within scheduled duration")
                                           setCustomDialogVisibility(true);
                                           }}>
                                         <RemoveRedEyeIcon/>
