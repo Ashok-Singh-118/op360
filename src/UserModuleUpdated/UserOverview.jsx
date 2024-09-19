@@ -1739,6 +1739,7 @@ export default function UserOverview() {
                     passwordData: e.target.value,
                   })
                 }
+                toggleMask
               />
               <label htmlFor="passwordData">Password</label>
             </FloatLabel>
@@ -1757,6 +1758,7 @@ export default function UserOverview() {
                     confirmPasswordData: e.target.value,
                   })
                 }
+                toggleMask
               />
               <label htmlFor="confirmPasswordData">Confirm Password</label>
             </FloatLabel>
