@@ -95,6 +95,15 @@ export default function ActivityReviewTable({
     ).toUpperCase();
     return initials;
   };
+  
+  const getTenantID = () => {
+    const env_tenant = process.env.REACT_APP_TENANTID;
+    console.log("Tenant Varaible from env : ", env_tenant);
+    const encryptedTenant = sessionStorage.getItem(env_tenant);
+    const tenant = decryptTokenId(encryptedTenant);
+    console.log("Current Tenant ID : ", tenant);
+    return tenant;
+  };
   // const convertToDate = (date) => {
   //   const dateParts = date.split(/[T\-:]/);
   //   let formattedDate =
@@ -182,7 +191,7 @@ export default function ActivityReviewTable({
     localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook);
     localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
 
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID);
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID,getTenantID());
     addJobDetailsInLocalStorage(jobdetails);
     console.log("Form version", version);
     console.log("ACtive forms:", activeForms);

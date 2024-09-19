@@ -624,20 +624,46 @@ export default function TaskMaster() {
     console.log("statsuData", allUserStatus);
     return (
       <>
-        <Tag
-          rounded
-          style={{ fontWeight: "600", fontSize: "0.72rem" }}
-          value={allUserStatus}
-          severity={
-            allUserStatus === "Published"
-              ? "success"
-              : allUserStatus === "Pending"
-              ? "info"
-              : allUserStatus === "Not Ready" || allUserStatus === "Rejected"
-              ? "danger"
-              : ""
-          }
-        ></Tag>
+        {rowData?.remarks ? (
+          <Badge
+            badgeContent={
+              <Tooltip title={rowData?.remarks} placement="top">
+                <InfoOutlinedIcon className="iconStyle" />
+              </Tooltip>
+            }
+          >
+            <Tag
+              rounded
+              style={{ fontWeight: "600", fontSize: "0.72rem" }}
+              value={allUserStatus}
+              severity={
+                allUserStatus === "Published"
+                  ? "success"
+                  : allUserStatus === "Pending"
+                  ? "info"
+                  : allUserStatus === "Not Ready" ||
+                    allUserStatus === "Rejected"
+                  ? "danger"
+                  : ""
+              }
+            ></Tag>
+          </Badge>
+        ) : (
+          <Tag
+            rounded
+            style={{ fontWeight: "600", fontSize: "0.72rem" }}
+            value={allUserStatus}
+            severity={
+              allUserStatus === "Published"
+                ? "success"
+                : allUserStatus === "Pending"
+                ? "info"
+                : allUserStatus === "Not Ready" || allUserStatus === "Rejected"
+                ? "danger"
+                : ""
+            }
+          ></Tag>
+        )}
       </>
     );
     // return allUserStatus.map((status, index) => (
@@ -748,6 +774,85 @@ export default function TaskMaster() {
                 </Avatar>
               </Tooltip>
             </Badge>
+          </div>
+        </div>
+      </>
+    );
+  };
+  const reviewerInfo = (rowData) => {
+    const backgroundColor = newColors[0];
+    console.log(`checkColor ${backgroundColor}`);
+    const creatorName = rowData.reviewer;
+    if (creatorName === "" || creatorName === null) {
+      return "";
+    }
+
+    // const creatorNameFullNAme=(rowData.reviewer) ? null  : (rowData.reviewer).split("@",1);
+    const creatorNameParts = creatorName.charAt(0).toUpperCase();
+
+    //const creatorNameLastName = rowData.reviewer.split("@", 1)[0].split(".")[1];
+
+    const creationTime = rowData.creationTime;
+    console.log(
+      "cretetorInfo",
+      // creatorNameFirstName,
+      // creatorNameLastName,
+      creatorNameParts,
+      creatorName,
+      creationTime
+    );
+    return (
+      <>
+        <div
+          style={{
+            display: "flex",
+            columnGap: "1rem",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <>
+            {/* <Avatar
+              sizes=""
+              sx={{
+                bgcolor: "#0097a7",
+                fontSize: "0.95rem",
+                width: 32,
+                height: 32,
+              }}
+            >
+              {creatorNameParts}
+            </Avatar> */}
+          </>
+          <div
+            style={{
+              display: "grid",
+              justifyItems: "center",
+              padding: "0.2rem",
+            }}
+          >
+            {/* <Badge
+              badgeContent={
+                <Tooltip title={creationTime} placement="top">
+                  <InfoOutlinedIcon className="iconStyle" />
+                </Tooltip>
+              }
+            > */}
+            <Tooltip title={creatorName} placement="top">
+              <Avatar
+                style={{
+                  backgroundColor: "#2196F3",
+                  color: "#ffffff",
+                  width: 35,
+                  height: 35,
+                  fontSize: "1rem",
+                }}
+                shape="circle"
+              >
+                {getInitials(creatorName)}
+              </Avatar>
+            </Tooltip>
+            {/* </Badge> */}
           </div>
         </div>
       </>
@@ -1262,7 +1367,7 @@ export default function TaskMaster() {
             <Column field="noOfActivites" header="Activities" sortable></Column>
             {/* <Column header="Department" body={renderDepartment}></Column>
             <Column header="Group" body={renderGroup}></Column> */}
-            <Column
+            {/* <Column
               body={(rowData) => (
                 <Tooltip title={rowData.description} placement="top">
                   <Typography
@@ -1279,8 +1384,8 @@ export default function TaskMaster() {
                 </Tooltip>
               )}
               header="Description"
-            ></Column>
-            <Column field="remarks" sortable header="Remarks"></Column>
+            ></Column> */}
+            {/* <Column field="remarks" sortable header="Remarks"></Column> */}
             <Column
               bodyStyle={{
                 minWidth: "6rem",
@@ -1295,7 +1400,15 @@ export default function TaskMaster() {
               )}
               header="Asset Group"
             ></Column>
-            <Column field="reviewer" sortable header="Reviewer"></Column>
+            <Column
+              // field="reviewer"
+
+              header="Reviewer"
+              body={reviewerInfo}
+              bodyStyle={{
+                minWidth: "6.5rem",
+              }}
+            ></Column>
             <Column
               field="Action"
               header="Action"
