@@ -140,8 +140,11 @@ function Login() {
         const todayDate = new Date(formattedToday);
         const expiryDate = new Date(loggedIn.passwordExpiryDate);
 
+        console.log("todayDate : ==> ", todayDate);
+        console.log("expiryDate : ==> ", expiryDate);
+
         const isPasswordExpired =
-          todayDate > expiryDate || loggedIn.firstLoginRequired;
+          todayDate >= expiryDate || loggedIn.firstLoginRequired;
         setIsPasswordExpired(isPasswordExpired);
 
         if (isPasswordExpired) {
