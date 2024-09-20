@@ -65,6 +65,7 @@ import {
 } from "../../helper/AuthService";
 import { updateJobTime } from "../../SelfJobCreation/SelfJobCreationAPI";
 import { updateActivityStatus } from "../../JobPerformer/JobPerformerAPI";
+import { updateJobStatus } from "../../ActivityReviewer/ActivityReviewerAPI";
 
 // // creating the custom useInterval hook
 // function useInterval(callback, delay) {
@@ -1099,6 +1100,7 @@ const handleSaveClose = async (
         activityid: activityId,
       };
       const res = await updateActivityStatus(activity);
+      const jobStatus = await updateJobStatus(jobId);
       console.log("res => ", res);
     }
 
