@@ -111,9 +111,9 @@ const onDateChange = (e, elem, gridDataTest, setGridDataTest) => {
   // console.log("date picker event - ", e["$D"], e["$M"], e["$y"]);
 
   // Extract year, month, day, hours, minutes, and seconds components
-  const year = String(e["$y"]);
-  const month = String(e["$M"] + 1); // Months are zero-based
-  const day = String(e["$D"]);
+  // const year = String(e["$y"]);
+  // const month = String(e["$M"] + 1); // Months are zero-based
+  // const day = String(e["$D"]);
   // const hours = String(value.getHours()).padStart(2, "0");
   // const minutes = String(value.getMinutes()).padStart(2, "0");
   // const seconds = String(value.getSeconds()).padStart(2, "0");
@@ -122,8 +122,39 @@ const onDateChange = (e, elem, gridDataTest, setGridDataTest) => {
   let formattedDate = "";
   if (elem.fieldType === "Date") {
     // Format the components into 'yyyy-MM-dd' format
-    formattedDate = `${year}-${month}-${day}`;
+    // formattedDate = `${year}-${month}-${day}`;
+    formattedDate = dayjs(new Date(e.value)).format("YYYY-MM-DD");
   }
+
+  setGridDataTest((prevArray) => {
+    return prevArray.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) => {
+        if (cell.cellId === elem.cellId) {
+          return {
+            ...cell,
+            value: formattedDate,
+          };
+        }
+        return cell;
+      }),
+    }));
+  });
+};
+
+const onDateTimeChange = (e, elem, gridDataTest, setGridDataTest) => {
+  console.log("date time picker event - ", e);
+  // console.log("picker - ", e["$d"]);
+
+  // Format the date components
+  let formattedDate = "";
+  if (elem.fieldType === "DateTime") {
+    // Format the components into 'YYYY-MM-DD HH:mm:ss' format
+    // formattedDate = dayjs(new Date(e["$d"])).format("YYYY-MM-DD HH:mm:ss"); // For MUI
+    formattedDate = dayjs(new Date(e.value)).format("YYYY-MM-DD HH:mm:ss"); // For PrimeReact
+  }
+
+  console.log(formattedDate);
 
   setGridDataTest((prevArray) => {
     return prevArray.map((item) => ({
@@ -2169,7 +2200,12 @@ function LogbookForm() {
                   //     }
                   //   />
                   // </LocalizationProvider>
-                  <DateTimeField elem={elem} />
+                  <DateTimeField
+                    elem={elem}
+                    onDateTimeChange={(e) =>
+                      onDateTimeChange(e, elem, gridDataTest, setGridDataTest)
+                    }
+                  />
                 )}
                 {elem.fieldType === "Time" && (
                   // <LocalizationProvider dateAdapter={AdapterDayjs}>

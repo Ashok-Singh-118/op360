@@ -11,7 +11,8 @@ function DateField({ elem, onDateChange }) {
         <DatePicker
           label="Date picker"
           // defaultValue={dayjs(elem.date)}
-          value={dayjs(elem.value) || null}
+          // value={dayjs(elem.value) || null}
+          defaultValue={dayjs(elem.value) || null}
           onChange={onDateChange}
           // renderInput={(params) => (
           //   <TextField {...params} required={elem.requiredfield} />
@@ -26,15 +27,19 @@ function DateField({ elem, onDateChange }) {
         />
       </LocalizationProvider> */}
       <Calendar
-        value={dayjs(elem.value) || null}
+        value={
+          elem.value ? new Date(dayjs(elem.value)) : new Date(dayjs(new Date()))
+        }
         onChange={onDateChange}
         showIcon
         disabled={!elem.editable || elem.disabled}
-        dateFormat={
-          elem.datepattern.trim() === ""
-            ? "dd-mm-yy"
-            : elem.datepattern.replaceAll("/", "-").toUpperCase()
-        }
+        dateFormat="dd-mm-yy"
+        required={elem.requiredfield}
+        // dateFormat={
+        //   elem.datepattern.trim() === ""
+        //     ? "dd-mm-yy"
+        //     : elem.datepattern.replaceAll("/", "-").toUpperCase()
+        // }
       />
     </>
   );

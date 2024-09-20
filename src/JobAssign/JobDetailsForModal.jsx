@@ -713,24 +713,24 @@ const JobDetailForModal = ({
       `Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}, Hour: ${selectedHour}, Minute: ${selectedMinute}`
     );
 
-    if (
-      selectedYear < currentYear ||
-      (selectedYear === currentYear &&
-        (selectedMonth < currentMonth ||
-          (selectedMonth === currentMonth &&
-            (selectedDay < currentDay ||
-              (selectedDay === currentDay &&
-                (selectedHour < currentHour ||
-                  (selectedHour === currentHour &&
-                    selectedMinute < currentMinute)))))))
-    ) {
-      console.log("Past Time selected !");
-      setSeverityText("Past time cannot be selected");
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      setFromDate(dayjs());
-      return;
-    }
+    // if (
+    //   selectedYear < currentYear ||
+    //   (selectedYear === currentYear &&
+    //     (selectedMonth < currentMonth ||
+    //       (selectedMonth === currentMonth &&
+    //         (selectedDay < currentDay ||
+    //           (selectedDay === currentDay &&
+    //             (selectedHour < currentHour ||
+    //               (selectedHour === currentHour &&
+    //                 selectedMinute < currentMinute)))))))
+    // ) {
+    //   console.log("Past Time selected !");
+    //   setSeverityText("Past time cannot be selected");
+    //   setSeverityType("error");
+    //   setSnackbarOpen(true);
+    //   setFromDate(dayjs());
+    //   return;
+    // }
     setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities time will change
     setUserEditedActivityDetails(false);
     setFromDate(newValue);

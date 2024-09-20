@@ -266,7 +266,7 @@ export default function ReportConfigurator() {
     const data = await updateSharedUserApi(reportName, sharedUsers);
     console.log("updateSharedUsers : ", data);
     // await window.location.reload();
-    setShowReportConfig(true);
+    // setShowReportConfig(true);
     fetchUserWiseReport();
     await resetAllStates();
     if (data.status === 200) {
