@@ -12,6 +12,7 @@ import DoneIcon from "@mui/icons-material/Done";
 import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
+import LViewWithProps from "../Logbook/View/LViewWithProps";
 import {
   Avatar,
   Badge,
@@ -53,6 +54,8 @@ import {
 import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple, indigo } from "@mui/material/colors";
 import ActivityProgress from "./ProgressBar";
+import { Dialog } from 'primereact/dialog';
+
 
 const styles = {
   typography: {
@@ -93,6 +96,9 @@ export default function ApproveTable({
   const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
   const [timelineEvent, setTimelineEvent] = useState([]);
+  const [showLogbook,setShowLogbook]=useState(false)
+  const [logbookdata,setLogbookdata]=useState({})
+
   const navigate = useNavigate();
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
@@ -170,28 +176,11 @@ export default function ApproveTable({
   }
 
   async function handleLinkClick(row, activity) {
-    const activeForms = await getAllActiveFormInfo();
-    let version = 0;
-    activeForms.map((obj) => {
-      if (obj.formName === activity.logbook) version = obj.versionNumber;
-    });
-    console.log("Form version", version);
-    const logbooktransaction = await getAllTransactions(
-      row.jobID,
-      activity.activityId,
-      activity.logbook,
-      version
-    );
-    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId);
-    localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook);
-    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID,getTenantID());
-    addJobDetailsInLocalStorage(jobdetails);
-    navigate("/workflow/LogbookForm");
-
-    // navigate({pathname:"/LogbookForm",
-    //   state: "Hello"
-    // });
+    console.log("Handle link click")
+    setShowLogbook(true)
+      setLogbookdata({jobID:row.jobID,
+      activityID:activity.activityId})
+      
   }
   const handleFilterChange = (event) => {
     ////console.log("Filter::"+event.target.value)
@@ -1134,6 +1123,29 @@ export default function ApproveTable({
           handleConfirm={handleConfirm}
         />
       </TableContainer>
+      <Dialog
+          visible={showLogbook}
+          onHide={() => {setShowLogbook(false);setLogbookdata({})}}
+          maximizable
+          // style={{ width: "50vw" }}
+          blockScroll
+          // style={{
+          //   width: "50vw",
+          //   // height: "50vh",
+          //   // display: "flex",
+          //   // justifyContent: "center",
+          //   // alignItems: "center",
+          // }}
+          // footer={dialogFooter}
+        >
+          <div>
+          <LViewWithProps
+                  jobId={logbookdata.jobID}
+                  activityId={logbookdata.activityID}
+                ></LViewWithProps>
+            </div>
+            </Dialog>
     </Box>
+      
   );
 }
