@@ -274,7 +274,7 @@ export default function ActivityReviewTable({
     setRemarks(null);
   };
 
-  const handleApproveReject = (job, activity, approveOrRejectValue) => {
+  const handleApproveReject = async(job, activity, approveOrRejectValue) => {
     setDisabled([...isDisabled, activity]);
     var options = {
       timeZone: "Asia/Kolkata",
@@ -321,7 +321,7 @@ export default function ActivityReviewTable({
         activityList: [{ ...updatedActivity }],
       },
     };
-    updateJobAndActivity(updatedJob);
+    await updateJobAndActivity(updatedJob);
     approveOrRejectValue === "Completed" && updateJobStatus(job.jobID);
     setRenderTrigger(renderTrigger + 1);
   };
@@ -649,6 +649,7 @@ export default function ActivityReviewTable({
                             {activity.actvityStatus === "Review Started" ? (
                               <Chip
                                 label={activity.activityName}
+                                color="info"
                                 onClick={() => {
                                   handleLinkClick(row, activity);
                                 }}

@@ -12,6 +12,7 @@ import DoneIcon from "@mui/icons-material/Done";
 import CloseIcon from "@mui/icons-material/Close";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
+import LViewWithProps from "../Logbook/View/LViewWithProps";
 import {
   Avatar,
   Badge,
@@ -53,6 +54,8 @@ import {
 import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple, indigo } from "@mui/material/colors";
 import ActivityProgress from "./ProgressBar";
+import { Dialog } from 'primereact/dialog';
+
 
 const styles = {
   typography: {
@@ -93,6 +96,9 @@ export default function ApproveTable({
   const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
   const [timelineEvent, setTimelineEvent] = useState([]);
+  const [showLogbook,setShowLogbook]=useState(false)
+  const [logbookdata,setLogbookdata]=useState({})
+
   const navigate = useNavigate();
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
@@ -170,28 +176,11 @@ export default function ApproveTable({
   }
 
   async function handleLinkClick(row, activity) {
-    const activeForms = await getAllActiveFormInfo();
-    let version = 0;
-    activeForms.map((obj) => {
-      if (obj.formName === activity.logbook) version = obj.versionNumber;
-    });
-    console.log("Form version", version);
-    const logbooktransaction = await getAllTransactions(
-      row.jobID,
-      activity.activityId,
-      activity.logbook,
-      version
-    );
-    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId);
-    localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook);
-    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID,getTenantID());
-    addJobDetailsInLocalStorage(jobdetails);
-    navigate("/workflow/LogbookForm");
-
-    // navigate({pathname:"/LogbookForm",
-    //   state: "Hello"
-    // });
+    console.log("Handle link click")
+    setShowLogbook(true)
+      setLogbookdata({jobID:row.jobID,
+      activityID:activity.activityId})
+      
   }
   const handleFilterChange = (event) => {
     ////console.log("Filter::"+event.target.value)
@@ -643,7 +632,7 @@ export default function ApproveTable({
                                 >
                                   Performer
                                 </TableCell>
-                                
+
                                 <TableCell
                                   sx={{
                                     ...styles.activityHead,
@@ -713,7 +702,6 @@ export default function ApproveTable({
                               </TableRow>
                             </TableHead>
                             <TableBody>
-                              
                               {row.task.activityList.map(
                                 (activity, activityIndex) => (
                                   <TableRow key={activityIndex}>
@@ -796,7 +784,6 @@ export default function ApproveTable({
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
-
                                     </TableCell>
                                     <TableCell align="center">
                                       <Tooltip
@@ -811,33 +798,28 @@ export default function ApproveTable({
                                           }}
                                           overlap="circular"
                                           badgeContent={
-                                              <PersonIcon
-                                                sx={{
-                                                  fontSize: "0.65rem",
-                                                  background: "#29b6f6",
-                                                  color: "white",
-                                                }}
-                                              />
-                                            
+                                            <PersonIcon
+                                              sx={{
+                                                fontSize: "0.65rem",
+                                                background: "#29b6f6",
+                                                color: "white",
+                                              }}
+                                            />
                                           }
                                         >
                                           <Avatar
                                             //sizes={10}
                                             sx={{
-                                              bgcolor:
-                                                   "#ff9800",
+                                              bgcolor: "#ff9800",
                                               fontSize: "0.90rem",
                                               width: "35px",
                                               height: "35px",
                                             }}
                                           >
-                                            {deriveInitials(
-                                                  activity.approver
-                                                )}
+                                            {deriveInitials(activity.approver)}
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
-
                                     </TableCell>
                                     <TableCell
                                       sx={{
@@ -852,28 +834,25 @@ export default function ApproveTable({
                                           title="Click Here to View Logbook"
                                           placement="top"
                                         >
-                                          <Button
-                                            size="small"
-                                            // to={`/logbook`}
-                                            // to={`/LogbookForm`,
-                                            // state: {
-                                            //   jobId: row.jobID,
-                                            //   activityId: activity.activityId,
-                                            //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-                                            //   formName: activity.logbook,
-                                            //   versionNumber: null,
-                                            //   transactionData:null,//for the first time the transaction data is null
-                                            // },
-                                            //  }
-                                            onClick={() => {
-                                              handleLinkClick(row, activity);
-                                            }}
-                                          >
-                                            {activity.logbook}
-                                          </Button>
+                                          
+                                            
+                                          
+                                            <Chip
+                                              size="small"
+                                              color="info"
+                                              label={activity.logbook}
+                                              onClick={() => {
+                                                handleLinkClick(row, activity);
+                                              }}
+                                            />
+                                          
                                         </Tooltip>
                                       ) : (
-                                        <span>{activity.logbook}</span>
+                                        <Chip
+                                              size="small"
+                                              color="default"
+                                              label={activity.logbook}
+                                            />
                                       )}
                                     </TableCell>
 
@@ -1144,6 +1123,29 @@ export default function ApproveTable({
           handleConfirm={handleConfirm}
         />
       </TableContainer>
+      <Dialog
+          visible={showLogbook}
+          onHide={() => {setShowLogbook(false);setLogbookdata({})}}
+          maximizable
+          // style={{ width: "50vw" }}
+          blockScroll
+          // style={{
+          //   width: "50vw",
+          //   // height: "50vh",
+          //   // display: "flex",
+          //   // justifyContent: "center",
+          //   // alignItems: "center",
+          // }}
+          // footer={dialogFooter}
+        >
+          <div>
+          <LViewWithProps
+                  jobId={logbookdata.jobID}
+                  activityId={logbookdata.activityID}
+                ></LViewWithProps>
+            </div>
+            </Dialog>
     </Box>
+      
   );
 }

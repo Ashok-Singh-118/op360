@@ -52,6 +52,7 @@ import {
 } from "../Logbook/LogbookApi";
 import { decryptTokenId } from "../helper/AuthService";
 import ConfirmationDialog from "./ConfirmationDialog";
+import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({
@@ -301,6 +302,7 @@ export default function ActivityDetailTable({
     // await updateJobAndActivity(foundJob).then(()=>{
     //  delay(6).then(
     //   ()=>{
+      await updateJobStatus(foundJob.jobID)
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
     // })
     // })
@@ -537,19 +539,17 @@ export default function ActivityDetailTable({
                       row.logbook !== undefined &&
                       row.logbook !== null &&
                       row.logbook !== "" ? (
-                        <Button
-                          onClick={() => {
-                            handleLinkClick(row);
-                          }}
-                        >
+                        
                           <Tooltip title={row.logbook} placement="right">
                             <Chip
                               size="small"
                               color="info"
                               label={row.activityName}
+                              onClick={() => {
+                                handleLinkClick(row);
+                              }}
                             />
                           </Tooltip>
-                        </Button>
                       ) : (
                         <Tooltip title={row.logbook} placement="right">
                           <Chip size="small" label={row.activityName} />
@@ -758,19 +758,17 @@ export default function ActivityDetailTable({
                           row.logbook !== undefined &&
                           row.logbook !== null &&
                           row.logbook !== "" ? (
-                            <Button
-                              onClick={() => {
-                                handleLinkClick(row);
-                              }}
-                            >
+                            
                               <Tooltip title={row.logbook} placement="right">
                                 <Chip
                                   size="small"
                                   color="info"
                                   label={row.activityName}
+                                  onClick={() => {
+                                    handleLinkClick(row);
+                                  }}
                                 />
                               </Tooltip>
-                            </Button>
                           ) : (
                             <Tooltip title={row.logbook} placement="right">
                               <Chip size="small" label={row.activityName} />
@@ -979,19 +977,17 @@ export default function ActivityDetailTable({
                           row.logbook !== undefined &&
                           row.logbook !== null &&
                           row.logbook !== "" ? (
-                            <Button
-                              onClick={() => {
-                                handleLinkClick(row);
-                              }}
-                            >
+                            
                               <Tooltip title={row.logbook} placement="right">
                                 <Chip
                                   size="small"
                                   color="info"
                                   label={row.activityName}
+                                  onClick={() => {
+                                    handleLinkClick(row);
+                                  }}
                                 />
                               </Tooltip>
-                            </Button>
                           ) : (
                             <Tooltip title={row.logbook} placement="right">
                               <Chip size="small" label={row.activityName} />
