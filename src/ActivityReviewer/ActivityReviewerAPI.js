@@ -30,8 +30,12 @@ export async function getActivitiesToReview(reviewer) {
 
 export async function updateJobStatus (jobid)  {
   try {
+    console.log("Job id:",jobid)
+    const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
+    const tenantId=decryptTokenId(tenant)
+    console.log(`${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}/${tenantId}`)
     const response = await axios.put(
-      `${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}`,
+      `${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}/${tenantId}`,
       {}, // Empty body if not needed
       {
         headers: {
