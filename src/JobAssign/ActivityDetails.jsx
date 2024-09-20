@@ -1200,15 +1200,29 @@ const handleFilterChange=(row,index,radioValue)=>
                     <div>-</div>
                   ) : (<div style={{width:"10%", cursor:"pointer"}}>
                     <Tooltip
-  title={
+   title={
     <>
-    <Chip color="error" sx={{fontWeight:"bold" ,fontSize:".7rem"}} label={"Performer busy 🡇"}></Chip>
-    <Chip color="info" sx={{fontWeight:"bold",fontSize:".7rem"}}  label={`Job ID: ${row.performerAvlReasons[0]?.jobId || ''}`} />
-      <Chip sx={{fontWeight:"bold",fontSize:".7rem"}} color="info" label={`Activity ID: ${row.performerAvlReasons[0]?.actId || ''}`} />
-      {row.performerAvlReasons[0]?.assetId && <Chip color="info" sx={{fontWeight:"bold",fontSize:".7rem"}} label={`Asset ID: ${row.performerAvlReasons[0]?.assetId || ''}`} />}
-      
-      <Chip color="info"  sx={{fontWeight:"bold",fontSize:".7rem"}} label={`Start: ${dayjs(row.performerAvlReasons[0]?.scheduleStart).format('D MMM YY h:mm A')  || ''}`} />
-      <Chip color="info" sx={{fontWeight:"bold",fontSize:".7rem"}}  label={`Stop: ${dayjs(row.performerAvlReasons[0]?.scheduleStop || '').format('D MMM YY h:mm A') }`} />
+      {row.performerAvlReasons.map((reason, index) => (
+        
+        <div key={index}>
+          <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={"Performer busy 🡇"} />
+          <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId || ''}`} />
+          <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId || ''}`} />
+          {reason.assetId && (
+            <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId || ''}`} />
+          )}
+          <Chip
+            color="info"
+            sx={{ fontWeight: "bold", fontSize: ".7rem" }}
+            label={`Start: ${dayjs(reason.scheduleStart).format('D MMM YY h:mm A') || ''}`}
+          />
+          <Chip
+            color="info"
+            sx={{ fontWeight: "bold", fontSize: ".7rem" }}
+            label={`Stop: ${dayjs(reason.scheduleStop || '').format('D MMM YY h:mm A')}`}
+          />
+        </div>
+      ))}
     </>
   }
 >
@@ -1552,7 +1566,35 @@ const handleFilterChange=(row,index,radioValue)=>
                   ) : row.assetName.length === 0 ? (
                     <div>-</div>
                   ) : (
+                    <Tooltip
+                    title={
+                     <>
+                       {row?.assetAvlReasons?.map((reason, index) => (
+                         
+                         <div key={index}>
+                           <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={"Performer busy 🡇"} />
+                           <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason?.jobId || ''}`} />
+                           <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason?.actId || ''}`} />
+                           {reason.assetId && (
+                             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason?.assetId || ''}`} />
+                           )}
+                           <Chip
+                             color="info"
+                             sx={{ fontWeight: "bold", fontSize: ".7rem" }}
+                             label={`Start: ${dayjs(reason?.scheduleStart).format('D MMM YY h:mm A') || ''}`}
+                           />
+                           <Chip
+                             color="info"
+                             sx={{ fontWeight: "bold", fontSize: ".7rem" }}
+                             label={`Stop: ${dayjs(reason?.scheduleStop || '').format('D MMM YY h:mm A')}`}
+                           />
+                         </div>
+                       ))}
+                     </>
+                   }
+                 >
                     <CancelIcon sx={{ color: "red" }} />
+                    </Tooltip>
                   )}
                 </StyledTableCell>
                 <StyledTableCell align="center">
