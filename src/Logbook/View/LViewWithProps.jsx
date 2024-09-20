@@ -5,13 +5,13 @@ import {
   pdfDetailsApi,
   singlePdfDownloadApi,
 } from "../../LogbookReports/LogbookReportsApi";
-import { Button } from "@mui/material";
+import { Button, Chip } from "@mui/material";
 import { useEffect, useState } from "react";
 import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
 
 const LViewWithProps = ({ jobId, activityId }) => {
   const [transactionData, setTransactionData] = useState();
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const [showDataGrid, setShowDataGrid] = useState(false);
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
@@ -36,10 +36,10 @@ const LViewWithProps = ({ jobId, activityId }) => {
           console.log("tenentUserData : ", tenentUserData);
           setTransactionData(data);
           console.log("allTransactionData : ", data);
-          setError("");
+          if (data === false) setError(true);
           setShowDataGrid(true);
         } catch (error) {
-          setError("Error fetching logbook data");
+          setError(true);
           console.error(error);
         }
       };
@@ -101,30 +101,32 @@ const LViewWithProps = ({ jobId, activityId }) => {
 
   return (
     <div>
-      <h1>Logbook View</h1>
       {showDataGrid && (
         <>
           <div>
             {gridData && (
-              <LogbookReportViewComponent
-                gridData={gridData}
-                formatId={formatId}
-                documentId={documentId}
-                tenentUserData={tenentUserData}
-                taskName={taskName}
-                activityName={activityName}
-                assetName={assetName}
-              />
+              <>
+                <LogbookReportViewComponent
+                  gridData={gridData}
+                  formatId={formatId}
+                  documentId={documentId}
+                  tenentUserData={tenentUserData}
+                  taskName={taskName}
+                  activityName={activityName}
+                  assetName={assetName}
+                />
+
+                <div>
+                  <Button variant="contained" onClick={handleExportPDF}>
+                    Export PDF
+                  </Button>
+                </div>
+              </>
             )}
-          </div>
-          <div>
-            <Button variant="contained" onClick={handleExportPDF}>
-              Export PDF
-            </Button>
           </div>
         </>
       )}
-      {error && <p>{error}</p>}
+      {error && <Chip label={<h3>No Transaction Found</h3>}></Chip>}
     </div>
   );
 };

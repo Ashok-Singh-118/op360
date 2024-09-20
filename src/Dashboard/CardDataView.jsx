@@ -28,11 +28,17 @@ import HistoryIcon from "@mui/icons-material/History";
 import TimerOffOutlinedIcon from "@mui/icons-material/TimerOffOutlined";
 import NotStartedOutlinedIcon from "@mui/icons-material/NotStartedOutlined";
 import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
+import DangerousIcon from "@mui/icons-material/Dangerous";
+import DescriptionIcon from "@mui/icons-material/Description";
+import { Dialog } from "primereact/dialog";
+import LViewWithProps from "../Logbook/View/LViewWithProps";
 
 export default function CardDataView({ products, header }) {
   // console.log("Json Data Products : ", JSON.stringify(products));
   const [layout, setLayout] = useState("grid");
   const theme = useTheme();
+  const [selectedActivity, setSelectedActivity] = useState(null);
+  const [displayDialog, setDisplayDialog] = useState(false);
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   function formatDateTime(startTime) {
     if (!startTime) {
@@ -85,6 +91,17 @@ export default function CardDataView({ products, header }) {
   //   const formattedTimePart = timePart?.split(".")[0];
   //   return `${datePart} ${formattedTimePart}`;
   // };
+  const onLogbookClick = (activityId, jobId) => {
+    console.log("activityId", activityId);
+    console.log("jobId", jobId);
+    // setactivityNameClick(false);
+    // setLogbookClick(true);
+    setSelectedActivity({
+      jobId: jobId,
+      activityId: activityId,
+    });
+    setDisplayDialog(true);
+  };
   const activityTemplate = (activity) => {
     const scheduledTime = moment(activity.scheduledActivityStartTime);
     const actualTime = activity.actualActivityStartTime
@@ -386,22 +403,45 @@ export default function CardDataView({ products, header }) {
                   xs={12}
                   sx={{ margin: "0.7rem 0" }}
                 >
-                  <MuiTooltip title="Asset Name" placement="top">
-                    <Chip
-                      size="small"
-                      color="info"
-                      label={
-                        activity.assetName === null ||
-                        activity.assetName === undefined ||
-                        activity.assetName === ""
-                          ? "NA"
-                          : activity.assetName
-                      }
-                    />
-                  </MuiTooltip>
-                  {/* <Typography sx={{ fontSize: "0.65rem", color: "#43a047" }}>
+                  <div style={{ display: "flex", columnGap: "1rem" }}>
+                    <MuiTooltip title="Asset Name" placement="top">
+                      <Chip
+                        size="small"
+                        color="info"
+                        label={
+                          activity.assetName === null ||
+                          activity.assetName === undefined ||
+                          activity.assetName === ""
+                            ? "NA"
+                            : activity.assetName
+                        }
+                      />
+                    </MuiTooltip>
+
+                    {/* <Typography sx={{ fontSize: "0.65rem", color: "#43a047" }}>
                       Performer
                     </Typography> */}
+
+                    {activity.logbook && (
+                      <Chip
+                        size="small"
+                        color="info"
+                        onClick={() =>
+                          onLogbookClick(activity.activityId, activity.jobId)
+                        }
+                        label={
+                          activity.logbook === null ||
+                          activity.logbook === undefined ||
+                          activity.logbook === ""
+                            ? "NA"
+                            : // (
+                              //   <DescriptionIcon />
+                              // )
+                              activity.logbook
+                        }
+                      />
+                    )}
+                  </div>
                 </Grid>
                 <Grid item xs={6}>
                   <div
@@ -1579,6 +1619,10 @@ export default function CardDataView({ products, header }) {
         status = "Completed";
         differenceMessage = "Completed";
       }
+      if (product?.jobStatus === "Rejected") {
+        status = "Rejected";
+        differenceMessage = "Rejected";
+      }
     }
 
     const completedActivityCount = product?.task?.activityList?.filter(
@@ -1816,6 +1860,8 @@ export default function CardDataView({ products, header }) {
                                 <NotStartedOutlinedIcon />
                               ) : status === "Started" ? (
                                 <PlayCircleOutlineIcon />
+                              ) : status === "Rejected" ? (
+                                <DangerousIcon />
                               ) : (
                                 ""
                               )
@@ -2304,6 +2350,28 @@ export default function CardDataView({ products, header }) {
           }
         />
       </Panel>
+      <Dialog
+        visible={displayDialog}
+        onHide={() => setDisplayDialog(false)}
+        maximizable
+        // style={{ width: "50vw" }}
+        blockScroll
+        // style={{
+        //   width: "50vw",
+        //   // height: "50vh",
+        //   // display: "flex",
+        //   // justifyContent: "center",
+        //   // alignItems: "center",
+        // }}
+        // footer={dialogFooter}
+      >
+        <div>
+          <LViewWithProps
+            jobId={selectedActivity?.jobId}
+            activityId={selectedActivity?.activityId}
+          ></LViewWithProps>
+        </div>
+      </Dialog>
     </div>
   );
 }
