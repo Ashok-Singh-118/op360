@@ -643,7 +643,7 @@ export default function ApproveTable({
                                 >
                                   Performer
                                 </TableCell>
-                                
+
                                 <TableCell
                                   sx={{
                                     ...styles.activityHead,
@@ -713,7 +713,6 @@ export default function ApproveTable({
                               </TableRow>
                             </TableHead>
                             <TableBody>
-                              
                               {row.task.activityList.map(
                                 (activity, activityIndex) => (
                                   <TableRow key={activityIndex}>
@@ -796,7 +795,6 @@ export default function ApproveTable({
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
-
                                     </TableCell>
                                     <TableCell align="center">
                                       <Tooltip
@@ -811,33 +809,28 @@ export default function ApproveTable({
                                           }}
                                           overlap="circular"
                                           badgeContent={
-                                              <PersonIcon
-                                                sx={{
-                                                  fontSize: "0.65rem",
-                                                  background: "#29b6f6",
-                                                  color: "white",
-                                                }}
-                                              />
-                                            
+                                            <PersonIcon
+                                              sx={{
+                                                fontSize: "0.65rem",
+                                                background: "#29b6f6",
+                                                color: "white",
+                                              }}
+                                            />
                                           }
                                         >
                                           <Avatar
                                             //sizes={10}
                                             sx={{
-                                              bgcolor:
-                                                   "#ff9800",
+                                              bgcolor: "#ff9800",
                                               fontSize: "0.90rem",
                                               width: "35px",
                                               height: "35px",
                                             }}
                                           >
-                                            {deriveInitials(
-                                                  activity.approver
-                                                )}
+                                            {deriveInitials(activity.approver)}
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
-
                                     </TableCell>
                                     <TableCell
                                       sx={{
@@ -852,28 +845,25 @@ export default function ApproveTable({
                                           title="Click Here to View Logbook"
                                           placement="top"
                                         >
-                                          <Button
-                                            size="small"
-                                            // to={`/logbook`}
-                                            // to={`/LogbookForm`,
-                                            // state: {
-                                            //   jobId: row.jobID,
-                                            //   activityId: activity.activityId,
-                                            //   userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-                                            //   formName: activity.logbook,
-                                            //   versionNumber: null,
-                                            //   transactionData:null,//for the first time the transaction data is null
-                                            // },
-                                            //  }
-                                            onClick={() => {
-                                              handleLinkClick(row, activity);
-                                            }}
-                                          >
-                                            {activity.logbook}
-                                          </Button>
+                                          
+                                            
+                                          
+                                            <Chip
+                                              size="small"
+                                              color="info"
+                                              label={activity.logbook}
+                                              onClick={() => {
+                                                handleLinkClick(row, activity);
+                                              }}
+                                            />
+                                          
                                         </Tooltip>
                                       ) : (
-                                        <span>{activity.logbook}</span>
+                                        <Chip
+                                              size="small"
+                                              color="default"
+                                              label={activity.logbook}
+                                            />
                                       )}
                                     </TableCell>
 

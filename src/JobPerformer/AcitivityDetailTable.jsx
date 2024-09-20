@@ -539,19 +539,17 @@ export default function ActivityDetailTable({
                       row.logbook !== undefined &&
                       row.logbook !== null &&
                       row.logbook !== "" ? (
-                        <Button
-                          onClick={() => {
-                            handleLinkClick(row);
-                          }}
-                        >
+                        
                           <Tooltip title={row.logbook} placement="right">
                             <Chip
                               size="small"
                               color="info"
                               label={row.activityName}
+                              onClick={() => {
+                                handleLinkClick(row);
+                              }}
                             />
                           </Tooltip>
-                        </Button>
                       ) : (
                         <Tooltip title={row.logbook} placement="right">
                           <Chip size="small" label={row.activityName} />
@@ -760,19 +758,17 @@ export default function ActivityDetailTable({
                           row.logbook !== undefined &&
                           row.logbook !== null &&
                           row.logbook !== "" ? (
-                            <Button
-                              onClick={() => {
-                                handleLinkClick(row);
-                              }}
-                            >
+                            
                               <Tooltip title={row.logbook} placement="right">
                                 <Chip
                                   size="small"
                                   color="info"
                                   label={row.activityName}
+                                  onClick={() => {
+                                    handleLinkClick(row);
+                                  }}
                                 />
                               </Tooltip>
-                            </Button>
                           ) : (
                             <Tooltip title={row.logbook} placement="right">
                               <Chip size="small" label={row.activityName} />
@@ -981,19 +977,17 @@ export default function ActivityDetailTable({
                           row.logbook !== undefined &&
                           row.logbook !== null &&
                           row.logbook !== "" ? (
-                            <Button
-                              onClick={() => {
-                                handleLinkClick(row);
-                              }}
-                            >
+                            
                               <Tooltip title={row.logbook} placement="right">
                                 <Chip
                                   size="small"
                                   color="info"
                                   label={row.activityName}
+                                  onClick={() => {
+                                    handleLinkClick(row);
+                                  }}
                                 />
                               </Tooltip>
-                            </Button>
                           ) : (
                             <Tooltip title={row.logbook} placement="right">
                               <Chip size="small" label={row.activityName} />

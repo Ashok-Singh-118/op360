@@ -649,6 +649,7 @@ export default function ActivityReviewTable({
                             {activity.actvityStatus === "Review Started" ? (
                               <Chip
                                 label={activity.activityName}
+                                color="info"
                                 onClick={() => {
                                   handleLinkClick(row, activity);
                                 }}
