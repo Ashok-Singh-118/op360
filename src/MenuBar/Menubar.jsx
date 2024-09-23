@@ -38,9 +38,10 @@ import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
 import { Container } from "react-bootstrap";
 import { Badge } from "primereact/badge";
 import { Badge as MuiBadge } from "@mui/material";
-
+import MobileMenubar from "./MobileMenubar"
 import {
   getActivityStatusCount,
+  // getCurrentUser,
   // getCurrentUser,
   getMenuDetails,
   getNotStartedJobsCount,
@@ -50,6 +51,7 @@ import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
 import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
 const REACT_APP_USERID = process.env.REACT_APP_USERID;
@@ -192,10 +194,16 @@ export default function MiniDrawer({ children }) {
 
   //Functions
   const fetchUserDetailsByUserId = async () => {
-    const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
-    const userid = decryptTokenId(user);
+    // const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
+    const userid = getCurrentUser()
+    console.log("userid",userid)
     const userdetails = await getUserDetailsByUserID(userid);
     console.log("User details", JSON.stringify(userdetails));
+    if (!userdetails) {
+      console.error("No data returned from getUserDetailsByUserID.");
+      return null;
+  }
+  
     const currentuser = userdetails.userName;
     if (!currentuser) {
       sessionStorage.clear(); // Clear the sessionStorage information
@@ -208,6 +216,11 @@ export default function MiniDrawer({ children }) {
     const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
     const performer = decryptTokenId(user);
     const responsedata = await getUserDetailsByUserID(performer);
+    if (!responsedata) {
+      console.error("No data returned from getUserDetailsByUserID.");
+      return null;
+  }
+  
     const responseUserGroupName = responsedata.group;
     
     let groups = "";
@@ -498,7 +511,11 @@ export default function MiniDrawer({ children }) {
       <Box sx={{ marginTop: isMobile ? "0" : "-45px", zIndex: "300" }}>
         <CssBaseline />
 
-        <AppBar position="fixed" open={open} sx={{ zIndex: 500 }}>
+        <AppBar position="fixed" open={open} sx={{ zIndex: 500,
+          background: "none",
+          boxShadow:
+            "none",
+        }}>
           {isMobile && (
             <Toolbar>
               <IconButton
@@ -716,7 +733,10 @@ export default function MiniDrawer({ children }) {
             </div>
           </Drawer>
         )}
-
+        {isMobile &&
+        <MobileMenubar/>
+        
+        }
         <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
           <DrawerHeader />
           {children}

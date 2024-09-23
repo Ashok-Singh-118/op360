@@ -8,6 +8,8 @@ import {
   Modal,
   DialogContent,
   Chip,
+  useTheme,
+  useMediaQuery,
 } from "@mui/material";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
@@ -16,10 +18,14 @@ import Select from "@mui/material/Select";
 import { getAssetGroupTree } from "../Logbook Asset/LogbookAssetApi";
 import AssetTree from "../components/shared/tree/AssetTree.component";
 import Divider from "@mui/material/Divider";
-import { getAssetLogbooks, getpendingJobDetails, getPendingJobInfoforLogbook } from "./SelfJobCreationAPI";
+import {
+  getAssetLogbooks,
+  getpendingJobDetails,
+  getPendingJobInfoforLogbook,
+} from "./SelfJobCreationAPI";
 import HelpIcon from "@mui/icons-material/Help";
-import SendIcon from '@mui/icons-material/Send';
-import InfoIcon from '@mui/icons-material/Info';
+import SendIcon from "@mui/icons-material/Send";
+import InfoIcon from "@mui/icons-material/Info";
 import { decryptTokenId } from "../helper/AuthService";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 const style = {
@@ -50,9 +56,9 @@ export default function SelectAssetModal({
   setPendingJobDetailsForSelectedAsset,
   allActiveFormsMap,
 }) {
-  
-  const env_userId=process.env.REACT_APP_USERID;
-
+  const env_userId = process.env.REACT_APP_USERID;
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [selectedAsset, setSelectedAsset] = useState("");
   const [assetTreeData, setAssetTreeData] = useState(null);
   const [selectedLogbook, setSelectedLogbook] = useState("");
@@ -83,16 +89,16 @@ export default function SelectAssetModal({
   }
 
   const handleNodeSelection = async (node) => {
-    console.log("handleNodeSelection() called ", node );
+    console.log("handleNodeSelection() called ", node);
     // const logbookAssetPropsValues=["aliasName","nodeName"]
     //aliasName is the node.assetName and nodeName is the node.id
-   
+
     setFirstRender(true);
     const assetId = node.id;
-    setSelectedLogbook('')
+    setSelectedLogbook("");
     // const scanStrAssetDetails = await getAssetLogbooks(assetId);
     // console.log("Selected Asset Details : ", scanStrAssetDetails);
-     //*Selected node is the Asset itself
+    //*Selected node is the Asset itself
     const scanStrAssetDetails = node;
     if (scanStrAssetDetails) {
       setCurrentAssetInfo(scanStrAssetDetails);
@@ -119,27 +125,35 @@ export default function SelectAssetModal({
         console.log("LogbookList Size is 1");
         const currentLogbook = scanStrAssetDetails.logbook[0];
         console.log("Current Logbook : ", currentLogbook);
-        console.log("Current Active Forms Map : ",allActiveFormsMap)
+        console.log("Current Active Forms Map : ", allActiveFormsMap);
         if (allActiveFormsMap.get(currentLogbook)) {
           console.log(
             "Form Id found in map : ",
             allActiveFormsMap.get(currentLogbook)
           );
           setCurrentLogbookInfo(allActiveFormsMap.get(currentLogbook));
-          const formDetails=allActiveFormsMap.get(currentLogbook)
-          const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
-    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
-    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
-    if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
-    {
-      console.log("Pending Form Details : ",pendingLogBookFormDetails)
-      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
-      setOpenSelectAssetModal(false);
-      setOpenPendingJobDlg(true)
-      return;
-
-    }
-          console.log('Selected Logbook : ',currentLogbook);
+          const formDetails = allActiveFormsMap.get(currentLogbook);
+          const currentUser = decryptTokenId(
+            sessionStorage.getItem(env_userId)
+          );
+          const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
+            formDetails.formName,
+            formDetails.formID,
+            formDetails.versionNumber,
+            currentUser
+          );
+          console.log(
+            "pendingLogBookFormDetails : ",
+            pendingLogBookFormDetails
+          );
+          if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
+            console.log("Pending Form Details : ", pendingLogBookFormDetails);
+            setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
+            setOpenSelectAssetModal(false);
+            setOpenPendingJobDlg(true);
+            return;
+          }
+          console.log("Selected Logbook : ", currentLogbook);
           setOpenSelectAssetModal(false);
           // setSelectedForm(allActiveFormsMap.get(currentLogbook))
         }
@@ -149,7 +163,10 @@ export default function SelectAssetModal({
         let newDropdownList = [];
         scanStrAssetDetails.logbook.forEach((formId) => {
           console.log("Current formId : ", formId);
-         console.log( 'allActiveFormsMap?.has(formId): ',  allActiveFormsMap?.has(formId))
+          console.log(
+            "allActiveFormsMap?.has(formId): ",
+            allActiveFormsMap?.has(formId)
+          );
 
           if (allActiveFormsMap?.has(formId)) {
             let formName = allActiveFormsMap.get(formId).formName;
@@ -166,35 +183,35 @@ export default function SelectAssetModal({
           setLogbookDropdownList(newDropdownList);
         }
         // console.log("****",allActiveFormsMap.get("86"))
-        
       }
     }
   };
 
-  const handleLogbookDropdwonChange = async(e) => {
-    console.log('Current Event : ',e)
+  const handleLogbookDropdwonChange = async (e) => {
+    console.log("Current Event : ", e);
     console.log("handleLogbookDropdwonChange() called ", e.target.value);
     setSelectedLogbook(e.target.value);
     const key = e.target.value.formId;
     const formDetails = allActiveFormsMap.get(key);
     console.log("formDetails", formDetails);
-   
-    const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
-    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
-    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
-    if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
-    {
-      console.log("Pending Form Details : ",pendingLogBookFormDetails)
-      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
-      setOpenPendingJobDlg(true)
+
+    const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
+    const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
+      formDetails.formName,
+      formDetails.formID,
+      formDetails.versionNumber,
+      currentUser
+    );
+    console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
+    if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
+      console.log("Pending Form Details : ", pendingLogBookFormDetails);
+      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
+      setOpenPendingJobDlg(true);
       return;
-
     }
-
 
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
-      
     }
   };
 
@@ -205,7 +222,7 @@ export default function SelectAssetModal({
         onClose={(event, reason) => handleDialogClose(event, reason)}
         disableEscapeKeyDown
         disableScrollLock
-        sx={{zIndex:500}}
+        sx={{ zIndex: 500}}
       >
         <Box sx={style}>
           <Box
@@ -214,7 +231,7 @@ export default function SelectAssetModal({
               //   display: "flex",
               //   justifyContent: "space-between",
               maxHeight: "500px",
-              width: "800px",
+              width:isMobile?"100%":"800px",
               overflow: "auto",
               p: 1,
             }}
@@ -264,18 +281,22 @@ export default function SelectAssetModal({
                 </Select>
               </FormControl> */}
               <PrimeReactDropdown
-                value={selectedAsset} onChange={(e) => handleSelectAssetchange(e)} 
-                placeholder="Select Asset" filter optionLabel="groupName" options={assetGroupList}
+                value={selectedAsset}
+                onChange={(e) => handleSelectAssetchange(e)}
+                placeholder="Select Asset"
+                filter
+                optionLabel="groupName"
+                options={assetGroupList}
               />
               <br />
 
               {assetTreeData && (
                 <AssetTree
                   data={assetTreeData}
-                  setSelectedNodeFn={async(node) => {
+                  setSelectedNodeFn={async (node) => {
                     //setSelectedNode is a function right ...
                     console.log("selected node", node);
-                    setLogbookDropdownList([])
+                    setLogbookDropdownList([]);
                     setSelectedNode(node);
                     handleNodeSelection(node);
                   }}
@@ -304,9 +325,13 @@ export default function SelectAssetModal({
                 //   </Select>
                 // </FormControl>
                 <PrimeReactDropdown
-                value={selectedLogbook} onChange={(e) => handleLogbookDropdwonChange(e)} 
-                placeholder="Select Logbook" filter optionLabel="formName" options={logbookDropdownList}
-              />
+                  value={selectedLogbook}
+                  onChange={(e) => handleLogbookDropdwonChange(e)}
+                  placeholder="Select Logbook"
+                  filter
+                  optionLabel="formName"
+                  options={logbookDropdownList}
+                />
               )}
               <br />
 

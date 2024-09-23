@@ -41,6 +41,7 @@ import {
   InputAdornment,
   Tooltip,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 
 import { useLocation, useNavigate } from "react-router-dom";
@@ -55,11 +56,18 @@ import {
   getAllActiveFormInfo,
   getAllTransactions,
 } from "../Logbook/LogbookApi";
-import { fetchAllotedPagesByUserId, fetchAllotedPagesByuserID } from "../CommonAPI";
+import {
+  fetchAllotedPagesByUserId,
+  fetchAllotedPagesByuserID,
+} from "../CommonAPI";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
 import { Fieldset } from "primereact/fieldset";
-import { fetchAllUsers, getUserDetailsByUserID} from "../UserModuleUpdated/UsermoduleApi";
+import {
+  fetchAllUsers,
+  getUserDetailsByUserID,
+} from "../UserModuleUpdated/UsermoduleApi";
+import { createTheme } from "@mui/material/styles";
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
@@ -70,6 +78,8 @@ const Item = styled(Paper)(({ theme }) => ({
 }));
 
 export default function SelfJobCreation() {
+  const defaultTheme = createTheme(); // Directly create the theme
+  const isMobile = useMediaQuery(defaultTheme.breakpoints.down("sm")); // Use breakpoints from default theme
   /**
    * ***************************All useStates here **********************************
    */
@@ -213,13 +223,13 @@ export default function SelfJobCreation() {
   const userHasPageAccess = async () => {
     console.log("userHasPageAccess() called ");
     const allotedPages = await fetchAllotedPagesByUserId();
-    console.log("Alloted pages : ",allotedPages)
-    
+    console.log("Alloted pages : ", allotedPages);
+
     if (allotedPages) {
       const current_path = location.pathname;
-      const index = allotedPages.filter(page=>page!==null).findIndex(
-        (data) => data.toLowerCase() === current_path
-      );
+      const index = allotedPages
+        .filter((page) => page !== null)
+        .findIndex((data) => data.toLowerCase() === current_path);
       if (index === -1) {
         navigate("/restricted");
       }
@@ -593,7 +603,7 @@ export default function SelfJobCreation() {
       />
       <Container maxWidth="md">
         <Grid container spacing={12}>
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={12} md={12} lg={6} xl={6}>
             <Card
               sx={{
                 //width: { xs: "100%", sm: "90%", md: "27rem" },
@@ -712,7 +722,7 @@ export default function SelfJobCreation() {
               </Grid>
             </Card>
           </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={12} md={12} lg={6} xl={6}>
             <Card
               sx={{
                 //width: { xs: "100%", sm: "90%", md: "27rem" },
@@ -850,10 +860,10 @@ export default function SelfJobCreation() {
                       legend="Approver Info"
                     >
                       <div
-                        // style={{
-                        //   display: "flex",
-                        //   justifyContent: "space-between",
-                        // }}
+                      // style={{
+                      //   display: "flex",
+                      //   justifyContent: "space-between",
+                      // }}
                       >
                         <Stack
                           direction="row"
@@ -878,13 +888,16 @@ export default function SelfJobCreation() {
                                   setCurrentLogbookApprover(e.target.value);
                                   // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
                                 }}
-                                style={{ height: "30px", width: "10rem" }}
+                                style={{
+                                  height: "30px",
+                                  width: isMobile ? "6rem" : "10rem",
+                                }}
                               />
                             </div>
                           </Stack>
                         </Stack>
 
-                         <Stack
+                        <Stack
                           direction="row"
                           spacing={4}
                           sx={{ marginBottom: "0.2rem" }}
@@ -908,52 +921,52 @@ export default function SelfJobCreation() {
                               />
                             </div>
                           </Stack>
-                        </Stack> 
+                        </Stack>
                       </div>
-                      { (
-                          <Stack
-                            direction="row"
-                            spacing={4}
-                            sx={{ marginBottom: "0.2rem" }}
-                            alignItems="center"
-                          >
-                            <Stack
-                              direction="column"
-                              spacing={4}
-                              width={"120px"}
+                      {
+                        <Stack
+                          direction="row"
+                          spacing={4}
+                          sx={{ marginBottom: "0.2rem" }}
+                          alignItems="center"
+                        >
+                          <Stack direction="column" spacing={4} width={"120px"}>
+                            <div
+                              style={{
+                                fontWeight: "500",
+                                fontSize: "0.85rem",
+                              }}
                             >
-                              <div
-                                style={{
-                                  fontWeight: "500",
-                                  fontSize: "0.85rem",
-                                }}
-                              >
-                                Auto Job Name
-                              </div>
-                            </Stack>
-                            <Stack direction="column" spacing={4}>
-                              <div style={{ marginTop: "0px" }}>
-                                <TextField
-                                disabled={!(currentLogbookApprover.length > 0 &&
-                        currentLogbookInfo.formID) }
-                                  size="small"
-                                  style={{ width: "10rem" }}
-                                  value={currentAutoJobName}
-                                  label="Job Name"
-                                  variant="outlined"
-                                  onChange={(e) =>
-                                    setCurrentAutoJobNAme(e.target.value)
-                                  }
-                                />
-                              </div>
-                            </Stack>
+                              Auto Job Name
+                            </div>
                           </Stack>
-                        )}
+                          <Stack direction="column" spacing={4}>
+                            <div style={{ marginTop: "0px" }}>
+                              <TextField
+                                disabled={
+                                  !(
+                                    currentLogbookApprover.length > 0 &&
+                                    currentLogbookInfo.formID
+                                  )
+                                }
+                                size="small"
+                                style={{ width: isMobile ? "6rem" : "10rem" }}
+                                value={currentAutoJobName}
+                                label="Job Name"
+                                variant="outlined"
+                                onChange={(e) =>
+                                  setCurrentAutoJobNAme(e.target.value)
+                                }
+                              />
+                            </div>
+                          </Stack>
+                        </Stack>
+                      }
                     </Fieldset>
                   </Grid>
                 </Grid>
               </CardContent>
-              
+
               <div
                 style={{
                   display: "flex",
@@ -961,20 +974,24 @@ export default function SelfJobCreation() {
                   justifyContent: "center",
                 }}
               >
-                { (
-                    <Button
-                      variant="contained"
-                      color="success"
-                      size="small"
-                      sx={{ marginBottom: "0.5rem" }}
-                      startIcon={<SendIcon />}
-                      onClick={handleFinalProceedClick}
-                      disabled={!(currentLogbookApprover.length > 0 &&
-                        currentLogbookInfo.formID) }
-                    >
-                      Proceed
-                    </Button>
-                  )}
+                {
+                  <Button
+                    variant="contained"
+                    color="success"
+                    size="small"
+                    sx={{ marginBottom: "0.5rem" }}
+                    startIcon={<SendIcon />}
+                    onClick={handleFinalProceedClick}
+                    disabled={
+                      !(
+                        currentLogbookApprover.length > 0 &&
+                        currentLogbookInfo.formID
+                      )
+                    }
+                  >
+                    Proceed
+                  </Button>
+                }
               </div>
             </Card>
           </Grid>
