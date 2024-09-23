@@ -3,6 +3,10 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Rating } from "primereact/rating";
 import { Tag } from "primereact/tag";
+import { sendEmail } from  "../JobAssign/JobAssignAPI";
+import ReactDOMServer from "react-dom/server";
+import EmailActivityReview from "../Email Template/EmailActivityReview";
+
 import {
   Badge,
   Box,
@@ -293,20 +297,96 @@ export default function ActivityDetailTable({
           job.jobStatus =
             job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
           foundJob = job;
+          
+          
         }
       }
     });
 
     setFileContent(null);
+   
     await updateJobAndActivity(foundJob);
-    // await updateJobAndActivity(foundJob).then(()=>{
-    //  delay(6).then(
-    //   ()=>{
-      await updateJobStatus(foundJob.jobID)
+    await updateJobStatus(foundJob.jobID)
+        //Mail Service
+      if(foundJob && foundJob.task.activityList[0].
+        actvityStatus.toLowerCase()==='Sent For Approval'.toLowerCase()) {   
+      const approver = 'sreepriya.roy@greenwave.co.in'//foundJob.task.activityList[0].approver
+      const emailSuccess = await sendEmailNotificationsToReviewActivities(
+        [foundJob],
+        [approver]
+      );
+      console.error("Mail Service is invoked")
+      if (emailSuccess) {
+        console.log("Single Mail have been processed successfully ! ");
+      } else {
+        console.error("Error in sending mails");
+      }
+    }
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
     // })
     // })
   };
+
+  //Mail service Functions
+  
+
+  const sendEmailNotificationsToReviewActivities = async (
+    finalRepeatableJobsArray,
+    toMailList
+  ) => {
+    console.log("sendEmailNotificationsToReviewActivities() called ");
+    console.log(
+      "toMailList in sendEmailNotificationsToReviewActivities",
+      toMailList
+    );
+    const homePage=process.env.REACT_APP_HOME;
+    
+// toMailList.push("Suraj.Shaw@greenwave.co.in")
+
+    try {
+      const emailNotifications = await Promise.all(
+        finalRepeatableJobsArray.map(async (data) => {
+          try {
+            let finalMailHtml = createHtmlString(data,homePage);
+            finalMailHtml = finalMailHtml
+              .replace(/^<div>/, "")
+              .replace(/<\/div>$/, "");
+            console.log("HTML : ", finalMailHtml);
+            const mailObject = {
+              toMailIds: toMailList,
+              messageSubject: "Job",
+              htmlPage: finalMailHtml,
+            };
+            const success = await sendEmail(mailObject);
+            if (success?.status === 200) {
+              console.log("Email Send Successfully");
+              return data;
+            } else {
+              throw new Error(`Email Error: ${JSON.stringify(data)}`);
+            }
+          } catch (error) {
+            console.error("Error sending mail:", error);
+            throw error; // Rethrow the error to be caught in the outer catch block
+          }
+        })
+      );
+      if (emailNotifications.length > 0) return true;
+    } catch (e) {
+      console.error("Error in sending  mails :", e);
+      // throw new Error("One or more jobs failed to push to the database.");
+      // console.error("One or more jobs failed to push to the database.");
+      return false;
+    }
+  };
+  const createHtmlString = (data,forwardLink) => {
+    console.log('forwardLink in createHtml', forwardLink)
+    const updatedData={...data,forwardLink:forwardLink} 
+    const htmlData = ReactDOMServer.renderToString(
+      <EmailActivityReview data={updatedData} />
+    );
+    return htmlData;
+  };
+
 
   const PaddedPaper = styled(Paper)(({ theme }) => ({
     padding: theme.spacing(2),
