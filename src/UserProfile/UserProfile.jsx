@@ -34,6 +34,8 @@ export default function UserProfile() {
   const [userPassword,setUserPassword]=useState({oldPassword:"",newPassword:"",confirmPassword:""});
   const [oldPswdVerified,setOldPswdVerified]=useState(false)
 
+  const navigate=useNavigate();
+
   // const [oldPassword, setOldPassword] = useState('');
   // const [newPassword, setNewPassword] = useState('');
   // const [confirmPassword, setConfirmPassword] = useState('');
@@ -104,6 +106,7 @@ export default function UserProfile() {
   {
     console.log('handleSubmitChangePassowrd() called')
     const user=await getUserDetailsByUserID(getCurrentUser());
+    console.log("User Fetched before Resetting the password : ",user)
     const isPasswordChanged=await changeUserPassword({...user,password:userPassword.newPassword});
     console.log("Response from isPasswordChange : ",isPasswordChanged)
     if(isPasswordChanged)
@@ -115,7 +118,13 @@ export default function UserProfile() {
                     life: 3000,
                   });
                   handleReset();
-                  setValue("1")
+                  
+                  setTimeout(()=>
+                  {
+                    navigate('/')
+                    setValue("1")
+                  },1000)
+                  
                 }
                 else{
                     toast.current.show({
@@ -170,7 +179,7 @@ export default function UserProfile() {
 
             <TabPanel value="1">
               {currentUser.userID ? (
-                <UserDetails currentUser={currentUser} />
+                <UserDetails currentUser={currentUser}  setCurrentUser={setCurrentUser}/>
               ) : (
                 "Loading user details..."
               )}
@@ -181,7 +190,7 @@ export default function UserProfile() {
             <Password variant="filled" value={userPassword.oldPassword} onChange={(e) => setUserPassword(
                 {...userPassword,oldPassword:e.target.value}
                 
-                )} feedback={false} tabIndex={1} toggleMask />
+                )} feedback={false} tabIndex={1} toggleMask placeholder='Old Password' />
                 &nbsp;
                 <Button label="Check" severity="success" icon="pi pi-check-circle" size="small" onClick={handleCheckPassword} disabled={userPassword.oldPassword===''}/>
             </div>}
@@ -191,12 +200,12 @@ export default function UserProfile() {
             <Password variant="filled" value={userPassword.newPassword} onChange={(e) => setUserPassword(
                 {...userPassword,newPassword:e.target.value}
                 
-                )} feedback={false} tabIndex={2} toggleMask />
+                )} feedback={false} tabIndex={2} toggleMask  placeholder='New Password'/>
                 &nbsp;
                 <Password variant="filled" value={userPassword.confirmPassword} onChange={(e) => setUserPassword(
                 {...userPassword,confirmPassword:e.target.value}
                 
-                )} feedback={false} tabIndex={3}  toggleMask/>
+                )} feedback={false} tabIndex={3}  toggleMask placeholder='Confirm Password'/>
                 &nbsp;
                
         </div>

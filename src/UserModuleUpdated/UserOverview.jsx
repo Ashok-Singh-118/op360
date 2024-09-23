@@ -21,12 +21,14 @@ import {
   Badge,
   BottomNavigation,
   BottomNavigationAction,
+  Box,
   Card,
   Chip,
   Container,
   Fab,
   Grid,
   IconButton,
+  Tab,
   Typography,
   useMediaQuery,
 } from "@mui/material";
@@ -57,6 +59,7 @@ import dayjs from "dayjs";
 import { InputText } from "primereact/inputtext";
 import { changeUserPassword, fetchAllUsers, getTransactionsDataByUserId } from "./UsermoduleApi";
 import RowExpansionTemplate from "./RowExpansionTemplate";
+import { TabContext, TabList } from "@mui/lab";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -129,6 +132,9 @@ export default function UserOverview() {
   const [transactionsDialogData, setTransactionsDialogData] = useState({});
   const [expandedRows, setExpandedRows] = useState(null);
   const [globalFilter, setGlobalFilter] = useState(null);
+
+  const [filteredRows,setFilteredRows]=useState([]);
+  const [currentTab,setCurrentTab]=useState("1");
   const env_userId = process.env.REACT_APP_USERID;
 
   useEffect(() => {
@@ -146,8 +152,11 @@ export default function UserOverview() {
         row = { ...row, avatarBgColor: newColors[idx % 2] };
         return row;
       });
+      
       console.log("Modified Rows : ", modifiedPayload);
       setRows(modifiedPayload);
+      const activeUsers=modifiedPayload.filter(user=>user.active)
+      setFilteredRows(activeUsers)
       // console.log("userDate", responseData);
       setLoader(false);
 
@@ -182,7 +191,7 @@ export default function UserOverview() {
     fetchData();
   }, []);
 
-  console.log("modified", rows);
+  // console.log("modified", rows);
 
   // useEffect(() => {
   //   const fetchTransactions = async (user) => {
@@ -551,7 +560,7 @@ export default function UserOverview() {
           margin: "0rem 0.8rem",
         }}
       >
-        <h4 className="mx-0 my-1">Manage Asset Groups</h4>
+        {/* <h4 className="mx-0 my-1">Manage Asset Groups</h4> */}
         <span className="p-input-icon-left">
           <i className="pi pi-search" />
           <InputText
@@ -610,7 +619,7 @@ export default function UserOverview() {
 
     return (
       <AdminButton
-        text={rowData.g360Admin ? "Admin" : null}
+        text={rowData.g360Admin ? "G360 Admin" : null}
         adminStatus={rowData.g360Admin}
       ></AdminButton>
     );
@@ -1475,10 +1484,35 @@ export default function UserOverview() {
     );
   };
 
+
+  const handleTabChange=(event,newValue)=>
+  {
+    console.log('handleTabChange')
+    setLoader(true)
+    if(newValue=== "2")
+    {
+      console.log("Current Tab is Inactive Users")
+      const inactiveUsers=rows.filter(user=>!user.active)
+      setFilteredRows(inactiveUsers)
+      setCurrentTab(newValue)
+      setLoader(false)
+      return;
+    }
+
+    
+    const activeUsers=rows.filter(user=>user.active)
+    setFilteredRows(activeUsers)
+    setCurrentTab(newValue)
+    setLoader(false)
+
+
+  }
+
   return (
     <>
     <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
       <div className="Admin">
+     
         <Toast ref={toast} style={{ zIndex: "9999" }} />
         {/* <Card>
           <CurrentUserStatus
@@ -1488,13 +1522,14 @@ export default function UserOverview() {
         </Card> */}
 
         <Card>
+       
           <DataTable
-            value={rows}
+            value={filteredRows}
             paginator
             stripedRows
             showGridlines={isMobile?true:false}
-            rows={8}
-            rowsPerPageOptions={[8, 15, 25, 50]}
+            rows={10}
+            rowsPerPageOptions={[10, 15, 25, 50]}
             emptyMessage={
               loader ? (
                 <ProgressBar
@@ -1512,14 +1547,50 @@ export default function UserOverview() {
                   style={{
                     display: isMobile ? "" : "flex",
                     alignItems: "center",
-                    justifyContent: "space-between",
+                    // justifyContent: "flex-end",
+                    justifyContent:"space-between"
                   }}
                 >
-                  <Typography
+                  {/* <Typography
                     sx={{ fontWeight: 600, fontSize: isMobile ? "0.8rem" : "" }}
                   >
                     Edit Existing User
-                  </Typography>
+                  </Typography> */}
+
+                   <TabContext value={currentTab}>
+    <TabList onChange={handleTabChange} centered>
+      <Tab 
+        label={
+          <Badge 
+            badgeContent={rows.filter(user => user.active).length} 
+            color="success" 
+            sx={{ '.MuiBadge-badge': { fontSize: '0.75rem' } }} // Adjust badge font size
+          ><div style={{marginRight:".7rem"}}>
+            Active Users
+            </div>
+          </Badge>
+        } 
+        value="1" 
+        sx={{ textTransform: 'none', fontWeight: 600 }} // Custom styling for the tab
+      />
+
+      <Tab 
+        label={
+          <Badge 
+            badgeContent={rows.filter(user => !user.active).length} 
+            color="error" 
+            sx={{ '.MuiBadge-badge': { fontSize: '0.75rem' } }} // Adjust badge font size
+          >
+            <div style={{marginRight:".7rem"}}>
+            Inactive Users
+            </div>
+          </Badge>
+        } 
+        value="2" 
+        sx={{ textTransform: 'none', fontWeight: 600 }} // Custom styling for the tab
+      />
+    </TabList>
+  </TabContext>
                   <div
                     style={{
                       display: isMobile ? "grid" : "flex",
@@ -1527,10 +1598,10 @@ export default function UserOverview() {
                       justifyItems:"center"
                     }}
                   >
-                    <CurrentUserStatus
+                    {/* <CurrentUserStatus
                       className="currentUserStatus"
                       usersCount={rows.filter((user) => user.active).length}
-                    ></CurrentUserStatus>
+                    ></CurrentUserStatus> */}
                     <div>
                       <span className="p-input-icon-left">
                         <i className="pi pi-search" />
@@ -1741,7 +1812,7 @@ export default function UserOverview() {
                 }
                 toggleMask
               />
-              <label htmlFor="passwordData">Password</label>
+              <label htmlFor="passwordData"> Old Password</label>
             </FloatLabel>
             <br />
             <FloatLabel>

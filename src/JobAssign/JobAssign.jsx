@@ -39,6 +39,7 @@ import { CheckBox } from "@mui/icons-material";
 import JobDetailForModal from "./JobDetailsForModal";
 import RepeatJob from "./RepeatJob";
 import dayjs from "dayjs";
+import EngineeringIcon from '@mui/icons-material/Engineering';
 import {
   geAllJobsByTenant,
   getAllCalendarAssignedEvents,
@@ -2019,7 +2020,12 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                   // transition={{ type: "spring", stiffness: 200 }}
                   // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
                   >
-                    Job Details
+                   <div style={{display:"flex"}}>
+                    <EngineeringIcon fontSize="small"/>
+                    <div style={{fontSize:".7rem",fontWeight:"bold"}}>
+                    Job Information
+                    </div>
+                   </div>
                   </motion.div>
                 </DialogTitle>
                 <DialogContent dividers>
