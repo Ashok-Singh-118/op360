@@ -20,6 +20,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  CircularProgress,
 } from "@mui/material";
 import GoogleIcon from "@mui/icons-material/Google";
 import GitHubIcon from "@mui/icons-material/GitHub";
@@ -43,6 +44,7 @@ import {
   updateLastLogin,
 } from "../UserModuleUpdated/UsermoduleApi";
 import { InputText } from "primereact/inputtext";
+import { RotatingLines } from "react-loader-spinner";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -372,6 +374,11 @@ function Login() {
                     size="small"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleLogin(username, password, urlParams.get("tenant"));
+                      }
+                    }}
                   />
                   {/* <Box
                     sx={{
@@ -394,13 +401,21 @@ function Login() {
                     variant="contained"
                     fullWidth
                     size="medium"
+                    disabled={loading}
                     sx={{ mb: 3, mt: 2.5 }}
                     onClick={() =>
                       handleLogin(username, password, urlParams.get("tenant"))
                     }
+                   
                     autoFocus
                   >
                     Log In
+                    {loading && <RotatingLines
+                          visible={true}
+                          height="20"
+                          width="20"
+                          strokeWidth="5"
+                        /> }
                   </Button>
                 </form>
                 <Box sx={{ textAlign: "center" }}>
