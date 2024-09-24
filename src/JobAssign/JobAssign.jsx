@@ -11,6 +11,7 @@ import {
   Box,
   Button,
   Checkbox,
+  Chip,
   Container,
   Dialog,
   DialogActions,
@@ -1845,6 +1846,18 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                           marginRight: '4px',fontSize:'.7rem',cursor:"pointer"}} 
                       />
                       </Tooltip>
+
+
+                      <Tooltip title="Normal priority">
+                       <FiberManualRecordIcon 
+                        fontSize="small" 
+                        sx={{
+                          color:"orange",
+                          marginRight: '4px',fontSize:'.7rem'}} 
+                      />
+                      </Tooltip>
+
+                      
                       <Tooltip title="Low priority">
                        <FiberManualRecordIcon 
                         fontSize="small" 
@@ -1854,14 +1867,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                       />
                       </Tooltip>
 
-<Tooltip title="Normal priority">
-                       <FiberManualRecordIcon 
-                        fontSize="small" 
-                        sx={{
-                          color:"orange",
-                          marginRight: '4px',fontSize:'.7rem'}} 
-                      />
-                      </Tooltip>
+
               </div>
               </div>
               <Typography
@@ -1906,20 +1912,37 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                       handleListItemClick(data);
                     }}
                   >
-                    <ListItemText
-                      primary={data.title}
-                      secondary={
-                        <Typography>
-                          {/* {formatDate(data.start, {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })} */}
-                          Start Time :
-                          {dayjs(data.start).format('D MMM YY h:mm A')}
-                        </Typography>
-                      }
-                    />
+                  <ListItemText
+ primary={
+  <Box sx={{ display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
+    <Typography variant="caption" sx={{ marginRight: '0.3rem', fontSize: '0.65rem', fontWeight: 'bold' }}>
+      Job Name:
+    </Typography>
+    <Typography variant="caption" sx={{ fontSize: '0.65rem' }}>
+      {data.title}
+    </Typography>
+  </Box>
+}
+  secondary={
+    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+      <Typography variant="caption" sx={{ marginRight: '0.3rem', fontSize: '0.65rem',fontWeight:"bold" }}>
+        Start:
+      </Typography>
+      <Chip
+        label={dayjs(data.start).format('D MMM YY h:mm A')}
+        size="small"
+        sx={{
+          fontSize: '0.65rem',
+          height: '18px', // Adjusted height for smaller chip
+          padding: '0 2px', // Tighter padding
+          backgroundColor: '#e0e0e0',
+          color: '#333',
+        }}
+      />
+    </Box>
+  }
+/>
+
                   </ListItem>
                 ))}
               </List>
@@ -1976,6 +1999,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                         // overflow: 'hidden', // Ensures no overflow
                         // textOverflow: 'ellipsis', // Add ellipsis for overflow
                         // whiteSpace: 'nowrap', // Keep everything on one line
+                        cursor:"pointer"
                       }}
                     >
                      {/* {
@@ -1996,10 +2020,11 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                     <div>
                          <FiberManualRecordIcon 
                         fontSize="small" 
-                        sx={{ color:arg.event.extendedProps.priority.toLowerCase()==="critical"?"red":arg.event.extendedProps.eventStatus.toLowerCase()==="low"?"blue":"orange"
+                        sx={{ color:arg.event.extendedProps.priority.toLowerCase()==="critical"?"red":arg.event.extendedProps.priority.toLowerCase()==="low"?"blue":"orange"
                           
                           , marginRight: '4px',fontSize:'.7rem'}} 
                       />
+                      {/* {arg.event.extendedProps.eventStatus.toLowerCase()} */}
                       </div>
                       
 
