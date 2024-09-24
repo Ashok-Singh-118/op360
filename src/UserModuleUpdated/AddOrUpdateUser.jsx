@@ -33,7 +33,7 @@ import { useEffect } from "react";
 
 import { getAllDepartments } from "../Logbook Asset/LogbookAssetApi";
 import dayjs from "dayjs";
-import { decryptTokenId } from "../helper/AuthService";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { useLocation, useNavigate } from "react-router-dom";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import { Dialog } from "primereact/dialog";
@@ -111,7 +111,8 @@ export default function AddOrUpdateUser() {
     console.log("Current Tenant : ", tenant);
     console.log("Current Date : ", currentDate);
     // console.log('Password Expiry Date : ',passwordExpiryDate)
-
+    await extendTokenExpiration();
+    
     // Initialize a default user object
     let current_user = createUser({
       userID: "",
@@ -250,6 +251,7 @@ export default function AddOrUpdateUser() {
   };
 
   useEffect(() => {
+    
     init();
     getAllUsers();
     // getAllCurrentDepartments();
