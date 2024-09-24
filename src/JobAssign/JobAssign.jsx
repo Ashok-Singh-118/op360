@@ -27,6 +27,7 @@ import {
   StepLabel,
   Stepper,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -75,6 +76,8 @@ import EmailJobAssign from "../Email Template/EmailJobAssign";
 import ReactDOMServer from "react-dom/server";
 import { adjustForWeekdays, createJobDetails, createTask, createUserDropdown, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
+
+import DangerousIcon from '@mui/icons-material/Dangerous';
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -266,6 +269,7 @@ const JobAssign = () => {
           end: end,
           eventStatus:event.status,
           eventEndTime: end,
+          priority:event.priority,
           description: `Priority: ${event.priority} Job ID: ${event.jobId} JobName: ${event.jobname}`,
         };
       });
@@ -1825,12 +1829,41 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
               component={motion.div}
               variants={fadeInOutAnimation}
             >
+              <div style={{display:"flex",justifyContent:"space-between"}}>
               <Typography
                 variant="h6"
                 sx={{ color: "white", paddingBottom: "10px" }}
               >
                 Events
               </Typography>
+              <div>
+                <Tooltip title="Critical priority">
+              <FiberManualRecordIcon 
+                        fontSize="small" 
+                        sx={{
+                          color:"red",
+                          marginRight: '4px',fontSize:'.7rem',cursor:"pointer"}} 
+                      />
+                      </Tooltip>
+                      <Tooltip title="Low priority">
+                       <FiberManualRecordIcon 
+                        fontSize="small" 
+                        sx={{
+                          color:"blue",
+                          marginRight: '4px',fontSize:'.7rem'}} 
+                      />
+                      </Tooltip>
+
+<Tooltip title="Normal priority">
+                       <FiberManualRecordIcon 
+                        fontSize="small" 
+                        sx={{
+                          color:"orange",
+                          marginRight: '4px',fontSize:'.7rem'}} 
+                      />
+                      </Tooltip>
+              </div>
+              </div>
               <Typography
                 variant="caption"
                 display="block"
@@ -1940,12 +1973,12 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                         borderRadius: '4px', // Slight rounding for a clean look
                         fontSize: '0.7rem', // Smaller text for concise appearance
                         // maxWidth: '1.5rem', // Limit width to prevent long overflow
-                        overflow: 'hidden', // Ensures no overflow
-                        textOverflow: 'ellipsis', // Add ellipsis for overflow
-                        whiteSpace: 'nowrap', // Keep everything on one line
+                        // overflow: 'hidden', // Ensures no overflow
+                        // textOverflow: 'ellipsis', // Add ellipsis for overflow
+                        // whiteSpace: 'nowrap', // Keep everything on one line
                       }}
                     >
-                     {
+                     {/* {
                       arg.event.extendedProps.eventStatus.toLowerCase()==="started"?
                       (
                       <div style={{width:".5rem"}}>
@@ -1959,15 +1992,40 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                           , marginRight: '4px',fontSize:'.7rem'}} 
                       />
                       </div>)
-                     }
+                     } */}
+                    <div>
+                         <FiberManualRecordIcon 
+                        fontSize="small" 
+                        sx={{ color:arg.event.extendedProps.priority.toLowerCase()==="critical"?"red":arg.event.extendedProps.eventStatus.toLowerCase()==="low"?"blue":"orange"
+                          
+                          , marginRight: '4px',fontSize:'.7rem'}} 
+                      />
+                      </div>
+                      
+
                      {/* {JSON.stringify(arg)+'hello'} */}
                      
                       <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                        <strong style={{ color: '#333', fontWeight: 700 ,paddingLeft:".4rem"}}>
+                        <strong style={{ color: '#333', fontWeight: 700 ,paddingLeft:".4rem",paddingRight:".4rem"}}>
                           {arg.event.title}
                         </strong>
                       
                       </Box>
+
+                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+  {arg.event.extendedProps.eventStatus.toLowerCase() === "rejected" && (
+    <DangerousIcon fontSize="small" color="error" sx={{ width: '0.8rem', height: '0.8rem', marginRight: '0.2rem' }} />
+  )}
+  {arg.event.extendedProps.eventStatus.toLowerCase() === "completed" && (
+    <CheckCircleRoundedIcon fontSize="small" color="success" sx={{ width: '0.8rem', height: '0.8rem', marginRight: '0.2rem' }} />
+  )}
+  {arg.event.extendedProps.eventStatus.toLowerCase() === "started" && (
+    <LinearProgress  sx={{ width: '0.4rem', height: '0.2rem', marginRight: '0.2rem' }} />
+  )}
+</Box>
+
+ 
+
                     </Box>
                   );
                 }}
