@@ -74,7 +74,7 @@ export default function ReportConfigurator() {
   const [errorOpen, setErrorOpen] = useState(false);
   const [snackbarText, setSnackbarText] = useState("");
   const [snackbarSeverity, setsnackbarSeverity] = useState("");
-  const [isFormValid, setIsFormValid] = useState(false);
+  // const [isFormValid, setIsFormValid] = useState(false);
 
   const [columnLoading, setColumnLoading] = useState(false);
 
@@ -158,8 +158,12 @@ export default function ReportConfigurator() {
 
   useEffect(() => {
     if (selectedAvailableReportSharedUser.length > 0) {
+      // const nullStringCheck = selectedAvailableReportSharedUser.filter(
+      //   (str) => str !== ""
+      // );
       setSelectedUsers(
         selectedAvailableReportSharedUser.map((user) => ({ userID: user }))
+        // nullStringCheck.map((user) => ({ userID: user }))
       );
     }
   }, [selectedAvailableReportSharedUser, setSelectedAvailableReportSharedUser]);
@@ -187,25 +191,49 @@ export default function ReportConfigurator() {
     }
   }, [selectedLogbookInfo]);
 
-  useEffect(() => {
-    setIsFormValid(
-      reportName && reportData && selectedUsers && selectedCells.length > 0
-    );
-  }, [reportName, reportData, selectedUsers, selectedCells]);
+  // useEffect(() => {
+  //   setIsFormValid(
+  //     reportName && reportData && selectedUsers && selectedCells.length > 0
+  //   );
+  // }, [reportName, reportData, selectedUsers, selectedCells]);
 
   const saveLogbookConfig = async () => {
-    if (reportConfig === null || reportConfig === "") {
+    if (!reportName) {
+      handleClick();
+      setSnackbarText(`ReportName Cells must be selected !`);
+      setsnackbarSeverity("error");
+      return;
+    }
+
+    if (!reportData) {
+      handleClick();
+      setSnackbarText(`ReportData must be selected !`);
+      setsnackbarSeverity("error");
+      return;
+    }
+
+    if (!selectedUsers) {
+      handleClick();
+      setSnackbarText(`Users must be selected !`);
+      setsnackbarSeverity("error");
+      return;
+    }
+
+    if (selectedCells.length === 0) {
+      handleClick();
+      setSnackbarText(`Cells must be selected !`);
+      setsnackbarSeverity("error");
+      return;
+    }
+
+    // Additional validation for specific fields
+    if (!reportConfig) {
       handleClick();
       setSnackbarText(`ReportConfig must be filled`);
       setsnackbarSeverity("error");
       return;
     }
-    if (reportData === null || reportData === "") {
-      handleClick();
-      setSnackbarText(`ReportData must be filled`);
-      setsnackbarSeverity("error");
-      return;
-    }
+
     let sharedUserListString = "";
     if (Array.isArray(selectedUsers)) {
       sharedUserListString = selectedUsers.map((user) => user.userID).join(",");
@@ -216,17 +244,15 @@ export default function ReportConfigurator() {
     ) {
       sharedUserListString = selectedUsers.userID;
     }
-    if (
-      selectedUsers === null ||
-      selectedUsers === "" ||
-      sharedUserListString === ""
-    ) {
+
+    if (!sharedUserListString) {
       handleClick();
-      setSnackbarText(`selectedUsers must be filled`);
+      setSnackbarText(`Selected users must be filled`);
       setsnackbarSeverity("error");
       return;
     }
 
+    // If all validations pass, proceed with saving the report
     setReportConfig({ ...reportConfig, sharedUser: sharedUserListString });
 
     console.log("reportConfig : : ==> ", reportConfig);
@@ -243,20 +269,19 @@ export default function ReportConfigurator() {
       sharedUserListString
     );
     console.log("saveLogbookConfig : ", data);
-    // await window.location.reload();
+
     setShowReportConfig(true);
     fetchUserWiseReport();
     await resetAllStates();
+
     if (data.status === 200) {
       handleClick();
       setSnackbarText(`${data.data}`);
-      setsnackbarSeverity("success");
-      return;
+      setsnackbarSeverity("info");
     } else {
       handleClick();
       setSnackbarText(`${data.data}`);
       setsnackbarSeverity("error");
-      return;
     }
   };
 
@@ -286,6 +311,7 @@ export default function ReportConfigurator() {
     const data = await fetchAllUsers();
     console.log("fetchUser : ", data);
     const user = data.find((user) => user.userID === creator);
+    // setSelectedUsers(user);
     setSelectedUsers(user);
     console.log("creator details : ", user);
     setuser(data);
@@ -769,7 +795,7 @@ export default function ReportConfigurator() {
                       ))}
                   </DataTable>
                 )}
-                <Dialog
+                {/* <Dialog
                   header="User Information"
                   visible={dialogVisible}
                   style={{ width: "75vw" }}
@@ -784,7 +810,7 @@ export default function ReportConfigurator() {
                         icon="pi pi-check"
                         onClick={() => {
                           setDialogVisible(false);
-                          console.log("selectedUsers : ", selectedUsers);
+                          console.log("selectedUsers: ", selectedUsers);
                           updateSharedUsers(
                             reportName,
                             selectedUsers.map((user) => user.userID).join(",")
@@ -799,8 +825,72 @@ export default function ReportConfigurator() {
                     selectionMode={"checkbox"}
                     selection={selectedUsers}
                     onSelectionChange={(e) => {
-                      setSelectedUsers(e.value);
+                      if (e.value !== "") setSelectedUsers(e.value);
                       console.log("e.value[0].userID : ", e.value);
+                      console.log("creator : ", creator);
+                    }}
+                    dataKey="userID"
+                    tableStyle={{ fontSize: "0.8rem" }}
+                    className="UserInfoTableStyle"
+                    defaultValue={selectedAvailableReportSharedUser}
+                  >
+                    <Column
+                      key="selectionColumn"
+                      selectionMode="multiple"
+                      headerStyle={{ width: "3rem" }}
+                    ></Column>
+                    <Column
+                      filter
+                      filterPlaceholder="Search by name"
+                      style={{ minWidth: "12rem" }}
+                      field="userID"
+                      header="userID"
+                    />
+                  </DataTable>
+                </Dialog> */}
+                <Dialog
+                  header="User Information"
+                  visible={dialogVisible}
+                  style={{ width: "75vw" }}
+                  maximizable
+                  modal
+                  contentStyle={{ height: "300px" }}
+                  onHide={() => setDialogVisible(false)}
+                  footer={() => {
+                    return (
+                      <Button
+                        label="Ok"
+                        icon="pi pi-check"
+                        onClick={() => {
+                          // Check if any userID is selected
+                          if (selectedUsers && selectedUsers.length > 0) {
+                            setDialogVisible(false);
+                            console.log("selectedUsers: ", selectedUsers);
+                            updateSharedUsers(
+                              reportName,
+                              selectedUsers.map((user) => user.userID).join(",")
+                            );
+                          } else {
+                            // If no user is selected, show an alert or console log
+                            console.log("No userID selected");
+                            handleClick();
+                            setSnackbarText("No user selected");
+                            setsnackbarSeverity("error");
+                            return;
+                          }
+                        }}
+                      />
+                    );
+                  }}
+                >
+                  <DataTable
+                    value={User}
+                    selectionMode={"checkbox"}
+                    selection={selectedUsers}
+                    onSelectionChange={(e) => {
+                      // if (e.value !== "")
+                      setSelectedUsers(e.value);
+                      // console.log("e.value[0].userID : ", e.value);
                       console.log("creator : ", creator);
                     }}
                     dataKey="userID"
@@ -873,7 +963,7 @@ export default function ReportConfigurator() {
                       severity="success"
                       rounded
                       icon="pi pi-send"
-                      disabled={!isFormValid}
+                      // disabled={!isFormValid}
                       onClick={() => {
                         saveLogbookConfig();
                       }}
