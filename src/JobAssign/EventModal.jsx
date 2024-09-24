@@ -870,18 +870,19 @@ export default function EventModal({
           <Chip
             variant="contained"
             color="success"
-            label={
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                 <span style={{ marginLeft: '0.5rem',paddingRight:'.2rem' }}>Job has started</span>
-                <CircularProgress 
-                  color="inherit" 
-                  size={12} // Adjusts size to make it look like a small dot
-                  thickness={8} // Increases thickness to make it more like a dot
-                />
+            label="Job Started"
+            // {
+            //   <div style={{ display: 'flex', alignItems: 'center' }}>
+            //      <span style={{ marginLeft: '0.5rem',paddingRight:'.2rem' }}>Job has started</span>
+            //     <CircularProgress 
+            //       color="inherit" 
+            //       size={12} // Adjusts size to make it look like a small dot
+            //       thickness={8} // Increases thickness to make it more like a dot
+            //     />
                
-              </div>
-            }
-            // icon={<PlayCircleOutlineIcon/>}
+            //   </div>
+            // }
+            icon={<PlayCircleOutlineIcon/>}
           />
         </div>
       ):(<div style={{ marginLeft: "1rem" }}> {/* Add margin for spacing */}

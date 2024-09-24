@@ -264,6 +264,7 @@ const JobAssign = () => {
           title: event.jobname,
           start: start,
           end: end,
+          eventStatus:event.status,
           eventEndTime: end,
           description: `Priority: ${event.priority} Job ID: ${event.jobId} JobName: ${event.jobname}`,
         };
@@ -1937,24 +1938,35 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                         padding: '2px 4px',  // Smaller padding
                         backgroundColor: '#e0e0e0', // Light gray background
                         borderRadius: '4px', // Slight rounding for a clean look
-                        fontSize: '0.6rem', // Smaller text for concise appearance
-                        maxWidth: '150px', // Limit width to prevent long overflow
+                        fontSize: '0.7rem', // Smaller text for concise appearance
+                        // maxWidth: '1.5rem', // Limit width to prevent long overflow
                         overflow: 'hidden', // Ensures no overflow
                         textOverflow: 'ellipsis', // Add ellipsis for overflow
                         whiteSpace: 'nowrap', // Keep everything on one line
                       }}
                     >
-                      <FiberManualRecordIcon 
+                     {
+                      arg.event.extendedProps.eventStatus.toLowerCase()==="started"?
+                      (
+                      <div style={{width:".5rem"}}>
+                        <LinearProgress/>
+                      </div>
+                      ):(<div>
+                         <FiberManualRecordIcon 
                         fontSize="small" 
-                        sx={{ color: arg.event.backgroundColor || '#1976d2', marginRight: '4px' }} 
+                        sx={{ color:arg.event.extendedProps.eventStatus.toLowerCase()==="rejected"?"red":arg.event.extendedProps.eventStatus.toLowerCase()==="completed"?"green":"#1976d2"
+                          
+                          , marginRight: '4px',fontSize:'.7rem'}} 
                       />
+                      </div>)
+                     }
+                     {/* {JSON.stringify(arg)+'hello'} */}
+                     
                       <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                        <strong style={{ color: '#333', fontWeight: 500 }}>
+                        <strong style={{ color: '#333', fontWeight: 700 ,paddingLeft:".4rem"}}>
                           {arg.event.title}
                         </strong>
-                        <span style={{ color: '#666', fontSize: '0.6rem' }}>
-                          {arg.event.start.toLocaleDateString()}
-                        </span>
+                      
                       </Box>
                     </Box>
                   );
