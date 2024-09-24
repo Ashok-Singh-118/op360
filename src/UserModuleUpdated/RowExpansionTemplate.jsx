@@ -111,7 +111,7 @@ const RowExpansionTemplate = ({data}) => {
             item
             xs={6}
           >
-            <Typography>WorkFlow Home Page</Typography>
+            <Typography>OP360 Home Page</Typography>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -340,7 +340,7 @@ const RowExpansionTemplate = ({data}) => {
             item
             xs={6}
           >
-            <Typography>WorkFlow Home Page</Typography>
+            <Typography>OP360 Home Page</Typography>
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}

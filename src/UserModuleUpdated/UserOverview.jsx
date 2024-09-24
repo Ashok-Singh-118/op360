@@ -60,6 +60,7 @@ import { InputText } from "primereact/inputtext";
 import { changeUserPassword, fetchAllUsers, getTransactionsDataByUserId } from "./UsermoduleApi";
 import RowExpansionTemplate from "./RowExpansionTemplate";
 import { TabContext, TabList } from "@mui/lab";
+import CircleIcon from '@mui/icons-material/Circle';
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -1406,7 +1407,7 @@ export default function UserOverview() {
 
   const StyledBadge = styled(Badge)(({ theme, active }) => ({
     "& .MuiBadge-badge": {
-      backgroundColor: active ? "green" : "red",
+      backgroundColor: active ? "#059212" : "red",
       //color: "#44b700",
       boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
       "&::after": {
@@ -1559,36 +1560,49 @@ export default function UserOverview() {
 
                    <TabContext value={currentTab}>
     <TabList onChange={handleTabChange} centered>
-      <Tab 
-        label={
-          <Badge 
-            badgeContent={rows.filter(user => user.active).length} 
-            color="success" 
-            sx={{ '.MuiBadge-badge': { fontSize: '0.75rem' } }} // Adjust badge font size
-          ><div style={{marginRight:".7rem"}}>
-            Active Users
-            </div>
-          </Badge>
-        } 
-        value="1" 
-        sx={{ textTransform: 'none', fontWeight: 600 }} // Custom styling for the tab
-      />
+    <Tab
+  label={
+    <Badge
+      badgeContent={rows.filter((user) => user.active).length}
+      color="success"
+      sx={{ '.MuiBadge-badge': { fontSize: '0.5rem' } }} // Adjust badge font size
+    >
+      <div style={{ display: 'flex', alignItems: 'center', marginRight: ".9rem" }}>
+        <StyledBadge
+          overlap="circular"
+          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+          variant="dot"
+          active={true}
+        />
+        <span style={{ marginLeft: '.7rem' }}>Active Users</span>
+      </div>
+    </Badge>
+  }
+  value="1"
+  sx={{ textTransform: 'none', fontWeight: 600 }} // Custom styling for the tab
+/>
 
-      <Tab 
-        label={
-          <Badge 
-            badgeContent={rows.filter(user => !user.active).length} 
-            color="error" 
-            sx={{ '.MuiBadge-badge': { fontSize: '0.75rem' } }} // Adjust badge font size
-          >
-            <div style={{marginRight:".7rem"}}>
-            Inactive Users
-            </div>
-          </Badge>
-        } 
-        value="2" 
-        sx={{ textTransform: 'none', fontWeight: 600 }} // Custom styling for the tab
-      />
+<Tab
+  label={
+    <Badge
+      badgeContent={rows.filter((user) =>!user.active).length}
+      color="error"
+      sx={{ '.MuiBadge-badge': { fontSize: '0.5rem' } }} // Adjust badge font size
+    >
+      <div style={{ display: 'flex', alignItems: 'center', marginRight: ".9rem" }}>
+        <StyledBadge
+          overlap="circular"
+          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+          variant="dot"
+          active={false}
+        />
+        <span style={{ marginLeft: '.7rem' }}>Inactive Users</span>
+      </div>
+    </Badge>
+  }
+  value="2"
+  sx={{ textTransform: 'none', fontWeight: 600 }} // Custom styling for the tab
+/>
     </TabList>
   </TabContext>
                   <div

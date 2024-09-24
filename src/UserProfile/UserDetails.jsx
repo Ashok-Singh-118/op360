@@ -17,6 +17,18 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import { FloatLabel } from "primereact/floatlabel";
 import { InputText } from "primereact/inputtext";
 import { Toast } from "primereact/toast";
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import EmailIcon from '@mui/icons-material/Email';
+import HomeIcon from '@mui/icons-material/Home';
+import WarehouseIcon from '@mui/icons-material/Warehouse';
+import GroupsIcon from '@mui/icons-material/Groups';
+import WorkspacesIcon from '@mui/icons-material/Workspaces';
+import PagesIcon from '@mui/icons-material/Pages';
+import PhoneIcon from '@mui/icons-material/Phone';
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import ManageHistoryIcon from '@mui/icons-material/ManageHistory';
 export default function UserDetails({currentUser:user,setCurrentUser}) {
   // const [user, setUser] = useState(currentUser);
   // const [logDialogVisibile, setLogDialogVisibile] = useState(false);
@@ -580,7 +592,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
   return (
     <>
      <Toast ref={toast} style={{ zIndex: "9999" }} />
-      <Grid rowGap={0} container sx={{ mt: 2 }}>
+      <Grid rowGap={0} container >
         
           <Grid
             sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" ,display:"grid",justifyContent:"start"}}
@@ -588,7 +600,8 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
             xs={3}
           >
             <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" ,alignItems:"center",display:"grid",justifyContent:"start"}}>
-              User Name
+              <Chip label="Account Owner" icon={<AccountCircleIcon/>}></Chip>
+             
             </Typography>
           </Grid>
           <Grid
@@ -661,7 +674,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            User Email
+          <Chip label="Email" icon={<EmailIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -679,7 +692,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            OP360 Home Page
+          <Chip label="OP360 Home Page" icon={<HomeIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -697,7 +710,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            G360 Home Page
+          <Chip label="G360 Home Page" icon={<HomeIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -718,7 +731,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Department
+          <Chip label="Department" icon={<WorkspacesIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -740,7 +753,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Group
+          <Chip label="Groups" icon={<GroupsIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -753,6 +766,8 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
               ? user.group.map((grp) => (
                   <Chip
                     rounded
+                     color="info"
+                    variant="outlined"
                     size="small"
                     style={{ marginRight: "0.2rem", marginBottom: "0.5rem" }}
                     label={grp.groupName}
@@ -769,7 +784,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Alloted Pages
+          <Chip label="Alloted Pages" icon={<PagesIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -783,6 +798,8 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
                   <Chip
                     rounded
                     size="small"
+                    color="info"
+                    variant="outlined"
                     style={{ marginRight: "0.2rem", marginBottom: "0.5rem" }}
                     label={page.page}
                   ></Chip>
@@ -796,7 +813,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Phone Number
+          <Chip label="Phone Number" icon={<PhoneIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -814,7 +831,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Created On
+          <Chip label="Created On" icon={<CalendarMonthIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -832,7 +849,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Modified On
+          <Chip label="Modified On" icon={<CalendarMonthIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -850,7 +867,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Created By
+          <Chip label="Created By" icon={<AdminPanelSettingsIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -868,7 +885,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Modified By
+          <Chip label="Modified By" icon={<AdminPanelSettingsIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -886,7 +903,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Last login
+          <Chip label="Last Login" icon={<AccessTimeFilledIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -922,7 +939,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Password Expiry Date
+          <Chip label="Password Expiry Date" icon={<CalendarMonthIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid
@@ -940,7 +957,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            Logs
+          <Chip label="Logs" icon={<ManageHistoryIcon/>}></Chip>
           </Typography>
         </Grid>
         <Grid

@@ -4,6 +4,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import {
   Chip,
+  CircularProgress,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -58,6 +59,9 @@ import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 import TimelapseIcon from '@mui/icons-material/Timelapse';
 import CloseIcon from "@mui/icons-material/Close";
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
+import DangerousIcon from '@mui/icons-material/Dangerous';
+import InfoIcon from '@mui/icons-material/Info';
+import EngineeringIcon from '@mui/icons-material/Engineering';
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -848,22 +852,46 @@ export default function EventModal({
     marginRight: "1rem", // Space between Job Details and the buttons
   }}
 >
-  <div>
+  {/* <div>
     Job Details
-  </div>
+  </div> */}
+    <div style={{display:"flex"}}>
+                    <EngineeringIcon fontSize="small"/>
+                    <div style={{fontSize:".7rem",fontWeight:"bold"}}>
+                    Job Details
+                    </div>
+                    </div>
+  
 
   <div>
     {eventJobDetails.jobStatus &&
-      eventJobDetails.jobStatus.toLowerCase() === "started" && (
+      eventJobDetails.jobStatus.toLowerCase() === "started" ? (
         <div style={{ marginLeft: "1rem" }}> {/* Add margin for spacing */}
           <Chip
             variant="contained"
             color="success"
-            label="Job has started !"
-            icon={<PlayCircleOutlineIcon/>}
+            label={
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                 <span style={{ marginLeft: '0.5rem',paddingRight:'.2rem' }}>Job has started</span>
+                <CircularProgress 
+                  color="inherit" 
+                  size={12} // Adjusts size to make it look like a small dot
+                  thickness={8} // Increases thickness to make it more like a dot
+                />
+               
+              </div>
+            }
+            // icon={<PlayCircleOutlineIcon/>}
           />
         </div>
-      )}
+      ):(<div style={{ marginLeft: "1rem" }}> {/* Add margin for spacing */}
+        <Chip
+          variant="contained"
+          color={eventJobDetails.jobStatus.toLowerCase()==="rejected"?"error":eventJobDetails.jobStatus.toLowerCase()==="completed"?"success":"info"}
+          label={eventJobDetails.jobStatus}
+          icon={eventJobDetails.jobStatus.toLowerCase()==="rejected"?<DangerousIcon/>:eventJobDetails.jobStatus.toLowerCase()==="completed"?<CheckCircleIcon/>:<InfoIcon/>}
+        />
+      </div>)}
   </div>
 </div>
 
