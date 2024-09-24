@@ -198,7 +198,6 @@ export default function MiniDrawer({ children }) {
     const userid = getCurrentUser()
     console.log("userid",userid)
     const userdetails = await getUserDetailsByUserID(userid);
-    console.log("User details", JSON.stringify(userdetails));
     if (!userdetails) {
       console.error("No data returned from getUserDetailsByUserID.");
       return null;
