@@ -266,6 +266,7 @@ function Login() {
             const updatedLoggedInUser = {
               ...loggedInUser,
               password: confirmPassword,
+              modifiedBy: loggedInUser.userID,
             };
             // updatedLoggedInUser.password = confirmPassword;
             const response = await changeUserPassword(updatedLoggedInUser);
