@@ -40,6 +40,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   changeUserPassword,
   fetchAllPageDetails,
+  updateLastLogin,
 } from "../UserModuleUpdated/UsermoduleApi";
 import { InputText } from "primereact/inputtext";
 
@@ -170,6 +171,7 @@ function Login() {
             requiredPage !== ""
           ) {
             navigate(requiredPage);
+            await updateLastLogin(loggedIn);
           } else {
             // handleClick();
             // setSnackbarText("Error !");
