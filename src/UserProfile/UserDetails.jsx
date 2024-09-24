@@ -740,7 +740,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? user.department.deptName : ""}
+            {user ? user?.department?.deptName : ""}
           </Typography>
         </Grid>
 
@@ -763,14 +763,14 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user && user.group
-              ? user.group.map((grp) => (
+              ? user?.group?.map((grp) => (
                   <Chip
                     rounded
                      color="info"
                     variant="outlined"
                     size="small"
                     style={{ marginRight: "0.2rem", marginBottom: "0.5rem" }}
-                    label={grp.groupName}
+                    label={grp?.groupName}
                   ></Chip>
                 ))
               : ""}
