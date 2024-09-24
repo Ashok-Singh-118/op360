@@ -34,6 +34,7 @@ import { styled } from "@mui/material/styles";
 // import JobDetailForm from "./JobDetailForm";
 // import { Form, Formik, useField } from "formik";
 // import { FORM_VALIDATION, INITIAL_FORM_STATE } from "./FormikMetaData";
+import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import ActivityDetails from "./ActivityDetails";
 import { CheckBox } from "@mui/icons-material";
 import JobDetailForModal from "./JobDetailsForModal";
@@ -1915,7 +1916,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                 // editable={true}
                 selectable={true}
                 selectMirror={true}
-                dayMaxEvents={true}
+                dayMaxEvents={2}
                 select={(dateselected) => {
                   handleDateClick(
                     dateselected,
@@ -1927,6 +1928,38 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                 eventClick={(e) => handleEventClick(e)}
                 //eventsSet={(events) => setCurrentEvents(events)}
                 events={currentEvents}
+                eventContent={(arg) => {
+                  return (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '2px 4px',  // Smaller padding
+                        backgroundColor: '#e0e0e0', // Light gray background
+                        borderRadius: '4px', // Slight rounding for a clean look
+                        fontSize: '0.6rem', // Smaller text for concise appearance
+                        maxWidth: '150px', // Limit width to prevent long overflow
+                        overflow: 'hidden', // Ensures no overflow
+                        textOverflow: 'ellipsis', // Add ellipsis for overflow
+                        whiteSpace: 'nowrap', // Keep everything on one line
+                      }}
+                    >
+                      <FiberManualRecordIcon 
+                        fontSize="small" 
+                        sx={{ color: arg.event.backgroundColor || '#1976d2', marginRight: '4px' }} 
+                      />
+                      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <strong style={{ color: '#333', fontWeight: 500 }}>
+                          {arg.event.title}
+                        </strong>
+                        <span style={{ color: '#666', fontSize: '0.6rem' }}>
+                          {arg.event.start.toLocaleDateString()}
+                        </span>
+                      </Box>
+                    </Box>
+                  );
+                }}
+                
                 // droppable={false}
                 // initialEvents={[
                 //   {
