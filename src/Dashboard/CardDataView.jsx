@@ -269,6 +269,12 @@ export default function CardDataView({ products, header }) {
                     sx={{ marginBottom: "0.5rem" }}
                   >
                     <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
+                      {/* {console.log(
+                        "Schedule Start ",
+                        activity.scheduledActivityStartTime,
+                        " Activity Id : ",
+                        activity.jobId
+                      )} */}
                       {formatDateTime(activity.scheduledActivityStartTime)}
                     </Typography>
                   </Grid>
@@ -293,6 +299,12 @@ export default function CardDataView({ products, header }) {
                     sx={{ marginBottom: "0.5rem" }}
                   >
                     <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
+                      {/* {console.log(
+                        "actual Start ",
+                        activity.actualActivityStartTime,
+                        " Activity Id : ",
+                        activity.jobId
+                      )} */}
                       {formatDateTime(activity.actualActivityStartTime)}
                     </Typography>
                   </Grid>
@@ -337,13 +349,27 @@ export default function CardDataView({ products, header }) {
                     sx={{ marginBottom: "0.5rem" }}
                   >
                     <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
+                      {/* {console.log("Activti")}
                       {`${moment
                         .duration(
                           moment(activity.scheduledActivityEndTime).diff(
                             moment(activity.scheduledActivityStartTime)
                           )
                         )
-                        .minutes()} MIN`}
+                        .minutes()} MIN`} */}
+                      {isNaN || activity?.scheduledActivityStartTime === null
+                        ? formatDuration(
+                            `${Math.abs(
+                              Math.floor(
+                                (new Date(activity.scheduledActivityEndTime) -
+                                  new Date(
+                                    activity.scheduledActivityStartTime
+                                  )) /
+                                  (1000 * 60)
+                              )
+                            )}`
+                          )
+                        : "----"}
                     </Typography>
                   </Grid>
                   <Grid
@@ -369,7 +395,7 @@ export default function CardDataView({ products, header }) {
                     sx={{ marginBottom: "0.5rem" }}
                   >
                     <Typography textAlign="center" sx={{ fontSize: "0.75rem" }}>
-                      {console.log(
+                      {/* {console.log(
                         "actualActivityStartTime : ",
                         activity?.actualActivityStartTime,
                         " end  :",
@@ -384,14 +410,18 @@ export default function CardDataView({ products, header }) {
                             )
                           )
                           .minutes()
-                      )}
-                      {isNaN || activity?.actualActivityStartTime === null
-                        ? `${Math.floor(
-                            (new Date(activity.actualActivityEndTime) -
-                              new Date(activity.actualActivityStartTime)) /
-                              (1000 * 60)
-                          )} MIN`
-                        : "----"}
+                      )} */}
+                      {activity.actualActivityEndTime === null
+                        ? "----"
+                        : formatDuration(
+                            Math.abs(
+                              Math.floor(
+                                (new Date(activity.actualActivityEndTime) -
+                                  new Date(activity.actualActivityStartTime)) /
+                                  (1000 * 60) // Convert milliseconds to minutes
+                              )
+                            )
+                          )}
                     </Typography>
                   </Grid>
                 </Grid>
@@ -423,23 +453,30 @@ export default function CardDataView({ products, header }) {
                     </Typography> */}
 
                     {activity.logbook && (
-                      <Chip
-                        size="small"
-                        color="info"
-                        onClick={() =>
-                          onLogbookClick(activity.activityId, activity.jobId)
-                        }
-                        label={
-                          activity.logbook === null ||
-                          activity.logbook === undefined ||
-                          activity.logbook === ""
-                            ? "NA"
-                            : // (
-                              //   <DescriptionIcon />
-                              // )
-                              activity.logbook
-                        }
-                      />
+                      // <Chip
+                      //   size="small"
+                      //   color="info"
+                      //   onClick={() =>
+                      //     onLogbookClick(activity.activityId, activity.jobId)
+                      //   }
+                      //   label={
+                      //     activity.logbook === null ||
+                      //     activity.logbook === undefined ||
+                      //     activity.logbook === "" ? (
+                      //       "NA"
+                      //     ) : (
+                      <MuiTooltip title={activity.logbook} placement="top">
+                        <DescriptionIcon
+                          style={{ cursor: "pointer" }}
+                          onClick={() =>
+                            onLogbookClick(activity.activityId, activity.jobId)
+                          }
+                        />
+                      </MuiTooltip>
+                      // )
+                      // activity.logbook
+                      //   }
+                      // />
                     )}
                   </div>
                 </Grid>
@@ -756,13 +793,26 @@ export default function CardDataView({ products, header }) {
                         textAlign="center"
                         sx={{ fontSize: "0.75rem" }}
                       >
-                        {`${moment
+                        {/* {`${moment
                           .duration(
                             moment(activity.scheduledActivityEndTime).diff(
                               moment(activity.scheduledActivityStartTime)
                             )
                           )
-                          .minutes()} MIN`}
+                          .minutes()} MIN`} */}
+                        {activity.scheduledActivityStartTime === null
+                          ? "----"
+                          : formatDuration(
+                              Math.abs(
+                                Math.floor(
+                                  (new Date(activity.scheduledActivityEndTime) -
+                                    new Date(
+                                      activity.scheduledActivityStartTime
+                                    )) /
+                                    (1000 * 60) // Convert milliseconds to minutes
+                                )
+                              )
+                            )}
                       </Typography>
                     </Grid>
                     <Grid
@@ -793,8 +843,9 @@ export default function CardDataView({ products, header }) {
                         textAlign="center"
                         sx={{ fontSize: "0.75rem" }}
                       >
-                        {isNaN ||
+                        {/* {isNaN ||
                         activity?.actualActivityStartTime ===
+                          null    || activity?.actualActivityEndTime ===
                           null(
                             moment
                               .duration(
@@ -811,7 +862,26 @@ export default function CardDataView({ products, header }) {
                                   moment(activity.actualActivityStartTime)
                                 )
                               )
-                              .minutes()} MIN`}
+                              .minutes()} MIN`} */}
+                        {/* {console.log(
+                          "end time : ",
+                          activity.actualActivityEndTime,
+                          " activity Id : ",
+                          activity.activityName
+                        )} */}
+                        {activity.actualActivityEndTime === null
+                          ? "----"
+                          : formatDuration(
+                              Math.abs(
+                                Math.floor(
+                                  (new Date(activity.actualActivityEndTime) -
+                                    new Date(
+                                      activity.actualActivityStartTime
+                                    )) /
+                                    (1000 * 60) // Convert milliseconds to minutes
+                                )
+                              )
+                            )}
                       </Typography>
                     </Grid>
                   </Grid>
@@ -1308,7 +1378,7 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {formatDateTime(product.scheduledJobEndTime)}
+                                {formatDateTime(product.scheduledJobStartTime)}
                               </Typography>
                             </Grid>
                             <Grid
@@ -1396,13 +1466,22 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {`${moment
-                                  .duration(
-                                    moment(product.scheduledJobEndTime).diff(
-                                      moment(product.scheduledJobStartTime)
+                                {isNaN ||
+                                product?.scheduledJobStartTime === null
+                                  ? formatDuration(
+                                      `${Math.abs(
+                                        Math.floor(
+                                          (new Date(
+                                            product.scheduledJobEndTime
+                                          ) -
+                                            new Date(
+                                              product.scheduledJobStartTime
+                                            )) /
+                                            (1000 * 60)
+                                        )
+                                      )}`
                                     )
-                                  )
-                                  .minutes()} MIN`}
+                                  : "----"}
                               </Typography>
                             </Grid>
                             <Grid
@@ -1434,7 +1513,7 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {isNaN(
+                                {/* {isNaN(
                                   moment
                                     .duration(
                                       moment(product.actualJobEndTime).diff(
@@ -1450,7 +1529,20 @@ export default function CardDataView({ products, header }) {
                                           moment(product.actualJobStartTime)
                                         )
                                       )
-                                      .minutes()} MIN`}
+                                      .minutes()} MIN`} */}
+                                {product.actualJobEndTime === null
+                                  ? "----"
+                                  : formatDuration(
+                                      Math.abs(
+                                        Math.floor(
+                                          (new Date(product.actualJobEndTime) -
+                                            new Date(
+                                              product.actualJobStartTime
+                                            )) /
+                                            (1000 * 60) // Convert milliseconds to minutes
+                                        )
+                                      )
+                                    )}
                               </Typography>
                             </Grid>
                           </Grid>
@@ -1558,6 +1650,7 @@ export default function CardDataView({ products, header }) {
     );
   };
   function formatDuration(minutes) {
+    console.log("minutes : ", minutes);
     const days = Math.floor(minutes / 1440); // 1440 minutes in a day
     const hours = Math.floor((minutes % 1440) / 60); // 60 minutes in an hour
     const mins = minutes % 60;
@@ -2015,7 +2108,7 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {formatDateTime(product.scheduledJobEndTime)}
+                                {formatDateTime(product.scheduledJobStartTime)}
                               </Typography>
                             </Grid>
                             <Grid
@@ -2103,13 +2196,28 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {`${moment
+                                {/* {`${moment
                                   .duration(
                                     moment(product.scheduledJobEndTime).diff(
                                       moment(product.scheduledJobStartTime)
                                     )
                                   )
-                                  .minutes()} MIN`}
+                                  .minutes()} MIN`} */}
+                                {product.scheduledJobStartTime === null
+                                  ? "----"
+                                  : formatDuration(
+                                      Math.abs(
+                                        Math.floor(
+                                          (new Date(
+                                            product.scheduledJobEndTime
+                                          ) -
+                                            new Date(
+                                              product.scheduledJobStartTime
+                                            )) /
+                                            (1000 * 60) // Convert milliseconds to minutes
+                                        )
+                                      )
+                                    )}
                               </Typography>
                             </Grid>
                             <Grid
@@ -2141,23 +2249,19 @@ export default function CardDataView({ products, header }) {
                                 textAlign="center"
                                 sx={{ fontSize: "0.75rem" }}
                               >
-                                {isNaN(
-                                  moment
-                                    .duration(
-                                      moment(product.actualJobEndTime).diff(
-                                        moment(product.actualJobStartTime)
-                                      )
-                                    )
-                                    .minutes()
-                                )
+                                {product.actualJobEndTime === null
                                   ? "----"
-                                  : `${moment
-                                      .duration(
-                                        moment(product.actualJobEndTime).diff(
-                                          moment(product.actualJobStartTime)
+                                  : formatDuration(
+                                      Math.abs(
+                                        Math.floor(
+                                          (new Date(product.actualJobEndTime) -
+                                            new Date(
+                                              product.actualJobStartTime
+                                            )) /
+                                            (1000 * 60) // Convert milliseconds to minutes
                                         )
                                       )
-                                      .minutes()} MIN`}
+                                    )}
                               </Typography>
                             </Grid>
                           </Grid>

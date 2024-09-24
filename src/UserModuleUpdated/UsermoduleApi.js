@@ -622,3 +622,32 @@ export  const saveMergedGroups= async (groupID,userIdList) => {
   };
 
 
+  export const updateLastLogin = async (user) => {
+    try {
+        console.log("updateLastLogin() called : ")
+      const response = await axios.put(`${User_API}/users/login`, user,{
+        headers: {
+          ////Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+      });
+      console.log("Current Response for updateLastLogin : ",response)
+      if(response.status===200)
+      {
+        console.log("Current response for updateLastLogin  : ",response.data)
+        // let approverList=[];
+        // response.data.forEach(user=>{if(
+        //   user.allotedPages.includes("JobReviewer"))
+        //   approverList.push(user.userId
+        //     )})
+        // console.log("Current response for All Approvers  : ",approverList)
+    
+      return response.data;
+      }
+    } catch (error) {
+      console.error("Error in  updateLastLogin:", error);
+      // return null;
+    }
+  };
+
+

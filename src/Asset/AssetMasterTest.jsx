@@ -5,7 +5,7 @@ import { Dialog } from "primereact/dialog";
 // import "primereact/resources/themes/saga-blue/theme.css";
 // import "primereact/resources/primereact.min.css";
 // import "primeicons/primeicons.css";
-import { Badge, Container, Fab, Tooltip, Typography } from "@mui/material";
+import { Badge, Container, Fab, Tooltip, Typography, useMediaQuery, useTheme } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { Card, Chip } from "@mui/material";
 import AssetCreation from "./AssetCreation";
@@ -42,7 +42,8 @@ const AssetMasterTest = () => {
   const [globalFilter, setGlobalFilter] = useState(null);
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [dialogVisible, setDialogVisible] = useState(false);
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   useEffect(() => {
     console.log("UseEffect Called");
     async function fetchAssetAllGroups() {
@@ -66,7 +67,7 @@ const AssetMasterTest = () => {
       <div
         className="table-header"
         style={{
-          display: "flex",
+          display:isMobile?"grid":"flex",
           justifyContent: "space-between",
           alignItems: "center",
           margin: "0rem 0.8rem",

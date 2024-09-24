@@ -182,6 +182,7 @@ export default function AddOrUpdateUser() {
       // groupDetails.forEach((data) => allGroupNames.push(data.groupName));
 
       // setAllGroups(allGroupNames);
+      // const activeGroups=groupDetails.filter(group=>group.active)
       setAllGroupMap(groupDetails);
 
       // const currentUserGroupList = [];
@@ -1312,7 +1313,7 @@ export default function AddOrUpdateUser() {
                     // }}
                     className="w-full md:w-16rem"
                     value={userDetails.group}
-                    options={allGroupMap}
+                    options={allGroupMap.filter(group=>group.active)}
                     onChange={(e) => {
                       setUserDetails((prevState) => ({
                         ...prevState,

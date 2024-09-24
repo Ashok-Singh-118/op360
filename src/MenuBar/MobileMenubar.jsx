@@ -1,0 +1,654 @@
+import * as React from "react";
+import { styled, useTheme } from "@mui/material/styles";
+import Box from "@mui/material/Box";
+import Drawer from "@mui/material/Drawer";
+import MuiAppBar from "@mui/material/AppBar";
+import Toolbar from "@mui/material/Toolbar";
+import List from "@mui/material/List";
+import CssBaseline from "@mui/material/CssBaseline";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
+import MenuIcon from "@mui/icons-material/Menu";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import InboxIcon from "@mui/icons-material/MoveToInbox";
+import MailIcon from "@mui/icons-material/Mail";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  Avatar,
+  Button,
+  Collapse,
+  Tooltip,
+  useMediaQuery,
+} from "@mui/material";
+import LogoutIcon from "@mui/icons-material/Logout";
+import axios from "axios";
+import { decryptTokenId, logout } from "../helper/AuthService";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { fas } from "@fortawesome/free-solid-svg-icons";
+import { far } from "@fortawesome/free-regular-svg-icons";
+import { ExpandLess, ExpandMore } from "@mui/icons-material";
+import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
+import { Container } from "react-bootstrap";
+import { Badge } from "primereact/badge";
+import { Badge as MuiBadge } from "@mui/material";
+import MobileMenubar from "./MobileMenubar";
+import {
+  getActivityStatusCount,
+  // getCurrentUser,
+  getMenuDetails,
+  getNotStartedJobsCount,
+  getTasksToReviewCount,
+} from "./MenubarAPI";
+import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
+import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
+import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
+import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
+
+const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
+const REACT_APP_USERID = process.env.REACT_APP_USERID;
+
+library.add(fas);
+
+const drawerWidth = 240;
+
+const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
+  ({ theme }) => ({
+    flexGrow: 1,
+    padding: theme.spacing(3),
+    transition: theme.transitions.create("margin", {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.leavingScreen,
+    }),
+    marginLeft: `-${drawerWidth}px`,
+    variants: [
+      {
+        props: ({ open }) => open,
+        style: {
+          transition: theme.transitions.create("margin", {
+            easing: theme.transitions.easing.easeOut,
+            duration: theme.transitions.duration.enteringScreen,
+          }),
+          marginLeft: 0,
+        },
+      },
+    ],
+  })
+);
+
+const AppBar = styled(MuiAppBar, {
+  shouldForwardProp: (prop) => prop !== "open",
+})(({ theme }) => ({
+  transition: theme.transitions.create(["margin", "width"], {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  variants: [
+    {
+      props: ({ open }) => open,
+      style: {
+        width: `calc(100% - ${drawerWidth}px)`,
+        marginLeft: `${drawerWidth}px`,
+        transition: theme.transitions.create(["margin", "width"], {
+          easing: theme.transitions.easing.easeOut,
+          duration: theme.transitions.duration.enteringScreen,
+        }),
+      },
+    },
+  ],
+}));
+
+const DrawerHeader = styled("div")(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  padding: theme.spacing(0, 1),
+  // necessary for content to be below app bar
+  ...theme.mixins.toolbar,
+  justifyContent: "flex-end",
+}));
+
+export default function PersistentDrawerLeft() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const navigate = useNavigate();
+  const [open, setOpen] = React.useState(false);
+  const [menuJson, SetMenuJson] = React.useState([]);
+  const [openedChild, setOpenedChild] = React.useState([]);
+  const user = sessionStorage.getItem(REACT_APP_USERID);
+  const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+  const tenantId = decryptTokenId(tenant);
+  const userid = decryptTokenId(user);
+  const [menuShow, setMenuShow] = React.useState(true);
+  const [newCurrentUser, setnewCurrentUser] = React.useState("");
+  const [logbookReports, setLogbookReports] = React.useState(null);
+  const [allReportsLength, setAllReportsLength] = React.useState(0);
+  const [performerBadge, setPerformerBadge] = React.useState(0);
+  const [assignerBadge, setAssignerBadge] = React.useState(0);
+  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0);
+  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0);
+  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0);
+
+  const alReportsSize = async () => {
+    const allReports = await allLogbookReportsApi(userid);
+    setAllReportsLength(allReports?.length);
+  };
+  const taskreviewcount = async () => {
+    const tasksToReviewCount = await getTasksToReviewCount();
+    setTaskReviewerBadge(tasksToReviewCount);
+  };
+  const activityreviewercount = async () => {
+    const details = await getActivitiesToReview(userid);
+    let actcount = 0;
+    details?.data?.map((job) => {
+      actcount = actcount + job?.task?.activityList?.length;
+    });
+    setActivityReviewerBadge(actcount);
+  };
+  const jobreviewercount = async () => {
+    const details = await fetchJobsToReview(userid);
+    let jobcount = details?.data?.length;
+
+    setJobReviewerBadge(jobcount);
+  };
+  //UseEffects
+  React.useEffect(() => {
+    fetchData();
+    alReportsSize();
+    fetchActivitiesCount();
+    fetchJobsCount();
+    taskreviewcount();
+    activityreviewercount();
+    jobreviewercount();
+    fetchUserDetailsByUserId();
+  }, []);
+  // React.useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     fetchData();
+  //   alReportsSize();
+  //   fetchActivitiesCount();
+  //   fetchJobsCount();
+  //   taskreviewcount();
+  //   activityreviewercount()
+  //   jobreviewercount()
+  //   fetchUserDetailsByUserId();
+  //   }, 5000);
+  //   return () => clearInterval(interval);
+  // }, []);
+
+  //Functions
+  const fetchUserDetailsByUserId = async () => {
+    const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
+    const userid = decryptTokenId(user);
+    const userdetails = await getUserDetailsByUserID(userid);
+    console.log("User details", JSON.stringify(userdetails));
+    if (!userdetails) {
+      console.error("No data returned from getUserDetailsByUserID.");
+      return null;
+    }
+
+    const currentuser = userdetails.userName;
+    if (!currentuser) {
+      sessionStorage.clear(); // Clear the sessionStorage information
+      navigate("/"); // Navigate to the '/' page if currentuser is undefined
+    } else {
+      setnewCurrentUser(currentuser);
+    }
+  };
+  const fetchPerformerGroupAndDept = async () => {
+    const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
+    const performer = decryptTokenId(user);
+    const responsedata = await getUserDetailsByUserID(performer);
+    if (!responsedata) {
+      console.error("No data returned from getUserDetailsByUserID.");
+      return null;
+    }
+
+    const responseUserGroupName = responsedata.group;
+
+    let groups = "";
+    responseUserGroupName.forEach((group) => {
+      groups += group.groupName + ","; // Concatenate group names with a comma
+    });
+    // let groups = responseUserGroupName?.data;
+    let userGroupDeptList = performer?.concat(
+      ",",
+
+      groups
+    );
+    return userGroupDeptList;
+  };
+  const fetchActivitiesCount = async () => {
+    const performerlist = await fetchPerformerGroupAndDept();
+    const jobdetails = await fetchJobs(performerlist);
+    let activitycount = 0;
+    jobdetails?.data?.map(
+      (job) => (activitycount = activitycount + job?.task?.activityList?.length)
+    );
+    setPerformerBadge(activitycount);
+  };
+  const fetchJobsCount = async () => {
+    const jobcount = await getNotStartedJobsCount();
+    setAssignerBadge(jobcount);
+  };
+  const fetchData = async (role) => {
+    try {
+      // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
+      //   method: "GET",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      // });
+      const menuData = await getMenuDetails();
+
+      SetMenuJson(menuData.items);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+  const handleLinkClick = async (path, label) => {
+    if (label !== "Reports") {
+      navigate(path);
+      setMenuShow(true);
+      setOpen(false);
+    } else {
+      const allreports = await allLogbookReportsApi(userid);
+      const allreportsize = allreports;
+      //setAllReportsLength(allreports.size());
+      setLogbookReports(
+        allreports.map((report) => ({
+          label: report,
+          path: `/workflow/reportview?selectedReport=${report}`,
+        }))
+      );
+    }
+  };
+  const convertToInitials = (name) => {
+    const parts = name.split(" ");
+    if (parts.length >= 2) {
+      return (
+        parts[0].charAt(0).toUpperCase() + parts[1].charAt(0).toUpperCase()
+      );
+    } else if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    } else {
+      return "";
+    }
+  };
+  const location = useLocation();
+  console.log("isMobile", isMobile);
+  const renderTree = (items) => {
+    return items.map((item, index) => {
+      const isSelected = location.pathname === item.path;
+      return (
+        <React.Fragment key={index}>
+          <ListItem
+            sx={{
+              borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+              background: isSelected ? "#e9eff7" : "inherit",
+            }}
+            className="menuTree scrollBarHide"
+          >
+            {Array.isArray(item.items) &&
+              (openedChild.length !== 0 &&
+              openedChild.some(
+                (currentitem) =>
+                  currentitem.label === item.label &&
+                  currentitem.parent === item.parent
+              ) ? (
+                <ListItemButton
+                  onClick={() => {
+                    setOpenedChild([]);
+                  }}
+                >
+                  <ExpandLess />
+                </ListItemButton>
+              ) : (
+                <ListItemButton
+                  onClick={() => {
+                    setOpenedChild([...openedChild, item]);
+                  }}
+                >
+                  <ExpandMore />
+                </ListItemButton>
+              ))}
+            <Tooltip placement="right" title={item.label}>
+              <ListItemButton
+                sx={{
+                  minHeight: 48,
+                  justifyContent: open ? "initial" : "center",
+                  color: isSelected ? "#4097FF" : "",
+                  marginLeft: isSelected ? "-5px" : "",
+                }}
+                onClick={() => handleLinkClick(item.path, item.label)}
+              >
+                {item.logo && (
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 0,
+                      mr: open ? 3 : "auto",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      color: isSelected ? "#4097FF" : "",
+                    }}
+                  >
+                    {item.label === "Performer" ? (
+                      <MuiBadge badgeContent={performerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : item.label === "Reports" ? (
+                      <MuiBadge badgeContent={allReportsLength} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : item.label === "Task Reviewer" ? (
+                      <MuiBadge badgeContent={taskReviewerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : item.label === "Activity Reviewer" ? (
+                      <MuiBadge
+                        badgeContent={activityReviewerBadge}
+                        color="info"
+                      >
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : item.label === "Job Reviewer" ? (
+                      <MuiBadge badgeContent={jobReviewerBadge} color="info">
+                        <FontAwesomeIcon icon={item.logo} />
+                      </MuiBadge>
+                    ) : (
+                      <FontAwesomeIcon icon={item.logo} />
+                    )}
+                  </ListItemIcon>
+                )}
+
+                {/* "Use this section if you want the badge icon to appear on the right side of the text */}
+                <ListItemText
+                  primary={
+                    item.label === "Performer-notUsed" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.8rem",
+                        }}
+                      >
+                        Performer
+                        <Badge
+                          style={{
+                            minWidth: "1.1rem",
+                            height: "1.1rem",
+                            lineHeight: "1.1rem",
+                          }}
+                          size="normal"
+                          severity="info"
+                          value={performerBadge}
+                        ></Badge>
+                      </div>
+                    ) : item.label === "Job Assign-notUsed" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.8rem",
+                        }}
+                      >
+                        Job Assign
+                        <Badge
+                          style={{
+                            minWidth: "1.1rem",
+                            height: "1.1rem",
+                            lineHeight: "1.1rem",
+                          }}
+                          size="normal"
+                          severity="info"
+                          value={assignerBadge}
+                        ></Badge>
+                      </div>
+                    ) : item.label === "Task Reviewer-notUsed" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.8rem",
+                        }}
+                      >
+                        Task Reviewer
+                        <Badge
+                          style={{
+                            minWidth: "1.1rem",
+                            height: "1.1rem",
+                            lineHeight: "1.1rem",
+                          }}
+                          size="normal"
+                          severity="info"
+                          value={taskReviewerBadge}
+                        ></Badge>
+                      </div>
+                    ) : item.label === "Reports-notUsed" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: "0.8rem",
+                        }}
+                      >
+                        Reports
+                        <Badge
+                          style={{
+                            minWidth: "1.1rem",
+                            height: "1.1rem",
+                            lineHeight: "1.1rem",
+                          }}
+                          size="normal"
+                          severity="info"
+                          value={allReportsLength}
+                        ></Badge>
+                      </div>
+                    ) : (
+                      item.label
+                    )
+                  }
+                  sx={{ opacity: open ? 1 : 0 }}
+                />
+              </ListItemButton>
+            </Tooltip>
+            {Array.isArray(item.items) ? (
+              <Collapse
+                in={openedChild.some(
+                  (currentitem) =>
+                    currentitem.label === item.label &&
+                    currentitem.parent === item.parent
+                )}
+                timeout="auto"
+                unmountOnExit
+              >
+                <Container style={{ marginTop: "220px" }}>
+                  <List>{renderTree(item.items)}</List>
+                </Container>
+              </Collapse>
+            ) : null}
+          </ListItem>
+        </React.Fragment>
+      );
+    });
+  };
+  const handleDrawerOpen = () => {
+    setOpen(true);
+  };
+
+  const handleDrawerClose = () => {
+    setOpen(false);
+  };
+  const handleLogout = () => {
+    logout();
+  };
+
+
+  return (
+    <Box sx={{ display: "flex", height: "3rem" }}>
+      <CssBaseline />
+      <AppBar
+        position="fixed"
+        open={open}
+        sx={{
+          background: "white",
+          boxShadow:
+            "box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;",
+        }}
+      >
+        <Toolbar>
+          <IconButton
+            color="primary"
+            aria-label="open drawer"
+            onClick={handleDrawerOpen}
+            edge="start"
+            sx={[
+              {
+                mr: 2,
+              },
+              open && { display: "none" },
+            ]}
+          >
+            {menuShow && <MenuIcon />}
+          </IconButton>
+          <Typography
+            sx={{
+              fontSize: "0.65rem",
+              background: "#1976d2",
+              padding: "5px 10px",
+              borderRadius: "2rem",
+            }}
+            variant="h6"
+            noWrap
+            component="div"
+          >
+            Operations 360
+          </Typography>
+          <Tooltip title={newCurrentUser} placement="right">
+            <Avatar
+              sx={{
+                width: 25,
+                height: 25,
+                fontSize: "0.8rem",
+                background: "#4097FF",
+                color: "white",
+                marginLeft: "auto",
+              }}
+            >
+              {convertToInitials(newCurrentUser)}
+            </Avatar>
+          </Tooltip>
+          <Button
+            //disabled={!open}
+            size="small"
+            onClick={() => {
+              handleLogout();
+              navigate("/");
+            }}
+            startIcon={<LogoutIcon />}
+           // variant="outlined"
+            color="error"
+          >
+           
+          </Button>
+        </Toolbar>
+      </AppBar>
+      <Drawer
+        sx={{
+          width: drawerWidth,
+          flexShrink: 0,
+          "& .MuiDrawer-paper": {
+            width: drawerWidth,
+            boxSizing: "border-box",
+          },
+        }}
+        variant="persistent"
+        anchor="left"
+        open={open}
+      >
+        <DrawerHeader>
+          <IconButton onClick={handleDrawerClose}>
+            {theme.direction === "ltr" ? (
+              <ChevronLeftIcon />
+            ) : (
+              <ChevronRightIcon />
+            )}
+          </IconButton>
+        </DrawerHeader>
+        <Divider />
+
+        <List>
+          {menuJson && logbookReports === null && renderTree(menuJson)}
+        </List>
+        <List>
+          {logbookReports && (
+            <Button
+              onClick={() => {
+                setLogbookReports(null);
+              }}
+            >
+              <i class="fa fa-arrow-left" aria-hidden="true"></i>
+            </Button>
+          )}
+          {logbookReports &&
+            logbookReports.map((itemLogbook, itemindex) => {
+              const params = new URLSearchParams(location.search); // Parse the query string
+              const selectedReport = params.get("selectedReport");
+              const isSelected = selectedReport === itemLogbook.label;
+              return (
+                <ListItem
+                  sx={{
+                    borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+                    background: isSelected ? "#e9eff7" : "inherit",
+                  }}
+                >
+                  <Tooltip placement="right" title={itemLogbook.label}>
+                    <ListItemButton
+                      key={itemindex}
+                      sx={{
+                        minHeight: 48,
+                        justifyContent: open ? "initial" : "center",
+                        color: isSelected ? "#4097FF" : "",
+                        marginLeft: isSelected ? "-5px" : "",
+                      }}
+                      onClick={() =>
+                        handleLinkClick(itemLogbook.path, itemLogbook.label)
+                      }
+                    >
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 0,
+                          mr: open ? 3 : "auto",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          color: isSelected ? "#4097FF" : "",
+                        }}
+                      >
+                        <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={itemLogbook.label}
+                        sx={{ opacity: open ? 1 : 0 }}
+                      />
+                    </ListItemButton>
+                  </Tooltip>
+                </ListItem>
+              );
+            })}
+        </List>
+        <div>
+          <Divider />
+       
+        </div>
+      </Drawer>
+      <Main open={open} sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
+        <DrawerHeader />
+      </Main>
+    </Box>
+  );
+}

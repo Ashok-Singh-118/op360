@@ -208,6 +208,14 @@ background-color: rgb(255, 0, 0) !important;
   border-color: #ff1744 !important;
   color: white !important;
 }
+.activeBtn.p-togglebutton.p-highlight .p-button {
+  background: #06b6d4;
+  border-color: #06b6d4;
+  color: #ffffff;
+  border-radius: 2rem;
+  padding: 0.6rem;
+  font-size: 0.7rem;
+}
 /* Dropdown Set Max Height */
 .setMaxHeight.MuiList-root-MuiMenu-list{
   background: red !important;
@@ -280,6 +288,9 @@ background-color: rgb(255, 0, 0) !important;
   }
   .noPadding-sm{
     padding: 0 !important;
+  }
+  .css-1r9jet7{
+    min-height: 0px !important;
   }
   /* For DateTable */
   .tableHeaderSection-sm{

@@ -1,23 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tag } from "primereact/tag";
 import LogButton from "../components/shared/button/MyButton";
-import { Chip, Grid, Typography } from "@mui/material";
+import { Chip, Grid, IconButton, TextField, Typography } from "@mui/material";
 import { Dialog } from "primereact/dialog";
 import { DataTable } from "primereact/datatable";
 import { Button } from "primereact/button";
 import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
 import dayjs from "dayjs";
-import { getTransactionsDataByUserId } from "../UserModuleUpdated/UsermoduleApi";
+import { getTransactionsDataByUserId, saveUser } from "../UserModuleUpdated/UsermoduleApi";
 import { Column } from "primereact/column";
 import { decryptTokenId } from "../helper/AuthService";
 import RowExpansionTemplate from "../UserModuleUpdated/RowExpansionTemplate";
-
-export default function UserDetails({currentUser:user}) {
+import EditIcon from '@mui/icons-material/Edit';
+import SaveIcon from '@mui/icons-material/Save';
+import CancelIcon from '@mui/icons-material/Cancel';
+import { FloatLabel } from "primereact/floatlabel";
+import { InputText } from "primereact/inputtext";
+import { Toast } from "primereact/toast";
+export default function UserDetails({currentUser:user,setCurrentUser}) {
   // const [user, setUser] = useState(currentUser);
   // const [logDialogVisibile, setLogDialogVisibile] = useState(false);
   const [transactionsDialog, setTransactionsDialog] = useState(false);
   const [transactionsDialogData, setTransactionsDialogData] = useState({});
   const [expandedRows, setExpandedRows] = useState(null);
+  const [editMode,setEditMode]=useState(false)
+  const [newUserName, setNewUserName] = useState(user.userName);
+  const toast = useRef(null);
   //   const [transactions,setTransactions] = useState(props.transactions);
   const getCurrentUser = () => {
     const env_userId = process.env.REACT_APP_USERID;
@@ -519,6 +527,45 @@ export default function UserDetails({currentUser:user}) {
     );
   };
 
+ const  handleSaveNewUserName=async()=>
+ {
+  console.log('handleSaveNewUserName() called')
+
+  const userObject=JSON.parse(JSON.stringify(user))
+  if(userObject.userName===newUserName)
+  {
+    setEditMode(false)
+    
+    setNewUserName(user.userName)
+    return
+  }
+  const updatedUser={...userObject,userName:newUserName}
+
+  const userUpdated=await saveUser(updatedUser);
+  if(userUpdated)
+  {
+    toast.current.show({
+      severity: "success",
+      summary: "Success",
+      life: 3000,
+    });
+    setEditMode(false)
+    
+    setNewUserName(user.userName)
+    setCurrentUser({...user,userName:newUserName})
+  }
+  else
+  {
+    toast.current.show({
+      severity: "error",
+      summary: "Error",
+      // detail: "Please check your old password ! ",
+
+      life: 3000,
+    });
+  }
+ }
+
   // console.log(currentUser);
 
   // useEffect(() => {
@@ -532,25 +579,82 @@ export default function UserDetails({currentUser:user}) {
 
   return (
     <>
+     <Toast ref={toast} style={{ zIndex: "9999" }} />
       <Grid rowGap={0} container sx={{ mt: 2 }}>
-        <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
-          item
-          xs={3}
-        >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            User Name
-          </Typography>
-        </Grid>
-        <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
-          item
-          xs={9}
-        >
-          <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? user.userName : ""}
-          </Typography>
-        </Grid>
+        
+          <Grid
+            sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" ,display:"grid",justifyContent:"start"}}
+            item
+            xs={3}
+          >
+            <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" ,alignItems:"center",display:"grid",justifyContent:"start"}}>
+              User Name
+            </Typography>
+          </Grid>
+          <Grid
+            sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" ,display:"flex",alignItems:"center"}}
+            item
+            xs={9}
+          >
+
+           {!editMode&& <Typography sx={{ fontSize: "0.9rem" }}>
+              {user ? user.userName : ""}
+            </Typography>
+            }
+
+
+          {!editMode && <IconButton  size="small" onClick={()=>
+              {
+                setNewUserName(user.userName)
+                setEditMode(true)
+              }
+            }>
+              <EditIcon color="info" fontSize="small" />
+            </IconButton>}
+
+          {
+            editMode &&
+
+           
+//               <FloatLabel>
+//     <InputText id="username" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} />
+//     <label htmlFor="username">Username</label>
+// </FloatLabel>
+
+         
+           
+            
+            <div>
+             <TextField
+  variant="outlined"
+  size="small" // This makes the TextField smaller
+  value={newUserName}
+  onChange={(e) => setNewUserName(e.target.value)}
+/>
+
+ 
+              <IconButton  size="small"  onClick={()=>{
+              // setEditMode(false)
+              handleSaveNewUserName();
+              }}>
+              <SaveIcon  color="success" fontSize="small"/>
+            </IconButton>
+
+
+            <IconButton size="small"   onClick={()=>{
+              setEditMode(false)
+              setNewUserName(user.userName)
+              }}>
+              <CancelIcon color="error" fontSize="small" />
+            </IconButton>
+
+            </div>
+
+          }
+
+
+
+          </Grid>
         <Grid
           sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
           item
@@ -575,7 +679,7 @@ export default function UserDetails({currentUser:user}) {
           xs={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-            WorkFlow Home Page
+            OP360 Home Page
           </Typography>
         </Grid>
         <Grid
@@ -605,6 +709,60 @@ export default function UserDetails({currentUser:user}) {
             {user ? user.g360HomePage : ""}
           </Typography>
         </Grid>
+
+
+
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Department
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user ? user.department.deptName : ""}
+          </Typography>
+        </Grid>
+
+
+
+
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            Group
+          </Typography>
+        </Grid>
+        <Grid
+          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          item
+          xs={9}
+        >
+          <Typography sx={{ fontSize: "0.9rem" }}>
+            {user && user.group
+              ? user.group.map((grp) => (
+                  <Chip
+                    rounded
+                    size="small"
+                    style={{ marginRight: "0.2rem", marginBottom: "0.5rem" }}
+                    label={grp.groupName}
+                  ></Chip>
+                ))
+              : ""}
+          </Typography>
+        </Grid>
+
+
         <Grid
           sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
           item
@@ -665,7 +823,7 @@ export default function UserDetails({currentUser:user}) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? user.createdOn : ""}
+            {user ?dayjs( user.createdOn).format('D MMM YY h:mm A') : ""}
           </Typography>
         </Grid>
         <Grid
@@ -683,7 +841,7 @@ export default function UserDetails({currentUser:user}) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? user.modifiedOn : ""}
+            {user ? dayjs(user.modifiedOn).format('D MMM YY h:mm A') : ""}
           </Typography>
         </Grid>
         <Grid
@@ -737,7 +895,7 @@ export default function UserDetails({currentUser:user}) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? user.lastLogIn : "NA"}
+            {user ? dayjs(user.lastLogIn).format('D MMM YY h:mm A') : "NA"}
           </Typography>
         </Grid>
         {/* <Grid
