@@ -641,8 +641,8 @@ const JobPerformer = () => {
                           themeSystem="bootstrap5"
                           eventBackgroundColor="red"
                           eventContent={(inf) => (
-                            <Tooltip title={inf.event.extendedProps.jobname}>
-                              {inf.event.extendedProps.activityname}
+                            <Tooltip title={inf.event.extendedProps.activityname}>
+                              {inf.event.extendedProps.jobname}
                             </Tooltip>
                           )}
                           height="68vh"
