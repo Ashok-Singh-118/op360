@@ -793,7 +793,7 @@ export default function ApproveTable({
                                         <Badge
                                           sx={{
                                             "& .MuiBadge-badge": {
-                                              backgroundColor: "#ff9800",
+                                              backgroundColor: "#9c27b0",
                                             },
                                           }}
                                           overlap="circular"
@@ -801,7 +801,7 @@ export default function ApproveTable({
                                             <PersonIcon
                                               sx={{
                                                 fontSize: "0.65rem",
-                                                background: "#29b6f6",
+                                                background: "#9c27b0",
                                                 color: "white",
                                               }}
                                             />
@@ -810,7 +810,7 @@ export default function ApproveTable({
                                           <Avatar
                                             //sizes={10}
                                             sx={{
-                                              bgcolor: "#ff9800",
+                                              bgcolor: "#9c27b0",
                                               fontSize: "0.90rem",
                                               width: "35px",
                                               height: "35px",
