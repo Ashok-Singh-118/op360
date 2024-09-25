@@ -270,7 +270,7 @@ function Login() {
             const updatedLoggedInUser = {
               ...loggedInUser,
               password: confirmPassword,
-              modifiedBy: loggedInUser.userID,
+              // modifiedBy: loggedInUser.userID,
             };
             // updatedLoggedInUser.password = confirmPassword;
             const response = await changeUserPassword(updatedLoggedInUser);
@@ -375,8 +375,12 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleLogin(username, password, urlParams.get("tenant"));
+                      if (e.key === "Enter") {
+                        handleLogin(
+                          username,
+                          password,
+                          urlParams.get("tenant")
+                        );
                       }
                     }}
                   />
@@ -406,16 +410,17 @@ function Login() {
                     onClick={() =>
                       handleLogin(username, password, urlParams.get("tenant"))
                     }
-                   
                     autoFocus
                   >
                     Log In
-                    {loading && <RotatingLines
-                          visible={true}
-                          height="20"
-                          width="20"
-                          strokeWidth="5"
-                        /> }
+                    {loading && (
+                      <RotatingLines
+                        visible={true}
+                        height="20"
+                        width="20"
+                        strokeWidth="5"
+                      />
+                    )}
                   </Button>
                 </form>
                 <Box sx={{ textAlign: "center" }}>
