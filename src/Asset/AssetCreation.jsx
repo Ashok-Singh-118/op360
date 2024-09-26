@@ -1120,7 +1120,7 @@ export default function AssetCreation({
         setDescription("");
         setChildNodeId("");
         setSelectedDept("");
-        setSelectedGroups("");
+        setSelectedGroups([]);
         setSelectedUnit("");
         setSerialNo("");
         setLocation("");
