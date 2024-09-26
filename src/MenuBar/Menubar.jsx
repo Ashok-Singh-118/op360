@@ -45,13 +45,13 @@ import {
   // getCurrentUser,
   getMenuDetails,
   getNotStartedJobsCount,
-  getTasksToReviewCount,
 } from "./MenubarAPI";
 import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
 import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
+import { getAllTaskByTenantId } from "../Task/TaskAPI"
 
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
 const REACT_APP_USERID = process.env.REACT_APP_USERID;
@@ -150,9 +150,27 @@ export default function MiniDrawer({ children }) {
     setAllReportsLength(allReports?.length);
   };
   const taskreviewcount = async () => {
-    const tasksToReviewCount = await getTasksToReviewCount();
+    const data = await getAllTaskByTenantId();
+    
+    const filteredTask =
+      data && data.length > 0
+        ? data.filter(
+            (task) =>
+              task.reviewer ===
+                decryptTokenId(sessionStorage.getItem("username")) &&
+              task.status === "Pending"
+          )
+        : [];
+
+    const tasksToReviewCount = filteredTask.length;
+  
+
+  
     setTaskReviewerBadge(tasksToReviewCount);
   };
+  
+
+
   const activityreviewercount = async () => {
     const details = await getActivitiesToReview(userid);
     let actcount = 0;
