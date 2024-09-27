@@ -53,6 +53,7 @@ import ReactCalendarTimeline from "./Dashboard/ReactCalendarTimeline";
 import { ActivityCarousel } from "./Test Ground/ActivityCarousel";
 import AssetOrUserTableContainer from "./Dashboard/AssetOrUserTableContainer";
 import UserProfile from "./UserProfile/UserProfile";
+import TaskCreationForAdhoc from "./AdhocJob/TaskCreationForAdhoc";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -86,7 +87,7 @@ export default function WrappedRoutes() {
               <Route path="/assetmaster" element={<AssetMasterTest />} />
 
               <Route path="/jobassign" element={<JobAssign />} />
-              <Route path="/addhocjob" element={<OnDemandjobAssignHome />} />
+              <Route path="/addhocjob" element={<TaskCreationForAdhoc />} />
               <Route path="/edittask" element={<TaskFormDialog />} />
               <Route path="/addtask" element={<AddTaskFormDialog />} />
               <Route path="/taskcreation" element={<TaskCreation />} />
