@@ -53,7 +53,9 @@ import ReactCalendarTimeline from "./Dashboard/ReactCalendarTimeline";
 import { ActivityCarousel } from "./Test Ground/ActivityCarousel";
 import AssetOrUserTableContainer from "./Dashboard/AssetOrUserTableContainer";
 import UserProfile from "./UserProfile/UserProfile";
-import TaskCreationForAdhoc from "./AdhocJob/TaskCreationForAdhoc";
+import ConfigureLogbook from "./Logbook Configure/ConfigureLogbook";
+import GridTest from "./Logbook Configure/GridTest";
+import FormComponent from "./Logbook Configure/FormComponent";
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -87,7 +89,7 @@ export default function WrappedRoutes() {
               <Route path="/assetmaster" element={<AssetMasterTest />} />
 
               <Route path="/jobassign" element={<JobAssign />} />
-              <Route path="/addhocjob" element={<TaskCreationForAdhoc />} />
+              <Route path="/addhocjob" element={<OnDemandjobAssignHome />} />
               <Route path="/edittask" element={<TaskFormDialog />} />
               <Route path="/addtask" element={<AddTaskFormDialog />} />
               <Route path="/taskcreation" element={<TaskCreation />} />
@@ -132,6 +134,9 @@ export default function WrappedRoutes() {
               
               <Route path="/ActivityCarousel" element={<ActivityCarousel />} />
               <Route path="/AssetOrUserTableContainer" element={<AssetOrUserTableContainer />} />
+              <Route path="/ConfigureLogbook" element={<ConfigureLogbook />} />
+              <Route path="/GridTest" element={<GridTest />} />
+              <Route path="/FormComponent" element={<FormComponent />} />
 
             </Routes>
           </>

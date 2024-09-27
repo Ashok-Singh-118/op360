@@ -746,6 +746,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       ?.filter(
         (user) =>
           user.userID !== currUser &&
+          user.active &&
           user.allotedPages?.some((pageObj) => {
             return pageObj.page === "Activity Reviewer";
           })
@@ -934,10 +935,12 @@ export default function TaskCreation({ dbTaskDetails }) {
       apiStatus !== null &&
       apiStatus !== undefined &&
       apiStatus !== "" &&
-      apiStatus === 200
+      (apiStatus === 200 || apiStatus === 201)
     ) {
       setTaskDetails(newTask);
-
+      setSnackbarOpen(true);
+      setSnackbarText("Task Save as Draft !");
+      setsnackbarSeverity();
       stepperRef.current.nextCallback();
       setActiveStep(activeStep + 1);
     } else {
@@ -1085,6 +1088,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     setTaskTotalDuration(totalDuration);
 
     console.log("New Json : ", parsed);
+    console.log("Connection for db insert : ", edgesList);
     const apiStatus1 = await handleSaveActivityConnections(edgesList);
     // await handleSaveTask(parsed);
     const apiStatus = await handleSaveTask(parsed);
@@ -1753,13 +1757,15 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
 
     const apiStatus = await handleSaveTask(updatedData);
+
     if (
       apiStatus !== null &&
       apiStatus !== undefined &&
       apiStatus !== "" &&
-      apiStatus === 200
+      (apiStatus === 200 || apiStatus === 201)
     ) {
       // setTaskDetails({ ...taskDetails, status: "Pending" });
+      console.log("Approval Sented Successfully");
       setSnackbarOpen(true);
       setSnackbarText("Approval Sented Successfully");
       setsnackbarSeverity("success");
@@ -2836,7 +2842,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <Fieldset
                           className="fieldSetStyle"
                           style={{ marginTop: "0.5rem" }}
-                          legend="Buffer"
+                          legend="Buffer(minutes)"
                         >
                           <div className="flex-auto">
                             <InputNumber
