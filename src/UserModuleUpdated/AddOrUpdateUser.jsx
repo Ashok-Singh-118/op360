@@ -992,7 +992,7 @@ export default function AddOrUpdateUser() {
         const selectedUserIds = selectedUsersToMerge.map((user) => {
           return user.userID;
         });
-        const mergeSuccess = saveMergedGroups(
+        const mergeSuccess = await saveMergedGroups(
           trimmedGroup.groupID,
           selectedUserIds
         );

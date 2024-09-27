@@ -507,7 +507,7 @@ export const saveMergedGroups = async (groupID, userIdList) => {
 
     console.log("Created Object for mergeData : ", mergeData);
     const response = await axios.post(
-      `${User_API}/users/mergeGroups/`,
+      `${User_API}/users/mergeGroups`,
       mergeData,
       {
         headers: {
@@ -530,7 +530,7 @@ export const saveMergedGroups = async (groupID, userIdList) => {
       return true;
     }
   } catch (error) {
-    console.error("Error fetching Approver List:", error);
+    console.error("Error merging Group:", error);
     // return null;
   }
 };
