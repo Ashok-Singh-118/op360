@@ -600,7 +600,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
             xs={3}
           >
             <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" ,alignItems:"center",display:"grid",justifyContent:"start"}}>
-              <Chip label="Account Owner" icon={<AccountCircleIcon/>}></Chip>
+              <Chip label="User Name" icon={<AccountCircleIcon/>}></Chip>
              
             </Typography>
           </Grid>
