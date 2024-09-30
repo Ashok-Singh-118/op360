@@ -133,7 +133,7 @@ export default function TaskMaster() {
   const fetchAllotedPages = async () => {
     await extendTokenExpiration();
     const allotedPages = await fetchAllotedPagesByUserId();
-    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+    if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
   };
   useEffect(() => {
     const fetchAllTasks = async () => {
