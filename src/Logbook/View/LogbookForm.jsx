@@ -296,6 +296,47 @@ const onTextChange = async (
     }));
   }
 
+  if (elem.dependentFields) {
+    elem.dependentFields.map(async (item, index) => {
+      if (item.depExpressionLogic) {
+        const sql = await findSQL(
+          item.depExpressionLogic,
+          item,
+          updatedGridDataTest
+        );
+        const sqlres =
+          item.fieldType === "Dropdown"
+            ? await getQueryResult(sql)
+            : await getQueryResultForGlobalCellUpdate(sql);
+        // if (sqlres === null) {
+        //   console.log("fieldType", item.fieldType);
+        //   console.log("sql", sql);
+        //   console.log("sqlres", sqlres);
+        // }
+        updatedGridDataTest = updatedGridDataTest.map((i) => ({
+          ...i,
+          cellData: i.cellData.map((cell) => {
+            if (cell.cellId === item.cellId) {
+              if (item.fieldType === "Dropdown") {
+                return {
+                  ...cell,
+                  dropDownFields: sqlres,
+                };
+              } else {
+                return {
+                  ...cell,
+                  value: sqlres === null ? " " : Object.values(sqlres)[0],
+                };
+              }
+            }
+            return cell;
+          }),
+        }));
+        setGridDataTest(updatedGridDataTest);
+      }
+    });
+  }
+
   if (
     elem.disableExpressionLogic &&
     elem.disableExpressionLogic.trim().length > 0
