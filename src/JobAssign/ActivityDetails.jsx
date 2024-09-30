@@ -1441,6 +1441,7 @@ const handleFilterChange=(row,index,radioValue)=>
                         // id="demo-simple-select"
                         value={row.groupOrDeptName}
                         label="UserGroups"
+                        open={false}
                         // onChange={(event) => {
                         //   handleGroupChange(event, row, index);
                         // }}
