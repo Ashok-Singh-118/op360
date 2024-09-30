@@ -305,36 +305,28 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
       }
 
 
-      export function calculateTotalDuration(activityList)
-      {
-        console.log('calculateTotalDuration() called')
-        const sequenceDurationMap = activityList?.reduce((acc, activity) => {
-            const { sequence, duration } = activity;
-            if (!acc[sequence] || acc[sequence] < duration) {
-              acc[sequence] = duration;
-            }
-            return acc;
-          }, {});
+      export function calculateTotalDuration(activityList) {
+        console.log('calculateTotalDuration() called');
       
-          const total_activity_duration = Object.values(sequenceDurationMap).reduce(
-            (sum, duration) => sum + duration,
-            0
-          );
-          console.log("Task Total Duration : ", total_activity_duration);
-          // let total_activity_duration = 0;
-          // currentAssetData?.activityList?.forEach((item) => {
-          //   total_activity_duration += item.duration;
-          // });
-          console.log("Total Activity Duration : ", total_activity_duration);
-          const bufferTotal = activityList.reduce((accumulator, activity) => {
-            return accumulator + (activity.buffer || 0); // Add buffer, defaulting to 0 if it's not present
-          }, 0);
-          
-          console.log("Total Buffer Time: ", bufferTotal);
-          
-          return total_activity_duration+bufferTotal
-
+        // Step 1: Calculate the total duration for each sequence
+        const sequenceDurationMap = activityList.reduce((acc, activity) => {
+          const { sequence, duration, buffer } = activity;
+          const totalDuration = duration + buffer; // Add buffer to duration directly
+          acc[sequence] = Math.max(acc[sequence] || 0, totalDuration); // Track the highest duration for the sequence
+          return acc;
+        }, {});
+      
+        // Step 2: Sum up the highest durations for all sequences
+        const total_activity_duration = Object.values(sequenceDurationMap).reduce(
+          (sum, duration) => sum + duration,
+          0
+        );
+      
+        console.log("Task Total Duration (with buffers):", total_activity_duration);
+      
+        return total_activity_duration;
       }
+      
 
      export function createTask(
         creationTime,

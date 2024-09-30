@@ -16,7 +16,7 @@ import { Toast } from "primereact/toast";
 import { Message } from "primereact/message";
 import { useNavigate } from "react-router-dom";
 import { decryptTokenId } from "../helper/AuthService";
-import { changeUserPassword, checkOldPassword, getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
+import { changeUserPassword, checkOldPassword, getTenantID, getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
 import { createUser, getCurrentUser } from "../UserModuleUpdated/helper";
 import { FloatLabel } from "primereact/floatlabel";
 import { TabContext, TabPanel } from '@mui/lab';
@@ -121,7 +121,7 @@ export default function UserProfile() {
                   
                   setTimeout(()=>
                   {
-                    navigate('/')
+                    navigate(`/?tenant=${getTenantID()}`)
                     setValue("1")
                   },1000)
                   
