@@ -85,6 +85,7 @@ import {
   fetchAllUsers,
   getAllGroupDetails,
 } from "../UserModuleUpdated/UsermoduleApi";
+import { calculateTotalDuration } from "../JobAssign/helper";
 
 const useStyles = makeStyles((theme) => ({
   errorOutline: {
@@ -1071,24 +1072,33 @@ export default function TaskCreation({ dbTaskDetails }) {
       activityList: updatedActivityList,
     };
 
-    const sequenceDurationMap = updatedActivityList.reduce((acc, activity) => {
-      const { sequence, duration } = activity;
-      if (!acc[sequence] || acc[sequence] < duration) {
-        acc[sequence] = duration;
-      }
-      return acc;
-    }, {});
+    // const sequenceDurationMap = updatedActivityList.reduce((acc, activity) => {
+    //   const { sequence, duration } = activity;
+    //   if (!acc[sequence] || acc[sequence] < duration) {
+    //     acc[sequence] = duration;
+    //   }
+    //   return acc;
+    // }, {});
 
-    const totalDuration = Object.values(sequenceDurationMap).reduce(
-      (sum, duration) => sum + duration,
-      0
-    );
+    // const totalDuration = Object.values(sequenceDurationMap).reduce(
+    //   (sum, duration) => sum + duration,
+    //   0
+    // );
+
+    const totalDuration=calculateTotalDuration(updatedActivityList);
     console.log("Task Total Duration : ", totalDuration);
 
     setTaskTotalDuration(totalDuration);
 
     console.log("New Json : ", parsed);
     console.log("Connection for db insert : ", edgesList);
+    if(edgesList.length===0){
+      edgesList =[{taskId: null,
+        sourceId:null,
+        source: null,
+        targetId: null,
+        target: null}]
+    }
     const apiStatus1 = await handleSaveActivityConnections(edgesList);
     // await handleSaveTask(parsed);
     const apiStatus = await handleSaveTask(parsed);
@@ -2200,7 +2210,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                       </div>
                       <div className="flex pt-4 justify-content-end">
                         <Button
-                          disabled={isTaskNameMatched}
+                          disabled={isTaskNameMatched }
                           label={
                             dbTaskDetails?.status === "Published" ||
                             dbTaskDetails?.status === "Pending"
@@ -2293,6 +2303,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           size="small"
                           icon="pi pi-arrow-right"
                           rounded
+                          disabled={nodes.length===0}
                           iconPos="right"
                           onClick={handleSaveDraftActivity}
                           //onClick={() => stepperRef.current.nextCallback()}
