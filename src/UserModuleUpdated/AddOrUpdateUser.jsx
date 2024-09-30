@@ -266,7 +266,7 @@ export default function AddOrUpdateUser() {
       userDetails.userID.length === 0 ||
       userDetails.userName.length === 0 ||
       (userDetails.phone.toString().length > 0 &&
-        userDetails.phone.toString().length !== 10) ||
+        userDetails.phone.toString().length !== 10) || //if the phone number is given then it must contain 10 digits or no digit at all 
       !userDetails.department ||
       !userDetails.group ||
       userDetails.group.length === 0 ||
