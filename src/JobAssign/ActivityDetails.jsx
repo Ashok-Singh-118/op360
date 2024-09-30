@@ -1193,8 +1193,8 @@ const handleFilterChange=(row,index,radioValue)=>
   
   <Tooltip 
     title={
-      `Duration (minutes) : ${row.duration}` + 
-      (row.buffer === 0 ? "" : ` | Buffer (minutes) : ${row.buffer}`)
+      // `Duration (minutes) : ${row.duration}` + 
+      (row.buffer === 0 ? "" : `Buffer (minutes) : ${row.buffer}`)
     } 
     placement="top-start"
   >
