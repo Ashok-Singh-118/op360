@@ -293,17 +293,19 @@ export default function ReportConfigurator() {
     // await window.location.reload();
     // setShowReportConfig(true);
     fetchUserWiseReport();
-    await resetAllStates();
-    if (data.status === 200) {
-      handleClick();
-      setSnackbarText(`${data.data}`);
-      setsnackbarSeverity("success");
-      return;
-    } else {
-      handleClick();
-      setSnackbarText(`${data.data}`);
-      setsnackbarSeverity("error");
-      return;
+    if (showReportConfigWithData) {
+      await resetAllStates();
+      if (data.status === 200) {
+        handleClick();
+        setSnackbarText(`${data.data}`);
+        setsnackbarSeverity("success");
+        return;
+      } else {
+        handleClick();
+        setSnackbarText(`${data.data}`);
+        setsnackbarSeverity("error");
+        return;
+      }
     }
   };
 
