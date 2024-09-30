@@ -49,6 +49,8 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTip';
 import { PrivacyTip } from "@mui/icons-material";
 import TimelapseIcon from '@mui/icons-material/Timelapse';
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
+import WatchLaterIcon from '@mui/icons-material/WatchLater';
 
 
 
@@ -1185,9 +1187,30 @@ const handleFilterChange=(row,index,radioValue)=>
                 key={index + 1}
                 //   {row.cellId}
               >
-                <StyledTableCell align="center" component="th" scope="row">
-                  {row.sequence}
-                </StyledTableCell>
+              <StyledTableCell align="center" component="th" scope="row">
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+  <span style={{ fontWeight: "bold" }}>{row.sequence}</span> {/* Bold sequence */}
+  
+  <Tooltip 
+    title={
+      `Duration (minutes) : ${row.duration}` + 
+      (row.buffer === 0 ? "" : ` | Buffer (minutes) : ${row.buffer}`)
+    } 
+    placement="top-start"
+  >
+    <Chip 
+      size="small"
+      color="info"
+      icon={<WatchLaterIcon />}
+      label={row.duration}
+    />
+  </Tooltip>
+</div>
+
+  
+</StyledTableCell>
+
+
                 <StyledTableCell align="center">
                   {row.activityName}
                 </StyledTableCell>

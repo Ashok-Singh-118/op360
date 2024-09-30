@@ -106,6 +106,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
           // onChange={handleInputChange}
           // onBlur={() => onCellValueChange(col)}
           required={true}
+          error={Number(repeatInterval)===0 && Number(repeatMinute)===0 && Number(repeatHour)===0 }
           InputProps={{
             inputProps: {
               max: "9999999999999",
@@ -113,6 +114,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
             },
           }}
         />
+        {/* {(repeatInterval==="0" && repeatMinute==="0" && repeatHour==="0")+"helo"+typeof(repeatInterval)} */}
       </Grid>
 
       <Grid item xs={4}>
@@ -121,6 +123,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
           label="Hour"
           type="number" // Use type "text" to allow input of numbers and decimals
           value={repeatHour}
+          error={Number(repeatInterval)===0 && Number(repeatMinute)===0 && Number(repeatHour)===0 }
           // value={elem.numVal ? elem.numVal : ""}
           // onChange={e=>setRepeatHour(e.target.value)}
           onChange={handleHourChange}
@@ -141,6 +144,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
           label="Minutes"
           type="number" // Use type "text" to allow input of numbers and decimals
           value={repeatMinute}
+          error={Number(repeatInterval)===0 && Number(repeatMinute)===0 && Number(repeatHour)===0 }
           // value={elem.numVal ? elem.numVal : ""}
           //  onChange={e=>setRepeatMinute(e.target.value)}
           onChange={handleMinuteChange}

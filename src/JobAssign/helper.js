@@ -82,7 +82,10 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
     const newList = activityList.map(obj => {
         let startTime;
         let endTime;
-        let bufferDuration = obj.duration + obj.buffer;
+        // let bufferDuration = obj.duration + obj.buffer;
+
+        const activityDuration=obj.duration;
+        const bufferDuration=obj.buffer
     
         // If the sequence has already been processed, use its start and end times
         if (sequenceStartTimes[obj.sequence]) {
@@ -94,15 +97,16 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
         }
     
         // Calculate the end time for the current activity
-        let calculatedEndTime = dayjs(startTime).add(bufferDuration, 'minute');
+        const calculatedStartTime=dayjs(startTime).add(bufferDuration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ')
+        let calculatedEndTime = dayjs(calculatedStartTime).add(activityDuration, 'minute');
     
         // Apply skipping logic based on weekdays
         if (weekdays === "5") {
             // Skip weekends (Saturday and Sunday)
-            calculatedEndTime = skipWeekends(startTime, bufferDuration);
+            calculatedEndTime = skipWeekends(calculatedStartTime, activityDuration);
         } else if (weekdays === "6") {
             // Skip only Sundays
-            calculatedEndTime = skipSundays(startTime, bufferDuration);
+            calculatedEndTime = skipSundays(calculatedStartTime, activityDuration);
         }
     
         endTime = calculatedEndTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
@@ -128,7 +132,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
             obj.yPos || null,
             obj.performer || "",
             obj.approver || "",
-            startTime,
+            calculatedStartTime,
             endTime,
             obj.actualActivityStartTime || null,
             obj.actualActivityEndTime || null,

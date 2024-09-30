@@ -176,6 +176,8 @@ const JobAssign = () => {
   const [validationForActivityDetails, setValidationForActivityDetails] =
     useState(false);
 
+    // const [validationsForRepeatJob,setValidationsForRepeatJob]=useState(false);
+
   //For event Modal Click
   const [eventModalClick, setEventModalClick] = useState(false);
   const [eventJobDetails, setEventJobDetails] = useState({});
@@ -239,6 +241,7 @@ const JobAssign = () => {
 
     setValidationForJobDetailsForModal(false);
     setValidationForActivityDetails(false);
+    // setValidationsForRepeatJob(false);
     setIsSaveDisabled(false);
   };
 
@@ -1170,7 +1173,7 @@ const JobAssign = () => {
      finalRepeatableJobsArray = finalRepeatableJobsArray.map((job,index) => {
       // Clone the job object to avoid mutation
       const copyJob = { ...job };
-      copyJob.jobName=copyJob.jobName+"_"+(index+1)+"/"+finalRepeatableJobsArray.length
+      // copyJob.jobName=copyJob.jobName+"_"+(index+1)+"/"+finalRepeatableJobsArray.length
 
     
       // Convert scheduledJobEndTime to a Day.js object if it is not already
@@ -1209,6 +1212,11 @@ const JobAssign = () => {
     //   return false;
     // }
     finalRepeatableJobsArray.unshift(finalJob);
+    finalRepeatableJobsArray = finalRepeatableJobsArray.map((job,index) => {
+    const copyJob = { ...job };
+    copyJob.jobName=copyJob.jobName+"_"+(index+1)+"/"+finalRepeatableJobsArray.length
+    return copyJob;
+    })
     //ask what happens if the user selects a repeat till that doesn't meet the target date to feed all the activities
     //whether i would create until that last activity of the job
     //whether i would discard that job
@@ -1563,6 +1571,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
   const handleSave = async () => {
     console.log("handleSave() called");
     setIsSaveDisabled(true);
+    // setValidationsForRepeatJob(false)
     console.log("Current Repeat Till Date ", repeatJobDate);
 
     if (dayjs().isAfter(fromdate)) {
@@ -1596,6 +1605,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
         setSeverityText("Please select repeat interval");
         setSeverityType("error");
         setSnackbarOpen(true);
+        // setValidationsForRepeatJob(true)
         setIsSaveDisabled(false);
         return;
       }
@@ -2449,8 +2459,13 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                     title="Repeat ?"
                                     value={isRepeatChecked}
                                     checked={isRepeatChecked}
-                                    onChange={(e) =>
+                                    onChange={(e) =>{
                                       setIsRepeatChecked(!isRepeatChecked)
+                                      // if(isRepeatChecked)
+                                      // {
+                                      //   setIsSaveDisabled(false)
+                                      // }
+                                    }
                                     }
                                   />
                                 </Grid>
@@ -2467,6 +2482,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                     setRepeatMinute={setRepeatMinute}
                                     currentTotalActivityDuration={currentTotalActivityDuration}
                                     weekdays={weekdays}
+                                    // validationsForRepeatJob={validationsForRepeatJob}
                                   />
                                 )}
                               </Container>
@@ -2492,7 +2508,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                               variant="contained"
                               color="success"
                               onClick={handleSave}
-                              disabled={isSaveDisabled}
+                              disabled={isSaveDisabled || (isRepeatChecked && Number(repeatInterval)===0 && Number(repeatMinute)===0 && Number(repeatHour)===0 )}
                             >
                               Save
                             </Button>
