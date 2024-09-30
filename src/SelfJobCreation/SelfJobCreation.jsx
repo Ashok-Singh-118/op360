@@ -389,15 +389,16 @@ export default function SelfJobCreation() {
     let userList = await fetchAllUsers();
     console.log("User List from API : ", userList);
     if (userList) {
-      setAllUsersData(userList);
+      const activeUsers=userList.filter(user=>user.active)
+      setAllUsersData(activeUsers);
     }
 
     if (userList) {
       let approverList = [];
-      userList.forEach((user) => {
+      userList.filter(user=>user.active).forEach((user) => {
         if (
           user.allotedPages.some(
-            (data) => data.page.toLowerCase() === "job reviewer"
+            (data) => data.page.toLowerCase() === "job reviewer" 
           )
         )
           approverList.push(

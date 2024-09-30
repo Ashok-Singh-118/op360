@@ -40,7 +40,7 @@ const getTenantID=()=>
 };
   
   
-   export const fetchAllUsers = async () => {//ask sreepriya to change the import
+    const fetchAllUsers = async () => {//ask sreepriya to change the import
     try {
       const response = await axios.get(`${User_API}/usermodule/allusersbytenantid/${getTenantID()}`, {
         headers: {
@@ -102,7 +102,7 @@ const getTenantID=()=>
   // }
 
 
-  export const getAllGroupDetails= async () => { //ask ashok to change the import
+   const getAllGroupDetails= async () => { //ask ashok to change the import
       try {
         const response = await axios.get(`${User_API}/usermodule/getallgroupdetails/${getTenantID()}`,
          {
@@ -192,7 +192,7 @@ const getTenantID=()=>
     }
 
 
-    export const fetchAllPageDetails= async () => {//ask tredipta to change the import 
+     const fetchAllPageDetails= async () => {//ask tredipta to change the import 
       try {
         const response = await axios.get(`${User_API}/usermodule/getallpagedetails`,
          {

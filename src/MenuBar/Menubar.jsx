@@ -38,7 +38,7 @@ import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
 import { Container } from "react-bootstrap";
 import { Badge } from "primereact/badge";
 import { Badge as MuiBadge } from "@mui/material";
-import MobileMenubar from "./MobileMenubar"
+import MobileMenubar from "./MobileMenubar";
 import {
   getActivityStatusCount,
   // getCurrentUser,
@@ -46,7 +46,10 @@ import {
   getMenuDetails,
   getNotStartedJobsCount,
 } from "./MenubarAPI";
-import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
+import {
+  getTenantID,
+  getUserDetailsByUserID,
+} from "../UserModuleUpdated/UsermoduleApi";
 import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
@@ -213,14 +216,14 @@ export default function MiniDrawer({ children }) {
   //Functions
   const fetchUserDetailsByUserId = async () => {
     // const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
-    const userid = getCurrentUser()
-    console.log("userid",userid)
+    const userid = getCurrentUser();
+    console.log("userid", userid);
     const userdetails = await getUserDetailsByUserID(userid);
     if (!userdetails) {
       console.error("No data returned from getUserDetailsByUserID.");
       return null;
-  }
-  
+    }
+
     const currentuser = userdetails.userName;
     if (!currentuser) {
       sessionStorage.clear(); // Clear the sessionStorage information
@@ -236,10 +239,10 @@ export default function MiniDrawer({ children }) {
     if (!responsedata) {
       console.error("No data returned from getUserDetailsByUserID.");
       return null;
-  }
-  
+    }
+
     const responseUserGroupName = responsedata.group;
-    
+
     let groups = "";
     responseUserGroupName.forEach((group) => {
       groups += group.groupName + ","; // Concatenate group names with a comma
@@ -528,11 +531,11 @@ export default function MiniDrawer({ children }) {
       <Box sx={{ marginTop: isMobile ? "0" : "-45px", zIndex: "300" }}>
         <CssBaseline />
 
-        <AppBar position="fixed" open={open} sx={{ zIndex: 500,
-          background: "none",
-          boxShadow:
-            "none",
-        }}>
+        <AppBar
+          position="fixed"
+          open={open}
+          sx={{ zIndex: 500, background: "none", boxShadow: "none" }}
+        >
           {isMobile && (
             <Toolbar>
               <IconButton
@@ -723,8 +726,9 @@ export default function MiniDrawer({ children }) {
                           disabled={!open}
                           size="small"
                           onClick={() => {
+                            const tenant = getTenantID();
                             handleLogout();
-                            navigate("/");
+                            navigate(`/?tenant=${tenant}`);
                           }}
                           startIcon={<LogoutIcon />}
                           variant="outlined"
@@ -750,10 +754,7 @@ export default function MiniDrawer({ children }) {
             </div>
           </Drawer>
         )}
-        {isMobile &&
-        <MobileMenubar/>
-        
-        }
+        {isMobile && <MobileMenubar />}
         <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
           <DrawerHeader />
           {children}

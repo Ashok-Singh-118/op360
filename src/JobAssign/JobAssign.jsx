@@ -66,17 +66,13 @@ import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 import { duration } from "moment/moment";
-import {
-  
-  getAllGroupDetails,
-  getAllUserGroupsData,
-} from "../Admin/UserModuleAPi";
+
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 import EmailJobAssign from "../Email Template/EmailJobAssign";
 import ReactDOMServer from "react-dom/server";
 import { adjustForWeekdays, createJobDetails, createTask, createUserDropdown, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
-import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
+import { fetchAllUsers, getAllGroupDetails } from "../UserModuleUpdated/UsermoduleApi";
 
 import DangerousIcon from '@mui/icons-material/Dangerous';
 
@@ -318,15 +314,16 @@ const JobAssign = () => {
     const userList = await fetchAllUsers();
     console.log("User List from API : ", userList);
     if (userList) {
-      setAllUsersData(userList);
+      const activeUsers=userList.filter(user=>user.active)
+      setAllUsersData(activeUsers);
     }
 
     if (userList) {
       let approverList = [];
-      userList?.forEach((user) => {
+      userList.filter(user=>user.active).forEach((user) => {
         if (
           user.allotedPages.some(
-            (data) => data?.page?.toLowerCase() === "job reviewer"
+            (data) => data?.page?.toLowerCase() === "job reviewer" 
           )
         )
           approverList.push(
@@ -340,8 +337,12 @@ const JobAssign = () => {
   };
   const fetchAllUserGroupData = async () => {
     let allgroup_data = await getAllGroupDetails();
+    if(allgroup_data)
+    {
+    allgroup_data=allgroup_data.filter(group=>group.active)
     console.log("All User Group Details Data : ", allgroup_data);
     setAllGroupedUsersData(allgroup_data);
+    }
   };
 
   const fetchAllJobs = async () => {

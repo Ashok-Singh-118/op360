@@ -992,7 +992,7 @@ export default function AddOrUpdateUser() {
         const selectedUserIds = selectedUsersToMerge.map((user) => {
           return user.userID;
         });
-        const mergeSuccess = saveMergedGroups(
+        const mergeSuccess = await saveMergedGroups(
           trimmedGroup.groupID,
           selectedUserIds
         );
@@ -2172,6 +2172,7 @@ export default function AddOrUpdateUser() {
                       (item) => item.page
                     )}
                     onChange={(e) => {
+                      console.log("e.value : ",e.value)
                       setUserDetails((prevState) => {
                         const updatedDetails = {
                           ...prevState,
@@ -2189,7 +2190,8 @@ export default function AddOrUpdateUser() {
                         ];
                     
                         // Check if the selected workflow home page has changed
-                        if (prevState.workFlowHomePage !== e.value) {
+                        const allotedPagesArray=e.value
+                        if (!allotedPagesArray.includes(prevState.workFlowHomePage)) {
                           return {
                             ...updatedDetails,
                             allotedPages: newAllottedPages,

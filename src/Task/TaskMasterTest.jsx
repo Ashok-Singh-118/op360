@@ -627,7 +627,7 @@ export default function TaskMaster() {
         {rowData?.remarks ? (
           <Badge
             badgeContent={
-              <Tooltip title={rowData?.remarks} placement="top">
+              <Tooltip title={`Remarks : ${rowData?.remarks}`} placement="top">
                 <InfoOutlinedIcon className="iconStyle" />
               </Tooltip>
             }
@@ -686,17 +686,23 @@ export default function TaskMaster() {
   const taskNameTemplate = (rowData) => {
     return (
       <>
-        <Badge
-          badgeContent={
-            <Tooltip title={rowData.description} placement="top">
-              <InfoOutlinedIcon className="iconStyle" />
+        {rowData?.description ? (
+          <Badge
+            badgeContent={
+              <Tooltip title={rowData.description} placement="top">
+                <InfoOutlinedIcon className="iconStyle" />
+              </Tooltip>
+            }
+          >
+            <Tooltip title={rowData.taskId} placement="top">
+              <Typography>{rowData.taskName}</Typography>
             </Tooltip>
-          }
-        >
+          </Badge>
+        ) : (
           <Tooltip title={rowData.taskId} placement="top">
             <Typography>{rowData.taskName}</Typography>
           </Tooltip>
-        </Badge>
+        )}
       </>
     );
   };
@@ -1018,13 +1024,19 @@ export default function TaskMaster() {
     const success = await deleteATask(taskForDelete);
 
     console.log("delete status ", success);
-    if (success?.status === 200) {
+    if (success?.status === 200 || success?.status === 201) {
+      console.log(
+        "after Del : ",
+        values.filter((task) => task.taskId !== taskForDelete?.taskId)
+      );
+      setAllTasks(
+        allTasks.filter((task) => task.taskId !== taskForDelete?.taskId)
+      );
+      setValues(values.filter((task) => task.taskId !== taskForDelete?.taskId));
+      setDelOpen(false);
       setsnackbarSeverity();
       setSnackbarText("Task Deleted Successfully");
       setSnackbarOpen(true);
-
-      setDelOpen(false);
-      setValues(values.filter((task) => task.taskId !== taskForDelete?.taskId));
     } else {
       setsnackbarSeverity("error");
       setSnackbarText("Failed To Delete");

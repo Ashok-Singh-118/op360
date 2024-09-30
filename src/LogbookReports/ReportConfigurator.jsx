@@ -198,7 +198,7 @@ export default function ReportConfigurator() {
   // }, [reportName, reportData, selectedUsers, selectedCells]);
 
   const saveLogbookConfig = async () => {
-    if (!reportName) {
+    if (!reportName || reportName.trim() === "") {
       handleClick();
       setSnackbarText(`ReportName Cells must be selected !`);
       setsnackbarSeverity("error");

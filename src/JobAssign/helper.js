@@ -377,7 +377,8 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
         priority,
         groupId,
         weekdays,
-        jobStatus
+        jobStatus,
+        adhoc
       ) {
         return {
           task: task || null,
@@ -394,6 +395,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
           groupId: groupId || null,
           weekdays: weekdays || null, //remember in the pojo itself the weekdays is set to 5
           jobStatus: "Not Started", //By default every new job create will have a default status of Not Started
+          adhoc:adhoc || false
         };
       }
 

@@ -275,21 +275,21 @@ function Login() {
             // updatedLoggedInUser.password = confirmPassword;
             const response = await changeUserPassword(updatedLoggedInUser);
             if (response) {
-              // navigate("/");
-              const allPages = await fetchAllPageDetails();
-              const requiredPage = allPages?.find(
-                (data) =>
-                  data.aliasName.toLowerCase() ===
-                  loggedInUser.workFlowHomePage.toLowerCase()
-              )?.pageUrl;
-              // if (requiredPage) navigate(requiredPage);
-              if (requiredPage || requiredPage !== "") {
-                navigate(requiredPage);
-              } else {
-                handleClick();
-                setSnackbarText("Error !");
-                setsnackbarSeverity("error");
-              }
+              navigate(`/?tenant=${updatedLoggedInUser.tenantId}`);
+              // const allPages = await fetchAllPageDetails();
+              // const requiredPage = allPages?.find(
+              //   (data) =>
+              //     data.aliasName.toLowerCase() ===
+              //     loggedInUser.workFlowHomePage.toLowerCase()
+              // )?.pageUrl;
+              // // if (requiredPage) navigate(requiredPage);
+              // if (requiredPage || requiredPage !== "") {
+              //   navigate(requiredPage);
+              // } else {
+              //   handleClick();
+              //   setSnackbarText("Error !");
+              //   setsnackbarSeverity("error");
+              // }
             } else {
               handleClick();
               setSnackbarText("Error Changing password");
