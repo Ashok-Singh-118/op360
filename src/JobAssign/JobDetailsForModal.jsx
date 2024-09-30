@@ -1133,8 +1133,8 @@ const JobDetailForModal = ({
                   key={index}
                   value={itm}
                   component={motion.div}
-                  whileHover={{ scale: 1.1, originX: 0 }}
-                  transition={{ type: "spring", stiffness: 300 }}
+                  // whileHover={{ scale: 1.1, originX: 0 }}
+                  // transition={{ type: "spring", stiffness: 300 }}
                   style={{ color: itm.toLowerCase() === "critical" ? "#B80000" : itm.toLowerCase()==="normal"?"#610C9F":"#1B3C73" ,fontWeight:"bold"}} 
                 >
                   {itm}

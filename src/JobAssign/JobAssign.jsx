@@ -1157,7 +1157,7 @@ const JobAssign = () => {
         let currentnewJob = await createNewJob(
           futureJobStartTime,
           futureJobStopTime,
-          jobcount
+          // jobcount
         );
         console.log("Current new Job : ", currentnewJob);
         finalRepeatableJobsArray.push(currentnewJob);
@@ -1167,9 +1167,11 @@ const JobAssign = () => {
       //}
     }
 
-     finalRepeatableJobsArray = finalRepeatableJobsArray.map((job) => {
+     finalRepeatableJobsArray = finalRepeatableJobsArray.map((job,index) => {
       // Clone the job object to avoid mutation
       const copyJob = { ...job };
+      copyJob.jobName=copyJob.jobName+"_"+(index+1)+"/"+finalRepeatableJobsArray.length
+
     
       // Convert scheduledJobEndTime to a Day.js object if it is not already
       // const jobStop = dayjs(copyJob.scheduledJobEndTime);
@@ -1405,7 +1407,7 @@ const JobAssign = () => {
   const createNewJob = async (
     futureJobStartTime,
     futureJobStopTime,
-    jobcount
+    // jobcount
   ) => {
     console.log('Current Final Job in createNewJob', finalJob)
     console.log(
@@ -1423,7 +1425,7 @@ const JobAssign = () => {
       "YYYY-MM-DDTHH:mm:ss.SSSZ"
     );
     copyJob.jobID = "J" + dayjs().format("YYYYMMDDTHHmmssSSS");
-    copyJob.jobName = copyJob.jobName + "_" + jobcount; //*since  the jobname should be unique
+    // copyJob.jobName = copyJob.jobName + "_" + jobcount; //*since  the jobname should be unique
     console.log(
       "copyJob after just changing the main start and stop : ",
       copyJob
@@ -2464,6 +2466,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                     repeatMinute={repeatMinute}
                                     setRepeatMinute={setRepeatMinute}
                                     currentTotalActivityDuration={currentTotalActivityDuration}
+                                    weekdays={weekdays}
                                   />
                                 )}
                               </Container>

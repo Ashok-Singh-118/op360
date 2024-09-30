@@ -11,7 +11,7 @@ import TimelapseIcon from '@mui/icons-material/Timelapse';
 
 
 const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
-,repeatMinute,setRepeatMinute,currentTotalActivityDuration
+,repeatMinute,setRepeatMinute,currentTotalActivityDuration,weekdays
 }
 ) => {
    //const [date, setDate] = useState(dayjs());
@@ -68,10 +68,27 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
           alignItems: "center",
           marginTop: "10px",
         }}>
-        <Chip
+       <Chip
   label="Repeat Interval"
-  icon={<ScheduleIcon />}
+  icon={
+    <div style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
+      <ScheduleIcon />
+      {weekdays === "6" ? (
+        <div style={{fontWeight:"bold"}}>
+         ( Excluding Sunday )
+        </div>
+      ) : weekdays === "5" ? (
+        <div style={{fontWeight:"bold"}}>
+         ( Excluding Sat-Sun )
+        </div>
+      ) : (
+        ""
+      )}
+    </div>
+  }
+  
 />
+
         <div>
           <Chip  sx={{fontWeight:"bold"}} color="info" icon={<TimelapseIcon/>} label={`Task Duration: ${formatDuration(currentTotalActivityDuration)}`}></Chip>
         </div>
@@ -158,7 +175,11 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
           />
         </LocalizationProvider> */}
         <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={repeatJobDate}  onChange={(e) => setRepeatJobDate(e.value)} minDate={new Date(fromdate)} showTime hourFormat="12" 
-         />
+          disabledDays={
+            weekdays === "5" ? [0, 6] : 
+            weekdays === "6" ? [0] : 
+            []
+          }/>
       </Grid>
     </Grid>
   );

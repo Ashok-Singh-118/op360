@@ -113,9 +113,9 @@
             {displayedOptions?.length > 0 &&
                             displayedOptions.map((itm, index) => (
                             <MenuItem key={index} value={itm.userValue}
-                            component={motion.div}
-                            whileHover={{ scale: 1.1, originX: 0 }}
-                            transition={{ type: "spring", stiffness: 300 }}
+                            // component={motion.div}
+                            // whileHover={{ scale: 1.1, originX: 0 }}
+                            // transition={{ type: "spring", stiffness: 300 }}
                             >
                                 <span style={{ fontWeight: "bold" }}>
                                 {itm.userName}
