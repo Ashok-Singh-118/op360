@@ -312,10 +312,10 @@ export default function ReportConfigurator() {
   const fetchUser = async () => {
     const data = await fetchAllUsers();
     console.log("fetchUser : ", data);
-    const user = data.find((user) => user.userID === creator);
+    // const user = data.find((user) => user.userID === creator);
+    // const usersData = data.filter((user) => user.userID !== creator);
     // setSelectedUsers(user);
-    setSelectedUsers(user);
-    console.log("creator details : ", user);
+    // console.log("creator details : ", user);
     setuser(data);
   };
 
@@ -797,59 +797,6 @@ export default function ReportConfigurator() {
                       ))}
                   </DataTable>
                 )}
-                {/* <Dialog
-                  header="User Information"
-                  visible={dialogVisible}
-                  style={{ width: "75vw" }}
-                  maximizable
-                  modal
-                  contentStyle={{ height: "300px" }}
-                  onHide={() => setDialogVisible(false)}
-                  footer={() => {
-                    return (
-                      <Button
-                        label="Ok"
-                        icon="pi pi-check"
-                        onClick={() => {
-                          setDialogVisible(false);
-                          console.log("selectedUsers: ", selectedUsers);
-                          updateSharedUsers(
-                            reportName,
-                            selectedUsers.map((user) => user.userID).join(",")
-                          );
-                        }}
-                      />
-                    );
-                  }}
-                >
-                  <DataTable
-                    value={User}
-                    selectionMode={"checkbox"}
-                    selection={selectedUsers}
-                    onSelectionChange={(e) => {
-                      if (e.value !== "") setSelectedUsers(e.value);
-                      console.log("e.value[0].userID : ", e.value);
-                      console.log("creator : ", creator);
-                    }}
-                    dataKey="userID"
-                    tableStyle={{ fontSize: "0.8rem" }}
-                    className="UserInfoTableStyle"
-                    defaultValue={selectedAvailableReportSharedUser}
-                  >
-                    <Column
-                      key="selectionColumn"
-                      selectionMode="multiple"
-                      headerStyle={{ width: "3rem" }}
-                    ></Column>
-                    <Column
-                      filter
-                      filterPlaceholder="Search by name"
-                      style={{ minWidth: "12rem" }}
-                      field="userID"
-                      header="userID"
-                    />
-                  </DataTable>
-                </Dialog> */}
                 <Dialog
                   header="User Information"
                   visible={dialogVisible}
@@ -867,7 +814,11 @@ export default function ReportConfigurator() {
                           // Check if any userID is selected
                           if (selectedUsers && selectedUsers.length > 0) {
                             setDialogVisible(false);
-                            console.log("selectedUsers: ", selectedUsers);
+                            // console.log("selectedUsers: ", selectedUsers);
+                            // const selectedUserNames = selectedUsers.map(
+                            //   (user) => user.userID
+                            // );
+                            // selectedUserNames.push(creator);
                             updateSharedUsers(
                               reportName,
                               selectedUsers.map((user) => user.userID).join(",")
@@ -890,15 +841,14 @@ export default function ReportConfigurator() {
                     selectionMode={"checkbox"}
                     selection={selectedUsers}
                     onSelectionChange={(e) => {
-                      // if (e.value !== "")
                       setSelectedUsers(e.value);
-                      // console.log("e.value[0].userID : ", e.value);
                       console.log("creator : ", creator);
                     }}
                     dataKey="userID"
                     tableStyle={{ fontSize: "0.8rem" }}
                     className="UserInfoTableStyle"
                     defaultValue={selectedAvailableReportSharedUser}
+                    disabled
                   >
                     <Column
                       key="selectionColumn"
