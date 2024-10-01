@@ -30,7 +30,7 @@ import { ListBox } from "primereact/listbox";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { useEffect } from "react";
-
+import DeleteIcon from '@mui/icons-material/Delete';
 import { getAllDepartments } from "../Logbook Asset/LogbookAssetApi";
 import dayjs from "dayjs";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
@@ -43,12 +43,29 @@ import MergeIcon from "@mui/icons-material/Merge";
 import SaveIcon from "@mui/icons-material/Save";
 import HomeIcon from "@mui/icons-material/Home";
 import ReplayIcon from "@mui/icons-material/Replay";
+import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import CustomDialog from "../components/shared/confirmationDialog/dialog.component";
 import { ProgressBar } from "primereact/progressbar";
 import { createDepartment, createGroup, createUser } from "./helper";
-import { checkDepartmentAssociation, checkGroupAssociation, deleteDepartmentById, deleteGroupById, fetchAllPageDetailsMap, fetchAllUsers, getAllDepartmentDetails, getAllGroupDetails, getUserDetailsByUserID, saveMergedGroups, saveNewDepartment, saveNewGroup, saveUser, updateDepartmentDetails, updateGroupDetails } from "./UsermoduleApi";
+import {
+  checkDepartmentAssociation,
+  checkGroupAssociation,
+  deleteDepartmentById,
+  deleteGroupById,
+  fetchAllPageDetailsMap,
+  fetchAllUsers,
+  getAllDepartmentDetails,
+  getAllGroupDetails,
+  getUserDetailsByUserID,
+  saveMergedGroups,
+  saveNewDepartment,
+  saveNewGroup,
+  saveUser,
+  updateDepartmentDetails,
+  updateGroupDetails,
+} from "./UsermoduleApi";
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -112,7 +129,7 @@ export default function AddOrUpdateUser() {
     console.log("Current Date : ", currentDate);
     // console.log('Password Expiry Date : ',passwordExpiryDate)
     await extendTokenExpiration();
-    
+
     // Initialize a default user object
     let current_user = createUser({
       userID: "",
@@ -146,7 +163,7 @@ export default function AddOrUpdateUser() {
     // If user data is passed through location state, use it
     if (location.state) {
       const data = location.state; // On row click, the user data will be populated, else default state
-      console.log("Data from State : ",location.state)
+      console.log("Data from State : ", location.state);
       let updatedUser = { ...data };
       delete updatedUser.avatarBgColor;
       current_user = updatedUser;
@@ -251,7 +268,6 @@ export default function AddOrUpdateUser() {
   };
 
   useEffect(() => {
-    
     init();
     getAllUsers();
     // getAllCurrentDepartments();
@@ -266,7 +282,7 @@ export default function AddOrUpdateUser() {
       userDetails.userID.length === 0 ||
       userDetails.userName.length === 0 ||
       (userDetails.phone.toString().length > 0 &&
-        userDetails.phone.toString().length !== 10) || //if the phone number is given then it must contain 10 digits or no digit at all 
+        userDetails.phone.toString().length !== 10) || //if the phone number is given then it must contain 10 digits or no digit at all
       !userDetails.department ||
       !userDetails.group ||
       userDetails.group.length === 0 ||
@@ -721,7 +737,7 @@ export default function AddOrUpdateUser() {
         data.deptID.toLowerCase() === trimmedDepartment.deptID.toLowerCase() ||
         data.deptName.toLowerCase() === trimmedDepartment.deptName.toLowerCase()
     );
-    console.log('Found Department : ',deptExists)
+    console.log("Found Department : ", deptExists);
 
     if (deptExists) {
       console.log("Department already exists");
@@ -868,7 +884,9 @@ export default function AddOrUpdateUser() {
       console.log("Group is free and can be deleted");
       const success = await deleteGroupById(newGroup);
       if (success) {
-        const newGroupList=allGroupMap.filter(group=>group.groupID !== newGroup.groupID)
+        const newGroupList = allGroupMap.filter(
+          (group) => group.groupID !== newGroup.groupID
+        );
         setAllGroupMap(newGroupList);
         setSnackbarSeverity("success");
         setSnackbarMessage("Group Deleted syccessfully");
@@ -902,7 +920,9 @@ export default function AddOrUpdateUser() {
       console.log("Department is free and can be deleted");
       const success = await deleteDepartmentById(newDepartment);
       if (success) {
-        const newDeptList=allDepartments.filter(dept=>dept.deptID !== newDepartment.deptID)
+        const newDeptList = allDepartments.filter(
+          (dept) => dept.deptID !== newDepartment.deptID
+        );
         setAllDepartments(newDeptList);
         setSnackbarSeverity("success");
         setSnackbarMessage("Department deleted successfully");
@@ -1315,7 +1335,7 @@ export default function AddOrUpdateUser() {
                     // }}
                     className="w-full md:w-16rem"
                     value={userDetails.group}
-                    options={allGroupMap.filter(group=>group.active)}
+                    options={allGroupMap.filter((group) => group.active)}
                     onChange={(e) => {
                       setUserDetails((prevState) => ({
                         ...prevState,
@@ -1644,7 +1664,7 @@ export default function AddOrUpdateUser() {
                   (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
                 }
                 visible={isDialogOpen}
-                style={{ width: isMobile ? "95%" : "55vw" }}
+                style={{ width: isMobile ? "95%" : "67vw" }}
                 onHide={() => {
                   setIsDialogOpen(false);
                   // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
@@ -1660,20 +1680,20 @@ export default function AddOrUpdateUser() {
               >
                 {isGroupOrDepartmentEdit === 1 && (
                   <div>
-                    <Container maxWidth="md" style={{ marginTop: "1.8rem" }}>
+                    <Container  style={{ marginTop: "1.8rem" }}>
                       <Grid container spacing={2}>
                         <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                           <div
                             id="edit-group"
                             style={{
-                              boxShadow: "5px 5px 5px #f4ecec",
-                              marginBottom: isMobile?"1rem":0,
+                              boxShadow: "3px 3px 3px #f4ecec",
+                              marginBottom: isMobile ? "1rem" : 0,
                               borderRadius: "1rem",
                               border: "1px solid #e9e3e3",
-                              display:"grid",
-                              justifyItems:"center",
-                              padding:"0.5rem 0",
-                              marginRight:isMobile?"":"0.7rem"
+                              display: "grid",
+                              justifyItems: "center",
+                              padding: "0.5rem 0",
+                              marginRight: isMobile ? "" : "0.7rem",
                             }}
                           >
                             <>
@@ -1703,7 +1723,7 @@ export default function AddOrUpdateUser() {
                               {/* <br /> */}
                               <FloatLabel>
                                 <InputText
-                                className="w-5rem"
+                                  //className="w-5rem"
                                   id="groupID"
                                   // type="number"
                                   value={newGroup.groupID}
@@ -1790,6 +1810,10 @@ export default function AddOrUpdateUser() {
                                 <label for="phoneNumber">Phone Number</label>
                               </FloatLabel>
                               <br />
+                              <div style={{ display: 'flex',
+  alignItems: 'center',
+  width: '73%',
+  justifyContent: 'flex-start',columnGap:"1.5rem"}}>
                               <div
                                 style={{
                                   margin: 0,
@@ -1797,13 +1821,18 @@ export default function AddOrUpdateUser() {
                                   fontSize: ".9rem",
                                 }}
                               >
-                                Status
+                                Status 
                               </div>
                               <ToggleButton
                                 // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
                                 // style={{background:'red !important'}}
                                 // style={inactiveStyle}
-                                className="activeBtn"
+                                className={`custom-toggle-button ${
+                                  newGroup.active
+                                    ? "toggle-button-active"
+                                    : "toggle-button-inactive"
+                                }`}
+                                //className="activeBtn"
                                 onLabel="Active"
                                 offLabel="Inactive"
                                 // onIcon="pi pi-check"
@@ -1816,33 +1845,35 @@ export default function AddOrUpdateUser() {
                                   }));
                                 }}
                               />
+                              </div>
                               <br />
-                              
-                              <center>
+
+                              <center style={{marginBottom:"0.7rem"}}>
                                 {editMode && (
                                   <Button
                                     variant="contained"
                                     color="success"
+                                    size="small"
                                     onClick={handleGroupSave}
                                     disabled={
                                       newGroup.groupID.length === 0 ||
                                       newGroup.groupName.length === 0
                                     }
+                                    startIcon={<AddCircleIcon />}
                                   >
                                     Add
                                   </Button>
                                 )}
-                                {!editMode && (
-                                  <IconButton onClick={resetGrouporDepartment}>
-                                    <ReplayIcon />
-                                  </IconButton>
-                                )}
+                               
 
                                 {!editMode && (
                                   <Button
                                     variant="contained"
                                     color="success"
+                                    size="small"
                                     onClick={updateGroupRow}
+                                    sx={{marginRight:"1rem"}}
+                                    startIcon=<SaveIcon/>
                                   >
                                     Update
                                   </Button>
@@ -1852,12 +1883,19 @@ export default function AddOrUpdateUser() {
                                   <Button
                                     variant="contained"
                                     color="error"
+                                    size="small"
                                     onClick={() => {
                                       setConfirmDialog(true);
                                     }}
+                                    startIcon=<DeleteIcon/>
                                   >
                                     Delete
                                   </Button>
+                                )}
+                                {!editMode && (
+                                  <IconButton onClick={resetGrouporDepartment}>
+                                    <ReplayIcon />
+                                  </IconButton>
                                 )}
                               </center>
                             </>
@@ -1867,10 +1905,10 @@ export default function AddOrUpdateUser() {
                           <div id="group-table">
                             <DataTable
                               paginator
-                              rows={5}
-                              rowsPerPageOptions={[5, 10, 25, 50]}
+                              rows={6}
+                              //rowsPerPageOptions={[10, 25, 50]}
                               stripedRows
-                              showGridlines={isMobile?true:false}
+                              showGridlines={isMobile ? true : false}
                               className="UserInfoTableStyle dataTableStyle HeaderColor"
                               value={allGroupMap}
                               removableSort
@@ -1901,14 +1939,21 @@ export default function AddOrUpdateUser() {
                                 <Column selectionMode="multiple"></Column>
                               )}
                               <Column
-                                field="groupID"
+                                //field="groupID"
                                 header="Group Id"
                                 sortable
+                                body={(rowData) => (
+                                  <Typography sx={{ maxWidth: "1rem" }}>
+                                    {rowData.groupID}
+                                  </Typography>
+                                )}
                               ></Column>
                               <Column
                                 //field="groupName"
                                 header="Group Name"
-                                body={(rowData) =><Chip label={rowData.groupName}/>}
+                                body={(rowData) => (
+                                  <Chip label={rowData.groupName} />
+                                )}
                                 sortable
                               ></Column>
                               <Column
@@ -1927,18 +1972,28 @@ export default function AddOrUpdateUser() {
                                 sortable
                                 body={(rowData) =>
                                   rowData.active ? (
-                                    <PrimeReactButton
+                                    // <PrimeReactButton
+                                    //   size="small"
+                                    //   rounded
+                                    //   raised
+                                    //   label="Active"
+                                    //   severity="success"
+                                    // />
+                                    <Chip
                                       size="small"
-                                      rounded
-                                      raised
                                       label="Active"
-                                      severity="success"
+                                      color="success"
                                     />
                                   ) : (
-                                    <PrimeReactButton
+                                    // <PrimeReactButton
+                                    //   size="small"
+                                    //   label="Inactve"
+                                    //   severity="danger"
+                                    // />
+                                    <Chip
                                       size="small"
                                       label="Inactve"
-                                      severity="danger"
+                                      color="error"
                                     />
                                   )
                                 }
@@ -1952,8 +2007,11 @@ export default function AddOrUpdateUser() {
                 )}
 
                 {isGroupOrDepartmentEdit === 2 && (
-                  <div style={{ display: "flex" }}>
-                    <Card style={{ padding: "1rem" }}>
+                  <Grid container spacing={2} sx={{marginTop:"0.5rem"}}>
+                  <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
+                    <Card style={{ padding: "1rem" ,border: "1px solid #e9e3e3",boxShadow: "3px 3px 3px #f4ecec",marginRight:'1rem',display: "grid",
+                              justifyItems: "center",alignItems:"centers",borderRadius: "1rem",    height: "17rem"
+                            }}>
                       <div id="edit-department">
                         {/* <br />
                 <Dropdown
@@ -2026,21 +2084,23 @@ export default function AddOrUpdateUser() {
                               newDepartment.deptID.length === 0 ||
                               newDepartment.deptName.length === 0
                             }
+                            startIcon={<AddCircleIcon />}
+                            size="small"
                           >
                             Add
                           </Button>
                         )}
 
-                        {!editMode && (
-                          <IconButton onClick={resetGrouporDepartment}>
-                            <ReplayIcon />
-                          </IconButton>
-                        )}
+                        
 
                         {!editMode && (
                           <Button
                             variant="contained"
                             color="success"
+                            startIcon=<SaveIcon/>
+                            size="small"
+                                 
+                                    sx={{marginRight:"1rem"}}
                             onClick={handleDepartmentRowUpdate}
                           >
                             Update
@@ -2051,6 +2111,8 @@ export default function AddOrUpdateUser() {
                           <Button
                             variant="contained"
                             color="error"
+                             size="small"
+                            startIcon=<DeleteIcon/>
                             onClick={() => {
                               setConfirmDialog(true);
                             }}
@@ -2058,16 +2120,22 @@ export default function AddOrUpdateUser() {
                             Delete
                           </Button>
                         )}
+                        {!editMode && (
+                          <IconButton onClick={resetGrouporDepartment}>
+                            <ReplayIcon />
+                          </IconButton>
+                        )}
                       </div>
                     </Card>
-                    <div>
+                    </Grid>
+                    <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                       <DataTable
                         value={allDepartments}
                         removableSort
                         paginator
-                        rows={5}
-                        rowsPerPageOptions={[5, 10, 25, 50]}
-                        className="UserInfoTableStyle dataTableStyle"
+                        rows={2}
+                        //rowsPerPageOptions={[5, 10, 25, 50]}
+                        className="UserInfoTableStyle dataTableStyle HeaderColor"
                         header={header}
                         globalFilter={globalFilter}
                         onRowClick={(e) => {
@@ -2094,13 +2162,16 @@ export default function AddOrUpdateUser() {
                           sortable
                         ></Column>
                         <Column
-                          field="deptName"
+                          //field="deptName"
                           header="Department Name"
                           sortable
+                          body={(rowData) => (
+                                  <Chip label={rowData.deptName} />
+                                )}
                         ></Column>
                       </DataTable>
-                    </div>
-                  </div>
+                    </Grid>
+                  </Grid>
                 )}
               </Dialog>
             </Container>
@@ -2172,15 +2243,17 @@ export default function AddOrUpdateUser() {
                       (item) => item.page
                     )}
                     onChange={(e) => {
-                      console.log("e.value : ",e.value)
+                      console.log("e.value : ", e.value);
                       setUserDetails((prevState) => {
                         const updatedDetails = {
                           ...prevState,
                           workflowAllottedPageList: e.value.map((val) =>
-                            prevState.allWorkflowPageList.find((item) => item.page === val)
+                            prevState.allWorkflowPageList.find(
+                              (item) => item.page === val
+                            )
                           ),
                         };
-                    
+
                         // Combine allotted pages from both lists and remove duplicates
                         const newAllottedPages = [
                           ...new Set([
@@ -2188,10 +2261,14 @@ export default function AddOrUpdateUser() {
                             ...updatedDetails.g360AllottedPageList,
                           ]),
                         ];
-                    
+
                         // Check if the selected workflow home page has changed
-                        const allotedPagesArray=e.value
-                        if (!allotedPagesArray.includes(prevState.workFlowHomePage)) {
+                        const allotedPagesArray = e.value;
+                        if (
+                          !allotedPagesArray.includes(
+                            prevState.workFlowHomePage
+                          )
+                        ) {
                           return {
                             ...updatedDetails,
                             allotedPages: newAllottedPages,
@@ -2205,7 +2282,6 @@ export default function AddOrUpdateUser() {
                         }
                       });
                     }}
-                    
                     options={
                       userDetails?.allWorkflowPageList
                         ? Array.from(userDetails.allWorkflowPageList).map(
@@ -2280,7 +2356,6 @@ export default function AddOrUpdateUser() {
                               allotedPages: newAllottedPages,
                             };
                           }
-                          
                         });
                       }}
                       options={

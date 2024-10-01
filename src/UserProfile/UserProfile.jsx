@@ -160,6 +160,7 @@ export default function UserProfile() {
               value={value}
               onChange={handleChange}
               aria-label="icon position tabs example"
+              sx={{ borderBottom: 1, borderColor: "divider" }}
             >
               <Tab
                 value="1"

@@ -695,12 +695,12 @@ export default function TaskMaster() {
             }
           >
             <Tooltip title={rowData.taskId} placement="top">
-              <Typography>{rowData.taskName}</Typography>
+              <Typography  sx={{fontWeight:"600",fontSize:"0.9rem"}}>{rowData.taskName}</Typography>
             </Tooltip>
           </Badge>
         ) : (
           <Tooltip title={rowData.taskId} placement="top">
-            <Typography>{rowData.taskName}</Typography>
+            <Typography sx={{fontWeight:"600",fontSize:"0.9rem"}}>{rowData.taskName}</Typography>
           </Tooltip>
         )}
       </>
@@ -1074,7 +1074,7 @@ export default function TaskMaster() {
       {!showCreation ? (
         <Container
           maxWidth="lg"
-          sx={{ padding: "0 !important", background: "white" }}
+          sx={{ padding: "0 !important", background: "white",boxShadow:2,borderRadius:2 }}
         >
           <span
             style={{
@@ -1325,7 +1325,7 @@ export default function TaskMaster() {
           <DataTable
             size="small"
             className="UserInfoTableStyle HeaderColor"
-            showGridlines
+            //showGridlines
             value={values}
             dataKey="taskId"
             stripedRows="true"
@@ -1334,6 +1334,7 @@ export default function TaskMaster() {
             selectionMode="single"
             paginator
             rows={5}
+            style={{borderRadius:2}}
             emptyMessage={
               dataLoading ? (
                 <ProgressBar
