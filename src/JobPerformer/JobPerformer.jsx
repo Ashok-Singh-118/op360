@@ -89,7 +89,7 @@ const JobPerformer = () => {
   const navigate = useNavigate();
   //State to hold
   const [showCalendar, setshowCalendar] = useState(true);
-  const [tabvalue, setTabvalue] = useState("1");
+  const [tabvalue, setTabvalue] = useState("2");
   const [currentActivityDetails, setCurrentActivityDetails] = useState([]);
   const [pendingActivityDetails, setPendingActivityDetails] = useState([]);
   const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]);
