@@ -577,28 +577,28 @@ export default function ActivityDetailTable({
 
           <TableContainer
             className="dataTableStyle"
-            sx={{ maxHeight: 500 }}
+            sx={{ maxHeight: 425 }}
             component={Paper}
           >
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell align="center">Job Name</BoldTableCell>
-                  <BoldTableCell align="center">Activity Name</BoldTableCell>
-                  <BoldTableCell align="center">
+                  <BoldTableCell sx={{padding:1}} align="center">Job Name</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Name</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">
                     Scheduled Start vs Stop Time
                   </BoldTableCell>
                   {/* <BoldTableCell align="center">
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell align="center">Activity Status</BoldTableCell>
-                  <BoldTableCell align="center">
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">
                     Actual Start vs Stop Time
                   </BoldTableCell>
                   {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell align="center">Attachment</BoldTableCell>
-                  <BoldTableCell align="center">Remarks</BoldTableCell>
-                  <BoldTableCell align="center">Action</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Attachment</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Remarks</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Action</BoldTableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -607,7 +607,8 @@ export default function ActivityDetailTable({
                     <TableCell align="center">
                       <Tooltip title={row.jobid} placement="right">
                         <Typography
-                          sx={{ fontSize: "0.85rem", fontWeight: "600" }}
+                          sx={{ fontSize: "0.85rem", fontWeight: "600", whiteSpace: 'pre-line',
+                            maxWidth: '9rem', }}
                         >
                           {row.jobname}
                         </Typography>
@@ -793,29 +794,29 @@ export default function ActivityDetailTable({
         <Box>
           <TableContainer
             className="dataTableStyle"
-            sx={{ maxHeight: 500 }}
+            sx={{ maxHeight: 425 }}
             component={Paper}
           >
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell align="center">Job Name</BoldTableCell>
-                  <BoldTableCell align="center">Activity Name</BoldTableCell>
-                  <BoldTableCell align="center">
+                  <BoldTableCell  sx={{padding:1}} align="center">Job Name</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Name</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">
                     Scheduled Start vs Stop Time
                   </BoldTableCell>
                   {/* <BoldTableCell align="center">
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell align="center">Activity Status</BoldTableCell>
-                  <BoldTableCell align="center">
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">
                     Actual Start vs Stop Time
                   </BoldTableCell>
                   {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell align="center">Attachment</BoldTableCell>
-                  <BoldTableCell align="center">Remarks</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Attachment</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Remarks</BoldTableCell>
 
-                  <BoldTableCell align="center">Action</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Action</BoldTableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -826,7 +827,8 @@ export default function ActivityDetailTable({
                         <TableCell align="center">
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
-                              sx={{ fontSize: "0.85rem", fontWeight: "600" }}
+                              sx={{ fontSize: "0.85rem", fontWeight: "600", whiteSpace: 'pre-line',
+                                maxWidth: '9rem', }}
                             >
                               {row.jobname}
                             </Typography>
@@ -1012,29 +1014,29 @@ export default function ActivityDetailTable({
 
           <TableContainer
             className="dataTableStyle"
-            sx={{ maxHeight: 500 }}
+            sx={{ maxHeight: 425 }}
             component={Paper}
           >
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell align="center">Job Name</BoldTableCell>
-                  <BoldTableCell align="center">Activity Name</BoldTableCell>
-                  <BoldTableCell align="center">
+                  <BoldTableCell  sx={{padding:1}} align="center">Job Name</BoldTableCell>
+                  <BoldTableCell  sx={{padding:1}} align="center">Activity Name</BoldTableCell>
+                  <BoldTableCell  sx={{padding:1}} align="center">
                     Scheduled Start vs Stop Time
                   </BoldTableCell>
                   {/* <BoldTableCell align="center">
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell align="center">Activity Status</BoldTableCell>
-                  <BoldTableCell align="center">
+                  <BoldTableCell  sx={{padding:1}} align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell  sx={{padding:1}} align="center">
                     Actual Start vs Stop Time
                   </BoldTableCell>
                   {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell align="center">Attachment</BoldTableCell>
-                  <BoldTableCell align="center">Remarks</BoldTableCell>
+                  <BoldTableCell  sx={{padding:1}} align="center">Attachment</BoldTableCell>
+                  <BoldTableCell  sx={{padding:1}} align="center">Remarks</BoldTableCell>
 
-                  <BoldTableCell align="center">Action</BoldTableCell>
+                  <BoldTableCell  sx={{padding:1}} align="center">Action</BoldTableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -1045,7 +1047,8 @@ export default function ActivityDetailTable({
                         <TableCell align="center">
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
-                              sx={{ fontSize: "0.85rem", fontWeight: "600" }}
+                              sx={{ fontSize: "0.85rem", fontWeight: "600", whiteSpace: 'pre-line',
+                                maxWidth: '9rem', }}
                             >
                               {row.jobname}
                             </Typography>

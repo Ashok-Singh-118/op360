@@ -126,6 +126,7 @@ export default function ActivityReviewer() {
           <TabView
             activeIndex={isActivityReviewer}
             onTabChange={(e) => setIsActivityReviewer(e.index)}
+            sx={{ borderBottom: 1, borderColor: "divider" }}
           >
             <TabPanel
               header={
