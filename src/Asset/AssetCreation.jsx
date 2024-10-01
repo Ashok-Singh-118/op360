@@ -134,7 +134,7 @@ export default function AssetCreation({
   const [editedName, setEditedName] = useState("");
   const [editedMake, setEditedMake] = useState("");
   const [editedModel, setEditedModel] = useState("");
-  const [editedCapacity, setEditedCapacity] = useState("");
+  const [editedCapacity, setEditedCapacity] = useState(0);
   const [editedLocation, setEditedLocation] = useState("");
   const [editedDescription, setEditedDescription] = useState("");
   const [editedSerialNo, setEditedSerialNo] = useState("");
@@ -659,7 +659,13 @@ export default function AssetCreation({
   const handleSaveName = async (property) => {
     let selNode = selectedNode;
     let localData;
-    console.log("Edited Category : ", editedCategory);
+    console.log("Edited Name : ", editedName);
+    if (!editedName && property === "Name") {
+      setsnackbarSeverity("error");
+      setSnackbarText("Please enter a Asset name !");
+      setSnackbarOpen(true);
+      return;
+    }
     if (selectedNode) {
       const updatedData = JSON.parse(JSON.stringify(data));
       findAndEditNode(
@@ -689,22 +695,22 @@ export default function AssetCreation({
       console.log("success ?", success);
       if (success?.status === 200) {
         setData(updatedData);
-
-        setIsEditing(false);
-        setIsEditingMake(false);
-        setIsEditingModel(false);
-        setIsEditingCapacity(false);
-        setIsEditingLocation(false);
-        setIsEditingDescription(false);
-        setIsEditingWarrantyDate(false);
-        setIsEditingSupportDate(false);
-        setIsEditingImageFile(false);
-        setIsEditingCatagory(false);
-        setIsEditingSerialNo(false);
-        setIsEditingGroups(false);
-        setIsEditingDepertment(false);
-        setIsEditingLogbooks(false);
-        setIsEditingUnit(false);
+        // setIsEditing(false);
+        // setIsEditingMake(false);
+        // setIsEditingModel(false);
+        // setIsEditingCapacity(false);
+        // setIsEditingLocation(false);
+        // setIsEditingDescription(false);
+        // setIsEditingWarrantyDate(false);
+        // setIsEditingSupportDate(false);
+        // setIsEditingImageFile(false);
+        // setIsEditingCatagory(false);
+        // setIsEditingSerialNo(false);
+        // setIsEditingGroups(false);
+        // setIsEditingDepertment(false);
+        // setIsEditingLogbooks(false);
+        // setIsEditingUnit(false);
+        handleCancelNameEdit(property);
       }
     }
     console.log(selNode);
@@ -715,50 +721,66 @@ export default function AssetCreation({
     switch (property) {
       case "Name":
         setIsEditing(false);
+        return;
         break;
       case "Make":
         setIsEditingMake(false);
+        return;
         break;
       case "Model":
         setIsEditingModel(false);
+        return;
         break;
       case "SerialNo":
         setIsEditingSerialNo(false);
+        return;
         break;
       case "Capacity":
         setIsEditingCapacity(false);
+        return;
         break;
       case "Location":
         setIsEditingLocation(false);
+        return;
         break;
       case "Description":
         setIsEditingDescription(false);
+        return;
         break;
       case "WarrantyDate":
         setIsEditingWarrantyDate(false);
+        return;
         break;
+
       case "SupportDate":
         setIsEditingSupportDate(false);
+        return;
         break;
       case "ImageFile":
         setIsEditingImageFile(false);
+        return;
         break;
       case "Catagory":
         setIsEditingCatagory(false);
+        return;
         break;
       case "Unit":
         setIsEditingUnit(false);
+        return;
         break;
       case "Department":
         console.log("Singh : ", selectedLogbooksLocal.logbook);
 
         setIsEditingDepertment(false);
+        return;
         break;
       case "Groups":
         setIsEditingGroups(false);
+        return;
         break;
       case "logbook":
         setIsEditingLogbooks(false);
+        return;
         break;
       default:
         break;
@@ -804,8 +826,21 @@ export default function AssetCreation({
     if (node.id === targetNodeId) {
       switch (property) {
         case "Name":
+          // if(editedValue){
           node.assetName = editedValue;
           setSelectedNode(node);
+          // }
+          // else{
+          //   setsnackbarSeverity("error");
+          //     setSnackbarText("Please enter a Asset name !");
+          //     setSnackbarOpen(true);
+          //     setCategoryError(true);
+          //     setIsEditing(true);
+          //     // setIsError(true);
+          //     // setIsError(true);
+          //     return;
+
+          // }
           break;
         case "Make":
           node.make = editedMake1;
@@ -1596,7 +1631,7 @@ export default function AssetCreation({
                                 <br />
 
                                 <Textfield
-                                  required
+                                  //required
                                   className="textInput"
                                   label="Make"
                                   variant="outlined"
@@ -1607,7 +1642,7 @@ export default function AssetCreation({
                                 <br />
                                 <br />
                                 <Textfield
-                                  required
+                                  //required
                                   className="textInput"
                                   label="Model"
                                   variant="outlined"
@@ -1618,7 +1653,7 @@ export default function AssetCreation({
                                 <br />
                                 <br />
                                 <Textfield
-                                  required
+                                  //required
                                   className="textInput"
                                   label="Serial No."
                                   variant="outlined"
@@ -1717,7 +1752,7 @@ export default function AssetCreation({
                                 <br />
 
                                 <Textfield
-                                  required
+                                  //required
                                   className="textInput"
                                   label="Capacity"
                                   variant="outlined"
@@ -1729,7 +1764,7 @@ export default function AssetCreation({
                                 <br />
                                 <br />
                                 <Textfield
-                                  required
+                                  //required
                                   className="textInput"
                                   label="Loaction"
                                   variant="outlined"
@@ -2167,11 +2202,11 @@ export default function AssetCreation({
                                             className="value-comp"
                                             onClick={() => handleEdit("Make")}
                                           >
-                                            {selectedNode.Make === "" ||
-                                            selectedNode.Make === undefined ||
-                                            selectedNode.Make === null
+                                            {selectedNode.make === "" ||
+                                            selectedNode.make === undefined ||
+                                            selectedNode.make === null
                                               ? "NA"
-                                              : selectedNode.Make}
+                                              : selectedNode.make}
                                           </div>
                                         </>
                                       )}
@@ -3765,11 +3800,11 @@ export default function AssetCreation({
                                               className="value-comp"
                                               onClick={() => handleEdit("Make")}
                                             >
-                                              {selectedNode.Make === "" ||
-                                              selectedNode.Make === undefined ||
-                                              selectedNode.Make === null
+                                              {selectedNode.make === "" ||
+                                              selectedNode.make === undefined ||
+                                              selectedNode.make === null
                                                 ? "NA"
-                                                : selectedNode.Make}
+                                                : selectedNode.make}
                                             </div>
                                           </>
                                         )}
