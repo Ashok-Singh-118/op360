@@ -1,6 +1,7 @@
 
 import axios from "axios";
 import { decryptTokenId } from '../helper/AuthService'
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 
 // const username = "user123";
 // const password = "pass123";
@@ -137,9 +138,11 @@ export const getAssetLogbooks = async (assetId) => {
     }
   };
 
-  export const getPendingJobInfoforLogbook = async (formname,formid,version ,user) => {
+  export const getPendingJobInfoforLogbook = async (formname,formid,version) => {
     try {
       const tenantId=getTenantID();
+      const user=getCurrentUser();
+
       console.log('Current URL for pending Logbook : ',`${JOB_API}/selfJob/pendingJobs/${formname}/${formid}/${version}/${user}/${tenantId}`)
 
       const response = await axios.get(`${JOB_API}/selfJob/pendingJobs/${formname}/${formid}/${version}/${user}/${tenantId}`, {

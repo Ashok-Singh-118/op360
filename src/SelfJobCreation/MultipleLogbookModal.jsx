@@ -64,8 +64,8 @@ export default function MultipleLogbookModal({
 
           setCurrentLogbookInfo(formDetails);
 
-          const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
-    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber,currentUser)
+          // const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
+    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber)
     console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
     if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
     {
@@ -84,10 +84,11 @@ export default function MultipleLogbookModal({
       <Modal
         open={openMultipleLogbookModal}
         onClose={(event, reason) => handleDialogClose(event, reason)}
-        aria-labelledby="modal-title"
-        aria-describedby="modal-description"
+        // aria-labelledby="modal-title"
+        // aria-describedby="modal-description"
         disableEscapeKeyDown
         disableScrollLock
+        sx={{ zIndex: 500 }}
       >
         <Box sx={style}>
           <Box

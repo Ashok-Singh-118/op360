@@ -310,10 +310,11 @@ export default function SelfJobCreation() {
           scanStrAssetDetails.logbooksList.forEach((formId) => {
             if (allActiveFormsMap.get(formId)) {
               dropdownList.push(
-                new formConstructor(
-                  allActiveFormsMap.get(formId)?.formName,
-                  formId
-                )
+                // new formConstructor(
+                //   allActiveFormsMap.get(formId)?.formName,
+                //   formId
+                // )
+                allActiveFormsMap.get(formId)
               );
             }
           });
