@@ -413,4 +413,9 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
       hours > 0 ? `${hours}h ` : ""
     }${mins}m`;
   }
+
+  export function formatDatetime(datetime)
+  {
+    return dayjs(datetime).format('D MMM YY h:mm A');
+  }
       
