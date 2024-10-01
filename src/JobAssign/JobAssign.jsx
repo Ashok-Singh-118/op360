@@ -17,6 +17,8 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
+  FormControlLabel,
   Grid,
   IconButton,
   List,
@@ -27,6 +29,7 @@ import {
   Step,
   StepLabel,
   Stepper,
+  Switch,
   TextField,
   Tooltip,
   Typography,
@@ -36,13 +39,13 @@ import { styled } from "@mui/material/styles";
 // import JobDetailForm from "./JobDetailForm";
 // import { Form, Formik, useField } from "formik";
 // import { FORM_VALIDATION, INITIAL_FORM_STATE } from "./FormikMetaData";
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
+import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import ActivityDetails from "./ActivityDetails";
 import { CheckBox } from "@mui/icons-material";
 import JobDetailForModal from "./JobDetailsForModal";
 import RepeatJob from "./RepeatJob";
 import dayjs from "dayjs";
-import EngineeringIcon from '@mui/icons-material/Engineering';
+import EngineeringIcon from "@mui/icons-material/Engineering";
 import {
   geAllJobsByTenant,
   getAllCalendarAssignedEvents,
@@ -71,10 +74,21 @@ import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
 import EmailJobAssign from "../Email Template/EmailJobAssign";
 import ReactDOMServer from "react-dom/server";
-import { adjustForWeekdays, createJobDetails, createTask, createUserDropdown, fetchCurrentActivityList, skipSundays, skipWeekends } from "./helper";
-import { fetchAllUsers, getAllGroupDetails } from "../UserModuleUpdated/UsermoduleApi";
+import {
+  adjustForWeekdays,
+  createJobDetails,
+  createTask,
+  createUserDropdown,
+  fetchCurrentActivityList,
+  skipSundays,
+  skipWeekends,
+} from "./helper";
+import {
+  fetchAllUsers,
+  getAllGroupDetails,
+} from "../UserModuleUpdated/UsermoduleApi";
 
-import DangerousIcon from '@mui/icons-material/Dangerous';
+import DangerousIcon from "@mui/icons-material/Dangerous";
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"];
 
@@ -176,7 +190,7 @@ const JobAssign = () => {
   const [validationForActivityDetails, setValidationForActivityDetails] =
     useState(false);
 
-    // const [validationsForRepeatJob,setValidationsForRepeatJob]=useState(false);
+  // const [validationsForRepeatJob,setValidationsForRepeatJob]=useState(false);
 
   //For event Modal Click
   const [eventModalClick, setEventModalClick] = useState(false);
@@ -267,9 +281,9 @@ const JobAssign = () => {
           title: event.jobname,
           start: start,
           end: end,
-          eventStatus:event.status,
+          eventStatus: event.status,
           eventEndTime: end,
-          priority:event.priority,
+          priority: event.priority,
           description: `Priority: ${event.priority} Job ID: ${event.jobId} JobName: ${event.jobname}`,
         };
       });
@@ -317,22 +331,24 @@ const JobAssign = () => {
     const userList = await fetchAllUsers();
     console.log("User List from API : ", userList);
     if (userList) {
-      const activeUsers=userList.filter(user=>user.active)
+      const activeUsers = userList.filter((user) => user.active);
       setAllUsersData(activeUsers);
     }
 
     if (userList) {
       let approverList = [];
-      userList.filter(user=>user.active).forEach((user) => {
-        if (
-          user.allotedPages.some(
-            (data) => data?.page?.toLowerCase() === "job reviewer" 
+      userList
+        .filter((user) => user.active)
+        .forEach((user) => {
+          if (
+            user.allotedPages.some(
+              (data) => data?.page?.toLowerCase() === "job reviewer"
+            )
           )
-        )
-          approverList.push(
-            createUserDropdown("(" + user.userName + ")", user.userID)
-          );
-      });
+            approverList.push(
+              createUserDropdown("(" + user.userName + ")", user.userID)
+            );
+        });
       console.log("Final Approver List : ", approverList);
 
       setApproverList(approverList);
@@ -340,11 +356,10 @@ const JobAssign = () => {
   };
   const fetchAllUserGroupData = async () => {
     let allgroup_data = await getAllGroupDetails();
-    if(allgroup_data)
-    {
-    allgroup_data=allgroup_data.filter(group=>group.active)
-    console.log("All User Group Details Data : ", allgroup_data);
-    setAllGroupedUsersData(allgroup_data);
+    if (allgroup_data) {
+      allgroup_data = allgroup_data.filter((group) => group.active);
+      console.log("All User Group Details Data : ", allgroup_data);
+      setAllGroupedUsersData(allgroup_data);
     }
   };
 
@@ -465,7 +480,7 @@ const JobAssign = () => {
       setSnackbarOpen(true);
     } else {
       setOpenDialog(true);
-      setWeekdays("7")
+      setWeekdays("7");
       // if (dateselected.start.toLocaleDateString() === currentDate) {
       //   setFromdate(dayjs());
       //   setSnackbarOpen(false)
@@ -1156,10 +1171,10 @@ const JobAssign = () => {
       if (futureJobStartTime.isBefore(repeatTill_value)) {
         jobcount = jobcount + 1;
         await new Promise((resolve) => setTimeout(resolve, 10));
-        console.log("Current Final Job :",finalJob)
+        console.log("Current Final Job :", finalJob);
         let currentnewJob = await createNewJob(
           futureJobStartTime,
-          futureJobStopTime,
+          futureJobStopTime
           // jobcount
         );
         console.log("Current new Job : ", currentnewJob);
@@ -1170,15 +1185,14 @@ const JobAssign = () => {
       //}
     }
 
-     finalRepeatableJobsArray = finalRepeatableJobsArray.map((job,index) => {
+    finalRepeatableJobsArray = finalRepeatableJobsArray.map((job, index) => {
       // Clone the job object to avoid mutation
       const copyJob = { ...job };
       // copyJob.jobName=copyJob.jobName+"_"+(index+1)+"/"+finalRepeatableJobsArray.length
 
-    
       // Convert scheduledJobEndTime to a Day.js object if it is not already
       // const jobStop = dayjs(copyJob.scheduledJobEndTime);
-    
+
       // let adjustedDateTime;
       // if (weekdays === "5") {
       //   // Adjust for weekends (Saturday and Sunday)
@@ -1190,21 +1204,32 @@ const JobAssign = () => {
       //   // No adjustment needed
       //   adjustedDateTime = jobStop;
       // }
-    const adjustedDateTime=adjustForWeekdays(copyJob.scheduledJobStartTime,currentTotalActivityDuration,weekdays)
+      const adjustedDateTime = adjustForWeekdays(
+        copyJob.scheduledJobStartTime,
+        currentTotalActivityDuration,
+        weekdays
+      );
       // Update the job with the new end time
       copyJob.scheduledJobEndTime = dayjs(adjustedDateTime).format(
         "YYYY-MM-DDTHH:mm:ss.SSSZ"
       ); // Ensure it’s in the correct format
 
-      console.log("Current CopyJob Start Time : ",copyJob.scheduledJobStartTime)
-    
+      console.log(
+        "Current CopyJob Start Time : ",
+        copyJob.scheduledJobStartTime
+      );
+
       // Update the activity list
-      const newList = fetchCurrentActivityList(copyJob.task.activityList, copyJob.scheduledJobStartTime, weekdays);
+      const newList = fetchCurrentActivityList(
+        copyJob.task.activityList,
+        copyJob.scheduledJobStartTime,
+        weekdays
+      );
       copyJob.task.activityList = newList;
-    
+
       return copyJob;
     });
-    
+
     // console.log('finalRepeatableJobsArray : ',finalRepeatableJobsArray)
     // if(finalRepeatableJobsArray.includes(null))
     // {
@@ -1212,11 +1237,16 @@ const JobAssign = () => {
     //   return false;
     // }
     finalRepeatableJobsArray.unshift(finalJob);
-    finalRepeatableJobsArray = finalRepeatableJobsArray.map((job,index) => {
-    const copyJob = { ...job };
-    copyJob.jobName=copyJob.jobName+"_"+(index+1)+"/"+finalRepeatableJobsArray.length
-    return copyJob;
-    })
+    finalRepeatableJobsArray = finalRepeatableJobsArray.map((job, index) => {
+      const copyJob = { ...job };
+      copyJob.jobName =
+        copyJob.jobName +
+        "_" +
+        (index + 1) +
+        "/" +
+        finalRepeatableJobsArray.length;
+      return copyJob;
+    });
     //ask what happens if the user selects a repeat till that doesn't meet the target date to feed all the activities
     //whether i would create until that last activity of the job
     //whether i would discard that job
@@ -1319,8 +1349,7 @@ const JobAssign = () => {
     return false;
   };
 
-  const generateToMailUsers=(finalRepeatableJobsArray)=>
-  {
+  const generateToMailUsers = (finalRepeatableJobsArray) => {
     const toMailList = new Set();
     finalRepeatableJobsArray.forEach((job) => {
       job.task.activityList.forEach((activity) => {
@@ -1352,8 +1381,7 @@ const JobAssign = () => {
       });
     });
     return toMailList;
-  }
-
+  };
 
   const sendEmailNotificationsForAssignedJobs = async (
     finalRepeatableJobsArray,
@@ -1364,15 +1392,15 @@ const JobAssign = () => {
       "toMailList in sendEmailNotificationsForAssignedJobs",
       toMailList
     );
-    const homePage=process.env.REACT_APP_HOME;
-    
-// toMailList.push("Suraj.Shaw@greenwave.co.in")
+    const homePage = process.env.REACT_APP_HOME;
+
+    // toMailList.push("Suraj.Shaw@greenwave.co.in")
 
     try {
       const emailNotifications = await Promise.all(
         finalRepeatableJobsArray.map(async (data) => {
           try {
-            let finalMailHtml = createHtmlString(data,homePage);
+            let finalMailHtml = createHtmlString(data, homePage);
             finalMailHtml = finalMailHtml
               .replace(/^<div>/, "")
               .replace(/<\/div>$/, "");
@@ -1403,9 +1431,9 @@ const JobAssign = () => {
       return false;
     }
   };
-  const createHtmlString = (data,forwardLink) => {
-    console.log('forwardLink in createHtml', forwardLink)
-    const updatedData={...data,forwardLink:forwardLink} 
+  const createHtmlString = (data, forwardLink) => {
+    console.log("forwardLink in createHtml", forwardLink);
+    const updatedData = { ...data, forwardLink: forwardLink };
     const htmlData = ReactDOMServer.renderToString(
       <EmailJobAssign data={updatedData} />
     );
@@ -1414,10 +1442,10 @@ const JobAssign = () => {
 
   const createNewJob = async (
     futureJobStartTime,
-    futureJobStopTime,
+    futureJobStopTime
     // jobcount
   ) => {
-    console.log('Current Final Job in createNewJob', finalJob)
+    console.log("Current Final Job in createNewJob", finalJob);
     console.log(
       "CreateNewJob() : ",
       futureJobStartTime.format("YYYY-MM-DDTHH:mm"),
@@ -1474,88 +1502,91 @@ const JobAssign = () => {
     //     return null;
     //   }
     // const performersAvailabilityCheck = [];
-//     const sequenceEndTimes = {};
+    //     const sequenceEndTimes = {};
 
-// const newActivityList = await Promise.all(
-//   copyJob.task.activityList.map(async (data) => {
-//     let startTime;
+    // const newActivityList = await Promise.all(
+    //   copyJob.task.activityList.map(async (data) => {
+    //     let startTime;
 
-//     // Determine the start time based on the highest end time of the previous sequence
-//     if (sequenceEndTimes[data.sequence]) {
-//       startTime = sequenceEndTimes[data.sequence];
-//     } else {
-//       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-//     }
+    //     // Determine the start time based on the highest end time of the previous sequence
+    //     if (sequenceEndTimes[data.sequence]) {
+    //       startTime = sequenceEndTimes[data.sequence];
+    //     } else {
+    //       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //     }
 
-//     // Calculate the end time for the current activity
-//     const endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //     // Calculate the end time for the current activity
+    //     const endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
 
-//     // Update the highest end time for the sequence
-//     sequenceEndTimes[data.sequence] = endTime;
+    //     // Update the highest end time for the sequence
+    //     sequenceEndTimes[data.sequence] = endTime;
 
-//     // Set the current_starttime for the next sequence
-//     current_starttime = dayjs(sequenceEndTimes[data.sequence]);
+    //     // Set the current_starttime for the next sequence
+    //     current_starttime = dayjs(sequenceEndTimes[data.sequence]);
 
-//     // Optional performer availability check
-//     // Uncomment and adjust this part if needed
-//     // if (!data.groupOrDept) {
-//     //   const formattedStart = dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-//     //   const formattedStop = dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-//     //   const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
-//     //   console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
+    //     // Optional performer availability check
+    //     // Uncomment and adjust this part if needed
+    //     // if (!data.groupOrDept) {
+    //     //   const formattedStart = dayjs(startTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+    //     //   const formattedStop = dayjs(endTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+    //     //   const checkPerformerAvailability = await getPerformerAvailability(formattedStart, formattedStop, data.performer);
+    //     //   console.log('checkPerformerAvailability() ? ', checkPerformerAvailability);
 
-//     //   if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
-//     //     performersAvailabilityCheck.push(false);
-//     //   }
-//     // }
+    //     //   if (!checkPerformerAvailability || checkPerformerAvailability.length > 0) {
+    //     //     performersAvailabilityCheck.push(false);
+    //     //   }
+    //     // }
 
-//     return {
-//       ...data,
-//       scheduledActivityStartTime: startTime,
-//       scheduledActivityEndTime: endTime,
-//     };
-//   })
-// );
+    //     return {
+    //       ...data,
+    //       scheduledActivityStartTime: startTime,
+    //       scheduledActivityEndTime: endTime,
+    //     };
+    //   })
+    // );
 
-// const sequenceStartTimes = {};
-// const sequenceMaxEndTimes = {};
+    // const sequenceStartTimes = {};
+    // const sequenceMaxEndTimes = {};
 
-// const newActivityList = await Promise.all(
-//   copyJob.task.activityList.map(async (data) => {
-//     let startTime;
-//     let endTime;
+    // const newActivityList = await Promise.all(
+    //   copyJob.task.activityList.map(async (data) => {
+    //     let startTime;
+    //     let endTime;
 
-//     // Check if the sequence has already been processed
-//     if (sequenceStartTimes[data.sequence]) {
-//       startTime = sequenceStartTimes[data.sequence];
-//     } else {
-//       // If it's the first activity in the sequence, set the start time based on current_starttime
-//       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-//       sequenceStartTimes[data.sequence] = startTime;
-//     }
+    //     // Check if the sequence has already been processed
+    //     if (sequenceStartTimes[data.sequence]) {
+    //       startTime = sequenceStartTimes[data.sequence];
+    //     } else {
+    //       // If it's the first activity in the sequence, set the start time based on current_starttime
+    //       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //       sequenceStartTimes[data.sequence] = startTime;
+    //     }
 
-//     // Calculate the end time for the current activity
-//     endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-//     endTime=adjustForWeekdays(endTime,weekdays)
+    //     // Calculate the end time for the current activity
+    //     endTime = dayjs(startTime).add(data.duration, "minute").format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    //     endTime=adjustForWeekdays(endTime,weekdays)
 
-//     // Update the maximum end time for the sequence
-//     if (!sequenceMaxEndTimes[data.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[data.sequence])) {
-//       sequenceMaxEndTimes[data.sequence] = endTime;
-//     }
+    //     // Update the maximum end time for the sequence
+    //     if (!sequenceMaxEndTimes[data.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[data.sequence])) {
+    //       sequenceMaxEndTimes[data.sequence] = endTime;
+    //     }
 
-//     // Update current_starttime to the highest end time of the current sequence
-//     current_starttime = dayjs(sequenceMaxEndTimes[data.sequence]);
+    //     // Update current_starttime to the highest end time of the current sequence
+    //     current_starttime = dayjs(sequenceMaxEndTimes[data.sequence]);
 
-//     return {
-//       ...data,
-//       scheduledActivityStartTime: startTime,
-//       scheduledActivityEndTime: endTime,
-//     };
-//   })
-// );
+    //     return {
+    //       ...data,
+    //       scheduledActivityStartTime: startTime,
+    //       scheduledActivityEndTime: endTime,
+    //     };
+    //   })
+    // );
 
-
-const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob.scheduledJobStartTime,weekdays)
+    const newActivityList = fetchCurrentActivityList(
+      copyJob.task.activityList,
+      copyJob.scheduledJobStartTime,
+      weekdays
+    );
     console.log("newActivityList:", newActivityList);
     copyJob.task.activityList = newActivityList;
 
@@ -1641,20 +1672,20 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
     console.log("Single Post Final Job => ", finalJob);
     // const success = await saveJobDetails(finalJob);
     const success = await updateJobAndActivity(finalJob);
-   
+
     //const success=true
     //! MAIL SERVICE
     if (success?.status === 200) {
       //process mail
-      const finalRepeatableJobsArray=[]
-      finalRepeatableJobsArray.push(finalJob)
+      const finalRepeatableJobsArray = [];
+      finalRepeatableJobsArray.push(finalJob);
       const toMailList = generateToMailUsers(finalRepeatableJobsArray);
       // const emailSuccess = await sendEmailNotificationsForAssignedJobs(
       //   finalRepeatableJobsArray,
       //   [...toMailList]
       // );
-      console.error("Mail Service is deactivated")
-      const emailSuccess=true
+      console.error("Mail Service is deactivated");
+      const emailSuccess = true;
       if (emailSuccess) {
         console.log("Single Mail have been processed successfully ! ");
       } else {
@@ -1804,7 +1835,12 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
   return (
     <Container
       maxWidth="lg"
-      sx={{ padding: "0 !important", background: "white" }}
+      sx={{
+        padding: "0 !important",
+        background: "white",
+        boxShadow: "1px 1px 2px #9fa3a7bf",
+        borderRadiusadius: "0.3rem",
+      }}
     >
       <>
         <Snackbar
@@ -1836,141 +1872,187 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
             <Box
               flex="1 1 20%"
               backgroundColor="#1F2A40" //{colors.primary[400]}
-              p="15px"
+              //p="15px"
               borderRadius="4px"
               maxHeight={"95vh"}
               overflow={"auto"}
               component={motion.div}
               variants={fadeInOutAnimation}
             >
-              <div style={{display:"flex",justifyContent:"space-between"}}>
-              <Typography
-                variant="h6"
-                sx={{ color: "white", paddingBottom: "10px" }}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  padding: "15px",
+                }}
               >
-                Events
-              </Typography>
-              <div>
-                <Tooltip title="Critical priority">
-              <FiberManualRecordIcon 
-                        fontSize="small" 
-                        sx={{
-                          color:"red",
-                          marginRight: '4px',fontSize:'.7rem',cursor:"pointer"}} 
-                      />
-                      </Tooltip>
-
-
-                      <Tooltip title="Normal priority">
-                       <FiberManualRecordIcon 
-                        fontSize="small" 
-                        sx={{
-                          color:"orange",
-                          marginRight: '4px',fontSize:'.7rem'}} 
-                      />
-                      </Tooltip>
-
-                      
-                      <Tooltip title="Low priority">
-                       <FiberManualRecordIcon 
-                        fontSize="small" 
-                        sx={{
-                          color:"blue",
-                          marginRight: '4px',fontSize:'.7rem'}} 
-                      />
-                      </Tooltip>
-
-
-              </div>
-              </div>
-              <Typography
-                variant="caption"
-                display="block"
-                gutterBottom
-                sx={{ color: "white", fontSize: "0.8rem" }}
-              >
-                Date :
-              </Typography>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DesktopDatePicker
-                  sx={{ background: "white", color: "black" }}
-                  defaultValue={dayjs()}
-                  format="DD-MM-YYYY"
-                  onChange={(newValue) => handleFilterEvents(newValue)}
-                />
-              </LocalizationProvider>
-              <List>
-                <ListSubheader
+                <Typography
+                  variant="h6"
                   sx={{
-                    borderRadius: 2,
-                    color: "black",
-                    fontWeight: "bold",
-                    fontSize: "14px",
+                    background: "#4fc3f7",
+                    color: "#282828",
+                    padding: "3px 15px",
+                    borderRadius: "1rem",
+                    fontSize: "0.8rem",
                   }}
-                  component="div"
-                  id="nested-list-subheader"
                 >
-                  List of Events :
-                </ListSubheader>
-                {filteredEventsList.map((data) => (
-                  <ListItem
-                    key={data.id}
-                    sx={{
-                      backgroundColor: "#4cceac", //colors.greenAccent[500],
-                      margin: "10px 0",
-                      borderRadius: "2px",
-                      cursor: "pointer",
-                    }}
-                    onClick={() => {
-                      handleListItemClick(data);
-                    }}
-                  >
-                  <ListItemText
- primary={
-  <Box sx={{ display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
-    <Typography variant="caption" sx={{ marginRight: '0.3rem', fontSize: '0.65rem', fontWeight: 'bold' }}>
-      Job Name:
-    </Typography>
-    <Typography variant="caption" sx={{ fontSize: '0.65rem' }}>
-      {data.title}
-    </Typography>
-  </Box>
-}
-  secondary={
-    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-      <Typography variant="caption" sx={{ marginRight: '0.3rem', fontSize: '0.65rem',fontWeight:"bold" }}>
-        Start:
-      </Typography>
-      <Chip
-        label={dayjs(data.start).format('D MMM YY h:mm A')}
-        size="small"
-        sx={{
-          fontSize: '0.65rem',
-          height: '18px', // Adjusted height for smaller chip
-          padding: '0 2px', // Tighter padding
-          backgroundColor: '#e0e0e0',
-          color: '#333',
-        }}
-      />
-    </Box>
-  }
-/>
+                  Events
+                </Typography>
+                <div>
+                  <Tooltip title="Critical priority">
+                    <FiberManualRecordIcon
+                      fontSize="small"
+                      sx={{
+                        color: "red",
+                        marginRight: "4px",
+                        fontSize: ".7rem",
+                        cursor: "pointer",
+                      }}
+                    />
+                  </Tooltip>
 
-                  </ListItem>
-                ))}
-              </List>
+                  <Tooltip title="Normal priority">
+                    <FiberManualRecordIcon
+                      fontSize="small"
+                      sx={{
+                        color: "orange",
+                        marginRight: "4px",
+                        fontSize: ".7rem",
+                      }}
+                    />
+                  </Tooltip>
+
+                  <Tooltip title="Low priority">
+                    <FiberManualRecordIcon
+                      fontSize="small"
+                      sx={{
+                        color: "blue",
+                        marginRight: "4px",
+                        fontSize: ".7rem",
+                      }}
+                    />
+                  </Tooltip>
+                </div>
+              </div>
+              <Divider sx={{ borderColor: "#606e77" }} />
+              <div style={{ padding: "7px 15px 15px 15px" }}>
+                <Typography
+                  variant="caption"
+                  display="block"
+                  gutterBottom
+                  sx={{ color: "white", fontSize: "0.8rem" }}
+                >
+                  Date :
+                </Typography>
+                <LocalizationProvider dateAdapter={AdapterDayjs} >
+                  <DesktopDatePicker
+                    sx={{ background: "white", color: "black",borderRadius:2 }}
+                    defaultValue={dayjs()}
+                    format="DD-MM-YYYY"
+                    onChange={(newValue) => handleFilterEvents(newValue)}
+                  />
+                </LocalizationProvider>
+                <List>
+                  <ListSubheader
+                    sx={{
+                      borderRadius: 2,
+                      color: "black",
+                      fontWeight: "bold",
+                      fontSize: "14px",
+                    }}
+                    component="div"
+                    id="nested-list-subheader"
+                  >
+                    List of Events :
+                  </ListSubheader>
+                  {filteredEventsList.map((data) => (
+                    <ListItem
+                      key={data.id}
+                      sx={{
+                        backgroundColor: "#4fc3f7", //colors.greenAccent[500],
+                        margin: "10px 0",
+                        borderRadius: 2,
+                        cursor: "pointer",
+                      }}
+                      onClick={() => {
+                        handleListItemClick(data);
+                      }}
+                    >
+                      <ListItemText
+                        primary={
+                          <Box
+                            sx={{
+                              display: "grid",
+                              alignItems: "center",
+                              whiteSpace: "nowrap",
+                              
+                            }}
+                          >
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                marginRight: "0.3rem",
+                                fontSize: "0.7rem",
+                               // fontWeight: "bold",
+                               //color:"black"
+                              }}
+                            >
+                              Job Name:
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              sx={{ fontSize: "0.7rem",whiteSpace:"pre-wrap",fontWeight: "bold" }}
+                            >
+                              {data.title}
+                            </Typography>
+                          </Box>
+                        }
+                        secondary={
+                          <Box sx={{ display: "grid", alignItems: "center" }}>
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                marginRight: "0.3rem",
+                                fontSize: "0.7rem",
+                                //fontWeight: "bold",
+                                // color:"black"
+                              }}
+                            >
+                              Start:
+                            </Typography>
+                            <Chip
+                              label={dayjs(data.start).format(
+                                "D MMM YY h:mm A"
+                              )}
+                              size="small"
+                              sx={{
+                                fontSize: "0.7rem",
+                                height: "18px", // Adjusted height for smaller chip
+                                padding: "10px 5px", // Tighter padding
+                                backgroundColor: "#e0e0e0",
+                                color: "#333",
+                              }}
+                            />
+                          </Box>
+                        }
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              </div>
             </Box>
 
             {/* CALENDAR */}
             <Box
               flex="1 1 100%"
-              ml="15px"
+              m="15px"
+              //mr="15px"
               component={motion.div}
               variants={fadeInOutAnimation}
             >
               <FullCalendar
                 themeSystem="bootstrap5"
-                height="90vh"
+                height="85vh"
                 plugins={[
                   dayGridPlugin,
                   timeGridPlugin,
@@ -2002,20 +2084,27 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                   return (
                     <Box
                       sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '2px 4px',  // Smaller padding
-                        backgroundColor: '#e0e0e0', // Light gray background
-                        borderRadius: '4px', // Slight rounding for a clean look
-                        fontSize: '0.7rem', // Smaller text for concise appearance
+                        display: "flex",
+                        alignItems: "center",
+                        padding: "2px 6px", // Smaller padding
+                        backgroundColor:
+                          arg.event.extendedProps.priority.toLowerCase() ===
+                          "critical"
+                            ? "#ffebee"
+                            : arg.event.extendedProps.priority.toLowerCase() ===
+                              "low"
+                            ? "#e3f2fd"
+                            : "#fff3e0",
+                        borderRadius: "6px", // Slight rounding for a clean look
+                        fontSize: "0.7rem", // Smaller text for concise appearance
                         // maxWidth: '1.5rem', // Limit width to prevent long overflow
                         // overflow: 'hidden', // Ensures no overflow
                         // textOverflow: 'ellipsis', // Add ellipsis for overflow
                         // whiteSpace: 'nowrap', // Keep everything on one line
-                        cursor:"pointer"
+                        cursor: "pointer",
                       }}
                     >
-                     {/* {
+                      {/* {
                       arg.event.extendedProps.eventStatus.toLowerCase()==="started"?
                       (
                       <div style={{width:".5rem"}}>
@@ -2030,44 +2119,88 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                       />
                       </div>)
                      } */}
-                    <div>
-                         <FiberManualRecordIcon 
-                        fontSize="small" 
-                        sx={{ color:arg.event.extendedProps.priority.toLowerCase()==="critical"?"red":arg.event.extendedProps.priority.toLowerCase()==="low"?"blue":"orange"
-                          
-                          , marginRight: '4px',fontSize:'.7rem'}} 
-                      />
-                      {/* {arg.event.extendedProps.eventStatus.toLowerCase()} */}
-                      </div>
-                      
+                      <div>
+                        <FiberManualRecordIcon
+                          fontSize="small"
+                          sx={{
+                            color:
+                              arg.event.extendedProps.priority.toLowerCase() ===
+                              "critical"
+                                ? "red"
+                                : arg.event.extendedProps.priority.toLowerCase() ===
+                                  "low"
+                                ? "blue"
+                                : "orange",
 
-                     {/* {JSON.stringify(arg)+'hello'} */}
-                     
-                      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                        <strong style={{ color: '#333', fontWeight: 700 ,paddingLeft:".4rem",paddingRight:".4rem"}}>
+                            marginRight: "4px",
+                            fontSize: ".7rem",
+                          }}
+                        />
+                        {/* {arg.event.extendedProps.eventStatus.toLowerCase()} */}
+                      </div>
+
+                      {/* {JSON.stringify(arg)+'hello'} */}
+
+                      <Box sx={{ display: "flex", flexDirection: "column" }}>
+                        <strong
+                          style={{
+                            color: "#333",
+                            fontWeight: 700,
+                            paddingLeft: ".4rem",
+                            paddingRight: ".4rem",
+                            whiteSpace: "pre-wrap",
+                          }}
+                        >
                           {arg.event.title}
                         </strong>
-                      
                       </Box>
 
-                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  {arg.event.extendedProps.eventStatus.toLowerCase() === "rejected" && (
-    <DangerousIcon fontSize="small" color="error" sx={{ width: '0.8rem', height: '0.8rem', marginRight: '0.2rem' }} />
-  )}
-  {arg.event.extendedProps.eventStatus.toLowerCase() === "completed" && (
-    <CheckCircleRoundedIcon fontSize="small" color="success" sx={{ width: '0.8rem', height: '0.8rem', marginRight: '0.2rem' }} />
-  )}
-  {arg.event.extendedProps.eventStatus.toLowerCase() === "started" && (
-    <LinearProgress  sx={{ width: '0.4rem', height: '0.2rem', marginRight: '0.2rem' }} />
-  )}
-</Box>
-
- 
-
+                      <Box sx={{ display: "flex", alignItems: "center" }}>
+                        {arg.event.extendedProps.eventStatus.toLowerCase() ===
+                          "rejected" && (
+                          <Tooltip title="Job Rejected">
+                            <DangerousIcon
+                              fontSize="small"
+                              color="error"
+                              sx={{
+                                width: "0.9rem",
+                                height: "0.9rem",
+                                marginRight: "0.2rem",
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                        {arg.event.extendedProps.eventStatus.toLowerCase() ===
+                          "completed" && (
+                          <Tooltip title="Job Completed">
+                            <CheckCircleRoundedIcon
+                              fontSize="small"
+                              color="success"
+                              sx={{
+                                width: "0.9rem",
+                                height: "0.9rem",
+                                marginRight: "0.2rem",
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                        {arg.event.extendedProps.eventStatus.toLowerCase() ===
+                          "started" && (
+                          <Tooltip title="Job Started">
+                            <LinearProgress
+                              sx={{
+                                width: "0.5rem",
+                                height: "0.5rem",
+                                marginRight: "0.2rem",
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                      </Box>
                     </Box>
                   );
                 }}
-                
+
                 // droppable={false}
                 // initialEvents={[
                 //   {
@@ -2112,6 +2245,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
           aria-describedby="modal-description"
           disableEscapeKeyDown
           disableScrollLock
+         // fullWidth={fullWidth}
         >
           {/* <AnimatePresence mode="wait"> */}
           <motion.div
@@ -2137,7 +2271,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                   //   display: "flex",
                   //   justifyContent: "space-between",
                   maxHeight: "500px",
-                  width: "1000px",
+                  width: "1100px",
                   overflow: "auto",
                   p: 0,
                   // background: "red",
@@ -2155,18 +2289,20 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                 >
                   <CloseIcon />
                 </IconButton>
+                
+                
                 <DialogTitle sx={{ m: 0 }} id="customized-dialog-title">
                   <motion.div
                   // initial={{ y: -250, opacity: 0 }}
                   // transition={{ type: "spring", stiffness: 200 }}
                   // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
                   >
-                   <div style={{display:"flex"}}>
-                    <EngineeringIcon fontSize="small"/>
-                    <div style={{fontSize:".7rem",fontWeight:"bold"}}>
-                    Job Information
+                    <div style={{ display: "flex" }}>
+                      <EngineeringIcon fontSize="small" />
+                      <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
+                        Job Information
+                      </div>
                     </div>
-                   </div>
                   </motion.div>
                 </DialogTitle>
                 <DialogContent dividers>
@@ -2377,7 +2513,6 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                 currentActivityDetailsObject
                               } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
                               task={task}
-                              
                               setCurrentActivityDetailsObject={
                                 setCurrentActivityDetailsObject
                               }
@@ -2415,7 +2550,9 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                               departmentMap={departmentMap}
                               allGroupedUsersData={allGroupedUsersData}
                               weekdays={weekdays}
-                              currentTotalActivityDuration={currentTotalActivityDuration}
+                              currentTotalActivityDuration={
+                                currentTotalActivityDuration
+                              }
                             />
                             <Box
                               sx={{
@@ -2459,14 +2596,13 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                     title="Repeat ?"
                                     value={isRepeatChecked}
                                     checked={isRepeatChecked}
-                                    onChange={(e) =>{
-                                      setIsRepeatChecked(!isRepeatChecked)
+                                    onChange={(e) => {
+                                      setIsRepeatChecked(!isRepeatChecked);
                                       // if(isRepeatChecked)
                                       // {
                                       //   setIsSaveDisabled(false)
                                       // }
-                                    }
-                                    }
+                                    }}
                                   />
                                 </Grid>
                                 {isRepeatChecked && (
@@ -2480,7 +2616,9 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                                     setRepeatHour={setRepeatHour}
                                     repeatMinute={repeatMinute}
                                     setRepeatMinute={setRepeatMinute}
-                                    currentTotalActivityDuration={currentTotalActivityDuration}
+                                    currentTotalActivityDuration={
+                                      currentTotalActivityDuration
+                                    }
                                     weekdays={weekdays}
                                     // validationsForRepeatJob={validationsForRepeatJob}
                                   />
@@ -2508,7 +2646,13 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                               variant="contained"
                               color="success"
                               onClick={handleSave}
-                              disabled={isSaveDisabled || (isRepeatChecked && Number(repeatInterval)===0 && Number(repeatMinute)===0 && Number(repeatHour)===0 )}
+                              disabled={
+                                isSaveDisabled ||
+                                (isRepeatChecked &&
+                                  Number(repeatInterval) === 0 &&
+                                  Number(repeatMinute) === 0 &&
+                                  Number(repeatHour) === 0)
+                              }
                             >
                               Save
                             </Button>
@@ -2551,7 +2695,7 @@ const newActivityList=fetchCurrentActivityList(copyJob.task.activityList,copyJob
                 width: "60rem",
                 overflow: "auto",
                 p: 0,
-                marginTop:"80px"
+                marginTop: "80px",
               }}
             >
               {/* <DialogTitle

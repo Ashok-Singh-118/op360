@@ -184,6 +184,57 @@ background-color: rgb(255, 0, 0) !important;
 }
 
 
+/* React Fullcalendar Style */
+
+.fc {
+  /* --fc-bg-color: #fff7e6; 
+  --fc-border-color: #ffcc66; 
+  --fc-event-bg-color: #ff9933; 
+  --fc-event-text-color: #333333; 
+  --fc-today-bg-color: #ffebcc; 
+  --fc-button-bg-color: #ffcc66; 
+  --fc-button-border-color: #ff9933; 
+  --fc-button-text-color: #333333;  */
+}
+/* 
+.fc-theme-standard .fc-scrollgrid {
+  background-color: var(--fc-bg-color);
+}
+
+.fc-daygrid-day-number {
+  color: var(--fc-border-color);
+}
+
+.fc-event {
+  background-color: var(--fc-event-bg-color);
+  color: var(--fc-event-text-color);
+} */
+
+/* .fc-button {
+  background-color: var(--fc-button-bg-color);
+  border-color: var(--fc-button-border-color);
+  color: var(--fc-button-text-color);
+} */
+
+/* .fc-today {
+  background-color: var(--fc-today-bg-color);
+} */
+.fc .fc-button{
+  text-transform: capitalize;
+  font-size: 0.95rem;
+}
+.fc-v-event{
+  background-color: transparent;
+  border: none;
+}
+
+
+
+
+
+
+
+
 /* toggle-button */
 .custom-toggle-button .p-button {
   font-size: 10px; /* Adjust the font size as needed */
