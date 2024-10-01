@@ -894,10 +894,10 @@ export default function ActivityDetailTable({
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                                {row.activityActualstart}
+                                {row.activitystart}
                               </p>
                               <p style={{ margin: 0, padding: 0 }}>
-                                {row.activityActualend}
+                                {row.activityend}
                               </p>
                             </>
                           }
@@ -1113,10 +1113,10 @@ export default function ActivityDetailTable({
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                                {row.activityActualstart}
+                                {row.activitystart}
                               </p>
                               <p style={{ margin: 0, padding: 0 }}>
-                                {row.activityActualend}
+                                {row.activityend}
                               </p>
                             </>
                           }
