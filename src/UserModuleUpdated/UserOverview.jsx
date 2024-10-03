@@ -61,6 +61,7 @@ import { changeUserPassword, fetchAllUsers, getTransactionsDataByUserId } from "
 import RowExpansionTemplate from "./RowExpansionTemplate";
 import { TabContext, TabList } from "@mui/lab";
 import CircleIcon from '@mui/icons-material/Circle';
+import { formatDatetime } from "../JobAssign/helper";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -791,7 +792,8 @@ export default function UserOverview() {
       const formattedTransactions = userTransactions.map((transaction) => {
         return {
           ...transaction,
-          timestamp: dayjs(transaction.timestamp).format("D MMM YY h:mm A"), // Formats the timestamp to AM/PM
+          // timestamp: dayjs(transaction.timestamp).format("D MMM YY h:mm A"), // Formats the timestamp to AM/PM
+          timestamp: formatDatetime(dayjs(transaction.timestamp)),
         };
       });
 

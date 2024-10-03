@@ -22,6 +22,7 @@ import NotStartedIcon from '@mui/icons-material/NotStarted';
 import StopCircleIcon from '@mui/icons-material/StopCircle';
 import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { formatDatetime } from "../JobAssign/helper";
 const style = {
     position: "absolute",
     top: "50%",
@@ -390,9 +391,10 @@ export default function PendingJobsModal({
                 </Stack>
                 <Stack direction="column" spacing={4}>
                   <div style={{ marginTop: "10px" }}>
-                    {dayjs(
+                    {/* {dayjs(
                       pendingJobDetailsForSelectedAsset.activitystarttime
-                    ).format('D MMM YY h:mm A') }
+                    ).format('D MMM YY h:mm A') } */}
+                    {formatDatetime(dayjs(pendingJobDetailsForSelectedAsset.activitystarttime))}
                   </div>
                 </Stack>
               </Stack>

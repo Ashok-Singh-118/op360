@@ -80,6 +80,7 @@ import {
   createTask,
   createUserDropdown,
   fetchCurrentActivityList,
+  formatDatetime,
   skipSundays,
   skipWeekends,
 } from "./helper";
@@ -2021,9 +2022,7 @@ const JobAssign = () => {
                               Start:
                             </Typography>
                             <Chip
-                              label={dayjs(data.start).format(
-                                "D MMM YY h:mm A"
-                              )}
+                              label={formatDatetime(dayjs(data.start))}
                               size="small"
                               sx={{
                                 fontSize: "0.7rem",

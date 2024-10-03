@@ -2,6 +2,7 @@ import { Grid, Typography } from "@mui/material";
 import { Tag } from "primereact/tag";
 import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
 import dayjs from "dayjs";
+import { formatDatetime } from "../JobAssign/helper";
 
 const RowExpansionTemplate = ({data}) => {
     console.log("Current Transaction Data:", data);
@@ -166,7 +167,7 @@ const RowExpansionTemplate = ({data}) => {
             item
             xs={6}
           >
-            {dayjs(oldData?.modifiedOn).isValid() ? dayjs(oldData.modifiedOn).format("D MMM YY h:mm A") : ""}
+            {dayjs(oldData?.modifiedOn).isValid() ? formatDatetime(dayjs(oldData.modifiedOn)) : ""}
 
           </Grid>
           <Grid
@@ -395,7 +396,7 @@ const RowExpansionTemplate = ({data}) => {
             item
             xs={6}
           >
-            {dayjs(newData?.modifiedOn).isValid() ? dayjs(newData.modifiedOn).format("D MMM YY h:mm A") : ""}
+            {dayjs(newData?.modifiedOn).isValid() ? formatDatetime(dayjs(newData.modifiedOn)) : ""}
 
           </Grid>
           <Grid

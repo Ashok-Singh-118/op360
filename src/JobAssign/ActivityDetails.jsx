@@ -44,7 +44,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import HowToRegIcon from '@mui/icons-material/HowToReg';
-import { createUserDropdown, fetchCurrentActivityList, formatDuration } from "./helper";
+import { createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration } from "./helper";
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTip';
 import { PrivacyTip } from "@mui/icons-material";
@@ -1237,12 +1237,12 @@ const handleFilterChange=(row,index,radioValue)=>
           <Chip
             color="info"
             sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-            label={`Start: ${dayjs(reason.scheduleStart).format('D MMM YY h:mm A') || ''}`}
+            label={`Start: ${formatDatetime( dayjs(reason.scheduleStart)) || ''}`}
           />
           <Chip
             color="info"
             sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-            label={`Stop: ${dayjs(reason.scheduleStop || '').format('D MMM YY h:mm A')}`}
+            label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop)) || ''}`}
           />
         </div>
       ))}
@@ -1605,12 +1605,12 @@ const handleFilterChange=(row,index,radioValue)=>
                            <Chip
                              color="info"
                              sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-                             label={`Start: ${dayjs(reason?.scheduleStart).format('D MMM YY h:mm A') || ''}`}
+                             label={`Start: ${formatDatetime(dayjs(reason?.scheduleStart)) || ''}`}
                            />
                            <Chip
                              color="info"
                              sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-                             label={`Stop: ${dayjs(reason?.scheduleStop || '').format('D MMM YY h:mm A')}`}
+                             label={`Stop: ${formatDatetime(dayjs(reason?.scheduleStop)) || ''}`}
                            />
                          </div>
                        ))}

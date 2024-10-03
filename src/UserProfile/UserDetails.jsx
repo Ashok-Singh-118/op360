@@ -29,6 +29,7 @@ import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import ManageHistoryIcon from '@mui/icons-material/ManageHistory';
+import { formatDatetime } from "../JobAssign/helper";
 export default function UserDetails({currentUser:user,setCurrentUser}) {
   // const [user, setUser] = useState(currentUser);
   // const [logDialogVisibile, setLogDialogVisibile] = useState(false);
@@ -55,7 +56,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
       const formattedTransactions = userTransactions.map((transaction) => {
         return {
           ...transaction,
-          timestamp: dayjs(transaction.timestamp).format("D MMM YY h:mm A"), // Formats the timestamp to AM/PM
+          timestamp: formatDatetime(dayjs(transaction.timestamp)), // Formats the timestamp to AM/PM
         };
       });
 
@@ -840,7 +841,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ?dayjs( user.createdOn).format('D MMM YY h:mm A') : ""}
+            {user ?formatDatetime( dayjs( user.createdOn)): ""}
           </Typography>
         </Grid>
         <Grid
@@ -858,7 +859,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? dayjs(user.modifiedOn).format('D MMM YY h:mm A') : ""}
+            {user ? formatDatetime(dayjs(user.modifiedOn)) : ""}
           </Typography>
         </Grid>
         <Grid
@@ -912,7 +913,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           xs={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ? dayjs(user.lastLogIn).format('D MMM YY h:mm A') : "NA"}
+            {user ? formatDatetime(dayjs(user.lastLogIn)) : "NA"}
           </Typography>
         </Grid>
         {/* <Grid
