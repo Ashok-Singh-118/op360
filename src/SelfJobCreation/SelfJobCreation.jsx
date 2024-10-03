@@ -712,6 +712,7 @@ export default function SelfJobCreation() {
                         filter
                         optionLabel="formName"
                         options={Array.from(allActiveFormsMap.values())}
+                        clearIcon
                       />
                       <Chip
                         label="Or Select An Asset"

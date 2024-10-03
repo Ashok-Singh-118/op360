@@ -1002,14 +1002,14 @@ export default function EventModal({
 
       <motion.div
         key="modal"
-        initial={{ y: -250, opacity: 0 }}
-        transition={{ type: "spring", stiffness: 500 }}
-        animate={{ fontSize: "22px", x: 20, y: -10, opacity: 1 }}
-        exit={{
-          opacity: 0,
-          y: "-100vh",
-          transition: { ease: "easeInOut", delay: 1 },
-        }}
+        // initial={{ y: -250, opacity: 0 }}
+        // transition={{ type: "spring", stiffness: 500 }}
+        // animate={{ fontSize: "22px", x: 20, y: -10, opacity: 1 }}
+        // exit={{
+        //   opacity: 0,
+        //   y: "-100vh",
+        //   transition: { ease: "easeInOut", delay: 1 },
+        // }}
         // style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
       >
         <div>
