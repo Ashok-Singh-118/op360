@@ -738,7 +738,7 @@ async function findSQL(sql, elem, gridData) {
       let cellId = sql.substring(firstIndex, lastIndex);
       // console.log('cellId => ', cellId)
       let cellValue = await findCellValue(cellId, elem, gridData);
-       console.log("------------------------cellValue", cellValue);
+      console.log("------------------------cellValue", cellValue);
       sql = sql
         .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
         .replace("{{", "")
@@ -761,14 +761,17 @@ function findCellValue(cellId, elem, gridData) {
       // console.log("cid => ", cid);
       // console.log("cellId => ", cellId);
       if (cid === cellId) {
+        let val = rowData.cellData[colNum].value.toString();
+        console.log("typeof ----------> ", typeof val);
+        if (!val) return null;
         if (rowData.cellData[colNum].fieldType === "Number") {
-          return rowData.cellData[colNum].value;
+          // return rowData.cellData[colNum].value;
+          return Number(val);
         } else {
-          console.log("Before ----------",rowData.cellData[colNum].value)
-          let val = "'" + rowData.cellData[colNum].value.replaceAll('\'','\'\'') + "'"; 
-          console.log("After ----------",val)
-          return val
-          
+          console.log("Before ----------");
+          val = "'" + val.replaceAll("'", "''") + "'";
+          console.log("After ----------", val);
+          return val;
         }
       }
       if (cellId.startsWith("lv_")) {

@@ -262,7 +262,7 @@ export default function ReportConfigurator() {
     console.log("sharedUserListString : : ==> ", sharedUserListString);
 
     const data = await saveLogbookConfigApi(
-      reportName,
+      reportName.trim().replace(/\s+/g, " "),
       reportConfig,
       reportData,
       creator,
@@ -270,14 +270,13 @@ export default function ReportConfigurator() {
     );
     console.log("saveLogbookConfig : ", data);
 
-    setShowReportConfig(true);
-    fetchUserWiseReport();
-    await resetAllStates();
-
     if (data.status === 200) {
       handleClick();
       setSnackbarText(`${data.data}`);
-      setsnackbarSeverity("info");
+      setsnackbarSeverity("success");
+      setShowReportConfig(true);
+      fetchUserWiseReport();
+      await resetAllStates();
     } else {
       handleClick();
       setSnackbarText(`${data.data}`);
