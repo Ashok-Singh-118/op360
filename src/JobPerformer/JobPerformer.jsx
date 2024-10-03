@@ -22,7 +22,7 @@ import InfoIcon from "@mui/icons-material/Info";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { blue, deepOrange, green, orange, red } from "@mui/material/colors";
 import { formatDate } from "@fullcalendar/core";
 import FullCalendar from "@fullcalendar/react";
@@ -56,6 +56,8 @@ import dayjs from "dayjs";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import CustomDialog from "../components/CustomDialog/CustomDialog";
 import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
+import { OverlayPanel } from 'primereact/overlaypanel'
+
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -132,6 +134,8 @@ const JobPerformer = () => {
   const [jobDetails, setJobDetails] = useState(null);
   const [showLast10Jobs, setShowLast10Jobs] = useState(false);
 
+  //Overlay panel to give info about current, upcoming, pending and enforced activities
+  const op=useRef(null)
   //const performer='ashok.singh@greenwave.co.in'
   const user = sessionStorage.getItem(REACT_APP_USERID);
   const performer = decryptTokenId(user);
@@ -407,9 +411,10 @@ const JobPerformer = () => {
             performer: activity.performer,
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
-            expectedStartTimeForBuffer:expectedStartTime
+            expectedStartTimeForBuffer:expectedStartTime,
+            durationToStart:expectedStartTime?.getTime()>new Date().getTime() ? Math.floor((expectedStartTime?.getTime()-new Date().getTime())/1000):0
+                      
           };
-          console.log("Job details::",jobDetail)
           allActivities = [...allActivities, jobDetail];
           setAllActivityDetails(allActivities);
 
@@ -733,7 +738,9 @@ const JobPerformer = () => {
                                               }}
                                             >
                                               <IconButton
-                                                onClick={() => {
+                                                onClick={(e) => {
+                                                  e.stopPropagation()
+                                                  op.current.toggle(e)
                                                   setCustomDialogHeader(
                                                     "Enforced Activity"
                                                   );
@@ -770,7 +777,10 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={() => {
+                                            onClick={(e) => {
+                                              e.stopPropagation()
+                                              op.current.toggle(e)
+                                                  
                                               setCustomDialogHeader(
                                                 "Current Activity"
                                               );
@@ -803,7 +813,10 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={() => {
+                                            onClick={(e) => {
+                                              e.stopPropagation()
+                                              op.current.toggle(e)
+                                                  
                                               setCustomDialogHeader(
                                                 "Pending Activity"
                                               );
@@ -836,7 +849,10 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={() => {
+                                            onClick={(e) => {
+                                              e.stopPropagation()
+                                              op.current.toggle(e)
+                                                  
                                               setCustomDialogHeader(
                                                 "Upcoming Activity"
                                               );
@@ -974,12 +990,12 @@ const JobPerformer = () => {
           
         /> */}
       </Grid>
-      <CustomDialog
-        setVisible={setCustomDialogVisibility}
-        visible={customDialogVisibility}
-        content={customDialogContent}
-        header={customDialogHeader}
-      />
+      <OverlayPanel ref={op} >
+      
+        <div>
+          {customDialogContent}
+        </div>
+      </OverlayPanel>
     </div>
   );
 };

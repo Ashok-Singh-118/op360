@@ -57,6 +57,7 @@ import {
 import { decryptTokenId } from "../helper/AuthService";
 import ConfirmationDialog from "./ConfirmationDialog";
 import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI";
+import CountDownTimer from "../components/CountdownTimer/CountDownTimer";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({
@@ -276,7 +277,7 @@ export default function ActivityDetailTable({
                   data.activityStatus === "Not Started" ||
                   data.activityStatus === "Rejected"
                     ? "Started"
-                    : data.performer === data.approver
+                    : data.performer.toLowerCase() === data.approver.toLowerCase()
                     ? "Completed"
                     : "Sent For Approval",
                 activityFileData:
@@ -741,6 +742,9 @@ export default function ActivityDetailTable({
                       <Typography>{row.remarks}</Typography>
                     </TableCell>
                     <TableCell align="center">
+                      <div >
+                        {/* style={{display:'flex', flexDirection:'row'}}> */}
+                          
                       <Button
                         variant="contained"
                         size="small"
@@ -782,6 +786,9 @@ export default function ActivityDetailTable({
                           )}
                         </>
                       </Button>
+                       <CountDownTimer duration={row.durationToStart}/>
+                      
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -958,6 +965,10 @@ export default function ActivityDetailTable({
                           <Typography>{row.remarks}</Typography>
                         </TableCell>
                         <TableCell align="center">
+                        <div 
+                        // style={{display:'flex', flexDirection:'row'}}
+                        >
+                         
                           <Button
                             variant="contained"
                             size="small"
@@ -999,6 +1010,9 @@ export default function ActivityDetailTable({
                               )}
                             </>
                           </Button>
+                          <CountDownTimer duration={row.durationToStart}/>
+                         
+                          </div>
                         </TableCell>
                       </TableRow>
                     )
@@ -1179,6 +1193,9 @@ export default function ActivityDetailTable({
                           <Typography>{row.remarks}</Typography>
                         </TableCell>
                         <TableCell align="center">
+                        <div
+                        // style={{display:'flex', flexDirection:'row'}}
+                        >
                           <Button
                             variant="contained"
                             size="small"
@@ -1220,6 +1237,9 @@ export default function ActivityDetailTable({
                               )}
                             </>
                           </Button>
+                          <CountDownTimer duration={row.durationToStart}/>
+                          
+                          </div>
                         </TableCell>
                       </TableRow>
                     )
