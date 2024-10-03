@@ -43,6 +43,7 @@ import { deepOrange, deepPurple } from "@mui/material/colors";
 import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI";
 import { setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper";
 import { Panel } from "primereact/panel";
+import RemarksDialog from "./RemarksDialog";
 
 const styles = {
   typography: {
@@ -77,6 +78,8 @@ export default function SelfJobTable({
   const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
   const [activityHandleConfirm, setActivityHandleConfirm] = useState(null);
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
+  const [confirmLabel,setConfirmLabel]=useState(null)
+  
   const navigate = useNavigate();
   const deriveInitials = (str) => {
     if (str === undefined || str === null || str === "") return;
@@ -124,8 +127,17 @@ export default function SelfJobTable({
     setJobHandleConfirm(null);
     setActivityHandleConfirm(null);
     setValueHandleConfirm(null);
+    setConfirmLabel(null)
+    setRemarks(null)
   };
-
+  const handleCancel=()=>{
+    setOpenDialog(false);
+    setJobHandleConfirm(null);
+    setActivityHandleConfirm(null);
+    setValueHandleConfirm(null);
+    setRemarks(null)
+    setConfirmLabel(null)
+  }
   // const convertToDate = (date) => {
   //   const dateParts = date.split(/[T\-:]/);
   //   let formattedDate =
@@ -196,12 +208,13 @@ export default function SelfJobTable({
     //   state: "Hello"
     // });
   }
-  const handleDialogOpen = (job, activity, value) => {
+  const handleDialogOpen = (job,  value) => {
     setOpenDialog(true);
     setJobHandleConfirm(job);
-    setActivityHandleConfirm(activity);
     setValueHandleConfirm(value);
+    setConfirmLabel(value==='Approved'?'Approve':"Reject")
   };
+  
   const handleRowClick = (index) => {
     const newOpenRows = [...openRows];
     newOpenRows[index] = !newOpenRows[index];
@@ -224,12 +237,12 @@ export default function SelfJobTable({
     setRemarks(null);
   };
 
-  const handleApproveReject = async (obj, approveOrRejectValue) => {
+  const handleApproveReject = async () => {
     let updatedRow = {
-      ...obj,
+      ...jobHandleConfirm,
       remarks: remarks,
       reviewendtime: new Date(),
-      status: approveOrRejectValue,
+      status: valueHandleConfirm,
       //reviewerActivityStopTime:currentDate
     };
     reviewForSelfAssignedJob(updatedRow);
@@ -397,16 +410,8 @@ export default function SelfJobTable({
                         {convertToDate(row.activityendtime)}
                       </TableCell>
                       <TableCell align="center">
-                        {row.status === "Review Started" ? (
-                          <TextField
-                            id="remarks"
-                            label="Remarks"
-                            variant="outlined"
-                            onChange={handleRemarksChange}
-                          ></TextField>
-                        ) : (
+                        
                           <Typography>{row.remarks}</Typography>
-                        )}
                       </TableCell>
                       <TableCell align="center">
                         {console.log("Self job status", row.status)}
@@ -437,7 +442,7 @@ export default function SelfJobTable({
                                 variant="contained"
                                 color="success"
                                 onClick={() =>
-                                  handleApproveReject(row, "Approved")
+                                  handleDialogOpen(row, "Approved")
                                 }
                                 // disabled={isDisabled.includes(activity)}
                               >
@@ -448,7 +453,7 @@ export default function SelfJobTable({
                               <IconButton
                                 color="error"
                                 onClick={() =>
-                                  handleApproveReject(row, "Rejected")
+                                  handleDialogOpen(row, "Rejected")
                                 }
                                 // disabled={isDisabled.includes(activity)}
                               >
@@ -464,11 +469,20 @@ export default function SelfJobTable({
               })}
             </TableBody>
           </Table>
-          <ConfirmationDialog
+          <RemarksDialog
+            setOpen={setOpenDialog}
+            open={openDialog}
+            proceedButtonClick={handleConfirm}
+            handleClose={handleCancel}
+            confirmLabel={confirmLabel}
+            remarks={remarks}
+            setRemarks={setRemarks}
+          />
+          {/* <ConfirmationDialog
             setOpen={setOpenDialog}
             open={openDialog}
             handleConfirm={handleConfirm}
-          />
+          /> */}
         </TableContainer>
       </Panel>
     </Box>

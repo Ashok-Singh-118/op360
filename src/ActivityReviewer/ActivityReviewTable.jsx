@@ -52,6 +52,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple } from "@mui/material/colors";
 import { updateJobStatus } from "./ActivityReviewerAPI";
 import { Panel } from "primereact/panel";
+import RemarksDialog from "./RemarksDialog";
 
 const styles = {
   typography: {
@@ -86,6 +87,7 @@ export default function ActivityReviewTable({
   const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
   const [activityHandleConfirm, setActivityHandleConfirm] = useState(null);
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
+  const [confirmLabel,setConfirmLabel]=useState(null)
   const navigate = useNavigate();
   const deriveInitials = (str) => {
     if (str === undefined || str === null || str === "") return;
@@ -173,8 +175,18 @@ export default function ActivityReviewTable({
     setJobHandleConfirm(null);
     setActivityHandleConfirm(null);
     setValueHandleConfirm(null);
+    setConfirmLabel(null)
+    setRemarks(null)
+    
   };
-
+  const handleCancel=()=>{
+    setOpenDialog(false);
+    setJobHandleConfirm(null);
+    setActivityHandleConfirm(null);
+    setValueHandleConfirm(null);
+    setRemarks(null)
+    setConfirmLabel(null)
+  }
   async function handleLinkClick(row, activity) {
     const activeForms = await getAllActiveFormInfo();
     let version = 0;
@@ -222,16 +234,14 @@ export default function ActivityReviewTable({
     setJobHandleConfirm(job);
     setActivityHandleConfirm(activity);
     setValueHandleConfirm(value);
+    setConfirmLabel(value==='Completed'?'Approve':"Reject")
   };
   const handleRowClick = (index) => {
     const newOpenRows = [...openRows];
     newOpenRows[index] = !newOpenRows[index];
     setOpenRows(newOpenRows);
   };
-  const handleRemarksChange = (event) => {
-    event.preventDefault();
-    setRemarks(event.target.value);
-  };
+  
   const handleReview = (job, activity) => {
     setDisabled([...isDisabled, activity]);
     var options = {
@@ -912,16 +922,9 @@ export default function ActivityReviewTable({
                             )}
                         </TableCell>
                         <TableCell align="center">
-                          {activity.actvityStatus === "Review Started" ? (
-                            <TextField
-                              id="remarks"
-                              label="Remarks"
-                              variant="outlined"
-                              onChange={handleRemarksChange}
-                            ></TextField>
-                          ) : (
+                          
                             <Typography>{activity.remarks}</Typography>
-                          )}
+                          
                         </TableCell>
                         <TableCell align="center">
                           {activity.actvityStatus === "Sent For Approval" && (
@@ -977,10 +980,14 @@ export default function ActivityReviewTable({
               })}
             </TableBody>
           </Table>
-          <ConfirmationDialog
+          <RemarksDialog
             setOpen={setOpenDialog}
             open={openDialog}
-            handleConfirm={handleConfirm}
+            proceedButtonClick={handleConfirm}
+            handleClose={handleCancel}
+            confirmLabel={confirmLabel}
+            remarks={remarks}
+            setRemarks={setRemarks}
           />
         </TableContainer>
       </Panel>
