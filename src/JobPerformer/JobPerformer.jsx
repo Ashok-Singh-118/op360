@@ -18,7 +18,7 @@ import {
   styled,
   tooltipClasses,
 } from "@mui/material";
-import InfoIcon from '@mui/icons-material/Info';
+import InfoIcon from "@mui/icons-material/Info";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
@@ -55,6 +55,7 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import dayjs from "dayjs";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import CustomDialog from "../components/CustomDialog/CustomDialog";
+import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -111,9 +112,9 @@ const JobPerformer = () => {
   const [uploadFileDisabled, setUploadFileDisabled] = useState([]);
   const [tableType, setTableType] = useState("Individual");
   const [statsModal, setStatsModal] = useState(false);
-  const [customDialogVisibility,setCustomDialogVisibility]=useState(false)
-  const [customDialogContent,setCustomDialogContent]=useState("")
-  const [customDialogHeader,setCustomDialogHeader]=useState("")
+  const [customDialogVisibility, setCustomDialogVisibility] = useState(false);
+  const [customDialogContent, setCustomDialogContent] = useState("");
+  const [customDialogHeader, setCustomDialogHeader] = useState("");
   //State to call use effect on change
   const [renderTrigger, setRenderTrigger] = useState(0);
 
@@ -245,6 +246,7 @@ const JobPerformer = () => {
 
   const fetchData = async () => {
     try {
+      const allJobDetailsTenant = await geAllJobsByTenant();
       const loggedInUser = getCurrentUser();
       const responsedata = await getUserDetailsByUserID(loggedInUser);
 
@@ -359,8 +361,23 @@ const JobPerformer = () => {
           const activityId = activity.activityId;
           const activityStatus = activity.actvityStatus;
           const priority = item.priority;
+          const currentJob = allJobDetailsTenant.find(
+            (job) => job.jobID === jobid
+          );
+          const previousActivityList =
+            activity?.sequence > 1
+              ? currentJob?.task?.activityList?.filter(
+                  (act) => act?.sequence === activity.sequence - 1
+                )
+              : [];
+              let expectedStartTime = null;
 
-          getFormattedDateTime(scheduledStartTime);
+              expectedStartTime = previousActivityList.reduce((maxTime, act) => {
+                  const endTime = new Date(act.actualActivityEndTime);
+                  return maxTime === null || endTime > maxTime ? endTime : maxTime;
+              }, null);
+              expectedStartTime= expectedStartTime && new Date(expectedStartTime.getTime() + activity.buffer*60000);
+              getFormattedDateTime(scheduledStartTime);
           const jobDetail = {
             jobname: jobname,
             jobid: jobid,
@@ -390,7 +407,9 @@ const JobPerformer = () => {
             performer: activity.performer,
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
+            expectedStartTimeForBuffer:expectedStartTime
           };
+          console.log("Job details::",jobDetail)
           allActivities = [...allActivities, jobDetail];
           setAllActivityDetails(allActivities);
 
@@ -641,7 +660,9 @@ const JobPerformer = () => {
                           themeSystem="bootstrap5"
                           eventBackgroundColor="red"
                           eventContent={(inf) => (
-                            <Tooltip title={inf.event.extendedProps.activityname}>
+                            <Tooltip
+                              title={inf.event.extendedProps.activityname}
+                            >
                               {inf.event.extendedProps.jobname}
                             </Tooltip>
                           )}
@@ -692,30 +713,43 @@ const JobPerformer = () => {
                                   {enforcedActivityDetails.length > 0 && (
                                     <Tab
                                       label={
-                                        <div style={{display:'flex', flexDirection:'row' ,marginLeft:1}}>
-                                         
-                                        <Badge
-                                          badgeContent={
-                                            enforcedActivityDetails.length
-                                          }
-                                          color="info"
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            flexDirection: "row",
+                                            marginLeft: 1,
+                                          }}
                                         >
-                                          <Typography
-                                            sx={{
-                                              fontSize: "0.85rem",
-                                              fontWeight: "600",
-                                            }}
+                                          <Badge
+                                            badgeContent={
+                                              enforcedActivityDetails.length
+                                            }
+                                            color="info"
                                           >
-                                            <IconButton onClick={()=>{
-                                         setCustomDialogHeader("Enforced Activity") 
-                                          setCustomDialogContent("The job having an enforced activity will get rejected if the activity is not stopped within scheduled duration")
-                                          setCustomDialogVisibility(true);
-                                          }}>
-                                        <InfoIcon/>
-                                        </IconButton> Enforced Activity
-                                          </Typography>
-                                        </Badge>
-                                        
+                                            <Typography
+                                              sx={{
+                                                fontSize: "0.85rem",
+                                                fontWeight: "600",
+                                              }}
+                                            >
+                                              <IconButton
+                                                onClick={() => {
+                                                  setCustomDialogHeader(
+                                                    "Enforced Activity"
+                                                  );
+                                                  setCustomDialogContent(
+                                                    "The job having an enforced activity will get rejected if the activity is not stopped within scheduled duration"
+                                                  );
+                                                  setCustomDialogVisibility(
+                                                    true
+                                                  );
+                                                }}
+                                              >
+                                                <InfoIcon />
+                                              </IconButton>{" "}
+                                              Enforced Activity
+                                            </Typography>
+                                          </Badge>
                                         </div>
                                       }
                                       value="1"
@@ -735,13 +769,19 @@ const JobPerformer = () => {
                                             fontWeight: "600",
                                           }}
                                         >
-                                          <IconButton onClick={()=>{
-                                         setCustomDialogHeader("Current Activity") 
-                                          setCustomDialogContent("The activities scheduled in current date")
-                                          setCustomDialogVisibility(true);
-                                          }}>
-                                        <InfoIcon/>
-                                        </IconButton> 
+                                          <IconButton
+                                            onClick={() => {
+                                              setCustomDialogHeader(
+                                                "Current Activity"
+                                              );
+                                              setCustomDialogContent(
+                                                "The activities scheduled in current date"
+                                              );
+                                              setCustomDialogVisibility(true);
+                                            }}
+                                          >
+                                            <InfoIcon />
+                                          </IconButton>
                                           Current Activity
                                         </Typography>
                                       </Badge>
@@ -762,13 +802,19 @@ const JobPerformer = () => {
                                             fontWeight: "600",
                                           }}
                                         >
-                                          <IconButton onClick={()=>{
-                                         setCustomDialogHeader("Pending Activity") 
-                                          setCustomDialogContent("The activities scheduled in previous dates")
-                                          setCustomDialogVisibility(true);
-                                          }}>
-                                        <InfoIcon/>
-                                        </IconButton> 
+                                          <IconButton
+                                            onClick={() => {
+                                              setCustomDialogHeader(
+                                                "Pending Activity"
+                                              );
+                                              setCustomDialogContent(
+                                                "The activities scheduled in previous dates"
+                                              );
+                                              setCustomDialogVisibility(true);
+                                            }}
+                                          >
+                                            <InfoIcon />
+                                          </IconButton>
                                           Pending Activity
                                         </Typography>
                                       </Badge>
@@ -783,20 +829,25 @@ const JobPerformer = () => {
                                         }
                                         color="info"
                                       >
-                                        
                                         <Typography
                                           sx={{
                                             fontSize: "0.85rem",
                                             fontWeight: "600",
                                           }}
                                         >
-                                          <IconButton onClick={()=>{
-                                         setCustomDialogHeader("Upcoming Activity") 
-                                          setCustomDialogContent("The activities scheduled in upcoming dates")
-                                          setCustomDialogVisibility(true);
-                                          }}>
-                                        <InfoIcon/>
-                                        </IconButton> 
+                                          <IconButton
+                                            onClick={() => {
+                                              setCustomDialogHeader(
+                                                "Upcoming Activity"
+                                              );
+                                              setCustomDialogContent(
+                                                "The activities scheduled in upcoming dates"
+                                              );
+                                              setCustomDialogVisibility(true);
+                                            }}
+                                          >
+                                            <InfoIcon />
+                                          </IconButton>
                                           Upcoming Activity
                                         </Typography>
                                       </Badge>
@@ -923,7 +974,12 @@ const JobPerformer = () => {
           
         /> */}
       </Grid>
-      <CustomDialog setVisible={setCustomDialogVisibility} visible={customDialogVisibility} content={customDialogContent} header={customDialogHeader}/>
+      <CustomDialog
+        setVisible={setCustomDialogVisibility}
+        visible={customDialogVisibility}
+        content={customDialogContent}
+        header={customDialogHeader}
+      />
     </div>
   );
 };
