@@ -64,7 +64,7 @@ import ListSubheader from "@mui/material/ListSubheader";
 import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker";
 import CircularProgress from "@mui/material/CircularProgress";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import { RotatingLines } from "react-loader-spinner";
+import { Hourglass, RotatingLines  } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
@@ -2186,13 +2186,21 @@ const JobAssign = () => {
                         {arg.event.extendedProps.eventStatus.toLowerCase() ===
                           "started" && (
                           <Tooltip title="Job Started">
-                            <LinearProgress
+                            {/* <LinearProgress
                               sx={{
                                 width: "0.5rem",
                                 height: "0.5rem",
                                 marginRight: "0.2rem",
                               }}
+                            /> */}
+                            <div>
+                            <Hourglass
+                              visible={true}
+                              height="12"
+                              width="12"
+                              colors={["green", "lightgreen"]}
                             />
+                            </div>
                           </Tooltip>
                         )}
                       </Box>
