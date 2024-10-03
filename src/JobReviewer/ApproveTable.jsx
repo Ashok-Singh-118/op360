@@ -55,6 +55,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple, indigo } from "@mui/material/colors";
 import ActivityProgress from "./ProgressBar";
 import { Dialog } from 'primereact/dialog';
+import RemarksDialog from "../ActivityReviewer/RemarksDialog";
 
 
 const styles = {
@@ -98,6 +99,7 @@ export default function ApproveTable({
   const [timelineEvent, setTimelineEvent] = useState([]);
   const [showLogbook,setShowLogbook]=useState(false)
   const [logbookdata,setLogbookdata]=useState({})
+  const [confirmLabel,setConfirmLabel]=useState(null)
 
   const navigate = useNavigate();
   const filteredRows = rows.filter((row) => {
@@ -215,13 +217,22 @@ export default function ApproveTable({
     setOpenDialog(false);
 
     handleApproveReject(jobHandleConfirm, valueHandleConfirm);
+
   };
   const handleDialogOpen = (job, approveOrRejectValue) => {
     setDisabled([...isDisabled, job]);
     setOpenDialog(true);
     setJobHandleConfirm(job);
     setValueHandleConfirm(approveOrRejectValue);
+    setConfirmLabel(approveOrRejectValue==='Completed'?'Approve':"Reject")
   };
+  const handleCancel=()=>{
+    setOpenDialog(false);
+    setJobHandleConfirm(null);
+    setValueHandleConfirm(null);
+    setRemarks(null)
+    setConfirmLabel(null)
+  }
 
   const handleRowClick = (index) => {
     const newRows = Array(rows.length).fill(false);
@@ -260,13 +271,15 @@ export default function ApproveTable({
   const handleApproveReject = (job, approveOrRejectValue) => {
     const updatedJob = {
       ...job,
-
+      remarks:remarks,
       jobStatus: approveOrRejectValue,
       actualJobEndTime: new Date(),
     };
 
     updateJobAndActivity(updatedJob);
     setRenderTrigger(renderTrigger + 1);
+    setRemarks(null)
+    setConfirmLabel(null)
   };
 
   return (
@@ -1117,11 +1130,15 @@ export default function ApproveTable({
             })}
           </TableBody>
         </Table>
-        <ConfirmationDialog
-          setOpen={setOpenDialog}
-          open={openDialog}
-          handleConfirm={handleConfirm}
-        />
+        <RemarksDialog
+            setOpen={setOpenDialog}
+            open={openDialog}
+            proceedButtonClick={handleConfirm}
+            handleClose={handleCancel}
+            confirmLabel={confirmLabel}
+            remarks={remarks}
+            setRemarks={setRemarks}
+          />
       </TableContainer>
       <Dialog
           visible={showLogbook}
