@@ -54,9 +54,8 @@ import {
 import { decryptTokenId } from "../helper/AuthService";
 import { deepOrange, deepPurple, indigo } from "@mui/material/colors";
 import ActivityProgress from "./ProgressBar";
-import { Dialog } from 'primereact/dialog';
+import { Dialog } from "primereact/dialog";
 import RemarksDialog from "../ActivityReviewer/RemarksDialog";
-
 
 const styles = {
   typography: {
@@ -97,9 +96,9 @@ export default function ApproveTable({
   const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
   const [timelineEvent, setTimelineEvent] = useState([]);
-  const [showLogbook,setShowLogbook]=useState(false)
-  const [logbookdata,setLogbookdata]=useState({})
-  const [confirmLabel,setConfirmLabel]=useState(null)
+  const [showLogbook, setShowLogbook] = useState(false);
+  const [logbookdata, setLogbookdata] = useState({});
+  const [confirmLabel, setConfirmLabel] = useState(null);
 
   const navigate = useNavigate();
   const filteredRows = rows.filter((row) => {
@@ -111,7 +110,7 @@ export default function ApproveTable({
       );
     }
   });
-  
+
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
     console.log("Tenant Varaible from env : ", env_tenant);
@@ -178,11 +177,9 @@ export default function ApproveTable({
   }
 
   async function handleLinkClick(row, activity) {
-    console.log("Handle link click")
-    setShowLogbook(true)
-      setLogbookdata({jobID:row.jobID,
-      activityID:activity.activityId})
-      
+    console.log("Handle link click");
+    setShowLogbook(true);
+    setLogbookdata({ jobID: row.jobID, activityID: activity.activityId });
   }
   const handleFilterChange = (event) => {
     ////console.log("Filter::"+event.target.value)
@@ -217,22 +214,23 @@ export default function ApproveTable({
     setOpenDialog(false);
 
     handleApproveReject(jobHandleConfirm, valueHandleConfirm);
-
   };
   const handleDialogOpen = (job, approveOrRejectValue) => {
     setDisabled([...isDisabled, job]);
     setOpenDialog(true);
     setJobHandleConfirm(job);
     setValueHandleConfirm(approveOrRejectValue);
-    setConfirmLabel(approveOrRejectValue==='Completed'?'Approve':"Reject")
+    setConfirmLabel(
+      approveOrRejectValue === "Completed" ? "Approve" : "Reject"
+    );
   };
-  const handleCancel=()=>{
+  const handleCancel = () => {
     setOpenDialog(false);
     setJobHandleConfirm(null);
     setValueHandleConfirm(null);
-    setRemarks(null)
-    setConfirmLabel(null)
-  }
+    setRemarks(null);
+    setConfirmLabel(null);
+  };
 
   const handleRowClick = (index) => {
     const newRows = Array(rows.length).fill(false);
@@ -271,15 +269,15 @@ export default function ApproveTable({
   const handleApproveReject = (job, approveOrRejectValue) => {
     const updatedJob = {
       ...job,
-      remarks:remarks,
+      remarks: remarks,
       jobStatus: approveOrRejectValue,
       actualJobEndTime: new Date(),
     };
 
     updateJobAndActivity(updatedJob);
     setRenderTrigger(renderTrigger + 1);
-    setRemarks(null)
-    setConfirmLabel(null)
+    setRemarks(null);
+    setConfirmLabel(null);
   };
 
   return (
@@ -392,7 +390,10 @@ export default function ApproveTable({
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       <Tooltip title={row.jobID} placement="top">
+                        <div style={{display:'flex', flexDirection:'row'}}>
                         <Typography>{row.jobName}</Typography>
+                        {row.task.activityList.find((act)=>act.enforce===true) && <Badge variant="dot" color="error"></Badge>}
+                        </div>
                       </Tooltip>
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
@@ -732,7 +733,10 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      <Chip label={activity.activityName} />
+                                      
+                                        
+                                        <Chip label={activity.activityName} color={ activity.enforce === true ? "error": "default"}/>
+                                     
                                     </TableCell>
                                     <TableCell align="center">
                                       <Tooltip
@@ -847,25 +851,21 @@ export default function ApproveTable({
                                           title="Click Here to View Logbook"
                                           placement="top"
                                         >
-                                          
-                                            
-                                          
-                                            <Chip
-                                              size="small"
-                                              color="info"
-                                              label={activity.logbook}
-                                              onClick={() => {
-                                                handleLinkClick(row, activity);
-                                              }}
-                                            />
-                                          
+                                          <Chip
+                                            size="small"
+                                            color="info"
+                                            label={activity.logbook}
+                                            onClick={() => {
+                                              handleLinkClick(row, activity);
+                                            }}
+                                          />
                                         </Tooltip>
                                       ) : (
                                         <Chip
-                                              size="small"
-                                              color="default"
-                                              label={activity.logbook}
-                                            />
+                                          size="small"
+                                          color="default"
+                                          label={activity.logbook}
+                                        />
                                       )}
                                     </TableCell>
 
@@ -1131,38 +1131,40 @@ export default function ApproveTable({
           </TableBody>
         </Table>
         <RemarksDialog
-            setOpen={setOpenDialog}
-            open={openDialog}
-            proceedButtonClick={handleConfirm}
-            handleClose={handleCancel}
-            confirmLabel={confirmLabel}
-            remarks={remarks}
-            setRemarks={setRemarks}
-          />
+          setOpen={setOpenDialog}
+          open={openDialog}
+          proceedButtonClick={handleConfirm}
+          handleClose={handleCancel}
+          confirmLabel={confirmLabel}
+          remarks={remarks}
+          setRemarks={setRemarks}
+        />
       </TableContainer>
       <Dialog
-          visible={showLogbook}
-          onHide={() => {setShowLogbook(false);setLogbookdata({})}}
-          maximizable
-          // style={{ width: "50vw" }}
-          blockScroll
-          // style={{
-          //   width: "50vw",
-          //   // height: "50vh",
-          //   // display: "flex",
-          //   // justifyContent: "center",
-          //   // alignItems: "center",
-          // }}
-          // footer={dialogFooter}
-        >
-          <div>
+        visible={showLogbook}
+        onHide={() => {
+          setShowLogbook(false);
+          setLogbookdata({});
+        }}
+        maximizable
+        // style={{ width: "50vw" }}
+        blockScroll
+        // style={{
+        //   width: "50vw",
+        //   // height: "50vh",
+        //   // display: "flex",
+        //   // justifyContent: "center",
+        //   // alignItems: "center",
+        // }}
+        // footer={dialogFooter}
+      >
+        <div>
           <LViewWithProps
-                  jobId={logbookdata.jobID}
-                  activityId={logbookdata.activityID}
-                ></LViewWithProps>
-            </div>
-            </Dialog>
+            jobId={logbookdata.jobID}
+            activityId={logbookdata.activityID}
+          ></LViewWithProps>
+        </div>
+      </Dialog>
     </Box>
-      
   );
 }
