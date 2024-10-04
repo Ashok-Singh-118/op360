@@ -235,18 +235,6 @@ export default function ActivityDetailTable({
   const iconColor = () => {
     return tableType === "Individual" ? "primary" : "default";
   };
-  const convertToDate = (date) => {
-    const scheduledDateParts = date.split(/[T\-:]/);
-    const scheduledDate = new Date(
-      scheduledDateParts[0], // Year
-      scheduledDateParts[1] - 1, // Month (months are zero-based in JavaScript)
-      scheduledDateParts[2], // Day
-      scheduledDateParts[3], // Hour
-      scheduledDateParts[4], // Minute
-      scheduledDateParts[5].split(".")[0] // Second (remove milliseconds)
-    );
-    return scheduledDate;
-  };
 
   const handleStartButtonClick = async (data) => {
     setDisabled([...isDisabled, data]);

@@ -54,3 +54,12 @@ export async function addJobDetailsInLocalStorage(details)  {
    localStorage.setItem(performerListsKey, details.performerLists || '');
    localStorage.setItem(activityListsKey, details.activitylists || '');
 }
+export function deriveInitials (str){
+  if (str === undefined || str === null || str === "") return;
+  str=str.split("@")[0]
+  let list = str.split(".");
+  let initials = (
+    list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
+  ).toUpperCase();
+  return initials;
+};

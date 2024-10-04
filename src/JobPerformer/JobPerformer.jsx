@@ -52,11 +52,11 @@ import ViewComfyIcon from "@mui/icons-material/ViewComfy";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import dayjs from "dayjs";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import CustomDialog from "../components/CustomDialog/CustomDialog";
 import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
 import { OverlayPanel } from 'primereact/overlaypanel'
+import { formatDatetime } from "../JobAssign/helper";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -154,18 +154,6 @@ const JobPerformer = () => {
     setMinorCount(0);
     setJobData(null);
     setCalenderData([]);
-  };
-  const convertToDate = (date) => {
-    const scheduledDateParts = date.split(/[T\-:]/);
-    const scheduledDate = new Date(
-      scheduledDateParts[0], // Year
-      scheduledDateParts[1] - 1, // Month (months are zero-based in JavaScript)
-      scheduledDateParts[2], // Day
-      scheduledDateParts[3], // Hour
-      scheduledDateParts[4], // Minute
-      scheduledDateParts[5].split(".")[0] // Second (remove milliseconds)
-    );
-    return scheduledDate;
   };
   const handleDateClick = (obj) => {
     let match = calenderData.find((dateObj) => {
@@ -397,15 +385,15 @@ const JobPerformer = () => {
             activityActualstart: activityActualstart,
             activityActualend: activityActualend,
             //Datetimes to display in ui
-            scheduledStart: dayjs(scheduledStartTime).format("lll"),
-            scheduledEnd: dayjs(scheduledEndTime).format("lll"),
+            scheduledStart: formatDatetime(scheduledStartTime),
+            scheduledEnd: formatDatetime(scheduledEndTime),
             activitystart:
               activityActualstart !== null
-                ? dayjs(activityActualstart).format("lll")
+                ? formatDatetime(activityActualstart)
                 : "-",
             activityend:
               activityActualend !== null
-                ? dayjs(activityActualend).format("lll")
+                ? formatDatetime(activityActualend)
                 : "-",
             actFile: activity.actFile,
             performer: activity.performer,

@@ -41,7 +41,7 @@ import {
   getJobDetailsBasedOnJobId,
   updateJobAndActivity,
 } from "../JobPerformer/JobPerformerAPI";
-import { addJobDetailsInLocalStorage } from "../JobPerformer/JobHelper";
+import { addJobDetailsInLocalStorage, deriveInitials } from "../JobPerformer/JobHelper";
 
 import { render } from "@testing-library/react";
 import {
@@ -53,6 +53,7 @@ import { deepOrange, deepPurple } from "@mui/material/colors";
 import { updateJobStatus } from "./ActivityReviewerAPI";
 import { Panel } from "primereact/panel";
 import RemarksDialog from "./RemarksDialog";
+import { formatDatetime } from "../JobAssign/helper";
 
 const styles = {
   typography: {
@@ -89,14 +90,7 @@ export default function ActivityReviewTable({
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
   const [confirmLabel,setConfirmLabel]=useState(null)
   const navigate = useNavigate();
-  const deriveInitials = (str) => {
-    if (str === undefined || str === null || str === "") return;
-    let list = str.split(".");
-    let initials = (
-      list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
-    ).toUpperCase();
-    return initials;
-  };
+  
   
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
@@ -106,53 +100,6 @@ export default function ActivityReviewTable({
     console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
-  // const convertToDate = (date) => {
-  //   const dateParts = date.split(/[T\-:]/);
-  //   let formattedDate =
-  //     dateParts[0] +
-  //     "-" +
-  //     dateParts[1] +
-  //     "-" +
-  //     dateParts[2] +
-  //     "," +
-  //     dateParts[3] +
-  //     ":" +
-  //     dateParts[4];
-
-  //   return formattedDate;
-  // };
-  function convertToDate(startTime) {
-    if (!startTime) {
-      return "---";
-    }
-    // Create a Date object from the ISO string
-    const startDate = new Date(startTime);
-
-    // Define formatting options for day, month, and time
-    const optionsDate = {
-      day: "numeric", // Day of the month
-      month: "short", // Short month name
-    };
-
-    const optionsTime = {
-      hour: "2-digit", // Hour in 12-hour format
-      minute: "2-digit", // Minutes
-    };
-
-    // Helper function to get short year
-    const getShortYear = (date) => date.getFullYear().toString().slice(-2);
-
-    // Format the date and time
-    const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
-      "en-US",
-      { month: "short" }
-    ).format(startDate)} ${getShortYear(startDate)}`;
-    const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
-      startDate
-    );
-
-    return `${formattedDate}, ${formattedTime}`;
-  }
   const handleFilterChange = (event) => {
     setFilter(event.target.value.trim());
   };
@@ -731,12 +678,12 @@ export default function ActivityReviewTable({
                           {/* {convertToDate(activity.scheduledActivityEndTime)} */}
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {convertToDate(
+                              {formatDatetime(
                                 activity.scheduledActivityStartTime
                               )}
                             </p>
                             <p style={{ margin: 0, padding: 0 }}>
-                              {convertToDate(activity.scheduledActivityEndTime)}
+                              {formatDatetime(activity.scheduledActivityEndTime)}
                             </p>
                           </>
                         </TableCell>
@@ -747,15 +694,15 @@ export default function ActivityReviewTable({
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
                               {activity.actualActivityStartTime === null
-                                ? "-"
-                                : convertToDate(
+                                ? "---"
+                                : formatDatetime(
                                     activity.actualActivityStartTime
                                   )}
                             </p>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
                               {activity.actualActivityEndTime === null
-                                ? "-"
-                                : convertToDate(activity.actualActivityEndTime)}
+                                ? "---"
+                                : formatDatetime(activity.actualActivityEndTime)}
                             </p>
                           </>
                         </TableCell>

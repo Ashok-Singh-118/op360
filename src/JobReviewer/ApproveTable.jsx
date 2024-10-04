@@ -56,6 +56,7 @@ import { deepOrange, deepPurple, indigo } from "@mui/material/colors";
 import ActivityProgress from "./ProgressBar";
 import { Dialog } from "primereact/dialog";
 import RemarksDialog from "../ActivityReviewer/RemarksDialog";
+import { formatDatetime } from "../JobAssign/helper";
 
 const styles = {
   typography: {
@@ -142,40 +143,6 @@ export default function ApproveTable({
   //     dateParts[4];
   //   return formattedDate;
   // };
-
-  function convertToDate(startTime) {
-    if (!startTime) {
-      return "---";
-    }
-    // Create a Date object from the ISO string
-    const startDate = new Date(startTime);
-
-    // Define formatting options for day, month, and time
-    const optionsDate = {
-      day: "numeric", // Day of the month
-      month: "short", // Short month name
-    };
-
-    const optionsTime = {
-      hour: "2-digit", // Hour in 12-hour format
-      minute: "2-digit", // Minutes
-    };
-
-    // Helper function to get short year
-    const getShortYear = (date) => date.getFullYear().toString().slice(-2);
-
-    // Format the date and time
-    const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
-      "en-US",
-      { month: "short" }
-    ).format(startDate)} ${getShortYear(startDate)}`;
-    const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
-      startDate
-    );
-
-    return `${formattedDate}, ${formattedTime}`;
-  }
-
   async function handleLinkClick(row, activity) {
     console.log("Handle link click");
     setShowLogbook(true);
@@ -390,9 +357,11 @@ export default function ApproveTable({
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       <Tooltip title={row.jobID} placement="top">
-                        <div style={{display:'flex', flexDirection:'row'}}>
-                        <Typography>{row.jobName}</Typography>
-                        {row.task.activityList.find((act)=>act.enforce===true) && <Badge variant="dot" color="error"></Badge>}
+                        <div style={{ display: "flex", flexDirection: "row" }}>
+                          <Typography>{row.jobName}</Typography>
+                          {row.task.activityList.find(
+                            (act) => act.enforce === true
+                          ) && <Badge variant="dot" color="warning"></Badge>}
                         </div>
                       </Tooltip>
                     </TableCell>
@@ -420,10 +389,10 @@ export default function ApproveTable({
                       />
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
-                      {convertToDate(row.scheduledJobStartTime)}
+                      {formatDatetime(row.scheduledJobStartTime)}
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
-                      {convertToDate(row.scheduledJobEndTime)}
+                      {formatDatetime(row.scheduledJobEndTime)}
                     </TableCell>
 
                     <TableCell sx={styles.tableCell} align="center">
@@ -733,10 +702,14 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      
-                                        
-                                        <Chip label={activity.activityName} color={ activity.enforce === true ? "error": "default"}/>
-                                     
+                                      <Chip
+                                        label={activity.activityName}
+                                        color={
+                                          activity.enforce === true
+                                            ? "warning"
+                                            : "default"
+                                        }
+                                      />
                                     </TableCell>
                                     <TableCell align="center">
                                       <Tooltip
@@ -814,15 +787,6 @@ export default function ApproveTable({
                                             },
                                           }}
                                           overlap="circular"
-                                          badgeContent={
-                                            <PersonIcon
-                                              sx={{
-                                                fontSize: "0.65rem",
-                                                background: "#9c27b0",
-                                                color: "white",
-                                              }}
-                                            />
-                                          }
                                         >
                                           <Avatar
                                             //sizes={10}
@@ -844,29 +808,39 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      {activity.actvityStatus !==
-                                        "Not Started" &&
-                                      activity.actvityStatus !== "Rejected" ? (
-                                        <Tooltip
-                                          title="Click Here to View Logbook"
-                                          placement="top"
-                                        >
-                                          <Chip
-                                            size="small"
-                                            color="info"
-                                            label={activity.logbook}
-                                            onClick={() => {
-                                              handleLinkClick(row, activity);
-                                            }}
-                                          />
-                                        </Tooltip>
-                                      ) : (
-                                        <Chip
-                                          size="small"
-                                          color="default"
-                                          label={activity.logbook}
-                                        />
+                                      {activity.logbook?.length > 0 && (
+                                        <>
+                                          {activity.actvityStatus !==
+                                            "Not Started" &&
+                                          activity.actvityStatus !==
+                                            "Rejected" ? (
+                                            <Tooltip
+                                              title="Click Here to View Logbook"
+                                              placement="top"
+                                            >
+                                              <Chip
+                                                size="small"
+                                                color="info"
+                                                label={activity.logbook}
+                                                onClick={() => {
+                                                  handleLinkClick(
+                                                    row,
+                                                    activity
+                                                  );
+                                                }}
+                                              />
+                                            </Tooltip>
+                                          ) : (
+                                            <Chip
+                                              size="small"
+                                              color="default"
+                                              label={activity.logbook}
+                                            />
+                                          )}
+                                        </>
                                       )}
+
+                                      {!activity.logbook?.length && <div>---</div>}
                                     </TableCell>
 
                                     <TableCell
@@ -885,12 +859,12 @@ export default function ApproveTable({
                                             padding: 0,
                                           }}
                                         >
-                                          {convertToDate(
+                                          {formatDatetime(
                                             activity.scheduledActivityStartTime
                                           )}
                                         </p>
                                         <p style={{ margin: 0, padding: 0 }}>
-                                          {convertToDate(
+                                          {formatDatetime(
                                             activity.scheduledActivityEndTime
                                           )}
                                         </p>
@@ -929,7 +903,7 @@ export default function ApproveTable({
                                           {activity.actualActivityStartTime ===
                                           null
                                             ? "-"
-                                            : convertToDate(
+                                            : formatDatetime(
                                                 activity.actualActivityStartTime
                                               )}
                                         </p>
@@ -937,7 +911,7 @@ export default function ApproveTable({
                                           {activity.actualActivityEndTime ===
                                           null
                                             ? "-"
-                                            : convertToDate(
+                                            : formatDatetime(
                                                 activity.actualActivityEndTime
                                               )}
                                         </p>
