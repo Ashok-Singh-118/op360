@@ -358,7 +358,7 @@ export default function ApproveTable({
                     <TableCell sx={styles.tableCell} align="center">
                       <Tooltip title={row.jobID} placement="top">
                         <div style={{ display: "flex", flexDirection: "row" }}>
-                          <Typography>{row.jobName}</Typography>
+                          <Chip label={row.jobName}></Chip>
                           {row.task.activityList.find(
                             (act) => act.enforce === true
                           ) && <Badge variant="dot" color="warning"></Badge>}
