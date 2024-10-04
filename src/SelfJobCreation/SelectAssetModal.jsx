@@ -169,8 +169,8 @@ export default function SelectAssetModal({
           );
 
           if (allActiveFormsMap?.has(formId)) {
-            let formName = allActiveFormsMap.get(formId).formName;
-            newDropdownList.push(new formConstructor(formName, formId));
+            let activeform = allActiveFormsMap.get(formId);
+            newDropdownList.push(activeform);
           }
         });
 
@@ -191,7 +191,7 @@ export default function SelectAssetModal({
     console.log("Current Event : ", e);
     console.log("handleLogbookDropdwonChange() called ", e.target.value);
     setSelectedLogbook(e.target.value);
-    const key = e.target.value.formId;
+    const key = e.target.value.formID;
     const formDetails = allActiveFormsMap.get(key);
     console.log("formDetails", formDetails);
 

@@ -51,7 +51,7 @@ import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.comp
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 
-import { getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
+import { assetInfoByAssetIdApi, getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
 import {
   getAllActiveFormInfo,
   getAllTransactions,
@@ -93,7 +93,7 @@ export default function SelfJobCreation() {
 
   //for Asset Properties
   const logbookAssetPropsName = ["Asset Name", "Asset Id"];
-  const logbookAssetPropsValues = ["aliasName", "nodeName"];
+  const logbookAssetPropsValues = ["assetName", "id"];
 
   //for Logbook Properties
   const logBookProps = ["Logbook Name", "Logbook Id", "Logbook Version"];
@@ -269,7 +269,7 @@ export default function SelfJobCreation() {
       if (scanStr === "") return;
 
       //call for API
-      const scanStrAssetDetails = await getAssetLogbooks(scanStr);
+      const scanStrAssetDetails = await assetInfoByAssetIdApi(scanStr);
       console.log("Selected Asset Details", scanStrAssetDetails);
       if (scanStrAssetDetails) {
         setCurrentAssetInfo(scanStrAssetDetails);
@@ -284,13 +284,13 @@ export default function SelfJobCreation() {
         setPendingJobDetailsForSelectedAsset(pendingJobDetails);
         setOpenPendingJobDlg(true);
       } else if (
-        scanStrAssetDetails.logbooksList &&
-        scanStrAssetDetails.logbooksList.length > 0
+        scanStrAssetDetails.logbook &&
+        scanStrAssetDetails.logbook.length > 0
       ) {
         //setOpenMultipleLogbookModal(true)
-        if (scanStrAssetDetails.logbooksList.length === 1) {
+        if (scanStrAssetDetails.logbook.length === 1) {
           console.log("LogbookList Size is 1");
-          const currentLogbook = scanStrAssetDetails.logbooksList[0];
+          const currentLogbook = scanStrAssetDetails.logbook[0];//It is returning the formId which is an integer
           console.log("Current Logbook : ", currentLogbook);
           if (allActiveFormsMap.get(currentLogbook)) {
             console.log(
@@ -304,10 +304,10 @@ export default function SelfJobCreation() {
           console.log("Currently Active Forms Map : ", allActiveFormsMap);
           console.log(
             "Logbook List of the selected Asset : ",
-            scanStrAssetDetails.logbooksList
+            scanStrAssetDetails.logbook
           );
           const dropdownList = [];
-          scanStrAssetDetails.logbooksList.forEach((formId) => {
+          scanStrAssetDetails.logbook.forEach((formId) => {
             if (allActiveFormsMap.get(formId)) {
               dropdownList.push(
                 // new formConstructor(
@@ -488,8 +488,8 @@ export default function SelfJobCreation() {
       // "info@greenwave.co.in", //Later on it will be changed dynamically ....
       // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed
       currentAutoJobName,
-      currentAssetInfo.nodeName,
-      currentAssetInfo.aliasName,
+      currentAssetInfo.id,
+      currentAssetInfo.assetName,
       currentLogbookInfo.formID,
       currentLogbookInfo.formName,
       currentLogbookInfo.versionNumber,
