@@ -170,8 +170,8 @@ export default function PendingJobsModal({
                 // "info@greenwave.co.in", //Later on it will be changed dynamically ....
                 // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
                 pendingJobDetailsForSelectedAsset.jobname,
-                pendingJobDetailsForSelectedAsset.nodeName,
-                pendingJobDetailsForSelectedAsset.nodeName,
+                pendingJobDetailsForSelectedAsset.id,
+                pendingJobDetailsForSelectedAsset.assetName,
                 pendingJobDetailsForSelectedAsset.logbookid,
                 pendingJobDetailsForSelectedAsset.formname,
                 pendingJobDetailsForSelectedAsset.logbookversion,

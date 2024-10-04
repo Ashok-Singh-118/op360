@@ -65,6 +65,27 @@ export const CheckAssetGroupExists = async (groupName) => {
   }
 };
 
+export const assetInfoByAssetIdApi = async (
+  assetId
+) => {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_ASSETAPI}/api/assetInfoByAssetId/${assetId}/${decryptTokenId(
+        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      )}`,
+      {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      }
+    );
+    console.log("response : ", response);
+    return response.data;
+  } catch (error) {
+    console.error("error >: ", error);
+  }
+};
+
 export const getAllDepartments = async () => {
   try {
     const response = await axios.get(GET_ALL_DEPARTMENTS + getTenantID(), {
