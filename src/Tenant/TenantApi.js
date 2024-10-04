@@ -1,6 +1,7 @@
 import { decryptTokenId } from "../helper/AuthService";
 
 const UserGroup = process.env.REACT_APP_USERGROUPS;
+const Logbook = process.env.REACT_APP_LOGBOOK;
 
 // export const fetchUserApi = async (navigate) => {
 //   console.log("expire : ", localStorage.getItem("expire"));
@@ -49,9 +50,9 @@ export const fetchPlantDataApi = async () => {
 
 export const userSignUpApi = async (formData) => {
   try {
-    console.log("fetch", `${UserGroup}/users/user/signup`);
+    console.log("fetch", `${Logbook}/users/user/signup`);
     console.log("formData : ", formData);
-    const response = await fetch(`${UserGroup}/users/user/signup`, {
+    const response = await fetch(`${Logbook}/users/user/signup`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
