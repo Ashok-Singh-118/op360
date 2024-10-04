@@ -602,7 +602,10 @@ export default function ActivityReviewTable({
                           </Tooltip>
                         </TableCell>
                         <TableCell align="center">
+                          
                           <Tooltip title={activity.logbook}>
+                          <div style={{display:'flex',flexDirection:'row'}}>  
+                    
                             {activity.actvityStatus === "Review Started" ? (
                               <Chip
                                 label={activity.activityName}
@@ -613,7 +616,10 @@ export default function ActivityReviewTable({
                               ></Chip>
                             ) : (
                               <Chip label={activity.activityName}></Chip>
+                              
                             )}
+                            { activity.enforce === true && <Badge  color="warning" variant="dot"></Badge>}
+                            </div>
                           </Tooltip>
                         </TableCell>
                         <TableCell align="center">

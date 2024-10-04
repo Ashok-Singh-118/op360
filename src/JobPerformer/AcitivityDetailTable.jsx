@@ -605,6 +605,7 @@ export default function ActivityDetailTable({
                     </TableCell>
 
                     <TableCell align="center">
+                    <div style={{display:'flex',flexDirection:'row'}}>
                       {row.activityStatus === "Started" &&
                       row.logbook !== undefined &&
                       row.logbook !== null &&
@@ -624,7 +625,12 @@ export default function ActivityDetailTable({
                         <Tooltip title={row.logbook} placement="right">
                           <Chip size="small" label={row.activityName} />
                         </Tooltip>
+                        
                       )}
+                      { row.enforce === true
+                           && <Badge variant="dot" color="warning"></Badge>}
+                      </div>
+                      
                     </TableCell>
                     <TableCell align="center">
                       {
@@ -832,6 +838,8 @@ export default function ActivityDetailTable({
                         </TableCell>
 
                         <TableCell align="center">
+                          
+                    <div style={{display:'flex',flexDirection:'row'}}>
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
@@ -852,6 +860,10 @@ export default function ActivityDetailTable({
                               <Chip size="small" label={row.activityName} />
                             </Tooltip>
                           )}
+                          { row.enforce === true
+                           && <Badge variant="dot" color="warning"></Badge>}
+                      
+                          </div>
                         </TableCell>
                         <TableCell align="center">
                           {
@@ -1060,6 +1072,8 @@ export default function ActivityDetailTable({
                         </TableCell>
 
                         <TableCell align="center">
+                          
+                    <div style={{display:'flex',flexDirection:'row'}}>
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
@@ -1080,6 +1094,9 @@ export default function ActivityDetailTable({
                               <Chip size="small" label={row.activityName} />
                             </Tooltip>
                           )}
+                          { row.enforce === true
+                           && <Badge variant="dot" color="warning"></Badge>}s
+                          </div>
                         </TableCell>
                         <TableCell align="center">
                           {
