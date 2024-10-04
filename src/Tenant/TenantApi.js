@@ -1,6 +1,7 @@
 import { decryptTokenId } from "../helper/AuthService";
 
 const UserGroup = process.env.REACT_APP_USERGROUPS;
+const Logbook = process.env.REACT_APP_LOGBOOK;
 
 // export const fetchUserApi = async (navigate) => {
 //   console.log("expire : ", localStorage.getItem("expire"));
@@ -67,7 +68,7 @@ export const userSignUpApi = async (formData) => {
 
 export const getUserByTenantIdApi = async () => {
   try {
-    const url = `${UserGroup}/users/user/${decryptTokenId(
+    const url = `${Logbook}/logbook/user/${decryptTokenId(
       sessionStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`;
     console.log("Fetching user data from URL:", url);
