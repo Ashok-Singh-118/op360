@@ -906,6 +906,7 @@ export default function CardDataView({ products, header }) {
                       {/* <Typography sx={{ fontSize: "0.65rem",marginBottom:"0.5rem" }}>
                  Asset Name
                     </Typography> */}
+
                       <MuiTooltip title="Asset Name" placement="top">
                         <Chip
                           size="small"
@@ -919,6 +920,35 @@ export default function CardDataView({ products, header }) {
                           }
                         />
                       </MuiTooltip>
+                      {activity.logbook && (
+                        // <Chip
+                        //   size="small"
+                        //   color="info"
+                        //   onClick={() =>
+                        //     onLogbookClick(activity.activityId, activity.jobId)
+                        //   }
+                        //   label={
+                        //     activity.logbook === null ||
+                        //     activity.logbook === undefined ||
+                        //     activity.logbook === "" ? (
+                        //       "NA"
+                        //     ) : (
+                        <MuiTooltip title={activity.logbook} placement="top">
+                          <DescriptionIcon
+                            style={{ cursor: "pointer" }}
+                            onClick={() =>
+                              onLogbookClick(
+                                activity.activityId,
+                                activity.jobId
+                              )
+                            }
+                          />
+                        </MuiTooltip>
+                        // )
+                        // activity.logbook
+                        //   }
+                        // />
+                      )}
                     </div>
                   </Grid>
                   <Grid item xs={12}>
@@ -1047,40 +1077,63 @@ export default function CardDataView({ products, header }) {
     const avatarLabel = getAvatarLabel(product.currentPerformer);
     const tooltipText = getTooltipText(product.currentPerformer);
 
-    const scheduledDuration = moment
-      .duration(
-        moment(product.scheduledJobEndTime).diff(
-          moment(product.scheduledJobStartTime)
-        )
-      )
-      .minutes();
+    const MS_IN_A_MINUTE = 1000 * 60;
 
-    const actualDuration = moment
-      .duration(
-        moment(product.actualJobEndTime).diff(
-          moment(product.actualJobStartTime)
-        )
-      )
-      .minutes();
+    const scheduledDuration = Math.floor(
+      (new Date(product.scheduledJobEndTime) -
+        new Date(product.scheduledJobStartTime)) /
+        MS_IN_A_MINUTE
+    );
+
+    const actualDuration = Math.floor(
+      (new Date(product.actualJobEndTime) -
+        new Date(product.actualJobStartTime)) /
+        MS_IN_A_MINUTE
+    );
 
     // Calculate the difference in duration
     const durationDifference = actualDuration - scheduledDuration;
-    console.log("job datetime : ", durationDifference);
+    console.log("job datetime: ", durationDifference);
+
     // Determine status based on the difference
     let status = "";
     let differenceMessage = "N";
-    if (!isNaN(durationDifference)) {
+
+    if (!isNaN(durationDifference) && product.actualJobEndTime) {
       if (durationDifference === 0) {
         status = "ontime";
         differenceMessage = "on time.";
       } else if (durationDifference < 0) {
         status = "early";
-        const minute = `${Math.abs(durationDifference)}`;
-        differenceMessage = formatDuration(minute);
+        differenceMessage = `${formatDuration(
+          Math.abs(durationDifference)
+        )} early.`;
       } else {
         status = "late";
-        const minute = `${Math.abs(durationDifference)}`;
-        differenceMessage = formatDuration(minute);
+        differenceMessage = `${formatDuration(
+          Math.abs(durationDifference)
+        )} late.`;
+      }
+    } else {
+      if (product?.jobStatus === "Not Started") {
+        status = "Not Started";
+        differenceMessage = "Not Started";
+      }
+      if (product?.jobStatus === "Started") {
+        status = "Started";
+        differenceMessage = "Started";
+      }
+      if (product?.jobStatus === "Sent For Approval") {
+        status = "Sent For Approval";
+        differenceMessage = "Sent For Approval";
+      }
+      if (product?.jobStatus === "Completed") {
+        status = "Completed";
+        differenceMessage = "Completed";
+      }
+      if (product?.jobStatus === "Rejected") {
+        status = "Rejected";
+        differenceMessage = "Rejected";
       }
     }
 
@@ -1660,21 +1713,17 @@ export default function CardDataView({ products, header }) {
     }${mins}m`;
   }
   const gridItem = (product) => {
-    const scheduledDuration = moment
-      .duration(
-        moment(product.scheduledJobEndTime).diff(
-          moment(product.scheduledJobStartTime)
-        )
-      )
-      .minutes();
+    const scheduledDuration = Math.floor(
+      (new Date(product.scheduledJobEndTime) -
+        new Date(product.scheduledJobStartTime)) /
+        (1000 * 60) // Convert milliseconds to minutes
+    );
 
-    const actualDuration = moment
-      .duration(
-        moment(product.actualJobEndTime).diff(
-          moment(product.actualJobStartTime)
-        )
-      )
-      .minutes();
+    const actualDuration = Math.floor(
+      (new Date(product.actualJobEndTime) -
+        new Date(product.actualJobStartTime)) /
+        (1000 * 60) // Convert milliseconds to minutes
+    );
 
     // Calculate the difference in duration
     const durationDifference = actualDuration - scheduledDuration;
@@ -1682,7 +1731,7 @@ export default function CardDataView({ products, header }) {
     // Determine status based on the difference
     let status = "";
     let differenceMessage = "";
-    if (!isNaN(durationDifference)) {
+    if (!isNaN(durationDifference) && product.actualJobEndTime) {
       if (durationDifference === 0) {
         status = "ontime";
         differenceMessage = "on time.";

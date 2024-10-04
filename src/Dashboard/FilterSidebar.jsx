@@ -34,7 +34,7 @@ import { object } from "yup";
 import TimelineContainer from "./TimelineContainer";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { useLocation, useNavigate } from "react-router-dom";
-import ContentPasteSearchIcon from '@mui/icons-material/ContentPasteSearch';
+import ContentPasteSearchIcon from "@mui/icons-material/ContentPasteSearch";
 export default function Dashboard() {
   const [visible, setVisible] = useState(false);
   const [fromDate, setFromDate] = useState(new Date());
@@ -297,8 +297,17 @@ export default function Dashboard() {
               id="fromDate"
               showButtonBar
               showIcon
+              dateFormat="dd/mm/yy"
               value={fromDate}
-              onChange={(e) => setFromDate(e.value)}
+              // dateTemplate={dateTemplate}
+              onChange={(e) => {
+                setFromDate(e.value);
+                // console.log("fromdate : ", e.value);
+                // console.log("Todate ", toDate > e.value);
+                if (e.value > toDate) {
+                  setToDate(e.value);
+                }
+              }}
               variant="outlined"
             />
 
@@ -306,10 +315,16 @@ export default function Dashboard() {
               To Date
             </label>
             <Calendar
+              dateFormat="dd/mm/yy"
               id="toDate"
               showButtonBar
               value={toDate}
-              onChange={(e) => setToDate(e.value)}
+              onChange={(e) => {
+                setToDate(e.value);
+                if (e.value < fromDate) {
+                  setFromDate(e.value);
+                }
+              }}
               showIcon
             />
           </div>
@@ -355,7 +370,7 @@ export default function Dashboard() {
               >
                 <MenuItem value={"Task"}>Task</MenuItem>
                 <MenuItem value={"Asset"}>Asset</MenuItem>
-                <MenuItem value={"User"}>User</MenuItem>
+                <MenuItem value={"User"}>User/Group</MenuItem>
                 <MenuItem value={"Tag"}>Tag</MenuItem>
               </Select>
             </FormControl>
@@ -478,30 +493,30 @@ export default function Dashboard() {
           }}
         />
       </div> */}
-      {isMobile ||
-      <div>
-        <Fab
-          size="small"
-          sx={{
-            position: "fixed",
-            left: "94%",
-            top: "0.5%",
-          }}
-          onClick={() => {
-            console.log("visible ", visible);
-            setVisible(true);
-          }}
-        >
-          <i
-            className="pi pi-search"
-            style={{ color: "green" }}
-            // rounded
-            // severity="success"
-            // aria-label="Search"
-          />
-        </Fab>
-      </div>
-      }
+      {isMobile || (
+        <div>
+          <Fab
+            size="small"
+            sx={{
+              position: "fixed",
+              left: "94%",
+              top: "0.5%",
+            }}
+            onClick={() => {
+              console.log("visible ", visible);
+              setVisible(true);
+            }}
+          >
+            <i
+              className="pi pi-search"
+              style={{ color: "green" }}
+              // rounded
+              // severity="success"
+              // aria-label="Search"
+            />
+          </Fab>
+        </div>
+      )}
       {isMobile && (
         <AppBar
           position="fixed"
@@ -515,7 +530,7 @@ export default function Dashboard() {
                 console.log("visible ", visible);
                 setVisible(true);
               }}
-              icon={<ContentPasteSearchIcon/>}
+              icon={<ContentPasteSearchIcon />}
             />
           </BottomNavigation>
         </AppBar>
