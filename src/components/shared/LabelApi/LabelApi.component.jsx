@@ -49,15 +49,15 @@ function LabelApi({
     async () => {
       // let sql = await findSQL(cellObj.cell.depSql, cellObj.cell, gridDataTest);
       // let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-      // const api = await findSQL(
-      //   cellObj.cell.apiUrl,
-      //   cellObj.cell,
-      //   gridDataTest
-      // );
-      const restData = await getRestData(
-        "http://localhost:8080/api/randomdata"
+      const api = await findSQL(
+        cellObj.cell.apiUrl,
+        cellObj.cell,
+        gridDataTest
       );
-      // const restData = await getRestData(api);
+      // const restData = await getRestData(
+      //   "http://localhost:8080/api/randomdata"
+      // );
+      const restData = await getRestData(api);
       // console.log("rest", restData);
       // console.log("api label ", api);
       setGridDataTest((prevArray) => {
@@ -67,7 +67,7 @@ function LabelApi({
             if (cell.cellId === cellObj.cell.cellId) {
               return {
                 ...cell,
-                value: restData,
+                value: Object.values(restData)[0],
               };
             }
             return cell;

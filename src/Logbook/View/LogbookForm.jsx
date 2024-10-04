@@ -760,18 +760,22 @@ function findCellValue(cellId, elem, gridData) {
       let cid = rowData.cellData[colNum].cellId;
       // console.log("cid => ", cid);
       // console.log("cellId => ", cellId);
+      // if (cid === cellId) {
+      //   if (rowData.cellData[colNum].fieldType === "Number") {
+      //     return Number(rowData.cellData[colNum].value);
+      //   } else {
+      //     const val =
+      //       rowData.cellData[colNum].value === null
+      //         ? null
+      //         : rowData.cellData[colNum].value.replaceAll("'", "''");
+      //     return "'" + val + "'";
+      //   }
+      // }
       if (cid === cellId) {
-        let val = rowData.cellData[colNum].value.toString();
-        console.log("typeof ----------> ", typeof val);
-        if (!val) return null;
         if (rowData.cellData[colNum].fieldType === "Number") {
-          // return rowData.cellData[colNum].value;
-          return Number(val);
+          return Number(rowData.cellData[colNum].value);
         } else {
-          console.log("Before ----------");
-          val = "'" + val.replaceAll("'", "''") + "'";
-          console.log("After ----------", val);
-          return val;
+          return "'" + rowData.cellData[colNum].value + "'";
         }
       }
       if (cellId.startsWith("lv_")) {
@@ -1185,11 +1189,11 @@ const onDepenedentCellUpdate = async (
               element,
               updatedGridDataTest
             );
-            // console.log("api ", element.apiUrl, api);
-            // const restData = await getRestData(api);
-            const restData = await getRestData(
-              "http://localhost:8080/api/randomdata"
-            );
+            console.log("api ", element.apiUrl, api);
+            const restData = await getRestData(api);
+            // const restData = await getRestData(
+            //   "http://localhost:8080/api/randomdata"
+            // );
             element.value = restData;
           }
         } else {
@@ -1743,11 +1747,11 @@ function LogbookForm() {
                   );
                   if (eval(apiStartExp)) {
                     const api = await findSQL(element.apiUrl, element, data);
-                    // console.log("api ", element.apiUrl, api);
-                    // const restData = await getRestData(api);
-                    const restData = await getRestData(
-                      "http://localhost:8080/api/randomdata"
-                    );
+                    console.log("api ", element.apiUrl, api);
+                    const restData = await getRestData(api);
+                    // const restData = await getRestData(
+                    //   "http://localhost:8080/api/randomdata"
+                    // );
                     element.value = restData;
                   }
                 }
