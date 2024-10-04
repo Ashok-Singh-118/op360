@@ -738,7 +738,7 @@ async function findSQL(sql, elem, gridData) {
       let cellId = sql.substring(firstIndex, lastIndex);
       // console.log('cellId => ', cellId)
       let cellValue = await findCellValue(cellId, elem, gridData);
-      console.log("------------------------cellValue", cellValue);
+      // console.log("cellValue", cellValue);
       sql = sql
         .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
         .replace("{{", "")
@@ -760,22 +760,22 @@ function findCellValue(cellId, elem, gridData) {
       let cid = rowData.cellData[colNum].cellId;
       // console.log("cid => ", cid);
       // console.log("cellId => ", cellId);
-      // if (cid === cellId) {
-      //   if (rowData.cellData[colNum].fieldType === "Number") {
-      //     return Number(rowData.cellData[colNum].value);
-      //   } else {
-      //     const val =
-      //       rowData.cellData[colNum].value === null
-      //         ? null
-      //         : rowData.cellData[colNum].value.replaceAll("'", "''");
-      //     return "'" + val + "'";
-      //   }
-      // }
       if (cid === cellId) {
+        const val = rowData.cellData[colNum].value;
         if (rowData.cellData[colNum].fieldType === "Number") {
-          return Number(rowData.cellData[colNum].value);
+          // console.log("Number => ", Number(val));
+          return Number(val);
         } else {
-          return "'" + rowData.cellData[colNum].value + "'";
+          // console.log("Value Incoming --> ", val);
+          if (val === null) {
+            // console.log("When null  ---> ", "'" + null + "'");
+            return "'" + null + "'";
+          }
+          // console.log(
+          //   "String Val  --> ",
+          //   "'" + val.toString().replaceAll("'", "''") + "'"
+          // );
+          return "'" + val.toString().replaceAll("'", "''") + "'";
         }
       }
       if (cellId.startsWith("lv_")) {
