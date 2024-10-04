@@ -5,7 +5,8 @@ import {
   DialogTitle,
   IconButton,
   Modal,DialogContent,
-  Divider
+  Divider,
+  Chip
 } from "@mui/material";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Stack from "@mui/material/Stack";
@@ -23,6 +24,7 @@ import StopCircleIcon from '@mui/icons-material/StopCircle';
 import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { formatDatetime } from "../JobAssign/helper";
+import { Watch } from "react-loader-spinner";
 const style = {
     position: "absolute",
     top: "50%",
@@ -331,8 +333,8 @@ export default function PendingJobsModal({
               //   display: "flex",
               //   justifyContent: "space-between",
               // maxHeight: "500px",
-               width: "35rem",
-               //height:"30rem"
+              width: "35rem",
+              //height:"30rem"
               // overflow: "auto",
               // p: 2,
             }}
@@ -347,7 +349,7 @@ export default function PendingJobsModal({
                 color: (theme) => theme.palette.grey[500],
               }}
             >
-              <CloseIcon />
+              <CloseIcon color="error" />
             </IconButton>
             <DialogTitle
               sx={{
@@ -356,14 +358,29 @@ export default function PendingJobsModal({
                 fontWeight: "bold",
                 color: "blue",
                 textAlign: "left",
-                fontSize:"0.9rem",
-                marginTop:"0.4rem"
+                fontSize: "0.9rem",
+                marginTop: "0.4rem",
               }}
               id="customized-dialog-title"
             >
-              Asset/Logbook is busy
+              <Chip
+                label={
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <div style={{paddingRight:".1rem"}}>
+                    Asset / Logbook is busy
+                    </div>
+                    <Watch visible={true} height="18" width="36" />
+                  </div>
+                }
+              />
             </DialogTitle>
-            <Divider/>
+            <Divider />
             <DialogContent>
               {pendingJobHeaders.map((element, index) => (
                 <Fragment key={index}>
@@ -373,11 +390,24 @@ export default function PendingJobsModal({
                     </Stack>
                     <Stack direction="column" spacing={4}>
                       <div style={{ marginTop: "10px" }}>
-                        {
-                          pendingJobDetailsForSelectedAsset[
-                            pendingJobProps[index]
-                          ]
-                        }
+                        {pendingJobDetailsForSelectedAsset[
+                          pendingJobProps[index]
+                        ]?.length > 0 ? (
+                          <Chip
+                            label={
+                              pendingJobDetailsForSelectedAsset[
+                                pendingJobProps[index]
+                              ]
+                            }
+                          />
+                        ):(
+                          <Chip
+                            label={
+                              "NA"}
+                              
+                            
+                          />
+                        )}
                       </div>
                     </Stack>
                   </Stack>
@@ -394,21 +424,48 @@ export default function PendingJobsModal({
                     {/* {dayjs(
                       pendingJobDetailsForSelectedAsset.activitystarttime
                     ).format('D MMM YY h:mm A') } */}
-                    {formatDatetime(dayjs(pendingJobDetailsForSelectedAsset.activitystarttime))}
+                    <Chip
+                      label={formatDatetime(
+                        dayjs(
+                          pendingJobDetailsForSelectedAsset.activitystarttime
+                        )
+                      )}
+                    />
                   </div>
                 </Stack>
               </Stack>
               <br />
               {pendingJobDetailsForSelectedAsset.performer ===
-                currentLogbookApprover &&pendingJobDetailsForSelectedAsset.status&&
+                currentLogbookApprover &&
+                pendingJobDetailsForSelectedAsset.status &&
                 pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
                   "started" && (
                   <Stack direction="row" spacing={4} display="flex-start">
-                    <Button size="small" startIcon=<StopCircleIcon/> color="secondary" variant="contained" onClick={finishLastJob}>
+                    <Button
+                      size="small"
+                      startIcon=<StopCircleIcon />
+                      color="secondary"
+                      variant="contained"
+                      onClick={finishLastJob}
+                    >
                       Finish Last
                     </Button>
-                    <Button startIcon=<PlayCircleFilledWhiteIcon/> size="small" color="warning" variant="contained" onClick={handleContinuePreviousLogbook}>Continue Previous</Button>
-                    <Button startIcon=<PlayArrowIcon/>  size="small" color="success" variant="contained" onClick={updateJobDetails}>
+                    <Button
+                      startIcon=<PlayCircleFilledWhiteIcon />
+                      size="small"
+                      color="warning"
+                      variant="contained"
+                      onClick={handleContinuePreviousLogbook}
+                    >
+                      Continue Previous
+                    </Button>
+                    <Button
+                      startIcon=<PlayArrowIcon />
+                      size="small"
+                      color="success"
+                      variant="contained"
+                      onClick={updateJobDetails}
+                    >
                       Start New
                     </Button>
                   </Stack>
