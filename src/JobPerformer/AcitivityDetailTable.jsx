@@ -58,6 +58,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import ConfirmationDialog from "./ConfirmationDialog";
 import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI";
 import CountDownTimer from "../components/CountdownTimer/CountDownTimer";
+import CustomDialog from "../components/shared/dialog/dialog.component";
 // import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
 // import { Toast } from "primereact/toast";
 export default function ActivityDetailTable({
@@ -1284,10 +1285,14 @@ export default function ActivityDetailTable({
           )}
         </Box>
       </Modal>
-      <ConfirmationDialog
-        open={openConfirmPopup}
-        setOpen={setOpenConfirmPopup}
-        handleProceed={handleProceed}
+      <CustomDialog
+      open={openConfirmPopup}
+      setOpen={setOpenConfirmPopup}
+      proceedButtonText={"Proceed"}
+      proceedButtonClick={handleProceed}
+      cancelButtonText={"Cancel"}
+      content={"This particular activity was started by someone in the group. Are you sure you wish to stop this activity?"}
+      
       />
     </Box>
   );

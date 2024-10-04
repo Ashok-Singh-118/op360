@@ -12,7 +12,8 @@ export default function CustomDialog(
     setOpen,
     proceedButtonText,
     proceedButtonClick,
-    cancelButtonText
+    cancelButtonText,
+    content
 }
 ) {
 //   const [open, setOpen] = React.useState(false);
@@ -29,35 +30,55 @@ export default function CustomDialog(
   };
 
   return (
-    <div >
-    <React.Fragment>
-      {/* <Button variant="outlined" onClick={handleClickOpen}>
+    <div>
+      <React.Fragment>
+        {/* <Button variant="outlined" onClick={handleClickOpen}>
         Open alert dialog
       </Button> */}
-     
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="alert-dialog-title"
-        aria-describedby="alert-dialog-description"
-      >
-        <DialogTitle id="alert-dialog-title">
-        <div style={{display:'flex',alignItems:'center',justifyContent:'center'}}>
-          <WarningAmberIcon  sx={{color:'#FF6500'}}/>&nbsp;
-          <span style={{fontSize:"17px",fontWeight:'bold'}}>
-              Are you sure you want to proceed ?
-          </span>
-          </div>
-        </DialogTitle>
-        <DialogActions>
-          <Button onClick={handleButtonClick} style={{color:'red',fontWeight:'bold'}}>{proceedButtonText}</Button>
-          <Button onClick={handleClose} autoFocus style={{fontWeight:'bold'}}>
-            {cancelButtonText}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </React.Fragment>
+
+        <Dialog
+          open={open}
+          onClose={handleClose}
+          aria-labelledby="alert-dialog-title"
+          aria-describedby="alert-dialog-description"
+        >
+          <DialogTitle id="alert-dialog-title">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {!content && (
+                <span style={{ fontSize: "17px", fontWeight: "bold" }}>
+                  Are you sure you want to proceed ?
+                </span>
+              )}
+              {content && (
+                <span style={{ fontSize: "17px", fontWeight: "bold" }}>
+                  {content}
+                </span>
+              )}
+            </div>
+          </DialogTitle>
+          <DialogActions>
+            <Button
+              onClick={handleButtonClick}
+              style={{ color: "red", fontWeight: "bold" }}
+            >
+              {proceedButtonText}
+            </Button>
+            <Button
+              onClick={handleClose}
+              autoFocus
+              style={{ fontWeight: "bold" }}
+            >
+              {cancelButtonText}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </React.Fragment>
     </div>
-    
   );
 }
