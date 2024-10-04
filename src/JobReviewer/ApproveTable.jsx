@@ -45,7 +45,7 @@ import {
   getJobDetailsBasedOnJobId,
   updateJobAndActivity,
 } from "../JobPerformer/JobPerformerAPI";
-import { addJobDetailsInLocalStorage } from "../JobPerformer/JobHelper";
+import { addJobDetailsInLocalStorage, deriveInitials } from "../JobPerformer/JobHelper";
 
 import {
   getAllActiveFormInfo,
@@ -120,15 +120,7 @@ export default function ApproveTable({
     console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
-  const deriveInitials = (str) => {
-    if (str === undefined || str === null || str === "") return;
-    let list = str.split(".");
-    let initials = (
-      list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
-    ).toUpperCase();
-    return initials;
-  };
-
+  
   // const convertToDate = (date) => {
   //   const dateParts = date.split(/[T\-:]/);
   //   let formattedDate =
