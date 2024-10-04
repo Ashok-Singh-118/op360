@@ -681,21 +681,25 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const assetsBodyTemplateTest = (rowData) => {
     return (
       <>
-        <Tooltip
-          target={`.assets-tooltip-${rowData.activityId}`}
-          position="bottom"
-        >
-          {rowData.assetName}
-        </Tooltip>
-        <span
-          style={{ fontWeight: "600" }}
-          className={`assets-tooltip-${rowData.activityId}`}
-        >
-          <EllipsisText
-            text={rowData.assetName}
-            maxWidth={"120px"}
-          ></EllipsisText>
-        </span>
+        {rowData.assetName === null || rowData.assetName === undefined ? (
+          "----"
+        ) : (
+          <MuiTooltip
+            // target={`.assets-tooltip-${rowData.activityId}`}
+            title={rowData.assetName}
+            placement="bottom"
+          >
+            <span
+              style={{ fontWeight: "600" }}
+              className={`assets-tooltip-${rowData.activityId}`}
+            >
+              <EllipsisText
+                text={rowData.assetName}
+                maxWidth={"120px"}
+              ></EllipsisText>
+            </span>
+          </MuiTooltip>
+        )}
       </>
     );
   };
@@ -735,7 +739,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             {currentActivity?.performer === null ||
             currentActivity?.performer === " " ||
             currentActivity?.performer === undefined ? (
-              ""
+              "---- "
             ) : (
               <Avatar
                 shape="circle"
@@ -753,8 +757,9 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             )}
           </div>
           <div>
-            {currentActivity?.assetName === null ? (
-              ""
+            {/* {console.log("Current ACitvity : ", currentActivity)} */}
+            {currentActivity?.assetName === undefined ? (
+              " ---- "
             ) : (
               <>
                 <Tooltip
@@ -777,7 +782,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             {currentActivity?.activityName === null ||
             currentActivity?.activityName === " " ||
             currentActivity?.activityName === undefined ? (
-              ""
+              " ----"
             ) : (
               <Chip size="small" label={currentActivity?.activityName} />
             )}

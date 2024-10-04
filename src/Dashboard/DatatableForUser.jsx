@@ -6,8 +6,10 @@ import { Avatar } from "primereact/avatar";
 import { Dialog } from "primereact/dialog";
 import TransactionTable from "./TransactionTable";
 import LogbookViewTest from "../Logbook/View/LogbookViewTest";
-import { Chip, Container } from "@mui/material";
+import { Chip, Container, Typography } from "@mui/material";
 import { Tooltip as MuiTooltrip } from "@mui/material";
+import { Avatar as MuiAvatar } from "@mui/material";
+import { deepPurple } from "@mui/material/colors";
 
 export default function DatatableForUser({ key, data, header, groupBy }) {
   const [selectedRow, setSelectedRow] = useState(null);
@@ -15,28 +17,51 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
   const [displayDialog, setDisplayDialog] = useState(false);
   const [activityNameClick, setactivityNameClick] = useState(false);
   const [logbookClick, setLogbookClick] = useState(false);
-
+  console.log("user data : ", data);
   const performersBodyTemplate = (rowData) => {
-    const initials = rowData.performer
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase())
-      .join("");
+    // const initials = rowData.performer
+    //   .split(" ")
+    //   .map((word) => word.charAt(0).toUpperCase())
+    //   .join("");
+
+    const nameOrGroup = rowData.performer;
+
+    // Split the string at the '@' and take the first part
+    const namePart = nameOrGroup.split("@")[0];
+
+    // Split the name part by '.' to get individual names
+    const names = namePart.split(".");
+
+    // Get the first letter of each name and join them
+    const initials = names.map((name) => name.charAt(0).toUpperCase()).join("");
+
+    console.log(initials);
 
     return (
       <div className="performers-avatar-container">
-        <Tooltip
-          target={`.performers-avatar-${rowData.jobId}`}
-          position="right"
-        >
-          {rowData.performer}
-        </Tooltip>
-        <Avatar
-          size="normal"
-          style={{ backgroundColor: "#2196F3", color: "#ffffff" }}
-          shape="circle"
-          label={initials}
-          className={`performers-avatar performers-avatar-${rowData.jobId}`}
-        />
+        <center>
+          <MuiTooltrip
+            // target={`.performers-avatar-${rowData.jobId}`}
+            // position="right"
+            title={rowData.performer}
+            placement="right"
+          >
+            {/* <Avatar
+            size="normal"
+            style={{ backgroundColor: "#2196F3", color: "#ffffff" }}
+            shape="circle"
+            label={initials}
+            className={`performers-avatar performers-avatar-${rowData.jobId}`}
+          /> */}
+            {/* {rowData.performer} */}
+            <MuiAvatar
+              sizes="small"
+              sx={{ bgcolor: deepPurple[500], width: 33, height: 33 }}
+            >
+              <Typography sx={{ fontSize: "5" }}>{initials}</Typography>
+            </MuiAvatar>
+          </MuiTooltrip>
+        </center>
       </div>
     );
   };
@@ -56,13 +81,21 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
   const logbookBodyTemplate = (rowData) => {
     // console.log(jobId);
     return (
-      <Chip
-        variant="outlined"
-        color="info"
-        style={{ cursor: "pointer" }}
-        onClick={() => onLogbookClick(rowData)}
-        label={rowData.logBook}
-      />
+      <>
+        {rowData.logBook !== " " &&
+        rowData.logBook !== "" &&
+        rowData.logBook !== null ? (
+          <Chip
+            variant="outlined"
+            color="info"
+            style={{ cursor: "pointer" }}
+            onClick={() => onLogbookClick(rowData)}
+            label={rowData.logBook}
+          />
+        ) : (
+          "----"
+        )}
+      </>
     );
   };
 
@@ -87,32 +120,89 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
   };
 
   const assetsBodyTemplate = (rowData) => {
-    const initials = rowData.assets
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase())
-      .join("");
+    if (rowData.assets) {
+      return rowData.assets;
+    } else {
+      return "----";
+    }
 
-    return (
-      <div className="assets-avatar-container">
-        <Tooltip target={`.assets-avatar-${rowData.jobId}`} position="right">
-          {rowData.assets}
-        </Tooltip>
-        <Avatar
-          label={initials}
-          className={`assets-avatar assets-avatar-${rowData.jobId}`}
-        />
-      </div>
-    );
+    // const initials = rowData.assets
+    //   .split(" ")
+    //   .map((word) => word.charAt(0).toUpperCase())
+    //   .join("");
+
+    // return (
+    //   <div className="assets-avatar-container">
+    //     <Tooltip target={`.assets-avatar-${rowData.jobId}`} position="right">
+    //       {rowData.assets}
+    //     </Tooltip>
+    //     <Avatar
+    //       label={initials}
+    //       className={`assets-avatar assets-avatar-${rowData.jobId}`}
+    //     />
+    //   </div>
+    // );
   };
   const renderDateTime = (datetime) => {
-    return isYearLessThan2000(datetime) ? "----" : datetime;
+    if (isYearLessThan2000(datetime)) {
+      return "----";
+    }
+
+    // Parse the input format "30/09/2024 16:04:17"
+    const [datePart, timePart] = datetime.split(" ");
+    const [day, month, year] = datePart.split("/").map(Number);
+    const [hours, minutes, seconds] = timePart.split(":").map(Number);
+
+    // Create a Date object
+    const date = new Date(year, month - 1, day, hours, minutes, seconds);
+
+    const formattedDay = String(date.getDate()).padStart(2, "0");
+    const formattedMonth = date.toLocaleString("default", { month: "short" });
+    const formattedYear = String(date.getFullYear()).slice(-2);
+    const formattedHours = String(date.getHours() % 12 || 12).padStart(2, "0");
+    const formattedMinutes = String(date.getMinutes()).padStart(2, "0");
+    const ampm = date.getHours() >= 12 ? "PM" : "AM";
+
+    return `${formattedDay} ${formattedMonth} ${formattedYear} ${formattedHours}:${formattedMinutes} ${ampm}`;
   };
   const isYearLessThan2000 = (datetime) => {
     const year = new Date(datetime).getFullYear();
     return year < 2000;
   };
-  const renderElapsedTime = (elapsedTime) => {
-    return elapsedTime === "0d:0h:0m" ? "----" : elapsedTime;
+  const renderElapsedTime = (rowData) => {
+    const elapsedTime = rowData.elapsedtime?.trim();
+    console.log("Elapsed Time : ", elapsedTime);
+    // Regular expression to validate the time format
+    const timePattern = /^\d+d:\d+h:\d+m$/;
+
+    if (!timePattern.test(elapsedTime)) {
+      // console.log("Invalid time format");
+      return "----";
+    } else {
+      // console.log("Valid time format");
+      // return elapsedTime === "0d:0h:0m" ? "----" : elapsedTime;
+      const activityStoptime = rowData.activityStoptime;
+
+      // Extract the year from the date string
+      const year = new Date(activityStoptime).getFullYear();
+
+      // Check if the year is less than 2000
+      if (year < 2000) {
+        console.log("invalid");
+        return "----";
+      } else {
+        console.log("valid");
+        return elapsedTime;
+      }
+
+      // Proceed with further processing if needed
+    }
+    // console.log(
+    //   "elapsed time ",
+    //   rowData.jobName,
+    //   " ==>  ",
+    //   rowData.jobElapsedTime
+    // );
   };
   const onHide = () => {
     setSelectedRow(null);
@@ -134,14 +224,15 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
           resizableColumns
           columnResizeMode="fit"
           removableSort
-          paginator rows={5} //rowsPerPageOptions={[5, 10, 25, 50]}
+          paginator
+          rows={5} //rowsPerPageOptions={[5, 10, 25, 50]}
         >
           {groupBy === "User" && (
             <Column
               field="assets"
               header="Assets"
               sortable
-              // body={assetsBodyTemplate}
+              body={assetsBodyTemplate}
             ></Column>
           )}
           {groupBy === "Asset" && (
@@ -164,7 +255,7 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
           ></Column>
           <Column
             field="logBook"
-            header="Log Book"
+            header="Logbook"
             body={logbookBodyTemplate}
             sortable
           ></Column>
@@ -173,16 +264,16 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
             header="Activity Start Time vs Stop Time"
             //body={(rowData) => renderDateTime(rowData.activityStartTime)}
             body={(rowData) => {
-              return(
+              return (
                 <>
-        <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-          {renderDateTime(rowData.activityStartTime)}
-        </p>
-        <p style={{ margin: 0, padding: 0 }}>
-          {renderDateTime(rowData.activityStoptime)}
-        </p>{" "}
-      </>
-              )
+                  <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                    {renderDateTime(rowData.activityStartTime)}
+                  </p>
+                  <p style={{ margin: 0, padding: 0 }}>
+                    {renderDateTime(rowData.activityStoptime)}
+                  </p>{" "}
+                </>
+              );
             }}
             //sortable
           ></Column>
@@ -193,9 +284,9 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
             sortable
           ></Column> */}
           <Column
-            field="jobElapsedTime"
+            // field="jobElapsedTime"
             header="Elapsed Time"
-            body={(rowData) => renderElapsedTime(rowData.jobElapsedTime)}
+            body={(rowData) => renderElapsedTime(rowData)}
             sortable
           ></Column>
         </DataTable>
@@ -211,8 +302,8 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
       <Dialog
         visible={displayDialog}
         onHide={() => setDisplayDialog(false)}
-        //maximized
-        style={{ width: '50rem' }}
+        maximizable
+        style={{ width: "50rem" }}
         //footer={dialogFooter}
       >
         <div>
