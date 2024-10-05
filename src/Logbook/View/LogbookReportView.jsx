@@ -363,6 +363,40 @@ const LogbookReportView = () => {
               </Typography>
             </Grid>
             <Grid
+              xs={12}
+              display={"flex"}
+              justifyContent={"space-between"}
+              alignItems={"center"}
+            >
+              <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
+                {gridData[currentIndex].formName}
+              </Typography>
+              {/* </Grid>
+                    <Grid xs={6}> */}
+              {gridData.length > 0 && (
+                <div style={{ background: "#f7f7f7" }}>
+                  <IconButton
+                    disabled={currentIndex === 0}
+                    onClick={handlePrev}
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                  >
+                    <ArrowCircleLeftIcon fontSize="inherit" />
+                  </IconButton>
+                  <IconButton
+                    disabled={currentIndex === gridData.length - 1}
+                    onClick={handleNext}
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                  >
+                    <ArrowCircleRightIcon fontSize="inherit" />
+                  </IconButton>
+                </div>
+              )}
+            </Grid>
+            <Grid
               container
               direction="row"
               justifyContent="center"
@@ -532,7 +566,7 @@ const LogbookReportView = () => {
             <div>
               {gridData.length !== 0 ? (
                 <>
-                  <Grid
+                  {/* <Grid
                     container
                     sx={{ padding: "1rem 0.7rem", background: "#f7f7f7" }}
                   >
@@ -547,8 +581,6 @@ const LogbookReportView = () => {
                       >
                         {gridData[currentIndex].formName}
                       </Typography>
-                      {/* </Grid>
-                    <Grid xs={6}> */}
                       {gridData.length > 0 && (
                         <div style={{ background: "#f7f7f7" }}>
                           <IconButton
@@ -572,7 +604,7 @@ const LogbookReportView = () => {
                         </div>
                       )}
                     </Grid>
-                  </Grid>
+                  </Grid> */}
 
                   {/* <Divider sx={{ opacity: 1 }} />
                   <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
