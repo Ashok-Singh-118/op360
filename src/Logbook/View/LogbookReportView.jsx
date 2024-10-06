@@ -353,28 +353,117 @@ const LogbookReportView = () => {
     <Container maxWidth="lg" sx={{ padding: "0" }}>
       <Card>
         {gridData.length > 0 && (
+          // <Grid
+          //   container
+          //   sx={{ padding: "1rem 0.7rem", background: "#e7e7e7" }}
+          // >
+          //   <Grid xs={10}>
+          //     <Typography sx={{ fontSize: "1rem", fontWeight: "600" }}>
+          //       Logbook View
+          //     </Typography>
+          //   </Grid>
+          //   <Grid
+          //     xs={12}
+          //     display={"flex"}
+          //     justifyContent={"space-between"}
+          //     alignItems={"center"}
+          //   >
+          //     <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
+          //       {gridData[currentIndex].formName}
+          //     </Typography>
+          //     {/* </Grid>
+          //           <Grid xs={6}> */}
+          //     {gridData.length > 0 && (
+          //       <div style={{ background: "#f7f7f7" }}>
+          //         <IconButton
+          //           disabled={currentIndex === 0}
+          //           onClick={handlePrev}
+          //           variant="contained"
+          //           color="primary"
+          //           size="large"
+          //         >
+          //           <ArrowCircleLeftIcon fontSize="inherit" />
+          //         </IconButton>
+          //         <IconButton
+          //           disabled={currentIndex === gridData.length - 1}
+          //           onClick={handleNext}
+          //           variant="contained"
+          //           color="primary"
+          //           size="large"
+          //         >
+          //           <ArrowCircleRightIcon fontSize="inherit" />
+          //         </IconButton>
+          //       </div>
+          //     )}
+          //   </Grid>
+          //   <Grid
+          //     container
+          //     direction="row"
+          //     justifyContent="center"
+          //     alignItems="center"
+          //     xs={2}
+          //   >
+          //     <Button
+          //       size="small"
+          //       color="success"
+          //       variant="contained"
+          //       onClick={handleExportPDF}
+          //       startIcon={<GetAppIcon />}
+          //     >
+          //       Export PDF
+          //     </Button>
+          //   </Grid>
+          // </Grid>
           <Grid
             container
-            sx={{ padding: "1rem 0.7rem", background: "#e7e7e7" }}
+            sx={{
+              padding: "1rem 0.7rem",
+              background: "#e7e7e7",
+              alignItems: "center",
+            }}
           >
-            <Grid xs={10}>
+            <Grid
+              item
+              xs={12}
+              display="flex"
+              justifyContent="space-between"
+              alignItems="center"
+            >
               <Typography sx={{ fontSize: "1rem", fontWeight: "600" }}>
+                <span
+                  style={{
+                    color: "green",
+                    fontSize: "1.5rem",
+                    fontWeight: "600",
+                  }}
+                >
+                  {gridData[currentIndex].formName}
+                </span>{" "}
                 Logbook View
               </Typography>
-            </Grid>
-            <Grid
-              xs={12}
-              display={"flex"}
-              justifyContent={"space-between"}
-              alignItems={"center"}
-            >
-              <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
+              {/* <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
                 {gridData[currentIndex].formName}
-              </Typography>
-              {/* </Grid>
-                    <Grid xs={6}> */}
+              </Typography> */}
+              <Button
+                size="small"
+                color="success"
+                variant="contained"
+                onClick={handleExportPDF}
+                startIcon={<GetAppIcon />}
+                sx={{ marginLeft: "1rem" }}
+              >
+                Export PDF
+              </Button>
               {gridData.length > 0 && (
-                <div style={{ background: "#f7f7f7" }}>
+                <div
+                  style={{
+                    background: "#f7f7f7",
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  {" "}
+                  {/* Added flex styling for icon buttons */}
                   <IconButton
                     disabled={currentIndex === 0}
                     onClick={handlePrev}
@@ -395,23 +484,6 @@ const LogbookReportView = () => {
                   </IconButton>
                 </div>
               )}
-            </Grid>
-            <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-              xs={2}
-            >
-              <Button
-                size="small"
-                color="success"
-                variant="contained"
-                onClick={handleExportPDF}
-                startIcon={<GetAppIcon />}
-              >
-                Export PDF
-              </Button>
             </Grid>
           </Grid>
         )}

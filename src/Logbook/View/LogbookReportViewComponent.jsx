@@ -115,11 +115,17 @@ export default function LogbookReportViewComponent({
           <Typography>
             Timestamp:{" "}
             {console.log("My Date : ", gridData?.transactionTimestamp)}
-            {gridData?.transactionTimestamp
+            {/* {gridData?.transactionTimestamp
               ? new Date(gridData.transactionTimestamp)
                   .toISOString()
                   .replace("T", " ")
                   .substring(0, 16)
+              : ""} */}
+            {gridData?.transactionTimestamp
+              ? new Date(gridData.transactionTimestamp)
+                  .toLocaleString("en-GB", { timeZone: "Asia/Kolkata" })
+                  .replace(",", "") // Remove the comma between date and time
+                  .substring(0, 16) // Keep only the date and time portion (first 16 characters)
               : ""}
           </Typography>
         </Grid>
