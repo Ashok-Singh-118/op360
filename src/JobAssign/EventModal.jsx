@@ -1482,17 +1482,21 @@ export default function EventModal({
                              
                             <div>
                             {row.actvityStatus.toLowerCase()==='started'&&  <div style={{marginTop:"0.3rem",marginRight: "0.2rem",}}>
+                            <Tooltip title="Started">
+                              <div>
                             <Hourglass
                               visible={true}
                               height="12"
                               width="12"
                               colors={["green", "lightgreen"]}
                             />
+                            </div>
+                            </Tooltip>
                             </div>}
 
                             {row.actvityStatus.toLowerCase() ===
                           "rejected" && (
-                          <Tooltip title="Job Rejected">
+                          <Tooltip title="Rejected">
                             <DangerousIcon
                               fontSize="small"
                               color="error"
@@ -1507,7 +1511,7 @@ export default function EventModal({
                         )}
                         {row.actvityStatus.toLowerCase().toLowerCase() ===
                           "completed" && (
-                          <Tooltip title="Job Completed">
+                          <Tooltip title="Completed">
                             <CheckCircleRoundedIcon
                               fontSize="small"
                               color="success"

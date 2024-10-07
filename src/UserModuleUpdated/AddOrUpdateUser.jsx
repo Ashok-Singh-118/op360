@@ -66,6 +66,12 @@ import {
   updateDepartmentDetails,
   updateGroupDetails,
 } from "./UsermoduleApi";
+import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
+import SecurityIcon from '@mui/icons-material/Security';
+
+import ContactPageIcon from '@mui/icons-material/ContactPage';
+import Home from "@mui/icons-material/Home";
+import VerifiedIcon from '@mui/icons-material/Verified'; 
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -1209,11 +1215,11 @@ export default function AddOrUpdateUser() {
               ></ProgressBar>
             )}
             <TabList>
-              <Tab label="User Information" value="1" />
-              <Tab label="Authentication" value="2" />
-              <Tab label="Page Allocation" value="3" />
-              <Tab label="HomePage" value="4" />
-              <Tab label="Review & Confirm" value="5" />
+              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><PermContactCalendarIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>User Information</div></div>} value="1" />
+              <Tab  label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><SecurityIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>Authentication</div></div>} value="2" />
+              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><ContactPageIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>Page Allocation</div></div>} value="3" />
+              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><HomeIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>HomePage</div></div>}  value="4" />
+              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><VerifiedIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>Review & Confirm</div></div>}  value="5" />
             </TabList>
           </Box>
 
