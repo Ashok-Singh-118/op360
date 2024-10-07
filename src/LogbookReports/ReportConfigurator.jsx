@@ -47,7 +47,7 @@ export default function ReportConfigurator() {
   const [showReportConfig, setShowReportConfig] = useState(false);
   const [showReportConfigWithData, setShowReportConfigWithData] =
     useState(false);
-  const [editedReportAliasIds, setEditedReportAliasIds] = useState({});
+  const [editedReportAliasIds, setEditedReportAliasIds] = useState([]);
   const [reportName, setReportName] = useState("");
   const [
     selectedAvailableReportSharedUser,
@@ -77,6 +77,9 @@ export default function ReportConfigurator() {
   // const [isFormValid, setIsFormValid] = useState(false);
 
   const [columnLoading, setColumnLoading] = useState(false);
+
+  const [inputErrors, setInputErrors] = useState([]);
+  const [hasEmptyFields, setHasEmptyFields] = useState(false);
 
   const resetAllStates = () => {
     setSelectedLogbookInfo(null);
@@ -229,7 +232,14 @@ export default function ReportConfigurator() {
     // Additional validation for specific fields
     if (!reportConfig) {
       handleClick();
-      setSnackbarText(`ReportConfig must be filled`);
+      setSnackbarText(`ReportConfig must be filled !`);
+      setsnackbarSeverity("error");
+      return;
+    }
+
+    if (hasEmptyFields) {
+      handleClick();
+      setSnackbarText(`All Report AliasId fields must be filled !`);
       setsnackbarSeverity("error");
       return;
     }
@@ -315,7 +325,12 @@ export default function ReportConfigurator() {
     // const usersData = data.filter((user) => user.userID !== creator);
     // setSelectedUsers(user);
     // console.log("creator details : ", user);
-    setuser(data);
+    const activeUsers = data.filter((user) => user.active === true);
+    const activeUsersWithoutCreator = activeUsers.filter(
+      (user) => user.userID !== creator
+    );
+    console.log("activeUsersWithoutCreator : ", activeUsersWithoutCreator);
+    setuser(activeUsersWithoutCreator);
   };
 
   const fetchUserWiseReport = async () => {
@@ -652,13 +667,16 @@ export default function ReportConfigurator() {
                           <InputText
                             type="text"
                             value={
-                              editedReportAliasIds[rowData.cellId] ||
-                              rowData.aliasId
+                              editedReportAliasIds[rowData.cellId] !== undefined
+                                ? editedReportAliasIds[rowData.cellId]
+                                : rowData.aliasId
                             }
                             onChange={(e) => {
+                              console.log("hasEmptyFields : ", hasEmptyFields);
+                              const newValue = e.target.value;
                               setEditedReportAliasIds({
                                 ...editedReportAliasIds,
-                                [rowData.cellId]: e.target.value,
+                                [rowData.cellId]: newValue,
                               });
                               const reportDataList = selectedCells.map(
                                 (cell) => ({
@@ -672,6 +690,43 @@ export default function ReportConfigurator() {
                               );
                               console.log("reportDataList : ", reportDataList);
                               setReportData(reportDataList);
+                              // Check if any fields are empty and update hasEmptyFields
+                              const isAnyFieldEmpty = selectedCells.some(
+                                (cell) => {
+                                  const value =
+                                    editedReportAliasIds[cell.cellId];
+                                  return value === "" || value === undefined;
+                                }
+                              );
+                              setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
+                              setInputErrors((prevErrors) =>
+                                prevErrors.filter((id) => id !== rowData.cellId)
+                              );
+                              console.error("inputErrors : ", inputErrors);
+                            }}
+                            onBlur={() => {
+                              console.log(
+                                "editedReportAliasIds[rowData.cellId] : ",
+                                editedReportAliasIds[rowData.cellId]
+                              );
+                              console.log(
+                                "editedReportAliasIds : ",
+                                editedReportAliasIds
+                              );
+                              console.log("[rowData.cellId] : ", [
+                                rowData.cellId,
+                              ]);
+
+                              // Check for empty fields without alerts
+                              const isAnyFieldEmpty = selectedCells.some(
+                                (cell) => {
+                                  const value =
+                                    editedReportAliasIds[cell.cellId];
+                                  return value === "" || value === undefined;
+                                }
+                              );
+
+                              setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
                             }}
                           />
                         )}
@@ -716,84 +771,152 @@ export default function ReportConfigurator() {
                   </div>
                 </div>
                 {showReportConfigWithData ? (
+                  // <DataTable
+                  //   value={[selectedCells]}
+                  //   tableStyle={{ fontSize: "0.8rem" }}
+                  //   className="UserInfoTableStyle"
+                  // >
+                  //   {selectedCells.length > 0 &&
+                  //     selectedCells.map((key, index) => (
+                  //       <Column
+                  //         key={index}
+                  //         field={key.aliasId}
+                  //         // header={key.aliasId}
+                  //         header={key.reportAliasId}
+                  //         body={(rowData) => {
+                  //           console.log(
+                  //             "rowData.fieldType : ",
+                  //             rowData[rowData.length - 1].fieldType
+                  //           );
+                  //           console.log("rowData : ", rowData);
+                  //           return rowData[rowData.length - 1].fieldType ===
+                  //             "DateTime"
+                  //             ? "2023-01-01 00:00:00"
+                  //             : rowData[rowData.length - 1].fieldType === "Date"
+                  //             ? "2023-01-01"
+                  //             : rowData[rowData.length - 1].fieldType === "Text"
+                  //             ? "abc xyz"
+                  //             : rowData[rowData.length - 1].fieldType ===
+                  //               "Boolean"
+                  //             ? "true"
+                  //             : rowData[rowData.length - 1].fieldType === "API"
+                  //             ? "api"
+                  //             : rowData[rowData.length - 1].fieldType ===
+                  //               "Number"
+                  //             ? Math.random()
+                  //             : "abc xyz";
+                  //         }}
+                  //       />
+                  //     ))}
+                  // </DataTable>
                   <DataTable
-                    value={[selectedCells]}
+                    value={selectedCells}
                     tableStyle={{ fontSize: "0.8rem" }}
                     className="UserInfoTableStyle"
                   >
-                    {selectedCells.length > 0 &&
-                      selectedCells.map((key, index) => (
-                        <Column
-                          key={index}
-                          field={key.aliasId}
-                          // header={key.aliasId}
-                          header={key.reportAliasId}
-                          body={(rowData) => {
-                            console.log(
-                              "rowData.fieldType : ",
-                              rowData[rowData.length - 1].fieldType
-                            );
-                            console.log("rowData : ", rowData);
-                            return rowData[rowData.length - 1].fieldType ===
-                              "DateTime"
-                              ? "2023-01-01 00:00:00"
-                              : rowData[rowData.length - 1].fieldType === "Date"
-                              ? "2023-01-01"
-                              : rowData[rowData.length - 1].fieldType === "Text"
-                              ? "abc xyz"
-                              : rowData[rowData.length - 1].fieldType ===
-                                "Boolean"
-                              ? "true"
-                              : rowData[rowData.length - 1].fieldType === "API"
-                              ? "api"
-                              : rowData[rowData.length - 1].fieldType ===
-                                "Number"
-                              ? Math.random()
-                              : "abc xyz";
-                          }}
-                        />
-                      ))}
+                    <Column
+                      header="Field"
+                      body={(rowData) => {
+                        return rowData.reportAliasId || rowData.aliasId;
+                      }}
+                    />
+                    <Column
+                      header="Type"
+                      body={(rowData) => {
+                        console.log("rowData.fieldType : ", rowData.fieldType);
+                        console.log("rowData : ", rowData);
+                        return rowData.fieldType === "DateTime"
+                          ? "2023-01-01 00:00:00"
+                          : rowData.fieldType === "Date"
+                          ? "2023-01-01"
+                          : rowData.fieldType === "Text"
+                          ? "abc xyz"
+                          : rowData.fieldType === "Boolean"
+                          ? "true"
+                          : rowData.fieldType === "API"
+                          ? "api"
+                          : rowData.fieldType === "Number"
+                          ? Math.random()
+                          : rowData.fieldType === "Button"
+                          ? "button"
+                          : "abc xyz";
+                      }}
+                    />
                   </DataTable>
                 ) : (
+                  // <DataTable
+                  //   value={[selectedCells]}
+                  //   tableStyle={{ fontSize: "0.8rem" }}
+                  //   className="UserInfoTableStyle"
+                  // >
+                  //   {selectedCells.length > 0 &&
+                  //     selectedCells.map((key, index) => (
+                  //       <Column
+                  //         key={index}
+                  //         field={key.aliasId}
+                  //         // header={key.aliasId}
+                  //         header={
+                  //           editedReportAliasIds[key.cellId] || key.aliasId
+                  //         }
+                  //         body={(rowData) => {
+                  //           console.log(
+                  //             "rowData.fieldType : ",
+                  //             rowData[rowData.length - 1].fieldType
+                  //           );
+                  //           console.log("rowData : ", rowData);
+                  //           return rowData[rowData.length - 1].fieldType ===
+                  //             "DateTime"
+                  //             ? "2023-01-01 00:00:00"
+                  //             : rowData[rowData.length - 1].fieldType === "Date"
+                  //             ? "2023-01-01"
+                  //             : rowData[rowData.length - 1].fieldType === "Text"
+                  //             ? "abc xyz"
+                  //             : rowData[rowData.length - 1].fieldType ===
+                  //               "Boolean"
+                  //             ? "true"
+                  //             : rowData[rowData.length - 1].fieldType === "API"
+                  //             ? "api"
+                  //             : rowData[rowData.length - 1].fieldType ===
+                  //               "Number"
+                  //             ? Math.random()
+                  //             : "abc xyz";
+                  //         }}
+                  //       />
+                  //     ))}
+                  // </DataTable>
                   <DataTable
-                    value={[selectedCells]}
+                    value={selectedCells}
                     tableStyle={{ fontSize: "0.8rem" }}
                     className="UserInfoTableStyle"
                   >
-                    {selectedCells.length > 0 &&
-                      selectedCells.map((key, index) => (
-                        <Column
-                          key={index}
-                          field={key.aliasId}
-                          // header={key.aliasId}
-                          header={
-                            editedReportAliasIds[key.cellId] || key.aliasId
-                          }
-                          body={(rowData) => {
-                            console.log(
-                              "rowData.fieldType : ",
-                              rowData[rowData.length - 1].fieldType
-                            );
-                            console.log("rowData : ", rowData);
-                            return rowData[rowData.length - 1].fieldType ===
-                              "DateTime"
-                              ? "2023-01-01 00:00:00"
-                              : rowData[rowData.length - 1].fieldType === "Date"
-                              ? "2023-01-01"
-                              : rowData[rowData.length - 1].fieldType === "Text"
-                              ? "abc xyz"
-                              : rowData[rowData.length - 1].fieldType ===
-                                "Boolean"
-                              ? "true"
-                              : rowData[rowData.length - 1].fieldType === "API"
-                              ? "api"
-                              : rowData[rowData.length - 1].fieldType ===
-                                "Number"
-                              ? Math.random()
-                              : "abc xyz";
-                          }}
-                        />
-                      ))}
+                    <Column
+                      header="Field"
+                      body={(rowData) => {
+                        return rowData.aliasId;
+                      }}
+                    />
+                    <Column
+                      header="Type"
+                      body={(rowData) => {
+                        console.log("rowData.fieldType : ", rowData.fieldType);
+                        console.log("rowData : ", rowData);
+                        return rowData.fieldType === "DateTime"
+                          ? "2023-01-01 00:00:00"
+                          : rowData.fieldType === "Date"
+                          ? "2023-01-01"
+                          : rowData.fieldType === "Text"
+                          ? "abc xyz"
+                          : rowData.fieldType === "Boolean"
+                          ? "true"
+                          : rowData.fieldType === "API"
+                          ? "api"
+                          : rowData.fieldType === "Number"
+                          ? Math.random()
+                          : rowData.fieldType === "Button"
+                          ? "button"
+                          : "abc xyz";
+                      }}
+                    />
                   </DataTable>
                 )}
                 <Dialog
@@ -818,17 +941,27 @@ export default function ReportConfigurator() {
                             //   (user) => user.userID
                             // );
                             // selectedUserNames.push(creator);
-                            updateSharedUsers(
-                              reportName,
-                              selectedUsers.map((user) => user.userID).join(",")
-                            );
+                            // Adding creator email and join with selected users
+                            // const selectedUserEmails = `${creator},${selectedUsers
+                            //   .map((user) => user.userID)
+                            //   .join(",")}`;
+                            const emailSet = new Set();
+                            emailSet.add(creator);
+                            selectedUsers.forEach((user) => {
+                              emailSet.add(user.userID);
+                            });
+                            const selectedUserEmails =
+                              Array.from(emailSet).join(",");
+                            updateSharedUsers(reportName, selectedUserEmails);
                           } else {
                             // If no user is selected, show an alert or console log
                             console.log("No userID selected");
                             handleClick();
                             setSnackbarText("No user selected");
                             setsnackbarSeverity("error");
-                            return;
+                            updateSharedUsers(reportName, creator);
+                            setDialogVisible(false);
+                            // return;
                           }
                         }}
                       />
