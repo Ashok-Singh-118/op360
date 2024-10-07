@@ -1270,6 +1270,10 @@ export default function CardDataView({ products, header }) {
                               ? "info"
                               : status === "late"
                               ? "error"
+                              : status === "Not Started"
+                              ? "info"
+                              : status === "Started"
+                              ? "success"
                               : "warning"
                           }
                           icon={
@@ -1279,8 +1283,14 @@ export default function CardDataView({ products, header }) {
                               <HistoryIcon />
                             ) : status === "late" ? (
                               <TimerOffOutlinedIcon />
-                            ) : (
+                            ) : status === "Not Started" ? (
                               <NotStartedOutlinedIcon />
+                            ) : status === "Started" ? (
+                              <PlayCircleOutlineIcon />
+                            ) : status === "Rejected" ? (
+                              <DangerousIcon />
+                            ) : (
+                              ""
                             )
                           }
                         />
