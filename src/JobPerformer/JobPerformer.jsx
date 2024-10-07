@@ -400,7 +400,7 @@ const JobPerformer = () => {
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
             expectedStartTimeForBuffer:expectedStartTime,
-            durationToStart:expectedStartTime?.getTime()>new Date().getTime() ? Math.floor((expectedStartTime?.getTime()-new Date().getTime())/1000):0
+            durationToStart:expectedStartTime&&expectedStartTime?.getTime()>new Date().getTime() ? Math.floor((expectedStartTime?.getTime()-new Date().getTime())/1000):0
                       
           };
           allActivities = [...allActivities, jobDetail];

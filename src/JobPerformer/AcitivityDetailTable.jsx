@@ -767,7 +767,7 @@ export default function ActivityDetailTable({
                           row.activityStatus === "Sent For Approval" ||
                           row.activityStatus === "Review Started" ||
                           row.activityStatus === "Completed" 
-                          ||row.expectedStartTimeForBuffer?.getTime()>new Date().getTime()
+                          || (row.expectedStartTimeForBuffer&&row.expectedStartTimeForBuffer?.getTime()>new Date().getTime())
                         }
                       >
                         <>
