@@ -50,6 +50,7 @@ export default function ReportView() {
     const selectedReport = urlParams.get("selectedReport");
     if (selectedReport) {
       setReportName(selectedReport);
+      setAllLogbookReports([]);
     }
   }, [location.search]);
 
