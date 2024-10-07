@@ -368,7 +368,7 @@ const JobPerformer = () => {
                   const endTime = new Date(act.actualActivityEndTime);
                   return maxTime === null || endTime > maxTime ? endTime : maxTime;
               }, null);
-              expectedStartTime= expectedStartTime && new Date(expectedStartTime.getTime() + activity.buffer*60000);
+              expectedStartTime= expectedStartTime && activity.buffer && new Date(expectedStartTime.getTime() + activity.buffer*60000);
               getFormattedDateTime(scheduledStartTime);
           const jobDetail = {
             jobname: jobname,
@@ -376,7 +376,7 @@ const JobPerformer = () => {
             scheduledStartTime: getFormattedDateTime(scheduledStartTime),
             scheduledEndTime: getFormattedDateTime(scheduledEndTime),
             activityName: activityName,
-            approver: item.approver,
+            approver: activity.approver,
             activityId: activityId,
             performerType: activity.performerType,
             logbook: logbook,

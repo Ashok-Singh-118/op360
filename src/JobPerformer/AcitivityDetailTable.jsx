@@ -258,6 +258,7 @@ export default function ActivityDetailTable({
         const matchingActivity = job.task.activityList
           .map((activity) => {
             if (activity.activityId === data.activityId) {
+              console.log(data.performer.toLowerCase() ,"Performer", data.approver.toLowerCase(),"Approver")
               return {
                 ...activity,
                 actualActivityStartTime: startTime,
