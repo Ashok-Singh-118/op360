@@ -511,7 +511,7 @@ const JobPerformer = () => {
   }, []);
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
-    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+    if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
   };
   useEffect(() => {
     handleCallUseEffectOnValueChange();
