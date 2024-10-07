@@ -622,16 +622,23 @@ const LogbookReportView = () => {
           </Sidebar>
         </div>
 
-        {isLoading && (
+        {/* {isLoading && (
           <div>
             <CircularProgress />
           </div>
-        )}
-        {showDataGrid && isDelayedLoading && (
-          <div style={{ textAlign: "center", margin: "20px 0" }}>
+        )} */}
+        {/* {showDataGrid && isDelayedLoading && (
+          <div
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+            }}
+          >
             <CircularProgress />
           </div>
-        )}
+        )} */}
 
         {showDataGrid && !isDelayedLoading && (
           <>
@@ -728,22 +735,34 @@ const LogbookReportView = () => {
                     </div>
                   </div> */}
                   <div>
-                    {isLoading ? (
-                      <div>
+                    {/* {isLoading ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          height: "100vh", // Make sure the height covers the viewport or container
+                          position: "relative",
+                        }}
+                      >
                         <CircularProgress />
                       </div>
-                    ) : (
-                      <LogbookReportViewComponent
-                        gridData={gridData[currentIndex]}
-                        formatId={formatId}
-                        documentId={documentId}
-                        isLoading={isLoading}
-                        tenentUserData={tenentUserData}
-                        taskName={taskName}
-                        activityName={activityName}
-                        assetName={assetName}
-                      />
-                    )}
+                    ) : ( */}
+                    <div>
+                      <center>
+                        <LogbookReportViewComponent
+                          gridData={gridData[currentIndex]}
+                          formatId={formatId}
+                          documentId={documentId}
+                          isLoading={isLoading}
+                          tenentUserData={tenentUserData}
+                          taskName={taskName}
+                          activityName={activityName}
+                          assetName={assetName}
+                        />
+                      </center>
+                    </div>
+                    {/* )} */}
                     {/* <div
                       className="footer"
                       style={{

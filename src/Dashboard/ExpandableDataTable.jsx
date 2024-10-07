@@ -1030,11 +1030,12 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           visible={displayDialog}
           onHide={() => setDisplayDialog(false)}
           maximizable
+          // maximized={true}
           // style={{ width: "50vw" }}
           blockScroll
           // style={{
           //   width: "50vw",
-          //   // height: "50vh",
+          //   height: "50vh",
           //   // display: "flex",
           //   // justifyContent: "center",
           //   // alignItems: "center",
