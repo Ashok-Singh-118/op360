@@ -453,7 +453,7 @@ const JobPerformer = () => {
                   ? "green"
                   : activityStatus === "Completed"
                   ? "green"
-                  : "red",
+                  : activityStatus === "Review Started"?'orange': "red",
             },
           ];
           if (activity.enforce === true && activityStatus === "Started")
