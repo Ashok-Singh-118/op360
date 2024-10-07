@@ -146,7 +146,7 @@ export default function LogbookReportViewComponent({
                       fontSize: "0.8rem",
                       gridColumn: `span ${elem.colSpan}`,
                       gridRow: `span ${elem.rowSpan}`,
-                      ...convertCssStringToMuiStyles(elem.cellCss),
+                      ...convertCssStringToMuiStyles(elem.cellCSS),
                       display: "flex",
                       justifyContent: "center",
                       alignItems: "center",
