@@ -11,6 +11,7 @@ import React, { useEffect, useState } from "react";
 import Image from "../../components/shared/Image/Image.component";
 import { extendTokenExpiration } from "../../helper/AuthService";
 import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
+import { formatDatetime } from "../../JobAssign/helper";
 
 export default function LogbookReportViewComponent({
   gridData,
@@ -130,16 +131,13 @@ export default function LogbookReportViewComponent({
                 Timestamp:{" "}
                 {console.log("My Date : ", gridData?.transactionTimestamp)}
                 {/* {gridData?.transactionTimestamp
-              ? new Date(gridData.transactionTimestamp)
-                  .toISOString()
-                  .replace("T", " ")
-                  .substring(0, 16)
-              : ""} */}
-                {gridData?.transactionTimestamp
                   ? new Date(gridData.transactionTimestamp)
                       .toLocaleString("en-GB", { timeZone: "Asia/Kolkata" })
                       .replace(",", "") // Remove the comma between date and time
                       .substring(0, 16) // Keep only the date and time portion (first 16 characters)
+                  : ""} */}
+                {gridData?.transactionTimestamp
+                  ? formatDatetime(gridData.transactionTimestamp)
                   : ""}
               </Typography>
             </Grid>
@@ -177,11 +175,12 @@ export default function LogbookReportViewComponent({
                     display: "flex",
                     justifyContent: "space-between",
                     width: "100%",
+                    padding: "1rem",
                   }}
                 >
                   <div
                     className="FooterLeftSide"
-                    style={{ marginLeft: "5rem" }}
+                    style={{ marginLeft: "5rem", textAlign: "left" }}
                   >
                     <Typography>{tenentUserData?.plantName || "NA"}</Typography>
                     <Typography>{tenentUserData?.address || "NA"}</Typography>
@@ -197,7 +196,7 @@ export default function LogbookReportViewComponent({
                   </div>
                   <div
                     className="FooterRightSide"
-                    style={{ marginRight: "5rem" }}
+                    style={{ marginRight: "5rem", textAlign: "left" }}
                   >
                     <Typography>Task Name: {taskName}</Typography>
                     <Typography>Job Id: {gridData.jobId}</Typography>
