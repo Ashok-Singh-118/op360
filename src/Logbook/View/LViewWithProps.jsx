@@ -114,13 +114,8 @@ const LViewWithProps = ({ jobId, activityId }) => {
                   taskName={taskName}
                   activityName={activityName}
                   assetName={assetName}
+                  handleExportPDF={handleExportPDF}
                 />
-
-                <div>
-                  <Button variant="contained" onClick={handleExportPDF}>
-                    Export PDF
-                  </Button>
-                </div>
               </>
             )}
           </div>

@@ -1,4 +1,12 @@
-import { Container, Grid, Paper, Typography, Divider } from "@mui/material";
+import {
+  Container,
+  Grid,
+  Paper,
+  Typography,
+  Divider,
+  Button,
+  CircularProgress,
+} from "@mui/material";
 import React, { useEffect, useState } from "react";
 import Image from "../../components/shared/Image/Image.component";
 import { extendTokenExpiration } from "../../helper/AuthService";
@@ -13,6 +21,7 @@ export default function LogbookReportViewComponent({
   taskName,
   activityName,
   assetName,
+  handleExportPDF,
 }) {
   console.log("gridData ::--> ", gridData);
   console.log("formatId ::--> ", formatId);
@@ -25,12 +34,14 @@ export default function LogbookReportViewComponent({
   const [colTot, setColTot] = useState();
   const [cellData, setCellData] = useState([]);
   const [rowTot, setRowTot] = useState();
+  const [showDataGrid, setShowDataGrid] = useState(false);
 
   console.log("tenentUserData : ", tenentUserData);
 
   useEffect(() => {
     extendTokenExpiration();
     async function fetchData() {
+      setShowDataGrid(true);
       let data = await getAllCellInfoByFormNameAndVersion(
         gridData.formName,
         gridData.formversion
@@ -41,6 +52,7 @@ export default function LogbookReportViewComponent({
         data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
       );
       setRowTot(() => data.length);
+      setShowDataGrid(false);
     }
     fetchData();
   }, [gridData.formName, gridData.formversion]);
@@ -97,97 +109,132 @@ export default function LogbookReportViewComponent({
   };
 
   return (
-    <div>
-      <Divider sx={{ opacity: 1 }} />
-      <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
-        <Grid item xs={3}>
-          <Typography>
-            Version Number: <span>{gridData.formversion}</span>
-          </Typography>
-        </Grid>
-        <Grid item xs={3}>
-          <Typography>Format Id: {formatId}</Typography>
-        </Grid>
-        <Grid item xs={3}>
-          <Typography>Document Id: {documentId}</Typography>
-        </Grid>
-        <Grid item xs={3}>
-          <Typography>
-            Timestamp:{" "}
-            {console.log("My Date : ", gridData?.transactionTimestamp)}
-            {/* {gridData?.transactionTimestamp
+    <>
+      {!showDataGrid ? (
+        <div>
+          <Divider sx={{ opacity: 1 }} />
+          <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
+            <Grid item xs={3}>
+              <Typography>
+                Version Number: <span>{gridData.formversion}</span>
+              </Typography>
+            </Grid>
+            <Grid item xs={3}>
+              <Typography>Format Id: {formatId}</Typography>
+            </Grid>
+            <Grid item xs={3}>
+              <Typography>Document Id: {documentId}</Typography>
+            </Grid>
+            <Grid item xs={3}>
+              <Typography>
+                Timestamp:{" "}
+                {console.log("My Date : ", gridData?.transactionTimestamp)}
+                {/* {gridData?.transactionTimestamp
               ? new Date(gridData.transactionTimestamp)
                   .toISOString()
                   .replace("T", " ")
                   .substring(0, 16)
               : ""} */}
-            {gridData?.transactionTimestamp
-              ? new Date(gridData.transactionTimestamp)
-                  .toLocaleString("en-GB", { timeZone: "Asia/Kolkata" })
-                  .replace(",", "") // Remove the comma between date and time
-                  .substring(0, 16) // Keep only the date and time portion (first 16 characters)
-              : ""}
-          </Typography>
-        </Grid>
-      </Grid>
-      <Divider />
-      <div>
-        {isLoading ? (
-          <div>Loading...</div>
-        ) : (
-          <div>
-            <Grid style={containerStyle}>
-              {cellData.map((item) =>
-                item.cellData.map((elem) => (
-                  <Paper
-                    key={elem.cellId}
-                    style={{
-                      padding: "1rem",
-                      fontSize: "0.8rem",
-                      gridColumn: `span ${elem.colSpan}`,
-                      gridRow: `span ${elem.rowSpan}`,
-                      ...convertCssStringToMuiStyles(elem.cellCSS),
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
-                  >
-                    {renderContent(elem)}
-                  </Paper>
-                ))
-              )}
+                {gridData?.transactionTimestamp
+                  ? new Date(gridData.transactionTimestamp)
+                      .toLocaleString("en-GB", { timeZone: "Asia/Kolkata" })
+                      .replace(",", "") // Remove the comma between date and time
+                      .substring(0, 16) // Keep only the date and time portion (first 16 characters)
+                  : ""}
+              </Typography>
             </Grid>
-            <div
-              className="footer"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                width: "100%",
-              }}
-            >
-              <div className="FooterLeftSide" style={{ marginLeft: "5rem" }}>
-                <Typography>{tenentUserData?.plantName || "NA"}</Typography>
-                <Typography>{tenentUserData?.address || "NA"}</Typography>
-                <Typography>
-                  Division: {tenentUserData?.division || "NA"}
-                </Typography>
-                <Typography>
-                  Phone: {tenentUserData?.phoneNumber || "0000"}
-                </Typography>
-                <Typography>Email: {tenentUserData?.email || "NA"}</Typography>
+          </Grid>
+          <Divider />
+          <div>
+            {isLoading ? (
+              <div>Loading...</div>
+            ) : (
+              <div>
+                <Grid style={containerStyle}>
+                  {cellData.map((item) =>
+                    item.cellData.map((elem) => (
+                      <Paper
+                        key={elem.cellId}
+                        style={{
+                          padding: "1rem",
+                          fontSize: "0.8rem",
+                          gridColumn: `span ${elem.colSpan}`,
+                          gridRow: `span ${elem.rowSpan}`,
+                          ...convertCssStringToMuiStyles(elem.cellCSS),
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        {renderContent(elem)}
+                      </Paper>
+                    ))
+                  )}
+                </Grid>
+                <div
+                  className="footer"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: "100%",
+                  }}
+                >
+                  <div
+                    className="FooterLeftSide"
+                    style={{ marginLeft: "5rem" }}
+                  >
+                    <Typography>{tenentUserData?.plantName || "NA"}</Typography>
+                    <Typography>{tenentUserData?.address || "NA"}</Typography>
+                    <Typography>
+                      Division: {tenentUserData?.division || "NA"}
+                    </Typography>
+                    <Typography>
+                      Phone: {tenentUserData?.phoneNumber || "0000"}
+                    </Typography>
+                    <Typography>
+                      Email: {tenentUserData?.email || "NA"}
+                    </Typography>
+                  </div>
+                  <div
+                    className="FooterRightSide"
+                    style={{ marginRight: "5rem" }}
+                  >
+                    <Typography>Task Name: {taskName}</Typography>
+                    <Typography>Job Id: {gridData.jobId}</Typography>
+                    <Typography>Activity Name: {activityName}</Typography>
+                    <Typography>Asset: {assetName}</Typography>
+                    <Typography>Activity Id: {gridData.activityId}</Typography>
+                  </div>
+                </div>
               </div>
-              <div className="FooterRightSide" style={{ marginRight: "5rem" }}>
-                <Typography>Task Name: {taskName}</Typography>
-                <Typography>Job Id: {gridData.jobId}</Typography>
-                <Typography>Activity Name: {activityName}</Typography>
-                <Typography>Asset: {assetName}</Typography>
-                <Typography>Activity Id: {gridData.activityId}</Typography>
-              </div>
-            </div>
+            )}
           </div>
-        )}
-      </div>
-      <Divider />
-    </div>
+
+          <Divider />
+          {handleExportPDF !== undefined && handleExportPDF !== null && (
+            <div>
+              <br></br>
+              <Button variant="contained" onClick={handleExportPDF}>
+                Export PDF
+              </Button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div
+        // style={{
+        //   position: "absolute",
+        //   top: "50%",
+        //   left: "50%",
+        //   transform: "translate(-50%, -50%)",
+        // }}
+        >
+          <CircularProgress
+          // mode="indeterminate"
+          // style={{ height: "6px" }}
+          ></CircularProgress>
+        </div>
+      )}
+    </>
   );
 }
