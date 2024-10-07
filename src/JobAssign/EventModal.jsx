@@ -48,7 +48,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { MobileDateTimePicker } from "@mui/x-date-pickers/MobileDateTimePicker";
 import { Typography } from "@mui/material";
 import CustomDialog from "../components/shared/confirmationDialog/dialog.component";
-import { RotatingLines } from "react-loader-spinner";
+import { Hourglass, RotatingLines } from "react-loader-spinner";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import { motion, AnimatePresence, stagger } from "framer-motion";
 // import { fetchAllUsers } from "../Admin/UserModuleAPi";
@@ -62,6 +62,9 @@ import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import DangerousIcon from '@mui/icons-material/Dangerous';
 import InfoIcon from '@mui/icons-material/Info';
 import EngineeringIcon from '@mui/icons-material/Engineering';
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -1430,6 +1433,9 @@ export default function EventModal({
                     <TableRow>
                       {/* <StyledTableCell align="center">Sequence</StyledTableCell> */}
                       <StyledTableCell align="center">
+                        Sequence
+                      </StyledTableCell>
+                      <StyledTableCell align="center">
                         Activity Name
                       </StyledTableCell>
                       <StyledTableCell align="center">
@@ -1459,6 +1465,11 @@ export default function EventModal({
                         >
                           {index + 1}
                         </StyledTableCell> */}
+                         <StyledTableCell align="center">
+                         <div style={{fontWeight:"bold"}}>
+                            {row.sequence}
+                            </div>
+                         </StyledTableCell>
                         <StyledTableCell align="center">
                           <div
                             style={{
@@ -1467,7 +1478,52 @@ export default function EventModal({
                               columnGap: "0.5rem",
                             }}
                           >
-                            {row.sequence}.{" "}
+                            <div style={{display:'flex',placeItems:'flex-start',alignItems:'center'}}>
+                             
+                            <div>
+                            {row.actvityStatus.toLowerCase()==='started'&&  <div style={{marginTop:"0.3rem",marginRight: "0.2rem",}}>
+                            <Hourglass
+                              visible={true}
+                              height="12"
+                              width="12"
+                              colors={["green", "lightgreen"]}
+                            />
+                            </div>}
+
+                            {row.actvityStatus.toLowerCase() ===
+                          "rejected" && (
+                          <Tooltip title="Job Rejected">
+                            <DangerousIcon
+                              fontSize="small"
+                              color="error"
+                              sx={{
+                                width: "0.9rem",
+                                height: "0.9rem",
+                                marginRight: "0.2rem",
+                                marginTop:"0.3rem",
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                        {row.actvityStatus.toLowerCase().toLowerCase() ===
+                          "completed" && (
+                          <Tooltip title="Job Completed">
+                            <CheckCircleRoundedIcon
+                              fontSize="small"
+                              color="success"
+                              sx={{
+                                width: "0.9rem",
+                                height: "0.9rem",
+                                marginTop:"0.3rem",
+                                marginRight: "0.2rem",
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                      </div>
+                      
+                      </div>
+                            
                             <Chip color="primary" label={row.activityName} />
                           </div>
                         </StyledTableCell>
