@@ -60,7 +60,7 @@ export async function fetchJobs(userlist) {
     const performer = decryptTokenId(user);
     console.log(`${REACT_APP_JOBAPI}/jobperform/joblistperformerlist/${tenantid}/${userlist}`)
     const response = await axios.get(
-      `${REACT_APP_JOBAPI}/jobperform/joblistperformerlist/${tenantid}/${userlist}`,
+      `${REACT_APP_JOBAPI}/jobperform/${tenantid}/${userlist}`,
       {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
