@@ -108,6 +108,33 @@ export default function CardDataView({ products, header }) {
       ? moment(activity.actualActivityStartTime)
       : moment();
 
+    let actActualdDuration = Math.floor(
+      (new Date(activity.actualActivityEndTime) -
+        new Date(activity.actualActivityStartTime)) /
+        (1000 * 60) // Convert milliseconds to minutes
+    );
+
+    const actActualWeekendData = checkWeekend(
+      activity.scheduledActivityStartTime,
+      activity.scheduledActivityEndTime
+    );
+    console.log("ACT weekendData : ", actActualWeekendData);
+
+    if (activity.weekdays === 6 && actActualWeekendData.hasSunday) {
+      actActualdDuration =
+        actActualdDuration - actActualWeekendData.sundayCount * 1440;
+    }
+    if (activity.weekdays === 5) {
+      if (actActualWeekendData.hasSunday) {
+        actActualdDuration =
+          actActualdDuration - actActualWeekendData.sundayCount * 1440;
+      }
+      if (actActualWeekendData.hasSaturday) {
+        actActualdDuration =
+          actActualdDuration - actActualWeekendData.saturdayCount * 1440;
+      }
+    }
+
     const differenceInMinutes = actualTime.diff(scheduledTime, "minutes");
     let status;
     let differenceMessage;
@@ -358,17 +385,7 @@ export default function CardDataView({ products, header }) {
                         )
                         .minutes()} MIN`} */}
                       {isNaN || activity?.scheduledActivityStartTime === null
-                        ? formatDuration(
-                            `${Math.abs(
-                              Math.floor(
-                                (new Date(activity.scheduledActivityEndTime) -
-                                  new Date(
-                                    activity.scheduledActivityStartTime
-                                  )) /
-                                  (1000 * 60)
-                              )
-                            )}`
-                          )
+                        ? formatDuration(activity?.duration)
                         : "----"}
                     </Typography>
                   </Grid>
@@ -413,15 +430,7 @@ export default function CardDataView({ products, header }) {
                       )} */}
                       {activity.actualActivityEndTime === null
                         ? "----"
-                        : formatDuration(
-                            Math.abs(
-                              Math.floor(
-                                (new Date(activity.actualActivityEndTime) -
-                                  new Date(activity.actualActivityStartTime)) /
-                                  (1000 * 60) // Convert milliseconds to minutes
-                              )
-                            )
-                          )}
+                        : formatDuration(actActualdDuration)}
                     </Typography>
                   </Grid>
                 </Grid>
@@ -551,6 +560,33 @@ export default function CardDataView({ products, header }) {
     const actualTime = moment(activity.actualActivityStartTime);
 
     const differenceInMinutes = actualTime.diff(scheduledTime, "minutes");
+
+    let actActualdDuration = Math.floor(
+      (new Date(activity.actualActivityEndTime) -
+        new Date(activity.actualActivityStartTime)) /
+        (1000 * 60) // Convert milliseconds to minutes
+    );
+
+    const actActualWeekendData = checkWeekend(
+      activity.scheduledActivityStartTime,
+      activity.scheduledActivityEndTime
+    );
+    console.log("ACT weekendData : ", actActualWeekendData);
+
+    if (activity.weekdays === 6 && actActualWeekendData.hasSunday) {
+      actActualdDuration =
+        actActualdDuration - actActualWeekendData.sundayCount * 1440;
+    }
+    if (activity.weekdays === 5) {
+      if (actActualWeekendData.hasSunday) {
+        actActualdDuration =
+          actActualdDuration - actActualWeekendData.sundayCount * 1440;
+      }
+      if (actActualWeekendData.hasSaturday) {
+        actActualdDuration =
+          actActualdDuration - actActualWeekendData.saturdayCount * 1440;
+      }
+    }
 
     let status;
     let differenceMessage;
@@ -802,17 +838,7 @@ export default function CardDataView({ products, header }) {
                           .minutes()} MIN`} */}
                         {activity.scheduledActivityStartTime === null
                           ? "----"
-                          : formatDuration(
-                              Math.abs(
-                                Math.floor(
-                                  (new Date(activity.scheduledActivityEndTime) -
-                                    new Date(
-                                      activity.scheduledActivityStartTime
-                                    )) /
-                                    (1000 * 60) // Convert milliseconds to minutes
-                                )
-                              )
-                            )}
+                          : formatDuration(activity?.duration)}
                       </Typography>
                     </Grid>
                     <Grid
@@ -871,17 +897,7 @@ export default function CardDataView({ products, header }) {
                         )} */}
                         {activity.actualActivityEndTime === null
                           ? "----"
-                          : formatDuration(
-                              Math.abs(
-                                Math.floor(
-                                  (new Date(activity.actualActivityEndTime) -
-                                    new Date(
-                                      activity.actualActivityStartTime
-                                    )) /
-                                    (1000 * 60) // Convert milliseconds to minutes
-                                )
-                              )
-                            )}
+                          : formatDuration(actActualdDuration)}
                       </Typography>
                     </Grid>
                   </Grid>
@@ -1019,7 +1035,30 @@ export default function CardDataView({ products, header }) {
       </div>
     );
   };
+  function checkWeekend(startDate, endDate) {
+    const date = new Date(startDate);
+    const date1 = new Date(endDate);
+    let hasSaturday = false;
+    let hasSunday = false;
+    let saturdayCount = 0;
+    let sundayCount = 0;
 
+    for (let d = date; d <= date1; d.setDate(d.getDate() + 1)) {
+      const day = d.getDay();
+      if (day === 6) {
+        // Saturday
+        hasSaturday = true;
+        saturdayCount++;
+      }
+      if (day === 0) {
+        // Sunday
+        hasSunday = true;
+        sundayCount++;
+      }
+    }
+
+    return { hasSaturday, hasSunday, saturdayCount, sundayCount };
+  }
   const getSeverity = (priority) => {
     switch (priority) {
       case "Critical":
@@ -1079,20 +1118,57 @@ export default function CardDataView({ products, header }) {
 
     const MS_IN_A_MINUTE = 1000 * 60;
 
-    const scheduledDuration = Math.floor(
+    let scheduledDuration = Math.floor(
       (new Date(product.scheduledJobEndTime) -
         new Date(product.scheduledJobStartTime)) /
         MS_IN_A_MINUTE
     );
+    const schedulWeekendData = checkWeekend(
+      product.scheduledJobStartTime,
+      product.scheduledJobEndTime
+    );
+    console.log("weekendData : ", schedulWeekendData);
 
-    const actualDuration = Math.floor(
+    if (product.weekdays === 6 && schedulWeekendData.hasSunday) {
+      scheduledDuration =
+        scheduledDuration - schedulWeekendData.sundayCount * 1440;
+    }
+    if (product.weekdays === 5) {
+      if (schedulWeekendData.hasSunday) {
+        scheduledDuration =
+          scheduledDuration - schedulWeekendData.sundayCount * 1440;
+      }
+      if (schedulWeekendData.hasSaturday) {
+        scheduledDuration =
+          scheduledDuration - schedulWeekendData.saturdayCount * 1440;
+      }
+    }
+
+    let actualDuration = Math.floor(
       (new Date(product.actualJobEndTime) -
         new Date(product.actualJobStartTime)) /
         MS_IN_A_MINUTE
     );
+    const actualWeekendData = checkWeekend(
+      product.actualJobStartTime,
+      product.actualJobEndTime
+    );
+    if (product.weekdays === 6 && actualWeekendData.hasSunday) {
+      actualDuration = actualDuration - actualWeekendData.sundayCount * 1440;
+    }
+    if (product.weekdays === 5) {
+      if (actualWeekendData.hasSunday) {
+        actualDuration = actualDuration - actualWeekendData.sundayCount * 1440;
+      }
+      if (actualWeekendData.hasSaturday) {
+        actualDuration =
+          actualDuration - actualWeekendData.saturdayCount * 1440;
+      }
+    }
 
     // Calculate the difference in duration
     const durationDifference = actualDuration - scheduledDuration;
+
     console.log("job datetime: ", durationDifference);
 
     // Determine status based on the difference
@@ -1531,19 +1607,7 @@ export default function CardDataView({ products, header }) {
                               >
                                 {isNaN ||
                                 product?.scheduledJobStartTime === null
-                                  ? formatDuration(
-                                      `${Math.abs(
-                                        Math.floor(
-                                          (new Date(
-                                            product.scheduledJobEndTime
-                                          ) -
-                                            new Date(
-                                              product.scheduledJobStartTime
-                                            )) /
-                                            (1000 * 60)
-                                        )
-                                      )}`
-                                    )
+                                  ? formatDuration(scheduledDuration)
                                   : "----"}
                               </Typography>
                             </Grid>
@@ -1595,17 +1659,7 @@ export default function CardDataView({ products, header }) {
                                       .minutes()} MIN`} */}
                                 {product.actualJobEndTime === null
                                   ? "----"
-                                  : formatDuration(
-                                      Math.abs(
-                                        Math.floor(
-                                          (new Date(product.actualJobEndTime) -
-                                            new Date(
-                                              product.actualJobStartTime
-                                            )) /
-                                            (1000 * 60) // Convert milliseconds to minutes
-                                        )
-                                      )
-                                    )}
+                                  : formatDuration(actualDuration)}
                               </Typography>
                             </Grid>
                           </Grid>
@@ -1723,17 +1777,53 @@ export default function CardDataView({ products, header }) {
     }${mins}m`;
   }
   const gridItem = (product) => {
-    const scheduledDuration = Math.floor(
+    let scheduledDuration = Math.floor(
       (new Date(product.scheduledJobEndTime) -
         new Date(product.scheduledJobStartTime)) /
         (1000 * 60) // Convert milliseconds to minutes
     );
 
-    const actualDuration = Math.floor(
+    const schedulWeekendData = checkWeekend(
+      product.scheduledJobStartTime,
+      product.scheduledJobEndTime
+    );
+    if (product.weekdays === 6 && schedulWeekendData.hasSunday) {
+      scheduledDuration =
+        scheduledDuration - schedulWeekendData.sundayCount * 1440;
+    }
+    if (product.weekdays === 5) {
+      if (schedulWeekendData.hasSunday) {
+        scheduledDuration =
+          scheduledDuration - schedulWeekendData.sundayCount * 1440;
+      }
+      if (schedulWeekendData.hasSaturday) {
+        scheduledDuration =
+          scheduledDuration - schedulWeekendData.saturdayCount * 1440;
+      }
+    }
+
+    let actualDuration = Math.floor(
       (new Date(product.actualJobEndTime) -
         new Date(product.actualJobStartTime)) /
         (1000 * 60) // Convert milliseconds to minutes
     );
+
+    const actualWeekendData = checkWeekend(
+      product.actualJobStartTime,
+      product.actualJobEndTime
+    );
+    if (product.weekdays === 6 && actualWeekendData.hasSunday) {
+      actualDuration = actualDuration - actualWeekendData.sundayCount * 1440;
+    }
+    if (product.weekdays === 5) {
+      if (actualWeekendData.hasSunday) {
+        actualDuration = actualDuration - actualWeekendData.sundayCount * 1440;
+      }
+      if (actualWeekendData.hasSaturday) {
+        actualDuration =
+          actualDuration - actualWeekendData.saturdayCount * 1440;
+      }
+    }
 
     // Calculate the difference in duration
     const durationDifference = actualDuration - scheduledDuration;
@@ -2264,19 +2354,7 @@ export default function CardDataView({ products, header }) {
                                   .minutes()} MIN`} */}
                                 {product.scheduledJobStartTime === null
                                   ? "----"
-                                  : formatDuration(
-                                      Math.abs(
-                                        Math.floor(
-                                          (new Date(
-                                            product.scheduledJobEndTime
-                                          ) -
-                                            new Date(
-                                              product.scheduledJobStartTime
-                                            )) /
-                                            (1000 * 60) // Convert milliseconds to minutes
-                                        )
-                                      )
-                                    )}
+                                  : formatDuration(scheduledDuration)}
                               </Typography>
                             </Grid>
                             <Grid
@@ -2310,17 +2388,7 @@ export default function CardDataView({ products, header }) {
                               >
                                 {product.actualJobEndTime === null
                                   ? "----"
-                                  : formatDuration(
-                                      Math.abs(
-                                        Math.floor(
-                                          (new Date(product.actualJobEndTime) -
-                                            new Date(
-                                              product.actualJobStartTime
-                                            )) /
-                                            (1000 * 60) // Convert milliseconds to minutes
-                                        )
-                                      )
-                                    )}
+                                  : formatDuration(actualDuration)}
                               </Typography>
                             </Grid>
                           </Grid>
