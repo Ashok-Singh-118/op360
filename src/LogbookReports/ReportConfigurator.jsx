@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { Dropdown } from "primereact/dropdown";
-import { Checkbox } from "primereact/checkbox";
-import { Column } from "primereact/column";
-import { DataTable } from "primereact/datatable";
-import { Button } from "primereact/button";
-import { Dialog } from "primereact/dialog";
-import { Avatar } from "primereact/avatar";
-import { InputText } from "primereact/inputtext";
+import React, { useEffect, useState } from "react"; // Importing React library and hooks for managing component lifecycle and state.
+import { Dropdown } from "primereact/dropdown"; // Importing Dropdown component from PrimeReact for selecting options from a list.
+import { Checkbox } from "primereact/checkbox"; // Importing Checkbox component from PrimeReact for creating checkable items.
+import { Column } from "primereact/column"; // Importing Column component from PrimeReact for defining columns in a DataTable.
+import { DataTable } from "primereact/datatable"; // Importing DataTable component from PrimeReact for displaying tabular data.
+import { Button } from "primereact/button"; // Importing Button component from PrimeReact for creating buttons.
+import { Dialog } from "primereact/dialog"; // Importing Dialog component from PrimeReact for creating modal dialogs.
+import { Avatar } from "primereact/avatar"; // Importing Avatar component from PrimeReact for displaying user profile images.
+import { InputText } from "primereact/inputtext"; // Importing InputText component from PrimeReact for text input fields.
 import {
   Alert,
   Box,
@@ -17,7 +17,7 @@ import {
   Snackbar,
   Tooltip,
   Typography,
-} from "@mui/material";
+} from "@mui/material"; // Importing various components from Material-UI for UI elements like alerts, containers, and tooltips.
 import {
   getActiveFormInfoApi,
   getEditableFormInfoApi,
@@ -25,76 +25,76 @@ import {
   getUserWiseReportInfoApi,
   saveLogbookConfigApi,
   updateSharedUserApi,
-} from "./LogbookReportsApi";
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
-import { ProgressBar } from "primereact/progressbar";
-// import { OverlayPanel } from "primereact/overlaypanel";
-import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
+} from "./LogbookReportsApi"; // Importing API functions for fetching and updating logbook-related data.
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Importing helper functions for handling authentication tokens.
+import { ProgressBar } from "primereact/progressbar"; // Importing ProgressBar component from PrimeReact for displaying progress indicators.
+import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi"; // Importing API function for fetching a list of all users.
 
+// This is the main part of our app where we configure reports.
 export default function ReportConfigurator() {
+  // We get the creator's ID from session storage and decrypt it to use later.
   const creator = decryptTokenId(
     sessionStorage.getItem(process.env.REACT_APP_USERID)
   );
-  const [selectedLogbookInfo, setSelectedLogbookInfo] = useState(null);
-  const [selectedCells, setSelectedCells] = useState([]);
-  const [form, setForm] = useState();
-  const [cellData, setCellData] = useState([]);
-  const [dialogVisible, setDialogVisible] = useState(false);
-  const [selectedUsers, setSelectedUsers] = useState([]);
-  const [User, setuser] = useState([]);
-  const [availableReport, setAvailableReport] = useState([]);
-  const [loader, setLoader] = useState();
-  const [showReportConfig, setShowReportConfig] = useState(false);
+
+  // Here we set up different pieces of information that we will use in our app.
+  const [selectedLogbookInfo, setSelectedLogbookInfo] = useState(null); // Information about the selected logbook
+  const [selectedCells, setSelectedCells] = useState([]); // Cells that are selected for the report
+  const [form, setForm] = useState(); // The form used for the report
+  const [cellData, setCellData] = useState([]); // Data for the cells in the report
+  const [dialogVisible, setDialogVisible] = useState(false); // To show or hide a dialog box
+  const [selectedUsers, setSelectedUsers] = useState([]); // Users selected to share the report with
+  const [User, setuser] = useState([]); // List of users
+  const [availableReport, setAvailableReport] = useState([]); // Reports available to select
+  const [loader, setLoader] = useState(); // Loader to show when data is being fetched
+  const [showReportConfig, setShowReportConfig] = useState(false); // To show the report configuration
   const [showReportConfigWithData, setShowReportConfigWithData] =
-    useState(false);
-  const [editedReportAliasIds, setEditedReportAliasIds] = useState([]);
-  const [reportName, setReportName] = useState("");
+    useState(false); // To show report config with data
+  const [editedReportAliasIds, setEditedReportAliasIds] = useState([]); // IDs for edited report aliases
+  const [reportName, setReportName] = useState(""); // Name of the report
   const [
     selectedAvailableReportSharedUser,
     setSelectedAvailableReportSharedUser,
-  ] = useState([]);
-  // const [selectedAvailableReportInfo, setSelectedAvailableReportInfo] = useState([]);
+  ] = useState([]); // Users selected to share the available report
   const [reportConfig, setReportConfig] = useState({
-    formId: 0,
-    reportName: "",
-    formName: "",
-    versionNumber: 0,
-    creator: "",
-    sharedUser: "",
-    cellId: "",
-    reportAliasId: "",
-    formAliasId: "",
+    // Configuration settings for the report
+    formId: 0, // ID for the form
+    reportName: "", // Name of the report
+    formName: "", // Name of the form
+    versionNumber: 0, // Version of the report
+    creator: "", // Who created the report
+    sharedUser: "", // Users with whom the report is shared
+    cellId: "", // ID for the cell
+    reportAliasId: "", // Alias ID for the report
+    formAliasId: "", // Alias ID for the form
   });
   const [reportData, setReportData] = useState({
-    cellId: "",
-    reportAliasId: "",
-    formAliasId: "",
-    fieldType: "",
+    // Data for the report
+    cellId: "", // ID for the cell
+    reportAliasId: "", // Alias ID for the report
+    formAliasId: "", // Alias ID for the form
+    fieldType: "", // Type of field
   });
-  const [errorOpen, setErrorOpen] = useState(false);
-  const [snackbarText, setSnackbarText] = useState("");
-  const [snackbarSeverity, setsnackbarSeverity] = useState("");
-  // const [isFormValid, setIsFormValid] = useState(false);
-
-  const [columnLoading, setColumnLoading] = useState(false);
-
-  const [inputErrors, setInputErrors] = useState([]);
-  const [hasEmptyFields, setHasEmptyFields] = useState(false);
+  const [errorOpen, setErrorOpen] = useState(false); // To control error messages
+  const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
+  const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
+  const [columnLoading, setColumnLoading] = useState(false); // To show loading state for columns
+  const [inputErrors, setInputErrors] = useState([]); // To store any input errors
+  const [hasEmptyFields, setHasEmptyFields] = useState(false); // To check for empty fields
 
   const resetAllStates = () => {
-    setSelectedLogbookInfo(null);
-    setSelectedCells([]);
-    // setForm();
-    setCellData([]);
-    setDialogVisible(false);
-    setSelectedUsers([]);
-    // setuser([]);
-    setShowReportConfig(false);
-    setShowReportConfigWithData(false);
-    setEditedReportAliasIds({});
-    setReportName("");
-    setSelectedAvailableReportSharedUser([]);
-    // setSelectedAvailableReportInfo([]);
+    // This function resets all the information back to its starting state.
+    setSelectedLogbookInfo(null); // Reset logbook info to nothing.
+    setSelectedCells([]); // Reset selected cells to an empty list.
+    setCellData([]); // Reset cell data to an empty list.
+    setDialogVisible(false); // Hide the dialog box.
+    setSelectedUsers([]); // Reset selected users to an empty list.
+    setShowReportConfig(false); // Hide the report configuration.
+    setShowReportConfigWithData(false); // Hide report config with data.
+    setEditedReportAliasIds({}); // Reset edited report aliases to nothing.
+    setReportName(""); // Reset the report name to empty.
+    setSelectedAvailableReportSharedUser([]); // Reset selected shared users to empty.
+    // Reset report configuration to its initial state.
     setReportConfig({
       formId: 0,
       reportName: "",
@@ -106,6 +106,7 @@ export default function ReportConfigurator() {
       reportAliasId: "",
       formAliasId: "",
     });
+    // Reset report data to its initial state.
     setReportData({
       cellId: "",
       reportAliasId: "",
@@ -115,355 +116,391 @@ export default function ReportConfigurator() {
   };
 
   const handleClose = (event, reason) => {
+    // This function hides the error message when we click on it.
     if (reason === "clickaway") {
+      // If we clicked away, do nothing.
       return;
     }
-    setErrorOpen(false);
+    setErrorOpen(false); // Otherwise, hide the error message.
   };
 
   const handleClick = () => {
-    setErrorOpen(true);
+    // This function shows the error message.
+    setErrorOpen(true); // Set the error message to open.
   };
 
-  // const activeFormUrl = "http://localhost:8081/logbook/activeforminfo";
-
-  // const usersDataUrl = "http://localhost:8081/logbook/users";
-
-  // const userwisereport = "http://localhost:8081/logbook/userwisereport?userId=";
-
-  // const userwisereportInfo =
-  //   "http://localhost:8081/logbook/userwisereportinfo?reportName=";
-
-  // const saveLogbookConfigUrl =
-  //   "http://localhost:8081/logbook/insertreport?reportName=";
-
   useEffect(() => {
-    extendTokenExpiration();
+    extendTokenExpiration(); // This keeps our session alive.
     const fetchData = async () => {
-      const data = await getActiveFormInfoApi();
-      // if (!data) {
-      //   handleClick();
-      //   setSnackbarText(`no report found ! `);
-      //   setsnackbarSeverity("error");
-      //   return;
-      // }
+      const data = await getActiveFormInfoApi(); // Get information about the active form.
       if (data) {
-        console.log("getActiveFormInfoApi : ", data);
-        setForm(data);
+        // If we got data,
+        console.log("getActiveFormInfoApi : ", data); // Log it for checking.
+        setForm(data); // Store the data in the form state.
       } else {
-        setForm();
+        setForm(); // If no data, reset the form.
       }
     };
-    fetchData();
-    fetchUser();
-    fetchUserWiseReport();
-  }, []);
+    fetchData(); // Call the fetchData function to get the form info.
+    fetchUser(); // Get the list of users.
+    fetchUserWiseReport(); // Get reports based on the user.
+  }, []); // This runs once when the component loads.
 
   useEffect(() => {
+    // This runs when we change the users we want to share the report with.
     if (selectedAvailableReportSharedUser.length > 0) {
-      // const nullStringCheck = selectedAvailableReportSharedUser.filter(
-      //   (str) => str !== ""
-      // );
       setSelectedUsers(
-        selectedAvailableReportSharedUser.map((user) => ({ userID: user }))
-        // nullStringCheck.map((user) => ({ userID: user }))
+        selectedAvailableReportSharedUser.map((user) => ({ userID: user })) // Make an array of user objects.
       );
     }
-  }, [selectedAvailableReportSharedUser, setSelectedAvailableReportSharedUser]);
+  }, [selectedAvailableReportSharedUser]); // Runs whenever selectedAvailableReportSharedUser changes.
 
   useEffect(() => {
-    // if (selectedLogbookInfo) {
-    //   const fetchCellData = async () => {
-    //     const data = await getEditableFormInfoApi(selectedLogbookInfo);
-    //     setCellData(data);
-    //   };
-    //   fetchCellData();
-    // } else {
-    //   setCellData([]);
-    // }
+    // This runs when we select a logbook.
     if (selectedLogbookInfo) {
       const fetchCellData = async () => {
-        setColumnLoading(true); // Start loading
-        const data = await getEditableFormInfoApi(selectedLogbookInfo);
-        setCellData(data);
-        setColumnLoading(false); // End loading
+        setColumnLoading(true); // Show loading animation.
+        const data = await getEditableFormInfoApi(selectedLogbookInfo); // Get data for the selected logbook.
+        setCellData(data); // Store the cell data we got.
+        setColumnLoading(false); // Hide loading animation.
       };
-      fetchCellData();
+      fetchCellData(); // Call the fetchCellData function.
     } else {
-      setCellData([]);
+      setCellData([]); // If no logbook is selected, reset cell data to empty.
     }
-  }, [selectedLogbookInfo]);
-
-  // useEffect(() => {
-  //   setIsFormValid(
-  //     reportName && reportData && selectedUsers && selectedCells.length > 0
-  //   );
-  // }, [reportName, reportData, selectedUsers, selectedCells]);
+  }, [selectedLogbookInfo]); // Runs whenever selectedLogbookInfo changes.
 
   const saveLogbookConfig = async () => {
+    // This function saves the configuration for the logbook.
+    // Check if report name is empty.
     if (!reportName || reportName.trim() === "") {
-      handleClick();
-      setSnackbarText(`ReportName Cells must be selected !`);
-      setsnackbarSeverity("error");
-      return;
+      handleClick(); // Show error message.
+      setSnackbarText(`ReportName Cells must be selected !`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     }
 
+    // Check if report data is selected.
     if (!reportData) {
-      handleClick();
-      setSnackbarText(`ReportData must be selected !`);
-      setsnackbarSeverity("error");
-      return;
+      handleClick(); // Show error message.
+      setSnackbarText(`ReportData must be selected !`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     }
 
+    // Check if users are selected to share the report.
     if (!selectedUsers) {
-      handleClick();
-      setSnackbarText(`Users must be selected !`);
-      setsnackbarSeverity("error");
-      return;
+      handleClick(); // Show error message.
+      setSnackbarText(`Users must be selected !`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     }
 
+    // Check if any cells are selected.
     if (selectedCells.length === 0) {
-      handleClick();
-      setSnackbarText(`Cells must be selected !`);
-      setsnackbarSeverity("error");
-      return;
+      handleClick(); // Show error message.
+      setSnackbarText(`Cells must be selected !`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     }
 
-    // Additional validation for specific fields
+    // Check if report configuration is filled.
     if (!reportConfig) {
-      handleClick();
-      setSnackbarText(`ReportConfig must be filled !`);
-      setsnackbarSeverity("error");
-      return;
+      handleClick(); // Show error message.
+      setSnackbarText(`ReportConfig must be filled !`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     }
 
+    // Check if there are empty fields in the report.
     if (hasEmptyFields) {
-      handleClick();
-      setSnackbarText(`All Report AliasId fields must be filled !`);
-      setsnackbarSeverity("error");
-      return;
+      handleClick(); // Show error message.
+      setSnackbarText(`All Report AliasId fields must be filled !`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     }
 
+    // Prepare a list of users to share the report with.
     let sharedUserListString = "";
     if (Array.isArray(selectedUsers)) {
-      sharedUserListString = selectedUsers.map((user) => user.userID).join(",");
+      // If selectedUsers is a list of users,
+      sharedUserListString = selectedUsers.map((user) => user.userID).join(","); // Join their IDs into a string.
     } else if (
       selectedUsers &&
       typeof selectedUsers === "object" &&
       selectedUsers.userID
     ) {
-      sharedUserListString = selectedUsers.userID;
+      // If selectedUsers is a single user object,
+      sharedUserListString = selectedUsers.userID; // Get the user ID.
     }
 
+    // Check if there are any users in the sharedUserListString.
     if (!sharedUserListString) {
-      handleClick();
-      setSnackbarText(`Selected users must be filled`);
-      setsnackbarSeverity("error");
-      return;
+      handleClick(); // Show an error message.
+      setSnackbarText(`Selected users must be filled`); // Tell the user they need to select users.
+      setsnackbarSeverity("error"); // Set the message to show it’s an error.
+      return; // Stop the function here because we need selected users.
     }
 
-    // If all validations pass, proceed with saving the report
-    setReportConfig({ ...reportConfig, sharedUser: sharedUserListString });
+    // If everything is okay, we prepare to save the report.
+    setReportConfig({ ...reportConfig, sharedUser: sharedUserListString }); // Add the users to the report configuration.
 
-    console.log("reportConfig : : ==> ", reportConfig);
-    console.log("reportData : : ==> ", reportData);
-    console.log("reportName : : ==> ", reportName);
-    console.log("creator : : ==> ", creator);
-    console.log("sharedUserListString : : ==> ", sharedUserListString);
+    // Log the important information to the console for checking.
+    console.log("reportConfig : : ==> ", reportConfig); // Show the report configuration.
+    console.log("reportData : : ==> ", reportData); // Show the report data.
+    console.log("reportName : : ==> ", reportName); // Show the report name.
+    console.log("creator : : ==> ", creator); // Show who created the report.
+    console.log("sharedUserListString : : ==> ", sharedUserListString); // Show the list of shared users.
 
+    // Now we call an API to save the report with all its details.
     const data = await saveLogbookConfigApi(
-      reportName.trim().replace(/\s+/g, " "),
-      reportConfig,
-      reportData,
-      creator,
-      sharedUserListString
+      reportName.trim().replace(/\s+/g, " "), // Clean up the report name by removing extra spaces.
+      reportConfig, // Pass in the report configuration.
+      reportData, // Pass in the report data.
+      creator, // Pass in who created the report.
+      sharedUserListString // Pass in the list of shared users.
     );
-    console.log("saveLogbookConfig : ", data);
+
+    // Check the response from the API.
+    console.log("saveLogbookConfig : ", data); // Log the response for checking.
 
     if (data.status === 200) {
-      handleClick();
-      setSnackbarText(`${data.data}`);
-      setsnackbarSeverity("success");
-      setShowReportConfig(true);
-      fetchUserWiseReport();
-      await resetAllStates();
+      // If the save was successful,
+      handleClick(); // Show a success message.
+      setSnackbarText(`${data.data}`); // Show the success message text.
+      setsnackbarSeverity("success"); // Set the message to show it’s a success.
+      setShowReportConfig(true); // Show the report configuration screen.
+      fetchUserWiseReport(); // Get the reports for the user.
+      await resetAllStates(); // Reset everything to start fresh.
     } else {
-      handleClick();
-      setSnackbarText(`${data.data}`);
-      setsnackbarSeverity("error");
+      // If there was an error saving,
+      handleClick(); // Show an error message.
+      setSnackbarText(`${data.data}`); // Show the error message text.
+      setsnackbarSeverity("error"); // Set the message to show it’s an error.
     }
   };
 
+  // Function to update the users who can see the report
   const updateSharedUsers = async (reportName, sharedUsers) => {
+    // Log the report name and the list of shared users for debugging.
     console.log("reportName : ", reportName);
     console.log("sharedUsers : ", sharedUsers);
+
+    // Call the API to update the list of users who can see the report.
     const data = await updateSharedUserApi(reportName, sharedUsers);
+
+    // Log the response from the API.
     console.log("updateSharedUsers : ", data);
-    // await window.location.reload();
-    // setShowReportConfig(true);
+
+    // Refresh the user-wise report to get the latest information.
     fetchUserWiseReport();
+
+    // If we are showing the report configuration with data,
     if (showReportConfigWithData) {
+      // Reset all states to clear previous data.
       await resetAllStates();
+
+      // Check if the update was successful.
       if (data.status === 200) {
+        // If successful, show a success message.
         handleClick();
-        setSnackbarText(`${data.data}`);
-        setsnackbarSeverity("success");
-        return;
+        setSnackbarText(`${data.data}`); // Display the success message text.
+        setsnackbarSeverity("success"); // Set the message to show it’s a success.
+        return; // End the function here.
       } else {
+        // If there was an error, show an error message.
         handleClick();
-        setSnackbarText(`${data.data}`);
-        setsnackbarSeverity("error");
-        return;
+        setSnackbarText(`${data.data}`); // Display the error message text.
+        setsnackbarSeverity("error"); // Set the message to show it’s an error.
+        return; // End the function here.
       }
     }
   };
 
+  // Function to fetch all users from the database
   const fetchUser = async () => {
+    // Call the API to get all users.
     const data = await fetchAllUsers();
-    console.log("fetchUser : ", data);
-    // const user = data.find((user) => user.userID === creator);
-    // const usersData = data.filter((user) => user.userID !== creator);
-    // setSelectedUsers(user);
-    // console.log("creator details : ", user);
+    console.log("fetchUser : ", data); // Log the fetched user data.
+
+    // Filter out the users who are active.
     const activeUsers = data.filter((user) => user.active === true);
+
+    // Remove the creator from the list of active users.
     const activeUsersWithoutCreator = activeUsers.filter(
       (user) => user.userID !== creator
     );
+
+    // Log the active users without the creator.
     console.log("activeUsersWithoutCreator : ", activeUsersWithoutCreator);
+
+    // Set the list of users (excluding the creator) to the state.
     setuser(activeUsersWithoutCreator);
   };
 
+  // Function to fetch reports specific to the creator
   const fetchUserWiseReport = async () => {
-    setLoader(true);
+    setLoader(true); // Show a loading indicator.
+
+    // Check if the creator is defined.
     if (creator) {
+      // Call the API to get the reports for the creator.
       const data = await getUserWiseReportApi(creator);
-      console.log("fetchUserWiseReport : ", data);
+      console.log("fetchUserWiseReport : ", data); // Log the fetched report data.
+
+      // Set the fetched reports to the state.
       setAvailableReport(data);
     } else {
+      // If there's no creator, set the available reports to an empty array.
       setAvailableReport([]);
     }
-    setLoader(false);
+
+    setLoader(false); // Hide the loading indicator.
   };
 
+  // Function to fetch detailed information about a specific report
   const fetchUserWiseReportInfo = async (reportName) => {
+    // Call the API to get information about the selected report.
     const data = await getUserWiseReportInfoApi(reportName);
-    console.log("selectedAvailableReportInfo : ", data);
-    // setSelectedAvailableReportInfo(data);
+    console.log("selectedAvailableReportInfo : ", data); // Log the report information.
+
+    // Split the shared users string into an array.
     const sharedUsers = data[0]?.sharedUser.split(",");
-    console.log("fetchUserWiseReportInfo sharedUsers : ", sharedUsers);
+    console.log("fetchUserWiseReportInfo sharedUsers : ", sharedUsers); // Log the list of shared users.
+
+    // Set the selected shared users to the state.
     setSelectedAvailableReportSharedUser(data[0]?.sharedUser.split(","));
+
+    // Prepare an initial list of selected cells based on the report data.
     const initialSelectedCells = data.map((cell) => ({
-      cellId: cell.cellId,
-      reportAliasId: cell.reportAliasId,
-      aliasId: cell.formAliasId,
+      cellId: cell.cellId, // Get the cell ID.
+      reportAliasId: cell.reportAliasId, // Get the report alias ID.
+      aliasId: cell.formAliasId, // Get the form alias ID.
     }));
+
+    // Set the report name to the state.
     setReportName(reportName);
-    console.log("initialSelectedCells : : ", initialSelectedCells);
+    console.log("initialSelectedCells : : ", initialSelectedCells); // Log the selected cells.
+
+    // Set the initial selected cells to the state.
     setSelectedCells(initialSelectedCells);
   };
 
+  // Main component that renders the report configuration and data table
   return (
     <>
+      {/* Create a container for the content with a maximum width of large */}
       <Container maxWidth="lg" sx={{ padding: "0" }}>
+        {/* Create a box to hold the report section with a border */}
         <Box sx={{ padding: "0", border: " 1px solid #e5e7eb" }}>
+          {/* Show the report table only if report configuration is not visible */}
           {!showReportConfig && (
             <div style={{ border: " 1px solid #e5e7eb" }}>
+              {/* Display the available reports in a table format */}
               <DataTable
-                value={availableReport}
+                value={availableReport} // This is the data that will be shown in the table
                 header={
-                  <div style={{ padding: "0.5rem 0" }}>Available Reports</div>
+                  <div style={{ padding: "0.5rem 0" }}>Available Reports</div> // Table header
                 }
-                dataKey="id"
-                tableStyle={{ fontSize: "0.8rem" }}
-                className="UserInfoTableStyle"
+                dataKey="id" // The unique identifier for each report
+                tableStyle={{ fontSize: "0.8rem" }} // Style the table font size
+                className="UserInfoTableStyle" // Add custom styles from a CSS file
                 emptyMessage={
-                  loader ? (
+                  loader ? ( // Show a loading message if data is being fetched
                     <ProgressBar
-                      mode="indeterminate"
+                      mode="indeterminate" // Progress bar that shows loading
                       style={{ height: "6px" }}
                     ></ProgressBar>
                   ) : (
-                    "No Data Available"
+                    "No Data Available" // Message when there is no data
                   )
                 }
               >
+                {/* Define the columns of the table */}
                 <Column
-                  field="reportName"
-                  header="Report Name"
-                  body={(rowData) => (
+                  field="reportName" // This column shows the report name
+                  header="Report Name" // Header text for this column
+                  body={(
+                    rowData // Customize how to display each row in this column
+                  ) => (
                     <Chip
-                      color="info"
-                      variant="outlined"
-                      style={{ cursor: "pointer" }}
+                      color="info" // Color of the chip
+                      variant="outlined" // Style of the chip
+                      style={{ cursor: "pointer" }} // Change the cursor to pointer when hovering
                       onClick={() => {
+                        // When the chip is clicked, fetch the report info and update the configuration
                         fetchUserWiseReportInfo(rowData.reportName);
-                        setShowReportConfig(true);
-                        setShowReportConfigWithData(true);
+                        setShowReportConfig(true); // Show the report configuration
+                        setShowReportConfigWithData(true); // Show report configuration with data
                         setSelectedLogbookInfo({
-                          formName: rowData.formName,
-                          versionNumber: rowData.versionNumber,
-                          formID: rowData.formID,
+                          formName: rowData.formName, // Set the selected form name
+                          versionNumber: rowData.versionNumber, // Set the version number
+                          formID: rowData.formID, // Set the form ID
                         });
                         setReportConfig({
+                          // Update the report configuration
                           ...reportConfig,
-                          formId: rowData.formID,
-                          formName: rowData.formName,
-                          versionNumber: rowData.versionNumber,
-                          creator: creator,
+                          formId: rowData.formID, // Set the form ID
+                          formName: rowData.formName, // Set the form name
+                          versionNumber: rowData.versionNumber, // Set the version number
+                          creator: creator, // Set the creator
                         });
                       }}
-                      label={rowData.reportName}
+                      label={rowData.reportName} // Display the report name as the label
                     />
                   )}
                 />
-                <Column field="formName" header="Form Name" />
-                <Column field="versionNumber" header="Form Version" />
+                <Column field="formName" header="Form Name" />{" "}
+                {/* Column for form name */}
+                <Column field="versionNumber" header="Form Version" />{" "}
+                {/* Column for form version */}
                 <Column
-                  field="sharedUser"
-                  header="Shared User"
+                  field="sharedUser" // This column shows the users who share the report
+                  header="Shared User" // Header text for this column
                   body={(rowData) => {
+                    // Customize how to display the shared users for each row
                     const names = rowData.sharedUser.split(",").map((email) => {
+                      // Split the email addresses and create user names
                       const nameParts = email.split("@")[0].trim().split(".");
                       const initials = nameParts
-                        .map((part) => part.charAt(0).toUpperCase())
-                        .join("");
+                        .map((part) => part.charAt(0).toUpperCase()) // Get the initials of the user
+                        .join(""); // Join the initials together
                       return {
                         initials,
                         fullName: nameParts
                           .map(
                             (part) =>
-                              part.charAt(0).toUpperCase() + part.slice(1)
+                              part.charAt(0).toUpperCase() + part.slice(1) // Capitalize the first letter of each name part
                           )
-                          .join(" "),
+                          .join(" "), // Join the name parts into a full name
                       };
                     });
+
+                    // Display the user names with avatars in the table
                     return (
                       <div
                         style={{ display: "flex", justifyContent: "center" }}
                       >
                         {names.map((name, index) => (
+                          // For each name, create an avatar and tooltip
                           <Tooltip title={name.fullName}>
                             <div
                               style={{ display: "flex" }}
-                              key={`${index}_div${name.fullName}`}
+                              key={`${index}_div${name.fullName}`} // Unique key for React
                             >
                               <Avatar
                                 style={{
-                                  backgroundColor: "#66bb6a",
-                                  color: "#ffffff",
-                                  marginLeft: "0.3rem",
+                                  backgroundColor: "#66bb6a", // Background color of the avatar
+                                  color: "#ffffff", // Text color in the avatar
+                                  marginLeft: "0.3rem", // Space between avatars
                                 }}
-                                key={`${index}_avatar${name.fullName}`}
-                                label={name.initials}
-                                className={name.initials}
-                                shape="circle"
+                                key={`${index}_avatar${name.fullName}`} // Unique key for React
+                                label={name.initials} // Show initials in the avatar
+                                className={name.initials} // Class name for styling
+                                shape="circle" // Shape of the avatar
                                 onClick={(e) => {
+                                  // Log the full name when the avatar is clicked
                                   console.log(name.fullName);
-                                  // return (
-                                  //   <OverlayPanel>
-                                  //     <Typography>{name.fullName}</Typography>
-                                  //   </OverlayPanel>
-                                  // );
                                 }}
                               />
                             </div>
@@ -474,92 +511,99 @@ export default function ReportConfigurator() {
                   }}
                 />
               </DataTable>
+              {/* Button to add a new report */}
               <div style={{ position: "absolute", right: "5%", bottom: "5%" }}>
                 <Button
-                  icon="pi pi-plus"
-                  rounded
-                  severity="info"
-                  aria-label="Add"
+                  icon="pi pi-plus" // Icon for the button
+                  rounded // Makes the button rounded
+                  severity="info" // Color of the button
+                  aria-label="Add" // Accessibility label
                   onClick={() => {
+                    // When the button is clicked, show the report configuration
                     setShowReportConfig(true);
                   }}
                 />
               </div>
             </div>
           )}
+          {/* Check if we should show the report configuration section */}
           {showReportConfig && (
+            // Create a container with a maximum width of large
             <Container
               maxWidth="lg"
               sx={{ padding: "0 !important", background: "white" }}
             >
               <div
                 style={{
-                  display: "flex",
-                  justifyContent: "space-evenly",
-                  alignItems: "center",
-                  flexDirection: "column",
-                  padding: "1rem",
+                  display: "flex", // Arrange items in a flexible layout
+                  justifyContent: "space-evenly", // Evenly space the items
+                  alignItems: "center", // Center the items vertically
+                  flexDirection: "column", // Stack items vertically
+                  padding: "1rem", // Add some space inside the box
                 }}
               >
+                {/* Title for selecting an active logbook */}
                 <Typography
                   sx={{ padding: "0.2rem 0.5rem", fontWeight: "600" }}
                 >
                   Select Active Logbook
                 </Typography>
-                <Divider />
+                <Divider /> {/* A line that separates sections */}
+                {/* If there's no report configuration data, show a dropdown to select a logbook */}
                 {!showReportConfigWithData && (
                   <Dropdown
-                    value={selectedLogbookInfo}
-                    filter
+                    value={selectedLogbookInfo} // Current selected logbook
+                    filter // Allow users to filter options
                     onChange={(e) => {
-                      setSelectedCells([]);
-                      setSelectedLogbookInfo(e.value);
+                      // When the selected logbook changes
+                      setSelectedCells([]); // Clear any selected cells
+                      setSelectedLogbookInfo(e.value); // Set the new selected logbook
                       setReportConfig({
+                        // Update report configuration with selected logbook details
                         ...reportConfig,
                         formId: e.value.formID,
                         formName: e.value.formName,
                         versionNumber: e.value.versionNumber,
                         creator: creator,
                       });
-                      console.log("e.value : ", e.value);
+                      console.log("e.value : ", e.value); // Log the selected logbook details
                     }}
-                    options={form}
-                    optionLabel="formName"
-                    placeholder="Select Active Logbook"
+                    options={form} // Options to choose from
+                    optionLabel="formName" // What to display for each option
+                    placeholder="Select Active Logbook" // Placeholder text when no selection is made
                   />
                 )}
-
                 <div
                   style={{
-                    display: "flex",
-                    justifyContent: "space-evenly",
-                    alignItems: "center",
-                    marginTop: "1rem",
+                    display: "flex", // Arrange items in a flexible layout
+                    justifyContent: "space-evenly", // Evenly space the items
+                    alignItems: "center", // Center the items vertically
+                    marginTop: "1rem", // Space above this section
                   }}
                 >
+                  {/* If a logbook is selected, display its name and version */}
                   {selectedLogbookInfo && (
                     <>
-                      <Chip
+                      <Chip // A small box that displays information
                         sx={{ marginRight: "0.7rem" }}
                         size="medium"
-                        label={`Logbook Name: ${selectedLogbookInfo.formName}`}
+                        label={`Logbook Name: ${selectedLogbookInfo.formName}`} // Show logbook name
                       />
-
                       <Chip
-                        label={`Logbook Version: ${selectedLogbookInfo.versionNumber}`}
+                        label={`Logbook Version: ${selectedLogbookInfo.versionNumber}`} // Show logbook version
                       />
                     </>
                   )}
                 </div>
               </div>
-
               <div>
+                {/* Section for selecting columns */}
                 <div
                   style={{
-                    display: "inline-block",
-                    width: "100%",
-                    background: "#f7f4f4",
-                    border: "1px solid #eeeeee",
+                    display: "inline-block", // Make this section take up only as much space as it needs
+                    width: "100%", // Full width
+                    background: "#f7f4f4", // Light gray background color
+                    border: "1px solid #eeeeee", // Light gray border
                   }}
                 >
                   <Typography
@@ -569,78 +613,85 @@ export default function ReportConfigurator() {
                   </Typography>
                 </div>
 
+                {/* Show a loading indicator if data is being loaded */}
                 {columnLoading ? (
                   <ProgressBar
-                    mode="indeterminate"
-                    style={{ height: "6px" }}
+                    mode="indeterminate" // Loading style
+                    style={{ height: "6px" }} // Height of the loading bar
                   ></ProgressBar> // Show loading indicator
                 ) : (
+                  // If data is loaded, show checkboxes for each cell
                   <div
-                    class="grid-container"
+                    className="grid-container" // Style for grid layout
                     style={{
-                      display: "grid",
-                      gridTemplateColumns: "auto auto",
-                      padding: "0.8rem 1rem",
+                      display: "grid", // Use grid layout
+                      gridTemplateColumns: "auto auto", // Two columns
+                      padding: "0.8rem 1rem", // Add some space inside
                     }}
                   >
+                    {/* Create a checkbox for each cell in cellData */}
                     {cellData.map((cell, index) => (
                       <div key={index} style={{ paddingBottom: "10px" }}>
-                        {showReportConfigWithData ? (
+                        {showReportConfigWithData ? ( // If report data is being shown
                           <Checkbox
-                            inputId={cell.cellId}
-                            // checked={selectedCells.includes(cell.cellId)}
+                            inputId={cell.cellId} // Unique identifier for the checkbox
                             checked={selectedCells.some(
-                              (cel) => cel.cellId === cell.cellId
+                              (cel) => cel.cellId === cell.cellId // Check if this cell is selected
                             )}
-                            disabled
+                            disabled // Make it read-only
                           />
                         ) : (
+                          // Otherwise, allow selection
                           <Checkbox
-                            inputId={cell.cellId}
-                            checked={selectedCells.includes(cell)}
+                            inputId={cell.cellId} // Unique identifier for the checkbox
+                            checked={selectedCells.includes(cell)} // Check if this cell is selected
                             onChange={(e) => {
-                              const checkedCells = [...selectedCells];
+                              // When the checkbox is changed
+                              const checkedCells = [...selectedCells]; // Copy selected cells
                               if (e.checked) {
-                                checkedCells.push(cell);
+                                checkedCells.push(cell); // Add cell if checked
                               } else {
                                 const index = checkedCells.indexOf(cell);
                                 if (index !== -1) {
-                                  checkedCells.splice(index, 1);
+                                  checkedCells.splice(index, 1); // Remove cell if unchecked
                                 }
                               }
-                              setSelectedCells(checkedCells);
-                              console.log("checkedCells : ", checkedCells);
+                              setSelectedCells(checkedCells); // Update selected cells
+                              console.log("checkedCells : ", checkedCells); // Log the updated list
                               const reportDataList = checkedCells.map(
                                 (cell) => ({
                                   cellId: cell.cellId,
                                   reportAliasId:
                                     editedReportAliasIds[cell.cellId] ||
-                                    cell.aliasId,
+                                    cell.aliasId, // Use edited alias if available
                                   formAliasId: cell.aliasId,
                                   fieldType: cell.fieldType,
                                 })
                               );
-                              console.log("reportDataList2 : ", reportDataList);
-                              setReportData(reportDataList);
+                              console.log("reportDataList2 : ", reportDataList); // Log the report data
+                              setReportData(reportDataList); // Update report data
                             }}
                           />
                         )}
                         <label htmlFor={cell.cellId}>
-                          {cell.aliasId}, {cell.cellId}
+                          {" "}
+                          {/* Label for the checkbox */}
+                          {cell.aliasId}, {cell.cellId}{" "}
+                          {/* Show cell alias and ID */}
                         </label>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-              {selectedCells.length > 0 && (
+              {selectedCells.length > 0 && ( // If there are selected cells
                 <div>
                   <div
                     style={{
-                      display: "inline-block",
-                      width: "100%",
-                      background: "#f7f4f4",
-                      border: "1px solid #eeeeee",
+                      display: "inline-block", // Make this section take up only as much space as it needs
+                      width: "100%", // Full width
+                      background: "#f7f4f4", // Light gray background color
+                      border: "1px solid #eeeeee", // Light gray border
                     }}
                   >
                     <Typography
@@ -650,33 +701,41 @@ export default function ReportConfigurator() {
                     </Typography>
                   </div>
 
+                  {/* Display selected cells in a table */}
                   <DataTable
-                    value={selectedCells}
-                    tableStyle={{ fontSize: "0.8rem" }}
-                    className="UserInfoTableStyle"
+                    value={selectedCells} // Data for the table
+                    tableStyle={{ fontSize: "0.8rem" }} // Style for the table
+                    className="UserInfoTableStyle" // Custom style class
                   >
-                    <Column field="cellId" header="CellId" />
-                    <Column field="aliasId" header="Form AliasId" />
-                    {showReportConfigWithData ? (
-                      <Column field="reportAliasId" header="Report AliasId" />
+                    <Column field="cellId" header="CellId" />{" "}
+                    {/* Column for CellId */}
+                    <Column field="aliasId" header="Form AliasId" />{" "}
+                    {/* Column for Form AliasId */}
+                    {showReportConfigWithData ? ( // If report configuration is shown
+                      <Column field="reportAliasId" header="Report AliasId" /> // Column for Report AliasId
                     ) : (
+                      // Otherwise, allow editing
                       <Column
                         field="reportAliasId"
                         header="Report AliasId"
-                        body={(rowData) => (
+                        body={(
+                          rowData // Custom body rendering for the column
+                        ) => (
                           <InputText
                             type="text"
                             value={
                               editedReportAliasIds[rowData.cellId] !== undefined
-                                ? editedReportAliasIds[rowData.cellId]
-                                : rowData.aliasId
+                                ? editedReportAliasIds[rowData.cellId] // Show edited value if available
+                                : rowData.aliasId // Otherwise, show alias
                             }
                             onChange={(e) => {
-                              console.log("hasEmptyFields : ", hasEmptyFields);
-                              const newValue = e.target.value;
+                              // When the input changes
+                              console.log("hasEmptyFields : ", hasEmptyFields); // Log empty fields status
+                              const newValue = e.target.value; // Get new value
                               setEditedReportAliasIds({
+                                // Update edited report alias IDs
                                 ...editedReportAliasIds,
-                                [rowData.cellId]: newValue,
+                                [rowData.cellId]: newValue, // Set new value for this cell
                               });
                               const reportDataList = selectedCells.map(
                                 (cell) => ({
@@ -688,368 +747,273 @@ export default function ReportConfigurator() {
                                   fieldType: cell.fieldType,
                                 })
                               );
-                              console.log("reportDataList : ", reportDataList);
-                              setReportData(reportDataList);
+                              console.log("reportDataList : ", reportDataList); // Log the updated report data
+                              setReportData(reportDataList); // Update report data
                               // Check if any fields are empty and update hasEmptyFields
                               const isAnyFieldEmpty = selectedCells.some(
                                 (cell) => {
                                   const value =
-                                    editedReportAliasIds[cell.cellId];
-                                  return value === "" || value === undefined;
+                                    editedReportAliasIds[cell.cellId]; // Get value for this cell
+                                  return value === "" || value === undefined; // Check if it's empty
                                 }
                               );
                               setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
-                              setInputErrors((prevErrors) =>
-                                prevErrors.filter((id) => id !== rowData.cellId)
+                              setInputErrors(
+                                (prevErrors) =>
+                                  prevErrors.filter(
+                                    (id) => id !== rowData.cellId
+                                  ) // Remove errors for this cell
                               );
-                              console.error("inputErrors : ", inputErrors);
+                              console.error("inputErrors : ", inputErrors); // Log input errors
                             }}
-                            onBlur={() => {
-                              console.log(
-                                "editedReportAliasIds[rowData.cellId] : ",
-                                editedReportAliasIds[rowData.cellId]
-                              );
-                              console.log(
-                                "editedReportAliasIds : ",
-                                editedReportAliasIds
-                              );
-                              console.log("[rowData.cellId] : ", [
-                                rowData.cellId,
-                              ]);
-
-                              // Check for empty fields without alerts
-                              const isAnyFieldEmpty = selectedCells.some(
-                                (cell) => {
-                                  const value =
-                                    editedReportAliasIds[cell.cellId];
-                                  return value === "" || value === undefined;
-                                }
-                              );
-
-                              setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
+                            style={{
+                              width: "100%", // Full width input
+                              fontSize: "0.8rem", // Small font size
                             }}
                           />
                         )}
                       />
                     )}
-                    {/* <Column field="ReportAliasId" header="Report AliasId" /> */}
                   </DataTable>
                 </div>
               )}
               <div>
+                {/* This is a container for our report preview section */}
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    background: "#f7f4f4",
-                    border: "1px solid #eeeeee",
-                    width: "100%",
+                    display: "flex", // We want to arrange items in a row
+                    alignItems: "center", // Center items vertically
+                    justifyContent: "space-between", // Space items evenly
+                    background: "#f7f4f4", // Light gray background
+                    border: "1px solid #eeeeee", // Light gray border around the box
+                    width: "100%", // Make it full width of the parent
                   }}
                 >
+                  {/* This shows the title of the section */}
                   <Typography
-                    sx={{ padding: "0.8rem 0.5rem", fontWeight: "600" }}
+                    sx={{ padding: "0.8rem 0.5rem", fontWeight: "600" }} // Padding and bold text
                   >
                     Report Preview
                   </Typography>
 
+                  {/* This part lets the user enter the report name */}
                   <div>
                     <label htmlFor="reportName">Report Name : </label>
                     <InputText
-                      id="reportName"
-                      disabled={showReportConfigWithData}
-                      value={reportName}
+                      id="reportName" // Unique ID for this input
+                      disabled={showReportConfigWithData} // Disable if there's existing report data
+                      value={reportName} // Current value of the report name
                       onChange={(e) => {
-                        const newValue = e.target.value;
-                        setReportName(newValue);
+                        const newValue = e.target.value; // Get the new value from the input
+                        setReportName(newValue); // Update the report name in state
                         setReportConfig({
-                          ...reportConfig,
-                          reportName: newValue,
+                          ...reportConfig, // Keep the previous config values
+                          reportName: newValue, // Update the report name in the config
                         });
                       }}
                     />
                   </div>
                 </div>
+                {/* If we have report data to show, display the detailed DataTable */}
                 {showReportConfigWithData ? (
-                  // <DataTable
-                  //   value={[selectedCells]}
-                  //   tableStyle={{ fontSize: "0.8rem" }}
-                  //   className="UserInfoTableStyle"
-                  // >
-                  //   {selectedCells.length > 0 &&
-                  //     selectedCells.map((key, index) => (
-                  //       <Column
-                  //         key={index}
-                  //         field={key.aliasId}
-                  //         // header={key.aliasId}
-                  //         header={key.reportAliasId}
-                  //         body={(rowData) => {
-                  //           console.log(
-                  //             "rowData.fieldType : ",
-                  //             rowData[rowData.length - 1].fieldType
-                  //           );
-                  //           console.log("rowData : ", rowData);
-                  //           return rowData[rowData.length - 1].fieldType ===
-                  //             "DateTime"
-                  //             ? "2023-01-01 00:00:00"
-                  //             : rowData[rowData.length - 1].fieldType === "Date"
-                  //             ? "2023-01-01"
-                  //             : rowData[rowData.length - 1].fieldType === "Text"
-                  //             ? "abc xyz"
-                  //             : rowData[rowData.length - 1].fieldType ===
-                  //               "Boolean"
-                  //             ? "true"
-                  //             : rowData[rowData.length - 1].fieldType === "API"
-                  //             ? "api"
-                  //             : rowData[rowData.length - 1].fieldType ===
-                  //               "Number"
-                  //             ? Math.random()
-                  //             : "abc xyz";
-                  //         }}
-                  //       />
-                  //     ))}
-                  // </DataTable>
                   <DataTable
-                    value={selectedCells}
-                    tableStyle={{ fontSize: "0.8rem" }}
-                    className="UserInfoTableStyle"
+                    value={selectedCells} // Data to show in the table
+                    tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
+                    className="UserInfoTableStyle" // Custom styles for the table
                   >
+                    {/* This column shows the field name */}
                     <Column
-                      header="Field"
+                      header="Field" // Column header
                       body={(rowData) => {
-                        return rowData.reportAliasId || rowData.aliasId;
+                        return rowData.reportAliasId || rowData.aliasId; // Show the report alias or regular alias
                       }}
                     />
+                    {/* This column shows the type of data */}
                     <Column
-                      header="Type"
+                      header="Type" // Column header
                       body={(rowData) => {
-                        console.log("rowData.fieldType : ", rowData.fieldType);
-                        console.log("rowData : ", rowData);
+                        // Here, we check what type of data it is and display a sample
+                        console.log("rowData.fieldType : ", rowData.fieldType); // Log the field type for debugging
+                        console.log("rowData : ", rowData); // Log the entire row data
+
+                        // Return a sample value based on the type
                         return rowData.fieldType === "DateTime"
-                          ? "2023-01-01 00:00:00"
+                          ? "2023-01-01 00:00:00" // Show a date and time
                           : rowData.fieldType === "Date"
-                          ? "2023-01-01"
+                          ? "2023-01-01" // Show just a date
                           : rowData.fieldType === "Text"
-                          ? "abc xyz"
+                          ? "abc xyz" // Show some text
                           : rowData.fieldType === "Boolean"
-                          ? "true"
+                          ? "true" // Show a boolean value
                           : rowData.fieldType === "API"
-                          ? "api"
+                          ? "api" // Indicate an API type
                           : rowData.fieldType === "Number"
-                          ? Math.random()
+                          ? Math.random() // Show a random number
                           : rowData.fieldType === "Button"
-                          ? "button"
-                          : "abc xyz";
+                          ? "button" // Indicate a button type
+                          : "abc xyz"; // Default text if none of the types match
                       }}
                     />
                   </DataTable>
                 ) : (
-                  // <DataTable
-                  //   value={[selectedCells]}
-                  //   tableStyle={{ fontSize: "0.8rem" }}
-                  //   className="UserInfoTableStyle"
-                  // >
-                  //   {selectedCells.length > 0 &&
-                  //     selectedCells.map((key, index) => (
-                  //       <Column
-                  //         key={index}
-                  //         field={key.aliasId}
-                  //         // header={key.aliasId}
-                  //         header={
-                  //           editedReportAliasIds[key.cellId] || key.aliasId
-                  //         }
-                  //         body={(rowData) => {
-                  //           console.log(
-                  //             "rowData.fieldType : ",
-                  //             rowData[rowData.length - 1].fieldType
-                  //           );
-                  //           console.log("rowData : ", rowData);
-                  //           return rowData[rowData.length - 1].fieldType ===
-                  //             "DateTime"
-                  //             ? "2023-01-01 00:00:00"
-                  //             : rowData[rowData.length - 1].fieldType === "Date"
-                  //             ? "2023-01-01"
-                  //             : rowData[rowData.length - 1].fieldType === "Text"
-                  //             ? "abc xyz"
-                  //             : rowData[rowData.length - 1].fieldType ===
-                  //               "Boolean"
-                  //             ? "true"
-                  //             : rowData[rowData.length - 1].fieldType === "API"
-                  //             ? "api"
-                  //             : rowData[rowData.length - 1].fieldType ===
-                  //               "Number"
-                  //             ? Math.random()
-                  //             : "abc xyz";
-                  //         }}
-                  //       />
-                  //     ))}
-                  // </DataTable>
+                  // If there's no report data, show a different table
                   <DataTable
-                    value={selectedCells}
-                    tableStyle={{ fontSize: "0.8rem" }}
-                    className="UserInfoTableStyle"
+                    value={selectedCells} // Data to show in the table
+                    tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
+                    className="UserInfoTableStyle" // Custom styles for the table
                   >
+                    {/* Column for field names */}
                     <Column
-                      header="Field"
+                      header="Field" // Column header
                       body={(rowData) => {
-                        return rowData.aliasId;
+                        return rowData.aliasId; // Show the regular alias
                       }}
                     />
+                    {/* Column for type of data */}
                     <Column
-                      header="Type"
+                      header="Type" // Column header
                       body={(rowData) => {
-                        console.log("rowData.fieldType : ", rowData.fieldType);
-                        console.log("rowData : ", rowData);
+                        console.log("rowData.fieldType : ", rowData.fieldType); // Log the field type for debugging
+                        console.log("rowData : ", rowData); // Log the entire row data
+
+                        // Return a sample value based on the type
                         return rowData.fieldType === "DateTime"
-                          ? "2023-01-01 00:00:00"
+                          ? "2023-01-01 00:00:00" // Show a date and time
                           : rowData.fieldType === "Date"
-                          ? "2023-01-01"
+                          ? "2023-01-01" // Show just a date
                           : rowData.fieldType === "Text"
-                          ? "abc xyz"
+                          ? "abc xyz" // Show some text
                           : rowData.fieldType === "Boolean"
-                          ? "true"
+                          ? "true" // Show a boolean value
                           : rowData.fieldType === "API"
-                          ? "api"
+                          ? "api" // Indicate an API type
                           : rowData.fieldType === "Number"
-                          ? Math.random()
+                          ? Math.random() // Show a random number
                           : rowData.fieldType === "Button"
-                          ? "button"
-                          : "abc xyz";
+                          ? "button" // Indicate a button type
+                          : "abc xyz"; // Default text if none of the types match
                       }}
                     />
                   </DataTable>
                 )}
+                {/* This dialog box shows user information */}
                 <Dialog
-                  header="User Information"
-                  visible={dialogVisible}
-                  style={{ width: "75vw" }}
-                  maximizable
-                  modal
-                  contentStyle={{ height: "300px" }}
-                  onHide={() => setDialogVisible(false)}
+                  header="User Information" // Title of the dialog
+                  visible={dialogVisible} // Show or hide the dialog
+                  style={{ width: "75vw" }} // Width of the dialog
+                  maximizable // Allow maximizing the dialog
+                  modal // Make it modal
+                  contentStyle={{ height: "300px" }} // Height of the content inside
+                  onHide={() => setDialogVisible(false)} // Function to close the dialog
                   footer={() => {
                     return (
                       <Button
-                        label="Ok"
-                        icon="pi pi-check"
+                        label="Ok" // Button label
+                        icon="pi pi-check" // Check icon for the button
                         onClick={() => {
-                          // Check if any userID is selected
+                          // When button is clicked, check if any user is selected
                           if (selectedUsers && selectedUsers.length > 0) {
-                            setDialogVisible(false);
-                            // console.log("selectedUsers: ", selectedUsers);
-                            // const selectedUserNames = selectedUsers.map(
-                            //   (user) => user.userID
-                            // );
-                            // selectedUserNames.push(creator);
-                            // Adding creator email and join with selected users
-                            // const selectedUserEmails = `${creator},${selectedUsers
-                            //   .map((user) => user.userID)
-                            //   .join(",")}`;
-                            const emailSet = new Set();
-                            emailSet.add(creator);
+                            setDialogVisible(false); // Close the dialog
+                            const emailSet = new Set(); // Create a set to store unique emails
+                            emailSet.add(creator); // Add the creator's email
                             selectedUsers.forEach((user) => {
-                              emailSet.add(user.userID);
+                              emailSet.add(user.userID); // Add selected users' emails
                             });
                             const selectedUserEmails =
-                              Array.from(emailSet).join(",");
-                            updateSharedUsers(reportName, selectedUserEmails);
+                              Array.from(emailSet).join(","); // Join emails into a single string
+                            updateSharedUsers(reportName, selectedUserEmails); // Update shared users with the report
                           } else {
-                            // If no user is selected, show an alert or console log
-                            console.log("No userID selected");
-                            handleClick();
-                            setSnackbarText("No user selected");
-                            setsnackbarSeverity("error");
-                            updateSharedUsers(reportName, creator);
-                            setDialogVisible(false);
-                            // return;
+                            // If no user is selected, show an alert
+                            console.log("No userID selected"); // Log no selection
+                            handleClick(); // Trigger some alert function
+                            setSnackbarText("No user selected"); // Set the message for the alert
+                            setsnackbarSeverity("error"); // Set the alert type to error
+                            updateSharedUsers(reportName, creator); // Update with just the creator
+                            setDialogVisible(false); // Close the dialog
                           }
                         }}
                       />
                     );
                   }}
                 >
+                  {/* DataTable inside the dialog for selecting users */}
                   <DataTable
-                    value={User}
-                    selectionMode={"checkbox"}
-                    selection={selectedUsers}
+                    value={User} // Data for users
+                    selectionMode={"checkbox"} // Allow checkbox selection
+                    selection={selectedUsers} // Keep track of selected users
                     onSelectionChange={(e) => {
-                      setSelectedUsers(e.value);
-                      console.log("creator : ", creator);
+                      setSelectedUsers(e.value); // Update selected users
+                      console.log("creator : ", creator); // Log the creator
                     }}
-                    dataKey="userID"
-                    tableStyle={{ fontSize: "0.8rem" }}
-                    className="UserInfoTableStyle"
-                    defaultValue={selectedAvailableReportSharedUser}
-                    disabled
+                    dataKey="userID" // Key for user identification
+                    tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
+                    className="UserInfoTableStyle" // Custom styles for the table
+                    defaultValue={selectedAvailableReportSharedUser} // Default selected users
+                    disabled // Disable user interaction
                   >
+                    {/* This column is for selecting users with checkboxes */}
                     <Column
                       key="selectionColumn"
-                      selectionMode="multiple"
-                      headerStyle={{ width: "3rem" }}
+                      selectionMode="multiple" // Allow multiple selections
+                      headerStyle={{ width: "3rem" }} // Set width for the header
                     ></Column>
+                    {/* Column for searching users by name */}
                     <Column
-                      filter
-                      filterPlaceholder="Search by name"
-                      style={{ minWidth: "12rem" }}
-                      field="userID"
-                      header="userID"
+                      filter // Enable filtering
+                      filterPlaceholder="Search by name" // Placeholder for the search box
+                      style={{ minWidth: "12rem" }} // Minimum width for the column
+                      field="userID" // Field to display
+                      header="userID" // Column header
                     />
                   </DataTable>
                 </Dialog>
               </div>
+
+              {/* This section contains buttons for actions */}
               <div
                 style={{
-                  padding: "0.5rem",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  padding: "0.5rem", // Padding around this section
+                  display: "flex", // Arrange items in a row
+                  alignItems: "center", // Center items vertically
+                  justifyContent: "space-between", // Space items evenly
                 }}
               >
+                {/* Back button */}
                 <Button
-                  icon="pi pi-arrow-left"
-                  rounded
-                  label="Back"
-                  size="small"
-                  severity="secondary"
-                  aria-label="Cancel"
+                  icon="pi pi-arrow-left" // Icon for back button
+                  rounded // Round the button edges
+                  label="Back" // Button label
+                  size="small" // Small button size
+                  severity="secondary" // Color of the button
+                  aria-label="Cancel" // Accessibility label
                   onClick={() => {
-                    setShowReportConfig(false);
-                    // window.location.reload();
-                    fetchUserWiseReport();
-                    resetAllStates();
+                    setShowReportConfig(false); // Hide report configuration
+                    fetchUserWiseReport(); // Fetch the user-wise report
+                    resetAllStates(); // Reset all states
                   }}
                 />
+                {/* Share button */}
                 <Button
-                  label="Share"
-                  size="small"
-                  style={{ margin: "0 1rem" }}
-                  rounded
-                  icon="pi pi-share-alt"
+                  label="Share" // Button label
+                  size="small" // Small button size
+                  style={{ margin: "0 1rem" }} // Margin for spacing
+                  rounded // Round the button edges
+                  icon="pi pi-share-alt" // Share icon
                   onClick={() => {
-                    setDialogVisible(true);
+                    setDialogVisible(true); // Show the dialog for sharing
                   }}
                 />
+                {/* Save Report button, only shows if there's no report data */}
                 {!showReportConfigWithData && (
                   <div>
-                    {/* <Button
-                      label="Share"
-                      size="small"
-                      style={{ margin: "0 1rem" }}
-                      rounded
-                      icon="pi pi-share-alt"
-                      onClick={() => {
-                        setDialogVisible(true);
-                      }}
-                    /> */}
                     <Button
-                      label="Save Report"
-                      size="small"
-                      severity="success"
-                      rounded
-                      icon="pi pi-send"
-                      // disabled={!isFormValid}
+                      label="Save Report" // Button label
+                      size="small" // Small button size
+                      severity="success" // Color of the button
+                      rounded // Round the button edges
+                      icon="pi pi-send" // Send icon
                       onClick={() => {
-                        saveLogbookConfig();
+                        saveLogbookConfig(); // Function to save the report configuration
                       }}
                     />
                   </div>
@@ -1057,20 +1021,22 @@ export default function ReportConfigurator() {
               </div>
             </Container>
           )}
+          {/* Snackbar for showing error messages */}
           <Snackbar
-            open={errorOpen}
-            autoHideDuration={3000}
-            onClose={handleClose}
-            TransitionComponent={Slide}
-            anchorOrigin={{ vertical: "top", horizontal: "right" }}
+            open={errorOpen} // Open state of the snackbar
+            autoHideDuration={3000} // Time to hide automatically
+            onClose={handleClose} // Function to call on close
+            TransitionComponent={Slide} // Transition effect
+            anchorOrigin={{ vertical: "top", horizontal: "right" }} // Position of the snackbar
           >
             <Alert
-              onClose={handleClose}
-              severity={snackbarSeverity}
-              variant="filled"
-              sx={{ width: "100%" }}
+              onClose={handleClose} // Function to call on close
+              severity={snackbarSeverity} // Type of alert (error, success, etc.)
+              variant="filled" // Filled variant of the alert
+              sx={{ width: "100%" }} // Full width of the alert
             >
               {snackbarText}
+              {/* Message to display */}
             </Alert>
           </Snackbar>
         </Box>
