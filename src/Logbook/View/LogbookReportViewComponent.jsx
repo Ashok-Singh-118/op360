@@ -1,29 +1,33 @@
-import {
-  Container,
-  Grid,
-  Paper,
-  Typography,
-  Divider,
-  Button,
-  CircularProgress,
-} from "@mui/material";
+// Importing React and necessary hooks to create our component.
 import React, { useEffect, useState } from "react";
-import Image from "../../components/shared/Image/Image.component";
-import { extendTokenExpiration } from "../../helper/AuthService";
-import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi";
-import { formatDatetime } from "../../JobAssign/helper";
 
+// Importing components from Material UI to help build our UI easily.
+import {
+  Grid, // This helps us create a layout with rows and columns.
+  Paper, // This creates a nice card-like container for our content.
+  Typography, // This is for displaying text with different styles.
+  Divider, // This creates a line to separate different parts of the UI.
+  Button, // This is a clickable button for user actions.
+  CircularProgress, // This shows a spinning circle to indicate loading.
+} from "@mui/material";
+import { extendTokenExpiration } from "../../helper/AuthService"; // This helps keep the user's session active.
+import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi"; // This gets data based on the form name and version.
+import { formatDatetime } from "../../JobAssign/helper"; // This formats date and time into a nice readable format.
+
+// Here we start defining our functional component.
+// A functional component is a piece of code that returns some UI to be displayed on the screen.
 export default function LogbookReportViewComponent({
-  gridData,
-  formatId,
-  documentId,
-  isLoading,
-  tenentUserData,
-  taskName,
-  activityName,
-  assetName,
-  handleExportPDF,
+  gridData, // This holds the data for the report.
+  formatId, // This is the ID of the format we're using.
+  documentId, // This is the ID of the document we're working with.
+  isLoading, // This shows if the data is still loading.
+  tenentUserData, // This holds user data for the tenant.
+  taskName, // This is the name of the task.
+  activityName, // This is the name of the activity.
+  assetName, // This is the name of the asset.
+  handleExportPDF, // This is a function to export the report as a PDF.
 }) {
+  // Console logs to see what's happening with our data.
   console.log("gridData ::--> ", gridData);
   console.log("formatId ::--> ", formatId);
   console.log("documentId ::--> ", documentId);
@@ -32,89 +36,100 @@ export default function LogbookReportViewComponent({
   console.log("taskName ::--> ", taskName);
   console.log("activityName ::--> ", activityName);
   console.log("assetName ::--> ", assetName);
-  const [colTot, setColTot] = useState();
-  const [cellData, setCellData] = useState([]);
-  const [rowTot, setRowTot] = useState();
-  const [showDataGrid, setShowDataGrid] = useState(false);
+
+  // State variables to hold our data and loading status.
+  const [colTot, setColTot] = useState(); // This will hold the total number of columns.
+  const [cellData, setCellData] = useState([]); // This will hold the cell data we get from our API.
+  const [showDataGrid, setShowDataGrid] = useState(false); // This shows or hides the data grid.
 
   console.log("tenentUserData : ", tenentUserData);
 
   useEffect(() => {
-    extendTokenExpiration();
+    // This runs when the component mounts and when gridData changes.
+    extendTokenExpiration(); // Keeps the user's session active.
+
     async function fetchData() {
-      setShowDataGrid(true);
+      setShowDataGrid(true); // Show loading indicator.
       let data = await getAllCellInfoByFormNameAndVersion(
-        gridData.formName,
-        gridData.formversion
+        gridData.formName, // Get data for the specific form name.
+        gridData.formversion // Get data for the specific form version.
       );
-      console.log("data ::--> ", data);
-      setCellData(data);
+      console.log("data ::--> ", data); // Log the data we received.
+      setCellData(data); // Save the data we got into state.
+      // Calculate the total number of columns from the data.
       setColTot(() =>
         data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
       );
-      setRowTot(() => data.length);
-      setShowDataGrid(false);
+      setShowDataGrid(false); // Hide loading indicator.
     }
-    fetchData();
-  }, [gridData.formName, gridData.formversion]);
+    fetchData(); // Call the function to fetch data.
+  }, [gridData.formName, gridData.formversion]); // Run when form name or version changes.
 
+  // This sets the style for our grid container based on the total columns.
   const containerStyle = {
     display: "grid",
-    gridTemplateColumns: `repeat(${colTot}, 1fr)`,
-    gap: "2px",
+    gridTemplateColumns: `repeat(${colTot}, 1fr)`, // Create a grid with 'colTot' columns.
+    gap: "2px", // Space between grid items.
   };
 
+  // This function converts CSS strings to MUI styles.
   const convertCssStringToMuiStyles = (cssString) => {
     if (!cssString) {
-      return {};
+      return {}; // If no CSS, return an empty object.
     }
-    const cssArray = cssString.split(";").map((style) => style.trim());
-    const muiStyles = {};
+    const cssArray = cssString.split(";").map((style) => style.trim()); // Split the CSS string into an array of styles.
+    const muiStyles = {}; // Create an empty object for MUI styles.
 
     cssArray.forEach((style) => {
-      const [property, value] = style.split(":").map((part) => part.trim());
+      const [property, value] = style.split(":").map((part) => part.trim()); // Split each style into property and value.
       if (property && value) {
+        // Convert CSS property to camelCase format.
         const camelCaseProperty = property.replace(
           /-([a-z])/g,
           (match, letter) => letter.toUpperCase()
         );
-        muiStyles[camelCaseProperty] = value;
+        muiStyles[camelCaseProperty] = value; // Assign the value to the camelCase property.
       }
     });
 
-    return muiStyles;
+    return muiStyles; // Return the converted MUI styles.
   };
 
+  // This function decides what to show in each cell based on its type.
   const renderContent = (elem) => {
     if (elem.fieldType === "Image") {
+      // If the field type is "Image", show an image.
       return (
         <img
-          src={"data:image/png;base64," + elem.fileContent}
-          height={elem.imgHeight}
-          width={elem.imgWidth}
-          alt="logo"
+          src={"data:image/png;base64," + elem.fileContent} // Use base64 string to show the image.
+          height={elem.imgHeight} // Set the height of the image.
+          width={elem.imgWidth} // Set the width of the image.
+          alt="logo" // Alternate text for the image.
         />
       );
     } else if (elem.editable) {
+      // If the field is editable, show the value or aliasId.
       return gridData?.logbookData?.[elem.cellId]?.value
         ? gridData?.logbookData?.[elem.cellId]?.value
         : elem.aliasId;
     } else if (elem.fieldType === "Text") {
+      // If the field type is "Text", show the value or aliasId.
       return gridData?.logbookData?.[elem.cellId]?.value
         ? gridData?.logbookData?.[elem.cellId]?.value
         : elem.dependent
-        ? ""
-        : elem.aliasId;
+        ? "" // If dependent, show nothing.
+        : elem.aliasId; // Otherwise, show aliasId.
     }
-    return null;
+    return null; // If none of the above, return nothing.
   };
 
   return (
     <>
-      {!showDataGrid ? (
+      {!showDataGrid ? ( // Show data grid if not loading.
         <div>
-          <Divider sx={{ opacity: 1 }} />
+          <Divider sx={{ opacity: 1 }} /> {/* Horizontal line divider */}
           <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
+            {/* Displaying report metadata */}
             <Grid item xs={3}>
               <Typography>
                 Version Number: <span>{gridData.formversion}</span>
@@ -130,56 +145,53 @@ export default function LogbookReportViewComponent({
               <Typography>
                 Timestamp:{" "}
                 {console.log("My Date : ", gridData?.transactionTimestamp)}
-                {/* {gridData?.transactionTimestamp
-                  ? new Date(gridData.transactionTimestamp)
-                      .toLocaleString("en-GB", { timeZone: "Asia/Kolkata" })
-                      .replace(",", "") // Remove the comma between date and time
-                      .substring(0, 16) // Keep only the date and time portion (first 16 characters)
-                  : ""} */}
                 {gridData?.transactionTimestamp
-                  ? formatDatetime(gridData.transactionTimestamp)
+                  ? formatDatetime(gridData.transactionTimestamp) // Format the timestamp.
                   : ""}
               </Typography>
             </Grid>
           </Grid>
-          <Divider />
+          <Divider /> {/* Another horizontal line divider */}
           <div>
-            {isLoading ? (
+            {isLoading ? ( // Show loading indicator if data is still loading.
               <div>Loading...</div>
             ) : (
               <div>
                 <Grid style={containerStyle}>
+                  {" "}
+                  {/* Show the grid of cell data */}
                   {cellData.map((item) =>
                     item.cellData.map((elem) => (
                       <Paper
-                        key={elem.cellId}
+                        key={elem.cellId} // Unique key for each cell
                         style={{
-                          padding: "1rem",
-                          fontSize: "0.8rem",
-                          gridColumn: `span ${elem.colSpan}`,
-                          gridRow: `span ${elem.rowSpan}`,
-                          ...convertCssStringToMuiStyles(elem.cellCSS),
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
+                          padding: "1rem", // Space inside the cell
+                          fontSize: "0.8rem", // Font size
+                          gridColumn: `span ${elem.colSpan}`, // Span across columns
+                          gridRow: `span ${elem.rowSpan}`, // Span across rows
+                          ...convertCssStringToMuiStyles(elem.cellCSS), // Apply styles from cellCSS
+                          display: "flex", // Use flexbox to center content
+                          justifyContent: "center", // Center horizontally
+                          alignItems: "center", // Center vertically
                         }}
                       >
-                        {renderContent(elem)}
+                        {renderContent(elem)}{" "}
+                        {/* Render the content of the cell */}
                       </Paper>
                     ))
                   )}
                 </Grid>
                 <div
-                  className="footer"
+                  className="footer" // Footer section of the report
                   style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    width: "100%",
-                    padding: "1rem",
+                    display: "flex", // Use flexbox for layout
+                    justifyContent: "space-between", // Space out left and right sections
+                    width: "100%", // Full width
+                    padding: "1rem", // Space inside the footer
                   }}
                 >
                   <div
-                    className="FooterLeftSide"
+                    className="FooterLeftSide" // Left side of the footer
                     style={{ marginLeft: "5rem", textAlign: "left" }}
                   >
                     <Typography>{tenentUserData?.plantName || "NA"}</Typography>
@@ -195,7 +207,7 @@ export default function LogbookReportViewComponent({
                     </Typography>
                   </div>
                   <div
-                    className="FooterRightSide"
+                    className="FooterRightSide" // Right side of the footer
                     style={{ marginRight: "5rem", textAlign: "left" }}
                   >
                     <Typography>Task Name: {taskName}</Typography>
@@ -208,30 +220,19 @@ export default function LogbookReportViewComponent({
               </div>
             )}
           </div>
-
-          <Divider />
+          <Divider /> {/* Another horizontal line divider */}
           {handleExportPDF !== undefined && handleExportPDF !== null && (
             <div>
               <br></br>
               <Button variant="contained" onClick={handleExportPDF}>
-                Export PDF
+                Export PDF {/* Button to export the report as a PDF */}
               </Button>
             </div>
           )}
         </div>
       ) : (
-        <div
-        // style={{
-        //   position: "absolute",
-        //   top: "50%",
-        //   left: "50%",
-        //   transform: "translate(-50%, -50%)",
-        // }}
-        >
-          <CircularProgress
-          // mode="indeterminate"
-          // style={{ height: "6px" }}
-          ></CircularProgress>
+        <div>
+          <CircularProgress></CircularProgress> {/* Show loading spinner */}
         </div>
       )}
     </>
