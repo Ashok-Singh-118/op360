@@ -1,128 +1,127 @@
+// Import a function to help decrypt the token from session storage
 import { decryptTokenId } from "../helper/AuthService";
 
-const UserGroup = process.env.REACT_APP_USERGROUPS;
-const Logbook = process.env.REACT_APP_LOGBOOK;
+// Get some important URLs from environment variables
+const UserGroup = process.env.REACT_APP_USERGROUPS; // URL for user groups
+const Logbook = process.env.REACT_APP_LOGBOOK; // URL for the logbook
 
-// export const fetchUserApi = async (navigate) => {
-//   console.log("expire : ", localStorage.getItem("expire"));
-//   try {
-//     const response = await fetch(`http://${DB_IP}/users/user`, {
-//       method: "GET",
-//       headers: {
-//         "Content-Type": "application/json",
-//         Authorization: `Bearer ${localStorage.getItem("token")}`,
-//       },
-//     });
-//     if (response.status === 403) {
-//       localStorage.clear();
-//       navigate("/login");
-//       return;
-//     }
-//     const data = await response.json();
-//     console.log("fetchUser data : ", data);
-//     console.log("fetchUser email : ", data.email);
-//     return data;
-//   } catch (error) {
-//     console.error("Error fetching user list:", error);
-//   }
-// };
-
+// Function to fetch plant data from the server
 export const fetchPlantDataApi = async () => {
-  console.log("filteredPlantList : ", `${UserGroup}/plants/`);
+  console.log("Getting plant list from:", `${UserGroup}/plants/`); // Show where we're fetching from
   try {
+    // Make a request to get plant data
     const response = await fetch(`${UserGroup}/plants/`, {
-      method: "GET",
+      method: "GET", // We're getting information
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token to access the data
+        "Content-Type": "application/json", // We're asking for JSON data
       },
     });
+
+    // If the response status is 403, it means we don't have permission
     if (response.status === 403) {
-      return;
+      return; // Just return if we can't access the data
     }
+
+    // Convert the response to JSON format
     const data = await response.json();
-    console.log("plantDetails : ", data);
-    return data;
+    console.log("Plant details received:", data); // Show the plant details we received
+    return data; // Return the plant data
   } catch (error) {
-    console.log(error);
+    console.log("Error while fetching plant data:", error); // Log any errors
   }
 };
 
+// Function to sign up a new user
 export const userSignUpApi = async (formData) => {
   try {
-    console.log("fetch", `${UserGroup}/users/user/signup`);
-    console.log("formData : ", formData);
+    console.log("Signing up user at:", `${UserGroup}/users/user/signup`); // Show where we're signing up
+    console.log("User data being submitted:", formData); // Show the data we're sending
     const response = await fetch(`${UserGroup}/users/user/signup`, {
-      method: "POST",
+      method: "POST", // We're sending data
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+        "Content-Type": "application/json", // We're sending JSON data
       },
-      body: JSON.stringify(formData),
+      body: JSON.stringify(formData), // Convert the data to JSON format
     });
-    return response;
+    return response; // Return the response from the server
   } catch (error) {
-    console.error("Error submitting the form:", error);
+    console.error("Error during signup:", error); // Log any errors
   }
 };
 
+// Function to get user data based on a tenant ID
 export const getUserByTenantIdApi = async () => {
   try {
+    // Create the URL to fetch user data using a decrypted tenant ID
     const url = `${Logbook}/logbook/user/${decryptTokenId(
-      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      sessionStorage.getItem(process.env.REACT_APP_TENANTID) // Get and decrypt the tenant ID from session storage
     )}`;
-    console.log("Fetching user data from URL:", url);
+    console.log("Fetching user data from:", url); // Show the URL we're fetching from
+
+    // Make a request to get user data
     const response = await fetch(url, {
-      method: "GET",
+      method: "GET", // We're getting information
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+        "Content-Type": "application/json", // We're asking for JSON data
       },
     });
+
+    // Check if the response is okay (status 200)
     if (!response.ok) {
-      throw new Error(`Error: ${response.statusText}`);
+      throw new Error(`Error: ${response.statusText}`); // Throw an error if not okay
     }
+
+    // Convert the response to JSON format
     const data = await response.json();
-    console.log("userDetails : ", data);
-    return data;
+    console.log("User details received:", data); // Show the user details we received
+    return data; // Return the user data
   } catch (error) {
-    console.error("Error fetching user data:", error);
+    console.error("Error fetching user data:", error); // Log any errors
   }
 };
 
+// Function to delete a plant by its ID
 export const deletePlantByPlantIdApi = async (selectedplantId) => {
-  console.log("Deleting plantId : ", selectedplantId);
+  console.log("Deleting plant with ID:", selectedplantId); // Show which plant we're deleting
   try {
+    // Make a request to delete the plant
     const response = await fetch(
-      `${UserGroup}/plants/plant?plantId=${selectedplantId}`,
+      `${UserGroup}/plants/plant?plantId=${selectedplantId}`, // Use the plant ID in the URL
       {
-        method: "DELETE",
+        method: "DELETE", // We're deleting something
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+          "Content-Type": "application/json", // We're sending JSON data
         },
       }
     );
+
+    // Return true if the response is okay (successful deletion)
     const data = await response.ok;
-    return data;
+    return data; // Return the result of the deletion
   } catch (error) {
-    console.log(error);
+    console.log("Error while deleting plant:", error); // Log any errors
   }
 };
 
+// Function to post new plant data to the server
 export const postPlantDataApi = async (newPlant) => {
-  console.log("posting plantdata : ", newPlant);
+  console.log("Posting new plant data:", newPlant); // Show the new plant data we're sending
   try {
+    // Make a request to add the new plant
     const response = await fetch(`${UserGroup}/plants/plant`, {
-      method: "POST",
+      method: "POST", // We're sending data
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+        "Content-Type": "application/json", // We're sending JSON data
       },
-      body: JSON.stringify(newPlant),
+      body: JSON.stringify(newPlant), // Convert the new plant data to JSON format
     });
-    return response;
+    return response; // Return the response from the server
   } catch (error) {
-    console.log(error);
+    console.log("Error while posting plant data:", error); // Log any errors
   }
 };
