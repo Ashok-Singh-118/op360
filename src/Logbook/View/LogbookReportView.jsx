@@ -1,303 +1,238 @@
-import React, { useEffect, useState } from "react";
-import { Calendar } from "primereact/calendar";
-// import Image from "../../components/shared/Image/Image.component";
-import { Dropdown } from "primereact/dropdown";
-import LogbookReportViewComponent from "./LogbookReportViewComponent";
+import React, { useEffect, useState } from "react"; // Import React and some useful tools
+import { Calendar } from "primereact/calendar"; // Import a calendar component for picking dates
+import { Dropdown } from "primereact/dropdown"; // Import a dropdown component for selecting options
+import LogbookReportViewComponent from "./LogbookReportViewComponent"; // Import another component for showing logbook reports
 import {
-  fetchAllFormInfoApi,
-  forminfoByformNameAndVersionApi,
-  getTransactionsByFormnameAndVersionBetweenDates,
-  pdfDetailsApi,
-  pdfDownloadApi,
-} from "../../LogbookReports/LogbookReportsApi";
-import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
+  fetchAllFormInfoApi, // Function to get all form information
+  forminfoByformNameAndVersionApi, // Function to get form info by name and version
+  getTransactionsByFormnameAndVersionBetweenDates, // Function to get transactions between two dates
+  pdfDetailsApi, // Function to get PDF details
+  pdfDownloadApi, // Function to download a PDF
+} from "../../LogbookReports/LogbookReportsApi"; // API functions for logbook reports
+import { getUserByTenantIdApi } from "../../Tenant/TenantApi"; // Function to get user information by tenant ID
 import {
   Alert,
   AlertTitle,
   Button,
   Card,
   Chip,
-  CircularProgress,
   Container,
   Divider,
   Fab,
   Grid,
   IconButton,
   Typography,
-} from "@mui/material";
-import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
-import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
-import { extendTokenExpiration } from "../../helper/AuthService";
-import SaveIcon from "@mui/icons-material/Save";
-import GetAppIcon from "@mui/icons-material/GetApp";
-import { Sidebar } from "primereact/sidebar";
-import SearchIcon from "@mui/icons-material/Search";
-// import ReactPDF, {
-//   Document,
-//   Page,
-//   StyleSheet,
-//   View,
-//   Text,
-//   Image,
-//   usePDF,
-// } from "@react-pdf/renderer";
+} from "@mui/material"; // Import Material-UI components for styling and layout
+import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft"; // Import left arrow icon
+import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight"; // Import right arrow icon
+import { extendTokenExpiration } from "../../helper/AuthService"; // Function to keep the user logged in
+import GetAppIcon from "@mui/icons-material/GetApp"; // Import download icon
+import { Sidebar } from "primereact/sidebar"; // Import a sidebar component for filters
+import SearchIcon from "@mui/icons-material/Search"; // Import search icon
 
 const LogbookReportView = () => {
-  // const [selectedDepartment, setSelectedDepartment] = useState("");
-  const [selectedGroup, setSelectedGroup] = useState("");
-  const [selectedVersion, setSelectedVersion] = useState(0);
-  const [selectedLogbook, setSelectedLogbook] = useState("");
-  const [allFormInfo, setAllFormInfo] = useState([]);
-  const [fromDate, setFromDate] = useState(new Date());
-  const [toDate, setToDate] = useState(new Date());
-  const [transactionData, setTransactionData] = useState([]);
-  const [error, setError] = useState("");
-  // const [departments, setDepartments] = useState([]);
-  const [groups, setGroups] = useState([]);
-  const [logbooks, setLogbooks] = useState([]);
-  const [versions, setVersions] = useState([]);
-  const [showDataGrid, setShowDataGrid] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [formatId, setFormatId] = useState("");
-  const [documentId, setDocumentId] = useState("");
-  const [gridData, setGridData] = useState([]);
-  const [activityName, setActivityName] = useState("");
-  const [taskName, setTaskName] = useState("");
-  const [assetName, setAssetName] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isDelayedLoading, setIsDelayedLoading] = useState(false);
-  const [isFormValid, setIsFormValid] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [tenentUserData, setTenentUserData] = useState();
+  // This is our main component
+  const [selectedGroup, setSelectedGroup] = useState(""); // State to keep track of the selected group
+  const [selectedVersion, setSelectedVersion] = useState(0); // State for selected version
+  const [selectedLogbook, setSelectedLogbook] = useState(""); // State for selected logbook
+  const [allFormInfo, setAllFormInfo] = useState([]); // State to store all form info
+  const [fromDate, setFromDate] = useState(new Date()); // State for the starting date
+  const [toDate, setToDate] = useState(new Date()); // State for the ending date
+  const [transactionData, setTransactionData] = useState([]); // State to store transaction data
+  const [groups, setGroups] = useState([]); // State to store available groups
+  const [logbooks, setLogbooks] = useState([]); // State to store available logbooks
+  const [versions, setVersions] = useState([]); // State to store available versions
+  const [showDataGrid, setShowDataGrid] = useState(false); // State to show or hide the data grid
+  const [currentIndex, setCurrentIndex] = useState(0); // State for the current index of the logbook data
+  const [formatId, setFormatId] = useState(""); // State for format ID
+  const [documentId, setDocumentId] = useState(""); // State for document ID
+  const [gridData, setGridData] = useState([]); // State for grid data
+  const [activityName, setActivityName] = useState(""); // State for activity name
+  const [taskName, setTaskName] = useState(""); // State for task name
+  const [assetName, setAssetName] = useState(""); // State for asset name
+  const [isLoading, setIsLoading] = useState(false); // State to show loading status
+  const [isDelayedLoading, setIsDelayedLoading] = useState(false); // State for delayed loading
+  const [isFormValid, setIsFormValid] = useState(false); // State to check if the form is valid
+  const [visible, setVisible] = useState(false); // State for sidebar visibility
+  const [tenentUserData, setTenentUserData] = useState(); // State for tenant user data
+
   useEffect(() => {
-    extendTokenExpiration();
+    // This runs once when the component loads
+    extendTokenExpiration(); // Keep the user logged in
   }, []);
 
   useEffect(() => {
-    fetchAllFormInfo();
-  }, [
-    // selectedDepartment,
-    selectedGroup,
-  ]);
+    // This runs when selectedGroup changes
+    fetchAllFormInfo(); // Fetch all form info
+  }, [selectedGroup]);
 
   useEffect(() => {
+    // This runs when selectedLogbook changes
     if (selectedLogbook !== "") {
+      // Check if a logbook is selected
       const versions = allFormInfo
-        .filter((item) => item.formName === selectedLogbook)
-        .map((item) => item.versionNumber);
-      setVersions(versions);
-      setSelectedVersion(0);
+        .filter((item) => item.formName === selectedLogbook) // Find versions for the selected logbook
+        .map((item) => item.versionNumber); // Get the version numbers
+      setVersions(versions); // Set the versions in state
+      setSelectedVersion(0); // Reset selected version
     } else {
-      setVersions([]);
+      setVersions([]); // If no logbook is selected, clear versions
     }
   }, [selectedLogbook]);
 
   useEffect(() => {
+    // This runs when transactionData or currentIndex changes
     console.log("transactionData.length : ", transactionData.length);
     const updateCurrentData = async () => {
       if (transactionData.length > 0) {
-        setGridData(transactionData);
+        setGridData(transactionData); // Set grid data to transaction data
         const pdfDetails = async () => {
+          // Function to get PDF details
           const data = await pdfDetailsApi(
-            transactionData[currentIndex].jobId,
-            transactionData[currentIndex].activityId
+            transactionData[currentIndex].jobId, // Get job ID from current transaction
+            transactionData[currentIndex].activityId // Get activity ID from current transaction
           );
-          setActivityName(data.activityName ? data.activityName : "NA");
-          setAssetName(data.assetName ? data.assetName : "NA");
-          setTaskName(data.taskName ? data.taskName : "NA");
-          console.log("pdfDetails : ", data);
-          console.log("data.activityName : ", data.activityName);
-          console.log("data.assetName : ", data.assetName);
-          console.log("data.taskName : ", data.taskName);
+          setActivityName(data.activityName ? data.activityName : "NA"); // Set activity name
+          setAssetName(data.assetName ? data.assetName : "NA"); // Set asset name
+          setTaskName(data.taskName ? data.taskName : "NA"); // Set task name
+          console.log("pdfDetails : ", data); // Log PDF details
         };
-        console.log("gridData : ", gridData);
-        pdfDetails();
+        console.log("gridData : ", gridData); // Log current grid data
+        pdfDetails(); // Call function to get PDF details
       }
     };
-    updateCurrentData();
+    updateCurrentData(); // Update current data
   }, [transactionData, currentIndex]);
 
   useEffect(() => {
+    // This checks if the form is valid
     setIsFormValid(
-      // selectedDepartment &&
       selectedGroup && selectedLogbook && selectedVersion && fromDate && toDate
     );
-  }, [
-    // selectedDepartment,
-    selectedGroup,
-    selectedLogbook,
-    selectedVersion,
-    fromDate,
-    toDate,
-  ]);
+  }, [selectedGroup, selectedLogbook, selectedVersion, fromDate, toDate]);
 
   const handleNext = () => {
-    // setActivityName("NA");
-    // setAssetName("NA");
-    // setTaskName("NA");
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % gridData.length);
+    // This function goes to the next item in the grid
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % gridData.length); // Move to next index
   };
 
   const handlePrev = () => {
-    // setActivityName("NA");
-    // setAssetName("NA");
-    // setTaskName("NA");
+    // This function goes to the previous item in the grid
     setCurrentIndex(
-      (prevIndex) => (prevIndex - 1 + gridData.length) % gridData.length
+      (prevIndex) => (prevIndex - 1 + gridData.length) % gridData.length // Move to previous index
     );
   };
 
   const fetchAllFormInfo = async () => {
-    const data = await fetchAllFormInfoApi();
-    // const uniqueDepartments = new Set();
-    const uniqueGroups = new Set();
-    const uniqueLogbooks = new Set();
-    let GroupArray = [];
+    // This function fetches all form information
+    const data = await fetchAllFormInfoApi(); // Get form info from API
+    const uniqueGroups = new Set(); // Create a set for unique groups
+    const uniqueLogbooks = new Set(); // Create a set for unique logbooks
+    let GroupArray = []; // Array to store groups
     if (data) {
-      console.log("fetchAllFormInfo : ", data);
-      setAllFormInfo(data);
-      // data.forEach((item) => {
-      //   let splitGroups = item.userGroup.split(",");
-      //   GroupArray.push(...splitGroups);
-      //   console.log("item.userGroup : ", item.userGroup);
-      //   if (
-      //     item.userGroup === selectedGroup
-      //   ) {
-      //     uniqueLogbooks.add(item.formName);
-      //   }
-      // });
+      console.log("fetchAllFormInfo : ", data); // Log fetched form info
+      setAllFormInfo(data); // Store all form info in state
       data.forEach((item) => {
-        let splitGroups = item.userGroup.split(",");
-        GroupArray.push(...splitGroups);
-        console.log("item.userGroup : ", item.userGroup);
+        let splitGroups = item.userGroup.split(","); // Split user groups
+        GroupArray.push(...splitGroups); // Add groups to the array
+        console.log("item.userGroup : ", item.userGroup); // Log user group
         if (splitGroups.includes(selectedGroup)) {
-          uniqueLogbooks.add(item.formName);
+          uniqueLogbooks.add(item.formName); // Add logbook if group matches
         }
       });
-      console.log("GroupArray : ", GroupArray);
+      console.log("GroupArray : ", GroupArray); // Log group array
       GroupArray.forEach((item) => {
-        console.log("userGroups : ", item);
-        uniqueGroups.add(item);
+        console.log("userGroups : ", item); // Log each user group
+        uniqueGroups.add(item); // Add group to unique set
       });
-      console.log("uniqueGroups : ", uniqueGroups);
-      // data.forEach((item) => {
-      //   console.log("item.department : ", item.department);
-      //   uniqueDepartments.add(item.department);
-      //   if (
-      //     item.department === selectedDepartment
-      //     // && item.isActiveForm === true
-      //   ) {
-      //     uniqueLogbooks.add(item.formName);
-      //   }
-      // });
-      // setDepartments(Array.from(uniqueDepartments).sort());
-      setLogbooks(Array.from(uniqueLogbooks).sort());
-      setGroups(Array.from(uniqueGroups).sort());
+      console.log("uniqueGroups : ", uniqueGroups); // Log unique groups
+      setLogbooks(Array.from(uniqueLogbooks).sort()); // Sort and set logbooks in state
+      setGroups(Array.from(uniqueGroups).sort()); // Sort and set groups in state
     } else {
-      setAllFormInfo([]);
-      // setDepartments([]);
-      setGroups([]);
-      setLogbooks([]);
+      setAllFormInfo([]); // Clear all form info
+      setGroups([]); // Clear groups
+      setLogbooks([]); // Clear logbooks
     }
   };
 
   const forminfoByformNameAndVersion = async () => {
+    // This function fetches form info by name and version
     const data = await forminfoByformNameAndVersionApi(
       selectedLogbook,
       selectedVersion
     );
-    console.log("forminfoByformNameAndVersion : ", data);
+    console.log("forminfoByformNameAndVersion : ", data); // Log form info
     if (data === null) {
-      setError("No Form exist with this FormName and Version !");
+      // If no data, set to "NA"
       setFormatId("NA");
       setDocumentId("NA");
     } else {
+      // Otherwise, set the format ID and document ID
       setFormatId(data.formatId);
-      setDocumentId(data.documentID);
+      setDocumentId(data.documentId);
     }
   };
 
+  // This function formats a date into a string for SQL Server
   const formatDateForMSSQL = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    const formattedDate = `${year}-${month}-${day}`;
-    return formattedDate;
+    const year = date.getFullYear(); // Get the full year (e.g., 2024)
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Get the month (0-11) and add 1, then pad with zero if needed (e.g., "01" for January)
+    const day = String(date.getDate()).padStart(2, "0"); // Get the day of the month and pad with zero if needed (e.g., "05" for the 5th)
+    const formattedDate = `${year}-${month}-${day}`; // Combine year, month, and day into a string like "2024-10-12"
+    return formattedDate; // Return the formatted date
   };
 
+  // This function handles the form submission
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setIsDelayedLoading(true);
-    const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
-    const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
-    e.preventDefault();
+    e.preventDefault(); // Prevent the default form submission behavior
+    setIsLoading(true); // Set loading state to true to show a loading spinner
+    setIsDelayedLoading(true); // Set delayed loading state to true
+
+    // Format the from and to dates for SQL
+    const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : ""; // Format fromDate if it exists
+    const formattedToDate = toDate ? formatDateForMSSQL(toDate) : ""; // Format toDate if it exists
+
     try {
+      // Call the function to get transactions between the selected dates and logbook/version
       const data = await getTransactionsByFormnameAndVersionBetweenDates(
         selectedLogbook,
         selectedVersion,
         formattedFromDate,
         formattedToDate
       );
+
+      // Get user data for the current tenant
       const tenentUserData = await getUserByTenantIdApi();
       if (tenentUserData) {
-        setTenentUserData(tenentUserData);
+        setTenentUserData(tenentUserData); // Save the tenant user data
       }
-      console.log("tenentUserData : ", tenentUserData);
-      setTransactionData(data);
-      setVisible(false);
-      console.log("allTransactionData : ", data);
-      setError("");
-      // setShowDataGrid(true);
+      console.log("tenentUserData : ", tenentUserData); // Log the tenant user data
+      setTransactionData(data); // Save the transaction data
+      setVisible(false); // Hide the loading spinner or modal
+
+      console.log("allTransactionData : ", data); // Log all transaction data
+
+      // Call a function to get additional information about the form
       forminfoByformNameAndVersion();
+
+      // Show the data grid after a short delay
       setTimeout(() => {
-        setShowDataGrid(true);
-        setIsDelayedLoading(false);
+        setShowDataGrid(true); // Show the data grid
+        setIsDelayedLoading(false); // Set delayed loading to false
       }, 1000);
     } catch (error) {
-      setError("Error fetching logbook data");
-      console.error(error);
+      console.error(error); // Log any errors that occur
     } finally {
-      setIsLoading(false);
+      setIsLoading(false); // Set loading state to false at the end
     }
   };
 
-  // const handleExportPDF = async () => {
-  //   const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
-  //   const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
-  //   try {
-  //     const response = await pdfDownloadApi(
-  //       selectedLogbook,
-  //       selectedVersion,
-  //       formattedFromDate,
-  //       formattedToDate,
-  //       currentIndex
-  //     );
-  //     const blob = new Blob([response.data], { type: "application/pdf" });
-  //     console.log("pdf response : ", response);
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.setAttribute("download", `filename.pdf`);
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     window.URL.revokeObjectURL(url);
-  //     document.body.removeChild(link);
-  //   } catch (error) {
-  //     console.error("Error downloading PDF:", error);
-  //   }
-  // };
-
-  // const generateFilename = (formName) => {
-  //   const todaysDate = new Date();
-  //   const formattedDate = formatDateForMSSQL(todaysDate).replace(/-/g, "_");
-  //   const frmName = formName.replace(" ", "-");
-  //   return `${frmName}_${formattedDate}_.pdf`;
-  // };
-
+  // This function generates a filename for the PDF
   const generateFilename = (formName) => {
-    const todaysDate = new Date();
-    const formattedDate = formatDateForMSSQL(todaysDate);
+    const todaysDate = new Date(); // Get today's date
+    const formattedDate = formatDateForMSSQL(todaysDate); // Format today's date for SQL
+
+    // Get the current time and format it
     const formattedHour = todaysDate.toLocaleTimeString("en-US", {
       hour12: false,
       hour: "2-digit",
@@ -310,16 +245,24 @@ const LogbookReportView = () => {
       hour12: false,
       second: "2-digit",
     });
+
+    // Combine the formatted hour, minute, and second into a string
     const formattedTime = `${formattedHour}:${formattedMinute}:${formattedSecond}`;
-    console.log("formattedTime : ", formattedTime);
-    const frmName = formName.replace(/ /g, "_");
+    console.log("formattedTime : ", formattedTime); // Log the formatted time
+
+    const frmName = formName.replace(/ /g, "_"); // Replace spaces in form name with underscores
+    // Return a filename like "FormName-2024-10-12-10:30:45.pdf"
     return `${frmName}-${formattedDate}-${formattedHour}:${formattedMinute}:${formattedSecond}.pdf`;
   };
 
+  // This function handles the export of the PDF
   const handleExportPDF = async () => {
+    // Format the from and to dates for SQL
     const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
     const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
+
     try {
+      // Call the function to download the PDF
       const response = await pdfDownloadApi(
         selectedLogbook,
         selectedVersion,
@@ -327,160 +270,104 @@ const LogbookReportView = () => {
         formattedToDate,
         currentIndex
       );
+      console.log("response : ", response); // Log the response from the PDF download API
 
-      console.log("response : ", response);
-
-      // const contentDisposition = response.headers["Content-Disposition"];
-      // console.log("contentDisposition : ", response.headers);
-      // console.log("contentDisposition : ", contentDisposition);
-      const fileName = generateFilename(selectedLogbook);
-
-      const blob = new Blob([response.data], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(link);
+      const fileName = generateFilename(selectedLogbook); // Generate a filename for the PDF
+      const blob = new Blob([response.data], { type: "application/pdf" }); // Create a Blob from the response data
+      const url = window.URL.createObjectURL(blob); // Create a URL for the Blob
+      const link = document.createElement("a"); // Create an anchor element for downloading
+      link.href = url; // Set the link's href to the Blob URL
+      link.setAttribute("download", fileName); // Set the download attribute to the generated filename
+      document.body.appendChild(link); // Append the link to the document body
+      link.click(); // Simulate a click on the link to trigger the download
+      window.URL.revokeObjectURL(url); // Clean up the Blob URL
+      document.body.removeChild(link); // Remove the link from the document
     } catch (error) {
-      console.error("Error downloading PDF:", error);
+      console.error("Error downloading PDF:", error); // Log any errors that occur during download
     }
   };
 
   return (
+    // Create a container for the main content with a maximum width
     <Container maxWidth="lg" sx={{ padding: "0" }}>
       <Card>
+        {/* Check if there is data in the gridData array */}
         {gridData.length > 0 && (
-          // <Grid
-          //   container
-          //   sx={{ padding: "1rem 0.7rem", background: "#e7e7e7" }}
-          // >
-          //   <Grid xs={10}>
-          //     <Typography sx={{ fontSize: "1rem", fontWeight: "600" }}>
-          //       Logbook View
-          //     </Typography>
-          //   </Grid>
-          //   <Grid
-          //     xs={12}
-          //     display={"flex"}
-          //     justifyContent={"space-between"}
-          //     alignItems={"center"}
-          //   >
-          //     <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
-          //       {gridData[currentIndex].formName}
-          //     </Typography>
-          //     {/* </Grid>
-          //           <Grid xs={6}> */}
-          //     {gridData.length > 0 && (
-          //       <div style={{ background: "#f7f7f7" }}>
-          //         <IconButton
-          //           disabled={currentIndex === 0}
-          //           onClick={handlePrev}
-          //           variant="contained"
-          //           color="primary"
-          //           size="large"
-          //         >
-          //           <ArrowCircleLeftIcon fontSize="inherit" />
-          //         </IconButton>
-          //         <IconButton
-          //           disabled={currentIndex === gridData.length - 1}
-          //           onClick={handleNext}
-          //           variant="contained"
-          //           color="primary"
-          //           size="large"
-          //         >
-          //           <ArrowCircleRightIcon fontSize="inherit" />
-          //         </IconButton>
-          //       </div>
-          //     )}
-          //   </Grid>
-          //   <Grid
-          //     container
-          //     direction="row"
-          //     justifyContent="center"
-          //     alignItems="center"
-          //     xs={2}
-          //   >
-          //     <Button
-          //       size="small"
-          //       color="success"
-          //       variant="contained"
-          //       onClick={handleExportPDF}
-          //       startIcon={<GetAppIcon />}
-          //     >
-          //       Export PDF
-          //     </Button>
-          //   </Grid>
-          // </Grid>
+          // Create a grid layout for the header section
           <Grid
             container
             sx={{
               padding: "1rem 0.7rem",
-              background: "#e7e7e7",
-              alignItems: "center",
+              background: "#e7e7e7", // Set the background color of the header
+              alignItems: "center", // Center align items in the grid
             }}
           >
+            {/* Create a grid item for the header content */}
             <Grid
               item
               xs={12}
               display="flex"
-              justifyContent="space-between"
-              alignItems="center"
+              justifyContent="space-between" // Space out the items in the header
+              alignItems="center" // Center align items vertically
             >
+              {/* Display the title of the logbook view */}
               <Typography sx={{ fontSize: "1rem", fontWeight: "600" }}>
                 <span
                   style={{
-                    color: "green",
+                    color: "green", // Set the color for the form name
                     fontSize: "1.5rem",
                     fontWeight: "600",
                   }}
                 >
-                  {gridData[currentIndex].formName}
+                  {gridData[currentIndex].formName}{" "}
+                  {/* Show the name of the current form */}
                 </span>{" "}
                 Logbook View
               </Typography>
-              {/* <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
-                {gridData[currentIndex].formName}
-              </Typography> */}
+
+              {/* Button to export the logbook as a PDF */}
               <Button
                 size="small"
-                color="success"
-                variant="contained"
-                onClick={handleExportPDF}
-                startIcon={<GetAppIcon />}
-                sx={{ marginLeft: "1rem" }}
+                color="success" // Set the button color to success (green)
+                variant="contained" // Make the button look solid
+                onClick={handleExportPDF} // Call function to export PDF when clicked
+                startIcon={<GetAppIcon />} // Add an icon to the button
+                sx={{ marginLeft: "1rem" }} // Add some space to the left of the button
               >
                 Export PDF
               </Button>
+
+              {/* Check again if there is data in gridData for navigation buttons */}
               {gridData.length > 0 && (
                 <div
                   style={{
-                    background: "#f7f7f7",
-                    display: "flex",
-                    alignItems: "center",
+                    background: "#f7f7f7", // Set a light background color
+                    display: "flex", // Use flexbox layout
+                    alignItems: "center", // Center align items
                   }}
                 >
-                  {" "}
-                  {/* Added flex styling for icon buttons */}
+                  {/* Button to go to the previous logbook */}
                   <IconButton
-                    disabled={currentIndex === 0}
-                    onClick={handlePrev}
-                    variant="contained"
-                    color="primary"
-                    size="large"
+                    disabled={currentIndex === 0} // Disable button if at the first logbook
+                    onClick={handlePrev} // Call function to go to the previous logbook
+                    variant="contained" // Make the button look solid
+                    color="primary" // Set the button color to primary (blue)
+                    size="large" // Set the button size to large
                   >
-                    <ArrowCircleLeftIcon fontSize="inherit" />
+                    <ArrowCircleLeftIcon fontSize="inherit" />{" "}
+                    {/* Left arrow icon */}
                   </IconButton>
+
+                  {/* Button to go to the next logbook */}
                   <IconButton
-                    disabled={currentIndex === gridData.length - 1}
-                    onClick={handleNext}
-                    variant="contained"
-                    color="primary"
-                    size="large"
+                    disabled={currentIndex === gridData.length - 1} // Disable button if at the last logbook
+                    onClick={handleNext} // Call function to go to the next logbook
+                    variant="contained" // Make the button look solid
+                    color="primary" // Set the button color to primary (blue)
+                    size="large" // Set the button size to large
                   >
-                    <ArrowCircleRightIcon fontSize="inherit" />
+                    <ArrowCircleRightIcon fontSize="inherit" />{" "}
+                    {/* Right arrow icon */}
                   </IconButton>
                 </div>
               )}
@@ -488,129 +375,111 @@ const LogbookReportView = () => {
           </Grid>
         )}
 
+        {/* Floating action button to open the sidebar for filtering */}
         <div>
           <Fab
-            size="small"
-            color="inherit"
+            size="small" // Set the size of the floating button to small
+            color="inherit" // Use the default color for the button
             sx={{
-              position: "fixed",
+              position: "fixed", // Fix the button to the top right of the screen
               left: "94%",
               top: "2%",
             }}
             onClick={() => {
-              console.log("visible ", visible);
-              setVisible(true);
+              console.log("visible ", visible); // Log the visibility state
+              setVisible(true); // Set the sidebar to be visible
             }}
           >
-            <SearchIcon />
+            <SearchIcon /> {/* Add a search icon to the button */}
           </Fab>
 
+          {/* Sidebar for filtering logbooks */}
           <Sidebar
-            // style={{ zIndex: "99999999999999999", margin: "55px" }}
-            visible={visible}
-            onHide={() => setVisible(false)}
-            position="right"
+            visible={visible} // Control the visibility of the sidebar
+            onHide={() => setVisible(false)} // Hide the sidebar when called
+            position="right" // Position the sidebar on the right
           >
             <div>
               <Divider>
-                <Chip label="Filter Logbook" size="small" />
+                <Chip label="Filter Logbook" size="small" />{" "}
+                {/* Divider with a label */}
               </Divider>
               <Grid xs={12} sx={{ padding: "1rem 0.7rem" }}>
                 <Grid xs={12} sx={{ padding: "1rem 0.7rem" }}>
                   <form onSubmit={handleSubmit}>
-                    <div
-                      style={
-                        {
-                          // display: "flex",
-                          // justifyContent: "space-evenly",
-                          // alignItems: "center",
-                          // columnGap: "0.6rem",
-                        }
-                      }
-                    >
-                      {/* <label style={{ marginBottom: "1rem" }}>
-                        Select Department
-                        <Dropdown
-                          value={selectedDepartment}
-                          options={departments}
-                          onChange={(e) => setSelectedDepartment(e.value)}
-                          placeholder="Select a Department"
-                          required
-                          filter
-                          style={{ width: "14rem" }}
-                        />
-                      </label> */}
+                    {" "}
+                    {/* Form for filtering logbooks */}
+                    <div>
                       <label style={{ marginBottom: "1rem" }}>
                         Select Group
                         <Dropdown
-                          value={selectedGroup}
-                          options={groups}
-                          onChange={(e) => setSelectedGroup(e.value)}
-                          placeholder="Select a Group"
-                          required
-                          filter
-                          style={{ width: "14rem" }}
+                          value={selectedGroup} // Set the selected group value
+                          options={groups} // Provide options for the dropdown
+                          onChange={(e) => setSelectedGroup(e.value)} // Update selected group when changed
+                          placeholder="Select a Group" // Placeholder text
+                          required // Make this field required
+                          filter // Enable filtering in the dropdown
+                          style={{ width: "14rem" }} // Set the width of the dropdown
                         />
                       </label>
                       <br />
                       <label>
                         Select Logbook
                         <Dropdown
-                          value={selectedLogbook}
-                          options={logbooks}
+                          value={selectedLogbook} // Set the selected logbook value
+                          options={logbooks} // Provide options for the dropdown
                           onChange={(e) => {
-                            setSelectedLogbook(e.value);
+                            setSelectedLogbook(e.value); // Update selected logbook when changed
                           }}
-                          placeholder="Select a Logbook"
-                          required
-                          filter
-                          style={{ width: "14rem" }}
+                          placeholder="Select a Logbook" // Placeholder text
+                          required // Make this field required
+                          filter // Enable filtering in the dropdown
+                          style={{ width: "14rem" }} // Set the width of the dropdown
                         />
                       </label>
                       <label>
                         Select Version
                         <Dropdown
-                          value={selectedVersion}
-                          options={versions}
+                          value={selectedVersion} // Set the selected version value
+                          options={versions} // Provide options for the dropdown
                           onChange={(e) => {
-                            setSelectedVersion(e.value);
+                            setSelectedVersion(e.value); // Update selected version when changed
                           }}
-                          placeholder="Select a Version"
-                          required
-                          filter
-                          style={{ width: "14rem" }}
+                          placeholder="Select a Version" // Placeholder text
+                          required // Make this field required
+                          filter // Enable filtering in the dropdown
+                          style={{ width: "14rem" }} // Set the width of the dropdown
                         />
                       </label>
                       <br />
                       <label>
                         From Date:
                         <Calendar
-                          value={fromDate}
-                          onChange={(e) => setFromDate(e.value)}
-                          dateFormat="dd-mm-yy"
-                          placeholder="From Date"
-                          required
+                          value={fromDate} // Set the selected from date value
+                          onChange={(e) => setFromDate(e.value)} // Update from date when changed
+                          dateFormat="dd-mm-yy" // Set the date format
+                          placeholder="From Date" // Placeholder text
+                          required // Make this field required
                         />
                       </label>
                       <br />
                       <label>
                         To Date:
                         <Calendar
-                          value={toDate}
-                          onChange={(e) => setToDate(e.value)}
-                          dateFormat="dd-mm-yy"
-                          placeholder="To Date"
-                          required
+                          value={toDate} // Set the selected to date value
+                          onChange={(e) => setToDate(e.value)} // Update to date when changed
+                          dateFormat="dd-mm-yy" // Set the date format
+                          placeholder="To Date" // Placeholder text
+                          required // Make this field required
                         />
                       </label>
                       <br />
                       <Button
-                        variant="contained"
-                        type="submit"
-                        size="small"
-                        sx={{ marginTop: "1.2rem" }}
-                        // startIcon={<SaveIcon />}
-                        disabled={!isFormValid}
+                        variant="contained" // Make the button look solid
+                        type="submit" // Specify that this is a submit button
+                        size="small" // Set the button size to small
+                        sx={{ marginTop: "1.2rem" }} // Add space to the top
+                        disabled={!isFormValid} // Disable button if form is not valid
                       >
                         Submit
                       </Button>
@@ -621,249 +490,75 @@ const LogbookReportView = () => {
             </div>
           </Sidebar>
         </div>
-
-        {/* {isLoading && (
-          <div>
-            <CircularProgress />
-          </div>
-        )} */}
-        {/* {showDataGrid && isDelayedLoading && (
-          <div
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-            }}
-          >
-            <CircularProgress />
-          </div>
-        )} */}
-
+        {/* Check if the data grid should be shown and loading is not delayed */}
         {showDataGrid && !isDelayedLoading && (
           <>
             <div>
-              {gridData.length !== 0 ? (
+              {gridData.length !== 0 ? ( // Check if there is data in gridData
                 <>
-                  {/* <Grid
-                    container
-                    sx={{ padding: "1rem 0.7rem", background: "#f7f7f7" }}
-                  >
-                    <Grid
-                      xs={12}
-                      display={"flex"}
-                      justifyContent={"space-between"}
-                      alignItems={"center"}
-                    >
-                      <Typography
-                        sx={{ fontSize: "0.9rem", fontWeight: "600" }}
-                      >
-                        {gridData[currentIndex].formName}
-                      </Typography>
-                      {gridData.length > 0 && (
-                        <div style={{ background: "#f7f7f7" }}>
-                          <IconButton
-                            disabled={currentIndex === 0}
-                            onClick={handlePrev}
-                            variant="contained"
-                            color="primary"
-                            size="large"
-                          >
-                            <ArrowCircleLeftIcon fontSize="inherit" />
-                          </IconButton>
-                          <IconButton
-                            disabled={currentIndex === gridData.length - 1}
-                            onClick={handleNext}
-                            variant="contained"
-                            color="primary"
-                            size="large"
-                          >
-                            <ArrowCircleRightIcon fontSize="inherit" />
-                          </IconButton>
-                        </div>
-                      )}
-                    </Grid>
-                  </Grid> */}
-
-                  {/* <Divider sx={{ opacity: 1 }} />
-                  <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
-                    <Grid xs={3}>
-                      <p>
-                        Version Number:{" "}
-                        <span>{gridData[currentIndex].formversion}</span>
-                      </p>
-                    </Grid>
-                    <Grid xs={3}>
-                      <p>Format Id: {formatId}</p>
-                    </Grid>
-                    <Grid xs={3}>
-                      <p>Document Id: {documentId}</p>
-                    </Grid>
-                    <Grid xs={3}>
-                      <p>
-                        Timestamp:{" "}
-                        {new Date(gridData[currentIndex].transactionTimestamp)
-                          .toISOString()
-                          .replace("T", " ")
-                          .substring(0, 16)}
-                      </p>
-                    </Grid>
-                  </Grid> */}
-                  <Divider />
-
-                  {/* <div>
-                    <div className="card flex justify-content-center">
-                       <Image
-                      src="../components/shared/Image/Greenwave.jpg"
-                      alt="Greenwave logo"
-                    />  
-                    </div>
-                    <div className="LogbookName">
-                      <span>{gridData[currentIndex].formName}</span>
-                    </div>
-                    <div className="HeaderRightSideText">
-                      <p>
-                        Version Nuddmber:{" "}
-                        <span>{gridData[currentIndex].formversion}</span>
-                      </p>
-                      <p>Format id: {formatId}</p>
-                      <p>Document id: {documentId}</p>
-                      <p>
-                        Time Stamp:{" "}
-                        {gridData[currentIndex].transactionTimestamp}
-                      </p>
-                    </div>
-                  </div> */}
+                  <Divider /> {/* Add a divider line */}
                   <div>
-                    {/* {isLoading ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          height: "100vh", // Make sure the height covers the viewport or container
-                          position: "relative",
-                        }}
-                      >
-                        <CircularProgress />
-                      </div>
-                    ) : ( */}
                     <div>
                       <center>
+                        {/* Display the logbook report view component with the current data */}
                         <LogbookReportViewComponent
-                          gridData={gridData[currentIndex]}
-                          formatId={formatId}
+                          gridData={gridData[currentIndex]} // Pass the current logbook data
+                          formatId={formatId} // Additional props
                           documentId={documentId}
-                          isLoading={isLoading}
-                          tenentUserData={tenentUserData}
+                          isLoading={isLoading} // Show loading state
+                          tenentUserData={tenentUserData} // Pass tenant user data
                           taskName={taskName}
                           activityName={activityName}
                           assetName={assetName}
                         />
                       </center>
                     </div>
-                    {/* )} */}
-                    {/* <div
-                      className="footer"
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        width: "100%",
-                        //background: "#f7f7f7",
-                      }}
-                    >
-                      <div
-                        className="FooterLeftSide"
-                        style={{ marginLeft: "5rem" }}
-                      >
-                       
-                        <p>
-                          {tenentUserData.plantName
-                            ? tenentUserData.plantName
-                            : "NA"}
-                        </p>
-                        <p>
-                          {tenentUserData.address
-                            ? tenentUserData.address
-                            : "NA"}
-                        </p>
-                        <p>
-                          Division:{" "}
-                          {tenentUserData.division
-                            ? tenentUserData.division
-                            : "NA"}
-                        </p>
-                        <p>
-                          Phone:{" "}
-                          {tenentUserData.phoneNumber
-                            ? tenentUserData.phoneNumber
-                            : "0000"}
-                        </p>
-                        <p>
-                          Email:{" "}
-                          {tenentUserData.email ? tenentUserData.email : "NA"}
-                        </p>
-                      </div>
-                      <div
-                        className="FooterRightSide"
-                        style={{ marginRight: "5rem" }}
-                      >
-                        <Typography>Task Name: {taskName} </Typography>
-                        <Typography>
-                          Job Id: {gridData[currentIndex].jobId}{" "}
-                        </Typography>
-                        <Typography>Activity Name: {activityName} </Typography>
-                        <Typography>Asset: {assetName} </Typography>
-                        <Typography>
-                          Activity Id: {gridData[currentIndex].activityId}{" "}
-                        </Typography>
-                      </div>
-                    </div> */}
-                    <Divider />
+                    <Divider /> {/* Add another divider line */}
                     {gridData.length > 0 && (
                       <div
                         style={{
-                          background: "#f7f7f7",
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
+                          background: "#f7f7f7", // Set a light background color
+                          display: "flex", // Use flexbox layout
+                          justifyContent: "space-between", // Space out the items
+                          alignItems: "center", // Center align items
                         }}
                       >
+                        {/* Button to go to the previous logbook */}
                         <IconButton
-                          disabled={currentIndex === 0}
-                          onClick={handlePrev}
-                          variant="contained"
-                          color="primary"
-                          size="large"
+                          disabled={currentIndex === 0} // Disable button if at the first logbook
+                          onClick={handlePrev} // Call function to go to the previous logbook
+                          variant="contained" // Make the button look solid
+                          color="primary" // Set the button color to primary (blue)
+                          size="large" // Set the button size to large
                         >
-                          <ArrowCircleLeftIcon fontSize="inherit" />
+                          <ArrowCircleLeftIcon fontSize="inherit" />{" "}
+                          {/* Left arrow icon */}
                         </IconButton>
+
+                        {/* Button to go to the next logbook */}
                         <IconButton
-                          disabled={currentIndex === gridData.length - 1}
-                          onClick={handleNext}
-                          variant="contained"
-                          color="primary"
-                          size="large"
+                          disabled={currentIndex === gridData.length - 1} // Disable button if at the last logbook
+                          onClick={handleNext} // Call function to go to the next logbook
+                          variant="contained" // Make the button look solid
+                          color="primary" // Set the button color to primary (blue)
+                          size="large" // Set the button size to large
                         >
-                          <ArrowCircleRightIcon fontSize="inherit" />
+                          <ArrowCircleRightIcon fontSize="inherit" />{" "}
+                          {/* Right arrow icon */}
                         </IconButton>
                       </div>
                     )}
                   </div>
                 </>
               ) : (
+                // If there is no data, show a warning message
                 <div>
-                  {/* <Typography variant="h6" component="h6" sx={{padding:"1.2rem"}}>
-                    No Logbook found between Date Range{" "}
-                    {formatDateForMSSQL(fromDate)} and{" "}
-                    {formatDateForMSSQL(toDate)}
-                  </Typography> */}
                   <Alert sx={{ padding: "1.2rem" }} severity="warning">
-                    {" "}
                     <AlertTitle>Warning</AlertTitle>
                     No Logbook found between Date Range{" "}
                     {formatDateForMSSQL(fromDate)} and{" "}
-                    {formatDateForMSSQL(toDate)}
+                    {formatDateForMSSQL(toDate)}{" "}
+                    {/* Display the selected date range */}
                   </Alert>
                 </div>
               )}
@@ -875,4 +570,4 @@ const LogbookReportView = () => {
   );
 };
 
-export default LogbookReportView;
+export default LogbookReportView; // Export the component to be used in other parts of the application
