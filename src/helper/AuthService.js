@@ -1,115 +1,125 @@
-import axios from "axios";
-import AES from "crypto-js/aes";
-import Utf8 from "crypto-js/enc-utf8";
-import { Navigate } from "react-router-dom";
+// Import necessary libraries
+import axios from "axios"; // Library to make HTTP requests
+import AES from "crypto-js/aes"; // Library for encrypting and decrypting data
+import Utf8 from "crypto-js/enc-utf8"; // Library to handle string encoding
 
-// const DB_IP = process.env.REACT_APP_SERVERIP;
+// Define the API endpoints for authentication and user module
+const AUTH_API = process.env.REACT_APP_AUTHSERVICE; // Auth service URL
+const USERMODULE_API = process.env.REACT_APP_USERMODULE; // User module URL
 
-const AUTH_API = process.env.REACT_APP_AUTHSERVICE;
-const USERMODULE_API = process.env.REACT_APP_USERMODULE;
+// Secret key for encrypting and decrypting data
 const secretKey =
   "a8F4m9Jk1Tz2Xy7L6R5Pk3D8Ws0Nv4Gh2Uz9Bk6Qw5Ty1Vz8Jk4Mn2Qw3Er5Tg7";
 
+// Function to decrypt an encrypted token ID
 export const decryptTokenId = (encryptedTokenId) => {
-  if (!encryptedTokenId) return;
+  // Check if there is no token to decrypt
+  if (!encryptedTokenId) return; // If there's no token, do nothing
+
+  // Decrypt the token using the secret key
   const decryptedBytes = AES.decrypt(encryptedTokenId, secretKey);
-  const decrypted = decryptedBytes.toString(Utf8);
-  // console.log("Decrypted tenantid:", decrypted);
-  return decrypted;
+  const decrypted = decryptedBytes.toString(Utf8); // Convert decrypted data to string
+
+  return decrypted; // Return the decrypted token
 };
 
+// Function to encrypt a token ID
 export const encryptTokenId = (value) => {
+  // Encrypt the provided value using the secret key
   const encrypted = AES.encrypt(value, secretKey).toString();
-  // console.log("Encrypted tenantid:", encrypted);
-  return encrypted;
+  return encrypted; // Return the encrypted value
 };
 
+// Function to log in a user
 export const login = async (username, password, tenantId) => {
-  console.log("tenantId while login : ", tenantId);
-  // console.log(`${AUTH_API}/auth/signin`);
+  console.log("tenantId while login : ", tenantId); // Log the tenant ID for debugging
+
   try {
+    // Send a POST request to the authentication service to log in
     const response = await axios.post(`${AUTH_API}/auth/signin`, {
-      username,
-      password,
-      tenantId,
+      username, // Send the username
+      password, // Send the password
+      tenantId, // Send the tenant ID
     });
 
+    // Check if the response indicates a successful login
     if (response.status === 200) {
-      const res = response.data;
-      // console.log("token : ", res);
+      const res = response.data; // Get the response data
 
+      // Encrypt the tenant ID and username for storage
       const encryptedTenantId = AES.encrypt(res.tenantId, secretKey).toString();
-      // console.log("Encrypted tenantid : ", encryptedTenantId);
-
       const encryptedUserName = AES.encrypt(username, secretKey).toString();
-      // console.log("Encrypted username : ", encryptedUserName);
 
-      // console.log("decrypted tenentid : ", decryptTokenId(encryptedTenantId));
-      // console.log("decrypted username : ", decryptTokenId(encryptedUserName));
-
-      // await sessionStorage.setItem("token", res.token);
-      await sessionStorage.setItem("token", res.token);
+      // Store the token and encrypted values in session storage
+      await sessionStorage.setItem("token", res.token); // Save the token
       await sessionStorage.setItem(
         process.env.REACT_APP_TENANTID,
-        encryptedTenantId
+        encryptedTenantId // Save the encrypted tenant ID
       );
       await sessionStorage.setItem(
         process.env.REACT_APP_USERID,
-        encryptedUserName
+        encryptedUserName // Save the encrypted username
       );
 
-      // console.log("res : : ", res);
-
-      return res.user;
+      return res.user; // Return the user data
     } else {
-      throw new Error("Failed to login");
+      throw new Error("Failed to login"); // Throw an error if login fails
     }
   } catch (error) {
-    console.error("Login error:", error);
-    return null;
+    console.error("Login error:", error); // Log the error for debugging
+    return null; // Return null if there's an error
   }
 };
 
+// Function to log out the user
 export const logout = (setUserData) => {
-  sessionStorage.clear();
-  // const navigate = useNavigate();
-  // navigate("/login");
-  // setUserData({});
+  sessionStorage.clear(); // Clear all session storage data when logging out
 };
 
+// Function to check if a user is authenticated (logged in)
 export const isAuthenticated = () => {
-  const token = sessionStorage.getItem("token");
-  return !!token; // Returns true if token, false otherwise
+  const token = sessionStorage.getItem("token"); // Get the token from session storage
+  return !!token; // Return true if there's a token, false otherwise
 };
 
+// Function to extend the token expiration time
 export const extendTokenExpiration = async () => {
   try {
-    const token = sessionStorage.getItem("token");
+    const token = sessionStorage.getItem("token"); // Get the token from session storage
+    // If there's no token, clear session storage and redirect to home
     if (!token) {
       sessionStorage.clear();
       window.location.href = "/";
       return;
     }
+
+    // Send a GET request to extend the token expiration
     const response = await axios.get(`${AUTH_API}/auth/extendTokenExpiration`, {
-      params: { token },
+      params: { token }, // Include the token in the request
     });
+
+    // If the response indicates forbidden access, clear session and redirect
     if (response.status === 403) {
       sessionStorage.clear();
       window.location.href = "/";
       return;
     }
+
+    // If there's no data in the response, redirect to home
     if (!response.data) {
       window.location.href = "/";
       return;
     }
-    const newToken = response.data;
-    sessionStorage.setItem("token", newToken);
+
+    const newToken = response.data; // Get the new token from the response
+    sessionStorage.setItem("token", newToken); // Save the new token in session storage
   } catch (error) {
-    console.error(error);
-    window.location.href = "/";
+    console.error(error); // Log the error for debugging
+    window.location.href = "/"; // Redirect to home on error
   }
 };
 
+// Function to update the user's password
 export const passwordUpdateHandler = async (
   userId,
   oldPassword,
@@ -117,29 +127,26 @@ export const passwordUpdateHandler = async (
   tenantId
 ) => {
   try {
+    // Send a GET request to change the user's password
     const response = await axios.get(
       `${USERMODULE_API}/usermodule/changepassworduserdashboard`,
       {
         params: {
-          userId,
-          oldPassword,
-          newPassword,
-          tenantId,
+          userId, // Include user ID
+          oldPassword, // Include old password
+          newPassword, // Include new password
+          tenantId, // Include tenant ID
         },
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json", // Set the content type
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include the token for authorization
         },
       }
     );
-    // console.log("=====Change=====", response.data);
-    // setTimeout(() => {
-    //   window.location.href = "/";
-    // }, 1000);
-    // window.location.reload();
-    return response.data;
+
+    return response.data; // Return the response data
   } catch (error) {
-    console.error("Error updating password:", error);
+    console.error("Error updating password:", error); // Log the error for debugging
   }
-  return null;
+  return null; // Return null if there's an error
 };
