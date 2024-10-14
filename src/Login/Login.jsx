@@ -308,87 +308,143 @@ function Login() {
 
   // Renders the login page with a card layout
   return (
-    <Container sx={{ height: "100vh", overflow: "hidden" }}>
-      {/* Grid layout to organize the login components */}
-      <Grid container>
-        {/* Left side of the page shows the login image */}
-        <Grid item xs={12} sm={6}>
-          <img
-            style={{ objectFit: "cover", width: "100%", height: "100%" }}
-            src={loginImage}
-            alt="login"
-          />
-        </Grid>
-        {/* Right side contains the login form */}
-        <Grid item xs={12} sm={6}>
-          <Container sx={{ marginTop: "15%", textAlign: "center" }}>
-            {/* Card contains the input fields for login */}
-            <Card
-              elevation={5}
-              sx={{ padding: "30px", maxWidth: 400, margin: "0 auto" }}
-            >
-              <img src={Operations360logo} alt="Operations 360" width={150} />
-              <Typography variant="h6" gutterBottom>
-                Login
-              </Typography>
-              <Box component="form" noValidate autoComplete="off">
-                {/* Input for User ID */}
-                <TextField
-                  label="User ID"
-                  variant="outlined"
-                  margin="normal"
-                  fullWidth
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  autoFocus
-                />
-                {/* Input for Password */}
-                <TextField
-                  label="Password"
-                  variant="outlined"
-                  type="password"
-                  margin="normal"
-                  fullWidth
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                {/* Button to trigger the login */}
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() =>
-                    handleLogin(username, password, urlParams.get("tenant"))
-                  }
-                  fullWidth
-                  disabled={loading}
-                >
-                  {loading ? <RotatingLines width="30" /> : "Login"}
-                </Button>
-              </Box>
-            </Card>
-          </Container>
-        </Grid>
-      </Grid>
+    <Container maxWidth="lg" sx={{ padding: "0" }}>
+      <Box>
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: isMobile ? "90%" : "55rem",
+          }}
+        >
+          <Grid
+            container
+            sx={{
+              background: "white",
+              boxShadow: 6,
+            }}
+            spacing={0}
+          >
+            <Grid item xs={12} sm={6}>
+              <Card sx={{ boxShadow: 0, p: 3 }}>
+                <Grid container>
+                  <Grid sx={{ mb: 0.5, mt: 2 }} item xs={12}>
+                    <img
+                      style={{ width: "40px", height: "40px" }}
+                      src={Operations360logo}
+                      alt=""
+                    />
+                  </Grid>
+                  <Grid
+                    sx={{ display: "grid", alignItems: "center" }}
+                    item
+                    xs={12}
+                  >
+                    <Typography variant="h6" gutterBottom>
+                      Welcome to Operations360™
+                    </Typography>
+                  </Grid>
+                </Grid>
+                <form>
+                  <TextField
+                    fullWidth
+                    label="Email"
+                    variant="outlined"
+                    margin="normal"
+                    size="small"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                  />
+                  <TextField
+                    fullWidth
+                    label="Password"
+                    type="password"
+                    variant="outlined"
+                    margin="normal"
+                    size="small"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        handleLogin(
+                          username,
+                          password,
+                          urlParams.get("tenant")
+                        );
+                      }
+                    }}
+                  />
+                  <Button
+                    variant="contained"
+                    fullWidth
+                    size="medium"
+                    disabled={loading}
+                    sx={{ mb: 3, mt: 2.5 }}
+                    onClick={() =>
+                      handleLogin(username, password, urlParams.get("tenant"))
+                    }
+                    autoFocus
+                  >
+                    Log In
+                    {loading && (
+                      <RotatingLines
+                        visible={true}
+                        height="20"
+                        width="20"
+                        strokeWidth="5"
+                      />
+                    )}
+                  </Button>
+                </form>
+                <Box sx={{ textAlign: "center" }}>
+                  <IconButton
+                    target="_blank"
+                    href="https://greenwave.co.in/"
+                    color="primary"
+                  >
+                    <FontAwesomeIcon icon="fa-solid fa-globe" />
+                  </IconButton>
+                </Box>
+              </Card>
+            </Grid>
 
-      {/* Snackbar for notifications */}
+            {!isMobile && (
+              <Grid item xs={6}>
+                <div
+                  style={{
+                    backgroundImage: `url(${loginImage})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    width: "100%",
+                    height: "100%",
+                    borderLeft: "1px solid #d6d6d6",
+                  }}
+                ></div>
+              </Grid>
+            )}
+          </Grid>
+        </Box>
+      </Box>
       <Snackbar
         open={open}
-        autoHideDuration={6000}
+        autoHideDuration={3000}
         onClose={handleClose}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
         TransitionComponent={Slide}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
       >
         <Alert
           onClose={handleClose}
           severity={snackbarSeverity}
+          variant="filled"
           sx={{ width: "100%" }}
         >
           {snackbarText}
         </Alert>
       </Snackbar>
-
-      {/* If needed, show the password change dialog */}
-      {loggedInUser && renderChangePassword(loggedInUser)}
+      {console.log("loggedInUser : ", loggedInUser)}
+      {renderChangePassword(loggedInUser)}
     </Container>
   );
 }
