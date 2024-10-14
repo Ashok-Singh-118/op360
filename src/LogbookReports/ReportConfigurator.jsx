@@ -44,7 +44,7 @@ export default function ReportConfigurator() {
   const [cellData, setCellData] = useState([]); // Data for the cells in the report
   const [dialogVisible, setDialogVisible] = useState(false); // To show or hide a dialog box
   const [selectedUsers, setSelectedUsers] = useState([]); // Users selected to share the report with
-  const [User, setuser] = useState([]); // List of users
+  const [user, setUser] = useState([]); // List of users
   const [availableReport, setAvailableReport] = useState([]); // Reports available to select
   const [loader, setLoader] = useState(); // Loader to show when data is being fetched
   const [showReportConfig, setShowReportConfig] = useState(false); // To show the report configuration
@@ -144,7 +144,7 @@ export default function ReportConfigurator() {
     fetchData(); // Call the fetchData function to get the form info.
     fetchUser(); // Get the list of users.
     fetchUserWiseReport(); // Get reports based on the user.
-  }, []); // This runs once when the component loads.
+  }, [form]); // This runs once when the component loads.
 
   useEffect(() => {
     // This runs when we change the users we want to share the report with.
@@ -335,7 +335,7 @@ export default function ReportConfigurator() {
     console.log("activeUsersWithoutCreator : ", activeUsersWithoutCreator);
 
     // Set the list of users (excluding the creator) to the state.
-    setuser(activeUsersWithoutCreator);
+    setUser(activeUsersWithoutCreator);
   };
 
   // Function to fetch reports specific to the creator
@@ -938,7 +938,7 @@ export default function ReportConfigurator() {
                 >
                   {/* DataTable inside the dialog for selecting users */}
                   <DataTable
-                    value={User} // Data for users
+                    value={user} // Data for users
                     selectionMode={"checkbox"} // Allow checkbox selection
                     selection={selectedUsers} // Keep track of selected users
                     onSelectionChange={(e) => {
