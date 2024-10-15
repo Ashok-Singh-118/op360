@@ -41,11 +41,13 @@ import { Badge as MuiBadge } from "@mui/material";
 import MobileMenubar from "./MobileMenubar";
 import {
   getActivityStatusCount,
-  // getCurrentUser,
+  //  getCurrentUser,
   getMenuDetails,
   getNotStartedJobsCount,
   
 } from "./MenubarAPI";
+
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 import { getAllTaskByTenantId } from "../Task/TaskAPI"
 
 import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
@@ -118,31 +120,38 @@ const DrawerHeader = styled("div")(({ theme }) => ({
 export default function PersistentDrawerLeft() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const navigate = useNavigate();
-  const [open, setOpen] = React.useState(false);
-  const [menuJson, SetMenuJson] = React.useState([]);
-  const [openedChild, setOpenedChild] = React.useState([]);
-  const user = sessionStorage.getItem(REACT_APP_USERID);
-  const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-  const tenantId = decryptTokenId(tenant);
-  const userid = decryptTokenId(user);
-  const [menuShow, setMenuShow] = React.useState(true);
-  const [newCurrentUser, setnewCurrentUser] = React.useState("");
-  const [logbookReports, setLogbookReports] = React.useState(null);
-  const [allReportsLength, setAllReportsLength] = React.useState(0);
-  const [performerBadge, setPerformerBadge] = React.useState(0);
-  const [assignerBadge, setAssignerBadge] = React.useState(0);
-  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0);
-  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0);
-  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0);
 
-  const alReportsSize = async () => {
+  const navigate = useNavigate(); //React hook to navigate to a path
+  const [open, setOpen] = React.useState(false); //State to open the sidebar
+  const [menuJson, SetMenuJson] = React.useState([]); //state to hold the information of the menubar
+  const [openedChild, setOpenedChild] = React.useState([]); //state to open a child in the menubar
+  const user = sessionStorage.getItem(REACT_APP_USERID); //constant to hold encrypted userid from session storage
+  const tenant = sessionStorage.getItem(REACT_APP_TENANTID); //constant to hold encrypted tenant from session storage
+  const tenantId = decryptTokenId(tenant); //decrypt tenant
+  const userid = decryptTokenId(user); //decrypt user
+  const [menuShow, setMenuShow] = React.useState(true); //state to show menu in expanded mode
+  const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
+  const [logbookReports, setLogbookReports] = React.useState(null); //state to hold all logbook reports of the current user
+  const [allReportsLength, setAllReportsLength] = React.useState(0); //state to hold  the number of logbook reports of the current user
+  const [performerBadge, setPerformerBadge] = React.useState(0); //state to show the number of activities to be performed by the user
+  const [assignerBadge, setAssignerBadge] = React.useState(0); //state to show the number of jobs assigned by the user
+  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
+  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
+  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
+
+  /*
+   * function to set the length of all  reports of the current user
+   */
+  const allReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
     setAllReportsLength(allReports?.length);
   };
+  /*
+   * function to get the number of tasks to be reviewed by the user
+   */
   const taskreviewcount = async () => {
-    const data = await getAllTaskByTenantId();
-    
+    const data = await getAllTaskByTenantId(); //function to fetch all tasks based on tenant
+
     const filteredTask =
       data && data.length > 0
         ? data.filter(
@@ -152,20 +161,23 @@ export default function PersistentDrawerLeft() {
               task.status === "Pending"
           )
         : [];
+    //Filter the fetched data based on reviewer
+    const tasksToReviewCount = filteredTask.length; //Find the length of tasks to be reviewed
 
-    const tasksToReviewCount = filteredTask.length;
-  
-
-  
-    setTaskReviewerBadge(tasksToReviewCount);
+    setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
   };
-  
+
+  /**
+   * Function to find the the number of activities to be
+   * reviewed by the user
+   */
   const activityreviewercount = async () => {
-    const details = await getActivitiesToReview(userid);
+    const details = await getActivitiesToReview(userid); //function which returns the jobs whose activities are to be reviewed
     let actcount = 0;
     details?.data?.map((job) => {
       actcount = actcount + job?.task?.activityList?.length;
-    });
+    }); //Itereate  over the jobs and find the total number of activities to be reviewed
+
     setActivityReviewerBadge(actcount);
   };
   const jobreviewercount = async () => {
@@ -176,8 +188,9 @@ export default function PersistentDrawerLeft() {
   };
   //UseEffects
   React.useEffect(() => {
+    //Functions called in useeffects
     fetchData();
-    alReportsSize();
+    allReportsSize();
     fetchActivitiesCount();
     fetchJobsCount();
     taskreviewcount();
@@ -188,7 +201,7 @@ export default function PersistentDrawerLeft() {
   // React.useEffect(() => {
   //   const interval = setInterval(() => {
   //     fetchData();
-  //   alReportsSize();
+  //   allReportsSize();
   //   fetchActivitiesCount();
   //   fetchJobsCount();
   //   taskreviewcount();
@@ -200,11 +213,15 @@ export default function PersistentDrawerLeft() {
   // }, []);
 
   //Functions
+
+  /**
+   *
+   * Function to fetch user details of current user
+   */
   const fetchUserDetailsByUserId = async () => {
-    const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
-    const userid = decryptTokenId(user);
-    const userdetails = await getUserDetailsByUserID(userid);
-    console.log("User details", JSON.stringify(userdetails));
+    // const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
+    const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
+    const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
     if (!userdetails) {
       console.error("No data returned from getUserDetailsByUserID.");
       return null;
@@ -215,35 +232,41 @@ export default function PersistentDrawerLeft() {
       sessionStorage.clear(); // Clear the sessionStorage information
       navigate("/"); // Navigate to the '/' page if currentuser is undefined
     } else {
-      setnewCurrentUser(currentuser);
+      setnewCurrentUser(currentuser); //set username of the current user
     }
   };
-  const fetchPerformerGroupAndDept = async () => {
+  //Fetch user's group based on current user
+  const fetchUserGroup = async () => {
+    //Find encrypted current user from session storage and then decrypt it
     const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
-    const performer = decryptTokenId(user);
+    const performer = decryptTokenId(user); //
     const responsedata = await getUserDetailsByUserID(performer);
     if (!responsedata) {
       console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
-    const responseUserGroupName = responsedata.group;
+    const responseUserGroupName = responsedata.group; //Find the groups with which the user is associated with
 
     let groups = "";
     responseUserGroupName.forEach((group) => {
       groups += group.groupName + ","; // Concatenate group names with a comma
     });
     // let groups = responseUserGroupName?.data;
-    let userGroupDeptList = performer?.concat(
+    let userGroupList = performer?.concat(
       ",",
 
       groups
     );
-    return userGroupDeptList;
+    return userGroupList;
   };
+  /**
+   * Function to set the number of activities to be performed by a user
+   */
   const fetchActivitiesCount = async () => {
-    const performerlist = await fetchPerformerGroupAndDept();
-    const jobdetails = await fetchJobs(performerlist);
+    const performerGrouplist = await fetchUserGroup(); //Fetch the groups with which the user is associated
+    const jobdetails = await fetchJobs(performerGrouplist); //Fetch  the job details based on the user and his/her groups
+
     let activitycount = 0;
     jobdetails?.data?.map(
       (job) => (activitycount = activitycount + job?.task?.activityList?.length)
@@ -251,10 +274,14 @@ export default function PersistentDrawerLeft() {
     setPerformerBadge(activitycount);
   };
   const fetchJobsCount = async () => {
-    const jobcount = await getNotStartedJobsCount();
+    const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
     setAssignerBadge(jobcount);
   };
-  const fetchData = async (role) => {
+  /**
+   *
+   * Function to set data for the menubar
+   */
+  const fetchData = async () => {
     try {
       // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
       //   method: "GET",
@@ -262,20 +289,24 @@ export default function PersistentDrawerLeft() {
       //     "Content-Type": "application/json",
       //   },
       // });
-      const menuData = await getMenuDetails();
+      const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
 
-      SetMenuJson(menuData.items);
+      SetMenuJson(menuData.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
+  // Function to handle link click
   const handleLinkClick = async (path, label) => {
     if (label !== "Reports") {
+      //If the  label is not reports then it will navigate to the respective page
+
       navigate(path);
       setMenuShow(true);
       setOpen(false);
     } else {
-      const allreports = await allLogbookReportsApi(userid);
+      //Else it will render the reports of the current user
+      const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
       const allreportsize = allreports;
       //setAllReportsLength(allreports.size());
       setLogbookReports(
@@ -286,6 +317,7 @@ export default function PersistentDrawerLeft() {
       );
     }
   };
+  // Function to convert name to initials
   const convertToInitials = (name) => {
     const parts = name.split(" ");
     if (parts.length >= 2) {
@@ -300,25 +332,36 @@ export default function PersistentDrawerLeft() {
   };
   const location = useLocation();
   console.log("isMobile", isMobile);
+  // Function to render a tree of list items
   const renderTree = (items) => {
+    // Map over each item in the items array
     return items.map((item, index) => {
+      // Determine if the current item is selected based on the location pathname
       const isSelected = location.pathname === item.path;
+
+      // Return a React Fragment with a unique key
       return (
         <React.Fragment key={index}>
+          {/* // Render a ListItem component */}
           <ListItem
+            // Apply styles based on whether the item is selected
             sx={{
               borderLeft: isSelected ? " 5px solid #4097FF" : "none",
               background: isSelected ? "#e9eff7" : "inherit",
             }}
+            // Add a class name for styling
             className="menuTree scrollBarHide"
           >
+            {/* // Check if the item has child items */}
             {Array.isArray(item.items) &&
+              // Check if the openedChild array is not empty and if it contains the current item
               (openedChild.length !== 0 &&
               openedChild.some(
                 (currentitem) =>
                   currentitem.label === item.label &&
                   currentitem.parent === item.parent
               ) ? (
+                // If the item is already opened, render a button to close it
                 <ListItemButton
                   onClick={() => {
                     setOpenedChild([]);
@@ -327,6 +370,7 @@ export default function PersistentDrawerLeft() {
                   <ExpandLess />
                 </ListItemButton>
               ) : (
+                // If the item is not opened, render a button to open it
                 <ListItemButton
                   onClick={() => {
                     setOpenedChild([...openedChild, item]);
@@ -335,7 +379,9 @@ export default function PersistentDrawerLeft() {
                   <ExpandMore />
                 </ListItemButton>
               ))}
+            {/* // Render a tooltip with the item label */}
             <Tooltip placement="right" title={item.label}>
+              {/* // Render a ListItemButton with a custom style */}
               <ListItemButton
                 sx={{
                   minHeight: 48,
@@ -343,9 +389,12 @@ export default function PersistentDrawerLeft() {
                   color: isSelected ? "#4097FF" : "",
                   marginLeft: isSelected ? "-5px" : "",
                 }}
+                // Handle click event to navigate to the item's path
                 onClick={() => handleLinkClick(item.path, item.label)}
               >
+                {/* // Check if the item has a logo */}
                 {item.logo && (
+                  // Render a ListItemIcon with a custom style
                   <ListItemIcon
                     sx={{
                       minWidth: 0,
@@ -355,6 +404,7 @@ export default function PersistentDrawerLeft() {
                       color: isSelected ? "#4097FF" : "",
                     }}
                   >
+                    {/* // Render a FontAwesomeIcon with a badge based on the item label */}
                     {item.label === "Performer" ? (
                       <MuiBadge badgeContent={performerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
@@ -383,10 +433,10 @@ export default function PersistentDrawerLeft() {
                     )}
                   </ListItemIcon>
                 )}
-
-                {/* "Use this section if you want the badge icon to appear on the right side of the text */}
+                {/* // Render a ListItemText with a custom style */}
                 <ListItemText
                   primary={
+                    // Check if the item label is one of the special cases
                     item.label === "Performer-notUsed" ? (
                       <div
                         style={{
@@ -422,7 +472,7 @@ export default function PersistentDrawerLeft() {
                             height: "1.1rem",
                             lineHeight: "1.1rem",
                           }}
-                          size="normal"
+                          size="normal "
                           severity="info"
                           value={assignerBadge}
                         ></Badge>
@@ -475,7 +525,9 @@ export default function PersistentDrawerLeft() {
                 />
               </ListItemButton>
             </Tooltip>
+            {/* // Check if the item has child items */}
             {Array.isArray(item.items) ? (
+              // Render a Collapse component with a custom style
               <Collapse
                 in={openedChild.some(
                   (currentitem) =>
@@ -485,7 +537,9 @@ export default function PersistentDrawerLeft() {
                 timeout="auto"
                 unmountOnExit
               >
+                {/* // Render a Container component with a custom style */}
                 <Container style={{ marginTop: "220px" }}>
+                  {/* // Render a List component with the child items */}
                   <List>{renderTree(item.items)}</List>
                 </Container>
               </Collapse>
@@ -495,178 +549,193 @@ export default function PersistentDrawerLeft() {
       );
     });
   };
-  const handleDrawerOpen = () => {
-    setOpen(true);
-  };
+ //Function to expand the sidebar
+ const handleDrawerOpen = () => {
+  setOpen(true);
+  setMenuShow(false);
+};
 
-  const handleDrawerClose = () => {
-    setOpen(false);
-  };
-  const handleLogout = () => {
-    logout();
-  };
+//Function to contract the sidebar
+const handleDrawerClose = () => {
+  setMenuShow(true);
+  setOpen(false);
+  setOpenedChild([]);
+};
 
+//Function to logout
+const handleLogout = () => {
+  logout();
+};
 
-  return (
-    <Box sx={{ display: "flex", height: "3rem" }}>
-      <CssBaseline />
-      <AppBar
-        position="fixed"
-        open={open}
-        sx={{
-          background: "white",
-          boxShadow:
-            "box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;",
-        }}
-      >
-        <Toolbar>
-          <IconButton
-            color="primary"
-            aria-label="open drawer"
-            onClick={handleDrawerOpen}
-            edge="start"
-            sx={[
-              {
-                mr: 2,
-              },
-              open && { display: "none" },
-            ]}
-          >
-            {menuShow && <MenuIcon />}
-          </IconButton>
-          <Typography
+return (
+  // Container box with flex display and fixed height
+  <Box sx={{ display: "flex", height: "3rem" }}>
+    <CssBaseline />
+    {/* // App bar with fixed position and conditional styles based on 'open' state */}
+    <AppBar
+      position="fixed"
+      open={open}
+      sx={{
+        background: "white",
+        boxShadow:
+          "box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;",
+      }}
+    >
+      <Toolbar>
+        {/* // Drawer toggle button with conditional display based on 'open' state */}
+        <IconButton
+          color="primary"
+          aria-label="open drawer"
+          onClick={handleDrawerOpen}
+          edge="start"
+          sx={[
+            {
+              mr: 2,
+            },
+            open && { display: "none" },
+          ]}
+        >
+          {menuShow && <MenuIcon />}
+        </IconButton>
+        {/* // App title with custom styles */}
+        <Typography
+          sx={{
+            fontSize: "0.65rem",
+            background: "#1976d2",
+            padding: "5px 10px",
+            borderRadius: "2rem",
+          }}
+          variant="h6"
+          noWrap
+          component="div"
+        >
+          Operations 360
+        </Typography>
+        {/* // User avatar with tooltip and conditional styles */}
+        <Tooltip title={newCurrentUser} placement="right">
+          <Avatar
             sx={{
-              fontSize: "0.65rem",
-              background: "#1976d2",
-              padding: "5px 10px",
-              borderRadius: "2rem",
+              width: 25,
+              height: 25,
+              fontSize: "0.8rem",
+              background: "#4097FF",
+              color: "white",
+              marginLeft: "auto",
             }}
-            variant="h6"
-            noWrap
-            component="div"
           >
-            Operations 360
-          </Typography>
-          <Tooltip title={newCurrentUser} placement="right">
-            <Avatar
-              sx={{
-                width: 25,
-                height: 25,
-                fontSize: "0.8rem",
-                background: "#4097FF",
-                color: "white",
-                marginLeft: "auto",
-              }}
-            >
-              {convertToInitials(newCurrentUser)}
-            </Avatar>
-          </Tooltip>
-          <Button
-            //disabled={!open}
-            size="small"
-            onClick={() => {
-              handleLogout();
-              navigate("/");
-            }}
-            startIcon={<LogoutIcon />}
-           // variant="outlined"
-            color="error"
-          >
-           
-          </Button>
-        </Toolbar>
-      </AppBar>
-      <Drawer
-        sx={{
+            {convertToInitials(newCurrentUser)}
+          </Avatar>
+        </Tooltip>
+        {/* // Logout button with conditional styles and click handler */}
+        <Button
+          // disabled={!open}
+          size="small"
+          onClick={() => {
+            handleLogout();
+            navigate("/");
+          }}
+          startIcon={<LogoutIcon />}
+          // variant="outlined"
+          color="error"
+        >
+          
+        </Button>
+      </Toolbar>
+    </AppBar>
+    {/* // Drawer component with conditional styles and content */}
+    <Drawer
+      sx={{
+        width: drawerWidth,
+        flexShrink: 0,
+        "& .MuiDrawer-paper": {
           width: drawerWidth,
-          flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: drawerWidth,
-            boxSizing: "border-box",
-          },
-        }}
-        variant="persistent"
-        anchor="left"
-        open={open}
-      >
-        <DrawerHeader>
-          <IconButton onClick={handleDrawerClose}>
-            {theme.direction === "ltr" ? (
-              <ChevronLeftIcon />
-            ) : (
-              <ChevronRightIcon />
-            )}
-          </IconButton>
-        </DrawerHeader>
-        <Divider />
-
-        <List>
-          {menuJson && logbookReports === null && renderTree(menuJson)}
-        </List>
-        <List>
-          {logbookReports && (
-            <Button
-              onClick={() => {
-                setLogbookReports(null);
-              }}
-            >
-              <i class="fa fa-arrow-left" aria-hidden="true"></i>
-            </Button>
+          boxSizing: "border-box",
+        },
+      }}
+      variant="persistent"
+      anchor="left"
+      open={open}
+    >
+      <DrawerHeader>
+        {/* // Drawer close button with conditional icon based on direction */}
+        <IconButton onClick={handleDrawerClose}>
+          {theme.direction === "ltr" ? (
+            <ChevronLeftIcon />
+          ) : (
+            <ChevronRightIcon />
           )}
-          {logbookReports &&
-            logbookReports.map((itemLogbook, itemindex) => {
-              const params = new URLSearchParams(location.search); // Parse the query string
-              const selectedReport = params.get("selectedReport");
-              const isSelected = selectedReport === itemLogbook.label;
-              return (
-                <ListItem
-                  sx={{
-                    borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-                    background: isSelected ? "#e9eff7" : "inherit",
-                  }}
-                >
-                  <Tooltip placement="right" title={itemLogbook.label}>
-                    <ListItemButton
-                      key={itemindex}
+        </IconButton>
+      </DrawerHeader>
+      <Divider />
+      {/* // List of menu items with conditional rendering based on 'menuJson' and 'logbookReports' states */}
+      <List>
+        {menuJson && logbookReports === null && renderTree(menuJson)}
+      </List>
+      <List>
+        {logbookReports && (
+          <Button
+            onClick={() => {
+              setLogbookReports(null);
+            }}
+          >
+            <i class="fa fa-arrow-left" aria-hidden="true"></i>
+          </Button>
+        )}
+        {logbookReports &&
+          logbookReports.map((itemLogbook, itemindex) => {
+            const params = new URLSearchParams(location.search); // Parse the query string
+            const selectedReport = params.get("selectedReport");
+            const isSelected = selectedReport === itemLogbook.label;
+            return (
+              <ListItem
+                sx={{
+                  borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+                  background: isSelected ? "#e9eff7" : "inherit",
+                }}
+              >
+                <Tooltip placement="right" title={itemLogbook.label}>
+                  <ListItemButton
+                    key={itemindex}
+                    sx={{
+                      minHeight: 48,
+                      justifyContent: open ? "initial" : "center",
+                      color: isSelected ? "#4097FF" : "",
+                      marginLeft: isSelected ? "-5px" : "",
+                    }}
+                    onClick={() =>
+                      handleLinkClick(itemLogbook.path, itemLogbook.label)
+                    }
+                  >
+                    <ListItemIcon
                       sx={{
-                        minHeight: 48,
-                        justifyContent: open ? "initial" : "center",
+                        minWidth: 0,
+                        mr: open ? 3 : "auto",
+                        justifyContent: "center",
+                        alignItems: "center",
                         color: isSelected ? "#4097FF" : "",
-                        marginLeft: isSelected ? "-5px" : "",
                       }}
-                      onClick={() =>
-                        handleLinkClick(itemLogbook.path, itemLogbook.label)
-                      }
                     >
-                      <ListItemIcon
-                        sx={{
-                          minWidth: 0,
-                          mr: open ? 3 : "auto",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          color: isSelected ? "#4097FF" : "",
-                        }}
-                      >
-                        <FontAwesomeIcon icon="fa-solid fa-file-lines" />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={itemLogbook.label}
-                        sx={{ opacity: open ? 1 : 0 }}
-                      />
-                    </ListItemButton>
-                  </Tooltip>
-                </ListItem>
-              );
-            })}
-        </List>
-        <div>
-          <Divider />
+                      <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                    </ListItemIcon>
+                    <ListItemText
+ primary={itemLogbook.label}
+                      sx={{ opacity: open ? 1 : 0 }}
+                    />
+                  </ListItemButton>
+                </Tooltip>
+              </ListItem>
+            );
+          })}
+      </List>
+      <div>
+        <Divider />
        
-        </div>
-      </Drawer>
-      <Main open={open} sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
-        <DrawerHeader />
-      </Main>
-    </Box>
-  );
+      </div>
+    </Drawer>
+    {/* // Main content area with conditional padding based on mobile device */}
+    <Main open={open} sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
+      <DrawerHeader />
+    </Main>
+  </Box>
+);
 }

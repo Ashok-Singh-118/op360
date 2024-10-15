@@ -54,8 +54,9 @@ import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
-import { getAllTaskByTenantId } from "../Task/TaskAPI"
+import { getAllTaskByTenantId } from "../Task/TaskAPI";
 
+//Env variables to fetch tenantid and userid from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
 const REACT_APP_USERID = process.env.REACT_APP_USERID;
 
@@ -130,31 +131,38 @@ const Drawer = styled(MuiDrawer, {
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const navigate = useNavigate();
-  const [open, setOpen] = React.useState(false);
-  const [menuJson, SetMenuJson] = React.useState([]);
-  const [openedChild, setOpenedChild] = React.useState([]);
-  const user = sessionStorage.getItem(REACT_APP_USERID);
-  const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-  const tenantId = decryptTokenId(tenant);
-  const userid = decryptTokenId(user);
-  const [menuShow, setMenuShow] = React.useState(true);
-  const [newCurrentUser, setnewCurrentUser] = React.useState("");
-  const [logbookReports, setLogbookReports] = React.useState(null);
-  const [allReportsLength, setAllReportsLength] = React.useState(0);
-  const [performerBadge, setPerformerBadge] = React.useState(0);
-  const [assignerBadge, setAssignerBadge] = React.useState(0);
-  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0);
-  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0);
-  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0);
 
-  const alReportsSize = async () => {
+  const navigate = useNavigate(); //React hook to navigate to a path
+  const [open, setOpen] = React.useState(false); //State to open the sidebar
+  const [menuJson, SetMenuJson] = React.useState([]); //state to hold the information of the menubar
+  const [openedChild, setOpenedChild] = React.useState([]); //state to open a child in the menubar
+  const user = sessionStorage.getItem(REACT_APP_USERID); //constant to hold encrypted userid from session storage
+  const tenant = sessionStorage.getItem(REACT_APP_TENANTID); //constant to hold encrypted tenant from session storage
+  const tenantId = decryptTokenId(tenant); //decrypt tenant
+  const userid = decryptTokenId(user); //decrypt user
+  const [menuShow, setMenuShow] = React.useState(true); //state to show menu in expanded mode
+  const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
+  const [logbookReports, setLogbookReports] = React.useState(null); //state to hold all logbook reports of the current user
+  const [allReportsLength, setAllReportsLength] = React.useState(0); //state to hold  the number of logbook reports of the current user
+  const [performerBadge, setPerformerBadge] = React.useState(0); //state to show the number of activities to be performed by the user
+  const [assignerBadge, setAssignerBadge] = React.useState(0); //state to show the number of jobs assigned by the user
+  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
+  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
+  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
+
+  /*
+   * function to set the length of all  reports of the current user
+   */
+  const allReportsSize = async () => {
     const allReports = await allLogbookReportsApi(userid);
     setAllReportsLength(allReports?.length);
   };
+  /*
+   * function to get the number of tasks to be reviewed by the user
+   */
   const taskreviewcount = async () => {
-    const data = await getAllTaskByTenantId();
-    
+    const data = await getAllTaskByTenantId(); //function to fetch all tasks based on tenant
+
     const filteredTask =
       data && data.length > 0
         ? data.filter(
@@ -164,22 +172,23 @@ export default function MiniDrawer({ children }) {
               task.status === "Pending"
           )
         : [];
+    //Filter the fetched data based on reviewer
+    const tasksToReviewCount = filteredTask.length; //Find the length of tasks to be reviewed
 
-    const tasksToReviewCount = filteredTask.length;
-  
-
-  
-    setTaskReviewerBadge(tasksToReviewCount);
+    setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
   };
-  
 
-
+  /**
+   * Function to find the the number of activities to be
+   * reviewed by the user
+   */
   const activityreviewercount = async () => {
-    const details = await getActivitiesToReview(userid);
+    const details = await getActivitiesToReview(userid); //function which returns the jobs whose activities are to be reviewed
     let actcount = 0;
     details?.data?.map((job) => {
       actcount = actcount + job?.task?.activityList?.length;
-    });
+    }); //Itereate  over the jobs and find the total number of activities to be reviewed
+
     setActivityReviewerBadge(actcount);
   };
   const jobreviewercount = async () => {
@@ -190,8 +199,9 @@ export default function MiniDrawer({ children }) {
   };
   //UseEffects
   React.useEffect(() => {
+    //Functions called in useeffects
     fetchData();
-    alReportsSize();
+    allReportsSize();
     fetchActivitiesCount();
     fetchJobsCount();
     taskreviewcount();
@@ -202,7 +212,7 @@ export default function MiniDrawer({ children }) {
   // React.useEffect(() => {
   //   const interval = setInterval(() => {
   //     fetchData();
-  //   alReportsSize();
+  //   allReportsSize();
   //   fetchActivitiesCount();
   //   fetchJobsCount();
   //   taskreviewcount();
@@ -214,11 +224,15 @@ export default function MiniDrawer({ children }) {
   // }, []);
 
   //Functions
+
+  /**
+   *
+   * Function to fetch user details of current user
+   */
   const fetchUserDetailsByUserId = async () => {
     // const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
-    const userid = getCurrentUser();
-    console.log("userid", userid);
-    const userdetails = await getUserDetailsByUserID(userid);
+    const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
+    const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
     if (!userdetails) {
       console.error("No data returned from getUserDetailsByUserID.");
       return null;
@@ -229,35 +243,41 @@ export default function MiniDrawer({ children }) {
       sessionStorage.clear(); // Clear the sessionStorage information
       navigate("/"); // Navigate to the '/' page if currentuser is undefined
     } else {
-      setnewCurrentUser(currentuser);
+      setnewCurrentUser(currentuser); //set username of the current user
     }
   };
-  const fetchPerformerGroupAndDept = async () => {
+  //Fetch user's group based on current user
+  const fetchUserGroup = async () => {
+    //Find encrypted current user from session storage and then decrypt it
     const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
-    const performer = decryptTokenId(user);
+    const performer = decryptTokenId(user); //
     const responsedata = await getUserDetailsByUserID(performer);
     if (!responsedata) {
       console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
-    const responseUserGroupName = responsedata.group;
+    const responseUserGroupName = responsedata.group; //Find the groups with which the user is associated with
 
     let groups = "";
     responseUserGroupName.forEach((group) => {
       groups += group.groupName + ","; // Concatenate group names with a comma
     });
     // let groups = responseUserGroupName?.data;
-    let userGroupDeptList = performer?.concat(
+    let userGroupList = performer?.concat(
       ",",
 
       groups
     );
-    return userGroupDeptList;
+    return userGroupList;
   };
+  /**
+   * Function to set the number of activities to be performed by a user
+   */
   const fetchActivitiesCount = async () => {
-    const performerlist = await fetchPerformerGroupAndDept();
-    const jobdetails = await fetchJobs(performerlist);
+    const performerGrouplist = await fetchUserGroup(); //Fetch the groups with which the user is associated
+    const jobdetails = await fetchJobs(performerGrouplist); //Fetch  the job details based on the user and his/her groups
+
     let activitycount = 0;
     jobdetails?.data?.map(
       (job) => (activitycount = activitycount + job?.task?.activityList?.length)
@@ -265,10 +285,14 @@ export default function MiniDrawer({ children }) {
     setPerformerBadge(activitycount);
   };
   const fetchJobsCount = async () => {
-    const jobcount = await getNotStartedJobsCount();
+    const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
     setAssignerBadge(jobcount);
   };
-  const fetchData = async (role) => {
+  /**
+   *
+   * Function to set data for the menubar
+   */
+  const fetchData = async () => {
     try {
       // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
       //   method: "GET",
@@ -276,20 +300,24 @@ export default function MiniDrawer({ children }) {
       //     "Content-Type": "application/json",
       //   },
       // });
-      const menuData = await getMenuDetails();
+      const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
 
-      SetMenuJson(menuData.items);
+      SetMenuJson(menuData.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
+  // Function to handle link click
   const handleLinkClick = async (path, label) => {
     if (label !== "Reports") {
+      //If the  label is not reports then it will navigate to the respective page
+
       navigate(path);
       setMenuShow(true);
       setOpen(false);
     } else {
-      const allreports = await allLogbookReportsApi(userid);
+      //Else it will render the reports of the current user
+      const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
       const allreportsize = allreports;
       //setAllReportsLength(allreports.size());
       setLogbookReports(
@@ -300,6 +328,7 @@ export default function MiniDrawer({ children }) {
       );
     }
   };
+  // Function to convert name to initials
   const convertToInitials = (name) => {
     const parts = name.split(" ");
     if (parts.length >= 2) {
@@ -314,26 +343,36 @@ export default function MiniDrawer({ children }) {
   };
   const location = useLocation();
   console.log("isMobile", isMobile);
-
+  // Function to render a tree of list items
   const renderTree = (items) => {
+    // Map over each item in the items array
     return items.map((item, index) => {
+      // Determine if the current item is selected based on the location pathname
       const isSelected = location.pathname === item.path;
+
+      // Return a React Fragment with a unique key
       return (
         <React.Fragment key={index}>
+          {/* // Render a ListItem component */}
           <ListItem
+            // Apply styles based on whether the item is selected
             sx={{
               borderLeft: isSelected ? " 5px solid #4097FF" : "none",
               background: isSelected ? "#e9eff7" : "inherit",
             }}
+            // Add a class name for styling
             className="menuTree scrollBarHide"
           >
+            {/* // Check if the item has child items */}
             {Array.isArray(item.items) &&
+              // Check if the openedChild array is not empty and if it contains the current item
               (openedChild.length !== 0 &&
               openedChild.some(
                 (currentitem) =>
                   currentitem.label === item.label &&
                   currentitem.parent === item.parent
               ) ? (
+                // If the item is already opened, render a button to close it
                 <ListItemButton
                   onClick={() => {
                     setOpenedChild([]);
@@ -342,6 +381,7 @@ export default function MiniDrawer({ children }) {
                   <ExpandLess />
                 </ListItemButton>
               ) : (
+                // If the item is not opened, render a button to open it
                 <ListItemButton
                   onClick={() => {
                     setOpenedChild([...openedChild, item]);
@@ -350,7 +390,9 @@ export default function MiniDrawer({ children }) {
                   <ExpandMore />
                 </ListItemButton>
               ))}
+            {/* // Render a tooltip with the item label */}
             <Tooltip placement="right" title={item.label}>
+              {/* // Render a ListItemButton with a custom style */}
               <ListItemButton
                 sx={{
                   minHeight: 48,
@@ -358,9 +400,12 @@ export default function MiniDrawer({ children }) {
                   color: isSelected ? "#4097FF" : "",
                   marginLeft: isSelected ? "-5px" : "",
                 }}
+                // Handle click event to navigate to the item's path
                 onClick={() => handleLinkClick(item.path, item.label)}
               >
+                {/* // Check if the item has a logo */}
                 {item.logo && (
+                  // Render a ListItemIcon with a custom style
                   <ListItemIcon
                     sx={{
                       minWidth: 0,
@@ -370,6 +415,7 @@ export default function MiniDrawer({ children }) {
                       color: isSelected ? "#4097FF" : "",
                     }}
                   >
+                    {/* // Render a FontAwesomeIcon with a badge based on the item label */}
                     {item.label === "Performer" ? (
                       <MuiBadge badgeContent={performerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
@@ -398,10 +444,10 @@ export default function MiniDrawer({ children }) {
                     )}
                   </ListItemIcon>
                 )}
-
-                {/* "Use this section if you want the badge icon to appear on the right side of the text */}
+                {/* // Render a ListItemText with a custom style */}
                 <ListItemText
                   primary={
+                    // Check if the item label is one of the special cases
                     item.label === "Performer-notUsed" ? (
                       <div
                         style={{
@@ -437,7 +483,7 @@ export default function MiniDrawer({ children }) {
                             height: "1.1rem",
                             lineHeight: "1.1rem",
                           }}
-                          size="normal"
+                          size="normal "
                           severity="info"
                           value={assignerBadge}
                         ></Badge>
@@ -490,7 +536,9 @@ export default function MiniDrawer({ children }) {
                 />
               </ListItemButton>
             </Tooltip>
+            {/* // Check if the item has child items */}
             {Array.isArray(item.items) ? (
+              // Render a Collapse component with a custom style
               <Collapse
                 in={openedChild.some(
                   (currentitem) =>
@@ -500,7 +548,9 @@ export default function MiniDrawer({ children }) {
                 timeout="auto"
                 unmountOnExit
               >
+                {/* // Render a Container component with a custom style */}
                 <Container style={{ marginTop: "220px" }}>
+                  {/* // Render a List component with the child items */}
                   <List>{renderTree(item.items)}</List>
                 </Container>
               </Collapse>
@@ -510,34 +560,42 @@ export default function MiniDrawer({ children }) {
       );
     });
   };
-
+  //Function to expand the sidebar
   const handleDrawerOpen = () => {
     setOpen(true);
     setMenuShow(false);
   };
 
+  //Function to contract the sidebar
   const handleDrawerClose = () => {
     setMenuShow(true);
     setOpen(false);
     setOpenedChild([]);
   };
 
+  //Function to logout
   const handleLogout = () => {
     logout();
   };
 
+  // Return the JSX component
   return (
     <>
+      {/* Outer container with custom styles */}
       <Box sx={{ marginTop: isMobile ? "0" : "-45px", zIndex: "300" }}>
+        {/* Material-UI CSS baseline */}
         <CssBaseline />
 
+        {/* Fixed app bar with custom styles */}
         <AppBar
           position="fixed"
           open={open}
           sx={{ zIndex: 500, background: "none", boxShadow: "none" }}
         >
+          {/* Mobile toolbar */}
           {isMobile && (
             <Toolbar>
+              {/* Menu icon button */}
               <IconButton
                 color="inherit"
                 aria-label="open drawer"
@@ -546,6 +604,7 @@ export default function MiniDrawer({ children }) {
               >
                 <MenuIcon />
               </IconButton>
+              {/* App title */}
               <Typography
                 variant="h6"
                 sx={{ fontSize: "0.8rem" }}
@@ -557,8 +616,11 @@ export default function MiniDrawer({ children }) {
             </Toolbar>
           )}
         </AppBar>
+
+        {/* Drawer component */}
         {isMobile || (
           <Drawer variant="permanent" open={open} className="muiMeunuBarZIndex">
+            {/* Fixed section at the top of the drawer */}
             <div
               className="fixedSection"
               style={{
@@ -569,8 +631,10 @@ export default function MiniDrawer({ children }) {
                 zIndex: "+1",
               }}
             >
+              {/* Drawer header with menu icon and close icon */}
               <DrawerHeader variant="permanent">
                 <>
+                  {/* Menu icon button */}
                   <IconButton
                     color="inherit"
                     aria-label="open drawer"
@@ -585,6 +649,7 @@ export default function MiniDrawer({ children }) {
                     {menuShow && <MenuIcon />}
                   </IconButton>
                 </>
+                {/* Close icon */}
                 {!menuShow && (
                   <IconButton onClick={handleDrawerClose}>
                     {theme.direction === "rtl" ? (
@@ -595,13 +660,18 @@ export default function MiniDrawer({ children }) {
                   </IconButton>
                 )}
               </DrawerHeader>
+              {/* Divider */}
               <Divider />
             </div>
+
+            {/* Navigation menu list */}
             <List>
               {menuJson && logbookReports === null && renderTree(menuJson)}
             </List>
-            {/* Rendering of Logbook reports */}
+
+            {/* Logbook reports list */}
             <List>
+              {/* Back button */}
               {logbookReports && (
                 <Button
                   onClick={() => {
@@ -611,6 +681,7 @@ export default function MiniDrawer({ children }) {
                   <i class="fa fa-arrow-left" aria-hidden="true"></i>
                 </Button>
               )}
+              {/* Logbook report items */}
               {logbookReports &&
                 logbookReports.map((itemLogbook, itemindex) => {
                   const params = new URLSearchParams(location.search); // Parse the query string
@@ -623,7 +694,9 @@ export default function MiniDrawer({ children }) {
                         background: isSelected ? "#e9eff7" : "inherit",
                       }}
                     >
+                      {/* Tooltip with report label */}
                       <Tooltip placement="right" title={itemLogbook.label}>
+                        {/* Report item button */}
                         <ListItemButton
                           key={itemindex}
                           sx={{
@@ -636,6 +709,7 @@ export default function MiniDrawer({ children }) {
                             handleLinkClick(itemLogbook.path, itemLogbook.label)
                           }
                         >
+                          {/* Report icon */}
                           <ListItemIcon
                             sx={{
                               minWidth: 0,
@@ -647,6 +721,7 @@ export default function MiniDrawer({ children }) {
                           >
                             <FontAwesomeIcon icon="fa-solid fa-file-lines" />
                           </ListItemIcon>
+                          {/* Report label */}
                           <ListItemText
                             primary={itemLogbook.label}
                             sx={{ opacity: open ? 1 : 0 }}
@@ -657,7 +732,11 @@ export default function MiniDrawer({ children }) {
                   );
                 })}
             </List>
+
+            {/* Divider */}
             <Divider />
+
+            {/* Fixed section at the bottom of the drawer */}
             <div
               className="fixedSection"
               style={{
@@ -668,29 +747,18 @@ export default function MiniDrawer({ children }) {
                 zIndex: "+1",
               }}
             >
-              {/* <DrawerHeader variant="permanent">
-              <Avatar>H</Avatar>
+              {/* User profile and logout button */}
               <div>
-                <Tooltip title="Logout" position="right">
-                  <LogoutIcon
-                    sx={{ marginRight: "0.4rem" }}
-                    fontSize="small"
-                    onClick={() => {
-                      handleLogout();
-                      navigate("/");
-                    }}
-                  />
-                </Tooltip>
-              </div>
-            </DrawerHeader> */}
-              <div>
+                {/* Divider */}
                 <Divider />
+                {/* User profile button */}
                 <ListItemButton
                   sx={{
                     minHeight: 48,
                     justifyContent: open ? "initial" : "center",
                   }}
                 >
+                  {/* User avatar */}
                   <ListItemIcon
                     sx={{
                       minWidth: 0,
@@ -713,6 +781,7 @@ export default function MiniDrawer({ children }) {
                       </Avatar>
                     </Tooltip>
                   </ListItemIcon>
+                  {/* Logout button */}
                   <ListItemText
                     sx={{
                       opacity: open ? 1 : 0,
@@ -736,16 +805,6 @@ export default function MiniDrawer({ children }) {
                         >
                           Logout
                         </Button>
-                        {/* <Tooltip title="Logout" position="right">
-                        <LogoutIcon
-                          sx={{ marginRight: "0.4rem" }}
-                          fontSize="small"
-                          onClick={() => {
-                            handleLogout();
-                            navigate("/");
-                          }}
-                        />
-                      </Tooltip> */}
                       </>
                     }
                   />
@@ -754,9 +813,14 @@ export default function MiniDrawer({ children }) {
             </div>
           </Drawer>
         )}
+        {/* Mobile menubar */}
         {isMobile && <MobileMenubar />}
+
+        {/* Main content area */}
         <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
+          {/* Drawer header */}
           <DrawerHeader />
+          {/* Child components */}
           {children}
         </Box>
       </Box>
