@@ -1,152 +1,223 @@
+// Import the axios library for making HTTP requests
 import axios from "axios";
+
+// Import the decryptTokenId function from the AuthService helper module
 import { decryptTokenId } from "../helper/AuthService";
 
-const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
-const REACT_APP_USERID = process.env.REACT_APP_USERID;
+// Define environment variables for tenant ID, user ID, task API, job API, and user module
+const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID environment variable
+const REACT_APP_USERID = process.env.REACT_APP_USERID; // User ID environment variable
+const REACT_APP_TASKAPI = process.env.REACT_APP_TASKAPI; // Task API environment variable
+const REACT_APP_JOBAPI = process.env.REACT_APP_JOBAPI; // Job API environment variable
+const REACT_APP_USERMODULE = process.env.REACT_APP_USERMODULE; // User module environment variable
 
-const REACT_APP_TASKAPI=process.env.REACT_APP_TASKAPI
-const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
-const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
-
-
+// Export an async function to get the last 10 job details for a given user list
 export async function getLast10JobDetails(userlist) {
   try {
+    // Get the tenant ID from session storage
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    
+    // Decrypt the tenant ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
 
-    // const performer=sessionStorage.getItem("username")
+    // Make a GET request to the job API to retrieve the last 10 job details
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/lasttenjobs/${tenantid}/${userlist}`,
-
       {
+        // Set the headers for the request
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json", // Set the content type to JSON
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
 
+    // Return the response data
     return response.data;
   } catch (error) {
+    // Log any errors that occur during the request
     console.error("Error in getLast10JobDetails", error);
   }
 }
+
+// Export an async function to get the performer stats for a given user list
 export async function getPerformerStats(userlist) {
   try {
+    // Get the tenant ID from session storage
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    
+    // Decrypt the tenant ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
+
+    // Make a GET request to the job API to retrieve the performer stats
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/performerstats/${tenantid}/${userlist}`,
-
       {
+        // Set the headers for the request
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json", // Set the content type to JSON
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
 
+    // Return the response data
     return response.data;
   } catch (error) {
+    // Log any errors that occur during the request
     console.error("Error in getuserbyuseridandtenantid", error);
   }
 }
 
+// Export an async function to fetch jobs for a given user list
 export async function fetchJobs(userlist) {
   try {
+    // Get the tenant ID from session storage
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    
+    // Get the user ID from session storage
     const user = sessionStorage.getItem(REACT_APP_USERID);
+    
+    // Decrypt the tenant ID and user ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
-    console.log(`${REACT_APP_JOBAPI}/jobperform/joblistperformerlist/${tenantid}/${userlist}`)
+
+    // Log the URL for the request
+    console.log(`${REACT_APP_JOBAPI}/jobperform/joblistperformerlist/${tenantid}/${userlist}`);
+
+    // Make a GET request to the job API to retrieve the jobs
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/${tenantid}/${userlist}`,
       {
+        // Set the headers for the request
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          "Content-Type": "application/json", // Set the content type to JSON
         },
       }
     );
+
+    // Return the response
     return response;
   } catch (error) {
+    // Log any errors that occur during the request
     console.error("Error in fetchJobs:", fetchJobs);
   }
 }
+
+// Export an async function to update a job and activity
 export async function updateJobAndActivity(job) {
   try {
-    console.log("Update job activity",job)
+    // Log the job being updated
+    console.log("Update job activity", job);
+
+    // Get the tenant ID from session storage
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    
+    // Get the user ID from session storage
     const user = sessionStorage.getItem(REACT_APP_USERID);
+    
+    // Decrypt the tenant ID and user ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
+
+    // Make a PUT request to the job API to update the job and activity
     const response = await axios.put(
       `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}/${job.task.taskId}`,
       job,
       {
+        // Set the headers for the request
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json", // Set the content type to JSON
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
-    console.log("Updated successfully")
+
+    // Log a success message
+    console.log("Updated successfully");
+
+    // Return the response
     return response;
   } catch (error) {
+    // Log any errors that occur during the request
     console.error("Error in updateJobandActivity:", error);
   }
 }
 
+// Export an async function to update the activity status
 export async function updateActivityStatus(job) {
   try {
+    // Make a PUT request to the job API to update the activity status
     const response = await axios.put(
       `${REACT_APP_JOBAPI}/jobperform/updateactivitystatus`,
       job,
       {
+        // Set the headers for the request
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json", // Set the content type to JSON
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
+
+    // Return the response
     return response;
   } catch (error) {
+    // Log any errors that occur during the request
     console.error("Error in updateActivityStatus:", error);
   }
 }
-export async function getJobDetailsBasedOnJobId (jobid,tenantid)  {
+
+// Export an async function to get job details based on the job ID
+export async function getJobDetailsBasedOnJobId(jobid, tenantid) {
   try {
+    // Make a GET request to the job API to retrieve the job details
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/getJobDetailsBasedOnJobId/${jobid}/${tenantid}`,
       {
+        // Set the headers for the request
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          "Content-Type": "application/json", // Set the content type to JSON
         },
       }
     );
-    return response.data
+
+    // Return the response data
+    return response.data;
   } catch (error) {
+    // Log any errors that occur during the request
     console.log(error);
   }
-};
+}
 
+// Export an async function to update enforced activities details
 export async function updateEnforcedActivitiesDetails() {
+  // Get the tenant ID from session storage
   const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+  
+  // Decrypt the tenant ID using the decryptTokenId function
   const tenantid = decryptTokenId(tenant);
+
   try {
+    // Make a PUT request to the job API to update the enforced activities details
     const response = await axios.put(
       `${REACT_APP_JOBAPI}/jobperform/updateEnforcedActivitiesDetails/${tenantid}`,
       {}, // Request body is empty if there's no data to send
       {
+        // Set the headers for the request
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          "Content-Type": "application/json", // Set the content type to JSON
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
+
+    // Return the response
     return response;
   } catch (error) {
+    // Log any errors that occur during the request
     console.error("Error in updateEnforcedActivitiesDetails:", error);
     throw error; // Optionally rethrow the error if you want to handle it further up the call stack
   }
