@@ -144,7 +144,7 @@ export default function ReportConfigurator() {
     fetchData(); // Call the fetchData function to get the form info.
     fetchUser(); // Get the list of users.
     fetchUserWiseReport(); // Get reports based on the user.
-  }, [form]); // This runs once when the component loads.
+  }, []); // This runs once when the component loads.
 
   useEffect(() => {
     // This runs when we change the users we want to share the report with.
