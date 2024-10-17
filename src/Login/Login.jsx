@@ -34,92 +34,75 @@ import {
 // - Dialog: A modal window component for user interactions.
 // - DialogActions, DialogContent, DialogContentText, DialogTitle: Subcomponents of Dialog used to manage the content, title, and actions inside the dialog box.
 
-import loginImage from "../Image/bg-login.png";
-// Importing the login background image used for visual elements.
+import loginImage from "../Image/bg-login.png"; // Importing the login background image used for visual elements.
 
-import Operations360logo from "../Image/logo.png";
-// Importing the logo of the application to be displayed on the login page.
+import Operations360logo from "../Image/logo.png"; // Importing the logo of the application to be displayed on the login page.
 
-import { useState } from "react";
-// Importing 'useState' hook from React to manage component-level state variables.
+import { useState } from "react"; // Importing 'useState' hook from React to manage component-level state variables.
 
-import { decryptTokenId, login } from "../helper/AuthService";
 // Importing helper functions from an external AuthService file:
-// - decryptTokenId: A function to decrypt stored tokens, used to pre-fill login data.
-// - login: Function to handle the actual login process by interacting with backend APIs.
-
-import { useLocation, useNavigate } from "react-router-dom";
-// Importing hooks from 'react-router-dom' for navigation and working with routes:
-// - useLocation: Allows access to the current URL and query parameters.
-// - useNavigate: Used to navigate programmatically to different routes in the application.
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-// Importing 'FontAwesomeIcon' component for using FontAwesome icons in the UI.
-
-import { useTheme } from "@mui/material/styles";
-// Importing 'useTheme' from Material UI to access the theme object for responsive design and custom styling.
-
-import useMediaQuery from "@mui/material/useMediaQuery";
-// Importing 'useMediaQuery' to create media queries in the component, often used for responsive design (e.g., checking if the screen is mobile-sized).
-
 import {
-  changeUserPassword,
-  fetchAllPageDetails,
-  updateLastLogin,
-} from "../UserModuleUpdated/UsermoduleApi";
+  decryptTokenId, // - decryptTokenId: A function to decrypt stored tokens, used to pre-fill login data.
+  login, // - login: Function to handle the actual login process by interacting with backend APIs.
+} from "../helper/AuthService";
+
+// Importing hooks from 'react-router-dom' for navigation and working with routes:
+import {
+  useLocation, // - useLocation: Allows access to the current URL and query parameters.
+  useNavigate, // - useNavigate: Used to navigate programmatically to different routes in the application.
+} from "react-router-dom";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"; // Importing 'FontAwesomeIcon' component for using FontAwesome icons in the UI.
+
+import { useTheme } from "@mui/material/styles"; // Importing 'useTheme' from Material UI to access the theme object for responsive design and custom styling.
+
+import useMediaQuery from "@mui/material/useMediaQuery"; // Importing 'useMediaQuery' to create media queries in the component, often used for responsive design (e.g., checking if the screen is mobile-sized).
+
 // Importing functions from the UserModule API:
-// - changeUserPassword: Function to change the user’s password, called when the password is expired or during the first login.
-// - fetchAllPageDetails: Used to fetch all available pages to route the user to the correct home page after login.
-// - updateLastLogin: Updates the last login time of the user after a successful login.
+import {
+  changeUserPassword, // - changeUserPassword: Function to change the user’s password, called when the password is expired or during the first login.
+  fetchAllPageDetails, // - fetchAllPageDetails: Used to fetch all available pages to route the user to the correct home page after login.
+  updateLastLogin, // - updateLastLogin: Updates the last login time of the user after a successful login.
+} from "../UserModuleUpdated/UsermoduleApi";
 
-import { InputText } from "primereact/inputtext";
-// Importing 'InputText' from PrimeReact library, used for input fields like passwords.
+import { InputText } from "primereact/inputtext"; // Importing 'InputText' from PrimeReact library, used for input fields like passwords.
 
-import { RotatingLines } from "react-loader-spinner";
-// Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
+import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
 
 // This component handles user login for the application
 function Login() {
-  // These state variables hold values for username, password, snackbar notifications, loading, etc.
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [snackbarSeverity, setsnackbarSeverity] = useState("");
+  const [username, setUsername] = useState(""); // This username state variable holds username of the user
+  const [password, setPassword] = useState(""); // This password state variable holds password of the user
+  const [snackbarSeverity, setsnackbarSeverity] = useState(""); // snackbarSeverity state variable holds the Severity of a snackbar (success, error, info etc.)
   const [open, setOpen] = useState(false); // Manages whether the snackbar is visible
-  const [snackbarText, setSnackbarText] = useState("");
+  const [snackbarText, setSnackbarText] = useState(""); // this state variable shows the text of snackbar
   const [loading, setLoading] = useState(false); // Shows loading spinner when login is in progress
   const [changePasswordDialogOpen, setChangePasswordDialogOpen] =
     useState(false); // Manages password change dialog visibility
   const navigate = useNavigate(); // Helps navigate to different pages
 
-  // Holds the currently logged-in user's data
-  const [loggedInUser, setLoggedInUser] = useState(null);
+  const [loggedInUser, setLoggedInUser] = useState(null); // Holds the information of a currently logged-in user
+
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
 
-  // Custom hooks to detect theme and check if it's mobile screen size
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const theme = useTheme(); // detect the theme
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // using theme to detect the screen resolution
 
-  // Get URL parameters (like tenant ID) from the page location
+  // Get URL parameters (like tenantId) from the page location
   const location = useLocation();
   const urlParams = new URLSearchParams(location.search);
 
   // useEffect runs when the component mounts, checking for tenant ID and session data
   useEffect(() => {
-    const tenantId = urlParams.get("tenant");
-    if (tenantId) {
-      console.log("tenant : ", tenantId); // Logs the tenant ID if it exists
-    } else {
-      console.error("Tenant ID not found in URL"); // Error if no tenant ID
-    }
-    // If the session storage has a password, decrypt it to pre-fill username and password fields
+    // check If the session storage has a password, decrypt it to pre-fill username and password fields of the login form
     if (sessionStorage.getItem(process.env.REACT_APP_PASSWORD)) {
       setUsername(
         decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID))
-      );
+      ); // setting the username
       setPassword(
         decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
-      );
+      ); //setting the password
     }
   }, [location.search]); // Only re-run the effect when the search string changes
 
@@ -136,7 +119,7 @@ function Login() {
     setOpen(false);
   };
 
-  // Handles the login process when the user submits the login form
+  // Handles the login process when the user hits the login button
   const handleLogin = async (username, password, tenantId) => {
     if (!username || !password) {
       // If username or password is empty, show an error notification
@@ -158,6 +141,8 @@ function Login() {
         sessionStorage.getItem("token") !== null &&
         sessionStorage.getItem("token") !== ""
       ) {
+        //check if the token is not empty
+
         token = sessionStorage.getItem("token"); // Get the session token
 
         // Check if the password is expired or if this is the user's first login
@@ -306,68 +291,84 @@ function Login() {
     </Dialog>
   );
 
-  // Renders the login page with a card layout
+  // The main component that returns a login form layout
   return (
+    // A container with a maximum width of "lg" and no padding
     <Container maxWidth="lg" sx={{ padding: "0" }}>
       <Box>
+        {/* A box that centers the login form in the middle of the screen */}
         <Box
           sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: isMobile ? "90%" : "55rem",
+            position: "absolute", // Makes the box position absolute to the screen
+            top: "50%", // Moves the box halfway down the screen
+            left: "50%", // Moves the box halfway across the screen
+            transform: "translate(-50%, -50%)", // Centers the box perfectly
+            width: isMobile ? "90%" : "55rem", // Sets the width based on whether it's on mobile or not
           }}
         >
+          {/* A grid layout to arrange items horizontally */}
           <Grid
             container
             sx={{
-              background: "white",
-              boxShadow: 6,
+              background: "white", // Sets the background color to white
+              boxShadow: 6, // Adds a shadow around the grid
             }}
-            spacing={0}
+            spacing={0} // No space between grid items
           >
+            {/* First half of the grid - the login form */}
             <Grid item xs={12} sm={6}>
+              {/* A card to hold the form */}
               <Card sx={{ boxShadow: 0, p: 3 }}>
+                {" "}
+                {/* No shadow on this card and padding of 3 */}
+                {/* Another grid inside the card for aligning content */}
                 <Grid container>
+                  {/* The company logo at the top */}
                   <Grid sx={{ mb: 0.5, mt: 2 }} item xs={12}>
                     <img
                       style={{ width: "40px", height: "40px" }}
-                      src={Operations360logo}
-                      alt=""
+                      src={Operations360logo} // Source of the company logo
+                      alt="" // No alternate text
                     />
                   </Grid>
+
+                  {/* Welcome text */}
                   <Grid
-                    sx={{ display: "grid", alignItems: "center" }}
+                    sx={{ display: "grid", alignItems: "center" }} // Centers the text
                     item
                     xs={12}
                   >
                     <Typography variant="h6" gutterBottom>
-                      Welcome to Operations360™
+                      Welcome to Operations360™ {/* The title text */}
                     </Typography>
                   </Grid>
                 </Grid>
+                {/* The login form */}
                 <form>
+                  {/* Input field for entering the email */}
                   <TextField
-                    fullWidth
-                    label="Email"
-                    variant="outlined"
-                    margin="normal"
-                    size="small"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    fullWidth // Makes the input take the full width
+                    label="Email" // The label above the input
+                    variant="outlined" // Adds a border around the input
+                    margin="normal" // Normal margin between the label and the input
+                    size="small" // Smaller input size
+                    value={username} // Binds to the username state
+                    onChange={(e) => setUsername(e.target.value)} // Updates username when typing
                   />
+
+                  {/* Input field for entering the password */}
                   <TextField
                     fullWidth
-                    label="Password"
-                    type="password"
+                    label="Password" // The label above the input
+                    type="password" // Hides the text as it's typed
                     variant="outlined"
                     margin="normal"
                     size="small"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={password} // Binds to the password state
+                    onChange={(e) => setPassword(e.target.value)} // Updates password when typing
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
+                        // When "Enter" is pressed, it triggers login
                         handleLogin(
                           username,
                           password,
@@ -376,50 +377,57 @@ function Login() {
                       }
                     }}
                   />
+
+                  {/* The login button */}
                   <Button
-                    variant="contained"
-                    fullWidth
-                    size="medium"
-                    disabled={loading}
-                    sx={{ mb: 3, mt: 2.5 }}
-                    onClick={() =>
-                      handleLogin(username, password, urlParams.get("tenant"))
+                    variant="contained" // The button is solid
+                    fullWidth // Makes the button take full width
+                    size="medium" // Medium size button
+                    disabled={loading} // Disables the button if loading is true
+                    sx={{ mb: 3, mt: 2.5 }} // Adds margins around the button
+                    onClick={
+                      () =>
+                        handleLogin(username, password, urlParams.get("tenant")) // Triggers the login function
                     }
                     autoFocus
                   >
-                    Log In
+                    Log In {/* Button text */}
+                    {/* A loading spinner inside the button when loading is true */}
                     {loading && (
                       <RotatingLines
-                        visible={true}
-                        height="20"
-                        width="20"
-                        strokeWidth="5"
+                        visible={true} // Shows the spinner
+                        height="20" // Spinner height
+                        width="20" // Spinner width
+                        strokeWidth="5" // Thickness of the spinner lines
                       />
                     )}
                   </Button>
                 </form>
+                {/* Social icon to visit the company's website */}
                 <Box sx={{ textAlign: "center" }}>
                   <IconButton
-                    target="_blank"
-                    href="https://greenwave.co.in/"
+                    target="_blank" // Opens the link in a new tab
+                    href="https://greenwave.co.in/" // The company's website URL
                     color="primary"
                   >
-                    <FontAwesomeIcon icon="fa-solid fa-globe" />
+                    <FontAwesomeIcon icon="fa-solid fa-globe" />{" "}
+                    {/* World icon */}
                   </IconButton>
                 </Box>
               </Card>
             </Grid>
 
+            {/* Second half of the grid - an image shown only on non-mobile screens */}
             {!isMobile && (
               <Grid item xs={6}>
                 <div
                   style={{
-                    backgroundImage: `url(${loginImage})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    width: "100%",
-                    height: "100%",
-                    borderLeft: "1px solid #d6d6d6",
+                    backgroundImage: `url(${loginImage})`, // Background image
+                    backgroundSize: "cover", // Image covers the entire space
+                    backgroundPosition: "center", // Image is centered
+                    width: "100%", // Takes full width of the container
+                    height: "100%", // Takes full height of the container
+                    borderLeft: "1px solid #d6d6d6", // Adds a border on the left
                   }}
                 ></div>
               </Grid>
@@ -427,23 +435,28 @@ function Login() {
           </Grid>
         </Box>
       </Box>
+      {/* A pop-up message (Snackbar) that shows up when something happens */}
       <Snackbar
-        open={open}
-        autoHideDuration={3000}
-        onClose={handleClose}
-        TransitionComponent={Slide}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        open={open} // Opens the Snackbar when 'open' is true
+        autoHideDuration={3000} // Automatically hides after 3 seconds
+        onClose={handleClose} // Function to close the Snackbar
+        TransitionComponent={Slide} // Animation when it shows up
+        anchorOrigin={{ vertical: "top", horizontal: "right" }} // Position of the Snackbar
       >
         <Alert
-          onClose={handleClose}
-          severity={snackbarSeverity}
-          variant="filled"
-          sx={{ width: "100%" }}
+          onClose={handleClose} // Function to close the alert
+          severity={snackbarSeverity} // The type of alert (success, error, etc.)
+          variant="filled" // Makes the alert a filled color
+          sx={{ width: "100%" }} // Takes full width of the Snackbar
         >
-          {snackbarText}
+          {snackbarText} {/* The message inside the alert */}
         </Alert>
       </Snackbar>
+
+      {/* Logs the logged-in user to the console */}
       {console.log("loggedInUser : ", loggedInUser)}
+
+      {/* Renders a "Change Password" form if the user is logged in */}
       {renderChangePassword(loggedInUser)}
     </Container>
   );
