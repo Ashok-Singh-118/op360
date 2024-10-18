@@ -89,8 +89,8 @@ export default function ActivityDetailTable({
   // States to display confirmation dialog for stop button in groups
   const [openConfirmPopup, setOpenConfirmPopup] = useState(false);
   const [confirmationRow, setConfirmationRow] = useState(null);
-
-  const navigate = useNavigate();
+  
+  const navigate = useNavigate();//React hook to navigate to a page
   const filteredRows = activityDetails.filter((row) => {
     if (activityDetails && activityDetails.length > 0) {
       return Object.values(row).some(
@@ -99,7 +99,7 @@ export default function ActivityDetailTable({
           value.toLowerCase().includes(filter.toLowerCase())
       );
     }
-  });
+  });//filter table based on the value entered in the filter textfield
 
   function parseDateTime(dateTimeString) {
     // let [datePart, timePart] = dateTimeString.split(", ");
@@ -112,6 +112,9 @@ export default function ActivityDetailTable({
 
     return dateTimeString;
   }
+  /**
+   * Function to fetch tenant from session storage
+   */
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
     console.log("Tenant Varaible from env : ", env_tenant);
@@ -120,76 +123,72 @@ export default function ActivityDetailTable({
     console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
+  //Function called when a started activity is clicked
   async function handleLinkClick(row) {
-    const activeForms = await getAllActiveFormInfo();
+    const activeForms = await getAllActiveFormInfo();//Fetches all active forms
     let version = 0;
     activeForms.map((obj) => {
       if (obj.formName === row.logbook) version = obj.versionNumber;
-    });
+    });//Find the version of the logbook associated with the current activity
     const logbooktransaction = await getAllTransactions(
       row.jobid,
       row.activityId,
       row.logbook,
       version
     );
-    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
-    localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
-    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
     const tenantId = getTenantID();
 
     //LOCALSTORAGE NEEDED ONLY WHILE LOGBOOK IS ACCESSED FROM PERFORMER PAGE
+    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
+    localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
+    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
+    
     localStorage.setItem("location", location.pathname);
     localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
     console.log("tenantId before logbook : ", tenantId);
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId);
-    addJobDetailsInLocalStorage(jobdetails);
-    navigate("/workflow/LogbookForm");
+    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId);//Function to fetch  job details based on job id
 
-    //{   state: {
-    //     jobId: row.jobid,
-    //     activityId: row.activityId,
-    //     userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
-    //     formName: row.logbook,
-    //     versionNumber: version,
-    //     transactionData:
-    //       logbooktransaction.length > 0
-    //         ? logbooktransaction[logbooktransaction.length - 1]
-    //         : {}, //for the first time the transaction data is null
-    //     pageUrl: "/workflow/performer",
-    //   },
-    // });
+    addJobDetailsInLocalStorage(jobdetails);//Function to add all neccessary details into the local storage
+    navigate("/workflow/LogbookForm");//navigate to the logbook page
 
-    // navigate({pathname:"/LogbookForm",
-    //   state: "Hello"
-    // });
   }
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
-  };
+  };//Function to update the filter
 
+  /**
+   * Function called when a file is uploaded for an activity
+   */
   const handleFileUpload = async (event, rowData) => {
     let activityFileContent;
-    setUploadFileDisabled([...uploadFileDisabled, rowData]);
+    setUploadFileDisabled([...uploadFileDisabled, rowData]);//Disable the upload button for the given row to prevent user to consecutivel upload same file
 
-    const file = event.target.files[event.target.files.length - 1];
-    if (file) {
-      let filename = file.name;
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const dataUrl = reader.result;
+    const file = event.target.files[event.target.files.length - 1];//Fetch the last uploaded file
+    if (file) {//If file is not null or undefined execute the below block
+      let filename = file.name;//Fetch the file name
+      const reader = new FileReader();//asynchronously read the contents of files (or raw data buffers)
+      reader.onloadend = async () => {// fired when a file read has completed
+        const dataUrl = reader.result;//returns the file's contents
         const base64String = dataUrl.split(",")[1];
-        const byteCharacters = atob(base64String);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        /** The first element ([0]) is the metadata (e.g., data:image/png;base64).
+         * The second element ([1]) is the base64 encoded data.
+         * the above line fetches the encoded data
+         */
+        const byteCharacters = atob(base64String);// Convert the base64 string to ASCII characters using the atob function
+        const byteNumbers = new Array(byteCharacters.length);// Create a new array to store the byte numbers, with the same length as the byte character
+        for (let i = 0; i < byteCharacters.length; i++) {// Iterate over each character in the byte characters string
+          byteNumbers[i] = byteCharacters.charCodeAt(i);// Convert each character to its corresponding byte number using the charCodeAt method
         }
-        activityFileContent = new Uint8Array(byteNumbers);
-        setFileContent(activityFileContent);
+        activityFileContent = new Uint8Array(byteNumbers);// Create a new Uint8Array from the byte numbers, which represents an array of 8-bit unsigned integers
+        setFileContent(activityFileContent);//set the  file content in the state
 
-        // Perform operations dependent on activityFileContent here
+        
+
+        //add the file into the activity object and add it to db 
         const data = rowData;
         let foundJob = null;
+        //find the job and the activity where the file should be updated
         jobDetails.forEach((job) => {
           if (job.jobID === data.jobid) {
             const matchingActivity = job.task.activityList
@@ -206,7 +205,7 @@ export default function ActivityDetailTable({
               })
               .filter((activity) => activity !== null);
 
-            if (matchingActivity.length > 0) {
+            if (matchingActivity.length > 0) {//check whether atleast one activity is to be updated
               job.task.activityList = matchingActivity;
               job.jobStatus =
                 job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
@@ -215,12 +214,11 @@ export default function ActivityDetailTable({
                   ? new Date()
                   : job.actualJobStartTime;
 
-              foundJob = job;
+              foundJob = job;//update the job
             }
           }
         });
-        //Check git repo
-        // Assuming updateJobAndActivity is an async function, await its completion
+       
         if (foundJob) {
           await updateJobAndActivity(foundJob).then(() => {
             //  delay(6).then(()=>{
@@ -230,13 +228,14 @@ export default function ActivityDetailTable({
         }
       };
 
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(file);// reads the contents of a specified file or blob and return a data URL, which is a base64 encoded string representation of the file's content.
     }
   };
   const iconColor = () => {
     return tableType === "Individual" ? "primary" : "default";
-  };
+  };//returns the color based on table type
 
+  //function called when start/stop button is clicked
   const handleStartButtonClick = async (data) => {
     setDisabled([...isDisabled, data]);
     let startTime =
@@ -249,7 +248,7 @@ export default function ActivityDetailTable({
         : null;
 
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
-    if (data.activityStatus === "Started") stopTime = new Date();
+    if (data.activityStatus === "Started") stopTime = new Date();//Update starttime or stop time based on activity status
     else startTime = new Date();
     let foundJob = null;
     jobDetails.forEach((job) => {
@@ -279,7 +278,8 @@ export default function ActivityDetailTable({
           })
           .filter((activity) => activity !== null);
         // If a matching activity is found, update the job object with the filtered activity list
-        if (matchingActivity.length > 0) {
+        if (matchingActivity.length > 0) {//Checks whether the job consists the activity to update,if yes then store  the job in foundJob
+
           job.task.activityList = matchingActivity;
           job.actualJobStartTime =
             job.jobStatus === "Not Started"
@@ -296,9 +296,10 @@ export default function ActivityDetailTable({
 
     setFileContent(null);
    
-    await updateJobAndActivity(foundJob);
-    await updateJobStatus(foundJob.jobID)
-        //Mail Service
+    await updateJobAndActivity(foundJob);//function to update job and activity  details in database
+
+    await updateJobStatus(foundJob.jobID)//function to update job status
+        //Next block of code to mail activity reviewer
       if(foundJob && foundJob.task.activityList[0].
         actvityStatus.toLowerCase()==='Sent For Approval'.toLowerCase()) {   
       const approver = 'sreepriya.roy@greenwave.co.in'//foundJob.task.activityList[0].approver
@@ -319,8 +320,6 @@ export default function ActivityDetailTable({
   };
 
   //Mail service Functions
-  
-
   const sendEmailNotificationsToReviewActivities = async (
     finalRepeatableJobsArray,
     toMailList
@@ -453,7 +452,9 @@ export default function ActivityDetailTable({
     }
     return true;
   };
-
+  /**
+   * Function to download file
+   */
   const downloadFile = (byteArray, fileName, mimeType) => {
     const blob = new Blob([byteArray], { type: mimeType });
 
@@ -475,15 +476,19 @@ export default function ActivityDetailTable({
     URL.revokeObjectURL(url);
     document.body.removeChild(link);
   };
+  /**
+   * Function called when modal is closed
+   */
   const handleCloseModal = () => {
     setOpenModal(false);
     setFileUrl(null);
     setFileType(null);
   };
+  //React hook rendered on change of activityDetails array
   useEffect(() => {
-    let individualbadgeValue = 0;
-    let groupbadgeValue = 0;
-    let departmentbadgeValue = 0;
+    let individualbadgeValue = 0;//variable to store the count of individual type activities, currently not used
+    let groupbadgeValue = 0;//variable to store the count of group type activities, currently not used
+    let departmentbadgeValue = 0;//variable to store the count of department type activities, currently not used
     activityDetails.map((activity) => {
       if (activity.performerType === "Performer")
         individualbadgeValue = individualbadgeValue + 1;
