@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
-import JobPieChart from "./JobPiechart";
-import HorizontalGraph from "./HorizontalGraph";
+import React, { useEffect } from "react"; // Import React and useEffect hook
+import JobPieChart from "./JobPiechart"; // Import JobPieChart component
+import HorizontalGraph from "./HorizontalGraph"; // Import HorizontalGraph component
 import {
   Avatar,
   Button,
@@ -14,7 +14,7 @@ import {
   Box,
   Chip,
   Badge,
-} from "@mui/material";
+} from "@mui/material"; // Import Material UI components
 import {
   Table,
   TableBody,
@@ -22,106 +22,122 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-} from "@mui/material";
-import { green, orange, red } from "@mui/material/colors";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
-import { useState } from "react";
+} from "@mui/material"; // Import table components from Material UI
+import { green, orange, red } from "@mui/material/colors"; // Import color utilities from Material UI
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined"; // Import warning icon
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"; // Import info icon
+import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined"; // Import cancel icon
+import { useState } from "react"; // Import useState hook
 
+// Styled Paper component with padding
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
-  // textAlign: "center",
-  color: theme.palette.text.secondary,
+  // textAlign: "center", // Center text alignment (commented out)
+  color: theme.palette.text.secondary, // Set text color
 }));
+
+// Styled TableCell component with bold text and specific background color
 const BoldTableCell = styled(TableCell)(({ theme }) => ({
-  // fontWeight: 'bold',
-  backgroundColor: "black",
-  color: "white",
+  // fontWeight: 'bold', // Bold font weight (commented out)
+  backgroundColor: "black", // Set background color to black
+  color: "white", // Set text color to white
 }));
 
+// Main Stats component
 export default function Stats({ open, setOpen, data, jobDetails }) {
-  //States
-  const [pendingjobs, setPendingJobs] = useState(null);
-  const [approvedjobs, setApprovedJobs] = useState(null);
-  const [rejectedjobs, setRejectedJobs] = useState(null);
+  // States to manage job and activity counts
+  const [pendingjobs, setPendingJobs] = useState(null); // State for pending jobs
+  const [approvedjobs, setApprovedJobs] = useState(null); // State for approved jobs
+  const [rejectedjobs, setRejectedJobs] = useState(null); // State for rejected jobs
 
-  const [todaysActivities, setTodaysActivities] = useState(null);
-  const [approvedActivities, setApprovedActivities] = useState(null);
-  const [rejectedActivities, setRejectedActivities] = useState(null);
+  const [todaysActivities, setTodaysActivities] = useState(null); // State for today's activities
+  const [approvedActivities, setApprovedActivities] = useState(null); // State for approved activities
+  const [rejectedActivities, setRejectedActivities] = useState(null); // State for rejected activities
 
-  //Functions
+  // Function to close the modal
   const handleClose = () => setOpen(false);
 
-  //Function to convert object to array(from this {2023-01-03:1,2023-01-04:1} to this [{date:2023-01-03,value:1,date:2023-01-04,value:2}])
+  // Function to convert object to array for horizontal graph
   const convertHorizontalGraphToArray = (obj) => {
     const convertedArray = Object.keys(obj).map((date) => ({
       date: date,
       value: obj[date],
     }));
-    return convertedArray;
-  };
-  const convertPieChartToArray = (obj) => {
-    const convertedArray = Object.keys(obj).map((key) => ({
-      label: key === "ontime" ? "On Time" : "Late",
-      value: obj[key],
-      color: key === "ontime" ? "green" : "red",
-    }));
-    return convertedArray;
+    return convertedArray; // Return the converted array
   };
 
+  // Function to convert object to array for pie chart
+  const convertPieChartToArray = (obj) => {
+    const convertedArray = Object.keys(obj).map((key) => ({
+      label: key === "ontime" ? "On Time" : "Late", // Set label based on key
+      value: obj[key], // Set value from object
+      color: key === "ontime" ? "green" : "red", // Set color based on key
+    }));
+    return convertedArray; // Return the converted array
+  };
+
+  // Function to render data into state variables
   const renderdata = () => {
     if (
       data &&
       Object.keys(data).length > 0 &&
       Object.keys(data.approved).length > 0
     )
-      setApprovedJobs(convertHorizontalGraphToArray(data.approved));
-    else setApprovedJobs(null);
+      setApprovedJobs(convertHorizontalGraphToArray(data.approved)); // Set approved jobs data
+    else setApprovedJobs(null); // Set to null if no data
+
     if (
       data &&
       Object.keys(data).length > 0 &&
       Object.keys(data.pending).length > 0
     )
-      setPendingJobs(convertHorizontalGraphToArray(data.pending));
-    else setPendingJobs(null);
+      setPendingJobs(convertHorizontalGraphToArray(data.pending)); // Set pending jobs data
+    else setPendingJobs(null); // Set to null if no data
+
     if (
       data &&
       Object.keys(data).length > 0 &&
       Object.keys(data.rejected).length > 0
     )
-      setRejectedJobs(convertHorizontalGraphToArray(data.rejected));
-    else setRejectedJobs(null);
+      setRejectedJobs(convertHorizontalGraphToArray(data.rejected)); // Set rejected jobs data
+    else setRejectedJobs(null); // Set to null if no data
 
     if (
       data &&
       Object.keys(data).length > 0 &&
       Object.keys(data.approvedactivities).length > 0
     )
-      setApprovedActivities(convertPieChartToArray(data.approvedactivities));
-    else setApprovedActivities(null);
-    if (
+      setApprovedActivities(convertPieChartToArray(data.approvedactivities)); // Set approved activities data
+    else setApprovedActivities(null); // Set to null if no data
+
+   if (
       data &&
       Object.keys(data).length > 0 &&
       Object.keys(data.rejectedactivities).length > 0
     )
-      setRejectedActivities(convertPieChartToArray(data.rejectedactivities));
-    else setRejectedActivities(null);
+      setRejectedActivities(convertPieChartToArray(data.rejectedactivities)); // Set rejected activities data
+    else setRejectedActivities(null); // Set to null if no data
+
     if (
       data &&
       Object.keys(data).length > 0 &&
       Object.keys(data.todaysactivities).length > 0
     )
-      setTodaysActivities(convertPieChartToArray(data.todaysactivities));
-    else setTodaysActivities(null);
+      setTodaysActivities(convertPieChartToArray(data.todaysactivities)); // Set today's activities data
+    else setTodaysActivities(null); // Set to null if no data
   };
-  //Use effect
+
+  // Use effect to render data on component mount
   useEffect(() => {
-    renderdata();
+    renderdata(); // Call renderdata function
   }, [data]);
+
+  // Use effect to log today's activities on change
   useEffect(() => {
-    console.log("Today;s activities::", todaysActivities);
+    console.log("Today's activities::", todaysActivities); // Log today's activities
   }, [todaysActivities]);
+
+  // JSX for the modal content
   return (
     <Modal
       open={open}
@@ -139,6 +155,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
     >
       <>
         <Grid container spacing={1} mt={3}>
+          {/* Grid items for displaying job and activity counts */}
           <Grid item xs={4}>
             <PaddedPaper
               elevation={3}
@@ -149,10 +166,9 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                 
                 }}
               >
-                <Typography sx={{ marginRight: "1rem"}}>Pending</Typography>
+                <Typography sx={{ marginRight: "1rem" }}>Pending</Typography>
 
                 <Stack
                   direction="row"
@@ -160,16 +176,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   columnGap="1.2rem"
                   sx={{ width: "100%" }}
                 >
+                  {/* Badges for low, normal, and critical priority jobs */}
                   <Tooltip title="Low Priority Job">
-                    {/* <Button
-                      variant="contained"
-                      
-                      color="info"
-                      startIcon={<InfoOutlinedIcon fontSize="small" />}
-                      size="small"
-                    >
-                      {data?.criticalitycount?.low}
-                    </Button> */}
                     <Badge
                       color="info"
                       sx={{ fontSize: "2rem" }}
@@ -178,14 +186,6 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                     ></Badge>
                   </Tooltip>
                   <Tooltip title="Normal Priority Job">
-                    {/* <Button
-                      variant="contained"
-                      color="warning"
-                      startIcon={<WarningAmberOutlinedIcon fontSize="small" />}
-                      size="small"
-                    >
-                      {data?.criticalitycount?.normal}
-                    </Button> */}
                     <Badge
                       color="success"
                       badgeContent={data?.criticalitycount?.normal}
@@ -193,14 +193,6 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                     ></Badge>
                   </Tooltip>
                   <Tooltip title="Critical Priority Job">
-                    {/* <Button
-                      variant="contained"
-                      color="error"
-                      startIcon={<CancelOutlinedIcon fontSize="small" />}
-                      size="small"
-                    >
-                      {data?.criticalitycount?.critical}
-                    </Button> */}
                     <Badge
                       color="error"
                       badgeContent={data?.criticalitycount?.critical}
@@ -211,6 +203,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </div>
             </PaddedPaper>
           </Grid>
+          {/* More grid items for displaying job and activity counts */}
           <Grid item xs={4}>
             <PaddedPaper
               elevation={3}
@@ -227,6 +220,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               <Typography>Rejected</Typography>
             </PaddedPaper>
           </Grid>
+          {/* More grid items for displaying job and activity counts */}
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
@@ -242,7 +236,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: orange[500],
                   width: 24,
                   height: 24,
-                  //marginLeft: 10,
+                  // marginLeft: 10,
                 }}
               >
                 {data?.jobCountBasedOnStatus?.notstarted}
@@ -264,20 +258,21 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: orange[500],
                   width: 24,
                   height: 24,
-                  //marginLeft: 10,
+                  // marginLeft: 10,
                 }}
               >
                 {data?.activityCountBasedOnStatus?.notstarted}
               </Avatar>
             </PaddedPaper>
           </Grid>
+          {/* More grid items for displaying job and activity counts */}
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
               sx={{
                 display: "flex",
                 flexDirection: "row",
-                justifyContent: "space-between",
+                justifyContent : "space-between",
               }}
             >
               <Typography>Job</Typography>
@@ -286,7 +281,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: green[500],
                   width: 24,
                   height: 24,
-                  //marginLeft: 10,
+                  // marginLeft: 10,
                 }}
               >
                 {data?.jobCountBasedOnStatus?.approved}
@@ -308,13 +303,14 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: green[500],
                   width: 24,
                   height: 24,
-                  //marginLeft: 10,
+                  // marginLeft: 10,
                 }}
               >
                 {data?.activityCountBasedOnStatus?.approved}
               </Avatar>
             </PaddedPaper>
           </Grid>
+          {/* More grid items for displaying job and activity counts */}
           <Grid item xs={2}>
             <PaddedPaper
               elevation={3}
@@ -330,7 +326,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   bgcolor: red[500],
                   width: 24,
                   height: 24,
-                  //marginLeft: 10,
+                  // marginLeft: 10,
                 }}
               >
                 {data?.jobCountBasedOnStatus?.rejected}
@@ -359,6 +355,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </Avatar>
             </PaddedPaper>
           </Grid>
+          {/* Grid items for displaying horizontal graphs */}
           <Grid item xs={2}>
             <PaddedPaper elevation={3}>
               <HorizontalGraph dataset={pendingjobs} />
@@ -373,6 +370,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               />
             </PaddedPaper>
           </Grid>
+          {/* More grid items for displaying horizontal graphs */}
           <Grid item xs={2}>
             <PaddedPaper elevation={3}>
               <HorizontalGraph dataset={approvedjobs} />
@@ -404,6 +402,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
           </Grid>
         </Grid>
         <br />
+        {/* Table for displaying job details */}
         <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
           <Table>
             <TableHead>
