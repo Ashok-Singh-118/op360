@@ -22,6 +22,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Avatar,
   Button,
+  Chip,
   Collapse,
   Tooltip,
   useMediaQuery,
@@ -55,6 +56,7 @@ import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import { getAllTaskByTenantId } from "../Task/TaskAPI";
+import GwLogo from './resources/gwlogo.png'
 
 //Env variables to fetch tenantid and userid from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
@@ -634,6 +636,16 @@ export default function MiniDrawer({ children }) {
               {/* Drawer header with menu icon and close icon */}
               <DrawerHeader variant="permanent">
                 <>
+                <div style={{display:"flex",justifyContent:'center',alignItems:'center'}}>
+                <img
+    src={GwLogo}
+    alt="GwLogo"
+    style={{ width: '2.4rem', height: '2.4rem',paddingRight:'.2rem' }}
+/>
+<div>
+  <Chip label="Operations360"/>
+</div>
+</div>
                   {/* Menu icon button */}
                   <IconButton
                     color="inherit"
@@ -641,7 +653,7 @@ export default function MiniDrawer({ children }) {
                     onClick={handleDrawerOpen}
                     //edge="start"
                     sx={{
-                      marginLeft: "50px",
+                      // marginLeft: "50px",
                       //...(open && { display: "none" }),
                     }}
                   >

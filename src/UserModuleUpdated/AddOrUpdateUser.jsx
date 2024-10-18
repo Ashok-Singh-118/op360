@@ -680,18 +680,19 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    // const isGroupInvolved = await checkGroupAssociation(
-    //   trimmedGroup.groupID.toLowerCase()
-    // );
-    // if (isGroupInvolved) {
-    //   console.log("Group already exists");
-    //   const dataFound = { ...dataAlreadyExists, group: true };
-    //   setDataAlreadyExists(dataFound);
-    //   setSnackbarSeverity("error");
-    //   setSnackbarMessage("Group ID or Name already exists !");
-    //   setSnackbarOpen(true);
-    //   return;
-    // }
+    const isGroupInvolved = await checkGroupAssociation(
+      trimmedGroup.groupID.toLowerCase()
+    );
+    //Lets say the group is already associated with any configuration, manipulating it will disturb the configuration of other modules
+    if (isGroupInvolved) {
+      console.log("Group already exists");
+      const dataFound = { ...dataAlreadyExists, group: true };
+      setDataAlreadyExists(dataFound);
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Group ID or Name already associated !");
+      setSnackbarOpen(true);
+      return;
+    }
     const dataFound = { ...dataAlreadyExists, group: false };
     setDataAlreadyExists(dataFound);
     const success = await saveNewGroup(trimmedGroup);
