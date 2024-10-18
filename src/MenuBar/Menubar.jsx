@@ -640,7 +640,7 @@ export default function MiniDrawer({ children }) {
                 <img
     src={GwLogo}
     alt="GwLogo"
-    style={{ width: '2.4rem', height: '2.4rem',paddingRight:'.2rem' }}
+    style={{ width: '2.4rem', height: '2.4rem' }}
 />
 <div>
   <Chip label="Operations360"/>
@@ -653,7 +653,7 @@ export default function MiniDrawer({ children }) {
                     onClick={handleDrawerOpen}
                     //edge="start"
                     sx={{
-                      // marginLeft: "50px",
+                      marginLeft: "1.1rem",
                       //...(open && { display: "none" }),
                     }}
                   >
