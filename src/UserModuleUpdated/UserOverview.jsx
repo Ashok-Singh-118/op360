@@ -1828,7 +1828,7 @@ export default function UserOverview() {
                 }
                 toggleMask
               />
-              <label htmlFor="passwordData"> Old Password</label>
+              <label htmlFor="passwordData"> New Password</label>
             </FloatLabel>
             <br />
             <FloatLabel>
