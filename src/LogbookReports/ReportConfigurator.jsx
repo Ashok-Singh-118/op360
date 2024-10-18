@@ -29,7 +29,7 @@ import {
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Importing helper functions for handling authentication tokens.
 import { ProgressBar } from "primereact/progressbar"; // Importing ProgressBar component from PrimeReact for displaying progress indicators.
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi"; // Importing API function for fetching a list of all users.
-
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 // This is the main part of our app where we configure reports.
 export default function ReportConfigurator() {
   // We get the creator's ID from session storage and decrypt it to use later.
@@ -399,7 +399,7 @@ export default function ReportConfigurator() {
       {/* Create a container for the content with a maximum width of large */}
       <Container maxWidth="lg" sx={{ padding: "0" }}>
         {/* Create a box to hold the report section with a border */}
-        <Box sx={{ padding: "0", border: " 1px solid #e5e7eb" }}>
+        <Box sx={{ padding: "0", boxShadow:1 }}>
           {/* Show the report table only if report configuration is not visible */}
           {!showReportConfig && (
             <div style={{ border: " 1px solid #e5e7eb" }}>
@@ -411,7 +411,8 @@ export default function ReportConfigurator() {
                 }
                 dataKey="id" // The unique identifier for each report
                 tableStyle={{ fontSize: "0.8rem" }} // Style the table font size
-                className="UserInfoTableStyle" // Add custom styles from a CSS file
+                className="UserInfoTableStyle HeaderColor" // Add custom styles from a CSS file
+                stripedRows
                 emptyMessage={
                   loader ? ( // Show a loading message if data is being fetched
                     <ProgressBar
@@ -422,6 +423,15 @@ export default function ReportConfigurator() {
                     "No Data Available" // Message when there is no data
                   )
                 }
+                footer={
+                <Chip
+                  icon=<InfoOutlinedIcon />
+                  size="small"
+                  //color="secondary" 
+                  sx={{opacity:"0.9"}}
+                  label="Click the Report Name to View Details"
+                />
+              }
               >
                 {/* Define the columns of the table */}
                 <Column
@@ -457,9 +467,17 @@ export default function ReportConfigurator() {
                     />
                   )}
                 />
-                <Column field="formName" header="Form Name" />{" "}
+                <Column field="formName" header="Form Name"  />
                 {/* Column for form name */}
-                <Column field="versionNumber" header="Form Version" />{" "}
+                <Column field="versionNumber" header="Form Version" body={(
+                    rowData 
+                  ) => (
+                    <Chip
+                      //color="" // Color of the chip
+                      //variant="outlined" // Style of the chip
+                      label={rowData.versionNumber}
+                      />)}
+                      />
                 {/* Column for form version */}
                 <Column
                   field="sharedUser" // This column shows the users who share the report
@@ -483,21 +501,30 @@ export default function ReportConfigurator() {
                       };
                     });
 
-                    // Display the user names with avatars in the table
+                    // Determine if there are more than 2 users
+                    const maxVisibleAvatars = 2;
+                    const visibleNames = names.slice(0, maxVisibleAvatars); // Show only the first two users
+                    const remainingNames = names.slice(maxVisibleAvatars); // Remaining users
+
+                    // Prepare a string with all remaining user names
+                    const remainingUserNames = remainingNames
+                      .map((name) => name.fullName)
+                      .join(", ");
+
                     return (
                       <div
                         style={{ display: "flex", justifyContent: "center" }}
                       >
-                        {names.map((name, index) => (
-                          // For each name, create an avatar and tooltip
-                          <Tooltip title={name.fullName}>
-                            <div
-                              style={{ display: "flex" }}
-                              key={`${index}_div${name.fullName}`} // Unique key for React
-                            >
+                        {visibleNames.map((name, index) => (
+                          // For each visible name, create an avatar and tooltip
+                          <Tooltip
+                            title={name.fullName}
+                            key={`${index}_tooltip${name.fullName}`}
+                          >
+                            <div style={{ display: "flex" }}>
                               <Avatar
                                 style={{
-                                  backgroundColor: "#66bb6a", // Background color of the avatar
+                                  backgroundColor: "#26a69a", // Background color of the avatar
                                   color: "#ffffff", // Text color in the avatar
                                   marginLeft: "0.3rem", // Space between avatars
                                 }}
@@ -513,6 +540,23 @@ export default function ReportConfigurator() {
                             </div>
                           </Tooltip>
                         ))}
+
+                        {/* If there are remaining users, show their count in an avatar */}
+                        {remainingNames.length > 0 && (
+                          <Tooltip title={remainingUserNames}>
+                            {" "}
+                            {/* Show all remaining user names in the tooltip */}
+                            <Avatar
+                              shape="circle"
+                              style={{
+                                backgroundColor: "#26a69a", // Background color of the avatar
+                                color: "#ffffff", // Text color in the avatar
+                                marginLeft: "0.3rem", // Space between avatars
+                              }}
+                              label={`+${remainingNames.length}`} // Display the count of remaining users
+                            />
+                          </Tooltip>
+                        )}
                       </div>
                     );
                   }}
@@ -538,7 +582,7 @@ export default function ReportConfigurator() {
             // Create a container with a maximum width of large
             <Container
               maxWidth="lg"
-              sx={{ padding: "0 !important", background: "white" }}
+              sx={{ padding: "0 !important", background: "white",boxShadow:1}}
             >
               <div
                 style={{
@@ -907,7 +951,7 @@ export default function ReportConfigurator() {
                 <Dialog
                   header="User Information" // Title of the dialog
                   visible={dialogVisible} // Show or hide the dialog
-                  style={{ width: "75vw" }} // Width of the dialog
+                  style={{ width: "45vw" }} // Width of the dialog
                   maximizable // Allow maximizing the dialog
                   modal // Make it modal
                   contentStyle={{ height: "300px" }} // Height of the content inside
@@ -958,7 +1002,8 @@ export default function ReportConfigurator() {
                     }}
                     dataKey="userID" // Key for user identification
                     tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
-                    className="UserInfoTableStyle" // Custom styles for the table
+                    stripedRows
+                    className="UserInfoTableStyle HeaderColor" // Custom styles for the table
                     defaultValue={selectedAvailableReportSharedUser} // Default selected users
                     // disabled // Disable user interaction
                   >
