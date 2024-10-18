@@ -224,14 +224,21 @@ export default function ReportConfigurator() {
     let sharedUserListString = "";
     if (Array.isArray(selectedUsers)) {
       // If selectedUsers is a list of users,
-      sharedUserListString = selectedUsers.map((user) => user.userID).join(","); // Join their IDs into a string.
+      const emailSet = new Set(); // Create a set to store unique emails
+      emailSet.add(creator); // Add the creator's email
+      selectedUsers.forEach((user) => {
+        emailSet.add(user.userID); // Add selected users' emails
+      });
+      sharedUserListString = Array.from(emailSet).join(","); // Join emails into a single string
     } else if (
       selectedUsers &&
       typeof selectedUsers === "object" &&
       selectedUsers.userID
     ) {
       // If selectedUsers is a single user object,
-      sharedUserListString = selectedUsers.userID; // Get the user ID.
+      sharedUserListString = selectedUsers.userID + "," + creator; // Get the user ID by adding the creator email with user ID.
+    } else {
+      sharedUserListString = creator; // If none of the condition are meeting, then get the creator's email only.
     }
 
     // Check if there are any users in the sharedUserListString.
@@ -922,6 +929,10 @@ export default function ReportConfigurator() {
                             const selectedUserEmails =
                               Array.from(emailSet).join(","); // Join emails into a single string
                             updateSharedUsers(reportName, selectedUserEmails); // Update shared users with the report
+                            console.error(
+                              "selectedUserEmails : : ===>> ",
+                              selectedUserEmails
+                            );
                           } else {
                             // If no user is selected, show an alert
                             console.log("No userID selected"); // Log no selection
@@ -949,7 +960,7 @@ export default function ReportConfigurator() {
                     tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
                     className="UserInfoTableStyle" // Custom styles for the table
                     defaultValue={selectedAvailableReportSharedUser} // Default selected users
-                    disabled // Disable user interaction
+                    // disabled // Disable user interaction
                   >
                     {/* This column is for selecting users with checkboxes */}
                     <Column
