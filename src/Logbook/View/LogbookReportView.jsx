@@ -29,6 +29,7 @@ import { extendTokenExpiration } from "../../helper/AuthService"; // Function to
 import GetAppIcon from "@mui/icons-material/GetApp"; // Import download icon
 import { Sidebar } from "primereact/sidebar"; // Import a sidebar component for filters
 import SearchIcon from "@mui/icons-material/Search"; // Import search icon
+import { getAllGroupDetails } from "../../UserModuleUpdated/UsermoduleApi";
 
 const LogbookReportView = () => {
   // This is our main component
@@ -140,14 +141,15 @@ const LogbookReportView = () => {
           uniqueLogbooks.add(item.formName); // Add logbook if group matches
         }
       });
-      console.log("GroupArray : ", GroupArray); // Log group array
+      const groupname = await getAllGroupDetails(); // calling getAllGroupDetails to get all group details like groupname, groupid in form of a object
       GroupArray.forEach((item) => {
         console.log("userGroups : ", item); // Log each user group
         uniqueGroups.add(item); // Add group to unique set
       });
       console.log("uniqueGroups : ", uniqueGroups); // Log unique groups
       setLogbooks(Array.from(uniqueLogbooks).sort()); // Sort and set logbooks in state
-      setGroups(Array.from(uniqueGroups).sort()); // Sort and set groups in state
+      // setGroups(Array.from(uniqueGroups).sort()); // Sort and set groups in state
+      setGroups(groupname); // set all group details object in groups variable
     } else {
       setAllFormInfo([]); // Clear all form info
       setGroups([]); // Clear groups
@@ -415,6 +417,8 @@ const LogbookReportView = () => {
                         <Dropdown
                           value={selectedGroup} // Set the selected group value
                           options={groups} // Provide options for the dropdown
+                          optionLabel="groupName" // show groupname as label of dropdown option
+                          optionValue="groupID" // show groupID as value of dropdown option
                           onChange={(e) => setSelectedGroup(e.value)} // Update selected group when changed
                           placeholder="Select a Group" // Placeholder text
                           required // Make this field required
