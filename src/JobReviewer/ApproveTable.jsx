@@ -1,62 +1,42 @@
-import React, { useEffect, useState } from "react";
-import Paper from "@mui/material/Paper";
-import TableContainer from "@mui/material/TableContainer";
-import Table from "@mui/material/Table";
-import TableHead from "@mui/material/TableHead";
-import TableBody from "@mui/material/TableBody";
-import TableRow from "@mui/material/TableRow";
-import TableCell from "@mui/material/TableCell";
-import IconButton from "@mui/material/IconButton";
-import { Tooltip as MuiTooltip } from "@mui/material";
 import DoneIcon from "@mui/icons-material/Done";
-import CloseIcon from "@mui/icons-material/Close";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import LViewWithProps from "../Logbook/View/LViewWithProps";
-import {
-  Avatar,
-  Badge,
-  Button,
-  Chip,
-  InputAdornment,
-  TextField,
-  Tooltip,
-} from "@mui/material";
-import { Button as PrimeReactButton } from "primereact/button";
-import Collapse from "@mui/material/Collapse";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import AddIcon from "@mui/icons-material/Add";
+import {
+  Avatar,
+  Badge, Chip,
+  InputAdornment, Tooltip as MuiTooltip, TextField,
+  Tooltip
+} from "@mui/material";
+import Box from "@mui/material/Box";
+import Collapse from "@mui/material/Collapse";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+import { Button as PrimeReactButton } from "primereact/button";
+import React, { useState } from "react";
+import LViewWithProps from "../Logbook/View/LViewWithProps";
 //import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import axios from "axios";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import SearchIcon from "@mui/icons-material/Search";
 import CancelIcon from "@mui/icons-material/Cancel";
-import StopCircleIcon from "@mui/icons-material/StopCircle";
-import PlayCircleIcon from "@mui/icons-material/PlayCircle";
-import PersonIcon from "@mui/icons-material/Person";
 import GroupIcon from "@mui/icons-material/Group";
-import { Link, json, useNavigate } from "react-router-dom";
-import ConfirmationDialog from "./ConfirmationDialog";
-import Timeline from "./Timeline";
-import CustomTimeline from "./Timeline";
+import PersonIcon from "@mui/icons-material/Person";
+import SearchIcon from "@mui/icons-material/Search";
+import { useNavigate } from "react-router-dom";
+import { deriveInitials } from "../JobPerformer/JobHelper";
 import {
-  getJobDetailsBasedOnJobId,
-  updateJobAndActivity,
+  updateJobAndActivity
 } from "../JobPerformer/JobPerformerAPI";
-import { addJobDetailsInLocalStorage, deriveInitials } from "../JobPerformer/JobHelper";
 
-import {
-  getAllActiveFormInfo,
-  getAllTransactions,
-} from "../Logbook/LogbookApi";
-import { decryptTokenId } from "../helper/AuthService";
-import { deepOrange, deepPurple, indigo } from "@mui/material/colors";
-import ActivityProgress from "./ProgressBar";
 import { Dialog } from "primereact/dialog";
 import RemarksDialog from "../ActivityReviewer/RemarksDialog";
 import { formatDatetime } from "../JobAssign/helper";
+import { decryptTokenId } from "../helper/AuthService";
+import ActivityProgress from "./ProgressBar";
 
 const styles = {
   typography: {
@@ -91,17 +71,18 @@ export default function ApproveTable({
   renderTrigger,
   setRenderTrigger,
 }) {
-  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
-  const [remarks, setRemarks] = useState(null);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
-  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
-  const [timelineEvent, setTimelineEvent] = useState([]);
-  const [showLogbook, setShowLogbook] = useState(false);
-  const [logbookdata, setLogbookdata] = useState({});
-  const [confirmLabel, setConfirmLabel] = useState(null);
+  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));//State to  track which rows are open
+  const [remarks, setRemarks] = useState(null);//State to hold remarks
+  const [openDialog, setOpenDialog] = useState(false);//state  to track dialog visibility
+  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);//state to hold the job to update after confirm is clicked through popup
+  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);//state to hold whether the job is accepted or rejected
+  const [timelineEvent, setTimelineEvent] = useState([]);//state to display timeline, currently not used
+  const [showLogbook, setShowLogbook] = useState(false);//state to show logbook
+  const [logbookdata, setLogbookdata] = useState({});//state to hold logbook data
+  const [confirmLabel, setConfirmLabel] = useState(null);//state to hold the label to display in  the confirm dialog
 
-  const navigate = useNavigate();
+
+  const navigate = useNavigate();//state to navigate to a given page, currently not used
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
       return Object.values(row).some(
@@ -110,8 +91,9 @@ export default function ApproveTable({
           value.toLowerCase().includes(filter.toLowerCase())
       );
     }
-  });
-
+  });//filter rows based on input
+  
+  //Function to fetch decrypted tenant id from session storage
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
     console.log("Tenant Varaible from env : ", env_tenant);
@@ -135,11 +117,13 @@ export default function ApproveTable({
   //     dateParts[4];
   //   return formattedDate;
   // };
+  //Function to show logbook, called when a logbook is clicked
   async function handleLinkClick(row, activity) {
     console.log("Handle link click");
     setShowLogbook(true);
     setLogbookdata({ jobID: row.jobID, activityID: activity.activityId });
   }
+  //Function to filter jobs based on input
   const handleFilterChange = (event) => {
     ////console.log("Filter::"+event.target.value)
     setFilter(event.target.value);
@@ -169,11 +153,18 @@ export default function ApproveTable({
   //   //   state: "Hello"
   //   // });
   // }
+
+  /**
+   * Function to update the job and remove the modal
+   */
   const handleConfirm = () => {
     setOpenDialog(false);
 
     handleApproveReject(jobHandleConfirm, valueHandleConfirm);
   };
+  /**
+   * Function to open a popup to confirm update in datebase
+   */
   const handleDialogOpen = (job, approveOrRejectValue) => {
     setDisabled([...isDisabled, job]);
     setOpenDialog(true);
@@ -183,6 +174,7 @@ export default function ApproveTable({
       approveOrRejectValue === "Completed" ? "Approve" : "Reject"
     );
   };
+  //Function to reset the states when a popup is closed
   const handleCancel = () => {
     setOpenDialog(false);
     setJobHandleConfirm(null);
@@ -190,14 +182,15 @@ export default function ApproveTable({
     setRemarks(null);
     setConfirmLabel(null);
   };
-
+  //Function to expand a job and display it's activities
   const handleRowClick = (index) => {
-    const newRows = Array(rows.length).fill(false);
+    const newRows = Array(rows.length).fill(false);// Create a new array to track the open/closed state of each row, initialized to false
     let newOpenRows = null;
-    newOpenRows = openRows.length === 0 ? newRows : openRows;
+    newOpenRows = openRows.length === 0 ? newRows : openRows;// Initialize newOpenRows; if there are no currently open rows, use the newRows array
     newOpenRows = newOpenRows.map((row, i) => (i === index ? !row : false));
-    let timeline = [];
-    rows[index].task.activityList.forEach((item) => {
+    let timeline = [];// Initialize an empty array to hold the timeline of activities
+    
+    rows[index].task.activityList.forEach((item) => {// Iterate over the activityList of the clicked job
       const sequence = item.sequence; // Extracting sequence from activityId
       const activityStatus = item.activityStatus;
       // Check if a sequence object already exists
@@ -224,32 +217,34 @@ export default function ApproveTable({
     setTimelineEvent(timeline);
     setOpenRows(newOpenRows);
   };
-
+  //Function to approve or reject a job
   const handleApproveReject = (job, approveOrRejectValue) => {
     const updatedJob = {
       ...job,
       remarks: remarks,
       jobStatus: approveOrRejectValue,
       actualJobEndTime: new Date(),
-    };
+    };//update the value of the job
 
-    updateJobAndActivity(updatedJob);
-    setRenderTrigger(renderTrigger + 1);
+    updateJobAndActivity(updatedJob);//call the  function to update the job and activity
+
+    setRenderTrigger(renderTrigger + 1);//update the state which calls the useeffect
     setRemarks(null);
     setConfirmLabel(null);
   };
 
   return (
-    <Box>
+    <Box>{/* Main container for the job details section */}
       <Box
         sx={{
-          display: "flex",
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: "0.8rem",
+          display: "flex",// Use flexbox for layout
+          flexDirection: "row",// Arrange items in a row
+          alignItems: "center",// Center items vertically
+          justifyContent: "space-between",// Space items evenly
+          marginBottom: "0.8rem",// Margin below this box
         }}
       >
+        {/* Typography component for the section title */}
         <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
           Job Details
         </Typography>
@@ -270,11 +265,15 @@ export default function ApproveTable({
           }}
         />
       </Box>
+      {/* Table container to display the job details table */}
       <TableContainer
         component={Paper}
         sx={{ border: "1px solid #e0e0e0", boxShadow: "none", maxHeight: 1000 }}
+        // style the table
       >
+        {/* collapsible table */}
         <Table aria-label="collapsible table" stickyHeader>
+          {/* Table header */}
           <TableHead>
             <TableRow>
               <TableCell align="center" sx={styles.jobHead}></TableCell>
@@ -322,9 +321,10 @@ export default function ApproveTable({
               </TableCell>
             </TableRow>
           </TableHead>
+          {/* Body of the table */}
           <TableBody>
             {filteredRows.map((row, index) => {
-              const isEvenRow = index % 2 === 0;
+              const isEvenRow = index % 2 === 0;//constant to check whether the current row is even
               return (
                 <React.Fragment key={index}>
                   <TableRow
@@ -382,9 +382,11 @@ export default function ApproveTable({
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {formatDatetime(row.scheduledJobStartTime)}
+                      {/* Function to format datetime */}
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {formatDatetime(row.scheduledJobEndTime)}
+                      {/* Function to format datetime */}
                     </TableCell>
 
                     <TableCell sx={styles.tableCell} align="center">
@@ -407,6 +409,8 @@ export default function ApproveTable({
                         }
                       /> */}
                       <>
+                      {/* Display job status using prime react icons. Different icons for different status */}
+
                         {row.jobStatus === "Completed" ? (
                           <MuiTooltip title="Completed" placement="right">
                             <PrimeReactButton

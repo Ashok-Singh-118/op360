@@ -6,8 +6,13 @@ const REACT_APP_USERID=process.env.REACT_APP_USERID
 
 const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
 
-export async function fetchJobsToReview(reviewer){
+/**
+ * 
+ * @returns jobs to review
+ */
+export async function fetchJobsToReview(){
     try{
+      //fetch tenant and user from session storage and then decrypt it
       const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
       const user=sessionStorage.getItem(REACT_APP_USERID);
       const tenantId=decryptTokenId(tenant)
@@ -30,8 +35,13 @@ export async function fetchJobsToReview(reviewer){
         console.log('Error in fetchJobsToReview:',error)
     }
 }
-export async function fetchApprovedJobsCount(reviewer){
+/**
+ * Fetch jobs which are approved based on approver
+ */
+export async function fetchApprovedJobsCount(){
   try{
+    //fetch tenant and user from session storage and then decrypt it
+      
     const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
       const user=sessionStorage.getItem(REACT_APP_USERID);
       const tenantid=decryptTokenId(tenant)
