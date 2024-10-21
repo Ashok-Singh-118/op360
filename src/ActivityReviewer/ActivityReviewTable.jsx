@@ -1,75 +1,91 @@
-import React, { useRef, useState } from "react";
-import Paper from "@mui/material/Paper";
-import TableContainer from "@mui/material/TableContainer";
-import Table from "@mui/material/Table";
-import TableHead from "@mui/material/TableHead";
-import TableBody from "@mui/material/TableBody";
-import TableRow from "@mui/material/TableRow";
-import TableCell from "@mui/material/TableCell";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import DoneIcon from "@mui/icons-material/Done";
-import CloseIcon from "@mui/icons-material/Close";
-import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
-import { Tooltip as MuiTooltip } from "@mui/material";
-import PersonIcon from "@mui/icons-material/Person";
-import GroupIcon from "@mui/icons-material/Group";
-import { Button as PrimeReactButton } from "primereact/button";
+// Importing Material-UI icons for various functionalities
+import CloseIcon from "@mui/icons-material/Close"; // Icon for closing actions
+import CloudDownloadIcon from "@mui/icons-material/CloudDownload"; // Icon for download actions
+import DoneIcon from "@mui/icons-material/Done"; // Icon to indicate completion
+import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group of people
+import PersonIcon from "@mui/icons-material/Person"; // Icon representing a single person
+import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
+
+// Importing Material-UI components for UI elements
 import {
-  Button,
-  TextField,
-  InputAdornment,
-  Chip,
-  Tooltip,
-  Badge,
-  Avatar,
+  Avatar, // Component for user avatars
+  Badge, // Component for displaying notifications or counts
+  Button, // Standard button component
+  Chip, // Component for displaying small blocks of information
+  InputAdornment, // Component for adding adornments to inputs
+  Tooltip as MuiTooltip, // Tooltip component for additional information on hover
+  TextField, // Component for text input fields
+  Tooltip, // Tooltip component (imported as a different name)
 } from "@mui/material";
-import Collapse from "@mui/material/Collapse";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import axios from "axios";
-import ConfirmationDialog from "./ConfirmationDialog";
-import SearchIcon from "@mui/icons-material/Search";
-import { useNavigate } from "react-router-dom";
-import { Tag } from "primereact/tag";
-import CancelIcon from "@mui/icons-material/Cancel";
-import StopCircleIcon from "@mui/icons-material/StopCircle";
-import PlayCircleIcon from "@mui/icons-material/PlayCircle";
-import SendIcon from "@mui/icons-material/Send";
+
+// Importing additional Material-UI components for layout and structure
+import Box from "@mui/material/Box"; // Component for layout and spacing
+import IconButton from "@mui/material/IconButton"; // Button component for icons
+import Paper from "@mui/material/Paper"; // Component for a paper-like surface
+import Table from "@mui/material/Table"; // Component for displaying tabular data
+import TableBody from "@mui/material/TableBody"; // Component for table body
+import TableCell from "@mui/material/TableCell"; // Component for individual table cells
+import TableContainer from "@mui/material/TableContainer"; // Component for containing tables
+import TableHead from "@mui/material/TableHead"; // Component for table header
+import TableRow from "@mui/material/TableRow"; // Component for table rows
+import Typography from "@mui/material/Typography"; // Component for displaying text
+
+// Importing PrimeReact button component
+import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact
+
+// Importing React and hooks
+import React, { useRef, useState } from "react"; // React library and hooks for state and refs
+import { useNavigate } from "react-router-dom"; // Hook for navigation in React Router
+
+// Importing utility functions for job handling
 import {
-  getJobDetailsBasedOnJobId,
-  updateJobAndActivity,
+  addJobDetailsInLocalStorage, // Function to add job details to local storage
+  deriveInitials, // Function to derive initials from a name
+} from "../JobPerformer/JobHelper";
+
+// Importing API functions for job-related operations
+import {
+  getJobDetailsBasedOnJobId, // Function to fetch job details by job ID
+  updateJobAndActivity, // Function to update job and activity information
 } from "../JobPerformer/JobPerformerAPI";
-import { addJobDetailsInLocalStorage, deriveInitials } from "../JobPerformer/JobHelper";
 
-import { render } from "@testing-library/react";
+// Importing PrimeReact panel component
+import { Panel } from "primereact/panel"; // Panel component from PrimeReact
+
+// Importing helper function for formatting datetime
+import { formatDatetime } from "../JobAssign/helper"; // Function to format datetime values
+
+// Importing API functions for logbook operations
 import {
-  getAllActiveFormInfo,
-  getAllTransactions,
+  getAllActiveFormInfo, // Function to get all active form information
+  getAllTransactions, // Function to get all transactions
 } from "../Logbook/LogbookApi";
-import { decryptTokenId } from "../helper/AuthService";
-import { deepOrange, deepPurple } from "@mui/material/colors";
-import { updateJobStatus } from "./ActivityReviewerAPI";
-import { Panel } from "primereact/panel";
-import RemarksDialog from "./RemarksDialog";
-import { formatDatetime } from "../JobAssign/helper";
 
+// Importing authentication service function
+import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt token IDs
+
+// Importing API function for updating job status
+import { updateJobStatus } from "./ActivityReviewerAPI"; // Function to update job status
+
+// Importing RemarksDialog component for displaying remarks
+import RemarksDialog from "./RemarksDialog"; // Component for displaying remarks dialog
+
+// Defining styles for various components
 const styles = {
   typography: {
-    fontSize: "0.9rem",
-    color: "white",
-    fontWeight: 400,
+    fontSize: "0.9rem", // Font size for typography
+    color: "white", // Text color
+    fontWeight: 400, // Font weight
   },
   jobHead: {
-    backgroundColor: "#263238",
-    padding: "12px",
+    backgroundColor: "#263238", // Background color for job header
+    padding: "12px", // Padding for job header
   },
   activityHead: {
-    backgroundColor: "#546e7a",
+    backgroundColor: "#546e7a", // Background color for activity header
   },
   tableCell: {
-    padding: "10px",
+    padding: "10px", // Padding for table cells
   },
 };
 
@@ -82,24 +98,22 @@ export default function ActivityReviewTable({
   renderTrigger,
   setRenderTrigger,
 }) {
-  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
-  const [remarks, setRemarks] = useState(null);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
-  const [activityHandleConfirm, setActivityHandleConfirm] = useState(null);
-  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
-  const [confirmLabel,setConfirmLabel]=useState(null)
-  const navigate = useNavigate();
-  
-  
+  const [remarks, setRemarks] = useState(null); //State to store remarks of a given activity
+  const [openDialog, setOpenDialog] = useState(false); //State to open popup
+  const [jobHandleConfirm, setJobHandleConfirm] = useState(null); //state to hold the job whose activities are to be updated
+  const [activityHandleConfirm, setActivityHandleConfirm] = useState(null); //state to hold the activities to be updated
+  const [valueHandleConfirm, setValueHandleConfirm] = useState(null); //state to hold the approved or rejected status of an activity
+  const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
+  const navigate = useNavigate(); //React hook to navigate to a given page
+
+  //function to fetch decrypted tenant from session storage
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
-    console.log("Tenant Varaible from env : ", env_tenant);
     const encryptedTenant = sessionStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
-    console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
+  //Function to store the filter in the state
   const handleFilterChange = (event) => {
     setFilter(event.target.value.trim());
   };
@@ -108,52 +122,60 @@ export default function ActivityReviewTable({
       return Object.values(row).some(
         (value) =>
           typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase())
+          value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
       );
     }
-  });
+  }); //filter the rows based on the input value
+
+  //Function called when activities to be reviewed is confirmed
   const handleConfirm = () => {
     handleApproveReject(
       jobHandleConfirm,
       activityHandleConfirm,
       valueHandleConfirm
-    );
+    ); //Call the  function to approve or reject the activities
+    //reset the states needed in the popup
     setOpenDialog(false);
     setJobHandleConfirm(null);
     setActivityHandleConfirm(null);
     setValueHandleConfirm(null);
-    setConfirmLabel(null)
-    setRemarks(null)
-    
+    setConfirmLabel(null);
+    setRemarks(null);
   };
-  const handleCancel=()=>{
+  //reset the states when the popup is canceled using this function
+  const handleCancel = () => {
     setOpenDialog(false);
     setJobHandleConfirm(null);
     setActivityHandleConfirm(null);
     setValueHandleConfirm(null);
-    setRemarks(null)
-    setConfirmLabel(null)
-  }
+    setRemarks(null);
+    setConfirmLabel(null);
+  };
+  //Function to navigate to logbook form
   async function handleLinkClick(row, activity) {
-    const activeForms = await getAllActiveFormInfo();
+    const activeForms = await getAllActiveFormInfo(); //fetches all active forms
     let version = 0;
     activeForms.map((obj) => {
       if (obj.formName === activity.logbook) version = obj.versionNumber;
-    });
+    }); //finds the version of current  logbook form
+
     const logbooktransaction = await getAllTransactions(
       row.jobID,
       activity.activityId,
       activity.logbook,
       version
-    );
-    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId);
-    localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook);
-    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
+    ); //function to fetch the transctions made in  the logbook
 
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobID,getTenantID());
-    addJobDetailsInLocalStorage(jobdetails);
-    console.log("Form version", version);
-    console.log("ACtive forms:", activeForms);
+    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId); //Store the activity id into the local storage
+    localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook); //store the logbook into the local storage
+    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version); //store the version of the logbook into the session storage
+
+    const jobdetails = await getJobDetailsBasedOnJobId(
+      row.jobID,
+      getTenantID()
+    ); //Function to fetch job information based on  job id
+
+    addJobDetailsInLocalStorage(jobdetails); //Function to store information of the job in local storage
 
     navigate(
       "/workflow/LogbookForm"
@@ -176,100 +198,64 @@ export default function ActivityReviewTable({
     //   state: "Hello"
     // });
   }
-  const handleDialogOpen = (job, activity, value) => {
-    setOpenDialog(true);
-    setJobHandleConfirm(job);
-    setActivityHandleConfirm(activity);
-    setValueHandleConfirm(value);
-    setConfirmLabel(value==='Completed'?'Approve':"Reject")
-  };
-  const handleRowClick = (index) => {
-    const newOpenRows = [...openRows];
-    newOpenRows[index] = !newOpenRows[index];
-    setOpenRows(newOpenRows);
-  };
+  /**
+   * 
+   * @param {*} job 
+   * @param {*} activity 
+   * @param {*} value 
+   * Function to confirm whether to approve or reject  the activity
+
+   */
   
+  const handleDialogOpen = (job, activity, value) => {
+    setOpenDialog(true); //set the state to open the dialog box
+    setJobHandleConfirm(job); //set the state which holds the job whose activity is to be updated
+    setActivityHandleConfirm(activity); //set the state which holds the activities whose  status is to be updated
+    setValueHandleConfirm(value); //set the status of the activity
+    setConfirmLabel(value === "Completed" ? "Approve" : "Reject"); //set the confirmation label
+  };
+
+  /**
+   *
+   * @param {*} job
+   * @param {*} activity
+   * Function called when review is to be started for a given activity
+   */
   const handleReview = (job, activity) => {
-    setDisabled([...isDisabled, activity]);
-    var options = {
-      timeZone: "Asia/Kolkata",
-      hour12: false, // Use 24-hour format
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    };
-    var options = {
-      timeZone: "Asia/Kolkata",
-      hour12: false, // Use 24-hour format
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    };
-    const currentDate = new Date()
-      .toLocaleString("en-IN", options)
-      .replace(/\//g, "-");
+    setDisabled([...isDisabled, activity]); //Add the  activity to the disabled array, so that the user doesnt press the same button more than once
     let updatedActivity = {
       ...activity,
       reviewerActivityStartTime: new Date(),
       actvityStatus: "Review Started",
-      //reviewerActivityStopTime:currentDate
-    };
+    }; //modify the activity
     const updatedJob = {
       ...job,
       task: {
         ...job.task,
-        activityList: [{ ...updatedActivity }],
+        activityList: [{ ...updatedActivity }],//add the activity to update
       },
-    };
-    updateJobAndActivity(updatedJob);
-    setRemarks(null);
+    }; //modify the job with the  updated activity
+
+    updateJobAndActivity(updatedJob); //function to update to database
+    setRemarks(null); //reset the remarks
   };
 
-  const handleApproveReject = async(job, activity, approveOrRejectValue) => {
-    setDisabled([...isDisabled, activity]);
-    var options = {
-      timeZone: "Asia/Kolkata",
-      hour12: false, // Use 24-hour format
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    };
-    var options = {
-      timeZone: "Asia/Kolkata",
-      hour12: false, // Use 24-hour format
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    };
-    const currentDate = new Date()
-      .toLocaleString("en-IN", options)
-      .replace(/\//g, "-");
+  const handleApproveReject = async (job, activity, approveOrRejectValue) => {
+    setDisabled([...isDisabled, activity]); //Add the  activity to the disabled array, so that the user doesnt press the same button more than once
     let updatedActivity = {
       ...activity,
       //reviewerActivityStartTime:currentDate,
-      reviewerActivityStopTime: new Date(),
-      actvityStatus: approveOrRejectValue,
-      remarks: remarks != null ? remarks : activity.remarks,
+      reviewerActivityStopTime: new Date(), //add the time from when  the review started
+      actvityStatus: approveOrRejectValue, //add the activity status of the current activity
+      remarks: remarks != null ? remarks : activity.remarks, //add the remarks given for the current activity
       actualActivityStartTime:
         approveOrRejectValue === "Rejected"
           ? null
-          : activity.actualActivityStartTime,
+          : activity.actualActivityStartTime, //add the activity start time
       actualActivityEndTime:
         approveOrRejectValue === "Rejected"
           ? null
-          : activity.actualActivityEndTime,
+          : activity.actualActivityEndTime, //add the activity end time
     };
     const updatedJob = {
       ...job,
@@ -277,11 +263,12 @@ export default function ActivityReviewTable({
         ...job.task,
         activityList: [{ ...updatedActivity }],
       },
-    };
+    }; //update the job with the given activity
     await updateJobAndActivity(updatedJob);
-    approveOrRejectValue === "Completed" && updateJobStatus(job.jobID);
-    setRenderTrigger(renderTrigger + 1);
+    approveOrRejectValue === "Completed" && updateJobStatus(job.jobID); //call the function which updates the job status when all activities are approved
+    setRenderTrigger(renderTrigger + 1); //update the trigger which call a useEffect on change
   };
+  //Function called when a blob is downloaded
   const handleDownloadBlob = (file, filename) => {
     if (file === undefined) return;
     // Decode the Base64 string
@@ -426,104 +413,13 @@ export default function ActivityReviewTable({
         <TableContainer
           component={Paper}
           sx={{
-            maxHeight: 600,
-            border: "1px solid #e0e0e0",
+            maxHeight: 600,//set the max height of the table container
+            border: "1px solid #e0e0e0",//set the border details of the table
             boxShadow: "none",
           }}
         >
           <Table aria-label="table" stickyHeader>
-            {/* <TableHead>
-                              <TableRow sx={{ width: "max-content" }}>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Order
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Activity Name
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Log book
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Schedule Start Time
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Schedule Stop Time
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Actual Start Time
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Actual Stop Time
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Status
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Attachment
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Remarks
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                  }}
-                                >
-                                  Action
-                                </TableCell>
-                              </TableRow>
-                            </TableHead> */}
+            {/* Table head of the  table */}
             <TableHead>
               <TableRow>
                 <TableCell align="center" sx={styles.jobHead}>
@@ -586,6 +482,7 @@ export default function ActivityReviewTable({
               </TableRow>
             </TableHead>
             <TableBody>
+              {/* iterate through filtered rows to find  the matching row and display the data in the table body */}
               {filteredRows.map((row, index) => {
                 return (
                   <React.Fragment key={index}>
@@ -602,23 +499,24 @@ export default function ActivityReviewTable({
                           </Tooltip>
                         </TableCell>
                         <TableCell align="center">
-                          
                           <Tooltip title={activity.logbook}>
-                          <div style={{display:'flex',flexDirection:'row'}}>  
-                    
-                            {activity.actvityStatus === "Review Started" ? (
-                              <Chip
-                                label={activity.activityName}
-                                color="info"
-                                onClick={() => {
-                                  handleLinkClick(row, activity);
-                                }}
-                              ></Chip>
-                            ) : (
-                              <Chip label={activity.activityName}></Chip>
-                              
-                            )}
-                            { activity.enforce === true && <Badge  color="warning" variant="dot"></Badge>}
+                            <div
+                              style={{ display: "flex", flexDirection: "row" }}
+                            >
+                              {activity.actvityStatus === "Review Started" ? (
+                                <Chip
+                                  label={activity.activityName}
+                                  color="info"
+                                  onClick={() => {
+                                    handleLinkClick(row, activity);
+                                  }}
+                                ></Chip>
+                              ) : (
+                                <Chip label={activity.activityName}></Chip>
+                              )}
+                              {activity.enforce === true && (
+                                <Badge color="warning" variant="dot"></Badge>
+                              )}
                             </div>
                           </Tooltip>
                         </TableCell>
@@ -689,7 +587,9 @@ export default function ActivityReviewTable({
                               )}
                             </p>
                             <p style={{ margin: 0, padding: 0 }}>
-                              {formatDatetime(activity.scheduledActivityEndTime)}
+                              {formatDatetime(
+                                activity.scheduledActivityEndTime
+                              )}
                             </p>
                           </>
                         </TableCell>
@@ -708,7 +608,9 @@ export default function ActivityReviewTable({
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
                               {activity.actualActivityEndTime === null
                                 ? "---"
-                                : formatDatetime(activity.actualActivityEndTime)}
+                                : formatDatetime(
+                                    activity.actualActivityEndTime
+                                  )}
                             </p>
                           </>
                         </TableCell>
@@ -875,9 +777,7 @@ export default function ActivityReviewTable({
                             )}
                         </TableCell>
                         <TableCell align="center">
-                          
-                            <Typography>{activity.remarks}</Typography>
-                          
+                          <Typography>{activity.remarks}</Typography>
                         </TableCell>
                         <TableCell align="center">
                           {activity.actvityStatus === "Sent For Approval" && (
@@ -933,6 +833,7 @@ export default function ActivityReviewTable({
               })}
             </TableBody>
           </Table>
+          {/* component to add remarks when an activity is to be updated */}
           <RemarksDialog
             setOpen={setOpenDialog}
             open={openDialog}

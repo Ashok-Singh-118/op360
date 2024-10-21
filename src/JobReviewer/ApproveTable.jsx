@@ -1,67 +1,79 @@
-import DoneIcon from "@mui/icons-material/Done";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
+// Importing specific icons from Material-UI for use in the component
+import DoneIcon from "@mui/icons-material/Done"; // Icon representing completion
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"; // Icon for downward arrow
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight"; // Icon for rightward arrow
+
+// Importing various components from Material-UI
 import {
-  Avatar,
-  Badge, Chip,
-  InputAdornment, Tooltip as MuiTooltip, TextField,
-  Tooltip
+  Avatar, // Component for displaying user avatars
+  Badge, // Component for displaying notifications or status
+  Chip, // Component for displaying small blocks of information
+  InputAdornment, // Component for adding adornments to input fields
+  Tooltip as MuiTooltip, // Tooltip component from Material-UI, renamed to MuiTooltip
+  TextField, // Component for input fields
+  Tooltip // Tooltip component from Material-UI
 } from "@mui/material";
-import Box from "@mui/material/Box";
-import Collapse from "@mui/material/Collapse";
-import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Typography from "@mui/material/Typography";
-import { Button as PrimeReactButton } from "primereact/button";
-import React, { useState } from "react";
-import LViewWithProps from "../Logbook/View/LViewWithProps";
-//import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import CancelIcon from "@mui/icons-material/Cancel";
-import GroupIcon from "@mui/icons-material/Group";
-import PersonIcon from "@mui/icons-material/Person";
-import SearchIcon from "@mui/icons-material/Search";
-import { useNavigate } from "react-router-dom";
-import { deriveInitials } from "../JobPerformer/JobHelper";
+
+import Box from "@mui/material/Box"; // Component for layout and spacing
+import Collapse from "@mui/material/Collapse"; // Component for collapsible elements
+import IconButton from "@mui/material/IconButton"; // Component for icon buttons
+import Paper from "@mui/material/Paper"; // Component for material design paper effect
+import Table from "@mui/material/Table"; // Component for displaying tabular data
+import TableBody from "@mui/material/TableBody"; // Component for table body
+import TableCell from "@mui/material/TableCell"; // Component for individual table cells
+import TableContainer from "@mui/material/TableContainer"; // Component for wrapping tables
+import TableHead from "@mui/material/TableHead"; // Component for table headers
+import TableRow from "@mui/material/TableRow"; // Component for individual table rows
+import Typography from "@mui/material/Typography"; // Component for text styling
+import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact, renamed to PrimeReactButton
+import React, { useState } from "react"; // Importing React and useState hook
+import LViewWithProps from "../Logbook/View/LViewWithProps"; // Importing a component for viewing logs with props
+
+// Importing additional icons from Material-UI
+// import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'; // Icon for upward arrow, currently commented out
+import CancelIcon from "@mui/icons-material/Cancel"; // Icon for cancel action
+import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group
+import PersonIcon from "@mui/icons-material/Person"; // Icon representing a person
+import SearchIcon from "@mui/icons-material/Search"; // Icon for search action
+import { useNavigate } from "react-router-dom"; // Hook for navigation in React Router
+import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from a name
+
+// Importing API function for updating job and activity
 import {
-  updateJobAndActivity
+  updateJobAndActivity // Function to update job and activity information
 } from "../JobPerformer/JobPerformerAPI";
 
-import { Dialog } from "primereact/dialog";
-import RemarksDialog from "../ActivityReviewer/RemarksDialog";
-import { formatDatetime } from "../JobAssign/helper";
-import { decryptTokenId } from "../helper/AuthService";
-import ActivityProgress from "./ProgressBar";
+// Importing dialog components from PrimeReact
+import { Dialog } from "primereact/dialog"; // Dialog component for modal dialogs
+import RemarksDialog from "../ActivityReviewer/RemarksDialog"; // Dialog component for remarks
+import { formatDatetime } from "../JobAssign/helper"; // Function to format datetime
+import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt token IDs
+import ActivityProgress from "./ProgressBar"; // Component for displaying activity progress
 
+// Defining styles for various components using a styles object
 const styles = {
   typography: {
-    fontSize: "0.9rem",
-    color: "white",
-    fontWeight: 400,
-    textAlign: "center",
+    fontSize: "0.9rem", // Setting font size
+    color: "white", // Setting text color to white
+    fontWeight: 400, // Setting font weight
+    textAlign: "center", // Center aligning text
   },
   jobHead: {
-    backgroundColor: "#263238",
-    padding: "12px",
+    backgroundColor: "#263238", // Setting background color for job header
+    padding: "12px", // Setting padding for job header
   },
   activityHead: {
-    backgroundColor: "#565b5e",
-    padding: "7px",
-    width: "900px",
+    backgroundColor: "#565b5e", // Setting background color for activity header
+    padding: "7px", // Setting padding for activity header
+    width: "900px", // Setting width for activity header
   },
   tableCellHeader: {
-    padding: "5px",
+    padding: "5px", // Setting padding for table header cells
   },
   tableCell: {
-    padding: "10px",
+    padding: "10px", // Setting padding for table cells
   },
 };
-
 export default function ApproveTable({
   rows,
   filter,
@@ -92,14 +104,12 @@ export default function ApproveTable({
       );
     }
   });//filter rows based on input
-  
+
   //Function to fetch decrypted tenant id from session storage
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
-    console.log("Tenant Varaible from env : ", env_tenant);
     const encryptedTenant = sessionStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
-    console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
   
@@ -119,40 +129,15 @@ export default function ApproveTable({
   // };
   //Function to show logbook, called when a logbook is clicked
   async function handleLinkClick(row, activity) {
-    console.log("Handle link click");
     setShowLogbook(true);
     setLogbookdata({ jobID: row.jobID, activityID: activity.activityId });
   }
   //Function to filter jobs based on input
   const handleFilterChange = (event) => {
-    ////console.log("Filter::"+event.target.value)
     setFilter(event.target.value);
   };
-  // const handleLinkClick = (row,activity) => {
-  //   console.log("handleClick",{
-  //     jobId: row.jobID,
-  //     activityId: activity.activityId,
-  //     userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-  //     formName: activity.logbook,
-  //     versionNumber: null,
-  //     transactionData:null,//for the first time the transaction data is null
-  //   })
-  //   navigate("/LogbookForm",  {
-  //     state:{
-  //       jobId: 1,
-  //       activityId: activity.activityId,
-  //       userId: "info@greenwave.co.in",//Later on it will be changed dynamically
-  //       formName: activity.logbook,
-  //       versionNumber: 1,
-  //       transactionData:1,//for the first time the transaction data is null
-  //     }
+  
 
-  //   });
-
-  //   // navigate({pathname:"/LogbookForm",
-  //   //   state: "Hello"
-  //   // });
-  // }
 
   /**
    * Function to update the job and remove the modal
@@ -507,11 +492,8 @@ export default function ApproveTable({
                         ) : row.jobStatus === "Not Started" ? (
                           <MuiTooltip title="Not Started" placement="right">
                             <PrimeReactButton
-                              //icon="pi pi-stopwatch"
-                              icon=<i
-                                className="pi pi-stopwatch"
-                                style={{ color: "#616161" }}
-                              ></i>
+                              icon="pi pi-stopwatch"
+                              
                               rounded
                               text
                               raised
@@ -1117,16 +1099,7 @@ export default function ApproveTable({
           setLogbookdata({});
         }}
         maximizable
-        // style={{ width: "50vw" }}
         blockScroll
-        // style={{
-        //   width: "50vw",
-        //   // height: "50vh",
-        //   // display: "flex",
-        //   // justifyContent: "center",
-        //   // alignItems: "center",
-        // }}
-        // footer={dialogFooter}
       >
         <div>
           <LViewWithProps

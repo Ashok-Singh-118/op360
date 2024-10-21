@@ -1,66 +1,71 @@
-import React, { useState, useEffect, useRef } from "react";
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
-import { Rating } from "primereact/rating";
-import { Tag } from "primereact/tag";
-import { sendEmail } from  "../JobAssign/JobAssignAPI";
-import ReactDOMServer from "react-dom/server";
-import EmailActivityReview from "../Email Template/EmailActivityReview";
+// Importing necessary React hooks and libraries
+import React, { useEffect, useState } from "react"; // useEffect for lifecycle methods, useState for state management
+import ReactDOMServer from "react-dom/server"; // For server-side rendering of React components
 
+// Importing custom components and API functions
+import EmailActivityReview from "../Email Template/EmailActivityReview"; // Component for reviewing email activity
+import { sendEmail } from "../JobAssign/JobAssignAPI"; // Function to send emails related to job assignments
+
+// Importing icons from Material-UI for UI elements
+import CloudDownloadIcon from "@mui/icons-material/CloudDownload"; // Icon for download functionality
+import CloudUploadIcon from "@mui/icons-material/CloudUpload"; // Icon for upload functionality
+import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group of users
+import PersonIcon from "@mui/icons-material/Person"; // Icon representing an individual user
+import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
+
+// Importing Material-UI components for building the user interface
 import {
-  Badge,
-  Box,
-  Button,
-  ButtonGroup,
-  Chip,
-  IconButton,
-  InputAdornment,
-  Modal,
-  TextField,
-  Tooltip,
-} from "@mui/material";
-import { PrimeReactProvider } from "primereact/api";
-import SearchIcon from "@mui/icons-material/Search";
-import DownloadIcon from "@mui/icons-material/Download"; // import "primeflex/primeflex.css";
-import FileUploadIcon from "@mui/icons-material/FileUpload";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import PauseIcon from "@mui/icons-material/Pause";
-import "primereact/resources/primereact.css";
-import "primereact/resources/themes/lara-light-indigo/theme.css";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Paper } from "@mui/material";
-import PersonIcon from "@mui/icons-material/Person";
-import GroupIcon from "@mui/icons-material/Group";
+  Badge, // Component for displaying notifications
+  Box, // A wrapper component that provides spacing
+  Button, // Standard button component
+  ButtonGroup, // Group of buttons
+  Chip, // Component for displaying small blocks of information
+  IconButton, // Button with an icon
+  InputAdornment, // Component for adding adornments to input fields
+  Modal, // Component for modal dialogs
+  Paper, // Material design paper component
+  Table, // Table component for displaying data in tabular form
+  TableBody, // Body section of the table
+  TableCell, // Individual cell in a table
+  TableContainer, // Container for the table
+  TableHead, // Head section of the table
+  TableRow, // Row in the table
+  TextField, // Input field component
+  Tooltip, // Component for displaying tooltips
+  Typography, // Component for text styling
+} from "@mui/material"; // Importing Material-UI components
+
+// Importing styled-components for custom styling
+import { styled } from "@mui/material/styles"; // Function for creating styled components
+
+// Importing PrimeReact styles for additional UI components
+import "primereact/resources/primereact.css"; // CSS for PrimeReact components
+import "primereact/resources/themes/lara-light-indigo/theme.css"; // Theme for PrimeReact components
+
+// Importing hooks from React Router for navigation and location handling
+import { useLocation, useNavigate } from "react-router-dom"; // Hooks for routing
+
+// Importing API functions related to job and activity management
+import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI"; // Function to update the status of a job
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-} from "@mui/material";
-import { Typography } from "@mui/material";
-import { styled } from "@mui/material/styles";
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import axios from "axios";
+  getAllActiveFormInfo, // Function to retrieve all active form information
+  getAllTransactions, // Function to retrieve all transactions
+} from "../Logbook/LogbookApi"; // API for logbook-related functions
+// Importing custom components and helper functions
+import CountDownTimer from "../components/CountdownTimer/CountDownTimer"; // Component for displaying a countdown timer
+import CustomDialog from "../components/shared/dialog/dialog.component"; // Component for rendering custom dialog modals
+
+// Importing authentication helper functions
+import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt a token ID for authentication purposes
+
+// Importing job-related helper functions
+import { addJobDetailsInLocalStorage } from "./JobHelper"; // Function to add job details to local storage for persistence
+
+// Importing API functions related to job management
 import {
-  updateJobAndActivity,
-  getJobDetailsBasedOnJobId,
-} from "./JobPerformerAPI";
-import { addJobDetailsInLocalStorage } from "./JobHelper";
-import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
-import { purple } from "@mui/material/colors";
-import {
-  getAllActiveFormInfo,
-  getAllTransactions,
-} from "../Logbook/LogbookApi";
-import { decryptTokenId } from "../helper/AuthService";
-import ConfirmationDialog from "./ConfirmationDialog";
-import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI";
-import CountDownTimer from "../components/CountdownTimer/CountDownTimer";
-import CustomDialog from "../components/shared/dialog/dialog.component";
-// import { isDisabled } from "@testing-library/user-event/dist/cjs/utils/index.js";
-// import { Toast } from "primereact/toast";
+  getJobDetailsBasedOnJobId, // Function to retrieve job details based on a specific job ID
+  updateJobAndActivity, // Function to update job and activity information in the backend
+} from "./JobPerformerAPI"; // API for job performer-related functions
 export default function ActivityDetailTable({
   activityDetails,
   filter,
@@ -74,21 +79,21 @@ export default function ActivityDetailTable({
   renderTrigger,
   setRenderTrigger,
 }) {
-  const [fileContent, setFileContent] = useState(null);
-  const [fileUrl, setFileUrl] = useState(null);
-  const [fileType, setFileType] = useState(null);
-  const [openModal, setOpenModal] = useState(false);
+  const [fileContent, setFileContent] = useState(null);//State to store file content
+  const [fileUrl, setFileUrl] = useState(null);//state to store file url
+  const [fileType, setFileType] = useState(null);//state to store file type
+  const [openModal, setOpenModal] = useState(false);//state to open modal
   const [badgeValue, setBadgeValue] = useState({
     individualbadgeValue: 0,
     groupbadgeValue: 0,
     departmentbadgeValue: 0,
-  });
-  const location = useLocation();
-  const [tableType, setTableType] = useState(null);
+  });//state to hold badge value of individual, group and dept type
+  const location = useLocation();//React hook to find current location
+  const [tableType, setTableType] = useState(null);//state to set table type
 
   // States to display confirmation dialog for stop button in groups
-  const [openConfirmPopup, setOpenConfirmPopup] = useState(false);
-  const [confirmationRow, setConfirmationRow] = useState(null);
+  const [openConfirmPopup, setOpenConfirmPopup] = useState(false);//state to show confirmation dialog
+  const [confirmationRow, setConfirmationRow] = useState(null);//state to hold confirmation row
   
   const navigate = useNavigate();//React hook to navigate to a page
   const filteredRows = activityDetails.filter((row) => {
@@ -208,11 +213,11 @@ export default function ActivityDetailTable({
             if (matchingActivity.length > 0) {//check whether atleast one activity is to be updated
               job.task.activityList = matchingActivity;
               job.jobStatus =
-                job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+                job.jobStatus === "Not Started" ? "Started" : job.jobStatus;//update the job status based on current job status
               job.actualJobStartTime =
                 job.jobStatus === "Not Started"
                   ? new Date()
-                  : job.actualJobStartTime;
+                  : job.actualJobStartTime;//update the actual job start  time based on job status
 
               foundJob = job;//update the job
             }
@@ -280,13 +285,13 @@ export default function ActivityDetailTable({
         // If a matching activity is found, update the job object with the filtered activity list
         if (matchingActivity.length > 0) {//Checks whether the job consists the activity to update,if yes then store  the job in foundJob
 
-          job.task.activityList = matchingActivity;
+          job.task.activityList = matchingActivity;//add the activity found in the job
           job.actualJobStartTime =
             job.jobStatus === "Not Started"
               ? new Date()
-              : job.actualJobStartTime;
+              : job.actualJobStartTime;//update the actual job start time based on job status
           job.jobStatus =
-            job.jobStatus === "Not Started" ? "Started" : job.jobStatus;
+            job.jobStatus === "Not Started" ? "Started" : job.jobStatus;//update the job status based on the actual job status
           foundJob = job;
           
           
@@ -294,25 +299,20 @@ export default function ActivityDetailTable({
       }
     });
 
-    setFileContent(null);
+    setFileContent(null);//reset the filecontent
    
     await updateJobAndActivity(foundJob);//function to update job and activity  details in database
 
     await updateJobStatus(foundJob.jobID)//function to update job status
         //Next block of code to mail activity reviewer
       if(foundJob && foundJob.task.activityList[0].
-        actvityStatus.toLowerCase()==='Sent For Approval'.toLowerCase()) {   
-      const approver = 'sreepriya.roy@greenwave.co.in'//foundJob.task.activityList[0].approver
+        actvityStatus.toLowerCase()==='Sent For Approval'.toLowerCase()) {   //check whether the activity is sent for approval
+      const approver = foundJob.task.activityList[0].approver//add the approver
       const emailSuccess = await sendEmailNotificationsToReviewActivities(
         [foundJob],
         [approver]
       );
-      console.error("Mail Service is invoked")
-      if (emailSuccess) {
-        console.log("Single Mail have been processed successfully ! ");
-      } else {
-        console.error("Error in sending mails");
-      }
+      
     }
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
     // })
@@ -324,32 +324,27 @@ export default function ActivityDetailTable({
     finalRepeatableJobsArray,
     toMailList
   ) => {
-    console.log("sendEmailNotificationsToReviewActivities() called ");
-    console.log(
-      "toMailList in sendEmailNotificationsToReviewActivities",
-      toMailList
-    );
-    const homePage=process.env.REACT_APP_HOME;
     
-// toMailList.push("Suraj.Shaw@greenwave.co.in")
 
     try {
+      const homePage=process.env.REACT_APP_HOME;
+   
       const emailNotifications = await Promise.all(
         finalRepeatableJobsArray.map(async (data) => {
           try {
-            let finalMailHtml = createHtmlString(data,homePage);
+            let finalMailHtml = createHtmlString(data,homePage);//function to create  html string for mail
+
             finalMailHtml = finalMailHtml
               .replace(/^<div>/, "")
-              .replace(/<\/div>$/, "");
-            console.log("HTML : ", finalMailHtml);
+              .replace(/<\/div>$/, "");//function  to remove div tags from the html string
+
             const mailObject = {
               toMailIds: toMailList,
               messageSubject: "Job",
               htmlPage: finalMailHtml,
-            };
+            };//Function called to send mail
             const success = await sendEmail(mailObject);
             if (success?.status === 200) {
-              console.log("Email Send Successfully");
               return data;
             } else {
               throw new Error(`Email Error: ${JSON.stringify(data)}`);
@@ -369,7 +364,6 @@ export default function ActivityDetailTable({
     }
   };
   const createHtmlString = (data,forwardLink) => {
-    console.log('forwardLink in createHtml', forwardLink)
     const updatedData={...data,forwardLink:forwardLink} 
     const htmlData = ReactDOMServer.renderToString(
       <EmailActivityReview data={updatedData} />
@@ -378,20 +372,30 @@ export default function ActivityDetailTable({
   };
 
 
-  const PaddedPaper = styled(Paper)(({ theme }) => ({
-    padding: theme.spacing(2),
-    ...theme.typography.body2,
-    textAlign: "center",
-  }));
-  const BoldTableCell = styled(TableCell)(({ theme }) => ({
-    // fontWeight: 'bold',
-    backgroundColor: "black",
-    color: "white",
-  }));
+  // Define a styled component for a padded paper element
+const PaddedPaper = styled(Paper)(({ theme }) => ({
+  // Add padding to the paper element based on the theme's spacing
+  padding: theme.spacing(2),
+  // Inherit typography styles from the theme's body2 typography
+  ...theme.typography.body2,
+  // Center the text horizontally
+  textAlign: "center",
+}));
 
-  const StyledDateTime = styled(Typography)(({ theme }) => ({
-    fontSize: "12px",
-  }));
+// Define a styled component for a bold table cell
+const BoldTableCell = styled(TableCell)(({ theme }) => ({
+  
+  // Set the background color to black
+  backgroundColor: "black",
+  // Set the text color to white
+  color: "white",
+}));
+
+// Define a styled component for a custom date and time typography
+const StyledDateTime = styled(Typography)(({ theme }) => ({
+  // Set the font size to 12 pixels
+  fontSize: "12px",
+}));
   /*
   Mime type signature:
   */
@@ -443,14 +447,18 @@ export default function ActivityDetailTable({
       downloadFile(byteArray, filename, "application/octet-stream");
     }
   };
-
+  
+  //Function to check  the signature of a file
   const checkSignature = (byteArray, signature) => {
-    for (let i = 0; i < signature.length; i++) {
-      if (byteArray[i] !== signature[i]) {
+    for (let i = 0; i < signature.length; i++) {//Itereate through the bytearray
+      if (byteArray[i] !== signature[i]) {//check whether the  byte matches the signature
+
         return false;
       }
     }
     return true;
+    //return true or false based on  whether the signature matches or not
+
   };
   /**
    * Function to download file
@@ -491,17 +499,17 @@ export default function ActivityDetailTable({
     let departmentbadgeValue = 0;//variable to store the count of department type activities, currently not used
     activityDetails.map((activity) => {
       if (activity.performerType === "Performer")
-        individualbadgeValue = individualbadgeValue + 1;
+        individualbadgeValue = individualbadgeValue + 1;//add individual badge value based on performer type
       else if (activity.performerType === "Group")
-        groupbadgeValue = groupbadgeValue + 1;
+        groupbadgeValue = groupbadgeValue + 1;//add group badge value based on performer type
       else if (activity.performerType === "Department")
-        departmentbadgeValue = departmentbadgeValue + 1;
+        departmentbadgeValue = departmentbadgeValue + 1;//add dept badge value based on performer type
     });
     setBadgeValue({
       individualbadgeValue: individualbadgeValue,
       groupbadgeValue: groupbadgeValue,
       departmentbadgeValue: departmentbadgeValue,
-    });
+    });//set the badge values
   }, [activityDetails]);
 
   // Function to display confirmation dialog for stop button in groups
@@ -579,22 +587,22 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell sx={{padding:1}} align="center">Job Name</BoldTableCell>
-                  <BoldTableCell sx={{padding:1}} align="center">Activity Name</BoldTableCell>
-                  <BoldTableCell sx={{padding:1}} align="center">
+                  <BoldTableCell sx={{padding:1}} align="center">Job Name</BoldTableCell> {/* Custom component to display table header in bold */}
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Name</BoldTableCell> {/* Custom component to display table header in bold */}
+                  <BoldTableCell sx={{padding:1}} align="center"> {/* Custom component to display table header in bold */}
                     Scheduled Start vs Stop Time
                   </BoldTableCell>
                   {/* <BoldTableCell align="center">
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell sx={{padding:1}} align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Status</BoldTableCell> {/* Custom component to display table header in bold */}
                   <BoldTableCell sx={{padding:1}} align="center">
                     Actual Start vs Stop Time
-                  </BoldTableCell>
+                  </BoldTableCell> {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{padding:1}} align="center">Attachment</BoldTableCell>
-                  <BoldTableCell sx={{padding:1}} align="center">Remarks</BoldTableCell>
-                  <BoldTableCell sx={{padding:1}} align="center">Action</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Attachment</BoldTableCell> {/* Custom component to display table header in bold */}
+                  <BoldTableCell sx={{padding:1}} align="center">Remarks</BoldTableCell> {/* Custom component to display table header in bold */}
+                  <BoldTableCell sx={{padding:1}} align="center">Action</BoldTableCell> {/* Custom component to display table header in bold */}
                 </TableRow>
               </TableHead>
               <TableBody>

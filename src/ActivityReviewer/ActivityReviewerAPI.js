@@ -1,16 +1,22 @@
 import axios from 'axios'
 import { decryptTokenId } from '../helper/AuthService';
 
+//Env variable to store keys for data stored in local storage and session storage
 const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
-const REACT_APP_USERID=process.env.REACT_APP_USERID
-
 const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
 
+/**
+ * 
+ * @param {*} reviewer 
+ * @returns activities to review
+ */
 export async function getActivitiesToReview(reviewer) {
     try{
+      
+      //Fetch tenant from session storage and  decrypt it
       const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
       const tenantId=decryptTokenId(tenant)
-      console.log("Activity url:",`${REACT_APP_JOBAPI}/jobs/activityreview/${reviewer}/${tenantId}`)
+      
     const response = await axios.get(
         `${REACT_APP_JOBAPI}/jobs/activityreview/${reviewer}/${tenantId}`,
         {
@@ -20,20 +26,19 @@ export async function getActivitiesToReview(reviewer) {
             "Content-Type": "application/json",
           },
         }
-      );
-      return response
+      );//Fetch data from api call
+      return response//return the response
     }
     catch(error){
-       console.log("Error in getActivitiesToReview:",error) 
+       console.log("Error in getActivitiesToReview:",error) //Log the error
     }
 }
 
+//function to update job status when all activities in the the job are approved
 export async function updateJobStatus (jobid)  {
   try {
-    console.log("Job id:",jobid)
     const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
-    const tenantId=decryptTokenId(tenant)
-    console.log(`${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}/${tenantId}`)
+    const tenantId=decryptTokenId(tenant)//Fetch tenant from session storage and then decrypt it
     const response = await axios.put(
       `${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}/${tenantId}`,
       {}, // Empty body if not needed
@@ -45,8 +50,8 @@ export async function updateJobStatus (jobid)  {
         }
       }
     );
-    return response;
+    return response;//Return the response
   } catch (error) {
-    console.error("Error in updateJobStatus()", error);
+    console.error("Error in updateJobStatus()", error);//log the error
   }
 };

@@ -1,49 +1,49 @@
-import React, { useRef, useState } from "react";
-import Paper from "@mui/material/Paper";
-import TableContainer from "@mui/material/TableContainer";
-import Table from "@mui/material/Table";
-import TableHead from "@mui/material/TableHead";
-import TableBody from "@mui/material/TableBody";
-import TableRow from "@mui/material/TableRow";
-import TableCell from "@mui/material/TableCell";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import DoneIcon from "@mui/icons-material/Done";
-import CloseIcon from "@mui/icons-material/Close";
+// Importing specific icons from Material-UI for use in the application
+import CloseIcon from "@mui/icons-material/Close"; // Icon for closing actions
+import DoneIcon from "@mui/icons-material/Done"; // Icon for indicating completion or success
+import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
+
+// Importing components from Material-UI for building user interfaces
 import {
-  Button,
-  TextField,
-  InputAdornment,
-  Chip,
-  Tooltip,
-  Badge,
-  Avatar,
+  Avatar, // Component for displaying user images or initials
+  Button, // Standard button component for user interactions
+  Chip, // Component for displaying small blocks of information
+  InputAdornment, // Component for adding adornments to input fields (like icons)
+  TextField, // Component for user input fields
+  Tooltip // Component for displaying informative tooltips on hover
 } from "@mui/material";
-import Collapse from "@mui/material/Collapse";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import axios from "axios";
-import ConfirmationDialog from "./ConfirmationDialog";
-import SearchIcon from "@mui/icons-material/Search";
-import { useNavigate } from "react-router-dom";
-import { Tag } from "primereact/tag";
-import CancelIcon from "@mui/icons-material/Cancel";
-import StopCircleIcon from "@mui/icons-material/StopCircle";
-import PlayCircleIcon from "@mui/icons-material/PlayCircle";
-import SendIcon from "@mui/icons-material/Send";
-import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
-import { render } from "@testing-library/react";
-import {
-  getAllActiveFormInfo,
-  getAllTransactions,
-} from "../Logbook/LogbookApi";
-import { decryptTokenId } from "../helper/AuthService";
-import { deepOrange, deepPurple } from "@mui/material/colors";
-import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI";
-import { setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper";
-import { Panel } from "primereact/panel";
-import RemarksDialog from "./RemarksDialog";
+
+import Box from "@mui/material/Box"; // A wrapper component for layout and styling
+import IconButton from "@mui/material/IconButton"; // Button component for icons
+import Paper from "@mui/material/Paper"; // Component that provides a material design paper effect
+import Table from "@mui/material/Table"; // Component for displaying tabular data
+import TableBody from "@mui/material/TableBody"; // Component for the body of the table
+import TableCell from "@mui/material/TableCell"; // Component for individual cells in the table
+import TableContainer from "@mui/material/TableContainer"; // Component for wrapping the table
+import TableHead from "@mui/material/TableHead"; // Component for the header of the table
+import TableRow from "@mui/material/TableRow"; // Component for individual rows in the table
+import Typography from "@mui/material/Typography"; // Component for displaying text with styles
+import { deepPurple } from "@mui/material/colors"; // Color palette for theming
+
+// Importing components from PrimeReact for additional UI features
+import { Panel } from "primereact/panel"; // Component for collapsible panels
+
+// Importing React and hooks for building functional components
+import React, { useRef, useState } from "react"; // React library and hooks for state management and references
+
+// Importing hooks from React Router for navigation
+import { useNavigate } from "react-router-dom"; // Hook for programmatic navigation
+
+// Importing API functions for handling job-related actions
+import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI"; // API call for reviewing jobs
+import { setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper"; // Helper function for setting local job variables
+
+// Importing a dialog component for displaying remarks
+import RemarksDialog from "./RemarksDialog"; // Component for showing remarks in a dialog
+
+// Importing utility functions for job-related operations
+import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from names
+import { formatDatetime } from "../JobAssign/helper"; // Function for formatting date and time
 
 const styles = {
   typography: {
@@ -64,65 +64,44 @@ const styles = {
 };
 
 export default function SelfJobTable({
-  rows,
-  filter,
-  setFilter,
+  rows,//property to hold the self jobs to review
+  filter,//property to hold the filter
+  setFilter,//property to set the filter
   isDisabled,
   setDisabled,
   renderTrigger,
   setRenderTrigger,
 }) {
-  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));
-  const [remarks, setRemarks] = useState(null);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);
+  const [remarks, setRemarks] = useState(null);//state to add remarks for a self job
+  const [openDialog, setOpenDialog] = useState(false);//state to open dialog when a self job is to be reviewed
+  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);//state to hold the job
   const [activityHandleConfirm, setActivityHandleConfirm] = useState(null);
-  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);
-  const [confirmLabel,setConfirmLabel]=useState(null)
+  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);//state to hold the status of the job
+  const [confirmLabel,setConfirmLabel]=useState(null)//state to hold the label of confirmation popup
   
-  const navigate = useNavigate();
-  const deriveInitials = (str) => {
-    if (str === undefined || str === null || str === "") return;
-    let list = str.split(".");
-    let initials = (
-      list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
-    ).toUpperCase();
-    return initials;
-  };
-  const convertDate = (date) => {
-    // const dateParts = date?.split(/[T\-:]/);
-    // let formattedDate =
-    //   dateParts[0] +
-    //   "-" +
-    //   dateParts[1] +
-    //   "-" +
-    //   dateParts[2] +
-    //   "," +
-    //   dateParts[3] +
-    //   ":" +
-    //   dateParts[4];
-
-    return date;
-  };
-
+  const navigate = useNavigate();//react hook to navigate to a given pages
+  /*Function to set filter */
   const handleFilterChange = (event) => {
     setFilter(event.target.value.trim());
   };
   const filteredRows = rows.filter((row) => {
-    if (rows && rows.length > 0) {
+    if (rows && rows.length > 0) {//check if there are any data for the self job
       return Object.values(row).some(
         (value) =>
           typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase())
+          value.toLowerCase().includes(filter.toLowerCase())//find the self job whose info matches with the filter
       );
     }
-  });
+  });//update the filtered rows based on filter change
+
+  //Function to handle confirm  button click for popup
   const handleConfirm = () => {
     handleApproveReject(
       jobHandleConfirm,
       activityHandleConfirm,
       valueHandleConfirm
     );
+    //reset the states used in the popup
     setOpenDialog(false);
     setJobHandleConfirm(null);
     setActivityHandleConfirm(null);
@@ -130,6 +109,7 @@ export default function SelfJobTable({
     setConfirmLabel(null)
     setRemarks(null)
   };
+  //function to reset the states used in popup
   const handleCancel=()=>{
     setOpenDialog(false);
     setJobHandleConfirm(null);
@@ -153,38 +133,38 @@ export default function SelfJobTable({
 
   //   return formattedDate;
   // };
-  function convertToDate(startTime) {
-    if (!startTime) {
-      return "---";
-    }
-    // Create a Date object from the ISO string
-    const startDate = new Date(startTime);
+  // function convertToDate(startTime) {
+  //   if (!startTime) {
+  //     return "---";
+  //   }
+  //   // Create a Date object from the ISO string
+  //   const startDate = new Date(startTime);
 
-    // Define formatting options for day, month, and time
-    const optionsDate = {
-      day: "numeric", // Day of the month
-      month: "short", // Short month name
-    };
+  //   // Define formatting options for day, month, and time
+  //   const optionsDate = {
+  //     day: "numeric", // Day of the month
+  //     month: "short", // Short month name
+  //   };
 
-    const optionsTime = {
-      hour: "2-digit", // Hour in 12-hour format
-      minute: "2-digit", // Minutes
-    };
+  //   const optionsTime = {
+  //     hour: "2-digit", // Hour in 12-hour format
+  //     minute: "2-digit", // Minutes
+  //   };
 
-    // Helper function to get short year
-    const getShortYear = (date) => date.getFullYear().toString().slice(-2);
+  //   // Helper function to get short year
+  //   const getShortYear = (date) => date.getFullYear().toString().slice(-2);
 
-    // Format the date and time
-    const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
-      "en-US",
-      { month: "short" }
-    ).format(startDate)} ${getShortYear(startDate)}`;
-    const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
-      startDate
-    );
+  //   // Format the date and time
+  //   const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
+  //     "en-US",
+  //     { month: "short" }
+  //   ).format(startDate)} ${getShortYear(startDate)}`;
+  //   const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
+  //     startDate
+  //   );
 
-    return `${formattedDate}, ${formattedTime}`;
-  }
+  //   return `${formattedDate}, ${formattedTime}`;
+  // }
   async function handleLinkClick(row) {
     // localStorage.setItem("jobId", row.jobid);
     // localStorage.setItem("activityId", row.activityid);
@@ -201,57 +181,56 @@ export default function SelfJobTable({
       row.activitystarttime,
       row.activityendtime,
       row.reviewstarttime
-    );
-    navigate("/workflow/LogbookForm");
+    );//call function to add details of the self  job into local storage
+    navigate("/workflow/LogbookForm");//navigate to logbook
 
     // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
     // });
   }
+  //Function called to open a dialog which wll confirm if the user wants to update the job
   const handleDialogOpen = (job,  value) => {
-    setOpenDialog(true);
-    setJobHandleConfirm(job);
-    setValueHandleConfirm(value);
-    setConfirmLabel(value==='Approved'?'Approve':"Reject")
+    setOpenDialog(true);//state to open the dialog box
+    setJobHandleConfirm(job);//state to  hold the job details to be confirmed
+    setValueHandleConfirm(value);//state to hold the status
+    setConfirmLabel(value==='Approved'?'Approve':"Reject")//state to hold the confirmation label
   };
   
-  const handleRowClick = (index) => {
-    const newOpenRows = [...openRows];
-    newOpenRows[index] = !newOpenRows[index];
-    setOpenRows(newOpenRows);
-  };
-  const handleRemarksChange = (event) => {
-    event.preventDefault();
-    setRemarks(event.target.value);
-  };
+  
+  /**
+   * 
+   * @param {*} obj 
+   * Function called when review is started for a given self job
+   */
   const handleReview = (obj) => {
     let updatedRow = {
       ...obj,
-      remarks: remarks,
-      reviewstarttime: new Date(),
-      status: "Review Started",
+      remarks: remarks,//add remarks for the given self job
+      reviewstarttime: new Date(),//add review start time
+      status: "Review Started",//add the status
       //reviewerActivityStopTime:currentDate
     };
-    console.log("Handle Review:", updatedRow);
-    reviewForSelfAssignedJob(updatedRow);
-    setRemarks(null);
+    reviewForSelfAssignedJob(updatedRow);//function called to  update the self job details in the database
+    setRemarks(null);//reset the remarks
   };
-
+  /**
+   * Function called when a self job is to be approved or rejected
+   */
   const handleApproveReject = async () => {
     let updatedRow = {
-      ...jobHandleConfirm,
-      remarks: remarks,
-      reviewendtime: new Date(),
-      status: valueHandleConfirm,
-      //reviewerActivityStopTime:currentDate
+      ...jobHandleConfirm,//fetch other details of the self job from the state
+      remarks: remarks,//add remarks in the self job
+      reviewendtime: new Date(),//add reviewer end time in the self job
+      status: valueHandleConfirm,//add the status  of the self job
+      
     };
-    reviewForSelfAssignedJob(updatedRow);
-    //console.log("Response:",response)
+    reviewForSelfAssignedJob(updatedRow);//function called to update job in database
   };
-  const ref = useRef(null);
+  const ref = useRef(null);//react hook to directly access a DOM element in your JSX
 
   return (
-    <Box>
+    <Box>{/**Box to wrap the self job table */}
+      {/* Panel to minimize or maximize the self  job table */}
       <Panel
       className="tabViewStyle forBorderRadius noPadding"
         ref={ref}
@@ -266,6 +245,7 @@ export default function SelfJobTable({
             }}
           >
             {/* <Typography fontWeight="bold">Self Jobs To Review</Typography> */}
+            {/* Textfield to filter the self jobs to review */}
             <TextField
               size="small"
               id="search1"
@@ -313,6 +293,7 @@ export default function SelfJobTable({
           }}
         >
           <Table aria-label="table" stickyHeader>
+            {/* Table header */}
             <TableHead>
               <TableRow sx={{ width: "max-content" }}>
                 <TableCell align="center" sx={styles.jobHead}>
@@ -355,6 +336,7 @@ export default function SelfJobTable({
               </TableRow>
             </TableHead>
             <TableBody>
+              {/* iterate through the self jobs to render the table */}
               {filteredRows.map((row, index) => {
                 return (
                   <React.Fragment key={index}>
@@ -365,6 +347,7 @@ export default function SelfJobTable({
                         </Tooltip>
                       </TableCell>
                       <TableCell align="center">
+                        {/* activate the logbook to view when review is started */}
                         {row.status.trim().toLowerCase() ===
                           "review started" && (
                           <Button
@@ -376,6 +359,7 @@ export default function SelfJobTable({
                             {row.formname}
                           </Button>
                         )}
+                        {/* if the review is not started then just display the logbook name */}
                         {row.status.trim().toLowerCase() !==
                           "review started" && (
                           <Typography
@@ -387,6 +371,7 @@ export default function SelfJobTable({
                       </TableCell>
                       <TableCell align="center">
                       <div style={{display:"grid",justifyItems:"center"}}>
+                        {/* tooltip to display performer name on hover */}
                         <Tooltip title={row.performer}>
                           <Avatar
                             sx={{
@@ -398,16 +383,19 @@ export default function SelfJobTable({
                               fontSize: "0.85rem",
                             }}
                           >
+                            {/* function called to find the initials from a userid */}
                             {deriveInitials(row.performer)}
                           </Avatar>
                         </Tooltip>
                         </div>
                       </TableCell>
                       <TableCell align="center">
-                        {convertToDate(row.activitystarttime)}
+                        {/* function called to format date time*/}
+                        {formatDatetime(row.activitystarttime)}
                       </TableCell>
                       <TableCell align="center">
-                        {convertToDate(row.activityendtime)}
+                        {/* function called to format date time*/}
+                        {formatDatetime(row.activityendtime)}
                       </TableCell>
                       <TableCell align="center">
                         
@@ -469,6 +457,7 @@ export default function SelfJobTable({
               })}
             </TableBody>
           </Table>
+          {/* Component to input remarks while confirming update */}
           <RemarksDialog
             setOpen={setOpenDialog}
             open={openDialog}
