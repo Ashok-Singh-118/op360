@@ -1,24 +1,25 @@
+// Importing necessary components and libraries
 import {
-  Box,
-  Container,
-  Grid,
-  Paper,
-  styled
-} from "@mui/material";
-import { Skeleton } from "primereact/skeleton";
-import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
-import ApprovedTable from "./ApproveTable";
-import { fetchJobsToReview } from "./JobReviewerAPI";
+  Box, // A wrapper component for layout
+  Container, // A responsive fixed-width container
+  Grid, // A grid layout component for responsive design
+  Paper, // A component that provides a material design paper effect
+  styled // A utility for creating styled components
+} from "@mui/material"; // Importing Material-UI components
 
+import { Skeleton } from "primereact/skeleton"; // Importing Skeleton for loading placeholders
+import React, { useEffect, useState } from "react"; // Importing React and hooks for managing component lifecycle and state
+import { useLocation, useNavigate } from "react-router-dom"; // Importing hooks for routing and navigation
+import { fetchAllotedPagesByUserId } from "../CommonAPI"; // Function to fetch allotted pages based on user ID
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Functions for token management
+import ApprovedTable from "./ApproveTable"; // Importing the component for displaying approved items
+import { fetchJobsToReview } from "./JobReviewerAPI"; // Function to fetch jobs that need review
+
+// Styled component for Paper with padding
 const PaddedPaper = styled(Paper)(({ theme }) => ({
-  padding: theme.spacing(2),
-  // textAlign: "center",
-  color: theme.palette.text.secondary,
+  padding: theme.spacing(2), // Applying padding from theme
+  color: theme.palette.text.secondary, // Setting text color from theme
 }));
-
 const JobReviewer = () => {
   const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID //constant to store encrypted tenant from session storage
   const REACT_APP_USERID=process.env.REACT_APP_USERID//constant to store encrypted tenant from userid

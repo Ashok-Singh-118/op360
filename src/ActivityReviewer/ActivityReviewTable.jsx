@@ -1,66 +1,91 @@
-import CloseIcon from "@mui/icons-material/Close";
-import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
-import DoneIcon from "@mui/icons-material/Done";
-import GroupIcon from "@mui/icons-material/Group";
-import PersonIcon from "@mui/icons-material/Person";
-import SearchIcon from "@mui/icons-material/Search";
+// Importing Material-UI icons for various functionalities
+import CloseIcon from "@mui/icons-material/Close"; // Icon for closing actions
+import CloudDownloadIcon from "@mui/icons-material/CloudDownload"; // Icon for download actions
+import DoneIcon from "@mui/icons-material/Done"; // Icon to indicate completion
+import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group of people
+import PersonIcon from "@mui/icons-material/Person"; // Icon representing a single person
+import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
+
+// Importing Material-UI components for UI elements
 import {
-  Avatar,
-  Badge,
-  Button,
-  Chip,
-  InputAdornment,
-  Tooltip as MuiTooltip,
-  TextField,
-  Tooltip,
+  Avatar, // Component for user avatars
+  Badge, // Component for displaying notifications or counts
+  Button, // Standard button component
+  Chip, // Component for displaying small blocks of information
+  InputAdornment, // Component for adding adornments to inputs
+  Tooltip as MuiTooltip, // Tooltip component for additional information on hover
+  TextField, // Component for text input fields
+  Tooltip, // Tooltip component (imported as a different name)
 } from "@mui/material";
-import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Typography from "@mui/material/Typography";
-import { Button as PrimeReactButton } from "primereact/button";
-import React, { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+
+// Importing additional Material-UI components for layout and structure
+import Box from "@mui/material/Box"; // Component for layout and spacing
+import IconButton from "@mui/material/IconButton"; // Button component for icons
+import Paper from "@mui/material/Paper"; // Component for a paper-like surface
+import Table from "@mui/material/Table"; // Component for displaying tabular data
+import TableBody from "@mui/material/TableBody"; // Component for table body
+import TableCell from "@mui/material/TableCell"; // Component for individual table cells
+import TableContainer from "@mui/material/TableContainer"; // Component for containing tables
+import TableHead from "@mui/material/TableHead"; // Component for table header
+import TableRow from "@mui/material/TableRow"; // Component for table rows
+import Typography from "@mui/material/Typography"; // Component for displaying text
+
+// Importing PrimeReact button component
+import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact
+
+// Importing React and hooks
+import React, { useRef, useState } from "react"; // React library and hooks for state and refs
+import { useNavigate } from "react-router-dom"; // Hook for navigation in React Router
+
+// Importing utility functions for job handling
 import {
-  addJobDetailsInLocalStorage,
-  deriveInitials,
+  addJobDetailsInLocalStorage, // Function to add job details to local storage
+  deriveInitials, // Function to derive initials from a name
 } from "../JobPerformer/JobHelper";
+
+// Importing API functions for job-related operations
 import {
-  getJobDetailsBasedOnJobId,
-  updateJobAndActivity,
+  getJobDetailsBasedOnJobId, // Function to fetch job details by job ID
+  updateJobAndActivity, // Function to update job and activity information
 } from "../JobPerformer/JobPerformerAPI";
 
-import { Panel } from "primereact/panel";
-import { formatDatetime } from "../JobAssign/helper";
-import {
-  getAllActiveFormInfo,
-  getAllTransactions,
-} from "../Logbook/LogbookApi";
-import { decryptTokenId } from "../helper/AuthService";
-import { updateJobStatus } from "./ActivityReviewerAPI";
-import RemarksDialog from "./RemarksDialog";
+// Importing PrimeReact panel component
+import { Panel } from "primereact/panel"; // Panel component from PrimeReact
 
+// Importing helper function for formatting datetime
+import { formatDatetime } from "../JobAssign/helper"; // Function to format datetime values
+
+// Importing API functions for logbook operations
+import {
+  getAllActiveFormInfo, // Function to get all active form information
+  getAllTransactions, // Function to get all transactions
+} from "../Logbook/LogbookApi";
+
+// Importing authentication service function
+import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt token IDs
+
+// Importing API function for updating job status
+import { updateJobStatus } from "./ActivityReviewerAPI"; // Function to update job status
+
+// Importing RemarksDialog component for displaying remarks
+import RemarksDialog from "./RemarksDialog"; // Component for displaying remarks dialog
+
+// Defining styles for various components
 const styles = {
   typography: {
-    fontSize: "0.9rem",
-    color: "white",
-    fontWeight: 400,
+    fontSize: "0.9rem", // Font size for typography
+    color: "white", // Text color
+    fontWeight: 400, // Font weight
   },
   jobHead: {
-    backgroundColor: "#263238",
-    padding: "12px",
+    backgroundColor: "#263238", // Background color for job header
+    padding: "12px", // Padding for job header
   },
   activityHead: {
-    backgroundColor: "#546e7a",
+    backgroundColor: "#546e7a", // Background color for activity header
   },
   tableCell: {
-    padding: "10px",
+    padding: "10px", // Padding for table cells
   },
 };
 

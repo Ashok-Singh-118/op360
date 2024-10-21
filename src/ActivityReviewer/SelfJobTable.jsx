@@ -1,33 +1,49 @@
-import CloseIcon from "@mui/icons-material/Close";
-import DoneIcon from "@mui/icons-material/Done";
-import SearchIcon from "@mui/icons-material/Search";
+// Importing specific icons from Material-UI for use in the application
+import CloseIcon from "@mui/icons-material/Close"; // Icon for closing actions
+import DoneIcon from "@mui/icons-material/Done"; // Icon for indicating completion or success
+import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
+
+// Importing components from Material-UI for building user interfaces
 import {
-  Avatar,
-  Button,
-  Chip,
-  InputAdornment,
-  TextField,
-  Tooltip
+  Avatar, // Component for displaying user images or initials
+  Button, // Standard button component for user interactions
+  Chip, // Component for displaying small blocks of information
+  InputAdornment, // Component for adding adornments to input fields (like icons)
+  TextField, // Component for user input fields
+  Tooltip // Component for displaying informative tooltips on hover
 } from "@mui/material";
-import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Typography from "@mui/material/Typography";
-import { deepPurple } from "@mui/material/colors";
-import { Panel } from "primereact/panel";
-import React, { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI";
-import { setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper";
-import RemarksDialog from "./RemarksDialog";
-import { deriveInitials } from "../JobPerformer/JobHelper";
-import { formatDatetime } from "../JobAssign/helper";
+
+import Box from "@mui/material/Box"; // A wrapper component for layout and styling
+import IconButton from "@mui/material/IconButton"; // Button component for icons
+import Paper from "@mui/material/Paper"; // Component that provides a material design paper effect
+import Table from "@mui/material/Table"; // Component for displaying tabular data
+import TableBody from "@mui/material/TableBody"; // Component for the body of the table
+import TableCell from "@mui/material/TableCell"; // Component for individual cells in the table
+import TableContainer from "@mui/material/TableContainer"; // Component for wrapping the table
+import TableHead from "@mui/material/TableHead"; // Component for the header of the table
+import TableRow from "@mui/material/TableRow"; // Component for individual rows in the table
+import Typography from "@mui/material/Typography"; // Component for displaying text with styles
+import { deepPurple } from "@mui/material/colors"; // Color palette for theming
+
+// Importing components from PrimeReact for additional UI features
+import { Panel } from "primereact/panel"; // Component for collapsible panels
+
+// Importing React and hooks for building functional components
+import React, { useRef, useState } from "react"; // React library and hooks for state management and references
+
+// Importing hooks from React Router for navigation
+import { useNavigate } from "react-router-dom"; // Hook for programmatic navigation
+
+// Importing API functions for handling job-related actions
+import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI"; // API call for reviewing jobs
+import { setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper"; // Helper function for setting local job variables
+
+// Importing a dialog component for displaying remarks
+import RemarksDialog from "./RemarksDialog"; // Component for showing remarks in a dialog
+
+// Importing utility functions for job-related operations
+import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from names
+import { formatDatetime } from "../JobAssign/helper"; // Function for formatting date and time
 
 const styles = {
   typography: {
@@ -48,9 +64,9 @@ const styles = {
 };
 
 export default function SelfJobTable({
-  rows,
-  filter,
-  setFilter,
+  rows,//property to hold the self jobs to review
+  filter,//property to hold the filter
+  setFilter,//property to set the filter
   isDisabled,
   setDisabled,
   renderTrigger,

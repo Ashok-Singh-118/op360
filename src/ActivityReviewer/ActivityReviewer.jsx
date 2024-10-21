@@ -1,20 +1,42 @@
+// Importing necessary components from Material-UI for UI elements
 import {
-  Badge,
-  CircularProgress,
-  Container,
-  Typography
+  Badge, // Badge component for displaying notifications or status
+  CircularProgress, // CircularProgress component for loading indicators
+  Container, // Container component for layout purposes
+  Typography // Typography component for text styling
 } from "@mui/material";
+
+// Importing Paper component for creating a paper-like surface
 import Paper from "@mui/material/Paper";
+
+// Importing TabPanel and TabView from PrimeReact for tabbed navigation
 import { TabPanel, TabView } from "primereact/tabview";
+
+// Importing React library for building user interfaces
 import * as React from "react";
+
+// Importing useState hook for managing state in functional components
 import { useState } from "react";
 
+// Importing hooks for routing and navigation
 import { useLocation, useNavigate } from "react-router-dom";
+
+// Importing API functions for fetching data related to user pages
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
+
+// Importing API function for fetching pending approvals for self job creation
 import { getPendingApprovalsForSelfJob } from "../SelfJobCreation/SelfJobCreationAPI";
+
+// Importing helper functions for token management and authentication
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
+
+// Importing ActivityReviewTable component for displaying activity reviews
 import ActivityReviewTable from "./ActivityReviewTable";
+
+// Importing API function for fetching activities to review
 import { getActivitiesToReview } from "./ActivityReviewerAPI";
+
+// Importing SelfJobTable component for displaying self job data
 import SelfJobTable from "./SelfJobTable";
 
 /*
