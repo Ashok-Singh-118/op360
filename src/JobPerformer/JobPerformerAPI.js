@@ -123,7 +123,7 @@ export async function updateJobAndActivity(job) {
 
     // Make a PUT request to the job API to update the job and activity
     const response = await axios.put(
-      `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}/${job.task.taskId}`,
+      `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}`,
       job,
       {
         // Set the headers for the request
