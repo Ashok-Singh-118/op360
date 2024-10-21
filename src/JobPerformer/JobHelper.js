@@ -54,12 +54,13 @@ export async function addJobDetailsInLocalStorage(details)  {
    localStorage.setItem(performerListsKey, details.performerLists || '');
    localStorage.setItem(activityListsKey, details.activitylists || '');
 }
+// Function to derive initials from a given userid or group name
 export function deriveInitials (str){
-  if (str === undefined || str === null || str === "") return;
-  str=str.split("@")[0]
-  let list = str.split(".");
+  if (str === undefined || str === null || str === "") return;//returns if the param is undefined
+  str=str.split("@")[0]//Fetch the string before the @
+  let list = str.split(".");//further split the string based on .
   let initials = (
     list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
-  ).toUpperCase();
+  ).toUpperCase();//find the first letter of the strings and convert it to upper case
   return initials;
 };

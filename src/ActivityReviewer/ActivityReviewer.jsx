@@ -1,24 +1,20 @@
+import {
+  Badge,
+  CircularProgress,
+  Container,
+  Typography
+} from "@mui/material";
+import Paper from "@mui/material/Paper";
+import { TabPanel, TabView } from "primereact/tabview";
 import * as React from "react";
 import { useState } from "react";
-import Paper from "@mui/material/Paper";
-import {
-  Grid,
-  Container,
-  Skeleton,
-  TextField,
-  CircularProgress,
-  Fab,
-  Typography,
-  Badge,
-} from "@mui/material";
-import { TabView, TabPanel } from "primereact/tabview";
 
-import ActivityReviewTable from "./ActivityReviewTable";
-import { getActivitiesToReview } from "./ActivityReviewerAPI";
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { getPendingApprovalsForSelfJob } from "../SelfJobCreation/SelfJobCreationAPI";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
+import ActivityReviewTable from "./ActivityReviewTable";
+import { getActivitiesToReview } from "./ActivityReviewerAPI";
 import SelfJobTable from "./SelfJobTable";
 
 /*
@@ -42,40 +38,44 @@ Row.propTypes = {
 */
 
 export default function ActivityReviewer() {
-  const currentPathName = useLocation().pathname;
-  const navigate = useNavigate();
-  const [jobs, setJobs] = useState([]);
-  const [selfjobs, setSelfJobs] = useState([]);
-  const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
-  const REACT_APP_USERID = process.env.REACT_APP_USERID;
+  const currentPathName = useLocation().pathname;//Fetch the current url using React Hook
+  const navigate = useNavigate();//React hook to navigate to a given page
+  const [jobs, setJobs] = useState([]);//Jobs whose activities are to be reviewed
+  const [selfjobs, setSelfJobs] = useState([]);//Self jobs to be reviewed
+  const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;//env variable to store keys of session storage
+  const REACT_APP_USERID = process.env.REACT_APP_USERID;//env variable to store keys of session storage
 
-  const [selfjobfilter, setSelfjobfilter] = useState("");
+  const [selfjobfilter, setSelfjobfilter] = useState("");//state to store filter of self jobs
   // const reviewer='info@greenwave.co.in'
-  const user = sessionStorage.getItem(REACT_APP_USERID);
-  const reviewer = decryptTokenId(user);
-  const [filter, setFilter] = useState("");
-  const [showpipispinner, setShowpipispinner] = useState(true);
-  const [isDisabled, setDisabled] = useState([]);
-  const [renderTrigger, setRenderTrigger] = useState(0);
-  const [isActivityReviewer, setIsActivityReviewer] = useState(0);
+  const user = sessionStorage.getItem(REACT_APP_USERID);//fetch current user from session storage
+  const reviewer = decryptTokenId(user);//decrypt it
+  const [filter, setFilter] = useState("");//State to store the filtered activities to review
+  const [showpipispinner, setShowpipispinner] = useState(true);//State to  show or hide the spinner
+  const [isDisabled, setDisabled] = useState([]);//state to hold the rows whose buttons are disabled
+  const [renderTrigger, setRenderTrigger] = useState(0);//state to render useEffect when  changed
+  const [isActivityReviewer, setIsActivityReviewer] = useState(0);//state to change tabs from activities to review and  self jobs to review
 
+  //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
     console.log("Path in performer:", currentPathName);
     if (!allotedPages.includes(currentPathName)) navigate("/restricted");
   };
+  //Function to count the activities to  be reviewed and self jobs to be reviewed
   const countActivitiesAndSelfJobs=()=>{
     let activitycount=0
-    let selfjobcount=selfjobs?.length
-    console.log("Self job count::",selfjobcount)
-    jobs?.map((job)=>activitycount=activitycount+job?.task?.activityList?.length)
-    return {activitycount,selfjobcount}
+    let selfjobcount=selfjobs?.length//Length of self jobs to be reviewed
+    jobs?.map((job)=>activitycount=activitycount+job?.task?.activityList?.length)//find the length of activites to reviewed from the state jobs
+    return {activitycount,selfjobcount}//Wrap the counts in an object
   }
+  /**
+   * Function to fetch data
+   * */
   const fetchData = async () => {
     try {
-      const response = await getActivitiesToReview(reviewer);
+      const response = await getActivitiesToReview(reviewer);//Fetch activities to review from api call
       const data = response.data;
-      setJobs(data);
+      setJobs(data);//store the response in job
       const selfjobresponse = await getPendingApprovalsForSelfJob(reviewer);
       setSelfJobs(selfjobresponse);
       console.log("Self Job", selfjobresponse);
@@ -83,23 +83,32 @@ export default function ActivityReviewer() {
       console.log("Error in reviewer fetch data", error);
     }
   };
-  const handleUseeffectFunctions = async () => {
-    await extendTokenExpiration();
+  //Functions to be called  in useEffect
 
-    await fetchData();
-    setShowpipispinner(false);
+  const handleUseeffectFunctions = async () => {
+    await extendTokenExpiration();//Function called to extend token expiration time
+    await fetchData();//Function to fetch data
+    setShowpipispinner(false);//hide the spinner after data is fetched
   };
+  //Functions to be called when a row is update
   const handleRenderUseEffectOnStateChange = async () => {
     await handleUseeffectFunctions();
-    setDisabled([]);
+    setDisabled([]);//reset the list which contains the activities whose buttons are disabled
   };
+  /**
+   * Useeffect called when the component mounts
+   */
   React.useEffect(() => {
     fetchAllotedPages();
     handleUseeffectFunctions();
   }, []);
+
+  //useeffect called when an activity or self  job is updated
   React.useEffect(() => {
     handleRenderUseEffectOnStateChange();
   }, [renderTrigger]);
+
+  //USeeffect called on interval
   React.useEffect(() => {
     const interval = setInterval(() => {
       handleUseeffectFunctions();
@@ -109,6 +118,7 @@ export default function ActivityReviewer() {
 
   return (
     <Container>
+      {/* Display spinner when data is still loading */}
       {showpipispinner && (
         <div
           style={{
@@ -122,12 +132,14 @@ export default function ActivityReviewer() {
         </div>
       )}
       {!showpipispinner && (
-        <Container maxWidth="xl" style={{ padding: "0 !important" }}>
+        
+        <Container maxWidth="xl" style={{ padding: "0 !important" }}> {/* Container which wraps the activity review tab and self jobs to review tab*/}
           <TabView
             activeIndex={isActivityReviewer}
             onTabChange={(e) => setIsActivityReviewer(e.index)}
             sx={{ borderBottom: 1, borderColor: "divider" }}
           >
+            {/** Header of activities to review tab */}
             <TabPanel
               header={
                 <Badge badgeContent={countActivitiesAndSelfJobs().activitycount} color="info">
@@ -136,6 +148,7 @@ export default function ActivityReviewer() {
               }
             >
               <Paper elevation={1}>
+                {/*Component to render to review activities */}
                 <ActivityReviewTable
                   renderTrigger={renderTrigger}
                   setRenderTrigger={setRenderTrigger}
@@ -150,11 +163,12 @@ export default function ActivityReviewer() {
             <TabPanel
               header={
                 <Badge badgeContent={countActivitiesAndSelfJobs().selfjobcount} color="info">
-                  <Typography>Self Jobs To Review</Typography>
+                  <Typography>Self Jobs To Review</Typography>{/*Header of self job tab */}
                 </Badge>
               }
             >
               <Paper elevation={1}>
+                 {/*Component to render to review self jobs */}
                 <SelfJobTable
                   renderTrigger={renderTrigger}
                   setRenderTrigger={setRenderTrigger}
