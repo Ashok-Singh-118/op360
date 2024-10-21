@@ -49,7 +49,7 @@ import EngineeringIcon from "@mui/icons-material/Engineering";
 import {
   geAllJobsByTenant,
   getAllCalendarAssignedEvents,
-  getAllDepartmentMap,
+  // getAllDepartmentMap,
   getOnEventClickJob,
   getPerformerAvailability,
   sendEmail,
@@ -282,6 +282,7 @@ const JobAssign = () => {
           title: event.jobname,
           start: start,
           end: end,
+          jobId:event.jobId,
           eventStatus: event.status,
           eventEndTime: end,
           priority: event.priority,
@@ -402,12 +403,12 @@ const JobAssign = () => {
     fetchAllJobs();
   }, [refreshData]);
 
-  const fetchDepartmentMapDetails = async () => {
-    console.log("fetchDepartmentMapDetails() called");
-    const deptMap = await getAllDepartmentMap();
-    console.log("Departments Map : ", deptMap);
-    setDepartementMap(deptMap);
-  };
+  // const fetchDepartmentMapDetails = async () => {
+  //   console.log("fetchDepartmentMapDetails() called");
+  //   const deptMap = await getAllDepartmentMap();
+  //   console.log("Departments Map : ", deptMap);
+  //   setDepartementMap(deptMap);
+  // };
 
   const handleDateClick = (
     dateselected,
@@ -512,6 +513,7 @@ const JobAssign = () => {
   const handleEventClick = async (info) => {
     console.log("handleEventClick() called");
     console.log("Event Selected => ", info);
+    console.log("Event Id : ",info.event.extendedProps.jobId)
     console.log(" Event Title : ", info.event.title); //remember this is the taskname which will be used to get data from the database
     console.log(" Event Start : ", info.event.start);
     console.log(" Event Stop : ", info.event.extendedProps.eventEndTime);
@@ -545,6 +547,7 @@ const JobAssign = () => {
     const selectedDay = dayjs(info.event.start).date();
     const selectedHour = dayjs(info.event.start).hour();
     const selectedMinute = dayjs(info.event.start).minute();
+    const eventJobId=info.event.extendedProps.jobId;
 
     console.log("Current Date and Time:");
     console.log(
@@ -579,11 +582,13 @@ const JobAssign = () => {
     let fetchedEventJob = await getOnEventClickJob(
       eventStart,
       eventStop,
-      info.event.title
+      info.event.title,
+      eventJobId,
+
     );
     if (fetchedEventJob?.jobID) {
       console.log("Fetched Event Jobs : ", fetchedEventJob);
-      console.log("Stringified Job", JSON.stringify(fetchedEventJob));
+      // console.log("Stringified Job", JSON.stringify(fetchedEventJob));
 
       setEventJobDetails(fetchedEventJob);
       setEventModalClick(true);

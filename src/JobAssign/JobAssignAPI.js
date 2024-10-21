@@ -230,7 +230,7 @@ export const getAssetAvailability = async (start, stop, assetId) => {
 // };
 
 
-export const getAllDepartmentMap = async () => {
+ const getAllDepartmentMap = async () => {
   try {
     const tenantId=getTenantID();
     const response = await axios.get(`${JOB_API}/jobassign/deptcredentials/${tenantId}`, {
@@ -271,7 +271,7 @@ export const getAllCalendarAssignedEvents = async (userId) => {
   }
 };
 
-export const getOnEventClickJob = async (start,stop,jobname) => {//taskname will later be converted to jobname
+export const getOnEventClickJob = async (start,stop,jobname,jobId) => {//taskname will later be converted to jobname
   try {
     console.log('getOnEventClickJob() called ')
     const tenantId=getTenantID();
@@ -280,7 +280,7 @@ export const getOnEventClickJob = async (start,stop,jobname) => {//taskname will
         //Authorization: "Basic " + encoded,
         Authorization: `Bearer ${sessionStorage.getItem("token")}`
       },
-      params: { start: start, stop: stop,jobname:jobname }
+      params: { start: start, stop: stop,jobname:jobname,jobId:jobId }
     });
     if(response.data)
     {
