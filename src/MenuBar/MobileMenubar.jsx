@@ -1,85 +1,79 @@
-import * as React from "react";
-import { styled, useTheme } from "@mui/material/styles";
-import Box from "@mui/material/Box";
-import Drawer from "@mui/material/Drawer";
-import MuiAppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
-import List from "@mui/material/List";
-import CssBaseline from "@mui/material/CssBaseline";
-import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
-import IconButton from "@mui/material/IconButton";
-import MenuIcon from "@mui/icons-material/Menu";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import ListItem from "@mui/material/ListItem";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import InboxIcon from "@mui/icons-material/MoveToInbox";
-import MailIcon from "@mui/icons-material/Mail";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { library } from "@fortawesome/fontawesome-svg-core"; // Import the library function from Font Awesome SVG core
+import { fas } from "@fortawesome/free-solid-svg-icons"; // Import the solid icons from Font Awesome
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"; // Import the FontAwesomeIcon component for React
+import { ExpandLess, ExpandMore } from "@mui/icons-material"; // Import icons for expanding/collapsing elements from Material-UI
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft"; // Import the left chevron icon from Material-UI
+import ChevronRightIcon from "@mui/icons-material/ChevronRight"; // Import the right chevron icon from Material-UI
+import LogoutIcon from "@mui/icons-material/Logout"; // Import the logout icon from Material-UI
+import MenuIcon from "@mui/icons-material/Menu"; // Import the menu icon from Material-UI
 import {
-  Avatar,
-  Button,
-  Collapse,
-  Tooltip,
-  useMediaQuery,
-} from "@mui/material";
-import LogoutIcon from "@mui/icons-material/Logout";
-import axios from "axios";
-import { decryptTokenId, logout } from "../helper/AuthService";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import { fas } from "@fortawesome/free-solid-svg-icons";
-import { far } from "@fortawesome/free-regular-svg-icons";
-import { ExpandLess, ExpandMore } from "@mui/icons-material";
-import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
-import { Container } from "react-bootstrap";
-import { Badge } from "primereact/badge";
-import { Badge as MuiBadge } from "@mui/material";
-import MobileMenubar from "./MobileMenubar";
+  Avatar, // Import Avatar component for displaying user images
+  Button, // Import Button component for clickable buttons
+  Collapse, // Import Collapse component for expandable content
+  Badge as MuiBadge, // Import Badge component and alias it as MuiBadge to avoid naming conflicts
+  Tooltip, // Import Tooltip component for displaying additional information on hover
+  useMediaQuery, // Import hook for handling media queries
+} from "@mui/material"; // Import components from Material-UI
+
+import MuiAppBar from "@mui/material/AppBar"; // Import AppBar component for the top navigation bar
+import Box from "@mui/material/Box"; // Import Box component for layout and styling
+import CssBaseline from "@mui/material/CssBaseline"; // Import CssBaseline for consistent baseline styles
+import Divider from "@mui/material/Divider"; // Import Divider component for separating content
+import Drawer from "@mui/material/Drawer"; // Import Drawer component for side navigation
+import IconButton from "@mui/material/IconButton"; // Import IconButton component for buttons with icons
+import List from "@mui/material/List"; // Import List component for displaying lists
+import ListItem from "@mui/material/ListItem"; // Import ListItem component for individual list items
+import ListItemButton from "@mui/material/ListItemButton"; // Import ListItemButton for clickable list items
+import ListItemIcon from "@mui/material/ListItemIcon"; // Import ListItemIcon for icons in list items
+import ListItemText from "@mui/material/ListItemText"; // Import ListItemText for text in list items
+import { styled, useTheme } from "@mui/material/styles"; // Import styled function and useTheme hook for custom styling
+import Toolbar from "@mui/material/Toolbar"; // Import Toolbar component for the app bar's toolbar
+import Typography from "@mui/material/Typography"; // Import Typography component for text styling
+import { Badge } from "primereact/badge"; // Import Badge component from PrimeReact for additional notifications
+import * as React from "react"; // Import React library for building components
+import { Container } from "react-bootstrap"; // Import Container component from React Bootstrap for layout
+import { useLocation, useNavigate } from "react-router-dom"; // Import hooks for routing in React
+import { decryptTokenId, logout } from "../helper/AuthService"; // Import functions for handling authentication
+import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // Import API functions for logbook reports
 import {
-  getActivityStatusCount,
-  //  getCurrentUser,
-  getMenuDetails,
-  getNotStartedJobsCount,
-  
-} from "./MenubarAPI";
+  //  getCurrentUser , // Commented out import for getting the current user
+  getMenuDetails, // Import function for fetching menu details
+  getNotStartedJobsCount // Import function for counting jobs that have not started
+} from "./MenubarAPI"; // Import functions from MenubarAPI module
 
-import { getCurrentUser } from "../UserModuleUpdated/helper";
-import { getAllTaskByTenantId } from "../Task/TaskAPI"
+import { getAllTaskByTenantId } from "../Task/TaskAPI"; // Import function for fetching tasks by tenant ID
+import { getCurrentUser  } from "../UserModuleUpdated/helper"; // Import function for getting current user details
 
-import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
-import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
-import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
-import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
+import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI"; // Import function for fetching activities to review
+import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // Import function for fetching jobs for performers
+import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // Import function for fetching jobs to review
+import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi"; // Import function for fetching user details by user ID
 
-const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
-const REACT_APP_USERID = process.env.REACT_APP_USERID;
+const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Get tenant ID from environment variables
+const REACT_APP_USERID = process.env.REACT_APP_USERID; // Get user ID from environment variables
 
-library.add(fas);
+library.add(fas); // Add solid icons to the Font Awesome library
 
-const drawerWidth = 240;
+const drawerWidth = 240; // Define the width of the drawer
 
 const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
-  ({ theme }) => ({
-    flexGrow: 1,
-    padding: theme.spacing(3),
-    transition: theme.transitions.create("margin", {
+  ({ theme }) => ({ // Define the Main component with styles
+    flexGrow: 1, // Make the main content take up available space
+    padding: theme.spacing(3), // Add padding to the main content
+    transition: theme.transitions.create("margin", { // Define transition for the main content
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
     }),
-    marginLeft: `-${drawerWidth}px`,
+    marginLeft: `-${drawerWidth}px`, // Set the initial margin left for the main content
     variants: [
       {
-        props: ({ open }) => open,
+        props: ({ open }) => open, // Define a variant for when the drawer is open
         style: {
-          transition: theme.transitions.create("margin", {
+          transition: theme.transitions.create("margin", { // Define transition for the main content when the drawer is open
             easing: theme.transitions.easing.easeOut,
             duration: theme.transitions.duration.enteringScreen,
           }),
-          marginLeft: 0,
+          marginLeft: 0, // Set the margin left to 0 when the drawer is open
         },
       },
     ],
@@ -88,18 +82,18 @@ const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
 
 const AppBar = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== "open",
-})(({ theme }) => ({
-  transition: theme.transitions.create(["margin", "width"], {
+})(({ theme }) => ({ // Define the AppBar component with styles
+  transition: theme.transitions.create(["margin", "width"], { // Define transition for the app bar
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
   variants: [
     {
-      props: ({ open }) => open,
+      props: ({ open }) => open, // Define a variant for when the drawer is open
       style: {
-        width: `calc(100% - ${drawerWidth}px)`,
-        marginLeft: `${drawerWidth}px`,
-        transition: theme.transitions.create(["margin", "width"], {
+        width: `calc(100% - ${drawerWidth}px)`, // Calculate the width of the app bar when the drawer is open
+        marginLeft: `${drawerWidth}px`, // Set the margin left for the app bar when the drawer is open
+        transition: theme.transitions.create(["margin", "width"], { // Define transition for the app bar when the drawer is open
           easing: theme.transitions.easing.easeOut,
           duration: theme.transitions.duration.enteringScreen,
         }),
@@ -108,13 +102,13 @@ const AppBar = styled(MuiAppBar, {
   ],
 }));
 
-const DrawerHeader = styled("div")(({ theme }) => ({
-  display: "flex",
-  alignItems: "center",
-  padding: theme.spacing(0, 1),
+const DrawerHeader = styled("div")(({ theme }) => ({ // Define the DrawerHeader component with styles
+  display: "flex", // Set the display to flex for the drawer header
+  alignItems: "center", // Center the content vertically
+  padding: theme.spacing(0, 1), // Add padding to the drawer header
   // necessary for content to be below app bar
-  ...theme.mixins.toolbar,
-  justifyContent: "flex-end",
+  ...theme.mixins.toolbar, // Use the toolbar mixin for consistent styling
+  justifyContent: "flex-end", // Justify the content to the end of the drawer header
 }));
 
 export default function PersistentDrawerLeft() {
@@ -223,7 +217,6 @@ export default function PersistentDrawerLeft() {
     const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
     const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
     if (!userdetails) {
-      console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
@@ -242,7 +235,6 @@ export default function PersistentDrawerLeft() {
     const performer = decryptTokenId(user); //
     const responsedata = await getUserDetailsByUserID(performer);
     if (!responsedata) {
-      console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
@@ -331,7 +323,6 @@ export default function PersistentDrawerLeft() {
     }
   };
   const location = useLocation();
-  console.log("isMobile", isMobile);
   // Function to render a tree of list items
   const renderTree = (items) => {
     // Map over each item in the items array

@@ -97,8 +97,6 @@ export async function getActivityStatusCount(userlist) {
         },
       }
     );
-
-    console.log("Count response:", response);
     return response.data;
   } catch (error) {
     console.error("Error in getActivityStatusCount", error);

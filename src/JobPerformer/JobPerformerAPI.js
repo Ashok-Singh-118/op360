@@ -82,9 +82,7 @@ export async function fetchJobs(userlist) {
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
 
-    // Log the URL for the request
-    console.log(`${REACT_APP_JOBAPI}/jobperform/joblistperformerlist/${tenantid}/${userlist}`);
-
+    
     // Make a GET request to the job API to retrieve the jobs
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/${tenantid}/${userlist}`,
@@ -108,9 +106,7 @@ export async function fetchJobs(userlist) {
 // Export an async function to update a job and activity
 export async function updateJobAndActivity(job) {
   try {
-    // Log the job being updated
-    console.log("Update job activity", job);
-
+    
     // Get the tenant ID from session storage
     const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
     
@@ -123,7 +119,7 @@ export async function updateJobAndActivity(job) {
 
     // Make a PUT request to the job API to update the job and activity
     const response = await axios.put(
-      `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}/${job.task.taskId}`,
+      `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}`,
       job,
       {
         // Set the headers for the request
@@ -134,9 +130,7 @@ export async function updateJobAndActivity(job) {
       }
     );
 
-    // Log a success message
-    console.log("Updated successfully");
-
+    
     // Return the response
     return response;
   } catch (error) {

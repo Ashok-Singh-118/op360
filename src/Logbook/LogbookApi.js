@@ -4,179 +4,189 @@ import { decryptTokenId } from "../helper/AuthService";
 const username = "user123";
 const password = "pass123";
 const encoded = btoa(username + ":" + password);
+
+// This function gets the tenant ID.
 const getTenantID = () => {
+  // Getting the environment-specific tenant veriable name.
   const env_tenant = process.env.REACT_APP_TENANTID;
-  console.log("Tenant Varaible from env : ", env_tenant);
+  // Retrieving the encrypted tenant ID from the session storage.
   const encryptedTenant = sessionStorage.getItem(env_tenant);
+  // Decrypting the tenant ID.
   const tenant = decryptTokenId(encryptedTenant);
-  console.log("Current Tenant ID : ", tenant);
+  // Returning the tenant ID.
   return tenant;
 };
+
+// Function to fetch all form information (including versions) for the current tenant
 export const getAllFormInfo = async () => {
+  // Get the tenant ID using the helper function
   const tenantId = getTenantID();
   try {
+    // Make an API request to the backend to get form information for the given tenant
     const response = await axios.get(
-      `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${tenantId}`,
-      // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/RM Preparation/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
-      // "http://192.168.7.25:9090/logbooks/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/1",
-      // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
+      `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${tenantId}`, // API endpoint with tenant-specific path
       {
         headers: {
-          // Authorization: "Basic " + encoded,
+          // Send the authorization token in the request headers to ensure secure access
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
+    // Return the data from the API response
     return response.data;
   } catch (error) {
-    console.error("Error fetching forminfo with versions:", error);
-    return null;
+    // If there's an error during the API call, log it for debugging purposes
+    console.error("Error fetching form info with versions:", error);
+    return null; // Return null to indicate the operation failed
   }
 };
 
+// Function to fetch only the active form information for the current tenant
 export const getAllActiveFormInfo = async () => {
   try {
+    // Get the tenant ID using the helper function
     const tenantId = getTenantID();
+
+    // Make an API request to get active form information for the given tenant
     const response = await axios.get(
-      `${process.env.REACT_APP_LOGBOOK}/logbook/activeforminfo/${tenantId}`,
-      // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/RM Preparation/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
-      // "http://192.168.7.25:9090/logbooks/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/1",
-      // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
+      `${process.env.REACT_APP_LOGBOOK}/logbook/activeforminfo/${tenantId}`, // API endpoint for active forms
       {
         headers: {
-          // Authorization: "Basic " + encoded,
+          // Send the authorization token in the request headers for secure access
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
+    // Return the active form data from the API response
     return response.data;
   } catch (error) {
-    console.error("Error fetching forminfo with versions:", error);
-    return null;
+    // Log the error if the API call fails
+    console.error("Error fetching active form info:", error);
+    return null; // Return null to indicate the operation failed
   }
 };
+
+// Function to retrieve all transaction details for a selected form
 export const getAllTransactions = async (
-  jobId,
-  activityId,
-  selectedFormName,
-  selectedVersion
+  jobId, // ID of the specific job
+  activityId, // ID of the specific activity
+  selectedFormName, // Name of the selected form
+  selectedVersion // Version of the selected form
 ) => {
-  console.log("Selected Form Details : ", selectedFormName, selectedVersion);
-  console.log("Details : ", jobId, activityId);
+  // Log the form and transaction details for debugging purposes
+  console.log("Selected Form Details:", selectedFormName, selectedVersion);
+  console.log("Details:", jobId, activityId);
+
+  // Get the tenant ID using the helper function
   const tenantId = getTenantID();
+
   try {
+    // Make an API request to get all transactions related to the selected form and tenant
     const response = await axios.get(
-      `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/getalltransactions/${tenantId}`,
+      `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/getalltransactions/${tenantId}`, // API endpoint for transactions
       {
         params: {
+          // Pass the necessary parameters for the query, such as jobId, activityId, form name, and version
           jobId: jobId,
           activityId: activityId,
           formName: selectedFormName,
           formVersion: selectedVersion,
         },
         headers: {
-          // Authorization: "Basic " + encoded,
+          // Send the authorization token in the request headers for secure access
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
+    // Return the transaction data from the API response
     return response.data;
   } catch (error) {
-    console.error("Error fetching logbook Transactions", error);
-    return null;
+    // Log the error if the API call fails
+    console.error("Error fetching logbook transactions:", error);
+    return null; // Return null to indicate the operation failed
   }
 };
 
+// Function to fetch cell information based on form name and version number for a specific tenant
 export const getAllCellInfoByFormNameAndVersion = async (
   formName,
   versionNumber
 ) => {
-  // const tenant = sessionStorage.getItem("tenantId");
-  // const tenantid = decryptTokenId(tenant);
+  // Retrieve the tenant ID
   const tenantId = getTenantID();
+
+  // Construct the API URL dynamically using form name, version number, and tenant ID
   const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantId}`;
 
+  // Log the URL for debugging purposes
   console.log("url => ", url);
+
   try {
-    const response = await axios.get(
-      // "${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
-      // "${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/Dependent_Test/versions/1",
-      // "${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
-      // "${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/Azarul_TestLogbook/versions/1",
-      // "${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/Mespack-ULB-CLSFMT-02-00/versions/1",
-      url,
-      // "http://192.168.7.28:8079/logbook/forminfo/Employee/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/Azarul_TestLogbook/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/BL-1-ULB-CLSFMT-01-00/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/RM Preparation/versions/1",
-      // "http://192.168.7.28:8079/logbook/forminfo/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/versions/1",
-      // "http://192.168.7.25:9090/logbooks/76231%20Fiama%20GBB%20P&A%20125gx6_x0009_/1",
-      // "http://192.168.7.25:9090/logbooks/All%20Fields/8",
-      {
-        headers: {
-          // Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      }
-    );
+    // Make a GET request to the server to retrieve cell info data for the specified form and version
+    const response = await axios.get(url, {
+      headers: {
+        // Include the authorization token in the request headers to ensure the user is authenticated
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
+    // Return the retrieved data
     return response.data;
   } catch (error) {
+    // Log the error if the request fails and return null
     console.error("Error fetching forminfo with versions:", error);
     return null;
   }
 };
 
+// Function to run a query and get results based on a provided request body
 export const getQueryResult = async (body) => {
+  // Retrieve the tenant ID
   const tenantId = getTenantID();
+
   try {
+    // Make a POST request to the server, sending the request body as the query
     const response = await axios.post(
       `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/getdropdownforquery/${tenantId}`,
-      // "http://192.168.7.28:8079/logbook/forminfo/getresultforquery",
-      // JSON.stringify(body),
-      body,
+      body, // The request body, which contains the query parameters
       {
         headers: {
-          // Authorization: "Basic " + encoded,
+          // Authorization token for secure access and specifying content type as plain text
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          // Accept: "application/json",
           "Content-type": "text/plain",
         },
       }
     );
+    // Return the data from the server response
     return response.data;
   } catch (error) {
+    // Log the error if the request fails and return null
     console.error("Error fetching dropdowns from SQL:", error);
     return null;
   }
 };
 
+// Function to run a query for global cell updates based on a request body
 export const getQueryResultForGlobalCellUpdate = async (body) => {
+  // Retrieve the tenant ID
   const tenantId = getTenantID();
+
   try {
+    // Make a POST request to the server, sending the query for global cell updates
     const response = await axios.post(
       `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/getqueryresultforglobalcellupdate/${tenantId}`,
-      // "http://192.168.7.28:8079/logbook/forminfo/getqueryresultforglobalcellupdate",
-      // JSON.stringify(body),
-      body,
+      body, // The request body containing the query details
       {
         headers: {
-          // Authorization: "Basic " + encoded,
+          // Authorization token and specifying content type as plain text
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          // Accept: "application/json",
           "Content-type": "text/plain",
         },
       }
     );
+    // Return the data from the server response
     return response.data;
   } catch (error) {
+    // Log the error if the request fails and return null
     console.error(
       `Error fetching getqueryresultforglobalcellupdate() for SQL : ${body}`,
       error
@@ -185,51 +195,92 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
   }
 };
 
+// Function to fetch the edit history of a specific cell in the logbook
 export const getCellEditHistory = async (cellId, jobId, activityId) => {
+  // Log the input parameters for debugging
   console.log(cellId, jobId, activityId);
+
+  // Retrieve the tenant ID
   const tenantId = getTenantID();
+
   try {
+    // Make a GET request to retrieve the cell edit history based on tenant, cellId, jobId, and activityId
     const response = await axios.get(
       `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/getcelledithistory/${tenantId}`,
       {
         params: {
+          // Pass the required parameters in the request
           cellId: cellId,
           jobId: jobId,
           activityId: activityId,
         },
         headers: {
-          // Authorization: "Basic " + encoded,
+          // Include the authorization token in the request headers
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
+    // Return the cell edit history data
     return response.data;
   } catch (error) {
+    // Log the error if the request fails and return null
     console.error("Error fetching CellEdited History", error);
     return null;
   }
 };
 
+// Function to save a transaction in the system
 export const SaveTransaction = async (requestBody) => {
+  // Add the tenant ID to the request body before sending it to the server
   requestBody.tenantid = getTenantID();
+
+  // Log the transaction data for debugging
   console.log("SaveTransaction::", JSON.stringify(requestBody));
+
   try {
+    // Make a POST request to save the transaction data on the server
     const response = await axios.post(
       `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/savetransaction`,
-      requestBody,
+      requestBody, // The transaction data to be saved
       {
         headers: {
-          // Authorization: "Basic " + encoded,
+          // Authorization token and specify the content type to accept JSON responses
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
           Accept: "application/json",
-          // "Content-type": "text/plain",
         },
       }
     );
-    // console.log(response.status);
+
+    // Return the status of the server response (e.g., success)
     return response.status;
   } catch (error) {
+    // Log the error if the transaction save fails and return null
     console.error("Error saving transaction data.", error);
+    return null;
+  }
+};
+
+// Function to fetch form information based on the form name for a specific tenant
+export const getFormInfoByFormName = async (formName) => {
+  // Retrieve the tenant ID
+  const tenant = getTenantID();
+
+  // Construct the URL dynamically using the form name and tenant ID
+  const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/${tenant}`;
+
+  try {
+    // Make a GET request to retrieve the form information from the server
+    const response = await axios.get(url, {
+      headers: {
+        // Include the authorization token in the request headers
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    });
+    // Return the form information data
+    return response.data;
+  } catch (error) {
+    // Log the error if the request fails and return null
+    console.error("Error fetching form info with formName:", error);
     return null;
   }
 };
@@ -245,27 +296,6 @@ export const getRestData = async (url) => {
     return Object.values(response.data)[0];
   } catch (error) {
     console.error("Error fetching Rest Data", error);
-    return null;
-  }
-};
-
-export const getFormInfoByFormName = async (formName) => {
-  const tenant = getTenantID();
-  // const tenantid = decryptTokenId(tenant);
-
-  const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/${tenant}`;
-  // const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantid}`;
-  // console.log(url);
-  try {
-    const response = await axios.get(url, {
-      headers: {
-        // Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching forminfo with formName:", error);
     return null;
   }
 };

@@ -5,57 +5,73 @@ import {
   pdfDetailsApi,
   singlePdfDownloadApi,
 } from "../../LogbookReports/LogbookReportsApi";
-import { Button, Chip } from "@mui/material";
+import { Chip } from "@mui/material";
 import { useEffect, useState } from "react";
 import { getUserByTenantIdApi } from "../../Tenant/TenantApi";
 
+// This component displays a single logbook based on parameters like jobId and activityId
 const LViewWithProps = ({ jobId, activityId }) => {
+  // State to store transaction data, error status, and display conditions
   const [transactionData, setTransactionData] = useState();
   const [error, setError] = useState(false);
   const [showDataGrid, setShowDataGrid] = useState(false);
+
+  // State to store format, document IDs, and grid data
   const [formatId, setFormatId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [gridData, setGridData] = useState([]);
+
+  // State to store task, activity, and asset names, along with tenant user data
   const [activityName, setActivityName] = useState("");
   const [taskName, setTaskName] = useState("");
   const [assetName, setAssetName] = useState("");
   const [tenentUserData, setTenentUserData] = useState();
 
+  // useEffect to fetch transaction data when jobId and activityId are provided
   useEffect(() => {
     if (jobId && activityId) {
       const fetchTransactionData = async () => {
         try {
+          // Fetch transaction data using jobId and activityId
           const data = await getTransactionByJobidAndActivityidApi(
             jobId,
             activityId
           );
+
+          // Fetch tenant user data
           const tenentUserData = await getUserByTenantIdApi();
           if (tenentUserData) {
             setTenentUserData(tenentUserData);
           }
           console.log("tenentUserData : ", tenentUserData);
+
+          // Set transaction data and handle errors
           setTransactionData(data);
           console.log("allTransactionData : ", data);
-          if (data === false) setError(true);
-          setShowDataGrid(true);
+          if (data === false) setError(true); // If no data is returned, mark as error
+          setShowDataGrid(true); // Show the grid if data is fetched successfully
         } catch (error) {
-          setError(true);
+          setError(true); // Catch and handle any errors
           console.error(error);
         }
       };
 
-      fetchTransactionData();
+      fetchTransactionData(); // Call the function to fetch data
     }
-  }, [jobId, activityId]);
+  }, [jobId, activityId]); // Dependency array to trigger this when jobId or activityId changes
 
+  // useEffect to update grid data and fetch related PDF details once transaction data is available
   useEffect(() => {
     const updateCurrentData = async () => {
-      setGridData(transactionData);
+      setGridData(transactionData); // Set grid data from transaction data
       if (transactionData) {
+        // Fetch form information using form name and version
         forminfoByformNameAndVersion(
           transactionData.formName,
           transactionData.formversion
         );
+
+        // Fetch PDF details for the logbook and set names of activity, task, and asset
         const pdfDetails = async () => {
           const data = await pdfDetailsApi(
             transactionData.jobId,
@@ -66,47 +82,54 @@ const LViewWithProps = ({ jobId, activityId }) => {
           setTaskName(data.taskName || "NA");
           console.log("pdfDetails : ", data);
         };
-        pdfDetails();
+        pdfDetails(); // Call the function to fetch PDF details
       }
     };
-    updateCurrentData();
-  }, [transactionData]);
+    updateCurrentData(); // Call the function to update current data
+  }, [transactionData]); // Dependency array to trigger this when transactionData changes
 
+  // Function to fetch form information based on form name and version
   const forminfoByformNameAndVersion = async (formName, formversion) => {
     const data = await forminfoByformNameAndVersionApi(formName, formversion);
-    setFormatId(data.formatId);
-    setDocumentId(data.documentID);
+    setFormatId(data.formatId); // Set format ID
+    setDocumentId(data.documentID); // Set document ID
   };
 
+  // Function to handle exporting the logbook data as a PDF
   const handleExportPDF = async () => {
     try {
+      // Fetch PDF data from the API using form name and version
       const response = await singlePdfDownloadApi(
         gridData.formName,
         gridData.formversion,
         0
       );
-      const fileName = generateFilename(gridData.formName); // Generate a filename for the PDF
-      const blob = new Blob([response.data], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
+
+      // Generate a custom filename for the downloaded PDF
+      const fileName = generateFilename(gridData.formName);
+      const blob = new Blob([response.data], { type: "application/pdf" }); // Create a Blob object for the PDF data
+      const url = window.URL.createObjectURL(blob); // Create a URL for the Blob
+      const link = document.createElement("a"); // Create a link element for downloading the file
       link.href = url;
-      // link.setAttribute("download", `filename.pdf`);
+
+      // Set the download attribute with the generated filename
       link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(link);
+      document.body.appendChild(link); // Append the link to the document
+      link.click(); // Programmatically click the link to start download
+
+      window.URL.revokeObjectURL(url); // Revoke the object URL after download
+      document.body.removeChild(link); // Remove the link element from the document
     } catch (error) {
-      console.error("Error downloading PDF:", error);
+      console.error("Error downloading PDF:", error); // Catch and log any errors
     }
   };
 
-  // This function generates a filename for the PDF
+  // Function to generate a unique filename for the PDF
   const generateFilename = (formName) => {
     const todaysDate = new Date(); // Get today's date
-    const formattedDate = formatDateForMSSQL(todaysDate); // Format today's date for SQL
+    const formattedDate = formatDateForMSSQL(todaysDate); // Format the date for SQL server
 
-    // Get the current time and format it
+    // Format the current time (hour, minute, and second)
     const formattedHour = todaysDate.toLocaleTimeString("en-US", {
       hour12: false,
       hour: "2-digit",
@@ -120,22 +143,24 @@ const LViewWithProps = ({ jobId, activityId }) => {
       second: "2-digit",
     });
 
-    // Combine the formatted hour, minute, and second into a string
+    // Combine hour, minute, and second into a time string
     const formattedTime = `${formattedHour}:${formattedMinute}:${formattedSecond}`;
-    console.log("formattedTime : ", formattedTime); // Log the formatted time
+    console.log("formattedTime : ", formattedTime);
 
-    const frmName = formName.replace(/ /g, "_"); // Replace spaces in form name with underscores
-    // Return a filename like "FormName-2024-10-12-10:30:45.pdf"
+    // Replace spaces in the form name with underscores
+    const frmName = formName.replace(/ /g, "_");
+
+    // Return a filename in the format: "FormName-2024-10-12-10:30:45.pdf"
     return `${frmName}-${formattedDate}-${formattedHour}:${formattedMinute}:${formattedSecond}.pdf`;
   };
 
-  // This function formats a date into a string for SQL Server
+  // Function to format a date into a string compatible with SQL Server
   const formatDateForMSSQL = (date) => {
-    const year = date.getFullYear(); // Get the full year (e.g., 2024)
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Get the month (0-11) and add 1, then pad with zero if needed (e.g., "01" for January)
-    const day = String(date.getDate()).padStart(2, "0"); // Get the day of the month and pad with zero if needed (e.g., "05" for the 5th)
-    const formattedDate = `${year}-${month}-${day}`; // Combine year, month, and day into a string like "2024-10-12"
-    return formattedDate; // Return the formatted date
+    const year = date.getFullYear(); // Get the full year
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Get month and pad with zero if necessary
+    const day = String(date.getDate()).padStart(2, "0"); // Get day and pad with zero if necessary
+    const formattedDate = `${year}-${month}-${day}`; // Format as "YYYY-MM-DD"
+    return formattedDate;
   };
 
   return (
@@ -145,6 +170,7 @@ const LViewWithProps = ({ jobId, activityId }) => {
           <div>
             {gridData && (
               <>
+                {/* Render the LogbookReportViewComponent with necessary props */}
                 <LogbookReportViewComponent
                   gridData={gridData}
                   formatId={formatId}
@@ -153,13 +179,14 @@ const LViewWithProps = ({ jobId, activityId }) => {
                   taskName={taskName}
                   activityName={activityName}
                   assetName={assetName}
-                  handleExportPDF={handleExportPDF}
+                  handleExportPDF={handleExportPDF} // PDF export handler
                 />
               </>
             )}
           </div>
         </>
       )}
+      {/* Display error message if no transaction data is found */}
       {error && <Chip label={<h3>No Transaction Found</h3>}></Chip>}
     </div>
   );

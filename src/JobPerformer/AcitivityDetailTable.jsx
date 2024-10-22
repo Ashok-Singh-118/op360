@@ -122,10 +122,8 @@ export default function ActivityDetailTable({
    */
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
-    console.log("Tenant Varaible from env : ", env_tenant);
     const encryptedTenant = sessionStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
-    console.log("Current Tenant ID : ", tenant);
     return tenant;
   };
   //Function called when a started activity is clicked
@@ -151,7 +149,6 @@ export default function ActivityDetailTable({
     localStorage.setItem("location", location.pathname);
     localStorage.setItem("groupType", row.performerType);
     localStorage.setItem("approver", row.approver);
-    console.log("tenantId before logbook : ", tenantId);
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId);//Function to fetch  job details based on job id
 
     addJobDetailsInLocalStorage(jobdetails);//Function to add all neccessary details into the local storage
@@ -262,7 +259,6 @@ export default function ActivityDetailTable({
         const matchingActivity = job.task.activityList
           .map((activity) => {
             if (activity.activityId === data.activityId) {
-              console.log(data.performer.toLowerCase() ,"Performer", data.approver.toLowerCase(),"Approver")
               return {
                 ...activity,
                 actualActivityStartTime: startTime,
@@ -319,30 +315,34 @@ export default function ActivityDetailTable({
     // })
   };
 
-  //Mail service Functions
+  /**
+   * Function to send email notifications to activity reviewers
+   * @param {array} finalRepeatableJobsArray - Array of objects containing job details
+   * @param {array} toMailList - Array of email addresses to send the notifications to
+   * @returns {boolean} - True if all emails were sent successfully, false otherwise
+   */
   const sendEmailNotificationsToReviewActivities = async (
     finalRepeatableJobsArray,
     toMailList
   ) => {
-    
-
     try {
       const homePage=process.env.REACT_APP_HOME;
    
       const emailNotifications = await Promise.all(
         finalRepeatableJobsArray.map(async (data) => {
           try {
-            let finalMailHtml = createHtmlString(data,homePage);//function to create  html string for mail
-
+            const finalMailHtml = createHtmlString(data,homePage);
+            // Remove the outer <div> tags from the HTML string
             finalMailHtml = finalMailHtml
               .replace(/^<div>/, "")
-              .replace(/<\/div>$/, "");//function  to remove div tags from the html string
-
+              .replace(/<\/div>$/, "");
+            // Create the mail object with the html string and mail list
             const mailObject = {
               toMailIds: toMailList,
               messageSubject: "Job",
               htmlPage: finalMailHtml,
-            };//Function called to send mail
+            };
+            // Call the sendEmail function to send the mail
             const success = await sendEmail(mailObject);
             if (success?.status === 200) {
               return data;
@@ -358,8 +358,6 @@ export default function ActivityDetailTable({
       if (emailNotifications.length > 0) return true;
     } catch (e) {
       console.error("Error in sending  mails :", e);
-      // throw new Error("One or more jobs failed to push to the database.");
-      // console.error("One or more jobs failed to push to the database.");
       return false;
     }
   };
@@ -520,12 +518,12 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
   };
 
   return (
-    <Box sx={{ padding: "0rem" }}>
+    <Box sx={{ padding: "0rem" }}>{/*This Box component is used to display the activity details table. It doesn't have any padding.*/}
       <Box
         sx={{
-          display: "flex",
-          flexDirection: "row",
-          justifyContent: "space-between",
+          display: "flex",//flexbox layout
+          flexDirection: "row",//direction row
+          justifyContent: "space-between",//the items are positioned evenly
           paddingBottom: "1rem",
           paddingTop: "1rem",
         }}
@@ -536,18 +534,20 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
           label="Search"
           value={filter}
           onChange={handleFilterChange}
+          //Function called when filter is changed 
           InputProps={{
             endAdornment: (
-              <InputAdornment position="end">
+              <InputAdornment position="end">{/** */}
                 <IconButton>
                   <SearchIcon />
                 </IconButton>
               </InputAdornment>
             ),
-          }}
+          }}//Textfield to filter the activities 
         />
         <ButtonGroup variant="outlined" aria-label="Basic button group">
           <Tooltip title="Individual" placement="top">
+          {/* Icon button to filter individuals  */}
             <IconButton
               onClick={() => {
                 tableType === "Individual"
@@ -560,6 +560,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
             </IconButton>
           </Tooltip>
           <Tooltip title="Group" placement="top">
+          {/* Icon button to filter groups  */}
             <IconButton
               onClick={() => {
                 tableType === "Group"
@@ -575,9 +576,19 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
       </Box>
 
       {tableType === null && (
+        // Box rendered when neither individual nor groups are selected
+        // this table contains the columns as below
+        // - job name
+        // - activity name
+        // - scheduled start vs stop time
+        // - activity status
+        // - actual start vs stop time
+        // - attachment
+        // - remarks
+        // - action button
+        // the table is filtered based on the input value provided in the search bar
         <Box>
-          {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
-      <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
+          
 
           <TableContainer
             className="dataTableStyle"
@@ -606,7 +617,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filteredRows.map((row, index) => (
+                {filteredRows.map((row, index) => (//iterate through the filtered rows to display the table rows
                   <TableRow key={index}>
                     <TableCell align="center">
                       <Tooltip title={row.jobid} placement="right">
@@ -624,7 +635,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                       {row.activityStatus === "Started" &&
                       row.logbook !== undefined &&
                       row.logbook !== null &&
-                      row.logbook !== "" ? (
+                      row.logbook !== "" ? (//activate logbook only when activity is started and logbook is not empty
                         
                           <Tooltip title={row.logbook} placement="right">
                             <Chip
@@ -643,11 +654,11 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                         
                       )}
                       { row.enforce === true
-                           && <Badge variant="dot" color="warning"></Badge>}
+                           && <Badge variant="dot" color="warning"></Badge>}{/**Badge to show if activity is enforced */}
                       </div>
                       
                     </TableCell>
-                    <TableCell align="center">
+                    <TableCell align="center">{/** show scheduled start and end time */}
                       {
                         <>
                           <p style={{ margin: "0 0 4px 0", padding: 0 }}>
@@ -659,9 +670,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                         </>
                       }
                     </TableCell>
-                    {/* <TableCell align="center">
-                      {<StyledDateTime>{row.scheduledEndTime}</StyledDateTime>}
-                    </TableCell> */}
+                    {/**table cell to show activity status, the color of the chip is changed based on status */}
                     <TableCell align="center">
                       {
                         <Chip
@@ -683,6 +692,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                         ></Chip>
                       }
                     </TableCell>
+                    {/* table cell to show actual start and end time */}
                     <TableCell align="center">
                       {
                         <>
@@ -695,9 +705,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                         </>
                       }
                     </TableCell>
-                    {/* <TableCell align="center">
-                      {<StyledDateTime>{row.activityActualend}</StyledDateTime>}
-                    </TableCell> */}
+                    
                     <TableCell align="center">
                       {row.activityStatus === "Started" && (
                         <Tooltip title="Upload File" placement="top">
@@ -713,8 +721,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                               )
                                 return true;
                               else return false;
-                            })}
-                            //startIcon={}
+                            })}//disable upload button for the given row
                           >
                             <CloudUploadIcon color="secondary" />
                             <input
@@ -762,7 +769,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                             ? "inherit"
                             : "success"
                         }
-                        onClick={() => {
+                        onClick={() => {//function to show popup if an activity of a group is started
                           if (
                             row.activityStatus === "Started" &&
                             row.performerType === "Group"
@@ -772,6 +779,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                           } else handleStartButtonClick(row);
                         }}
                         disabled={
+                          //disable those rows whose activities are already submitted to the reviewer
                           isDisabled.some(
                             (isDisabledRow) =>
                               row.activityId === isDisabledRow.activityId &&
@@ -795,7 +803,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                           )}
                         </>
                       </Button>
-                       <CountDownTimer duration={row.durationToStart}/>
+                       <CountDownTimer duration={row.durationToStart}/>{/**timer for buffered activities*/}
                       
                       </div>
                     </TableCell>
@@ -808,6 +816,17 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
       )}
 
       {tableType === "Individual" && (
+        // table to display individual type rows
+        // this table contains the columns as below
+        // - job name
+        // - activity name
+        // - scheduled start vs stop time
+        // - activity status
+        // - actual start vs stop time
+        // - attachment
+        // - remarks
+        // - action button
+        // the table is filtered based on the input value provided in the search bar
         <Box>
           <TableContainer
             className="dataTableStyle"
@@ -817,27 +836,27 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell  sx={{padding:1}} align="center">Job Name</BoldTableCell>
-                  <BoldTableCell sx={{padding:1}} align="center">Activity Name</BoldTableCell>
+                  <BoldTableCell  sx={{padding:1}} align="center">Job Name</BoldTableCell> {/* Custom component to display table header in bold */}
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Name</BoldTableCell> {/* Custom component to display table header in bold */}
                   <BoldTableCell sx={{padding:1}} align="center">
                     Scheduled Start vs Stop Time
-                  </BoldTableCell>
+                  </BoldTableCell> {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center">
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell sx={{padding:1}} align="center">Activity Status</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Activity Status</BoldTableCell> {/* Custom component to display table header in bold */}
                   <BoldTableCell sx={{padding:1}} align="center">
                     Actual Start vs Stop Time
-                  </BoldTableCell>
+                  </BoldTableCell> {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{padding:1}} align="center">Attachment</BoldTableCell>
-                  <BoldTableCell sx={{padding:1}} align="center">Remarks</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Attachment</BoldTableCell> {/* Custom component to display table header in bold */}
+                  <BoldTableCell sx={{padding:1}} align="center">Remarks</BoldTableCell> {/* Custom component to display table header in bold */}
 
-                  <BoldTableCell sx={{padding:1}} align="center">Action</BoldTableCell>
+                  <BoldTableCell sx={{padding:1}} align="center">Action</BoldTableCell> {/* Custom component to display table header in bold */}
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filteredRows.map(
+                {filteredRows.map(//iterate through the filtered rows to display the rows with performer type individual
                   (row, index) =>
                     row.performerType === "Performer" && (
                       <TableRow key={index}>
@@ -929,6 +948,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                         </TableCell>
 
                         <TableCell align="center">
+                          {/**Table cell to upload and download file for a given activity */}
                           {row.activityStatus === "Started" && (
                             <Tooltip title="Upload File">
                               <IconButton
@@ -957,7 +977,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                             </Tooltip>
                           )}
 
-                          {row.attachmentData &&
+                          {row.attachmentData &&//show download icon only when the file is uploaded
                             row.activityStatus === "Started" && (
                               <Tooltip title="Download File">
                                 <IconButton
@@ -1001,7 +1021,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                                 setConfirmationRow(row);
                               } else handleStartButtonClick(row);
                             }}
-                            disabled={
+                            disabled={//disble the row when any of the below conditions are satisfied
                               isDisabled.some(
                                 (isDisabledRow) =>
                                   row.activityId === isDisabledRow.activityId &&
@@ -1038,11 +1058,21 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
         </Box>
       )}
 
-      {tableType === "Group" && (
-        <Box>
-          {/* <PaddedPaper elevation={12} sx={{backgroundColor:'black'}}>
-      <Typography sx={{color:'white'}}>Individual</Typography></PaddedPaper> */}
 
+      {tableType === "Group" && (
+        // table to display group activities
+        // this table contains the columns as below
+        // - job name
+        // - activity name
+        // - scheduled start vs stop time
+        // - activity status
+        // - actual start vs stop time
+        // - attachment
+        // - remarks
+        // - action button
+        // the table is filtered based on the input value provided in the search bar
+        <Box>
+          
           <TableContainer
             className="dataTableStyle"
             sx={{ maxHeight: 425 }}
@@ -1051,15 +1081,13 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell  sx={{padding:1}} align="center">Job Name</BoldTableCell>
-                  <BoldTableCell  sx={{padding:1}} align="center">Activity Name</BoldTableCell>
-                  <BoldTableCell  sx={{padding:1}} align="center">
+                  <BoldTableCell  sx={{padding:1}} align="center">Job Name</BoldTableCell>{/* Custom component to display table header in bold */}
+                  <BoldTableCell  sx={{padding:1}} align="center">Activity Name</BoldTableCell>{/* Custom component to display table header in bold */}
+                  <BoldTableCell  sx={{padding:1}} align="center">{/* Custom component to display table header in bold */}
                     Scheduled Start vs Stop Time
                   </BoldTableCell>
-                  {/* <BoldTableCell align="center">
-                    Scheduled End Time
-                  </BoldTableCell> */}
-                  <BoldTableCell  sx={{padding:1}} align="center">Activity Status</BoldTableCell>
+                  
+                  <BoldTableCell  sx={{padding:1}} align="center">Activity Status</BoldTableCell>{/* Custom component to display table header in bold */}
                   <BoldTableCell  sx={{padding:1}} align="center">
                     Actual Start vs Stop Time
                   </BoldTableCell>
@@ -1089,6 +1117,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                         <TableCell align="center">
                           
                     <div style={{display:'flex',flexDirection:'row'}}>
+                      {/* activate the logbook only when the activity is started and logbook is not null */}
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
@@ -1110,7 +1139,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                             </Tooltip>
                           )}
                           { row.enforce === true
-                           && <Badge variant="dot" color="warning"></Badge>}s
+                           && <Badge variant="dot" color="warning"></Badge>}
                           </div>
                         </TableCell>
                         <TableCell align="center">
@@ -1128,10 +1157,11 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
 
                         <TableCell align="center">
                           {
+                            // table cell to display activity status
                             <Chip
                               label={row.activityStatus}
                               size="small"
-                              color={
+                              color={//the color of the chip is changed based on activity status
                                 row.activityStatus.toLowerCase() === "started"
                                   ? "success"
                                   : row.activityStatus.toLowerCase() ===
@@ -1191,6 +1221,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
                           )}
 
                           {row.attachmentData &&
+                          // download a file when a file is uploaded
                             row.activityStatus === "Started" && (
                               <Tooltip title="Download File">
                                 <IconButton
@@ -1270,6 +1301,14 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
         </Box>
       )}
 
+      {/*
+      Modal to display file preview
+      - open: boolean to indicate if the modal is open or not
+      - onClose: function to call when the modal is closed
+      - aria-labelledby and aria-describedby: accessibility attributes
+      - Box component with styles for the modal
+      - If a fileUrl is provided, display it in an iframe for preview
+      */}
       <Modal
         open={openModal}
         onClose={handleCloseModal}
@@ -1299,6 +1338,7 @@ const StyledDateTime = styled(Typography)(({ theme }) => ({
           )}
         </Box>
       </Modal>
+      {/* custom dialog to show confirmation popup */}
       <CustomDialog
       open={openConfirmPopup}
       setOpen={setOpenConfirmPopup}

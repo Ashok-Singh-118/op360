@@ -1,79 +1,86 @@
-import * as React from "react";
-import { styled, useTheme } from "@mui/material/styles";
-import Box from "@mui/material/Box";
-import MuiDrawer from "@mui/material/Drawer";
-import MuiAppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
-import List from "@mui/material/List";
-import CssBaseline from "@mui/material/CssBaseline";
-import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
-import IconButton from "@mui/material/IconButton";
-import MenuIcon from "@mui/icons-material/Menu";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import ListItem from "@mui/material/ListItem";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import InboxIcon from "@mui/icons-material/MoveToInbox";
-import MailIcon from "@mui/icons-material/Mail";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+// Importing necessary libraries and components
+import { library } from "@fortawesome/fontawesome-svg-core"; // FontAwesome library for icons
+import { fas } from "@fortawesome/free-solid-svg-icons"; // Solid icons from FontAwesome
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"; // FontAwesomeIcon component for React
+import { ExpandLess, ExpandMore } from "@mui/icons-material"; // Icons for expand/collapse functionality
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft"; // Left chevron icon
+import ChevronRightIcon from "@mui/icons-material/ChevronRight"; // Right chevron icon
+import LogoutIcon from "@mui/icons-material/Logout"; // Logout icon
+import MenuIcon from "@mui/icons-material/Menu"; // Menu icon
+
+// Importing Material-UI components
 import {
-  Avatar,
-  Button,
-  Chip,
-  Collapse,
-  Tooltip,
-  useMediaQuery,
+  Avatar, // Component for displaying user avatars
+  Button, // Button component
+  Chip, // Chip component for displaying tags
+  Collapse, // Component for collapsible content
+  Badge as MuiBadge, // Badge component, renamed to avoid conflict
+  Tooltip, // Tooltip component for displaying additional info
+  useMediaQuery, // Hook for handling responsive design
 } from "@mui/material";
-import LogoutIcon from "@mui/icons-material/Logout";
-import axios from "axios";
-import { decryptTokenId, logout } from "../helper/AuthService";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import { fas } from "@fortawesome/free-solid-svg-icons";
-import { far } from "@fortawesome/free-regular-svg-icons";
-import { ExpandLess, ExpandMore } from "@mui/icons-material";
-import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi";
-import { Container } from "react-bootstrap";
-import { Badge } from "primereact/badge";
-import { Badge as MuiBadge } from "@mui/material";
-import MobileMenubar from "./MobileMenubar";
-import {
-  getActivityStatusCount,
-  // getCurrentUser,
-  // getCurrentUser,
-  getMenuDetails,
-  getNotStartedJobsCount,
-} from "./MenubarAPI";
-import {
-  getTenantID,
-  getUserDetailsByUserID,
-} from "../UserModuleUpdated/UsermoduleApi";
-import { fetchJobs, getPerformerStats } from "../JobPerformer/JobPerformerAPI";
-import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI";
-import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI";
-import { getCurrentUser } from "../UserModuleUpdated/helper";
-import { getAllTaskByTenantId } from "../Task/TaskAPI";
-import GwLogo from './resources/gwlogo.png'
 
-//Env variables to fetch tenantid and userid from session storage
-const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
-const REACT_APP_USERID = process.env.REACT_APP_USERID;
+import MuiAppBar from "@mui/material/AppBar"; // AppBar component
+import Box from "@mui/material/Box"; // Box component for layout
+import CssBaseline from "@mui/material/CssBaseline"; // CSS baseline for consistent styling
+import Divider from "@mui/material/Divider"; // Divider component for separating content
+import MuiDrawer from "@mui/material/Drawer"; // Drawer component for side navigation
+import IconButton from "@mui/material/IconButton"; // Icon button component
+import List from "@mui/material/List"; // List component for displaying lists
+import ListItem from "@mui/material/ListItem"; // List item component
+import ListItemButton from "@mui/material/ListItemButton"; // Button for list items
+import ListItemIcon from "@mui/material/ListItemIcon"; // Icon for list items
+import ListItemText from "@mui/material/ListItemText"; // Text for list items
+import { styled, useTheme } from "@mui/material/styles"; // Styling utilities from Material-UI
+import Toolbar from "@mui/material/Toolbar"; // Toolbar component
+import Typography from "@mui/material/Typography"; // Typography component for text styles
+import { Badge } from "primereact/badge"; // Badge component from PrimeReact
+import * as React from "react"; // Importing React library
+import { Container } from "react-bootstrap"; // Container component from React Bootstrap
+import { useLocation, useNavigate } from "react-router-dom"; // Hooks for routing
+import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI"; // API call for activities
+import { decryptTokenId, logout } from "../helper/AuthService"; // Authentication helper functions
+import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // API call for fetching jobs
+import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // API call for jobs to review
+import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // API call for logbook reports
+import { getAllTaskByTenantId } from "../Task/TaskAPI"; // API call for tasks by tenant ID
+import { getCurrentUser  } from "../UserModuleUpdated/helper"; // Helper to get current user details
+import {
+  getTenantID, // Function to get Tenant ID
+  getUserDetailsByUserID, // Function to get user details by user ID
+} from "../UserModuleUpdated/UsermoduleApi"; // User module API
 
+import {
+  // Uncomment if needed
+  // getCurrentUser ,
+  // getCurrentUser ,
+  getMenuDetails, // Function to get menu details
+  getNotStartedJobsCount // Function to get count of not started jobs
+} from "./MenubarAPI"; // Menubar API functions
+
+import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
+import GwLogo from './resources/gwlogo.png'; // Importing logo image
+
+// Environment variables to fetch tenant ID and user ID from session storage
+const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
+const REACT_APP_USERID = process.env.REACT_APP_USERID; // User ID from environment variables
+
+// Adding solid icons to the FontAwesome library
 library.add(fas);
+
+// Setting the width for the drawer
 const drawerWidth = 240;
 
+// Function to define styles for opened drawer
 const openedMixin = (theme) => ({
   width: drawerWidth,
   transition: theme.transitions.create("width", {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.enteringScreen,
   }),
-  overflowX: "hidden",
+  overflowX: " hidden",
 });
 
+// Function to define styles for closed drawer
 const closedMixin = (theme) => ({
   transition: theme.transitions.create("width", {
     easing: theme.transitions.easing.sharp,
@@ -86,6 +93,7 @@ const closedMixin = (theme) => ({
   },
 });
 
+// Styled component for the drawer header
 const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
@@ -95,6 +103,7 @@ const DrawerHeader = styled("div")(({ theme }) => ({
   ...theme.mixins.toolbar,
 }));
 
+// Styled component for the app bar
 const AppBar = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open }) => ({
@@ -113,6 +122,7 @@ const AppBar = styled(MuiAppBar, {
   }),
 }));
 
+// Styled component for the drawer
 const Drawer = styled(MuiDrawer, {
   shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open }) => ({
@@ -236,7 +246,6 @@ export default function MiniDrawer({ children }) {
     const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
     const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
     if (!userdetails) {
-      console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
@@ -255,7 +264,6 @@ export default function MiniDrawer({ children }) {
     const performer = decryptTokenId(user); //
     const responsedata = await getUserDetailsByUserID(performer);
     if (!responsedata) {
-      console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
@@ -344,7 +352,6 @@ export default function MiniDrawer({ children }) {
     }
   };
   const location = useLocation();
-  console.log("isMobile", isMobile);
   // Function to render a tree of list items
   const renderTree = (items) => {
     // Map over each item in the items array

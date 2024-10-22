@@ -9,7 +9,6 @@ export default function Timeline({ activityList }) {
     let currentAct = activityList.find(
       (activity) => activity.actvityStatus !== "Completed"
     )?.activityName;
-    console.log("Current act::::", activityList);
     currentAct && setCurrentActivity(currentAct);
   };
 

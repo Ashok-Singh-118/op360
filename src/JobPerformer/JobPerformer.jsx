@@ -525,14 +525,13 @@ const JobPerformer = () => {
               <Grid item xs={12}>
                 <PaddedPaper
                   elevation={3}
-                  // sx={{ display: "flex", justifyContent: "center" }}
+                  
                 >
                   <Box
                     sx={{
                       display: "flex",
                       flexDirection: "row",
                       justifyContent: "space-between",
-                      // alignItems: "center",
                     }}
                   >
                     {!showCalendar && (
@@ -543,23 +542,7 @@ const JobPerformer = () => {
                       className="tooltipbox"
                       sx={{ display: "flex", flexDirection: "column" }}
                     >
-                      {/* <BootstrapTooltip
-                        title="Calendar View On/Off"
-                        placement="top"
-                      >
-                        <Switch
-                          color="primary"
-                          checked={showCalendar}
-                          onChange={(event) => {
-                            setshowCalendar(event.target.checked);
-                            if (event.target.checked === true) {
-                              setDateBasedRows([]);
-                              setSelectedDate(null);
-                            }
-                          }}
-                          inputProps={{ "aria-label": "controlled" }}
-                        />
-                      </BootstrapTooltip> */}
+                      
 
                       <Tooltip title="Calendar View On/Off" placement="top">
                         <IconButton
@@ -656,11 +639,10 @@ const JobPerformer = () => {
                               "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
                           }}
                           initialView="dayGridMonth"
-                          //editable={true}
-                          //selectable={true}
+                          
                           selectMirror={true}
                           dayMaxEvents={true}
-                          // select={handleDateClick}
+                          
                           eventClick={(event) =>
                             handleCalendarEventClick(event)
                           }
@@ -700,7 +682,7 @@ const JobPerformer = () => {
                                         >
                                           <Badge
                                             badgeContent={
-                                              enforcedActivityDetails.length
+                                              enforcedActivityDetails.length//add length of enforced activities to badge
                                             }
                                             color="info"
                                           >
@@ -710,6 +692,7 @@ const JobPerformer = () => {
                                                 fontWeight: "600",
                                               }}
                                             >
+                                              {/* Icon button to display the definition of icon button on click */}
                                               <IconButton
                                                 onClick={(e) => {
                                                   e.stopPropagation()
@@ -741,7 +724,7 @@ const JobPerformer = () => {
                                       <Badge
                                         badgeContent={
                                           currentActivityDetails.length
-                                        }
+                                        }//add length of current activities  in the badge
                                         color="info"
                                       >
                                         <Typography
@@ -751,7 +734,7 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={(e) => {
+                                            onClick={(e) => {//display the definition of current activity on click
                                               e.stopPropagation()
                                               op.current.toggle(e)
                                                   
@@ -778,7 +761,7 @@ const JobPerformer = () => {
                                       <Badge
                                         badgeContent={
                                           pendingActivityDetails.length
-                                        }
+                                        }//add the length of the pending activity details in the badge
                                         color="info"
                                       >
                                         <Typography
@@ -788,7 +771,7 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={(e) => {
+                                            onClick={(e) => {//add the definition of pending activity on click
                                               e.stopPropagation()
                                               op.current.toggle(e)
                                                   
@@ -825,7 +808,7 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={(e) => {
+                                            onClick={(e) => {//display the definition of upcoming activity on click
                                               e.stopPropagation()
                                               op.current.toggle(e)
                                                   
@@ -959,6 +942,7 @@ const JobPerformer = () => {
             </Grid>
           </Container>
         </Grid>
+        {/* Stats Modal  to display the stats*/}
         <Stats
           open={statsModal}
           setOpen={setStatsModal}

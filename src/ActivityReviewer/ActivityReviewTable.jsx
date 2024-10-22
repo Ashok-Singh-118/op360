@@ -355,6 +355,16 @@ export default function ActivityReviewTable({
   const ref = useRef(null);
 
   return (
+    // This component renders a table that displays the activities to be reviewed.
+  // The table is searchable and it also has a filter by job id.
+  // The table also has a status column which displays the status of the activity.
+  // The status is retrieved from the logbook.
+  // The table also has a remarks column which displays the remarks of the activity.
+  // The remarks are retrieved from the logbook.
+  // The table also has an action column which displays the action that can be taken on the activity.
+  // The actions are approve, reject and start review.
+  // The component also has a dialog which pops up when the user clicks on the start review button.
+  // The dialog asks the user to confirm whether they want to start the review or not.
     <Box>
       <Panel
         className="tabViewStyle forBorderRadius noPadding"
@@ -372,6 +382,9 @@ export default function ActivityReviewTable({
             {/* <Typography fontWeight="bold" sx={{ fontSize: "0.85rem" }}>
               Activities To Review
             </Typography> */}
+            {/*
+              A text field that allows the user to search for activities to review.
+            */}
             <TextField
               size="small"
               id="search1"
@@ -486,6 +499,7 @@ export default function ActivityReviewTable({
               {filteredRows.map((row, index) => {
                 return (
                   <React.Fragment key={index}>
+                    {/* iterate through each activity in the row to display it in the table row */}
                     {row.task.activityList.map((activity, activityIndex) => (
                       <TableRow key={activityIndex}>
                         <TableCell align="center">
@@ -578,8 +592,7 @@ export default function ActivityReviewTable({
                           </Tooltip>
                         </TableCell>
                         <TableCell align="center">
-                          {/* {convertToDate(activity.scheduledActivityStartTime)} */}
-                          {/* {convertToDate(activity.scheduledActivityEndTime)} */}
+                          {/* Scheduled Start and End Time */}
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
                               {formatDatetime(
@@ -593,10 +606,11 @@ export default function ActivityReviewTable({
                             </p>
                           </>
                         </TableCell>
-                        {/* <TableCell align="center">
-                        {convertToDate(activity.scheduledActivityEndTime)}
-                      </TableCell> */}
+                        
                         <TableCell align="center">
+                          {/* Actual Start and End Time */}
+                          {/* If activity.actualActivityStartTime or activity.actualActivityEndTime is null, show "---" */}
+                          {/* Otherwise, format the datetime and display it */}
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
                               {activity.actualActivityStartTime === null
@@ -616,25 +630,21 @@ export default function ActivityReviewTable({
                         </TableCell>
 
                         <TableCell align="center">
-                          {/* {activity.actvityStatus} */}
-                          {/* <Chip
-                          size="small"
-                         
-                          label={activity.actvityStatus}
-                          color={
-                            activity.actvityStatus === "Started"
-                              ? "success"
-                              : activity.actvityStatus === "Not Started"
-                              ? "primary"
-                              : activity.actvityStatus === "Sent For Approval"
-                              ? "success"
-                              : activity.actvityStatus === "Rejected"
-                              ? "error"
-                              : "warning"
-                          }
-                        /> */}
+                          {/*
+                          Display the activity status as a button with a background color based on the status
+
+                          The colors are as follows:
+                          Completed: light blue
+                          Rejected: light pink
+                          Sent For Approval: light green
+                          Started: light yellow
+                          Review Started: light gray
+                          Not Started: light gray
+                          */}
                           <>
                             {activity.actvityStatus === "Completed" ? (
+                              /* This condition checks if the activity status is "Completed", if yes then 
+                            it displays a button with a check icon and a light blue background color*/
                               <MuiTooltip title="Completed" placement="right">
                                 <PrimeReactButton
                                   icon="pi pi-check"
@@ -653,20 +663,21 @@ export default function ActivityReviewTable({
                                 />
                               </MuiTooltip>
                             ) : activity.actvityStatus === "Rejected" ? (
+                              // Tooltip for indicating "Rejected" status
                               <MuiTooltip title="Rejected" placement="right">
+                                {/* Button with a "times" icon to represent rejection */}
                                 <PrimeReactButton
-                                  icon="pi pi-times"
-                                  rounded
-                                  text
-                                  raised
-                                  //size="small"
-                                  severity="danger"
+                                  icon="pi pi-times" // Icon for rejection
+                                  rounded // Button with rounded corners
+                                  text // Text-styled button
+                                  raised // Elevated button appearance
+                                  severity="danger" // Indicates danger or error
                                   style={{
-                                    height: "2.2rem",
-                                    width: "2.2rem",
-                                    cursor: "default",
-                                    boxShadow: "none",
-                                    background: "#fce4ec",
+                                    height: "2.2rem", // Button height
+                                    width: "2.2rem", // Button width
+                                    cursor: "default", // Default cursor style
+                                    boxShadow: "none", // No shadow
+                                    background: "#fce4ec", // Light pink background color
                                   }}
                                 />
                               </MuiTooltip>
@@ -734,11 +745,8 @@ export default function ActivityReviewTable({
                             ) : activity.actvityStatus === "Not Started" ? (
                               <MuiTooltip title="Not Started" placement="right">
                                 <PrimeReactButton
-                                  //icon="pi pi-stopwatch"
-                                  icon=<i
-                                    className="pi pi-stopwatch"
-                                    style={{ color: "#616161" }}
-                                  ></i>
+                                  icon="pi pi-stopwatch"
+                                  
                                   rounded
                                   text
                                   raised
@@ -770,7 +778,7 @@ export default function ActivityReviewTable({
                                     activity.actFile
                                   )
                                 }
-                                //disabled={!(activity.actvityStatus==='Sent For Approval')}
+                                
                               >
                                 <CloudDownloadIcon color="success" />
                               </IconButton>
@@ -780,19 +788,21 @@ export default function ActivityReviewTable({
                           <Typography>{activity.remarks}</Typography>
                         </TableCell>
                         <TableCell align="center">
+                          {/* Button to start review if activity is sent for approval */}
                           {activity.actvityStatus === "Sent For Approval" && (
                             <Button
                               variant="contained"
                               color="info"
                               size="small"
                               onClick={() => handleReview(row, activity)}
-                              disabled={isDisabled.includes(activity)}
+                              disabled={isDisabled.includes(activity)}//disable those activities which are in isDisabled array
                             >
                               <Typography fontSize="10px">
                                 Start Review
                               </Typography>
                             </Button>
                           )}
+                          {/* Buttons to approve or reject if activity is in review started status */}
                           {activity.actvityStatus === "Review Started" && (
                             <Box
                               sx={{
@@ -805,7 +815,7 @@ export default function ActivityReviewTable({
                                   variant="contained"
                                   color="success"
                                   onClick={() =>
-                                    handleDialogOpen(row, activity, "Completed")
+                                    handleDialogOpen(row, activity, "Completed")// function to open dialog to confirm acceptance
                                   }
                                   disabled={isDisabled.includes(activity)}
                                 >
@@ -816,7 +826,7 @@ export default function ActivityReviewTable({
                                 <IconButton
                                   color="error"
                                   onClick={() =>
-                                    handleDialogOpen(row, activity, "Rejected")
+                                    handleDialogOpen(row, activity, "Rejected")// function to open dialog to confirm rejection
                                   }
                                   disabled={isDisabled.includes(activity)}
                                 >
