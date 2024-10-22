@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import { DataTable } from "primereact/datatable"; // Importing DataTable component from PrimeReact
 import { Column } from "primereact/column"; // Importing Column component from PrimeReact
 import { Button } from "primereact/button"; // Importing Button component from PrimeReact
@@ -7,8 +7,22 @@ import "primeicons/primeicons.css"; // PrimeReact icons CSS
 import "primereact/resources/themes/saga-blue/theme.css"; // PrimeReact theme CSS
 import "primereact/resources/primereact.min.css"; // PrimeReact main CSS
 
-export default function LogbookReportsTable({ allLogbookReports }) {
+export default function LogbookReportsTable({ reportName, allLogbookReports }) {
   const dt = useRef(null); // Create a reference for the DataTable, used to export data later
+
+  // Utility function to format the date into a specific string format (YYYY-MM-DD HH:mm:ss.SSS)
+  const getFormattedDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+    const milliseconds = String(date.getMilliseconds()).padStart(3, "0");
+
+    // Returns the date in the desired format
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${milliseconds}`;
+  };
 
   // Create columns for the table by using the keys from the first report object
   const cols = Object.keys(allLogbookReports[0]).map((key) => ({
@@ -24,7 +38,9 @@ export default function LogbookReportsTable({ allLogbookReports }) {
 
   // Export the data as CSV file (selectionOnly decides if we export only selected rows)
   const exportCSV = (selectionOnly) => {
-    dt.current.exportCSV({ selectionOnly }); // Uses DataTable's export function
+    // dt.current.exportCSV({ selectionOnly }); // Uses DataTable's export function
+    const fileName = `${reportName}_${getFormattedDate(new Date())}.csv`; // Create a unique filename
+    dt.current.exportCSV({ selectionOnly, filename: fileName }); // Use DataTable's export function with custom filename
   };
 
   // Export the data as a PDF file using jsPDF and autoTable
@@ -34,7 +50,7 @@ export default function LogbookReportsTable({ allLogbookReports }) {
         const doc = new jsPDF.default(0, 0); // Create a new PDF document
 
         doc.autoTable(exportColumns, allLogbookReports); // Add table data to the PDF
-        doc.save("logbookReports.pdf"); // Save the PDF with the name "logbookReports.pdf"
+        doc.save(`${reportName}_${getFormattedDate(new Date())}.pdf`); // Save the PDF with the name "logbookReports.pdf"
       });
     });
   };
@@ -49,7 +65,7 @@ export default function LogbookReportsTable({ allLogbookReports }) {
         type: "array",
       });
 
-      saveAsExcelFile(excelBuffer, "logbookReports"); // Save the file
+      saveAsExcelFile(excelBuffer, reportName); // Save the file
     });
   };
 
@@ -59,12 +75,11 @@ export default function LogbookReportsTable({ allLogbookReports }) {
       if (module && module.default) {
         let EXCEL_TYPE =
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8"; // MIME type for Excel files
-        let EXCEL_EXTENSION = ".xlsx"; // File extension
         const data = new Blob([buffer], { type: EXCEL_TYPE }); // Create a Blob object from the buffer
 
         module.default.saveAs(
           data,
-          fileName + "_export_" + new Date().getTime() + EXCEL_EXTENSION // Save the file with a unique timestamp
+          `${reportName}_${getFormattedDate(new Date())}.xlsx`
         );
       }
     });
