@@ -1,31 +1,16 @@
 import dayjs from "dayjs";
 
-// export function adjustForWeekdays(date, weekdays) {
-//     console.log("Selected Weekdays : ",weekdays)
-//     console.log("Incoming Endtime with format: ",dayjs(date)?.format('D MMM YY h:mm A'))
-//     let adjustedDate = dayjs(date);
 
-//     // Skip weekends based on the value of weekdays
-//     switch (weekdays) {
-//       case "5": // Skip Saturday and Sunday
-//       console.log("Skip Saturday and Sunday")
-//         while (adjustedDate.day() === 6 || adjustedDate.day() === 0) { // 6 = Saturday, 0 = Sunday
-//           adjustedDate = adjustedDate.add(1, "day");
-//         }
-//         break;
-//       case "6": // Skip only Sunday
-//       console.log("Skip Sunday")
-//         while (adjustedDate.day() === 0) { // 0 = Sunday
-//           adjustedDate = adjustedDate.add(1, "day");
-//         }
-//         break;
-//       default:
-//         break; // No adjustment for other values
-//     }
 
-//     return adjustedDate;
-//   };
-
+/**
+ * Adjusts the end date and time based on the specified start date, total duration, and weekdays to skip.
+ * 
+ * @param {String} startDate - The starting date and time
+ * @param {Number} duration - The total duration in minutes
+ * @param {String} weekdays - The option specifying which weekdays to skip ('5' for skipping Saturday and Sunday, '6' for skipping only Sunday)
+ * 
+ * @returns {Object} - The adjusted end date and time after skipping weekends or Sundays
+ */
 export function adjustForWeekdays(startDate, duration, weekdays) {
     console.log("Starting Date: ", startDate);
     console.log("Total Duration (minutes): ", duration);
@@ -68,6 +53,20 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
 }
 
 
+   /**
+     * This function takes an array of activity objects, a start date, and a
+     * string indicating which weekdays to skip, and returns a new array with
+     * the activities' start and end times adjusted accordingly. The function
+     * also applies skipping logic based on the weekdays specified.
+     *
+     * @param {Array} activityList - An array of activity objects
+     * @param {String} fromdate - A date string in the format 'YYYY-MM-DDTHH:mm:ss.SSSZ'
+     * @param {String} weekdays - A string indicating which weekdays to skip.
+     *                            Possible values are '5' (skip Saturday and Sunday)
+     *                            and '6' (skip only Sunday)
+     *
+     * @return {Array} - A new array with the activities' start and end times adjusted
+     */
  export function fetchCurrentActivityList(activityList,fromdate,weekdays)
     {
       //let current_duration =0;
@@ -179,6 +178,9 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
     }
 
 
+/**
+ * Creates an activity object with the specified attributes.
+ */
    export function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
         activityDepartment,filterSelection) {
         return {
@@ -240,6 +242,14 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
         };
     }
 
+    /**
+     * Skips weekends (Saturday and Sunday) when adding the specified duration to the given start date.
+     * 
+     * @param {String} startDate - The starting date and time
+     * @param {Number} duration - The total duration in minutes
+     * 
+     * @returns {Object} - The adjusted end date and time after skipping weekends
+     */
     export function skipWeekends (startDate, duration){
         let adjustedEndDate = dayjs(startDate);
         let daysAdded = 0;
@@ -263,6 +273,14 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
       };
       
     
+/**
+ * Skips Sundays when adding the specified duration to the given start date.
+ * 
+ * @param {String} startDate - The starting date and time
+ * @param {Number} duration - The total duration in minutes
+ * 
+ * @returns {Object} - The adjusted end date and time after skipping Sundays
+ */
       export function skipSundays(startDate, duration) {
         let adjustedEndDate = dayjs(startDate);
         let minutesAdded = 0;
@@ -309,6 +327,13 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
       }
 
 
+/**
+ * Calculates the total duration for each sequence in the activity list.
+ * 
+ * @param {Array} activityList - The list of activities to calculate total duration for
+ * 
+ * @returns {Number} - The total duration of all activities with buffers included
+ */
       export function calculateTotalDuration(activityList) {
         console.log('calculateTotalDuration() called');
       
@@ -359,6 +384,27 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
       }
 
 
+/**
+ * Creates a new Job Details object with the specified attributes.
+ *
+ * @param {Object} task - Task object associated with the job.
+ * @param {String} jobName - Name of the job.
+ * @param {String} jobID - Unique identifier for the job.
+ * @param {String} instrument - Instrument associated with the job.
+ * @param {String} assigner - User who assigned the job.
+ * @param {String} approver - User who approved the job.
+ * @param {String} scheduledJobStartTime - Scheduled start time of the job.
+ * @param {String} scheduledJobEndTime - Scheduled end time of the job.
+ * @param {String} actualJobStartTime - Actual start time of the job.
+ * @param {String} actualJobEndTime - Actual end time of the job.
+ * @param {String} priority - Priority of the job.
+ * @param {String} groupId - Group ID associated with the job.
+ * @param {String} weekdays - Weekdays to skip (5 = skip Saturday and Sunday, 6 = skip only Sunday)
+ * @param {String} jobStatus - Current status of the job.
+ * @param {Boolean} adhoc - Indicates if the job is an ad-hoc job.
+ *
+ * @return {Object} - A new Job Details object with the specified attributes.
+ */
       export function createJobDetails(
         task,
         jobName,
@@ -396,6 +442,14 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
       }
 
 
+/**
+ * Creates a user dropdown object with the specified user name and value.
+ *
+ * @param {String} userName - The name of the user to be displayed.
+ * @param {String} userValue - The value associated with the user.
+ *
+ * @returns {Object} - An object containing the userName and userValue.
+ */
        export function createUserDropdown(userName, userValue) {
     return {
       userName: userName,
@@ -403,6 +457,11 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
     };
   }
 
+/**
+ * Formats a duration in minutes to a human-readable string in the format 'Xd Yh Zm', where X is the number of days, Y is the number of hours, and Z is the number of minutes.
+ * @param {Number} minutesToFormat - The duration to format in minutes.
+ * @returns {String} - The formatted duration string.
+ */
   export function formatDuration(minutesToFormat) {
     const minutes = minutesToFormat;
     const days = Math.floor(minutes / 1440); // 1440 minutes in a day
@@ -414,6 +473,12 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
     }${mins}m`;
   }
 
+/**
+ * Formats a given date and time string into a human-readable format.
+ *
+ * @param {String} datetime - The date and time string to format.
+ * @returns {String} - The formatted date and time string in the format 'D MMM YY h:mm A'.
+ */
   export function formatDatetime(datetime)
   {
     return dayjs(datetime).format('D MMM YY h:mm A');

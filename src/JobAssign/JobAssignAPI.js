@@ -4,124 +4,37 @@ import { decryptTokenId } from '../helper/AuthService'
 // const username = "user123";
 // const password = "pass123";
 // const encoded = btoa(username + ":" + password);
+
+/**
+ * This function returns the tenant ID from the session storage
+ * The tenant ID is first fetched from the environment variable REACT_APP_TENANTID
+ * and then decrypted using the decryptTokenId function from AuthService
+ * The decrypted tenant ID is then returned
+ * @returns {string} The decrypted tenant ID
+ */
 const getTenantID=()=>
   {
     const env_tenant=process.env.REACT_APP_TENANTID;
-    console.log('Tenant Varaible from env : ',env_tenant)
+// console.log('Tenant Varaible from env : ',env_tenant)
     const encryptedTenant= sessionStorage.getItem(env_tenant);
     const tenant= decryptTokenId(encryptedTenant)
-    console.log('Current Tenant ID : ',tenant)
+// console.log('Current Tenant ID : ',tenant)
     return tenant;
   }
 
 // const tenantId=getTenantID();
 
- const JOB_API=process.env.REACT_APP_JOBAPI
+ const JOB_API=process.env.REACT_APP_JOBAPI //* getting the port from where the endpoints of API will be processed
  const MAIL_API=process.env.REACT_APP_MAILAPI
 
-//  tenantId=async()= await sessionStorage.getItem("tenantId")
-//  tenantId=async()= await sessionStorage.getItem("tenantId")
 
-// export const getAllAssetGroups = async () => {//!need to import later on
-//   try {
-//     const tenantId=getTenantID();
-
-//     const response = await axios.get(`http://localhost:8088/api/assetgroups/${tenantId}`, {
-//       headers: {
-//         // //Authorization: "Basic " + encoded,
-//         Authorization: `Bearer ${sessionStorage.getItem("token")}`
-//       },
-//     });
-//     if(response.data)
-//     {
-//       console.log("Current response for AssetGroup : ",response.data)
-//     return response.data;
-//     }
-//   } catch (error) {
-//     console.error("Error fetching Asset Groups List with versions:", error);
-//     // return null;
-//   }
-// };
-
-// export const getSelectedOptionTask = async (selected_asset) => {
-//   try {
-//     console.log("getSelectedOptionTask() called ", selected_asset);
-
-//     const response = await axios.get(
-//       `http://localhost:8086/usergroup/jobAssetGroup/${selected_asset}/${tenantId} `,
-//       {
-//         headers: {
-//           // ////Authorization: "Basic " + encoded,
-//           Authorization: `Bearer ${sessionStorage.getItem("token")}`
-//         },
-//       }
-//     );
-//     //console.log("Current Response for Task Dropdown : ",response)
-//     //The current response is giving all the groups information not to the selected option so i am filtering the data and returning that response
-//     console.log("Response Data : ",response.data," Selected Option : ",selected_asset)
-//     // let selectedOptionData=response.data.filter((element)=>element.assetGroup===selected_asset)
-//     // console.log("Final Selected Option Data : ",selectedOptionData)
-//     // return selectedOptionData;
-//     return response.data;
-//   } catch (error) {
-//     console.error("Error for fetching the task dropdown value : ", error);
-//     // return null;
-//   }
-// };
-
-
-// export const getAllUserGroupsData = async () => {//! usermodule need to be changed 
-//   try {
-//     console.log("getAllUserGroupsData() called ");
-//     const tenantId=getTenantID();
-
-//     const response = await axios.get(
-//       `http://localhost:8082/usermodule/getallgroupnamesbytenantid/${tenantId}`,
-//       {
-//         headers: {
-//           ////Authorization: "Basic " + encoded,
-//           Authorization: `Bearer ${sessionStorage.getItem("token")}`
-//         },
-//         // params: { tenantId:tenantId }
-//       }
-//     );
-//     console.log("Current Response for All UserGroups : ",response)
-//     //The current response is giving all the groups information not to the selected option
-//     return response.data.payload;
-//   } catch (error) {
-//     console.error("Error for fetching the task dropdown value : ", error);
-//     // return null;
-//   }
-// };
-
-
-// export const fetchAllUsers = async () => {
-//   try {
-//     const response = await axios.get("http://localhost:8082/usermodule/allusers", {//!usermodule need to be changed
-//       headers: {
-//         ////Authorization: "Basic " + encoded,
-//         Authorization: `Bearer ${sessionStorage.getItem("token")}`
-//       },
-//     });
-//     if(response.data)
-//     {
-//       console.log("Current response for All Users  : ",response.data.payload)
-//       // let approverList=[];
-//       // response.data.payload.forEach(user=>{if(
-//       //   user.allotedPages.includes("JobReviewer"))
-//       //   approverList.push(user.userId
-//       //     )})
-//       // console.log("Current response for All Approvers  : ",approverList)
-  
-//     return response.data.payload;
-//     }
-//   } catch (error) {
-//     console.error("Error fetching Approver List:", error);
-//     // return null;
-//   }
-// };
-
-
+/**
+ * This function makes a GET request to the job assign API to retrieve the list of group IDs
+ * The tenant ID is fetched from the environment variable REACT_APP_TENANTID and decrypted using the decryptTokenId function from AuthService
+ * The decrypted tenant ID is then used as a parameter in the GET request
+ * The response data is then returned
+ * @returns {Array} The list of group IDs
+ */
 export const getAllGroupId= async () => {
   try {
     const tenantId=getTenantID();
@@ -133,7 +46,7 @@ export const getAllGroupId= async () => {
     });
     if(response.data)
     {
-      console.log("Current response for Group ID : ",response.data)
+// console.log("Current response for Group ID : ",response.data)
     return response.data;
     }
   } catch (error) {
@@ -142,10 +55,24 @@ export const getAllGroupId= async () => {
   }
 };
 
+/*************  ✨ Codeium Command ⭐  *************/
+/**
+ * This function retrieves the availability of a performer within a specified time frame.
+ * It makes a GET request to the job assign API to check the availability of the performer.
+ * The availability is checked based on the start and stop times along with the user ID.
+ * If the response is successful, the data containing the performer availability is returned.
+ * If there is an HTTP error during the request, an error is thrown.
+ * If there is an error fetching the performer availability, it is logged and null is returned.
+ * @param {string} start - The start time for checking availability
+ * @param {string} stop - The stop time for checking availability
+ * @param {string} userId - The ID of the performer
+ * @returns {Object} The data containing the performer availability
+ */
+/******  857b7cf8-a743-477a-b466-6c74738c2476  *******/
 export const getPerformerAvailability = async (start, stop, userId) => {
   try {
     const tenantId=getTenantID();
-    console.log('getPerformerAvailability()')
+// console.log('getPerformerAvailability()')
     const response = await fetch(
       `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${userId}`,
       {
@@ -157,13 +84,13 @@ export const getPerformerAvailability = async (start, stop, userId) => {
         },
       }
     );
-   console.log('Response : ',response)
+// console.log('Response : ',response)
    if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
   const data = await response.json();
     if (response.ok) {
-      console.log("Current response for Performer Availability : ", data);
+// console.log("Current response for Performer Availability : ", data);
       return data;
     }
   } catch (error) {
@@ -172,9 +99,17 @@ export const getPerformerAvailability = async (start, stop, userId) => {
   }
 };
 
+/**
+ * This function retrieves the availability of an asset within a specified time frame.
+ * It makes a GET request to the job assign API to check the availability of the asset.
+ * The availability is checked based on the start and stop times along with the asset ID.
+ * If the response is successful, the data containing the asset availability is returned.
+ * If there is an HTTP error during the request, an error is thrown.
+ * If there is an error fetching the asset availability, it is logged and null is returned.
+ */
 export const getAssetAvailability = async (start, stop, assetId) => {
   try {
-    console.log('getPerformerAvailability()')
+// console.log('getPerformerAvailability()')
     const tenantId=getTenantID();
     const response = await fetch(
       `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${assetId}`,
@@ -187,13 +122,13 @@ export const getAssetAvailability = async (start, stop, assetId) => {
         },
       }
     );
-   console.log('Response : ',response)
+// console.log('Response : ',response)
    if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
   const data = await response.json();
     if (response.ok) {
-      console.log("Current response for Performer Availability : ", data);
+// console.log("Current response for Performer Availability : ", data);
       return data;
     }
   } catch (error) {
@@ -205,52 +140,15 @@ export const getAssetAvailability = async (start, stop, assetId) => {
 
 
 
-// export const saveJobDetails = async (job) => {
-//   console.log("Job Details : ",job)
-//   try {
-//     const response = await axios.put(`http://localhost:8084/tasks/${tenantId}/${job.task.taskId}/${job.jobID}/activities/activity`, 
-//       job,
-//       {
-//         headers: {
-//           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-//           "Content-Type": "application/json"
-//         },
-//       }
-//     );
-
-//     if (response.status === 200) {
-//       return true;
-//     } else {
-//       return false;
-//     }
-//   } catch (error) {
-//     console.error("Error occurred while saving job details:", error);
-//     return false;
-//   }
-// };
 
 
- const getAllDepartmentMap = async () => {
-  try {
-    const tenantId=getTenantID();
-    const response = await axios.get(`${JOB_API}/jobassign/deptcredentials/${tenantId}`, {
-      headers: {
-        ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
-      },
-    });
-    if(response.data)
-    {
-      console.log("Current response for Department Map : ",response.data)
-    return response.data;
-    }
-  } catch (error) {
-    console.error("Error fetching Department Map:", error);
-    // return null;
-  }
-};
-
-
+/**
+ * This function retrieves the list of events for a given user ID.
+ * It makes a GET request to the job assign API with the user ID as a parameter.
+ * The response data is then returned.
+ * @param {string} userId The ID of the user to retrieve events for
+ * @returns {Object} The list of events for the user
+ */
 export const getAllCalendarAssignedEvents = async (userId) => {
   try {
     const tenantId=getTenantID();
@@ -262,7 +160,7 @@ export const getAllCalendarAssignedEvents = async (userId) => {
     });
     if(response.data)
     {
-      console.log("Current response for Calendar Events  : ",response.data)
+// console.log("Current response for Calendar Events  : ",response.data)
     return response.data;
     }
   } catch (error) {
@@ -271,9 +169,19 @@ export const getAllCalendarAssignedEvents = async (userId) => {
   }
 };
 
+/**
+ * Retrieves the job details for the given start, stop, jobname, and jobId.
+ * It makes a GET request to the job assign API with the given parameters.
+ * The response data is then returned.
+ * @param {string} start The start time for the event
+ * @param {string} stop The stop time for the event
+ * @param {string} jobname The name of the job
+ * @param {string} jobId The ID of the job
+ * @returns {Object} The job details for the given event
+ */
 export const getOnEventClickJob = async (start,stop,jobname,jobId) => {//taskname will later be converted to jobname
   try {
-    console.log('getOnEventClickJob() called ')
+// console.log('getOnEventClickJob() called ')
     const tenantId=getTenantID();
     const response = await axios.get(`${JOB_API}/jobassign/jobdetails/${tenantId}`, {
       headers: {
@@ -284,7 +192,7 @@ export const getOnEventClickJob = async (start,stop,jobname,jobId) => {//tasknam
     });
     if(response.data)
     {
-      console.log("Current response for Calendar Click Job  : ",response.data)
+// console.log("Current response for Calendar Click Job  : ",response.data)
     return response.data;
     }
   } catch (error) {
@@ -294,8 +202,15 @@ export const getOnEventClickJob = async (start,stop,jobname,jobId) => {//tasknam
 };
 
 
+/**
+ * Deletes the job details for the given job.
+ * It makes a DELETE request to the job assign API with the given job details.
+ * If the response is successful, it returns true. Otherwise, it returns false.
+ * @param {Object} job - The job details to delete
+ * @returns {boolean} True if the job details are deleted successfully, False otherwise
+ */
 export const deleteJobDetails = async (job) => {
-  console.log("Job Details to Detete: ",job)
+// console.log("Job Details to Detete: ",job)
   try {
     const tenantId=getTenantID();
     const response = await axios.delete(`${JOB_API}/jobassign/deletejobs/${tenantId}`, 
@@ -308,7 +223,7 @@ export const deleteJobDetails = async (job) => {
         data: job,
       }
     );
-    console.log('Current Response for delete : ',response)
+// console.log('Current Response for delete : ',response)
     if (response.status === 200) {
       return true;
     } else {
@@ -320,9 +235,15 @@ export const deleteJobDetails = async (job) => {
   }
 };
 
+/**
+ * Retrieves all job details for a given tenant.
+ * It makes a GET request to the job API with the tenant ID as a parameter.
+ * The response data is then returned.
+ * @returns {Object} The list of all job details for the given tenant
+ */
 export const geAllJobsByTenant = async () => {//taskname will later be converted to jobname
   try {
-    console.log('getOnEventClickJob() called ')
+// console.log('getOnEventClickJob() called ')
     const tenantId=getTenantID();
     const response = await axios.get(`${JOB_API}/jobs/allJobs/${tenantId}`, {
       headers: {
@@ -333,7 +254,7 @@ export const geAllJobsByTenant = async () => {//taskname will later be converted
     });
     if(response.data)
     {
-      console.log("Current response for All Jobs  : ",response.data)
+// console.log("Current response for All Jobs  : ",response.data)
     return response.data;
     }
   } catch (error) {
@@ -344,11 +265,18 @@ export const geAllJobsByTenant = async () => {//taskname will later be converted
 
 
 
+/**
+ * Sends email notifications using the provided mail properties.
+ * It makes a POST request to the mail API with the given mail properties.
+ * If the response is successful, it returns the response object. Otherwise, it returns null.
+ * @param {Object} mailProperties The properties of the mail to be sent
+ * @returns {Object} The response object if the email is sent successfully, null otherwise
+ */
 export const sendEmail = async (mailProperties) => {
-  console.log("sendEmail: ",mailProperties)
+// console.log("sendEmail: ",mailProperties)
   try {
     const tenantId=getTenantID();
-    console.log(" Stringified Mail  : ",JSON.stringify(mailProperties))
+// console.log(" Stringified Mail  : ",JSON.stringify(mailProperties))
     const response = await axios.post(`${MAIL_API}/mail/notifications`, 
       mailProperties,
       {

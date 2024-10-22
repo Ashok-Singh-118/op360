@@ -1,56 +1,52 @@
+// Import CancelIcon component from Material-UI icons
+import CancelIcon from '@mui/icons-material/Cancel';
+// Import CheckCircleIcon component from Material-UI icons
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+// Import various components and utilities from Material-UI
 import {
-  Alert,
   ButtonGroup,
-  Checkbox,
   Chip,
   FormControl,
-  FormControlLabel,
-  FormLabel,
   IconButton,
   InputLabel,
   MenuItem,
   Paper,
-  Radio,
-  RadioGroup,
   Select,
-  Snackbar,
-  Switch,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Tooltip,
-  Typography,
   styled,
-  tableCellClasses,
+  tableCellClasses
 } from "@mui/material";
-import React, { useEffect, useState } from "react";
-import { fetchAllUsers, getAllUserGroupsData, getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
+// Import dayjs library for date manipulation
 import dayjs from "dayjs";
-import LinearProgress from '@mui/material/LinearProgress';
+// Import React and useState, useEffect hooks
+import React, { useEffect, useState } from "react";
+// Import API functions for availability checks
+import { getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
 
-import MuiAlert from '@mui/material/Alert';
-import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
-import {motion,AnimatePresence, stagger} from "framer-motion";
-import PersonIcon from '@mui/icons-material/Person';
-import GroupIcon from '@mui/icons-material/Group';
-import ApartmentIcon from '@mui/icons-material/Apartment';
-import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
-import HowToRegIcon from '@mui/icons-material/HowToReg';
-import { createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration } from "./helper";
+// Import ContentCopyIcon component from Material-UI icons
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import PrivacyTipIcon from '@mui/icons-material/PrivacyTip';
-import { PrivacyTip } from "@mui/icons-material";
+// Import GroupIcon component from Material-UI icons
+import GroupIcon from '@mui/icons-material/Group';
+// Import PersonIcon component from Material-UI icons
+import PersonIcon from '@mui/icons-material/Person';
+// Import TimelapseIcon component from Material-UI icons
 import TimelapseIcon from '@mui/icons-material/Timelapse';
-import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
+// Import WatchLaterIcon component from Material-UI icons
 import WatchLaterIcon from '@mui/icons-material/WatchLater';
+// Import motion component from framer-motion library
+import { motion } from "framer-motion";
+// Import Dropdown component from PrimeReact library
+import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+// Import custom UsersDropdown component
+import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
+// Import utility functions from helper file
+import { createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration } from "./helper";
 
 
 
@@ -76,13 +72,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   },
 }));
 
-const handleSnackBarClose = (event, reason,setSnackbarOpen) => {
-  if (reason === "clickaway") {
-    return;
-  }
 
-  setSnackbarOpen(false);
-};
 
 const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityDetailsObject,selectedOption,currentAssetForSelectedTask,userEditedActivityDetails,setUserEditedActivityDetails
   ,performerList, setPerformerList,approverList, setApproverList,fromdate,todate,toggleChecked,userGroupMap, allUsersData,setCopytoallperformer,copytoallperformer,validationForActivityDetails,
@@ -102,434 +92,27 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
 // const [severityType,setSeverityType]=useState("info")
 // const [snackbarOpen,setSnackbarOpen]=useState(false) 
 const [allPerformersList,setAllperformersList]=useState([])
-const [allDepartmentsList,setAllDepartmentsList]=useState([])
-
-// const handleSnackBarClose = (event, reason) => {
-//   if (reason === "clickaway") {
-//     return;
-//   }
-
-//   setSnackbarOpen(false);
-// };
-  // const [performer, setPerformer] = useState("");
-  // //const [performerList, setPerformerList] = useState([]);
-  // const [asset, setAsset] = useState("");
-  // const [assetList, setAssetList] = useState([]);
-  // //const [approver, setApprover] = useState("");
-  // //const [approverList, setApproverList] = useState([]);
-  // const [checked, setChecked] = useState(true);
-  //This is for creating activity JSON
-
-//   function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
-//     activityDepartment,filterSelection) {
-//     return {
-//         taskId: taskId,
-//         taskName: taskName,
-//         jobId: jobId,
-//         activityId: activityId,
-//         activityName: activityName,
-//         sequence: sequence,
-//         logbook: logbook,
-//         duration: duration,
-//         xPos: xPos,
-//         yPos: yPos,
-//         performer: performer,
-//         approver: approver,
-//         scheduledActivityStartTime: scheduledActivityStartTime,
-//         scheduledActivityEndTime: scheduledActivityEndTime,
-//         actualActivityStartTime: actualActivityStartTime,
-//         actualActivityEndTime: actualActivityEndTime,
-//         notBelongToPerformer: notBelongToPerformer,
-//         notBelongToApprover: notBelongToApprover,
-//         // actvityStatus: actvityStatus,
-//         actvityStatus:'Not Started',
-//         isActvityBtnDisableOnCompletion: isActvityBtnDisableOnCompletion,
-//         isActvityBtnDisbleForActvtOrder: isActvityBtnDisbleForActvtOrder,
-//         actAbrv: actAbrv,
-//         available: available,
-//         performerAvlReasons: performerAvlReasons,
-//         assetAvailable: assetAvailable,
-//         assetAvlReasons: assetAvlReasons,
-//         actualActvtyStrt: actualActvtyStrt,
-//         actualActvtEnd: actualActvtEnd,
-//         reviewerActivityStartTime: reviewerActivityStartTime,
-//         reviewerActivityStopTime: reviewerActivityStopTime,
-//         remarks: remarks,
-//         assetId: assetId,
-//         assetName: assetName,
-//         assetIDList: assetIDList,
-//         assetNameList: assetNameList,
-//         groupOrDept: groupOrDept,
-//         groupOrDeptName: groupOrDeptName,
-//         performerType: performerType,
-//         getGroupOrDeptWisePerformer: getGroupOrDeptWisePerformer,
-//         completedActivity: completedActivity,
-//         pendingActivity: pendingActivity,
-//         rejectedActivity: rejectedActivity,
-//         date: date,
-//         actvtCount: actvtCount,
-//         actFile: actFile,
-//         buffer: buffer,
-//         delayDueToBuffer: delayDueToBuffer,
-//         enforce: enforce,
-//         selectedAssetList: selectedAssetList,
-//         selectedAssetIdsList: selectedAssetIdsList,
-//         activityUserGroupList:activityUserGroupList,
-//         activityDepartment:activityDepartment,
-//         filterSelection:filterSelection
-        
-//     };
-// }
-
-// function JobDetails(task,jobID, instrument, assigner, approver, scheduledJobStartTime, scheduledJobEndTime, actualJobStartTime, actualJobEndTime, priority) {
-//   this.task=task||null
-//   this.jobID = jobID || null;
-//   this.instrument = instrument || null;
-//   this.assigner = assigner || null;
-//   this.approver = approver || null;
-//   this.scheduledJobStartTime = scheduledJobStartTime || null;
-//   this.scheduledJobEndTime = scheduledJobEndTime || null;
-//   this.actualJobStartTime = actualJobStartTime || null;
-//   this.actualJobEndTime = actualJobEndTime || null;
-//   this.priority = priority || null;
-// }
-
-// function createTask(
-//   creationTime,
-//   taskName,
-//   taskId,
-//   status,
-//   reviewer,
-//   remarks,
-//   description,
-//   creator,
-//   hourMinutes,
-//   activityList
-// ) {
-//   return {
-//       creationTime: creationTime || null,
-//       taskName: taskName || null,
-//       taskId: taskId || null,
-//       status: status || null,
-//       reviewer: reviewer || null,
-//       remarks: remarks || null,
-//       description: description || null,
-//       creator: creator || null,
-//       hourMinutes: hourMinutes || null,
-//       activityList: activityList || [],
-//   };
-// }
 
   
 
-  // async function getAllPerformerAndApprover() {
-  //   console.log("getAllPerformerAndApprover()");
-  //   console.log("Current All Users Data : ",allUsersData)
-  //   let allUsers = await fetchAllUsers();
-  //   let fetched_performerList = [];
-  //   let fetched_approverList=[]
-  //   allUsers.forEach((user) => {
-  //     if (user.allotedPages.includes("Performer"))
-  //     {
-  //       fetched_performerList.push(user.userId);
-  //     }
-  //     if(user.allotedPages.includes("ActivityReviewer"))
-  //     {
-  //       fetched_approverList.push(user.userId);
-  //     }
-  //   });
-  //   console.log('Fetched Performer List : ',fetched_performerList)
-  //   console.log('Fetched Approver List : ',fetched_approverList)
-  //   setPerformerList(fetched_performerList)
-  //   setApproverList(fetched_approverList)
-  // }
-
-
-//   const fetchCurrentActivityList=(activityList,fromdate)=>
-//   {
-//     //let current_duration =0;
-//     let current_starttime=dayjs(fromdate);
-
-//     // let current_performerType=null;
-//     // let current_groupOrDept=null;
-//     // let boolean_current_groupOrDept=false;
-//     // current_performerType=toggleChecked?'Performer':selectedOption.toLowerCase().trim()==='usergroup'?'Group':'Department'
-//     // current_groupOrDept = current_performerType === 'Performer' ? null : (current_performerType === 'Group' || current_performerType === 'Department') ? task.split('=>')[0] : null;
-
-//     // boolean_current_groupOrDept=current_performerType==='Performer'?false:true
-    
-//   //   const newList = activityList.map(obj => {
-//   //     // Apply the function constructor to create a new Activity object
-//   //     const startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-//   //     const endTIme = current_starttime.add(obj.duration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-//   //     current_starttime=current_starttime.add(obj.duration,'minute');
-//   //     //const duration = endTime.diff(startTime, 'millisecond');
-//   //     return createActivity(
-//   //       obj.taskId || null,
-//   //       // obj.taskName || null,
-//   //       null,
-//   //       obj.jobId || null,
-//   //       obj.activityId || null,
-//   //       obj.activityName || null,
-//   //       obj.sequence || null,
-//   //       obj.logbook || null,
-//   //       obj.duration || null,
-//   //       obj.xPos || null,
-//   //       obj.yPos || null,
-//   //       obj.performer || "",
-//   //       obj.approver || "",
-//   //       // obj.scheduledActivityStartTime || null,
-//   //       // obj.scheduledActivityEndTime || null,        
-//   //       startTime,
-//   //       endTIme,
-//   //       obj.actualActivityStartTime || null,
-//   //       obj.actualActivityEndTime || null,
-//   //       obj.notBelongToPerformer || false,
-//   //       obj.notBelongToApprover || false,
-//   //        obj.actvityStatus || "Not Started",
-//   //       // "Not Started",
-//   //       obj.isActvityBtnDisableOnCompletion || false,
-//   //       obj.isActvityBtnDisbleForActvtOrder || false,
-//   //       obj.actAbrv || null,
-//   //       obj.available || true,
-//   //       obj.performerAvlReasons || [],
-//   //       obj.assetAvailable || true,
-//   //       obj.assetAvlReasons || [],
-//   //       obj.actualActvtyStrt || null,
-//   //       obj.actualActvtEnd || null,
-//   //       obj.reviewerActivityStartTime || null,
-//   //       obj.reviewerActivityStopTime || null,
-//   //       obj.remarks || null,
-//   //       obj.assetId || "",
-//   //       obj.assetName || "",
-//   //       obj.assetIDList || [],
-//   //       obj.assetNameList || [],
-//   //       obj.groupOrDept || false,
-//   //       obj.groupOrDeptName || '',
-//   //       obj.performerType || null,
-//   //       // boolean_current_groupOrDept,
-//   //       // current_groupOrDept,
-//   //       // current_performerType,
-//   //       obj.getGroupOrDeptWisePerformer || null,
-//   //       obj.completedActivity || 0,
-//   //       obj.pendingActivity || 0,
-//   //       obj.rejectedActivity || 0,
-//   //       obj.date || null,
-//   //       obj.actvtCount || 0,
-//   //       obj.actFile || null,
-//   //       obj.buffer || 0,
-//   //       obj.delayDueToBuffer || null,
-//   //       obj.enforce || false,
-//   //       obj.selectedAssetList || null,
-//   //       obj.selectedAssetIdsList || null,
-//   //       obj.activityUserGroupList||[],
-//   //       obj.activityDepartment||'',
-//   //       obj.filterSelection||'individuals'
-//   //     );
-//   // });
-//   // Initialize objects to store start and end times for each sequence
-// const sequenceStartTimes = {};
-// const sequenceMaxEndTimes = {};
-
-// const newList = activityList.map(obj => {
-//     let startTime;
-//     let endTime;
-
-//     // If the sequence has already been processed, use its start and end times
-//     if (sequenceStartTimes[obj.sequence]) {
-//         startTime = sequenceStartTimes[obj.sequence];
-//     } else {
-//         // For the first activity of a sequence, set the start time
-//         startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-//         sequenceStartTimes[obj.sequence] = startTime;
-//     }
-
-//     // Calculate the end time for the current activity
-//     endTime = dayjs(startTime).add(obj.duration, 'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ').add(obj.buffer,'minute');
-
-//     // Update the maximum end time for the sequence
-//     if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
-//         sequenceMaxEndTimes[obj.sequence] = dayjs(endTime)
-//     }
-
-//     // Update current_starttime to the highest end time of this sequence
-//     current_starttime = dayjs(sequenceMaxEndTimes[obj.sequence]);
-
-//     return createActivity(
-//         obj.taskId || null,
-//         null,
-//         obj.jobId || null,
-//         obj.activityId || null,
-//         obj.activityName || null,
-//         obj.sequence || null,
-//         obj.logbook || null,
-//         obj.duration || null,
-//         obj.xPos || null,
-//         obj.yPos || null,
-//         obj.performer || "",
-//         obj.approver || "",
-//         startTime,
-//         endTime,
-//         obj.actualActivityStartTime || null,
-//         obj.actualActivityEndTime || null,
-//         obj.notBelongToPerformer || false,
-//         obj.notBelongToApprover || false,
-//         obj.actvityStatus || "Not Started",
-//         obj.isActvityBtnDisableOnCompletion || false,
-//         obj.isActvityBtnDisbleForActvtOrder || false,
-//         obj.actAbrv || null,
-//         obj.available || true,
-//         obj.performerAvlReasons || [],
-//         obj.assetAvailable || true,
-//         obj.assetAvlReasons || [],
-//         obj.actualActvtyStrt || null,
-//         obj.actualActvtEnd || null,
-//         obj.reviewerActivityStartTime || null,
-//         obj.reviewerActivityStopTime || null,
-//         obj.remarks || null,
-//         obj.assetId || "",
-//         obj.assetName || "",
-//         obj.assetIDList || [],
-//         obj.assetNameList || [],
-//         obj.groupOrDept || false,
-//         obj.groupOrDeptName || '',
-//         obj.performerType || null,
-//         obj.getGroupOrDeptWisePerformer || null,
-//         obj.completedActivity || 0,
-//         obj.pendingActivity || 0,
-//         obj.rejectedActivity || 0,
-//         obj.date || null,
-//         obj.actvtCount || 0,
-//         obj.actFile || null,
-//         obj.buffer || 0,
-//         obj.delayDueToBuffer || null,
-//         obj.enforce || false,
-//         obj.selectedAssetList || null,
-//         obj.selectedAssetIdsList || null,
-//         obj.activityUserGroupList || [],
-//         obj.activityDepartment || '',
-//         obj.filterSelection || 'individuals'
-//     );
-// });
-
-//   return newList;
-//   }
-
-  // function createUserDropdown(userName, userValue) {
-  //   return {
-  //     userName: userName,
-  //     userValue: userValue
-  //   };
-  // }
   
-
-  const getAllPerformerAndApprover = () => {
-    console.log("getAllPerformerAndApprover() called");
-    console.group()
-    console.log("All Users Data : ", allUsersData);
-    console.log("userGroup Map : ", allGroupedUsersData);
-    console.log("All Department map : ",departmentMap)
-    console.groupEnd();
-
-
-    // const fetched_performerList = [];
-    // const fetched_approverList = [];
-
-    //   allUsersData.forEach((user) => {
-    //     if (
-    //       user.allotedPages.some((page) => page.toLowerCase() === "performer")
-    //     )
-    //     {
-    //       fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
-          
-  // }})
-
-
-    // if (selectedOption.toLowerCase() === "usergroup") {
-    //   console.log("The current check for performer will be of UserGroup");
-    //   let fetched_performerList = [];
-    //   let fetched_approverList = [];
-    //   allUsersData.forEach((user) => {
-    //     if (
-    //       user.allotedPages.some((page) => page.toLowerCase() === "performer")
-    //     )
-    //     {
-    //       // let userAvailable=false;
-    //       for (const userId of user.group) {
-    //         console.log("Current UserId Check of user.group List => ", userId);
-    //         console.log(
-    //           "Current Group Check => ",
-    //           task.split("=>")[0].toLowerCase().trim()
-    //         );
-    //         console.log(
-    //           "Key present in Map => ",
-    //           userGroupMap.has(userId) &&
-    //             userGroupMap.get(userId).toLowerCase().trim()
-    //         );
-    //         console.log(
-    //           "Current Group : ",
-    //           task.split("=>")[0].toLowerCase().trim()
-    //         );
-    //         if (
-    //           userGroupMap.has(userId) &&
-    //           userGroupMap.get(userId).toLowerCase().trim() ===
-    //             task.split("=>")[0].toLowerCase().trim()
-    //         ) {
-    //           console.log("Performer => ", user, userId);
-    //           fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
-    //           // break;
-    //         }
-    //       }
-          
-    //     }
-    //     if (user.allotedPages.includes("Activity Reviewer")) {
-    //       fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
-    //     }
-    //   });
-    //   console.log("Final Group Performer => ",fetched_performerList)
-    //   console.log("Final Group Approver => ",fetched_approverList)
-    //   setPerformerList(fetched_performerList)
-    //   setApproverList(fetched_approverList)
-    // } else if (selectedOption.toLowerCase() === "department") {
-    //   console.log("The current check for performer will be of Department");
-    //   let fetched_performerList = [];
-    //   let fetched_approverList = [];
-    //   allUsersData.forEach((user) => {
-    //     if (
-    //       user.allotedPages.some((page) => page.toLowerCase() === "performer")
-    //     ) {
-    //       console.log("User Department => ",user.department.toLowerCase().trim())
-    //       if (user.department.toLowerCase().trim() === task.split("=>")[0].toLowerCase().trim()) {
-    //         fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userId));
-    //       }
-    //     }
-    //     if (user.allotedPages.includes("Activity Reviewer")) {
-    //       fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userId));
-    //     }
-    //   });
-    //   console.log("Department Performer List => ", fetched_performerList);
-    //   setPerformerList(fetched_performerList)
-    //   setApproverList(fetched_approverList)
-    // }
-    
-  };
   useEffect(() => {
     console.log(
       "Selected Activity List : ",
       currentAssetForSelectedTask.activityList
     );
-    console.log("Current User Group Map : ", userGroupMap);
+    // console.log("Current User Group Map : ", userGroupMap);
     const fetched_performerList = [];
     const fetched_approverList = [];
-    console.log("All Users Data : ",allUsersData)
+    // console.log("All Users Data : ",allUsersData)
 
-      allUsersData.forEach((user) => {
+      allUsersData.forEach((user) => {//* users who have access to 'Performer Page'  will be treated as performers
         if (user.allotedPages.some((data)=>data.page.toLowerCase()==='performer'))
         {
           fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userID));
           
   }
-  if (user.allotedPages.some((data)=>data.page.toLowerCase()==='activity reviewer')){
+  if (user.allotedPages.some((data)=>data.page.toLowerCase()==='activity reviewer')){//* users who have access to 'Activity reviewer' page will have the privilege to approve an activity 
           fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userID));
         }
 
@@ -537,21 +120,21 @@ const [allDepartmentsList,setAllDepartmentsList]=useState([])
 
 setAllperformersList(fetched_performerList)
 setApproverList(fetched_approverList)
-setAllDepartmentsList(departmentMap)
+// setAllDepartmentsList(departmentMap)
 // setCurrentActivityDetailsObject(currentAssetForSelectedTask.activityList)
 
     if (
       currentAssetForSelectedTask &&
       currentAssetForSelectedTask.activityList
     ) {
-      if (!userEditedActivityDetails) {
+      if (!userEditedActivityDetails) {//* if the user has not edited the activityDetails Page then a fresh data will be populated
         // getAllPerformerAndApprover();
-        console.log("Fetched Activity List : ", currentAssetForSelectedTask);
-        let updatedActivityList = fetchCurrentActivityList(
+// console.log("Fetched Activity List : ", currentAssetForSelectedTask);
+        let updatedActivityList = fetchCurrentActivityList(//* fetching the activityList based on selected task
           currentAssetForSelectedTask.activityList,fromdate,weekdays
         );
-        console.log("Updated Activity List : ", updatedActivityList);
-        JSON.stringify(updatedActivityList)
+        // console.log("Updated Activity List : ", updatedActivityList);
+        // JSON.stringify(updatedActivityList)
         setCurrentActivityDetailsObject(updatedActivityList);
       }
     }
@@ -570,15 +153,27 @@ setAllDepartmentsList(departmentMap)
     // }
   }, []);
 
+/**
+ * This function is called when the user changes the performer dropdown value in the Activity Details table.
+ * It will update the currentActivityDetailsObject state with the new performer value and check the availability of the performer for the given date and time.
+ * If the performer is available, it will set the available flag to true otherwise it will set it to false.
+ * It will also set the userEditedActivityDetails flag to true.
+ * @param {object} event - The event object from the PrimeReact dropdown component
+ * @param {object} row - The current row details from the Activity Details table
+ * @param {number} index - The index of the current row in the Activity Details table
+ */
+
   const handlePerformerChange = async (event, row, index) => {
     setIsLoading(true)
-    console.log("handlePerformerChange() called ");
-    console.log("Current Selected StartDate : ", fromdate);
-    console.log('Current row Details : ',row)
-    console.log('Current Performer Selected : ',event.target.value)
+// console.log("handlePerformerChange() called ");
+// console.log("Current Selected StartDate : ", fromdate);
+// console.log('Current row Details : ',row)
+// console.log('Current Performer Selected : ',event.target.value)
     //console.log('Formatted DateAndTime : ',dayjs(fromdate).format('YYYY-MM-DD HH:mm:ss.SSS'))
     const updatedList = [...currentActivityDetailsObject];
-    const updatedObject = { ...updatedList[index] };
+    const updatedObject = { ...updatedList[index] };//* create a copy of the object from activityList whose index is coming as a parameter
+
+    //setting the values
     updatedObject.performer = event.target.value;
     
       // groupOrDeptName: newValue,
@@ -595,36 +190,44 @@ setAllDepartmentsList(departmentMap)
     let stop = dayjs(updatedObject.scheduledActivityEndTime).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
-    console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
+// console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
     //The performer availability is based on its user id
-    let currentPerformerUserId = event.target.value; //later on it will be changed dynamically
+    let currentPerformerUserId = event.target.value; 
+    // fetching the data whether the performer is available or not for a given start and stop
     let performerAvailabilityList = await getPerformerAvailability(
       start,
       stop,
       currentPerformerUserId
     ); //The performer availability for the given time is getting checked
-    console.log("Fetched Performer List : ", performerAvailabilityList);
+// console.log("Fetched Performer List : ", performerAvailabilityList);
     if (performerAvailabilityList) {
       updatedObject.performerAvlReasons=performerAvailabilityList
-      if (performerAvailabilityList.length > 0) {
-        updatedObject.available = false;
+      if (performerAvailabilityList.length > 0) {//* A List of reasons is returned here for which the user is unavailable
+        updatedObject.available = false;//* hence false is injecting here when the list size is greater than 0
       }
       else
       {
-        updatedObject.available = true;
+        updatedObject.available = true;//* otherwise user is available
       }
     }
     else
     {
-      updatedObject.available = false;
+      updatedObject.available = false;//* if no response is achieved then performer is unavailable by default
     }
 
-    updatedList[index] = updatedObject;
+    updatedList[index] = updatedObject;//updating the index for which the user selected the performer
     setCurrentActivityDetailsObject(updatedList);
     setUserEditedActivityDetails(true);
     setIsLoading(false)
   };
 
+/**
+ * Handles the change event of the approver dropdown. Updates the currentActivityDetailsObject state
+ * by updating the approver value for the given index and sets the userEditedActivityDetails state to true.
+ * @param {React.ChangeEvent<HTMLSelectElement>} event - The change event of the approver dropdown.
+ * @param {Object} row - The row of the activity details table for which the approver is being changed.
+ * @param {Number} index - The index of the row in the currentActivityDetailsObject state.
+ */
 const handleApproverChange= (event, row, index) => {
   
   const updatedList = [...currentActivityDetailsObject];
@@ -635,6 +238,15 @@ const handleApproverChange= (event, row, index) => {
   setUserEditedActivityDetails(true)
 };
 
+/**
+ * Handles the change event of the asset dropdown in the activity details table. Updates the currentActivityDetailsObject state
+ * by updating the assetName and assetId values for the given index, and sets the userEditedActivityDetails state to true.
+ * If the selected asset is not null, fetches the asset availability reasons list for the given start and stop times of the activity
+ * and sets the assetAvlReasons and assetAvailable values of the updatedObject accordingly.
+ * @param {React.ChangeEvent<HTMLSelectElement>} event - The change event of the asset dropdown.
+ * @param {Object} row - The row of the activity details table for which the asset is being changed.
+ * @param {Number} index - The index of the row in the currentActivityDetailsObject state.
+ */
 const handleAssetChange = async(event, row, index) => {
   setIsLoading(true)
   const updatedList = [...currentActivityDetailsObject];
@@ -643,9 +255,9 @@ const handleAssetChange = async(event, row, index) => {
   updatedObject.assetName = selectedAsset;
   let assetId=null;
   if (updatedObject.assetNameList) {
-      const findIndex = updatedObject.assetNameList.findIndex(asset => asset === selectedAsset);
+      const findIndex = updatedObject.assetNameList.findIndex(asset => asset === selectedAsset);//* find the index of the selected asset
       if (findIndex !== -1) {
-          if (updatedObject.assetIDList) {
+          if (updatedObject.assetIDList) {//* then select the assetId for the corresponding assetname
               updatedObject.assetId = updatedObject.assetIDList[findIndex];
               assetId=updatedObject.assetIDList[findIndex];
           }
@@ -657,239 +269,63 @@ const handleAssetChange = async(event, row, index) => {
   let stop = dayjs(updatedObject.scheduledActivityEndTime).format(
     "YYYY-MM-DD HH:mm:ss.SSS"
   );
-  console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
-  console.log('Current Asset Id : ',assetId)
+// console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
+// console.log('Current Asset Id : ',assetId)
   if (assetId) {
-    const assetAvailableReasons = await getAssetAvailability(
+    const assetAvailableReasons = await getAssetAvailability(//* whether the asset is available for the given time is getting checked here
       start,
       stop,
       assetId
     );
 
-    console.log(
-      "Fetched Asset Availability reasons List : ",
-      assetAvailableReasons
-    );
+    // console.log(
+    //   "Fetched Asset Availability reasons List : ",
+    //   assetAvailableReasons
+    // );
     if (assetAvailableReasons) {
       updatedObject.assetAvlReasons = assetAvailableReasons;
-      if (assetAvailableReasons.length > 0) {
-        updatedObject.assetAvailable = false;
+      if (assetAvailableReasons.length > 0) {// a list of reasons is returned here for which the asset is unavailable
+        updatedObject.assetAvailable = false;//* if list size >1 then there are reasons for asset unavialability
       } else {
         updatedObject.assetAvailable = true;
       }
     }
     else
     {
-      updatedObject.assetAvailable = false;
+      updatedObject.assetAvailable = false;// by default false if response is not achieved
     }
   }
   updatedList[index] = updatedObject;
   setCurrentActivityDetailsObject(updatedList);
-  console.log("Current updated List : ",updatedList)
-  console.log("Current Asset name list : ",row.assetNameList)
+// console.log("Current updated List : ",updatedList)
+// console.log("Current Asset name list : ",row.assetNameList)
   setUserEditedActivityDetails(true);
   setIsLoading(false)
 };
 
 
-const handleGroupChange=(event,row,index)=>
-  {
-    console.log('handleGroupChange() called')
-  
-    const updatedRow={...row}
-    // updatedRow.filterSelection=radioValue;
-   
-    updatedRow.groupOrDeptName= event.target.value
-    updatedRow.performerType= "Group"
-    updatedRow.groupOrDept= true
-   
-    const updatedActivityList=[...currentActivityDetailsObject]
-    updatedActivityList[index]=updatedRow;
-    console.log('Updated Activity List : ',updatedActivityList)
-    setCurrentActivityDetailsObject(updatedActivityList)
-  }
-
-  const handleDepartmentchange=(event,row,index)=>
-    {
-      console.log('handleDepartmentchange() called')
-      const updatedRow={...row}
-      // updatedRow.filterSelection=radioValue;
-     
-      updatedRow.groupOrDeptName= event.target.value
-      updatedRow.performerType= "Department"
-      updatedRow.groupOrDept= true
-     
-      const updatedActivityList=[...currentActivityDetailsObject]
-      updatedActivityList[index]=updatedRow;
-      console.log('Updated Activity List : ',updatedActivityList)
-      setCurrentActivityDetailsObject(updatedActivityList)
-    }
 
 
-const handleCopyToAllPerformers=async()=>
-{
-  console.log("handleCopyToAllPerformers() called")
-  setIsLoading(true)
-  console.log("Current Activity Details ",currentActivityDetailsObject)
-  console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
-  // setCopytoallperformer(false)
 
-  const isfirstRowGroup=currentActivityDetailsObject[0].filterSelection==='usergroup'
-  const isfirstRowDepartment=currentActivityDetailsObject[0].filterSelection==='department'
-  const isfirstRowIndividuals=currentActivityDetailsObject[0].filterSelection==='individuals'
-  
-  if(isfirstRowIndividuals)
-  {
-     console.log("The first row is of type Individuals")
-    if(currentActivityDetailsObject[0].performer.length>0&&currentActivityDetailsObject[0].approver.length>0)
-    {
-      let currentperformer=currentActivityDetailsObject[0].performer;
-      let currentapprover=currentActivityDetailsObject[0].approver;
-      let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-      console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-      let modifiedList=null;
-      try{
-       modifiedList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
-        let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-        let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-        console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
-        let currentPerformeruserId = currentActivityDetailsObject[0].performer; 
-        let performerAvailabilityList = await getPerformerAvailability(start, stop, currentPerformeruserId); //The performer availability for the given time is getting checked
-        console.log("Fetched Performer List : ", performerAvailabilityList);
-        if (performerAvailabilityList) {
-          data.performerAvlReasons = performerAvailabilityList;
-          if (performerAvailabilityList.length > 0) {
-            data.available = false;
-          } else {
-            data.available = true;
-          }
-        }
-        else
-        {
-          data.available = false;
-        }
-        data.performer = currentperformer;
-        data.filterSelection='individuals'
-        data.approver = currentapprover;
-        data.groupOrDeptName=''
-        data.performerType= "Performer"
-        data.groupOrDept= false
-        return data;
-    }));
-  }
-  catch(err)
-  {
-    console.log("Error in fetching performer availability: ", err);
-    setSeverityText('Error Copying Activity ! ')
-    setSeverityType('error')
-    setSnackbarOpen(true)
-    setIsLoading(false)
-    return;
-  }
-    
-    // console.log("Copy List:", modifiedList);
-    
-      
-      console.log("Updated Activities List: ", modifiedList);
-      setCurrentActivityDetailsObject(modifiedList);
-      setCopytoallperformer(true);
-    }
-    else{
-      setSeverityText('Please fill the first row ! ')
-      setSeverityType('error')
-      setSnackbarOpen(true)
-      setIsLoading(false)
-      return;
-    }
-  }
-  else if(isfirstRowGroup||isfirstRowDepartment)
-  {
-    console.log("First Row Selection is group or Dept")
-    if(currentActivityDetailsObject[0].approver.length>0 && currentActivityDetailsObject[0]?.groupOrDeptName?.length>0)
-    {
-      //let currentperformer=currentActivityDetailsObject[0].performer;
-      let currentapprover=currentActivityDetailsObject[0].approver;
-      const groupName=currentActivityDetailsObject[0].groupOrDeptName;
-      let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-      console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-      
-      const updatedList = copyCurrentActivityDetails.map((data) => {
-        if(isfirstRowGroup)
-          {
-            if(data.activityUserGroupList.includes(groupName)===false)
-              return data; //!data will be returned with unmodified state
-          }
-          else if(isfirstRowDepartment)
-          {
-            if(data?.activityDepartment?.toLowerCase()!==groupName?.toLowerCase())
-              return data;
-          }
-         
-          //data.performer = currentperformer;
-          data.approver=currentapprover;
-          data.performer=''
-          data.available=false
-          data.filterSelection= isfirstRowGroup?"usergroup":"department"
-          data.groupOrDeptName= groupName
-          // data.performerType= "Group"
-          data.performerType= isfirstRowGroup?"Group":"Department"
-          data.groupOrDept= true
-          return data; 
-      })
-      
-      console.log("Updated List : ", updatedList);
-      setCurrentActivityDetailsObject(updatedList);
-      setCopytoallperformer(true);
-    }
-    else{
-      setSeverityText('Please fill the first row ! ')
-      setSeverityType('error')
-      setSnackbarOpen(true)
-      setIsLoading(false)
-    }
-  }
-  // else{
-  //    console.log("First Row Selection is group or Department")
-  //   if(currentActivityDetailsObject[0].approver.length>0 && currentActivityDetailsObject[0]?.groupOrDeptName?.length>0)
-  //   {
-  //     //let currentperformer=currentActivityDetailsObject[0].performer;
-  //     let currentapprover=currentActivityDetailsObject[0].approver;
-  //     const groupName=currentActivityDetailsObject[0].groupOrDeptName;
-  //     let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-  //     console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-      
-  //     const updatedList = copyCurrentActivityDetails.map((data) => {
-         
-  //         //data.performer = currentperformer;
-  //         data.approver=currentapprover;
-  //         data.groupOrDeptName= groupName
-  //         data.performerType= isfirstRowGroup?"Group":"Department"
 
-  //         data.groupOrDept= true
-  //         return data; 
-  //     })
-      
-  //     console.log("Updated List : ", updatedList);
-  //     setCurrentActivityDetailsObject(updatedList);
-  //     setCopytoallperformer(true);
-  //   }
-  //   else{
-  //     setSeverityText('Please fill the first row ! ')
-  //     setSeverityType('error')
-  //     setSnackbarOpen(true)
-  //   }
 
-  // }
-  setIsLoading(false)
-}
-
+/**
+ * Copies the performer from the first row to all other rows in the activity table.
+ * The logic is as follows:
+ * 1. If the first row is of type Individuals, it will copy the performer to all other rows.
+ * 2. If the first row is of type Group, it will copy the group name to all other rows.
+ * The function also validates the availability of the performer for the given time and updates the activity table accordingly.
+ * If there is an error in fetching the performer availability, it will show an error message.
+ * If the first row is not filled, it will show an error message.
+ * @returns {undefined}
+ */
 const handleCopyFirstRowPerformer=async()=>
 {
 
-  console.log("handleCopyFirstRowPerformer() called")
+// console.log("handleCopyFirstRowPerformer() called")
   setIsLoading(true)
-  console.log("Current Activity Details ",currentActivityDetailsObject)
-  console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
+// console.log("Current Activity Details ",currentActivityDetailsObject)
+// console.log("Current Performer to copy : ",currentActivityDetailsObject[0].performer);
 
 
 
@@ -897,24 +333,24 @@ const handleCopyFirstRowPerformer=async()=>
   // const isfirstRowDepartment=currentActivityDetailsObject[0].filterSelection==='department'
   const isfirstRowIndividuals=currentActivityDetailsObject[0].filterSelection==='individuals'
 
-  if(isfirstRowIndividuals)
+  if(isfirstRowIndividuals)//* if the first row is of type Individuals
     {
-       console.log("The first row is of type Individuals")
+// console.log("The first row is of type Individuals")
       // if(currentActivityDetailsObject[0].performer.length>0&&currentActivityDetailsObject[0].approver.length>0)
       // {
         let currentperformer=currentActivityDetailsObject[0].performer;
         // let currentapprover=currentActivityDetailsObject[0].approver;
         let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-        console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+// console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
         let modifiedList=null;
         try{
          modifiedList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
           let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
           let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-          console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
+// console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
           let currentPerformeruserId = currentActivityDetailsObject[0].performer; 
           let performerAvailabilityList = await getPerformerAvailability(start, stop, currentPerformeruserId); //The performer availability for the given time is getting checked
-          console.log("Fetched Performer List : ", performerAvailabilityList);
+// console.log("Fetched Performer List : ", performerAvailabilityList);
           if (performerAvailabilityList) {
             data.performerAvlReasons = performerAvailabilityList;
             if (performerAvailabilityList.length > 0) {
@@ -938,7 +374,7 @@ const handleCopyFirstRowPerformer=async()=>
     }
     catch(err)
     {
-      console.log("Error in fetching performer availability: ", err);
+// console.log("Error in fetching performer availability: ", err);
       setSeverityText('Error Copying Activity ! ')
       setSeverityType('error')
       setSnackbarOpen(true)
@@ -949,7 +385,7 @@ const handleCopyFirstRowPerformer=async()=>
       // console.log("Copy List:", modifiedList);
       
         
-        console.log("Updated Activities List: ", modifiedList);
+// console.log("Updated Activities List: ", modifiedList);
         setCurrentActivityDetailsObject(modifiedList);
         // setCopytoallperformer(true);
       // }
@@ -961,23 +397,23 @@ const handleCopyFirstRowPerformer=async()=>
       //   return;
       // }
     }
-    else if(isfirstRowGroup)
+    else if(isfirstRowGroup)//* if the first row is of type group
     {
-      console.log("First Row Selection is group")
+// console.log("First Row Selection is group")
       // if(currentActivityDetailsObject[0].approver.length>0 && currentActivityDetailsObject[0]?.groupOrDeptName?.length>0)
       // {
         //let currentperformer=currentActivityDetailsObject[0].performer;
         // let currentapprover=currentActivityDetailsObject[0].approver;
-        const groupName=currentActivityDetailsObject[0].groupOrDeptName;
+        const groupName=currentActivityDetailsObject[0].groupOrDeptName;//* assign the first row groupName
         let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-        console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
+// console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
         
         const updatedList = copyCurrentActivityDetails.map((data) => {
-          if(isfirstRowGroup)
-            {
-              if(data.activityUserGroupList.includes(groupName)===false)
+          // if(isfirstRowGroup)
+          //   {
+              if(data.activityUserGroupList.includes(groupName)===false) // * the group is getting copied and if the groupName of first row is  not present in subsequent row then the data is returned in unmodified state
                 return data; //!data will be returned with unmodified state
-            }
+            // }
             // else if(isfirstRowDepartment)
             // {
             //   if(data?.activityDepartment?.toLowerCase()!==groupName?.toLowerCase())
@@ -988,15 +424,15 @@ const handleCopyFirstRowPerformer=async()=>
             // data.approver=currentapprover;
             data.performer=''
             data.available=false
-            data.filterSelection= isfirstRowGroup?"usergroup":"department"
+            data.filterSelection= isfirstRowGroup?"usergroup":""
             data.groupOrDeptName= groupName
             // data.performerType= "Group"
-            data.performerType= isfirstRowGroup?"Group":"Department"
+            data.performerType= isfirstRowGroup?"Group":""
             data.groupOrDept= true
             return data; 
         })
         
-        console.log("Updated List : ", updatedList);
+// console.log("Updated List : ", updatedList);
         setCurrentActivityDetailsObject(updatedList);
         setCopytoallperformer(true);
       // }
@@ -1014,9 +450,13 @@ const handleCopyFirstRowPerformer=async()=>
 }
 
 
+/**
+ * Copies the approver of the first row to all the other rows.
+ * @return {void}
+ */
 const handleCopyFirstRowApprover=()=>
   {
-    console.log('handleCopyFirstRowApprover() called')
+// console.log('handleCopyFirstRowApprover() called')
     const currentApprover=currentActivityDetailsObject[0].approver;
     let copyCurrentActivityDetails = [...currentActivityDetailsObject];
 
@@ -1040,18 +480,28 @@ const handleCopyFirstRowApprover=()=>
         return data; 
     })
     
-    console.log("Updated List : ", updatedList);
+// console.log("Updated List : ", updatedList);
     setCurrentActivityDetailsObject(updatedList);
     // setCopytoallperformer(true);
   }
 
+/**
+ * Handles the change in the filter for a given row in the activity details table.
+ * 
+ * @param {Object} row The current row object from the table.
+ * @param {Number} index The index of the row in the table.
+ * @param {String} radioValue The value of the radio button that was selected. It can be either 'usergroup', 'department', or 'individuals'.
+ * 
+ * This function is used to update the filter for a given row in the activity details table. It is called when the user selects a radio button in the filter column of the table.
+ * It updates the currentActivityDetailsObject state with the new filter value for the given row.
+ */
 const handleFilterChange=(row,index,radioValue)=>
   {
     console.group()
-    console.log('handleFilterChange() called')
-    console.log('Current Row : ',row)
-    console.log('Current Row Value : ',radioValue)
-    console.log('Current User Group Map : ',allGroupedUsersData)
+// console.log('handleFilterChange() called')
+// console.log('Current Row : ',row)
+// console.log('Current Row Value : ',radioValue)
+// console.log('Current User Group Map : ',allGroupedUsersData)
     console.groupEnd()
   const updatedRow={...row}
 
@@ -1088,8 +538,8 @@ const handleFilterChange=(row,index,radioValue)=>
       }
       
     }
-    else{ 
-    console.log('User has selected individuals ! ')
+    else{ //* if the radiovalue is not usergroup type then it will be performer by default
+// console.log('User has selected individuals ! ')
     updatedRow.filterSelection=radioValue;
     updatedRow.groupOrDeptName=''
     updatedRow.performer=''
@@ -1100,7 +550,7 @@ const handleFilterChange=(row,index,radioValue)=>
 
     const updatedActivityList=[...currentActivityDetailsObject]
     updatedActivityList[index]=updatedRow;
-    console.log('Updated Activity List : ',updatedActivityList)
+// console.log('Updated Activity List : ',updatedActivityList)
     setCurrentActivityDetailsObject(updatedActivityList)
     // console.log('Current Updated row value : ',row)
     // if()
@@ -1164,6 +614,7 @@ const handleFilterChange=(row,index,radioValue)=>
       <TableContainer component={Paper} className="dataTableStyle" sx={{ mt: 2 }}>
         <Table sx={{ minWidth: 700 }} aria-label="customized table">
           <TableHead>
+            {/* Table Headers */}
             <TableRow>
               <StyledTableCell align="center">Sequence</StyledTableCell>
               <StyledTableCell align="center">Activity Name</StyledTableCell>
@@ -1182,6 +633,7 @@ const handleFilterChange=(row,index,radioValue)=>
             </TableRow>
           </TableHead>
           <TableBody>
+            {/* iterating currentActivityDetailsObject to populate the subsequent data  */}
             {currentActivityDetailsObject.map((row, index) => (
               <StyledTableRow
                 key={index + 1}
@@ -1190,7 +642,7 @@ const handleFilterChange=(row,index,radioValue)=>
               <StyledTableCell align="center" component="th" scope="row">
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
   <span style={{ fontWeight: "bold" }}>{row.sequence}</span> {/* Bold sequence */}
-  
+  {/* showing the buffer if present */}
   <Tooltip 
     title={
       // `Duration (minutes) : ${row.duration}` + 
@@ -1225,7 +677,7 @@ const handleFilterChange=(row,index,radioValue)=>
                     <Tooltip
    title={
     <>
-      {row.performerAvlReasons.map((reason, index) => (
+      {row.performerAvlReasons.map((reason, index) => (//the list of reasons for which the user is unavailable will be shown here
         
         <div key={index}>
           <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={"Performer busy 🡇"} />
@@ -1315,77 +767,7 @@ const handleFilterChange=(row,index,radioValue)=>
                 </StyledTableCell>
 
                 <StyledTableCell align="center">
-                  {/* <FormControl required fullWidth disabled={!toggleChecked}>
-                    <InputLabel id="demo-simple-select-required-label">
-                      Select Performer
-                    </InputLabel>
-                    <Select
-                      labelId="demo-simple-select-required-label"
-                      id="demo-simple-select-required"
-                      label="Select performer"
-                      value={row.performer}
-                      onChange={(event) => {
-                        handlePerformerChange(event, row, index);
-                      }}
-                      title="Select performer"
-                      //   disabled={elem.disabled}
-                      required={true}
-                      fullWidth
-                      error={
-                        toggleChecked &&
-                        validationForActivityDetails &&
-                        row.performer === ""
-                      }
-                    >
-                      {performerList.map((itm, index) => (
-                        <MenuItem key={index} value={itm.userValue}>
-                          <span style={{ fontWeight: "bold" }}>
-                            {itm.userName}
-                          </span>
-                          {" " + itm.userValue}
-                        </MenuItem>
-                      ))}
-                      {performerList.length === 0 && <LinearProgress />}
-                    </Select>
-                  </FormControl> */}
-                  
-                  {/* This was modified */}
-
-                  {/* <FormControl> */} 
-                    {/* <FormLabel>Filter By</FormLabel> */}
-                    {/* {row.filterSelection+'hello'} */}
-                    {/* <RadioGroup
-                      row
-                      onChange={(e) =>
-                        handleFilterChange(row, index, e.target.value)
-                      } */}
-                      {/* // aria-labelledby="demo-row-radio-buttons-group-label"
-                      // name="radio Filter By" */}
-                      {/* value={
-                        row.filterSelection === null
-                          ? ""
-                          : row.filterSelection === undefined
-                          ? ""
-                          : row.filterSelection
-                      }
-                    > */}
-                      {/* <FormControlLabel
-                        value="usergroup"
-                        control={<Radio />}
-                        label="UserGroup"
-                      />
-                      <FormControlLabel
-                        value="department"
-                        control={<Radio />}
-                        label="Department"
-                      />
-                      <FormControlLabel
-                        value="individuals"
-                        control={<Radio />}
-                        label="Individuals"
-                      />
-                    </RadioGroup>
-                  </FormControl> */}
+                
 <div style={{display:"flex"}}>
 
 
@@ -1410,7 +792,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       // disabled={!toggleChecked}
                     />
                   )}
-
+                  {/* deprecated */}
                   {row?.filterSelection?.toLowerCase() === "department" && (
                     <FormControl
                       style={{ minWidth: "400px" }}
@@ -1448,7 +830,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       </Select>
                     </FormControl>
                   )}
-
+  {/* if the filterSelection is of type group then the below field will br rendered */}
                   {row?.filterSelection?.toLowerCase() === "usergroup" && (
                     <FormControl
                       style={{ minWidth: "400px" }}
@@ -1493,6 +875,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       </Select>
                     </FormControl>
                   )}
+                  {/* Copy Icon which is rendered when the first row performer is selected */}
                   {index===0 && (currentActivityDetailsObject[0].performer.length>0 || currentActivityDetailsObject[0].groupOrDeptName.length>0) && (<div>
 
 
@@ -1538,6 +921,9 @@ const handleFilterChange=(row,index,radioValue)=>
                     {/* <IconButton>
                       <HowToRegIcon/>
                     </IconButton> */}
+
+
+                    {/* List of Approvers */}
                   <UsersDropdown
                     usersDropdownList={approverList}
                     selectedOption={row.approver}
@@ -1583,6 +969,8 @@ const handleFilterChange=(row,index,radioValue)=>
                   {/* {(row.assetAvailable && (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
                   )) || <CancelIcon sx={{ color: "red" }} />} */}
+
+                  {/* rendering the icons based on whether the asset is available or not  */}
                   {row.assetAvailable &&
                   row.assetName &&
                   row.assetName.length > 0 ? (
@@ -1590,6 +978,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   ) : row.assetName.length === 0 ? (
                     <div>-</div>
                   ) : (
+                    // Asset Unavailable reasons will  be populated here
                     <Tooltip
                     title={
                      <>
@@ -1655,6 +1044,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       {/* {row.assetNameList.length === 0 && <LinearProgress />} */}
                     {/* </Select>
                   </FormControl> */}
+                  {/* Asset selection */}
                   <PrimeReactDropdown
           className="w-full"  value={row.assetName}  onChange={(event) => handleAssetChange(event, row, index)}
             placeholder="Select Asset" filter options={row.assetNameList} 
