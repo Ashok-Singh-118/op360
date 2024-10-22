@@ -1,6 +1,10 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
 
+const username = "user123";
+const password = "pass123";
+const encoded = btoa(username + ":" + password);
+
 // This function gets the tenant ID.
 const getTenantID = () => {
   // Getting the environment-specific tenant veriable name.
@@ -277,6 +281,21 @@ export const getFormInfoByFormName = async (formName) => {
   } catch (error) {
     // Log the error if the request fails and return null
     console.error("Error fetching form info with formName:", error);
+    return null;
+  }
+};
+
+export const getRestData = async (url) => {
+  console.log("getRestData", url);
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        Authorization: "Basic " + encoded,
+      },
+    });
+    return Object.values(response.data)[0];
+  } catch (error) {
+    console.error("Error fetching Rest Data", error);
     return null;
   }
 };
