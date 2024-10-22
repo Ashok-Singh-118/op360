@@ -14,6 +14,8 @@ import { extendTokenExpiration } from "../../helper/AuthService"; // This helps 
 import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi"; // This gets data based on the form name and version.
 import { formatDatetime } from "../../JobAssign/helper"; // This formats date and time into a nice readable format.
 
+// This component will display multiple logbooks according to various parameters like gridData, formatId, documentId, taskName, activityName, assetName etc.
+
 // Here we start defining our functional component.
 // A functional component is a piece of code that returns some UI to be displayed on the screen.
 export default function LogbookReportViewComponent({
