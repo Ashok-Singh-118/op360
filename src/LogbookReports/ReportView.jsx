@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Column } from "primereact/column"; // Used for defining columns in the data table
-import { DataTable } from "primereact/datatable"; // Used for rendering a table
 import { Calendar } from "primereact/calendar"; // Calendar component to select dates
-import { Dropdown } from "primereact/dropdown"; // Dropdown component for report name selection
 import { Button } from "primereact/button"; // Button component for actions like search
 import { useLocation } from "react-router-dom"; // Hook to get the current route information
 import {
@@ -44,10 +41,6 @@ export default function ReportView() {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${milliseconds}`;
   };
 
-  // URL to fetch distinct logbook report names, dynamically including the creator's email
-  const allLogbookReportsUrl =
-    "http://localhost:8081/logbook/distinctreportnames?creator=";
-
   // useEffect hook that runs once when the component is mounted
   useEffect(() => {
     // Extends the token expiration time whenever the component is loaded
@@ -65,7 +58,7 @@ export default function ReportView() {
       setReportName(selectedReport);
       setAllLogbookReports([]);
     }
-  }, [location.search]); // Triggers whenever the location's search parameters change
+  }, [location.search]); // Triggers whenever the location's search parameters (URL) change
 
   // Function to fetch reports based on selected filters (report name, from date, to date)
   const getLogbookReports = async () => {
@@ -224,7 +217,10 @@ export default function ReportView() {
             </div>
             <Divider /> {/* Line divider between header and the table */}
             {/* Custom table component to show the logbook reports */}
-            <LogbookReportsTable allLogbookReports={allLogbookReports} />
+            <LogbookReportsTable
+              reportName={reportName}
+              allLogbookReports={allLogbookReports}
+            />
           </>
         ) : (
           // If no data is present, show a message in the center
