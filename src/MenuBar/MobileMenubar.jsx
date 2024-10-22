@@ -223,7 +223,6 @@ export default function PersistentDrawerLeft() {
     const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
     const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
     if (!userdetails) {
-      console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
@@ -242,7 +241,6 @@ export default function PersistentDrawerLeft() {
     const performer = decryptTokenId(user); //
     const responsedata = await getUserDetailsByUserID(performer);
     if (!responsedata) {
-      console.error("No data returned from getUserDetailsByUserID.");
       return null;
     }
 
@@ -331,7 +329,6 @@ export default function PersistentDrawerLeft() {
     }
   };
   const location = useLocation();
-  console.log("isMobile", isMobile);
   // Function to render a tree of list items
   const renderTree = (items) => {
     // Map over each item in the items array
