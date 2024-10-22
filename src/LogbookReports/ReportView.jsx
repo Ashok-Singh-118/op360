@@ -13,6 +13,8 @@ import { Sidebar } from "primereact/sidebar"; // Sidebar component for extra UI 
 import SearchIcon from "@mui/icons-material/Search"; // Search icon for the button
 import LogbookReportsTable from "./LogbookReportsTable"; // Custom table component for logbook reports
 
+// This page shows menu for choosing fromdatetime and todatetime with spefic reportname in its url, it will show report if present within fromdatetime and todatetime
+
 export default function ReportView() {
   // Decrypt the username from the session storage (this is who created the reports)
   const creator = decryptTokenId(sessionStorage.getItem("username"));

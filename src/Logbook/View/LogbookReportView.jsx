@@ -31,6 +31,8 @@ import { Sidebar } from "primereact/sidebar"; // Import a sidebar component for 
 import SearchIcon from "@mui/icons-material/Search"; // Import search icon
 import { getAllGroupDetails } from "../../UserModuleUpdated/UsermoduleApi";
 
+// This page allows the user to choose a logbook by selecting a group, logbook name, from date, and to date, and then navigate between logbooks within the selected dates.
+
 const LogbookReportView = () => {
   // This is our main component
   const [selectedGroup, setSelectedGroup] = useState(""); // State to keep track of the selected group

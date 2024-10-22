@@ -7,6 +7,8 @@ import "primeicons/primeicons.css"; // PrimeReact icons CSS
 import "primereact/resources/themes/saga-blue/theme.css"; // PrimeReact theme CSS
 import "primereact/resources/primereact.min.css"; // PrimeReact main CSS
 
+// This component is used to show customized report if present
+
 export default function LogbookReportsTable({ reportName, allLogbookReports }) {
   const dt = useRef(null); // Create a reference for the DataTable, used to export data later
 
