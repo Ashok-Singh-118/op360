@@ -514,6 +514,7 @@ export default function ApproveTable({
                       </>
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
+                      {/* table cell which contains the buttons to approve or reject a job */}
                       {row.reviewStarted &&
                         row.jobStatus !== "Review Started" &&
                         row.jobStatus !== "Completed" &&
@@ -552,6 +553,9 @@ export default function ApproveTable({
                         timeout="auto"
                         unmountOnExit
                       >
+                        {/* collapsible table which contains the details of the activities
+                          * for the expanded job
+                        */}
                         <Box sx={{ margin: 1 }}>
                           <Table size="small" aria-label="purchases">
                             <TableHead>
@@ -788,6 +792,7 @@ export default function ApproveTable({
                                     >
                                       {activity.logbook?.length > 0 && (
                                         <>
+                                        {/* view logbook if the the activity status is anything but not started */}
                                           {activity.actvityStatus !==
                                             "Not Started" &&
                                           activity.actvityStatus !==
@@ -817,7 +822,7 @@ export default function ApproveTable({
                                           )}
                                         </>
                                       )}
-
+                                      {/* show blank if there is no logbook */}
                                       {!activity.logbook?.length && <div>---</div>}
                                     </TableCell>
 
@@ -827,9 +832,7 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      {/* {convertToDate(
-                                        activity.scheduledActivityStartTime
-                                      )} */}
+                                      
                                       <>
                                         <p
                                           style={{
@@ -837,11 +840,13 @@ export default function ApproveTable({
                                             padding: 0,
                                           }}
                                         >
+                                          {/* convert date time toa given format */}
                                           {formatDatetime(
                                             activity.scheduledActivityStartTime
                                           )}
                                         </p>
                                         <p style={{ margin: 0, padding: 0 }}>
+                                           {/* convert date time toa given format */}
                                           {formatDatetime(
                                             activity.scheduledActivityEndTime
                                           )}
@@ -866,11 +871,7 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      {/* {activity.actualActivityStartTime === null
-                                        ? "-"
-                                        : convertToDate(
-                                            activity.actualActivityStartTime
-                                          )} */}
+                                      
                                       <>
                                         <p
                                           style={{
@@ -878,6 +879,7 @@ export default function ApproveTable({
                                             padding: 0,
                                           }}
                                         >
+                                           {/* convert date time to a given format or show - for blank datetime */}
                                           {activity.actualActivityStartTime ===
                                           null
                                             ? "-"
@@ -886,6 +888,7 @@ export default function ApproveTable({
                                               )}
                                         </p>
                                         <p style={{ margin: 0, padding: 0 }}>
+                                          {/* convert date time to a given format or show - for blank datetime */}
                                           {activity.actualActivityEndTime ===
                                           null
                                             ? "-"
@@ -1044,11 +1047,8 @@ export default function ApproveTable({
                                             placement="right"
                                           >
                                             <PrimeReactButton
-                                              //icon="pi pi-stopwatch"
-                                              icon=<i
-                                                className="pi pi-stopwatch"
-                                                style={{ color: "#616161" }}
-                                              ></i>
+                                              icon="pi pi-stopwatch"
+                                              
                                               rounded
                                               text
                                               raised
@@ -1082,6 +1082,7 @@ export default function ApproveTable({
             })}
           </TableBody>
         </Table>
+        {/* Dialog for remarks entry */}
         <RemarksDialog
           setOpen={setOpenDialog}
           open={openDialog}
@@ -1092,6 +1093,7 @@ export default function ApproveTable({
           setRemarks={setRemarks}
         />
       </TableContainer>
+      {/*Dialog for showing logbook details*/}
       <Dialog
         visible={showLogbook}
         onHide={() => {

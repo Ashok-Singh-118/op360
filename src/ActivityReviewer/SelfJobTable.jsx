@@ -402,7 +402,7 @@ export default function SelfJobTable({
                           <Typography>{row.remarks}</Typography>
                       </TableCell>
                       <TableCell align="center">
-                        {console.log("Self job status", row.status)}
+                        
                         {row.status.trim().toLowerCase() ===
                           "sent for approval" && (
                           <Button

@@ -1,3 +1,4 @@
+
 import * as React from 'react';
 import Button from '@mui/material/Button';
 import { Dialog, DialogActions, DialogTitle } from '@mui/material';
@@ -17,8 +18,23 @@ const style = {
   pb: 3,
 };
 
+/**
+ * A confirmation dialog that is displayed when the user wishes to stop an activity
+ * that was started by another user in the same group.
+ * 
+ * @param {bool} open - Whether the dialog is open or not
+ * @param {function} setOpen - Function to set the state of the dialog
+ * @param {function} handleConfirm - Function to call when the user clicks on "Confirm"
+ */
 export default function ConfirmationDialog({open,setOpen,handleConfirm}) {
   
+  /**
+   * Function to close the dialog
+   */
+  const handleClose = () => {
+    setOpen(false);
+  };
+
   return (
     <React.Fragment>
       {/* <Button variant="outlined" onClick={handleClickOpen}>
@@ -27,7 +43,7 @@ export default function ConfirmationDialog({open,setOpen,handleConfirm}) {
      
       <Dialog
         open={open}
-        onClose={()=>{setOpen(false)}}
+        onClose={handleClose}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
       >
@@ -41,7 +57,7 @@ export default function ConfirmationDialog({open,setOpen,handleConfirm}) {
         </DialogTitle>
         <DialogActions>
           <Button onClick={handleConfirm} style={{color:'red',fontWeight:'bold'}}>Confirm</Button>
-          <Button onClick={()=>{setOpen(false)}} autoFocus style={{fontWeight:'bold'}}>
+          <Button onClick={handleClose} autoFocus style={{fontWeight:'bold'}}>
             Cancel
           </Button>
         </DialogActions>
@@ -49,3 +65,4 @@ export default function ConfirmationDialog({open,setOpen,handleConfirm}) {
     </React.Fragment>
   );
 }
+

@@ -80,7 +80,6 @@ export default function ActivityReviewer() {
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
-    console.log("Path in performer:", currentPathName);
     if (!allotedPages.includes(currentPathName)) navigate("/restricted");
   };
   //Function to count the activities to  be reviewed and self jobs to be reviewed
@@ -100,7 +99,6 @@ export default function ActivityReviewer() {
       setJobs(data);//store the response in job
       const selfjobresponse = await getPendingApprovalsForSelfJob(reviewer);
       setSelfJobs(selfjobresponse);
-      console.log("Self Job", selfjobresponse);
     } catch (error) {
       console.log("Error in reviewer fetch data", error);
     }
