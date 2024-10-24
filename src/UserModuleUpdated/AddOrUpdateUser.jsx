@@ -1147,7 +1147,7 @@ export default function AddOrUpdateUser() {
     );
   };
 
-  const header = renderHeader();//* this is where the header is getting rendered for groups or department
+  const header = renderHeader();//* this is where the header is getting rendered for groups or department table
 
   // const inactiveStyle = !userDetails.active
   // ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
@@ -1930,7 +1930,7 @@ export default function AddOrUpdateUser() {
                                 header="Group Id"
                                 sortable
                                 body={(rowData) => (
-                                  <Typography sx={{ maxWidth: "1rem" }}>
+                                  <Typography>
                                     {rowData.groupID}
                                   </Typography>
                                 )}
