@@ -113,6 +113,8 @@ export default function UserOverview() {
   
   const [transactionsDialog, setTransactionsDialog] = useState(false); // State to control visibility of transactions dialog
   const [transactionsDialogData, setTransactionsDialogData] = useState({}); // State to hold data for displaying in the transactions dialog
+  const [transactionsUser,setTransactionsUser]=useState('');//State for holding current selected user transactions
+
   const [expandedRows, setExpandedRows] = useState(null); // State to control expanded rows in the DataTable
   const [globalFilter, setGlobalFilter] = useState(null); // State for global filter input value for table search
   
@@ -271,6 +273,7 @@ export default function UserOverview() {
   const handleTransactions = async (rowData) => {
 // console.log(rowData); // This will log the entire row data related to the button
     const userTransactions = await getTransactionsDataByUserId(rowData.userID);
+    setTransactionsUser(rowData.userName+' ( '+rowData.userID+' ) ')
 // console.log(userTransactions);
 
     if (userTransactions) {
@@ -939,6 +942,7 @@ export default function UserOverview() {
           onHide={() => {
             if (!transactionsDialog) return;
             setTransactionsDialog(false);
+            setTransactionsUser('');
           }}
         >
           <div>
@@ -949,7 +953,14 @@ export default function UserOverview() {
               onRowToggle={(e) => setExpandedRows(e.data)}
               rowExpansionTemplate={rowExpansionTemplate}
               dataKey="transaction_id"
-              header="Transactions"
+              header={
+                <div>
+                  Transactions : 
+                  <Chip size='small' color="info" label={`${transactionsUser}`} />
+                </div>
+              }
+              
+              // header="Transactions"
               stripedRows
               	
             >
