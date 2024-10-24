@@ -537,10 +537,10 @@ const JobAssign = () => {
       `${selectedYear}-${selectedMonth}-${selectedDay}`
     );
 
-    const isSelectedDateInPast = currentSelectionDate.isBefore(today, "day");
+    const isSelectedDateInPast = currentSelectionDate.isBefore(today, "day");//whether the date selected is past is getting checked here
 
     const calendarApi = dateselected.view.calendar;
-    setCalendarEv(dateselected);//**this is responsible for showing the current selection data by the user 
+    setCalendarEv(dateselected);//**this is responsible for showing the current selection date by the user 
 // console.log("Current isSelectedDateInPast : ", isSelectedDateInPast);
 
     calendarApi.unselect();
@@ -789,7 +789,7 @@ const JobAssign = () => {
         setSeverityType("error");
         setSnackbarOpen(true);
         return;
-      } else if (weekdays === "6" && dayjs(fromdate).day() === 0) {
+      } else if (weekdays === "6" && dayjs(fromdate).day() === 0) {//* this is the event in which the user has selected a  date which is sunday while the weekdays contains exclude sunday
         console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
         setSeverityText("Weekdays and From Date selection is not valid !");
         setSeverityType("error");
@@ -798,7 +798,7 @@ const JobAssign = () => {
       }
       //**Check for field validations
 
-      const validFields = checkForValidationsJobDetailsModal();//** check for validations fot the first tab */
+      const validFields = checkForValidationsJobDetailsModal();//** check for validations for the first step i.e jobDetailsForModal */
       if (!validFields) {
         setSeverityText("Fill the required data ! ");
         setSeverityType("error");
@@ -1079,7 +1079,7 @@ const JobAssign = () => {
     //Communicating with Db
     let pushedData = null;
     try {
-      pushedData = await Promise.all(//it return an array of resolved promises
+      pushedData = await Promise.all(//it return an array of resolved promises with jobdata
         finalRepeatableJobsArray.map(async (data) => {
           try {
             const success = await updateJobAndActivity(data);
@@ -1125,7 +1125,7 @@ const JobAssign = () => {
 
       return true;//* if the length of resolved promises is equal to the length of target repeatable jobs then all the data has been pushed to db successfully
     }
-    return false;//* by default return false if none of the above data is not processed correctly
+    return false;//* by default return false if none of the above data is  processed correctly
   };
 
 /**
@@ -1157,7 +1157,7 @@ const JobAssign = () => {
             .map((user) => user.userID);
 
           performers.forEach((user) => toMailList.add(user));
-        } else if (activity.performerType.toLowerCase() === "department") {
+        } else if (activity.performerType.toLowerCase() === "department") {//deprecated
 // console.log("Department ! ");
           const performers = allUsersData
             .find((user) =>
@@ -1169,7 +1169,7 @@ const JobAssign = () => {
 
           performers.forEach((user) => toMailList.add(user));
         } else {
-          toMailList.add(activity.performer);
+          toMailList.add(activity.performer);//by default performer will be added
         }
       });
     });
@@ -1223,7 +1223,7 @@ const JobAssign = () => {
           }
         })
       );
-      if (emailNotifications.length > 0) return true;
+      if (emailNotifications.length > 0) return true;//i.e all the emails have been processed successfully because on encountering an error it will go to the catch block
     } catch (e) {
       console.error("Error in sending  mails :", e);
       // throw new Error("One or more jobs failed to push to the database.");
@@ -1341,6 +1341,8 @@ const JobAssign = () => {
       return;
     }
 
+
+    //* this if block is for posting multiple jobs
     if (isRepeatChecked === true) {
       if (repeatHour === 0 && repeatInterval === 0 && repeatMinute === 0) {
         setSeverityText("Please select repeat interval");
@@ -1532,6 +1534,7 @@ const JobAssign = () => {
     //   setSnackbarOpen(true);
     //   return;
     // }
+    
     //the job status which is 'Not Started' state will be able to modify 
     let fetchedEventJob = await getOnEventClickJob(//* fetch the event details
       eventStart,

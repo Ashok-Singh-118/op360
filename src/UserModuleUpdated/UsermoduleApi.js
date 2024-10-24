@@ -6,9 +6,13 @@ export const getTenantID = () => {
   const env_tenant = process.env.REACT_APP_TENANTID;
   console.log("Tenant Varaible from env : ", env_tenant);
   const encryptedTenant = sessionStorage.getItem(env_tenant);
+  if(encryptedTenant)
+  {
   const tenant = decryptTokenId(encryptedTenant);
   console.log("Current Tenant ID : ", tenant);
   return tenant;
+  }
+  return '';
 };
 
 const User_API = process.env.REACT_APP_USERMODULE;

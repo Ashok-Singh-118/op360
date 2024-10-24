@@ -1,3 +1,18 @@
+/**
+ * Sets local variables for self job.
+ * @param {string} jobId - The ID of the job to be created
+ * @param {string} activityId - The ID of the activity to be created
+ * @param {string} jobName - The name of the job to be created
+ * @param {string} reviewer - The reviewer of the job to be created
+ * @param {string} performer - The performer of the job to be created
+ * @param {string} status - The status of the job to be created
+ * @param {string} remarks - The remarks of the job to be created
+ * @param {string} formName - The name of the form to be used for the job
+ * @param {string} formVersion - The version of the form to be used for the job
+ * @param {string} jobstarttime - The start time of the job to be created
+ * @param {string} jobendtime - The end time of the job to be created
+ * @param {string} reviewerstarttime - The start time of the reviewer
+ */
 export function setLocalVariablesForSelfJob(
     jobId,
     activityId,
@@ -42,3 +57,58 @@ export function setLocalVariablesForSelfJob(
     localStorage.setItem(env_jobstop_time,jobendtime ?? '')
     localStorage.setItem(env_reviewer_starttime,reviewerstarttime ?? '')
 }
+
+
+
+
+
+/**
+ * Creates an object for auto-created jobs based on the parameters provided.
+ * The 'activityid', 'assetid', and 'assetname' parameters are optional and default to null if not provided.
+ * The 'jobname' parameter is used as-is without any prefix.
+ * The object has the following keys: jobid, activityid, jobname, assetid, assetname, logbookid, formname, logbookversion, performer, reviewer, and status.
+ * @param {string} jobid - ID of the job
+ * @param {string} [activityid] - ID of the activity
+ * @param {string} jobname - Name of the job
+ * @param {string} [assetid] - ID of the asset
+ * @param {string} [assetname] - Name of the asset
+ * @param {string} logbookid - ID of the logbook
+ * @param {string} formname - Name of the form
+ * @param {string} logbookversion - Version number of the logbook
+ * @param {string} performer - ID of the performer
+ * @param {string} reviewer - ID of the reviewer
+ * @param {string} status - Status of the job
+ * @returns {Object} Object with the above keys
+ */
+export function createAutoJob(
+    jobid,
+    activityid,
+    jobname,
+    assetid,
+    assetname,
+    logbookid,
+    formname,
+    logbookversion,
+    performer,
+    reviewer,
+    status
+  ) {
+    return {
+      jobid: jobid,
+      activityid: activityid !== undefined ? activityid : null,
+      // jobname: "Auto job created by " + jobname,
+      jobname: jobname,
+      assetid: assetid !== undefined ? assetid : null,
+      assetname: assetname !== undefined ? assetname : null,
+      logbookid: logbookid,
+      formname: formname,
+      logbookversion: logbookversion,
+      performer: performer,
+      reviewer: reviewer,
+      //activitystarttime: activitystarttime,
+      status: status,
+    };
+  }
+
+
+  

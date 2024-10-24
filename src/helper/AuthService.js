@@ -2,6 +2,7 @@
 import axios from "axios"; // Library to make HTTP requests
 import AES from "crypto-js/aes"; // Library for encrypting and decrypting data
 import Utf8 from "crypto-js/enc-utf8"; // Library to handle string encoding
+import { getTenantID } from "../UserModuleUpdated/UsermoduleApi";
 
 // Define the API endpoints for authentication and user module
 const AUTH_API = process.env.REACT_APP_AUTHSERVICE; // Auth service URL
@@ -89,7 +90,11 @@ export const extendTokenExpiration = async () => {
     // If there's no token, clear session storage and redirect to home
     if (!token) {
       sessionStorage.clear();
-      window.location.href = "/";
+      const tenantId=getTenantID();
+      if(tenantId)
+        window.location.href = `/tenant=${tenantId}`;
+      else
+        window.location.href = "/";
       return;
     }
 

@@ -440,16 +440,24 @@ export default function EventModal({
         variant="contained"
         onClick={handleEventUpdateClick}
         disabled={
-          isLoading ||
-          eventJobDetails.jobStatus === null ||
-          (eventJobDetails.jobStatus &&
-            eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
+          isLoading || // The component is disabled if the data is still loading.
+        
+          eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
+        
+          (eventJobDetails.jobStatus && 
+            eventJobDetails.jobStatus.toLowerCase() !== "not started") || 
+            // Disabled if job status is present and not "not started".
+          
           (eventJobDetails.weekdays === "5" &&
-            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
-              dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) ||
+            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || 
+             dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
+            // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
+        
           (eventJobDetails.weekdays === "6" &&
-            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0) 
+            // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
         }
+        
         startIcon={<PublishedWithChangesIcon />}
       >
         Update

@@ -1,30 +1,39 @@
+import CloseIcon from "@mui/icons-material/Close"; // Importing CloseIcon for closing actions in dialogs or modals
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'; // Importing PlayArrowIcon for play-related actions or buttons
+import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite'; // Importing PlayCircleFilledWhiteIcon for an alternate play button style
+import StopCircleIcon from '@mui/icons-material/StopCircle'; // Importing StopCircleIcon for stop-related actions or buttons
 
-import CloseIcon from "@mui/icons-material/Close";
 import {
-  Box,
-  DialogTitle,
-  IconButton,
-  Modal,DialogContent,
-  Divider,
-  Chip
-} from "@mui/material";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Stack from "@mui/material/Stack";
-import { styled } from '@mui/material/styles';
-import Paper from '@mui/material/Paper';
-import dayjs from "dayjs";
-import Button from '@mui/material/Button';
-import { createNewAutoJob, updateJobTime } from "./SelfJobCreationAPI";
-import { useNavigate } from "react-router-dom";
-import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi";
-import { decryptTokenId } from "../helper/AuthService";
-import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
-import NotStartedIcon from '@mui/icons-material/NotStarted';
-import StopCircleIcon from '@mui/icons-material/StopCircle';
-import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import { formatDatetime } from "../JobAssign/helper";
-import { Watch } from "react-loader-spinner";
+  Box, // Importing Box for flexible layout and spacing
+  Chip, // Importing Chip to display small elements, such as labels or tags
+  DialogContent, // Importing DialogContent to structure the content of dialog components
+  DialogTitle, // Importing DialogTitle to provide a title in dialog components
+  Divider, // Importing Divider for creating horizontal or vertical lines/separators
+  IconButton, // Importing IconButton to create clickable icons
+  Modal // Importing Modal to create an overlay for dialog/modal content
+} from "@mui/material"; // Importing from Material UI for UI components
+
+import Button from '@mui/material/Button'; // Importing Button to create buttons for user interaction
+import Paper from '@mui/material/Paper'; // Importing Paper to create containers with elevation (shadow effect)
+import Stack from "@mui/material/Stack"; // Importing Stack for vertical or horizontal stacking of components
+import { styled } from '@mui/material/styles'; // Importing styled for custom styling of components using Material UI's theme
+
+import dayjs from "dayjs"; // Importing dayjs for date manipulation and formatting
+
+import { Fragment, useEffect, useState } from "react"; // Importing Fragment for grouping JSX elements without adding extra nodes, and useEffect/useState hooks for component lifecycle and state management
+import { Watch } from "react-loader-spinner"; // Importing Watch from react-loader-spinner to display a loading spinner
+
+import { useNavigate } from "react-router-dom"; // Importing useNavigate for programmatic navigation between routes
+
+import { formatDatetime } from "../JobAssign/helper"; // Importing formatDatetime function from JobAssign helper to format date and time
+
+import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi"; // Importing API functions to get cell info and transactions from the Logbook API
+
+import { createNewAutoJob, updateJobTime } from "./SelfJobCreationAPI"; // Importing API functions to create a new auto job and update job time from the SelfJobCreationAPI
+
+import { createAutoJob, setLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing a helper function to set local variables for the self-job creation process
+
+
 const style = {
     position: "absolute",
     top: "50%",
@@ -39,6 +48,7 @@ const style = {
     maxHeight:900
   };
 
+  
   const Item = styled(Paper)(({ theme }) => ({
     backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
     ...theme.typography.body2,
@@ -47,6 +57,22 @@ const style = {
     color: theme.palette.text.secondary,
   }));
   
+/**
+ * PendingJobsModal is a React component that displays a modal when a job is currently
+ * in progress and the user tries to start a new job. The modal displays the details of
+ * the job that is currently in progress, including the job id, asset id, asset name,
+ * logbook, performer, reviewer, status, start time, and end time. The modal also
+ * provides options to finish the last job, continue the previous logbook, or start a
+ * new job. The component is passed the following props: openPendingJobDlg, a boolean
+ * indicating whether the modal should be open or closed; setOpenPendingJobDlg, a
+ * function to call when the modal should be closed; pendingJobDetailsForSelectedAsset,
+ * an object containing the details of the job that is currently in progress;
+ * setSnackbarMessage, setSnackbarOpen, setSnackbarSeverity, currentLogbookApprover,
+ * currentAutoJobName, and setMainLogbookSelection.
+ * @param {object} props An object containing the props to be passed to the
+ * PendingJobsModal component.
+ * @returns {ReactElement} A React element representing the PendingJobsModal component.
+ */
 export default function PendingJobsModal({
   openPendingJobDlg,
   setOpenPendingJobDlg,
@@ -64,9 +90,18 @@ export default function PendingJobsModal({
 
 ) {
     const navigate=useNavigate();
-    const [transactionData, setTransactionData] = useState({});//Initially a blank object
+    const [transactionData, setTransactionData] = useState({});//Initially a blank object , for storing the transactions of a logbook
 
 
+/**
+ * Fetches all transaction data for the currently selected pending job details.
+ * It uses the job ID, activity ID, form name, and logbook version from the
+ * pending job details to retrieve the transaction data. If the data is
+ * successfully fetched, it is stored in the state.
+ *
+ * @returns {Promise<void>} A promise that resolves when the transaction data
+ * is fetched and stored in the state.
+ */
     const fetchAllTransactionsData = async () => {
       console.log('fetchAllTransactionsData() called')
       // console.log('Current Parameters to fetch Logbook :  ',  pendingJobDetailsForSelectedAsset.jobid,
@@ -93,6 +128,14 @@ export default function PendingJobsModal({
     fetchAllTransactionsData(); 
   },[])
 
+/**
+ * Handles the closing of the pending job dialog.
+ * If the closing is due to user interaction and not just a backdrop click,
+ * it sets the modal open state to false.
+ * 
+ * @param {Object} event - The event object
+ * @param {String} reason - The reason why the modal was closed
+ */
     const handleDialogClose = (event, reason) => {
         if (reason !== "backdropClick") {
             setOpenPendingJobDlg(false);
@@ -100,36 +143,12 @@ export default function PendingJobsModal({
         }
       };
 
-      function createAutoJob(
-        jobid,
-        activityid,
-        jobname,
-        assetid,
-        assetname,
-        logbookid,
-        formname,
-        logbookversion,
-        performer,
-        reviewer,
-        status
-      ) {
-        return {
-          jobid: jobid,
-          activityid: activityid !== undefined ? activityid : null,
-          // jobname: "Auto job created by " + jobname,
-          jobname:jobname,
-          assetid: assetid !== undefined ? assetid : null,
-          assetname: assetname !== undefined ? assetname : null,
-          logbookid: logbookid,
-          formname: formname,
-          logbookversion: logbookversion,
-          performer: performer,
-          reviewer: reviewer,
-          //activitystarttime: activitystarttime,
-          status: status,
-        };
-      }
     
+/**
+ * Updates the status of the selected pending job to 'Finished' and closes the pending job modal.
+ * If the update is successful, it displays a success message and sets the main logbook selection to an empty string.
+ * If the update fails, it displays an error message.
+ */
       const finishLastJob=async()=>
       {
         console.log('finishLastJob() called')
@@ -150,6 +169,12 @@ export default function PendingJobsModal({
       }
 
 
+/**
+ * Updates the pending job details in the database and creates a new auto job.
+ * It is called when the user clicks the 'Continue' button in the pending job modal.
+ * If the update is successful, it navigates to the logbook form page with the newly created job details.
+ * If the update fails, it displays an error message.
+ */
       const updateJobDetails=async()=>
       {
           console.log('updateJobDetails() called')
@@ -201,7 +226,7 @@ export default function PendingJobsModal({
                 setSnackbarOpen(true)
                 return;
               }
-              if (success) {
+              if (success) {//* Setting the local variables for logbook
                 localStorage.setItem("jobId", generateJobId);
                 localStorage.setItem("activityId", generateActivityId);
                 localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
@@ -250,6 +275,18 @@ export default function PendingJobsModal({
       const pendingJobProps=["jobid","assetid","assetname","formname","performer","reviewer","status"]
 
 
+/**
+ * Continues the previous logbook by retrieving the current transaction data
+ * and cell information for the selected pending job. It sets the local
+ * storage and local variables with the job, activity, form, and version data.
+ * If the cell information is successfully fetched, it navigates to the
+ * logbook form page. If the data is not found, it displays an error message.
+ *
+ * @async
+ * @function handleContinuePreviousLogbook
+ * @returns {Promise<void>} A promise that resolves when the logbook is
+ * continued or an error is shown.
+ */
      const handleContinuePreviousLogbook = async () => {
        console.log("handleContinuePreviousLogbook() called ");
        console.log('Current transaction : ',transactionData)

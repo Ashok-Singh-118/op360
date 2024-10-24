@@ -55,7 +55,6 @@ export const getAllGroupId= async () => {
   }
 };
 
-/*************  ✨ Codeium Command ⭐  *************/
 /**
  * This function retrieves the availability of a performer within a specified time frame.
  * It makes a GET request to the job assign API to check the availability of the performer.
@@ -68,7 +67,6 @@ export const getAllGroupId= async () => {
  * @param {string} userId - The ID of the performer
  * @returns {Object} The data containing the performer availability
  */
-/******  857b7cf8-a743-477a-b466-6c74738c2476  *******/
 export const getPerformerAvailability = async (start, stop, userId) => {
   try {
     const tenantId=getTenantID();

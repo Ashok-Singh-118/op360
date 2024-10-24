@@ -32,16 +32,24 @@ const style = {
 export default function MultipleLogbookModal({
   openMultipleLogbookModal,
   setOpenMultipleLogbookModal,
-  currentLogbookInfo,
+  // currentLogbookInfo,
   setCurrentLogbookInfo,
   multipleLogbooksDropdown,
   selectedLogbook,
   setSelectedLogbook,
-  allActiveFormsMap,
+  // allActiveFormsMap,
   setPendingJobDetailsForSelectedAsset,
   setOpenPendingJobDlg
 }) {
-  const env_userId=process.env.REACT_APP_USERID;
+  // const env_userId=process.env.REACT_APP_USERID;
+  
+  /**
+   * Handles the closing of the multiple logbook modal dialog.
+   * If the closing is due to user interaction and not just a backdrop click,
+   * it sets the modal open state to false and resets the selected logbook to empty string.
+   * @param {Object} event - The event object
+   * @param {String} reason - The reason why the modal was closed
+   */
     const handleDialogClose = (event, reason) => {
         if (reason !== "backdropClick") {
             setOpenMultipleLogbookModal(false);
@@ -50,6 +58,15 @@ export default function MultipleLogbookModal({
         }
       };
 
+/**
+ * Handles the logbook selection change event in the multiple logbook modal dialog.
+ * Sets the selected logbook state with the selected logbook, fetches the
+ * pending job details for the selected logbook from the API and updates the
+ * pending job details state. If there is a pending job for the selected
+ * logbook, it opens the pending job dialog. If there is no pending job for the
+ * selected logbook, it updates the current logbook information state.
+ * @param {Object} e - The event object
+ */
       const handleLogbookChange=async(e)=>
       {
         console.log('handleLogbookChange() called')

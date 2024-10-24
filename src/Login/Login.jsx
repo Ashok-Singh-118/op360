@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
-
+import loginVideo from "./loginVideo.mp4"
 import {
   Button,
   Container,
@@ -304,14 +304,16 @@ function Login() {
             left: "50%", // Moves the box halfway across the screen
             transform: "translate(-50%, -50%)", // Centers the box perfectly
             width: isMobile ? "90%" : "55rem", // Sets the width based on whether it's on mobile or not
+            borderRadius:3,
           }}
         >
           {/* A grid layout to arrange items horizontally */}
           <Grid
             container
             sx={{
-              background: "white", // Sets the background color to white
-              boxShadow: 6, // Adds a shadow around the grid
+              background: "#f9f9fb", // Sets the background color to white
+              boxShadow: 2, // Adds a shadow around the grid
+             
             }}
             spacing={0} // No space between grid items
           >
@@ -420,16 +422,39 @@ function Login() {
             {/* Second half of the grid - an image shown only on non-mobile screens */}
             {!isMobile && (
               <Grid item xs={6}>
-                <div
-                  style={{
-                    backgroundImage: `url(${loginImage})`, // Background image
-                    backgroundSize: "cover", // Image covers the entire space
-                    backgroundPosition: "center", // Image is centered
-                    width: "100%", // Takes full width of the container
-                    height: "100%", // Takes full height of the container
-                    borderLeft: "1px solid #d6d6d6", // Adds a border on the left
-                  }}
-                ></div>
+              <div
+  style={{
+    position: "relative",
+    width: "100%",
+    height: "100%",
+    borderLeft: "1px solid #d6d6d6", // Adds a border on the left
+    borderBottom:"1px solid #f9f9fb"
+  }}
+>
+  <video
+    autoPlay
+    loop
+    muted
+      style={{
+        // backgroundImage: `url(${h})`, // Background image
+        backgroundSize: "cover", // Image covers the entire space
+        backgroundPosition: "center", // Image is centered
+        width: "100%", // Takes full width of the container
+        height: "100%", // Takes full height of the container
+        borderLeft: "1px solid #d6d6d6", // Adds a border on the left
+      
+      // width: "100%",
+      // height: "100%",
+      objectFit: "cover", // Ensures the video covers the entire container
+      // zIndex: -1, // Places the video behind any other content
+    }}
+  >
+    <source src={loginVideo} type="video/mp4" />
+    {/* Your browser does not support the video tag. */}
+  </video>
+  {/* Additional content can be placed here */}
+</div>
+
               </Grid>
             )}
           </Grid>

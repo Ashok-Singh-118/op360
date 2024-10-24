@@ -1,81 +1,75 @@
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import CardMedia from "@mui/material/CardMedia";
-import scanImg from "./resources/scan.jpg";
-import TextField from "@mui/material/TextField";
-import Chip from "@mui/material/Chip";
-import Stack from "@mui/material/Stack";
+import Card from "@mui/material/Card"; // Importing MUI Card component for card layout
+import CardContent from "@mui/material/CardContent"; // Importing CardContent for content inside the card
+import CardMedia from "@mui/material/CardMedia"; // Importing CardMedia for displaying media like images or videos in the card
+import Chip from "@mui/material/Chip"; // Importing Chip component for displaying small, styled elements such as tags or labels
+import Stack from "@mui/material/Stack"; // Importing Stack for flexible vertical or horizontal layout of components
+import TextField from "@mui/material/TextField"; // Importing TextField component for input fields
+import scanImg from "./resources/scan.jpg"; // Importing an image to use in the component from the local resources folder
 
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import CardHeader from "@mui/material/CardHeader";
-import "./SelfJob.css";
-import { styled } from "@mui/material/styles";
-import Paper from "@mui/material/Paper";
-import Button from "@mui/material/Button";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Checkbox from "@mui/material/Checkbox";
-import debounce from "lodash.debounce";
+import DisabledByDefaultRoundedIcon from "@mui/icons-material/DisabledByDefaultRounded"; // Importing a specific rounded icon from Material Icons library
+import SendIcon from "@mui/icons-material/Send"; // Importing Send icon to indicate sending actions, typically for buttons
 import {
-  createNewAutoJob,
-  getAssetLogbooks,
-  getpendingJobDetails,
-  getPendingJobInfoforLogbook,
-} from "./SelfJobCreationAPI";
-import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
-import { Fragment, useRef, useState } from "react";
-import { useEffect } from "react";
-import PendingJobsModal from "./PendingJobsModal";
-import MultipleLogbookModal from "./MultipleLogbookModal";
-import DisabledByDefaultRoundedIcon from "@mui/icons-material/DisabledByDefaultRounded";
-import EditIcon from "@mui/icons-material/Edit";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import SendIcon from "@mui/icons-material/Send";
-import {
-  Container,
-  Divider,
-  Grid,
-  IconButton,
-  InputAdornment,
-  Tooltip,
-  Typography,
-  useMediaQuery,
-} from "@mui/material";
+  Container, // Importing MUI Container component for wrapping and centering content
+  Divider, // Importing Divider component for creating horizontal or vertical separators
+  Grid, // Importing Grid component for responsive layouts using a 12-column grid system
+  IconButton, // Importing IconButton component for clickable icons
+  InputAdornment, // Importing InputAdornment for adding icons or labels inside input fields
+  Tooltip, // Importing Tooltip component for displaying additional information on hover
+  Typography, // Importing Typography component for styled text
+  useMediaQuery, // Importing hook for checking the media query and conditionally applying styles based on screen size
+} from "@mui/material"; // Importing components from Material UI core
 
-import { useLocation, useNavigate } from "react-router-dom";
-import SelectAssetModal from "./SelectAssetModal";
-import dayjs from "dayjs";
-import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
-import { motion, AnimatePresence, stagger } from "framer-motion";
+import Button from "@mui/material/Button"; // Importing Button component for clickable buttons
+import Checkbox from "@mui/material/Checkbox"; // Importing Checkbox component for creating checkable boxes
+import Paper from "@mui/material/Paper"; // Importing Paper component to create surfaces with elevation
+import { styled } from "@mui/material/styles"; // Importing styled utility to create custom styled components
+import { Fragment, useEffect, useRef, useState } from "react"; // Importing React hooks and Fragment component
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar"; // Importing custom Snackbar component from shared components
+import MultipleLogbookModal from "./MultipleLogbookModal"; // Importing modal for managing multiple logbooks
+import PendingJobsModal from "./PendingJobsModal"; // Importing modal for displaying pending jobs
+import "./SelfJob.css"; // Importing CSS styles specific to the "SelfJob" component
+import {
+  createNewAutoJob, // Importing API function to create a new auto job
+  getpendingJobDetails, // Importing API function to fetch details of pending jobs
+  getPendingJobInfoforLogbook // Importing API function to fetch pending job info for a logbook
+} from "./SelfJobCreationAPI"; // Importing API functions from SelfJobCreationAPI file
 
-import { assetInfoByAssetIdApi, getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi";
-import {
-  getAllActiveFormInfo,
-  getAllTransactions,
-} from "../Logbook/LogbookApi";
-import {
-  fetchAllotedPagesByUserId,
-  fetchAllotedPagesByuserID,
-} from "../CommonAPI";
-import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
-import { setLocalVariablesForSelfJob } from "./SelfJobHelper";
-import { Fieldset } from "primereact/fieldset";
-import {
-  fetchAllUsers,
-  getUserDetailsByUserID,
-} from "../UserModuleUpdated/UsermoduleApi";
-import { createTheme } from "@mui/material/styles";
+import dayjs from "dayjs"; // Importing Day.js library for date manipulation
+import { useLocation, useNavigate } from "react-router-dom"; // Importing hooks for routing: useLocation to access location object, and useNavigate for programmatic navigation
+import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component"; // Importing a custom UsersDropdown component from shared components folder
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Importing authentication helper functions for token decryption and expiration extension
+import SelectAssetModal from "./SelectAssetModal"; // Importing modal for selecting assets
 
-const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
-  ...theme.typography.body2,
-  padding: theme.spacing(1),
-  textAlign: "center",
-  color: theme.palette.text.secondary,
-}));
+import { createTheme } from "@mui/material/styles"; // Importing function to create a custom Material-UI theme
+import { Dropdown, Dropdown as PrimeReactDropdown } from "primereact/dropdown"; // Importing Dropdown component from PrimeReact (with alias for use if needed)
+import { Fieldset } from "primereact/fieldset"; // Importing Fieldset component from PrimeReact for grouping related elements
+import {
+  fetchAllotedPagesByUserId // Importing function to fetch allotted pages by user ID
+} from "../CommonAPI"; // Importing API functions from CommonAPI
+
+import { assetInfoByAssetIdApi, getAllAssetGroups } from "../Logbook Asset/LogbookAssetApi"; // Importing API functions to fetch asset information and asset groups from Logbook Asset APIs
+import {
+  getAllActiveFormInfo, // Importing function to fetch all active form info
+  getAllTransactions, // Importing function to fetch all transactions
+} from "../Logbook/LogbookApi"; // Importing API functions from Logbook API
+
+import {
+  fetchAllUsers, // Importing function to fetch all users
+  getUserDetailsByUserID, // Importing function to fetch user details by user ID
+} from "../UserModuleUpdated/UsermoduleApi"; // Importing user-related API functions from updated User Module
+
+import { createAutoJob, setLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing helper functions for creating auto jobs and setting local variables in Self Job
+import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user
+
+
+// const Item = styled(Paper)(({ theme }) => ({
+//   backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
+//   ...theme.typography.body2,
+//   padding: theme.spacing(1),
+//   textAlign: "center",
+//   color: theme.palette.text.secondary,
+// }));
+
 
 export default function SelfJobCreation() {
   const defaultTheme = createTheme(); // Directly create the theme
@@ -83,105 +77,99 @@ export default function SelfJobCreation() {
   /**
    * ***************************All useStates here **********************************
    */
-  const env_userID = process.env.REACT_APP_USERID;
+  // const env_userID = process.env.REACT_APP_USERID;
 
-  const navigate = useNavigate();
+  const navigate = useNavigate(); // Hook for programmatic navigation within the app
 
-  const [assetIdScan, setAssetIdScan] = useState("");
-  const [assetIdScanError, setAssetIdScanError] = useState(false);
-  const [clearVisible, setClearVisible] = useState(false);
-
-  //for Asset Properties
-  const logbookAssetPropsName = ["Asset Name", "Asset Id"];
-  const logbookAssetPropsValues = ["assetName", "id"];
-
-  //for Logbook Properties
-  const logBookProps = ["Logbook Name", "Logbook Id", "Logbook Version"];
-  const logBookPropsValue = ["formName", "formID", "versionNumber"];
-
-  const [allActiveFormsMap, setAllActiveFormsMap] = useState([]);
-
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState("info");
-
-  const [openPendingJobDlg, setOpenPendingJobDlg] = useState(false);
-  const [openMultipleLogbookModal, setOpenMultipleLogbookModal] =
-    useState(false);
-  const [openSelectAssetModal, setOpenSelectAssetModal] = useState(false);
-
-  // const[selectedForm,setSelectedForm]=useState({})
-
-  //these are the logbook details of Selected Logbook Info
-  const [currentAssetInfo, setCurrentAssetInfo] = useState({});
-  const [currentLogbookInfo, setCurrentLogbookInfo] = useState({});
-
-  const [multipleLogbooksDropdown, setMultipleLogbookDropdown] = useState(null);
-  const [selectedLogbook, setSelectedLogbook] = useState(""); //this is the dropdown value selected in MultipleLogbookModal
-
+  const [assetIdScan, setAssetIdScan] = useState(""); // State for holding the scanned asset ID
+  const [assetIdScanError, setAssetIdScanError] = useState(false); // State for handling asset ID scan error status
+  const [clearVisible, setClearVisible] = useState(false); // State to control the visibility of a clear button (e.g., to clear input fields)
+  
+  // for Asset Properties
+  const logbookAssetPropsName = ["Asset Name", "Asset Id"]; // Array holding the display names of asset properties
+  const logbookAssetPropsValues = ["assetName", "id"]; // Array holding the corresponding property values for asset info
+  
+  // for Logbook Properties
+  const logBookProps = ["Logbook Name", "Logbook Id", "Logbook Version"]; // Array holding the display names of logbook properties
+  const logBookPropsValue = ["formName", "formID", "versionNumber"]; // Array holding the corresponding property values for logbook info
+  
+  const [allActiveFormsMap, setAllActiveFormsMap] = useState([]); // State to store all active forms data (mapped)
+  
+  const [snackbarOpen, setSnackbarOpen] = useState(false); // State to control the open/close status of the snackbar
+  const [snackbarMessage, setSnackbarMessage] = useState(""); // State to store the message displayed in the snackbar
+  const [snackbarSeverity, setSnackbarSeverity] = useState("info"); // State to control the severity of the snackbar (info, error, etc.)
+  
+  const [openPendingJobDlg, setOpenPendingJobDlg] = useState(false); // State to control the open/close status of the Pending Jobs modal
+  const [openMultipleLogbookModal, setOpenMultipleLogbookModal] = useState(false); // State to control the open/close status of the Multiple Logbook modal
+  const [openSelectAssetModal, setOpenSelectAssetModal] = useState(false); // State to control the open/close status of the Select Asset modal
+  
+  // const[selectedForm,setSelectedForm]=useState({}) // Placeholder for state handling selected form (commented out)
+  
+  // These are the logbook details of Selected Logbook Info
+  const [currentAssetInfo, setCurrentAssetInfo] = useState({}); // State to store the current asset info for the selected asset
+  const [currentLogbookInfo, setCurrentLogbookInfo] = useState({}); // State to store the current logbook info for the selected logbook
+  
+  const [multipleLogbooksDropdown, setMultipleLogbookDropdown] = useState(null); // State to store the dropdown options for multiple logbooks
+  const [selectedLogbook, setSelectedLogbook] = useState(""); // State to store the selected value from the logbook dropdown
+  
   const [
-    pendingJobDetailsForSelectedAsset,
+    pendingJobDetailsForSelectedAsset, // State to store pending job details related to the selected asset
     setPendingJobDetailsForSelectedAsset,
   ] = useState({});
+  
+  const [mainLogbookSelection, setMainLogbookSelection] = useState(""); // State to store the selected logbook from the main dropdown
+  const logbookSelectRef = useRef(null); // useRef hook to reference the logbook selection dropdown
+  
+  const [allUsersData, setAllUsersData] = useState([]); // State to store all users data
+  const [approverList, setApproverList] = useState([]); // State to store the list of approvers
+  
+  const [currentLogbookApprover, setCurrentLogbookApprover] = useState(""); // State to store the current logbook approver, will update dynamically
+  const [booleanSelfApproved, setBooleanSelfApproved] = useState(true); // Boolean state indicating if the job is self-approved
+  
+  // For Select Asset Modal
+  const [assetGroupList, setAssetGroupList] = useState([]); // State to store the list of asset groups
+  const [selectedNode, setSelectedNode] = useState({}); // State to store the selected asset node
+  
+  // Add on
+  const [currentAutoJobName, setCurrentAutoJobNAme] = useState(`Self job`); // State to store the auto job name, initialized with 'Self job'
+  const location = useLocation(); // Hook to access the current location object for routing purposes
+  
 
-  const [mainLogbookSelection, setMainLogbookSelection] = useState(""); //for main dropdown of logbook
-  const logbookSelectRef = useRef(null);
 
-  const [allUsersData, setAllUsersData] = useState([]);
-  const [approverList, setApproverList] = useState([]);
 
-  const [currentLogbookApprover, setCurrentLogbookApprover] = useState(""); //later on it will change dynamically
-  const [booleanSelfApproved, setBooleanSelfApproved] = useState(true);
 
-  //for Select Asset Modal
-  const [assetGroupList, setAssetGroupList] = useState([]);
-  const [selectedNode, setSelectedNode] = useState({});
-
-  //add on
-  const [currentAutoJobName, setCurrentAutoJobNAme] = useState(`Self job`);
-  const location = useLocation();
-
-  function formConstructor(formName, formId) {
-    return {
-      formName: formName,
-      formId: formId,
-    };
-  }
-
-  function createUserDropdown(userName, userValue) {
-    return {
-      userName: userName,
-      userValue: userValue,
-    };
-  }
-
-  function createAssetGroupDropDown(groupName, groupId) {
-    return {
-      groupName: groupName,
-      groupId: groupId,
-    };
-  }
-
+  /**
+   * Fetches all the asset groups for the tenant and updates the state 'assetGroupList' with the received data.
+   * The function is called when the component mounts and when the user selects a new asset group from the dropdown.
+   * The data is fetched from the API using the 'getAllAssetGroups' function.
+   */
   async function fetchDataForAssetGroup() {
     let assetGroupData = await getAllAssetGroups();
-    console.log("Asset Group from API : ", assetGroupData);
-    if (assetGroupData) {
-      assetGroupData = assetGroupData.map((item, index) => {
-        return createAssetGroupDropDown(item.groupName, item.groupId);
-      });
-    }
+// console.log("Asset Group from API : ", assetGroupData);
+    // if (assetGroupData) {
+    //   assetGroupData = assetGroupData.map((item, index) => {
+    //     return createAssetGroupDropDown(item.groupName, item.groupId);
+    //   });
+    // }
 
     if (assetGroupData) {
       setAssetGroupList(assetGroupData);
     }
   }
 
+/**
+ * Asynchronously fetches all active forms for the current user based on their group affiliations 
+ * and updates the state with the filtered forms. It retrieves the user's ID from session storage,
+ * decrypts it, and fetches user details including group memberships. It then filters the list of
+ * all active forms to only include those associated with the user's groups. The filtered forms 
+ * are stored in a map and the component's state is updated accordingly.
+ */
   const fetchAllActiveForms = async () => {
-    console.log("fetchAllActiveForms() called");
+// console.log("fetchAllActiveForms() called");
     // const userID='info@greenwave.co.in'
-    let userID = sessionStorage.getItem(env_userID);
-    userID = decryptTokenId(userID);
-    console.log("Current userID : ", userID);
+    let userID = getCurrentUser()
+    // userID = decryptTokenId(userID);
+// console.log("Current userID : ", userID);
 
     const userDetails = await getUserDetailsByUserID(userID);
 
@@ -199,7 +187,7 @@ export default function SelfJobCreation() {
       allForms.forEach((logbook) => {
         if (
           currentUserGroupDetails.some((data) =>
-            logbook.userGroup.split(",").includes(data)
+            logbook.userGroup.split(",").includes(data)//* if the logbook contains groups as of the current user groups then include those logbooks
           )
           // || userDetails.department.deptId.trim().toLowerCase() === logbook.department.trim().toLowerCase()
         ) {
@@ -208,22 +196,29 @@ export default function SelfJobCreation() {
       });
     }
 
-    console.log("Final Logbook forms :", finalFormList);
+// console.log("Final Logbook forms :", finalFormList);
     let map = new Map();
     if (finalFormList) {
       finalFormList.forEach((form) => {
-        console.log("Form : ", form);
+// console.log("Form : ", form);
         map.set(form.formID, form);
       });
       setAllActiveFormsMap(map);
-      console.log("Form Map : ", map);
+// console.log("Form Map : ", map);
     }
   };
 
+/**
+ * Asynchronously checks whether the current user has access to the page 
+ * they are trying to view based on their allotted pages. If the user 
+ * does not have access, they are redirected to a restricted page.
+ * It fetches the user's allowed pages and compares the current path 
+ * with these pages to determine access rights.
+ */
   const userHasPageAccess = async () => {
-    console.log("userHasPageAccess() called ");
+// console.log("userHasPageAccess() called ");
     const allotedPages = await fetchAllotedPagesByUserId();
-    console.log("Alloted pages : ", allotedPages);
+// console.log("Alloted pages : ", allotedPages);
 
     if (allotedPages) {
       const current_path = location.pathname;
@@ -236,7 +231,7 @@ export default function SelfJobCreation() {
     }
   };
   useEffect(() => {
-    console.log("UseEffect called");
+// console.log("UseEffect called");
     extendTokenExpiration();
     userHasPageAccess();
     fetchAllActiveForms();
@@ -244,6 +239,9 @@ export default function SelfJobCreation() {
     fetchDataForAssetGroup();
   }, []);
 
+
+
+  
   useEffect(() => {
     if (assetIdScan === "") {
       setClearVisible(false);
@@ -251,31 +249,41 @@ export default function SelfJobCreation() {
       setCurrentLogbookInfo({});
       return;
     }
-    const delayDebounceFn = setTimeout(() => {
-      console.log("Current AssetId Scan : ", assetIdScan);
+    const delayDebounceFn = setTimeout(() => { //* a delay is created so that the response is not immediately fetched after each type
+// console.log("Current AssetId Scan : ", assetIdScan);
       updateAsset(assetIdScan);
     }, 800);
 
     return () => clearTimeout(delayDebounceFn);
   }, [assetIdScan]);
 
+/**
+ * Updates the asset information based on the given asset string identifier.
+ * This function fetches asset details and pending job details from APIs.
+ * If valid asset details are found, it updates the current asset information.
+ * If there are pending jobs, it opens a dialog to display them.
+ * If multiple logbooks are associated with the asset, it prepares a dropdown list for selection.
+ * Handles errors by setting appropriate error states and displaying snackbar messages.
+ * 
+ * @param {string} assetStr - The identifier string of the asset to update.
+ */
   const updateAsset = async (assetStr) => {
     //setAssetIdScan(e.target.value);
     try {
-      console.log("updateAsset() called ");
+// console.log("updateAsset() called ");
       setClearVisible(true);
       const scanStr = assetStr;
-      console.log("Updated Scan Asset Id : ", scanStr);
+// console.log("Updated Scan Asset Id : ", scanStr);
       if (scanStr === "") return;
 
       //call for API
       const scanStrAssetDetails = await assetInfoByAssetIdApi(scanStr);
-      console.log("Selected Asset Details", scanStrAssetDetails);
+// console.log("Selected Asset Details", scanStrAssetDetails);
       if (scanStrAssetDetails) {
         setCurrentAssetInfo(scanStrAssetDetails);
       }
       const pendingJobDetails = await getpendingJobDetails(scanStr);
-      console.log("Pending Job Details : ", pendingJobDetails);
+// console.log("Pending Job Details : ", pendingJobDetails);
 
       setAssetIdScanError(false);
 
@@ -289,23 +297,24 @@ export default function SelfJobCreation() {
       ) {
         //setOpenMultipleLogbookModal(true)
         if (scanStrAssetDetails.logbook.length === 1) {
-          console.log("LogbookList Size is 1");
-          const currentLogbook = scanStrAssetDetails.logbook[0];//It is returning the formId which is an integer
-          console.log("Current Logbook : ", currentLogbook);
+// console.log("LogbookList Size is 1");
+          const currentLogbook = scanStrAssetDetails.logbook[0];// It is returning the formId which is an integer(formID)
+// console.log("Current Logbook : ", currentLogbook);
           if (allActiveFormsMap.get(currentLogbook)) {
-            console.log(
-              "Form Id found in map : ",
-              allActiveFormsMap.get(currentLogbook)
-            );
-            // setSelectedForm(allActiveFormsMap.get(currentLogbook))
+            // console.log(
+            //   "Form Id found in map : ",
+            //   allActiveFormsMap.get(currentLogbook)
+            // );
+            setCurrentLogbookInfo(allActiveFormsMap.get(currentLogbook))//* if the logbooks list length is 1 then the logbook will be automatically populated
           }
-        } else {
-          console.log("Logbook List size is greater than 1");
-          console.log("Currently Active Forms Map : ", allActiveFormsMap);
-          console.log(
-            "Logbook List of the selected Asset : ",
-            scanStrAssetDetails.logbook
-          );
+        } else {//* otherwise length > 1
+// console.log("Logbook List size is greater than 1");
+// console.log("Currently Active Forms Map : ", allActiveFormsMap);
+          // console.log(
+          //   "Logbook List of the selected Asset : ",
+          //   scanStrAssetDetails.logbook
+          // );
+
           const dropdownList = [];
           scanStrAssetDetails.logbook.forEach((formId) => {
             if (allActiveFormsMap.get(formId)) {
@@ -314,15 +323,15 @@ export default function SelfJobCreation() {
                 //   allActiveFormsMap.get(formId)?.formName,
                 //   formId
                 // )
-                allActiveFormsMap.get(formId)
+                allActiveFormsMap.get(formId)//* pushing the active form
               );
             }
           });
-          console.log(
-            "New Dropdown list for Multiple Logbooks => ",
-            dropdownList
-          );
-          console.log(allActiveFormsMap);
+          // console.log(
+          //   "New Dropdown list for Multiple Logbooks => ",
+          //   dropdownList
+          // );
+// console.log(allActiveFormsMap);
           // console.log("****",allActiveFormsMap.get("86"))
           setMultipleLogbookDropdown(dropdownList);
           setOpenMultipleLogbookModal(true);
@@ -343,8 +352,17 @@ export default function SelfJobCreation() {
 
   // const handleAssetIdChange = debounce(updateAsset, 800); // creating a debouncing effect of 800ms
 
+/**
+ * Handles the main logbook selection from the dropdown and fetches the
+ * pending jobs for the selected logbook. If a pending job exists, it
+ * navigates to the pending jobs dialog. If no pending job exists, it
+ * sets the current logbook info and returns.
+ *
+ * @param {React.ChangeEvent<HTMLSelectElement>} e The main logbook
+ * selection event
+ */
   const handleMainLogbookChange = async (e) => {
-    console.log("handleMainLogbookChange() called");
+// console.log("handleMainLogbookChange() called");
     setAssetIdScan("");
     setCurrentAssetInfo({});
     setCurrentLogbookInfo({});
@@ -353,10 +371,10 @@ export default function SelfJobCreation() {
     setMainLogbookSelection(currentLogbookKey);
     // const formDetails = allActiveFormsMap.get(currentLogbookKey);
     const formDetails = currentLogbookKey;
-    console.log("formDetails", formDetails);
+// console.log("formDetails", formDetails);
 
-    const currentUser = decryptTokenId(sessionStorage.getItem(env_userID));
-    const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
+    const currentUser = getCurrentUser();
+    const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(//* getting info if there is any pending logbook
       formDetails.formName,
       formDetails.formID,
       formDetails.versionNumber,
@@ -368,27 +386,45 @@ export default function SelfJobCreation() {
       setSnackbarOpen(true);
       return;
     }
-    console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
+// console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
     if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
-      console.log("Pending Form Details : ", pendingLogBookFormDetails);
+// console.log("Pending Form Details : ", pendingLogBookFormDetails);
       setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
       setOpenPendingJobDlg(true);
       return;
     }
+
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
     }
 
-    //While changing the logbook I have to check that
+    //While changing the logbook have to check that
     //whether that particular user has already started any job previously with respect to that logbook
     //then it will automatically navigate to the logbook with the required data...
     //Starting new will approve the previous job and will initiate a new job whole new
   };
 
+/**
+ * This function is used to fetch all users and filter out the active users
+ * Then set the active users in the component state.
+ * Also, it fetches the users who have the role of job reviewer and set them
+ * in the approverList state.
+ * Finally, it sets the current logbook approver based on the current user logged in
+ * @returns {Promise<void>}
+ */
+
+/**
+ * This function is used to fetch all users and filter out the active users
+ * Then set the active users in the component state.
+ * Also, it fetches the users who have the role of job reviewer and set them
+ * in the approverList state.
+ * Finally, it sets the current logbook approver based on the current user logged in
+ * @returns {Promise<void>}
+ */
   async function getAllUsers() {
-    console.log("getAllApprover()");
+// console.log("getAllApprover()");
     let userList = await fetchAllUsers();
-    console.log("User List from API : ", userList);
+// console.log("User List from API : ", userList);
     if (userList) {
       const activeUsers=userList.filter(user=>user.active)
       setAllUsersData(activeUsers);
@@ -403,28 +439,38 @@ export default function SelfJobCreation() {
           )
         )
           approverList.push(
-            createUserDropdown("(" + user.userName + ")", user.userID)
+          user
           );
       });
-      console.log("Current Approver List : ", approverList);
+// console.log("Current Approver List : ", approverList);
       setApproverList(approverList);
     }
 
     // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it wil change dynamically
+    const currentUser= getCurrentUser();
     setCurrentLogbookApprover(
-      decryptTokenId(sessionStorage.getItem(env_userID))
+      // decryptTokenId(sessionStorage.getItem(env_userID))
+     currentUser
     );
     // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
   }
 
+/**
+ * Handles the event of the self approve checkbox being changed.
+ * If the checkbox is checked, the current user is set as the logbook approver.
+ * If the checkbox is unchecked, the logbook approver is set to an empty string.
+ * @param {React.ChangeEvent<HTMLInputElement>} event - The change event of the self approve checkbox.
+ */
   const handleSelfApproverChange = (event) => {
-    console.log("handleSelfApproverChange() called ", event.target.checked);
+// console.log("handleSelfApproverChange() called ", event.target.checked);
     const checked = event.target.checked;
     setBooleanSelfApproved(event.target.checked);
     if (checked) {
       // setCurrentLogbookApprover("info@greenwave.co.in"); //Later on it will change dynamically
+      const currentUser= getCurrentUser();
       setCurrentLogbookApprover(
-        decryptTokenId(sessionStorage.getItem(env_userID))
+        // decryptTokenId(sessionStorage.getItem(env_userID))
+        currentUser
       );
       // setCurrentAutoJobNAme(`Auto job created by ${decryptTokenId(sessionStorage.getItem("username"))}`)
     } else {
@@ -432,43 +478,26 @@ export default function SelfJobCreation() {
     }
   };
 
+/**
+ * Handles the event of the 'Select Asset' button being clicked. It clears the current
+ * asset id and logbook selection, and opens the select asset modal dialog.
+ */
   const handleSelectAssetModal = () => {
-    console.log("handleSelectAssetModal() called ");
+// console.log("handleSelectAssetModal() called ");
     setAssetIdScan("");
     setMainLogbookSelection("");
     setOpenSelectAssetModal(true);
   };
 
-  function createAutoJob(
-    jobid,
-    activityid,
-    jobname,
-    assetid,
-    assetname,
-    logbookid,
-    formname,
-    logbookversion,
-    performer,
-    reviewer,
-    status
-  ) {
-    return {
-      jobid: jobid,
-      activityid: activityid !== undefined ? activityid : null,
-      // jobname: "Auto job created by " + jobname,
-      jobname: jobname,
-      assetid: assetid !== undefined ? assetid : null,
-      assetname: assetname !== undefined ? assetname : null,
-      logbookid: logbookid,
-      formname: formname,
-      logbookversion: logbookversion,
-      performer: performer,
-      reviewer: reviewer,
-      //activitystarttime: activitystarttime,
-      status: status,
-    };
-  }
 
+
+/**
+ * Handles the event of the 'Proceed' button being clicked in the self job creation wizard.
+ * It creates an auto job object with the given details, creates a new auto job in the database,
+ * fetches the latest transaction data for the job and sets the local variables for the self job.
+ * If the job creation is successful, it navigates to the logbook form page with the required parameters.
+ * If the job creation fails, it displays an error message.
+ */
   const handleFinalProceedClick = async () => {
     // const jobId = state.jobId;
     // const activityId = state.activityId;
@@ -477,11 +506,11 @@ export default function SelfJobCreation() {
     // const versionNumber = state.versionNumber;
     // const transactionData = state.transactionData;
 
-    console.log("handleFinalProceedClick() called");
+// console.log("handleFinalProceedClick() called");
     const generateJobId = "AJ" + dayjs().format("YYYYMMDDTHHmmssSSS");
     const generateActivityId = "AA" + dayjs().format("YYYYMMDDTHHmmssSSS");
-    console.log("Generated JobId : ", generateJobId);
-    console.log("Generated ActivityId : ", generateActivityId);
+// console.log("Generated JobId : ", generateJobId);
+// console.log("Generated ActivityId : ", generateActivityId);
     const newAutoJob = createAutoJob(
       generateJobId,
       generateActivityId,
@@ -494,12 +523,13 @@ export default function SelfJobCreation() {
       currentLogbookInfo.formName,
       currentLogbookInfo.versionNumber,
       // "info@greenwave.co.in",
-      decryptTokenId(sessionStorage.getItem(env_userID)),
+      // decryptTokenId(sessionStorage.getItem(env_userID)),
+      getCurrentUser(),
       currentLogbookApprover,
       "Started"
     );
 
-    console.log("New Auto Job Object : ", newAutoJob);
+// console.log("New Auto Job Object : ", newAutoJob);
     const success = await createNewAutoJob(newAutoJob);
     const currentTransactionData = await getAllTransactions(
       generateJobId,
@@ -507,7 +537,7 @@ export default function SelfJobCreation() {
       currentLogbookInfo.formName,
       currentLogbookInfo.versionNumber
     );
-    console.log("Current Transaction Data from API : ", currentTransactionData);
+// console.log("Current Transaction Data from API : ", currentTransactionData);
     if (!currentTransactionData) {
       console.error("Transaction Data fetch failed !");
       setSnackbarMessage("Error !");
@@ -515,7 +545,7 @@ export default function SelfJobCreation() {
       setSnackbarOpen(true);
       return;
     }
-    if (success) {
+    if (success) {//* if the autojob is created successfully then setting the values for the logbook accordingly
       localStorage.setItem("jobId", generateJobId);
       localStorage.setItem("activityId", generateActivityId);
       localStorage.setItem("formName", currentLogbookInfo.formName);
@@ -526,7 +556,8 @@ export default function SelfJobCreation() {
         generateActivityId,
         currentAutoJobName,
         currentLogbookApprover,
-        decryptTokenId(sessionStorage.getItem(env_userID)),
+        // decryptTokenId(sessionStorage.getItem(env_userID)),
+        getCurrentUser(),
         "Started",
         "",
         currentLogbookInfo.formName,
@@ -883,7 +914,7 @@ export default function SelfJobCreation() {
                           </Stack>
                           <Stack direction="column" spacing={4}>
                             <div style={{ marginTop: "0px" }}>
-                              <UsersDropdown
+                              {/* <UsersDropdown
                                 usersDropdownList={approverList}
                                 selectedOption={currentLogbookApprover}
                                 disabled={booleanSelfApproved}
@@ -895,8 +926,46 @@ export default function SelfJobCreation() {
                                   height: "30px",
                                   width: isMobile ? "6rem" : "10rem",
                                 }}
+                              /> */}
+                              <Dropdown
+                              value={currentLogbookApprover}
+                              options={approverList}
+                              optionValue="userID"
+                              onChange={(e) => {
+                                setCurrentLogbookApprover(e.value);
+                                // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
+                              }}
+                              placeholder="Select Approver"
+                              style={{
+                                // height: "30px",
+                                width: isMobile ? "6rem" : "10rem",
+                              }}
+                              itemTemplate={(option) => (
+                                <div>
+                                  <span style={{ fontWeight: "bold" }}>
+                                {option.userName}
+                                </span>
+                                {"( " + option.userID+" )"}
+                                </div>
+                              )}
+                              valueTemplate={(option) => option ? (
+                                <div className="flex align-items-center">
+                                  <span style={{ fontWeight: "bold" }}>
+                                {option.userName}
+                                </span>
+                                {"( " + option.userID+" )"}
+                                </div>
+                              ) : (
+                                <span>Select Approver</span> // Display when no option is selected
+                              )}
+                              optionLabel="userName"
+                              filter
+                              // optionLabel={"userName"}
+                              clearIcon
+                              
                               />
                             </div>
+                            {/* {currentLogbookApprover} */}
                           </Stack>
                         </Stack>
 
