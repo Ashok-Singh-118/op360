@@ -29,7 +29,7 @@ const navigate = useNavigate(); // useNavigate hook to programmatically navigate
   
 
   useEffect(() => {
-    console.log("UseEffect() called for UserHomeDashboard  ");
+// console.log("UseEffect() called for UserHomeDashboard  ");
     fetchUserDetails();
   }, []);
 
@@ -43,7 +43,7 @@ const navigate = useNavigate(); // useNavigate hook to programmatically navigate
  */
   const fetchUserDetails = async () => {
     const userData = await getUserDetailsByUserID(getCurrentUser());
-    console.log("User Details from API ", userData);
+// console.log("User Details from API ", userData);
     if (userData) {
       setCurrentUser(userData);
     }
@@ -60,7 +60,7 @@ const navigate = useNavigate(); // useNavigate hook to programmatically navigate
  * @param {string} newValue - The value of the newly selected tab.
  */
   const handleChange = (event, newValue) => {
-    console.log("New Value : ", newValue);
+// console.log("New Value : ", newValue);
     setValue(newValue);
   };
 
@@ -86,10 +86,10 @@ const navigate = useNavigate(); // useNavigate hook to programmatically navigate
   const handleCheckPassword=async()=>
   {
     const isOldPasswordVerified= await checkOldPassword(userPassword.oldPassword);
-    console.log("isOldPasswordVerified",isOldPasswordVerified);
+// console.log("isOldPasswordVerified",isOldPasswordVerified);
     if(isOldPasswordVerified)
     {
-      console.log("Old Password is verified now the new Password Change will get invoked")
+// console.log("Old Password is verified now the new Password Change will get invoked")
       
       toast.current.show({
         severity: "success",
@@ -120,11 +120,11 @@ const navigate = useNavigate(); // useNavigate hook to programmatically navigate
  */
   const handleSubmitChangePassowrd=async()=>
   {
-    console.log('handleSubmitChangePassowrd() called')
+// console.log('handleSubmitChangePassowrd() called')
     const user=await getUserDetailsByUserID(getCurrentUser());
-    console.log("User Fetched before Resetting the password : ",user)
+// console.log("User Fetched before Resetting the password : ",user)
     const isPasswordChanged=await changeUserPassword({...user,password:userPassword.newPassword});
-    console.log("Response from isPasswordChange : ",isPasswordChanged)
+// console.log("Response from isPasswordChange : ",isPasswordChanged)
     if(isPasswordChanged)
     {
       toast.current.show({

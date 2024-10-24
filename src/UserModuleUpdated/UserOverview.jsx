@@ -147,7 +147,7 @@ export default function UserOverview() {
         return row;
       });
       
-      console.log("Modified Rows : ", modifiedPayload);
+// console.log("Modified Rows : ", modifiedPayload);
       setRows(modifiedPayload);
       const activeUsers=modifiedPayload.filter(user=>user.active)
       setFilteredRows(activeUsers)//* because initial tab is 1 i.e activeUsers
@@ -221,7 +221,7 @@ export default function UserOverview() {
       detail: `Name: ${event.data.userName}`,
       life: 3000,
     });
-    console.log("Current Event : ", event);
+// console.log("Current Event : ", event);
     navigate("/workflow/userDetails", { state: event.data });
 
     
@@ -269,9 +269,9 @@ export default function UserOverview() {
  * @param {object} rowData - The data for the selected user row.
  */
   const handleTransactions = async (rowData) => {
-    console.log(rowData); // This will log the entire row data related to the button
+// console.log(rowData); // This will log the entire row data related to the button
     const userTransactions = await getTransactionsDataByUserId(rowData.userID);
-    console.log(userTransactions);
+// console.log(userTransactions);
 
     if (userTransactions) {
       const formattedTransactions = userTransactions.map((transaction) => {
@@ -282,7 +282,7 @@ export default function UserOverview() {
         };
       });
 
-      console.log("Transactions Data : ", formattedTransactions);
+// console.log("Transactions Data : ", formattedTransactions);
       setTransactionsDialogData(formattedTransactions);
       setTransactionsDialog(true);
     }
@@ -328,7 +328,7 @@ export default function UserOverview() {
  * @param {object} rowData - The data of the user whose password is to be changed.
  */
   const changePasswordClickHandler = (rowData) => {
-    console.log("change password clicked : ", rowData);
+// console.log("change password clicked : ", rowData);
     setChangePasswordData({ ...changePasswordData, userData: rowData });
     setChangePassowordDialogVisible(true);
   };
@@ -343,7 +343,7 @@ export default function UserOverview() {
  * @returns {Promise<void>}
  */
   const handlePasswordChange = async () => {
-    console.log("handlePasswordChange() called : ", changePasswordData);
+// console.log("handlePasswordChange() called : ", changePasswordData);
     if (
       changePasswordData.passwordData === "" ||
       changePasswordData.confirmPasswordData === ""
@@ -372,7 +372,7 @@ export default function UserOverview() {
       ...changePasswordData.userData,
       password: updatedpassword,
     };
-    console.log("Final Updated User : ", updatedUser);//* creating the user object to push into the database
+// console.log("Final Updated User : ", updatedUser);//* creating the user object to push into the database
     const userData = await changeUserPassword(updatedUser);
     if (userData) {//* if the password is changed successfully show a success alert and close the dialog and reset the changePassword field
       toast.current.show({
@@ -509,7 +509,7 @@ export default function UserOverview() {
  */
   const userInfo = (rowData) => {
     const backgroundColor = newColors[0];
-    console.log(`checkColor ${backgroundColor}`);
+// console.log(`checkColor ${backgroundColor}`);
 
     // newColors.forEach((itm, idx) => console.log("SERESRES",itm));
 
@@ -563,11 +563,11 @@ export default function UserOverview() {
 // if the tab is changed to inactive users then fetch the users who are inactive same for active users tab
   const handleTabChange=(event,newValue)=>
   {
-    console.log('handleTabChange')
+// console.log('handleTabChange')
     setLoader(true)//showing the loader while the data is getting processed
     if(newValue=== "2")
     {
-      console.log("Current Tab is Inactive Users")
+// console.log("Current Tab is Inactive Users")
       const inactiveUsers=rows.filter(user=>!user.active)//filtering inactive users
       setFilteredRows(inactiveUsers)
       setCurrentTab(newValue)

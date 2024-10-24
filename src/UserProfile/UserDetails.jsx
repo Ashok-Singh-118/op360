@@ -51,7 +51,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
   const handleTransactions = async () => {
     // console.log(rowData); // This will log the entire row data related to the button
     const userTransactions = await getTransactionsDataByUserId(getCurrentUser());
-    console.log(userTransactions);
+// console.log(userTransactions);
 
     if (userTransactions) {
       const formattedTransactions = userTransactions.map((transaction) => {
@@ -61,7 +61,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
         };
       });
 
-      console.log("Transactions Data : ", formattedTransactions);
+// console.log("Transactions Data : ", formattedTransactions);
       setTransactionsDialogData(formattedTransactions);
       setTransactionsDialog(true);
     }
@@ -556,7 +556,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
 
  const  handleSaveNewUserName=async()=>
  {
-  console.log('handleSaveNewUserName() called')
+// console.log('handleSaveNewUserName() called')
 
   const userObject=JSON.parse(JSON.stringify(user))//To crate a  deep copy of the user
   if(userObject.userName===newUserName)
