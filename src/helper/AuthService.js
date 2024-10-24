@@ -93,11 +93,13 @@ export const extendTokenExpiration = async () => {
     if (!token) {
       
       
-      sessionStorage.clear();
+     
       if(tenantId)
-        window.location.href = `/tenant=${tenantId}`;
+        window.location.href = `/?tenant=${tenantId}`;
       else
         window.location.href = "/";
+
+        sessionStorage.clear();
       return;
     }
 
@@ -108,7 +110,7 @@ export const extendTokenExpiration = async () => {
 
     // If the response indicates forbidden access, clear session and redirect
     if (response.status === 403) {
-      window.location.href = `/tenant=${tenantId}`;
+      window.location.href = `/?tenant=${tenantId}`;
       sessionStorage.clear();
       // window.location.href = "/";
       return;
@@ -116,7 +118,7 @@ export const extendTokenExpiration = async () => {
 
     // If there's no data in the response, redirect to home
     if (!response.data) {
-      window.location.href = `/tenant=${tenantId}`;
+      window.location.href = `/?tenant=${tenantId}`;
       return;
     }
 
@@ -124,7 +126,7 @@ export const extendTokenExpiration = async () => {
     sessionStorage.setItem("token", newToken); // Save the new token in session storage
   } catch (error) {
     console.error(error); // Log the error for debugging
-    window.location.href = `/tenant=${tenantId}`;; // Redirect to home on error
+    window.location.href = `/?tenant=${tenantId}`;; // Redirect to home on error
   }
 };
 
