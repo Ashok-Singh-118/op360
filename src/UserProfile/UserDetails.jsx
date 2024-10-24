@@ -1,52 +1,53 @@
-import { useEffect, useRef, useState } from "react";
-import { Tag } from "primereact/tag";
-import LogButton from "../components/shared/button/MyButton";
-import { Chip, Grid, IconButton, TextField, Typography } from "@mui/material";
-import { Dialog } from "primereact/dialog";
-import { DataTable } from "primereact/datatable";
-import { Button } from "primereact/button";
-import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
-import dayjs from "dayjs";
-import { getTransactionsDataByUserId, saveUser } from "../UserModuleUpdated/UsermoduleApi";
-import { Column } from "primereact/column";
-import { decryptTokenId } from "../helper/AuthService";
-import RowExpansionTemplate from "../UserModuleUpdated/RowExpansionTemplate";
-import EditIcon from '@mui/icons-material/Edit';
-import SaveIcon from '@mui/icons-material/Save';
-import CancelIcon from '@mui/icons-material/Cancel';
-import { FloatLabel } from "primereact/floatlabel";
-import { InputText } from "primereact/inputtext";
-import { Toast } from "primereact/toast";
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import EmailIcon from '@mui/icons-material/Email';
-import HomeIcon from '@mui/icons-material/Home';
-import WarehouseIcon from '@mui/icons-material/Warehouse';
-import GroupsIcon from '@mui/icons-material/Groups';
-import WorkspacesIcon from '@mui/icons-material/Workspaces';
-import PagesIcon from '@mui/icons-material/Pages';
-import PhoneIcon from '@mui/icons-material/Phone';
-import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import ManageHistoryIcon from '@mui/icons-material/ManageHistory';
-import { formatDatetime } from "../JobAssign/helper";
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled'; // Importing AccessTimeFilled icon
+import AccountCircleIcon from '@mui/icons-material/AccountCircle'; // Importing AccountCircle icon
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'; // Importing AdminPanelSettings icon
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'; // Importing CalendarMonth icon
+import CancelIcon from '@mui/icons-material/Cancel'; // Importing Cancel icon
+import EditIcon from '@mui/icons-material/Edit'; // Importing Edit icon
+import EmailIcon from '@mui/icons-material/Email'; // Importing Email icon
+import GroupsIcon from '@mui/icons-material/Groups'; // Importing Groups icon
+import HomeIcon from '@mui/icons-material/Home'; // Importing Home icon
+import ManageHistoryIcon from '@mui/icons-material/ManageHistory'; // Importing ManageHistory icon
+import PagesIcon from '@mui/icons-material/Pages'; // Importing Pages icon
+import PhoneIcon from '@mui/icons-material/Phone'; // Importing Phone icon
+import SaveIcon from '@mui/icons-material/Save'; // Importing Save icon
+import WorkspacesIcon from '@mui/icons-material/Workspaces'; // Importing Workspaces icon
+import { Chip, Grid, IconButton, TextField, Typography } from "@mui/material"; // Importing various MUI components like Chip, Grid, IconButton, etc.
+import dayjs from "dayjs"; // Importing dayjs for date manipulation
+import { Button } from "primereact/button"; // Importing Button from PrimeReact
+import { Column } from "primereact/column"; // Importing Column component for PrimeReact DataTable
+import { DataTable } from "primereact/datatable"; // Importing DataTable component from PrimeReact
+import { Dialog } from "primereact/dialog"; // Importing Dialog component from PrimeReact
+import { Toast } from "primereact/toast"; // Importing Toast component for displaying notifications
+import { useRef, useState } from "react"; // Importing hooks: useRef for referencing DOM elements, useState for state management
+import { formatDatetime } from "../JobAssign/helper"; // Importing helper function to format date and time
+import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user details
+import RowExpansionTemplate from "../UserModuleUpdated/RowExpansionTemplate"; // Importing a template component for row expansion in the data table
+import { getTransactionsDataByUserId, saveUser } from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions to fetch transaction data and save user details
+
+
+
+
 export default function UserDetails({currentUser:user,setCurrentUser}) {
   // const [user, setUser] = useState(currentUser);
   // const [logDialogVisibile, setLogDialogVisibile] = useState(false);
-  const [transactionsDialog, setTransactionsDialog] = useState(false);
-  const [transactionsDialogData, setTransactionsDialogData] = useState({});
-  const [expandedRows, setExpandedRows] = useState(null);
-  const [editMode,setEditMode]=useState(false)
-  const [newUserName, setNewUserName] = useState(user.userName);
-  const toast = useRef(null);
+  const [transactionsDialog, setTransactionsDialog] = useState(false); // State to manage the visibility of the transactions dialog
+  const [transactionsDialogData, setTransactionsDialogData] = useState({}); // State to store the data related to the transactions dialog
+  const [expandedRows, setExpandedRows] = useState(null); // State to track which rows are expanded in the DataTable
+  const [editMode, setEditMode] = useState(false); // State to toggle between edit mode and view mode
+  const [newUserName, setNewUserName] = useState(user.userName); // State to hold the new user name, initialized with the current user's username
+  const toast = useRef(null); // useRef to reference the Toast component for displaying notifications
+  
   //   const [transactions,setTransactions] = useState(props.transactions);
-  const getCurrentUser = () => {
-    const env_userId = process.env.REACT_APP_USERID;
-
-    const user = sessionStorage.getItem(env_userId);
-    const current_Admin = decryptTokenId(user);
-    return current_Admin;
-  };
+ 
+/**
+ * Fetches and formats transactions for the current user.
+ * 
+ * This function retrieves the transaction data for the current user using their user ID.
+ * It formats the timestamp of each transaction to a more readable AM/PM format.
+ * The formatted transaction data is then set to the state to be displayed in a dialog.
+ * If transaction data is available, it triggers the opening of the transactions dialog.
+ */
   const handleTransactions = async () => {
     // console.log(rowData); // This will log the entire row data related to the button
     const userTransactions = await getTransactionsDataByUserId(getCurrentUser());
@@ -66,7 +67,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
     }
   };
 
-  // const rowExpansionTemplate = (data) => {
+
   //   console.log("Current Transaction Data:", data);
   //   const oldData = data.userDetails;
   //   console.log("Old Transaction : ", oldData);
@@ -540,11 +541,24 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
     );
   };
 
+/**
+ * Handles the saving of a new user name.
+ * 
+ * This function is called when the user attempts to save a new user name.
+ * It first checks if the new user name is different from the current one.
+ * If not, it exits edit mode and resets the new user name input.
+ * If the user name has changed, it creates an updated user object,
+ * calls the `saveUser` API to update the user name, and displays a success or error message
+ * based on the API response. It also updates the current user state with the new user name.
+ * 
+ * @returns {Promise<void>}
+ */
+
  const  handleSaveNewUserName=async()=>
  {
   console.log('handleSaveNewUserName() called')
 
-  const userObject=JSON.parse(JSON.stringify(user))
+  const userObject=JSON.parse(JSON.stringify(user))//To crate a  deep copy of the user
   if(userObject.userName===newUserName)
   {
     setEditMode(false)
@@ -554,8 +568,8 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
   }
   const updatedUser={...userObject,userName:newUserName}
 
-  const userUpdated=await saveUser(updatedUser);
-  if(userUpdated)
+  const userUpdated=await saveUser(updatedUser);//updating the user
+  if(userUpdated)//If the user is updated then the corresponding username is also updated
   {
     toast.current.show({
       severity: "success",
@@ -567,7 +581,7 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
     setNewUserName(user.userName)
     setCurrentUser({...user,userName:newUserName})
   }
-  else
+  else//* show an error alert 
   {
     toast.current.show({
       severity: "error",
@@ -579,16 +593,6 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
   }
  }
 
-  // console.log(currentUser);
-
-  // useEffect(() => {
-  //   console.log("User  : ",currentUser)
-  //   setUser(currentUser);
-
-  //   // setTransactions(props.transactions);
-
-  //   // console.log("logs Info",props.transactions);
-  // }, []);
 
   return (
     <>

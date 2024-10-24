@@ -4,10 +4,27 @@ import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
 import dayjs from "dayjs";
 import { formatDatetime } from "../JobAssign/helper";
 
+/**
+ * RowExpansionTemplate is a functional component that renders a comparison
+ * between old and new user details. It displays various user attributes 
+ * such as User ID, User Name, Phone, Group, Department, and more in a 
+ * structured format using Material-UI Grid and Typography components.
+ * 
+ * The component receives a `data` object as a prop, containing `userDetails`
+ * and `newUserDetails`, which represent old and new user data respectively.
+ * 
+ * Each user detail is displayed in two sections: "OLD DATA" and "NEW DATA",
+ * with a side-by-side comparison of attributes. The component also uses 
+ * `LogButtonDashboard` and `Tag` components for displaying certain fields 
+ * like group names, admin status, and more.
+ * 
+ * @param {object} props - The component props.
+ * @returns {JSX.Element} The rendered component.
+ */
 const RowExpansionTemplate = ({data}) => {
-    console.log("Current Transaction Data:", data);
+// console.log("Current Transaction Data:", data);
     const oldData = data.userDetails;
-    console.log("Old Transaction : ", oldData);
+// console.log("Old Transaction : ", oldData);
     const newData = data.newUserDetails;
 
     return (

@@ -1,67 +1,73 @@
-import { useState, useEffect, useRef } from "react";
-import "../Admin/css/Admin.css";
-import AdminButton from "../components/shared/tag/AdminButton";
-import ActiveStatus from "../components/shared/tag/ActiveStatus";
-import ChangePassword from "../Admin/ChangePassword";
-import { Button } from "primereact/button";
-import AddUserDialog from "../Admin/AddUserDialog";
-import UserDashboard from "../Admin/UserDashboard";
-import LogButton from "../Admin/LogButton";
-import { Toast } from "primereact/toast";
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
-import CurrentUserStatus from "../Admin/CurrentUserStatus";
-import { Tag } from "primereact/tag";
-import MyContext from "../taskmaster/MyContext";
-import { styled, useTheme } from "@mui/material/styles";
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
+// MUI Icons
+import PersonAddIcon from '@mui/icons-material/PersonAdd'; // Icon used for adding a person
+
+// MUI Components
 import {
-  AppBar,
-  Avatar,
-  Badge,
-  BottomNavigation,
-  BottomNavigationAction,
-  Box,
-  Card,
-  Chip,
-  Container,
-  Fab,
-  Grid,
-  IconButton,
-  Tab,
-  Typography,
-  useMediaQuery,
+  AppBar, // Top navigation bar component
+  Avatar, // Component for displaying user images or initials
+  Badge, // Component for displaying a badge with a count or status
+  BottomNavigation, // Bottom navigation component for mobile interfaces
+  BottomNavigationAction, // Actions within BottomNavigation component
+  Card, // Container component for displaying content in a card layout
+  Chip, // Component for displaying small blocks of text or filters
+  Container, // Wrapper for content with margin/padding
+  Fab, // Floating action button for primary actions
+  IconButton, // Button component for icons
+  Tab, // Tab component for navigation
+  Typography, // Text component for various text elements
+  useMediaQuery // Hook to apply styles based on screen size/media queries
 } from "@mui/material";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-} from "@mui/material";
-import { Checkbox } from "@mui/material";
-import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
-//Icon
-import AddIcon from "@mui/icons-material/Add";
-import { Skeleton } from "primereact/skeleton";
-import EllipsisText from "../Dashboard/EllipsisText";
+import { styled, useTheme } from "@mui/material/styles"; // Styling and theming for MUI components
 
+// PrimeReact Components
+import { Button } from "primereact/button"; // Button component from PrimeReact
+import { Column } from "primereact/column"; // Column component used in DataTable
+import { DataTable } from "primereact/datatable"; // Table component for displaying data
+import { Toast } from "primereact/toast"; // Toast component for displaying notifications
+
+import { useEffect, useRef, useState } from "react"; // React hooks for component lifecycle and state management
+
+import "../Admin/css/Admin.css"; // CSS file for admin-specific styles
+
+import AdminButton from "../components/shared/tag/AdminButton"; // Custom admin button component
+
+// MUI Tooltip
+import Tooltip, { tooltipClasses } from "@mui/material/Tooltip"; // Tooltip component for displaying info on hover
+
+// PrimeReact ProgressBar
+import { ProgressBar } from "primereact/progressbar"; // Progress bar component for displaying task progress
+
+import { useNavigate } from "react-router-dom"; // React Router hook for programmatic navigation
+
+// Helper functions for authentication
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
-import { useNavigate } from "react-router-dom";
-import { ProgressBar } from "primereact/progressbar";
 
-import { Dialog } from "primereact/dialog";
-import { FloatLabel } from "primereact/floatlabel";
-import { Password } from "primereact/password";
-import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
-import dayjs from "dayjs";
-import { InputText } from "primereact/inputtext";
-import { changeUserPassword, fetchAllUsers, getTransactionsDataByUserId } from "./UsermoduleApi";
+// MUI Tab components
+import { TabContext, TabList } from "@mui/lab"; // Tab components from Material UI Lab for handling tabbed navigation
+
+import dayjs from "dayjs"; // Day.js library for date manipulation
+
+// PrimeReact Dialog
+import { Dialog } from "primereact/dialog"; // Dialog component for modals or popups
+
+// PrimeReact FloatLabel
+import { FloatLabel } from "primereact/floatlabel"; // Floating label component for inputs
+
+// PrimeReact InputText
+import { InputText } from "primereact/inputtext"; // Input component for text fields
+
+// PrimeReact Password
+import { Password } from "primereact/password"; // Input component for password fields
+
+import { formatDatetime } from "../JobAssign/helper"; // Custom helper function for formatting dates
+
+// Component for expanding rows in a table
 import RowExpansionTemplate from "./RowExpansionTemplate";
-import { TabContext, TabList } from "@mui/lab";
-import CircleIcon from '@mui/icons-material/Circle';
-import { formatDatetime } from "../JobAssign/helper";
+
+// API functions for user management
+import { changeUserPassword, fetchAllUsers, getTransactionsDataByUserId } from "./UsermoduleApi";
+
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -83,74 +89,60 @@ import { formatDatetime } from "../JobAssign/helper";
 //   },
 // }));
 
+
 export default function UserOverview() {
-  const [rows, setRows] = useState([]);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  // let [visible, setVisible] = useState(false);
-  // let [dashBoardVisible, setDashBoardVisible] = useState(false);
-  // let [selectedUser, setSelectedUser] = useState({});
-  // let [transactions, setTransactions] = useState([]);
-  // let [logDialogVisibile, setLogDialogVisible] = useState(false);
-  // let [allGroups, setAllGroups] = useState([]);
-  // let [groupsByUserId, setGroupsByUserId] = useState();
-  // let [allDepartments, setAllDepartments] = useState([]);
-  const [loader, setLoader] = useState();
-  const toast = useRef(null);
-  // const [groupAdded, setGroupAdded] = useState(false);
-  // const [departmentAdded, setDepartmentAdded] = useState(false);
-  // const [allOp360Pages, setAllOp360Pages] = useState([]);
-  // const [allG360Pages, setAllG360Pages] = useState([]);
-  // const [userUpdated, setUserUpdated] = useState(false);
-
-  const newColors = ["#ff6f00", "#0097a7"];
-  // const [rowSelectionMode, setRowSelectionMode] = useState("single");
-
+  const [rows, setRows] = useState([]); // State to hold table rows data which is responsible for showing the count
+  const theme = useTheme(); // Accesses the current theme object
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Checks if the current screen size is mobile
+  const [loader, setLoader] = useState(); // State to control loader visibility
+  const toast = useRef(null); // Reference to Toast component for notifications
+  
+  const newColors = ["#ff6f00", "#0097a7"]; // Array of custom colors for UI elements
+  // const [rowSelectionMode, setRowSelectionMode] = useState("single"); // (Commented out) State to control row selection mode
+  
   //added by Suraj
-  const navigate = useNavigate();
-
-  // useEffect(() => {
-  //   if (logDialogVisibile) setRowSelectionMode("none");
-  //   else setRowSelectionMode("single");
-  // }, [logDialogVisibile]);
-
-  // let clickedCellUser = {};
-
-  // const usersDataUrl = "http://localhost:8082/usermodule/allusersbytenantid";
-
-  // const getTransactionsByUserId =
-  //   "http://localhost:8082/usermodule/gettransactionbyuseridandtenantid?userId=";
-
-  // const [changePasswordDialog,setChangePaswordDialog]=useState(false)
-  const [changePassowordDialogvisible, setChangePassowordDialogVisible] =
-    useState(false);
+  const navigate = useNavigate(); // Hook for navigation using react-router-dom
+  
+  const [changePassowordDialogvisible, setChangePassowordDialogVisible] = useState(false); // State to control visibility of change password dialog
   const [changePasswordData, setChangePasswordData] = useState({
-    userData: {},
-    passwordData: "",
-    confirmPasswordData: "",
+    userData: {}, // Object to hold user data for changing password
+    passwordData: "", // Field for new password input
+    confirmPasswordData: "", // Field for confirming new password
   });
-  // const [changePasswordDialogData,setChangePasswordDialogData]=useState({})
-  const [transactionsDialog, setTransactionsDialog] = useState(false);
-  const [transactionsDialogData, setTransactionsDialogData] = useState({});
-  const [expandedRows, setExpandedRows] = useState(null);
-  const [globalFilter, setGlobalFilter] = useState(null);
-
-  const [filteredRows,setFilteredRows]=useState([]);
-  const [currentTab,setCurrentTab]=useState("1");
+  // const [changePasswordDialogData,setChangePasswordDialogData]=useState({}) // (Commented out) State to hold dialog data for password change
+  
+  const [transactionsDialog, setTransactionsDialog] = useState(false); // State to control visibility of transactions dialog
+  const [transactionsDialogData, setTransactionsDialogData] = useState({}); // State to hold data for displaying in the transactions dialog
+  const [expandedRows, setExpandedRows] = useState(null); // State to control expanded rows in the DataTable
+  const [globalFilter, setGlobalFilter] = useState(null); // State for global filter input value for table search
+  
+  const [filteredRows, setFilteredRows] = useState([]); // State to hold filtered rows data i.e active and inactive users
+  const [currentTab, setCurrentTab] = useState("1"); // State to control the currently active tab
+  
   const env_userId = process.env.REACT_APP_USERID;
 
   useEffect(() => {
+/**
+ * Asynchronously fetches all users and updates the state with modified user data.
+ * - Displays a loading indicator while fetching data.
+ * - Retrieves the current user's ID from session storage.
+ * - Fetches user data using the `fetchAllUsers` API function.
+ * - Displays an error toast if fetching fails.
+ * - Modifies the fetched user data to include avatar background colors.
+ * - Filters and sets active users to the table's state.
+ * - Stops the loading indicator once data processing is complete.
+ */
     const fetchData = async () => {
       setLoader(true);
 
-      const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
+      // const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
       const responseData = await fetchAllUsers();
-      if (!responseData) {
+      if (!responseData) {//* if the response is not achieved then show the user an alert
         toast.current.show({ severity: "error", summary: "Error", life: 3000 });
         setLoader(false);
         return;
       }
-      const modifiedPayload = responseData.map((row, idx) => {
+      const modifiedPayload = responseData.map((row, idx) => { //* adding colors based on odd - even row
         row = { ...row, avatarBgColor: newColors[idx % 2] };
         return row;
       });
@@ -158,426 +150,53 @@ export default function UserOverview() {
       console.log("Modified Rows : ", modifiedPayload);
       setRows(modifiedPayload);
       const activeUsers=modifiedPayload.filter(user=>user.active)
-      setFilteredRows(activeUsers)
+      setFilteredRows(activeUsers)//* because initial tab is 1 i.e activeUsers
       // console.log("userDate", responseData);
       setLoader(false);
 
-      // const options = {
-      //   method: "GET",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //     Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      //   },
-      // };
-
-      // await fetch(
-      //   usersDataUrl + "/" + decryptTokenId(sessionStorage.getItem("tenantId")),
-      //   options
-      // )
-      //   .then((resp) => resp.json())
-      //   .then((data) => {
-      //     let userDataPayload = data;
-      //     // console.log("userDataPayload", userDataPayload);
-      //     // data.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
-      //     let modifiedPayload = userDataPayload.map((row, idx) => {
-      //       row = { ...row, avatarBgColor: newColors[idx % 2] };
-      //       return row;
-      //     });
-
-      //     setRows(modifiedPayload);
-      //     console.log("userDate", userDataPayload);
-      //     setLoader(false);
-      //   });
+  
     };
     extendTokenExpiration();
     fetchData();
   }, []);
 
-  // console.log("modified", rows);
 
-  // useEffect(() => {
-  //   const fetchTransactions = async (user) => {
-  //     user = selectedUser;
 
-  //     const options = {
-  //       method: "GET",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //     };
 
-  //     await fetch(
-  //       getTransactionsByUserId +
-  //         user.userId +
-  //         "&tenantId=" +
-  //         decryptTokenId(sessionStorage.getItem("tenantId")),
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         setTransactions(data);
-
-  //         console.log("transactions", transactions);
-  //       });
-  //   };
-
-  //   fetchTransactions();
-  // }, [selectedUser]);
-
-  // based on if it's a newly added group, it will fetch all group details
-
-  // useEffect(() => {
-  //   const fetchAllGroups = async () => {
-  //     const options = {
-  //       method: "GET",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //     };
-
-  //     await fetch(
-  //       "http://localhost:8082/usermodule/getallgroupdetails/" +
-  //         decryptTokenId(sessionStorage.getItem("tenantId")),
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         setAllGroups(data);
-
-  //         console.log("userGroups", allGroups);
-  //       });
-  //   };
-
-  //   fetchAllGroups();
-  // }, [groupAdded]);
-
-  // based on selected user it will get the user details
-  // useEffect(() => {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //     },
-  //   };
-
-  //   const fetchGroupNamesByUserId = async () => {
-  //     await fetch(
-  //       "http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=" +
-  //         selectedUser.userId +
-  //         "&tenantId=" +
-  //         decryptTokenId(sessionStorage.getItem("tenantId")),
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then(
-  //         (data) => {
-  //           console.log(data.status_code);
-
-  //           setGroupsByUserId(data);
-  //         },
-  //         () => console.log(groupsByUserId)
-  //       );
-  //   };
-
-  //   fetchGroupNamesByUserId();
-  // }, [selectedUser]);
-
-  // useEffect(() => {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //     },
-  //   };
-
-  //   const fetchAllDepartments = async () => {
-  //     await fetch(
-  //       "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/" +
-  //         decryptTokenId(sessionStorage.getItem("tenantId")),
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         setAllDepartments(data);
-
-  //         console.log(data);
-  //       });
-  //   };
-
-  //   fetchAllDepartments();
-  // }, [departmentAdded]);
-
-  // useEffect(() => {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //     },
-  //   };
-
-  //   const fetchAllWorkflowPageList = async () => {
-  //     await fetch(
-  //       "http://localhost:8082/usermodule/getallpagemap?tenantId=" +
-  //         decryptTokenId(sessionStorage.getItem("tenantId")),
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         console.log(data);
-
-  //         setAllOp360Pages(data.Op360);
-
-  //         setAllG360Pages(data.G360);
-  //       });
-  //   };
-
-  //   fetchAllWorkflowPageList();
-  // }, []);
-
-  // const groupAddedController = (data) => {
-  //   console.log(data.groupName);
-
-  //   data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
-
-  //   // data.phoneNumber = Number.parseInt(data.phoneNumber);
-
-  //   const addGroup = async () => {
-  //     const options = {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //       body: JSON.stringify(data),
-  //     };
-
-  //     await fetch("http://localhost:8082/usermodule/addgroup", options)
-  //       .then((resp) => resp.json())
-  //       .then((data) => console.log(data));
-  //   };
-
-  //   addGroup();
-
-  //   setGroupAdded(!groupAdded);
-  // };
-
-  // let [style, setStyle] = useState();
-
-  // const groupAddedController = (data) => {
-
-  //     // setGroupAdded(true);
-
-  //     // alert('group added');
-
-  //     // alert(data.groupName);
-  // }
-
-  // const deptAddedController = (data) => {
-  //   const addDepartment = async () => {
-  //     const options = {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //     };
-
-  //     await fetch(
-  //       "http://localhost:8082/usermodule/adddept?departmentId=" +
-  //         data.deptName +
-  //         "&departmentName=" +
-  //         data.deptName +
-  //         "&tenantId=" +
-  //         decryptTokenId(sessionStorage.getItem("tenantId")),
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => console.log(data));
-  //   };
-
-  //   addDepartment();
-
-  //   setDepartmentAdded(!departmentAdded);
-  // };
-
-  // const deptUpdateController = (oldName, newName) => {
-  //   const addDepartment = async () => {
-  //     const options = {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //     };
-
-  //     await fetch(
-  //       "http://localhost:8082/usermodule/updatedept?departmentId=" +
-  //         oldName.deptName +
-  //         "&departmentName=" +
-  //         newName.deptName +
-  //         "&tenantId=" +
-  //         decryptTokenId(sessionStorage.getItem("tenantId")),
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => console.log(data));
-  //   };
-
-  //   addDepartment();
-
-  //   setDepartmentAdded(!departmentAdded);
-  // };
-
-  // const handleAddUser = (data) => {
-  //   // delete data.values;
-
-  //   data.phone = Number.parseInt(data.phone);
-
-  //   let groups = [];
-
-  //   if (data.group) {
-  //     data.group.forEach((group) => {
-  //       groups.push(group.groupId);
-  //     });
-  //   }
-
-  //   data.group = groups;
-
-  //   //=====================TAKE USER INFO FROM SESSION=====================//
-  //   data.createdBy = sessionStorage.getItem("username");
-
-  //   data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
-
-  //   // data.createdBy = "info@greenwave.co.in";
-
-  //   let createdOn = new Date();
-
-  //   createdOn.setHours(createdOn.getHours() + 5);
-
-  //   createdOn.setMinutes(createdOn.getMinutes() + 30);
-
-  //   data.createdOn = createdOn.toISOString();
-
-  //   let modifiedOn = new Date();
-
-  //   modifiedOn.setHours(modifiedOn.getHours() + 5);
-
-  //   modifiedOn.setMinutes(modifiedOn.getMinutes() + 30);
-
-  //   data.modifiedOn = modifiedOn.toISOString();
-
-  //   let passwordExpiryDate = new Date();
-
-  //   passwordExpiryDate.setHours(passwordExpiryDate.getHours() + 5);
-
-  //   passwordExpiryDate.setMinutes(passwordExpiryDate.getMinutes() + 30);
-
-  //   passwordExpiryDate.setDate(
-  //     passwordExpiryDate.getDate() + data.passwordExpiryDuration
+  // const renderHeader = () => {
+  //   return (
+  //     <div
+  //       className="table-header"
+  //       style={{
+  //         display: "flex",
+  //         justifyContent: "space-between",
+  //         alignItems: "center",
+  //         margin: "0rem 0.8rem",
+  //       }}
+  //     >
+  //       {/* <h4 className="mx-0 my-1">Manage Asset Groups</h4> */}
+  //       <span className="p-input-icon-left">
+  //         <i className="pi pi-search" />
+  //         <InputText
+  //           type="search"
+  //           className="p-inputtext-sm"
+  //           onInput={(e) => setGlobalFilter(e.target.value)} //* for search operations in the current tab
+  //           placeholder="Keyword Search"
+  //         />
+  //       </span>
+  //     </div>
   //   );
-
-  //   data.passwordExpiryDate = passwordExpiryDate.toISOString();
-
-  //   console.log(data.passwordExpiryDate);
-
-  //   const addUser = async () => {
-  //     const options = {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //       body: JSON.stringify(data),
-  //     };
-
-  //     console.log(options.body);
-
-  //     await fetch("http://localhost:8082/usermodule/adduser", options)
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         console.log(data);
-  //       });
-  //   };
-
-  //   addUser();
-
-  //   setUserUpdated(!userUpdated);
   // };
 
-  // const handleUpdateUser = (data) => {
-  //   data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+  // const header = renderHeader();
 
-  //   const updateUser = async () => {
-  //     const options = {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //       body: JSON.stringify(data),
-  //     };
-
-  //     console.log(options.body);
-
-  //     await fetch("http://localhost:8082/usermodule/adduser", options)
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         data.status_code === 200
-  //           ? console.log(data)
-  //           : console.log(data.error);
-
-  //         console.log(data);
-  //       });
-  //   };
-
-  //   updateUser();
-
-  //   setDashBoardVisible(!dashBoardVisible);
-  //   setUserUpdated(!userUpdated);
-  // };
-
-  // let buttonStyle = {
-  //   position: "sticky",
-  //   fontSize: "2rem",
-  //   padding: 20,
-  //   bottom: 500,
-  //   left: 1900,
-  //   opacity: 90,
-  //   backgroundColor: "red",
-  // };
-
-  const renderHeader = () => {
-    return (
-      <div
-        className="table-header"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          margin: "0rem 0.8rem",
-        }}
-      >
-        {/* <h4 className="mx-0 my-1">Manage Asset Groups</h4> */}
-        <span className="p-input-icon-left">
-          <i className="pi pi-search" />
-          <InputText
-            type="search"
-            className="p-inputtext-sm"
-            onInput={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Keyword Search"
-          />
-        </span>
-      </div>
-    );
-  };
-
-  const header = renderHeader();
-
+/**
+ * Called when a user is unselected from the table.
+ * Displays a warning toast message indicating that a user has been unselected.
+ * The toast message displays the name of the unselected user.
+ * @param {object} event - The event object emitted by the DataTable component.
+ * @param {object} event.data - The data for the unselected user.
+ */
   const onRowUnselect = (event) => {
     toast.current.show({
       severity: "warn",
@@ -587,6 +206,14 @@ export default function UserOverview() {
     });
   };
 
+/**
+ * Called when a user is selected from the table.
+ * Displays an info toast message indicating that a user has been selected.
+ * The toast message displays the name of the selected user.
+ * Also navigates to the user details page with the selected user's data as state.
+ * @param {object} event - The event object emitted by the DataTable component.
+ * @param {object} event.data - The data for the selected user.
+ */
   const onRowSelect = (event) => {
     toast.current.show({
       severity: "info",
@@ -597,25 +224,16 @@ export default function UserOverview() {
     console.log("Current Event : ", event);
     navigate("/workflow/userDetails", { state: event.data });
 
-    // if (isLoginButtonClicked === false && isChangePasswordClicked === false) {
-    //   setDashBoardVisible(true);
-    // } else {
-    //   isLoginButtonClicked = false;
-    //   isChangePasswordClicked = false;
-    // }
-
-    // alert('ss');
-    // console.log(toast);
-
-    // console.log(event);
-
-    // alert(event.data.userName);
-
-    // alert(dashBoardVisible);
-
-    // setSelectedUser(event.data);
+    
   };
 
+/**
+ * Renders an admin button for a user row in the user overview table.
+ * If the user is a G360 admin, the button displays the text "G360 Admin".
+ * The button is displayed with a green background if the user is an admin, and gray otherwise.
+ * @param {object} rowData - The data for the user row.
+ * @returns {JSX.Element} The rendered admin button component.
+ */
   const renderAdminButton = (rowData) => {
     // console.log(rowData);
 
@@ -627,148 +245,7 @@ export default function UserOverview() {
     );
   };
 
-  // const renderStatusButton = (rowData) => {
-  //   return (
-  //     <ActiveStatus
-  //       text={rowData.active ? "Active" : "Inactive"}
-  //       status={rowData.active}
-  //     ></ActiveStatus>
-  //   );
-  // };
-
-  // const changePasswordClickHandler = () => {
-  //   isChangePasswordClicked = true;
-
-  //   setChangePassowordDialogVisible(true);
-  // };
-
-  // const onChangePasswordHideHandler = () => {
-  //   setChangePassowordDialogVisible(false);
-  // };
-
-  // const [passwordChanged, setPasswordChanged] = useState(false);
-
-  // const passwordChangeHandler = (data) => {
-  //   const changePassword = async () => {
-  //     // user.password = data.password;
-
-  //     console.log(data);
-
-  //     const options = {
-  //       method: "PUT",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //       },
-  //       body: JSON.stringify(data),
-  //     };
-
-  //     await fetch("http://localhost:8082/usermodule/changepassword", options)
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         console.log(data);
-
-  //         if (data.status_code === 200) toast.current.show({});
-  //       });
-  //   };
-
-  //   changePassword();
-
-  //   setPasswordChanged(true ? false : true);
-  // };
-
-  // const renderChangePassword = () => {
-  //   return (
-  //     // <ChangePassword
-  //     //   passwordChanged={passwordChanged}
-  //     //   user={selectedUser}
-  //     //   visible={changePassowordDialogvisible}
-  //     //   changePasswordClickHandler={changePasswordClickHandler}
-  //     //   hideHandler={onChangePasswordHideHandler}
-  //     //   passwordChangeHandler={passwordChangeHandler}
-  //     // ></ChangePassword>
-  //     <Button>
-  //       Change Password
-  //     </Button>
-  //   );
-  // };
-
-  // const userNameWithAvater = () => {
-  //   return (
-  //     <>
-  //       <p>{userName}</p>
-  //     </>
-  //   );
-  // };
-
-  let isLoginButtonClicked = false;
-  let isChangePasswordClicked = false;
-
-  // const onLogButtonHandler = (event) => {
-  //   // setDashBoardVisible(false);
-
-  //   setLogDialogVisible(true);
-
-  //   // alert(selectedUser.userID);
-
-  //   console.log(event);
-
-  //   isLoginButtonClicked = true;
-  // };
-
-  // const onLogbookHideHandler = () => {
-  //   setLogDialogVisible(false);
-  // };
-
-  // useEffect(() => {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //     },
-  //   };
-
-  //   const fetchTransactions = async () => {
-  //     await fetch(
-  //       "http://localhost:8082/usermodule/gettransactionbyuserid?userId=" +
-  //         selectedUser.userId,
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         console.log(data);
-
-  //         transactions = [...data];
-
-  //         setTransactions(data);
-
-  //         // console.log(data);
-
-  //         // console.log(transactions);
-  //       });
-  //   };
-
-  //   fetchTransactions();
-  // }, [selectedUser]);
-
-  // const renderLogButton = (rowData) => {
-  //   const fetchTransactionsByUserId = async () => {};
-
-  //   fetchTransactionsByUserId();
-
-  //   console.log(transactions);
-
-  //   return (
-  //     <LogButton
-  //       trData={transactions}
-  //       onClickHandler={onLogButtonHandler}
-  //       isClicked={isLoginButtonClicked}
-  //       onHideHandler={onLogbookHideHandler}
-  //       visible={logDialogVisibile}
-  //     ></LogButton>
-  //   );
-  // };
+ 
 
   //*For  Logs of the user i.e transactionData
   const renderTransactionLogButton = (rowData) => {
@@ -783,6 +260,14 @@ export default function UserOverview() {
     );
   };
 
+/**
+ * Handles the click event for the "Log" button in the user overview table.
+ * Retrieves the transactions data for the selected user using the `getTransactionsDataByUserId` API function.
+ * Formats the transaction data to include the timestamp in the "D MMM YY h:mm A" format.
+ * Sets the `transactionsDialogData` state with the formatted transactions data.
+ * Sets the `transactionsDialog` state to true, which opens the transactions dialog.
+ * @param {object} rowData - The data for the selected user row.
+ */
   const handleTransactions = async (rowData) => {
     console.log(rowData); // This will log the entire row data related to the button
     const userTransactions = await getTransactionsDataByUserId(rowData.userID);
@@ -793,7 +278,7 @@ export default function UserOverview() {
         return {
           ...transaction,
           // timestamp: dayjs(transaction.timestamp).format("D MMM YY h:mm A"), // Formats the timestamp to AM/PM
-          timestamp: formatDatetime(dayjs(transaction.timestamp)),
+          timestamp: formatDatetime(dayjs(transaction.timestamp)),//* modifying the datetime stamp tp make it more readable
         };
       });
 
@@ -803,473 +288,14 @@ export default function UserOverview() {
     }
   };
 
-  // const rowExpansionTemplate = (data) => {
-  //   console.log("Current Transaction Data:", data);
-  //   const oldData = data.userDetails;
-  //   console.log("Old Transaction : ", oldData);
-  //   const newData = data.newUserDetails;
 
-  //   return (
-  //     <div>
-  //       <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
-  //         <Grid
-  //           container
-  //           sx={{
-  //             justifyContent: "center",
-  //             padding: "0.7rem 1rem",
-  //             borderBottom: "1px solid #eeeeee",
-  //             background: "#e0e0e0",
-  //           }}
-  //           item
-  //           xs={12}
-  //         >
-  //           <Typography sx={{ fontWeight: "700" }}>OLD DATA</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>User ID</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>{oldData.userID}</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>User Name</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>{oldData.userName}</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Phone</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography> {oldData.phone}</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Group</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <>
-  //             {" "}
-  //             {oldData.group
-  //               ? oldData.group.map((gr) => (
-  //                   <Tag
-  //                     style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
-  //                     rounded
-  //                     value={gr.groupName}
-  //                   ></Tag>
-  //                 ))
-  //               : ""}
-  //           </>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Department</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {oldData?.department?.deptName}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>WorkFlow Home Page</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {oldData.workFlowHomePage}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>G360 Admin</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <LogButtonDashboard
-  //             text={oldData.g360Admin === true ? "Yes" : "No"}
-  //             adminStatus={oldData.g360Admin}
-  //           ></LogButtonDashboard>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Active</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <LogButtonDashboard
-  //             text={oldData.active === true ? "Yes" : "No"}
-  //             adminStatus={oldData.active}
-  //           ></LogButtonDashboard>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Modified On</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {dayjs(oldData?.modifiedOn).isValid() ? dayjs(oldData.modifiedOn).format("D MMM YY h:mm A") : ""}
-
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Modified By</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {oldData.modifiedBy}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Password Required For First Login</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <LogButtonDashboard
-  //             text={oldData.firstLoginRequired === true ? "Yes" : "No"}
-  //             adminStatus={oldData.firstLoginRequired}
-  //           ></LogButtonDashboard>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Password Duration</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {oldData.passwordExpiryDuration}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Alloted pages</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {oldData.allotedPages
-  //             ? oldData.allotedPages.map((page) => (
-  //                 <Tag
-  //                   rounded
-  //                   severity="success"
-  //                   style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
-  //                   value={page.aliasName}
-  //                 ></Tag>
-  //               ))
-  //             : ""}
-  //         </Grid>
-  //       </Grid>
-
-  //       <br />
-  //       <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
-  //         <Grid
-  //           item
-  //           xs={12}
-  //           container
-  //           sx={{
-  //             justifyContent: "center",
-  //             padding: "0.7rem 1rem",
-  //             borderBottom: "1px solid #eeeeee",
-  //             background: "#e0e0e0",
-  //           }}
-  //         >
-  //           <Typography sx={{ fontWeight: "bold" }}>NEW DATA</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>User ID</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>{newData.userID}</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>User Name</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>{newData.userName}</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Phone</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography> {newData.phone}</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Group</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <>
-  //             {" "}
-  //             {newData.group
-  //               ? newData.group.map((gr) => (
-  //                   <Tag
-  //                     style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
-  //                     rounded
-  //                     value={gr.groupName}
-  //                   ></Tag>
-  //                 ))
-  //               : ""}
-  //           </>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Department</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {newData?.department?.deptName}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>WorkFlow Home Page</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {newData.workFlowHomePage}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>G360 Admin</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <LogButtonDashboard
-  //             text={newData.g360Admin === true ? "Yes" : "No"}
-  //             adminStatus={newData.g360Admin}
-  //           ></LogButtonDashboard>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Active</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <LogButtonDashboard
-  //             text={newData.active === true ? "Yes" : "No"}
-  //             adminStatus={newData.active}
-  //           ></LogButtonDashboard>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Modified On</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {dayjs(newData?.modifiedOn).isValid() ? dayjs(newData.modifiedOn).format("D MMM YY h:mm A") : ""}
-
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Modified By</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {newData.modifiedBy}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Password Required For First Login</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <LogButtonDashboard
-  //             text={newData.firstLoginRequired === true ? "Yes" : "No"}
-  //             adminStatus={newData.firstLoginRequired}
-  //           ></LogButtonDashboard>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Password Duration</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {newData.passwordExpiryDuration}
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           <Typography>Alloted pages</Typography>
-  //         </Grid>
-  //         <Grid
-  //           sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
-  //           item
-  //           xs={6}
-  //         >
-  //           {newData.allotedPages
-  //             ? newData.allotedPages.map((page) => (
-  //                 <Tag
-  //                   rounded
-  //                   severity="success"
-  //                   style={{ marginRight: "0.5rem", marginBottom: "0.5rem" }}
-  //                   value={page.aliasName}
-  //                 ></Tag>
-  //               ))
-  //             : ""}
-  //         </Grid>
-  //       </Grid>
-  //     </div>
-  //   );
-  // };
+/**
+ * A template function for the row expansion in the user overview table.
+ * The function takes in the data for the row and returns a RowExpansionTemplate component with the data.
+ * This template is used by the DataTable component to render the expanded rows.
+ * @param {object} data - The data for the row.
+ * @returns A RowExpansionTemplate component with the data.
+ */
   const rowExpansionTemplate = (data) => {
     return (
       <RowExpansionTemplate data={data} />
@@ -1277,9 +303,9 @@ export default function UserOverview() {
   };
   
 
-  const allowExpansion = (rowData) => {
-    return rowData.orders?.length > 0;
-  };
+  // const allowExpansion = (rowData) => {
+  //   return rowData.orders?.length > 0;
+  // };
 
   //*for change password
   const renderChangePassword = (rowData) => {
@@ -1289,23 +315,39 @@ export default function UserOverview() {
         // label="Change Password"
         icon="pi pi-key" // Add the PrimeIcon for a lock
         severity="warning"
-        onClick={() => changePasswordClickHandler(rowData)} // Handle the click event
+        onClick={() => changePasswordClickHandler(rowData)} // Handle the click event and holding the userdata of the selected row(user)
         // className="p-button-primary" // Optional: Add your desired button style
       />
     );
   };
+/**
+ * Handles the click event for changing a user's password.
+ * Logs the event and updates the state with the user's data
+ * for whom the password change is initiated. Opens the change
+ * password dialog to allow the user to input the new password.
+ * @param {object} rowData - The data of the user whose password is to be changed.
+ */
   const changePasswordClickHandler = (rowData) => {
     console.log("change password clicked : ", rowData);
     setChangePasswordData({ ...changePasswordData, userData: rowData });
     setChangePassowordDialogVisible(true);
   };
 
+/**
+ * Handles the submission of the change password form.
+ * Checks if the password and confirm password fields are filled and match.
+ * If the form is valid, calls the changeUserPassword API with the updated user data.
+ * Shows a toast message based on the response of the API call.
+ * If the password change is successful, updates the state with the new user data.
+ * Closes the change password dialog.
+ * @returns {Promise<void>}
+ */
   const handlePasswordChange = async () => {
     console.log("handlePasswordChange() called : ", changePasswordData);
     if (
       changePasswordData.passwordData === "" ||
       changePasswordData.confirmPasswordData === ""
-    ) {
+    ) {//* if any of the fields is empty thrown an alert
       toast.current.show({
         severity: "error",
         summary: "Error",
@@ -1316,7 +358,7 @@ export default function UserOverview() {
     }
     if (
       changePasswordData.passwordData !== changePasswordData.confirmPasswordData
-    ) {
+    ) {//* if the passoword and confirmPassword is not same give an alert to the user
       toast.current.show({
         severity: "error",
         summary: "Error",
@@ -1325,14 +367,14 @@ export default function UserOverview() {
       });
       return;
     }
-    const updatedpassword = changePasswordData.passwordData;
+    const updatedpassword = changePasswordData.passwordData;//* fetch the passwordData
     const updatedUser = {
       ...changePasswordData.userData,
       password: updatedpassword,
     };
-    console.log("Final Updated User : ", updatedUser);
+    console.log("Final Updated User : ", updatedUser);//* creating the user object to push into the database
     const userData = await changeUserPassword(updatedUser);
-    if (userData) {
+    if (userData) {//* if the password is changed successfully show a success alert and close the dialog and reset the changePassword field
       toast.current.show({
         severity: "success",
         summary: "Success",
@@ -1345,68 +387,73 @@ export default function UserOverview() {
         passwordData: "",
         confirmPasswordData: "",
       });
-    } else {
+    } else {//* if error occurs show error alert
       toast.current.show({ severity: "error", summary: "Error", life: 3000 });
     }
   };
 
+
+//this is responsible for showing the groups in tooltip
   const renderGroups = (rowData) => {
     const groups = rowData?.group[0]?.groupName;
-    const fullGroupDate = rowData.group?.map((group) => group.groupName);
-    let groupsStr = fullGroupDate.join(",");
-    let groupArray = fullGroupDate.length;
-    console.log(`arrayLength${groupArray}`);
+    const fullGroupData = rowData.group?.map((group) => group.groupName);//*fetching the groupName
+    let groupsStr = fullGroupData.join(",");//* concatinating it with ','
+    let groupArray = fullGroupData.length;
+    // console.log(`arrayLength${groupArray}`);
     return (
       <>
         <Tooltip
-          title={groupsStr}
-          slotProps={{
-            popper: {
-              sx: {
-                [`&.${tooltipClasses.popper}[data-popper-placement*="bottom"] .${tooltipClasses.tooltip}`]:
-                  {
-                    marginTop: "0px",
-                  },
-                [`&.${tooltipClasses.popper}[data-popper-placement*="top"] .${tooltipClasses.tooltip}`]:
-                  {
-                    marginBottom: "0px",
-                  },
-                [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
-                  {
-                    marginLeft: "0px",
-                  },
-                [`&.${tooltipClasses.popper}[data-popper-placement*="left"] .${tooltipClasses.tooltip}`]:
-                  {
-                    marginRight: "0px",
-                  },
-              },
-            },
+          title={groupsStr} // Tooltip title is set to the value of groupsStr
+          slotProps={{ // Defining custom slot properties for Tooltip
+          popper: {
+      sx: { // Custom styling for the popper element based on its placement
+        [`&.${tooltipClasses.popper}[data-popper-placement*="bottom"] .${tooltipClasses.tooltip}`]:
+          {
+            marginTop: "0px", // Removes top margin when the tooltip is placed at the bottom
+          },
+        [`&.${tooltipClasses.popper}[data-popper-placement*="top"] .${tooltipClasses.tooltip}`]:
+          {
+            marginBottom: "0px", // Removes bottom margin when the tooltip is placed at the top
+          },
+        [`&.${tooltipClasses.popper}[data-popper-placement*="right"] .${tooltipClasses.tooltip}`]:
+          {
+            marginLeft: "0px", // Removes left margin when the tooltip is placed on the right
+          },
+        [`&.${tooltipClasses.popper}[data-popper-placement*="left"] .${tooltipClasses.tooltip}`]:
+          {
+            marginRight: "0px", // Removes right margin when the tooltip is placed on the left
+          },
+      },
+    },
+  }}
+  placement="right" // Sets the tooltip placement to the right of the element
+>
+  {groupArray > 1 ? ( // Checks if the groupArray has more than one element
+    <div>
+      <IconButton sx={{ padding: 0 }}> {/* IconButton with no padding */}
+        <Badge
+          anchorOrigin={{
+            vertical: "top", // Badge is anchored at the top-right corner
+            horizontal: "right",
           }}
-          placement="right"
+          badgeContent={groupArray} // Sets the badge content to the groupArray value
+          color="secondary" // Badge color is set to secondary
         >
-          {groupArray > 1 ? (
-            <div>
-              <IconButton sx={{ padding: 0 }}>
-                <Badge
-                  anchorOrigin={{
-                    vertical: "top",
-                    horizontal: "right",
-                  }}
-                  badgeContent={groupArray}
-                  color="secondary"
-                >
-                  <Chip label={groups} />
-                </Badge>
-              </IconButton>
-            </div>
-          ) : (
-            <Chip label={groups} />
-          )}
+          <Chip label={groups} /> {/* Displays the groups label inside a Chip component */}
+        </Badge>
+      </IconButton>
+    </div>
+  ) : (
+    <Chip label={groups} /> // If groupArray is 1 or less, just displays a Chip with groups label
+  )}
         </Tooltip>
+
       </>
     );
   };
 
+
+  
   const StyledBadge = styled(Badge)(({ theme, active }) => ({
     "& .MuiBadge-badge": {
       backgroundColor: active ? "#059212" : "red",
@@ -1426,6 +473,15 @@ export default function UserOverview() {
     },
   }));
 
+/**
+ * Converts a full name into initials.
+ * 
+ * @param {string} name - The full name to be converted.
+ * @returns {string} - The initials of the given name. If the name contains two 
+ * or more parts, returns the first character of the first two parts. If it 
+ * contains only one part, returns the first character of that part. Returns an 
+ * empty string for an empty or invalid name.
+ */
   const convertToInitials = (name) => {
     const parts = name.split(" ");
     if (parts.length >= 2) {
@@ -1439,6 +495,18 @@ export default function UserOverview() {
     }
   };
 
+/**
+ * Renders the user information section for a given row of data.
+ * This section includes a tooltip with a styled badge, an avatar
+ * displaying the user's initials, and the user's name with an admin
+ * button if applicable.
+ *
+ * @param {object} rowData - The data for the user row, including:
+ *   - {boolean} active - Indicates if the user is active.
+ *   - {string} userName - The name of the user.
+ *   - {string} avatarBgColor - The background color for the user's avatar.
+ * @returns {JSX.Element} The rendered user information component.
+ */
   const userInfo = (rowData) => {
     const backgroundColor = newColors[0];
     console.log(`checkColor ${backgroundColor}`);
@@ -1473,6 +541,7 @@ export default function UserOverview() {
                     height: 32,
                   }}
                 >
+                  {/* calling the convertToInitials() with the username to format it in the badge (refer convertToInitials() function) */}
                   {convertToInitials(rowData.userName)}
                 </Avatar>
               </StyledBadge>
@@ -1480,6 +549,7 @@ export default function UserOverview() {
           </>
           <div style={{ display: "grid", justifyItems: "start" }}>
             <Typography sx={{fontSize:"0.9rem"}}>{rowData.userName}</Typography>
+            {/* if the user is a G360 Admin render that data here */}
             {renderAdminButton(rowData)}
           </div>
         </div>
@@ -1488,14 +558,17 @@ export default function UserOverview() {
   };
 
 
+
+
+// if the tab is changed to inactive users then fetch the users who are inactive same for active users tab
   const handleTabChange=(event,newValue)=>
   {
     console.log('handleTabChange')
-    setLoader(true)
+    setLoader(true)//showing the loader while the data is getting processed
     if(newValue=== "2")
     {
       console.log("Current Tab is Inactive Users")
-      const inactiveUsers=rows.filter(user=>!user.active)
+      const inactiveUsers=rows.filter(user=>!user.active)//filtering inactive users
       setFilteredRows(inactiveUsers)
       setCurrentTab(newValue)
       setLoader(false)
@@ -1503,7 +576,7 @@ export default function UserOverview() {
     }
 
     
-    const activeUsers=rows.filter(user=>user.active)
+    const activeUsers=rows.filter(user=>user.active)//* filtering active users
     setFilteredRows(activeUsers)
     setCurrentTab(newValue)
     setLoader(false)

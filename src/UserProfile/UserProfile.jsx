@@ -1,49 +1,32 @@
-import React from 'react'
-import { Dialog } from "primereact/dialog";
-import { useEffect, useRef, useState } from "react";
-import UserDetails from "./UserDetails";
-//import PasswordChangeForm from "./PasswordChange"
-import { InputText } from "primereact/inputtext";
-import { Button } from "primereact/button";
+import React, { useEffect, useRef, useState } from 'react'; // Importing React along with useEffect, useRef, and useState hooks
+import UserDetails from "./UserDetails"; // Importing UserDetails component
+//import PasswordChangeForm from "./PasswordChange" // (Commented out) Potential import for password change form
+import { Button } from "primereact/button"; // Importing Button component from PrimeReact
 
-import { Box, Card, Container, Tab, Tabs } from "@mui/material";
+import { Box, Card, Container, Tab, Tabs } from "@mui/material"; // Importing various MUI components like Box, Card, Container, Tab, and Tabs
 //icon
-import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
-import LockResetIcon from "@mui/icons-material/LockReset";
-import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
-import { Password } from "primereact/password";
-import { Toast } from "primereact/toast";
-import { Message } from "primereact/message";
-import { useNavigate } from "react-router-dom";
-import { decryptTokenId } from "../helper/AuthService";
-import { changeUserPassword, checkOldPassword, getTenantID, getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
-import { createUser, getCurrentUser } from "../UserModuleUpdated/helper";
-import { FloatLabel } from "primereact/floatlabel";
-import { TabContext, TabPanel } from '@mui/lab';
+import LockResetIcon from "@mui/icons-material/LockReset"; // Importing LockReset icon from MUI
+import ManageAccountsIcon from "@mui/icons-material/ManageAccounts"; // Importing ManageAccounts icon from MUI
+import { TabContext, TabPanel } from '@mui/lab'; // Importing TabContext and TabPanel components from MUI's Lab package
+import { Password } from "primereact/password"; // Importing Password component from PrimeReact for password input
+import { Toast } from "primereact/toast"; // Importing Toast component from PrimeReact for showing notifications
+import { useNavigate } from "react-router-dom"; // Importing useNavigate hook from React Router to programmatically navigate between pages
+import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user details
+import { changeUserPassword, checkOldPassword, getTenantID, getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions for changing user password, checking old password, getting tenant ID, and fetching user details by user ID
+
 
 
 export default function UserProfile() {
-  const [currentUser, setCurrentUser] = useState({});
-  // const [content, setContent] = useState();
-  // const [transactions, setTransactions] = useState([]);
-  // let [password, setPassword] = useState("");
-  const toast = useRef(null);
+  const [currentUser, setCurrentUser] = useState({}); // State to hold the current user's details, initialized as an empty object
+const toast = useRef(null); // useRef to reference the Toast component for displaying notifications
 
-  // const [userId, setUserId] = useState(sessionStorage.getItem("username"));
-  const [value, setValue] = useState("1");
-  const [userPassword,setUserPassword]=useState({oldPassword:"",newPassword:"",confirmPassword:""});
-  const [oldPswdVerified,setOldPswdVerified]=useState(false)
+// const [userId, setUserId] = useState(sessionStorage.getItem("username")); // (Commented out) Potential state for storing the user ID from session storage
+const [value, setValue] = useState("1"); // State to manage the current tab value, defaulting to the first tab
+const [userPassword, setUserPassword] = useState({ oldPassword: "", newPassword: "", confirmPassword: "" }); // State to manage the user's password, containing fields for old, new, and confirmed passwords
+const [oldPswdVerified, setOldPswdVerified] = useState(false); // State to track whether the old password has been verified, initialized as false
 
-  const navigate=useNavigate();
-
-  // const [oldPassword, setOldPassword] = useState('');
-  // const [newPassword, setNewPassword] = useState('');
-  // const [confirmPassword, setConfirmPassword] = useState('');
-  // const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
-  // const env_userId = process.env.REACT_APP_USERID;
-  // const env_tenantId = process.env.REACT_APP_TENANTID;
-  // const user = sessionStorage.getItem(env_userId);
-  // const current_Admin = decryptTokenId(user);
+const navigate = useNavigate(); // useNavigate hook to programmatically navigate between routes
+  
 
   useEffect(() => {
     console.log("UseEffect() called for UserHomeDashboard  ");
@@ -52,6 +35,12 @@ export default function UserProfile() {
 
  
 
+/**
+ * Fetches user details for the currently logged in user.
+ * The API request is made using getUserDetailsByUserID from UserModuleUpdated/UsermoduleApi.
+ * If the API call is successful, the user details are stored in the currentUser state.
+ * @returns {void}
+ */
   const fetchUserDetails = async () => {
     const userData = await getUserDetailsByUserID(getCurrentUser());
     console.log("User Details from API ", userData);
@@ -60,6 +49,16 @@ export default function UserProfile() {
     }
   };
 
+/**
+ * Handles the tab change event.
+ *
+ * This function is triggered when the user navigates between tabs.
+ * It logs the new tab value to the console and updates the state
+ * with the new tab value.
+ *
+ * @param {Object} event - The event object associated with the tab change.
+ * @param {string} newValue - The value of the newly selected tab.
+ */
   const handleChange = (event, newValue) => {
     console.log("New Value : ", newValue);
     setValue(newValue);
@@ -74,6 +73,16 @@ export default function UserProfile() {
 //   };
 
 
+/**
+ * Verifies the user's old password.
+ * 
+ * This asynchronous function checks if the old password entered by the user is correct.
+ * If the password is verified, it shows a success toast message and updates the state to
+ * indicate that the old password has been verified. If the password verification fails,
+ * it displays an error toast message prompting the user to check their old password.
+ * 
+ * @returns {Promise<void>}
+ */
   const handleCheckPassword=async()=>
   {
     const isOldPasswordVerified= await checkOldPassword(userPassword.oldPassword);
@@ -102,6 +111,13 @@ export default function UserProfile() {
     }
   }
 
+/**
+ * Handles the submission of the change password form.
+ * Fetches the currently logged in user's details and changes the password to the new one.
+ * If the password change is successful, shows a success toast message and resets the form fields.
+ * If the password change fails, shows an error toast message prompting the user to check their input.
+ * @returns {Promise<void>}
+ */
   const handleSubmitChangePassowrd=async()=>
   {
     console.log('handleSubmitChangePassowrd() called')
@@ -138,6 +154,11 @@ export default function UserProfile() {
                
   }
 
+/**
+ * Resets the userPassword state and oldPswdVerified state to their initial values.
+ * This function is called when the user has successfully changed their password and the form fields need to be reset.
+ * @returns {void}
+ */
   const handleReset=()=>
   {
     setUserPassword({...userPassword,oldPassword:"",newPassword:"",confirmPassword:""});
