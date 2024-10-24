@@ -435,6 +435,7 @@ function Login() {
     autoPlay
     loop
     muted
+    
       style={{
         // backgroundImage: `url(${h})`, // Background image
         backgroundSize: "cover", // Image covers the entire space
@@ -442,7 +443,7 @@ function Login() {
         width: "100%", // Takes full width of the container
         height: "100%", // Takes full height of the container
         borderLeft: "1px solid #d6d6d6", // Adds a border on the left
-      
+        pointerEvents:"none",
       // width: "100%",
       // height: "100%",
       objectFit: "cover", // Ensures the video covers the entire container
