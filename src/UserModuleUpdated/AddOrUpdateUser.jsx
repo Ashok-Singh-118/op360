@@ -738,18 +738,22 @@ export default function AddOrUpdateUser() {
           ? newGroup.groupName.trim()
           : newGroup.groupName,
     };
+    console.log("Trimmed Group : ",trimmedGroup)
     const success = await updateGroupDetails(trimmedGroup);
     if (success) {
 // console.log("Group has been saved successfully !");
       // const allGroupNames = [];
       const groupDetails = await getAllGroupDetails();
       setNewGroup(createGroup("", "", "", true, tenant));
-// console.log("Update Group : ", groupDetails);
+console.log("Update Group : ", groupDetails);
+if(groupDetails)
+{
       setAllGroupMap(groupDetails);
       setSnackbarSeverity("success");
       setSnackbarMessage("Group has been saved successfully !");
       setSnackbarOpen(true);
       resetGrouporDepartment();
+}
     } else {
       console.error("Error updating group");
       setSnackbarSeverity("error");
@@ -1665,6 +1669,7 @@ export default function AddOrUpdateUser() {
                   setEditMode(true);
                 }}
               >
+                {/* Group Info */}
                 {isGroupOrDepartmentEdit === 1 && (
                   <div>
                     <Container  style={{ marginTop: "1.8rem" }}>
@@ -1722,7 +1727,8 @@ export default function AddOrUpdateUser() {
                                     }));
                                   }}
                                   invalid={dataAlreadyExists.group}
-
+                                  disabled={!editMode}
+                                  //* the groupId is a unique identifier changing it  will remove the track of the current Group itself
                                   //   invalid={true}
                                 />
                                 {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
@@ -1992,7 +1998,7 @@ export default function AddOrUpdateUser() {
                     </Container>
                   </div>
                 )}
-
+              {/* Department Info */}
                 {isGroupOrDepartmentEdit === 2 && (
                   <Grid container spacing={2} sx={{marginTop:"0.5rem"}}>
                   <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
@@ -2036,6 +2042,7 @@ export default function AddOrUpdateUser() {
                               }));
                             }}
                             invalid={dataAlreadyExists.department}
+                            disabled={!editMode}//* the deptid is a unique identifier changing it  will remove the track of the current Department itself
 
                             //   invalid={true}
                           />
