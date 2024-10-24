@@ -85,12 +85,15 @@ export const isAuthenticated = () => {
 
 // Function to extend the token expiration time
 export const extendTokenExpiration = async () => {
+  const tenantId=getTenantID(); //get Tenant Id information
   try {
     const token = sessionStorage.getItem("token"); // Get the token from session storage
+    
     // If there's no token, clear session storage and redirect to home
     if (!token) {
+      
+      
       sessionStorage.clear();
-      const tenantId=getTenantID();
       if(tenantId)
         window.location.href = `/tenant=${tenantId}`;
       else
@@ -105,14 +108,15 @@ export const extendTokenExpiration = async () => {
 
     // If the response indicates forbidden access, clear session and redirect
     if (response.status === 403) {
+      window.location.href = `/tenant=${tenantId}`;
       sessionStorage.clear();
-      window.location.href = "/";
+      // window.location.href = "/";
       return;
     }
 
     // If there's no data in the response, redirect to home
     if (!response.data) {
-      window.location.href = "/";
+      window.location.href = `/tenant=${tenantId}`;
       return;
     }
 
@@ -120,7 +124,7 @@ export const extendTokenExpiration = async () => {
     sessionStorage.setItem("token", newToken); // Save the new token in session storage
   } catch (error) {
     console.error(error); // Log the error for debugging
-    window.location.href = "/"; // Redirect to home on error
+    window.location.href = `/tenant=${tenantId}`;; // Redirect to home on error
   }
 };
 
