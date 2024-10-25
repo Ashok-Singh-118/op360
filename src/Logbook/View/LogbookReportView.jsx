@@ -30,7 +30,7 @@ import GetAppIcon from "@mui/icons-material/GetApp"; // Import download icon
 import { Sidebar } from "primereact/sidebar"; // Import a sidebar component for filters
 import SearchIcon from "@mui/icons-material/Search"; // Import search icon
 import { getAllGroupDetails } from "../../UserModuleUpdated/UsermoduleApi";
-
+import { AnimatePresence, motion } from 'framer-motion';
 // This page allows the user to choose a logbook by selecting a group, logbook name, from date, and to date, and then navigate between logbooks within the selected dates.
 
 const LogbookReportView = () => {
@@ -294,16 +294,17 @@ const LogbookReportView = () => {
   return (
     // Create a container for the main content with a maximum width
     <Container maxWidth="lg" sx={{ padding: "0" }}>
-      <Card>
+      <Card sx={{boxShadow:3}}>
         {/* Check if there is data in the gridData array */}
         {gridData.length > 0 && (
           // Create a grid layout for the header section
           <Grid
             container
             sx={{
-              padding: "1rem 0.7rem",
-              background: "#e7e7e7", // Set the background color of the header
+              padding: "0.5rem 1rem",
+              background: "#e0e0e0", // Set the background color of the header
               alignItems: "center", // Center align items in the grid
+               borderBottom:"1px solid #9e9e9e"
             }}
           >
             {/* Create a grid item for the header content */}
@@ -318,28 +319,33 @@ const LogbookReportView = () => {
               <Typography sx={{ fontSize: "1rem", fontWeight: "600" }}>
                 <span
                   style={{
-                    color: "green", // Set the color for the form name
-                    fontSize: "1.5rem",
+                    color: "#304ffe", // Set the color for the form name
+                    fontSize: "1rem",
                     fontWeight: "600",
                   }}
                 >
                   {gridData[currentIndex].formName}{" "}
                   {/* Show the name of the current form */}
                 </span>{" "}
-                Logbook View
+                
               </Typography>
 
               {/* Button to export the logbook as a PDF */}
+              <div style={{display: "flex",
+                alignItems: "center",
+                columnGap: "1rem"}}>
               <Button
                 size="small"
                 color="success" // Set the button color to success (green)
                 variant="contained" // Make the button look solid
                 onClick={handleExportPDF} // Call function to export PDF when clicked
                 startIcon={<GetAppIcon />} // Add an icon to the button
-                sx={{ marginLeft: "1rem" }} // Add some space to the left of the button
+                sx={{ marginLeft: "1rem",borderRadius:4,boxShadow:"none" }} // Add some space to the left of the button
               >
                 Export PDF
               </Button>
+
+
 
               {/* Check again if there is data in gridData for navigation buttons */}
               {gridData.length > 0 && (
@@ -348,6 +354,7 @@ const LogbookReportView = () => {
                     background: "#f7f7f7", // Set a light background color
                     display: "flex", // Use flexbox layout
                     alignItems: "center", // Center align items
+                    backgroundColor:"transparent"
                   }}
                 >
                   {/* Button to go to the previous logbook */}
@@ -356,25 +363,28 @@ const LogbookReportView = () => {
                     onClick={handlePrev} // Call function to go to the previous logbook
                     variant="contained" // Make the button look solid
                     color="primary" // Set the button color to primary (blue)
-                    size="large" // Set the button size to large
+                    size="medium" // Set the button size to large
                   >
                     <ArrowCircleLeftIcon fontSize="inherit" />{" "}
                     {/* Left arrow icon */}
                   </IconButton>
-
+<>
+                  <Typography>{currentIndex + 1} </Typography>
+                  </>
                   {/* Button to go to the next logbook */}
                   <IconButton
                     disabled={currentIndex === gridData.length - 1} // Disable button if at the last logbook
                     onClick={handleNext} // Call function to go to the next logbook
                     variant="contained" // Make the button look solid
                     color="primary" // Set the button color to primary (blue)
-                    size="large" // Set the button size to large
+                    size="medium" // Set the button size to large
                   >
                     <ArrowCircleRightIcon fontSize="inherit" />{" "}
                     {/* Right arrow icon */}
                   </IconButton>
                 </div>
               )}
+              </div>
             </Grid>
           </Grid>
         )}
@@ -506,6 +516,14 @@ const LogbookReportView = () => {
                   <div>
                     <div>
                       <center>
+                      <AnimatePresence>
+                        <motion.div
+                          key={currentIndex} // Use a unique key for animations to work properly
+                          initial={{ opacity: 0, x: 100 }} // Start off-screen to the right
+                          animate={{ opacity: 1, x: 0 }} // Animate to center
+                          exit={{ opacity: 0, x: -100 }} // Exit off-screen to the left
+                          transition={{ duration: 0.3 }} // Animation duration
+                        >
                         {/* Display the logbook report view component with the current data */}
                         <LogbookReportViewComponent
                           gridData={gridData[currentIndex]} // Pass the current logbook data
@@ -517,16 +535,19 @@ const LogbookReportView = () => {
                           activityName={activityName}
                           assetName={assetName}
                         />
+                        </motion.div>
+                      </AnimatePresence>
                       </center>
                     </div>
-                    <Divider /> {/* Add another divider line */}
+                    
                     {gridData.length > 0 && (
                       <div
                         style={{
-                          background: "#f7f7f7", // Set a light background color
+                          background: "#e0e0e0", // Set a light background color
                           display: "flex", // Use flexbox layout
                           justifyContent: "space-between", // Space out the items
                           alignItems: "center", // Center align items
+                          borderTop:"1px solid #9e9e9e"
                         }}
                       >
                         {/* Button to go to the previous logbook */}
@@ -540,7 +561,8 @@ const LogbookReportView = () => {
                           <ArrowCircleLeftIcon fontSize="inherit" />{" "}
                           {/* Left arrow icon */}
                         </IconButton>
-
+                        
+                        <Chip color="warning" label={currentIndex + 1}/>
                         {/* Button to go to the next logbook */}
                         <IconButton
                           disabled={currentIndex === gridData.length - 1} // Disable button if at the last logbook

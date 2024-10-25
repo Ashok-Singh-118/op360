@@ -130,7 +130,10 @@ export default function LogbookReportViewComponent({
       {!showDataGrid ? ( // Show data grid if not loading.
         <div>
           <Divider sx={{ opacity: 1 }} /> {/* Horizontal line divider */}
-          <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
+          <Grid
+            container
+            sx={{ padding: "0.5rem 0.7rem", background: "#eeeeee" }}
+          >
             {/* Displaying report metadata */}
             <Grid item xs={3}>
               <Typography>
@@ -190,6 +193,7 @@ export default function LogbookReportViewComponent({
                     justifyContent: "space-between", // Space out left and right sections
                     width: "100%", // Full width
                     padding: "1rem", // Space inside the footer
+                    background: "#eeeeee",
                   }}
                 >
                   <div
@@ -212,11 +216,26 @@ export default function LogbookReportViewComponent({
                     className="FooterRightSide" // Right side of the footer
                     style={{ marginRight: "5rem", textAlign: "left" }}
                   >
-                    <Typography>Task Name: {taskName}</Typography>
-                    <Typography>Job Id: {gridData.jobId}</Typography>
-                    <Typography>Activity Name: {activityName}</Typography>
-                    <Typography>Asset: {assetName}</Typography>
-                    <Typography>Activity Id: {gridData.activityId}</Typography>
+                    <Typography sx={{ fontSize: "0.9rem" }}>
+                      <span style={{ fontWeight: "600" }}>Task Name :</span>{" "}
+                      {taskName}
+                    </Typography>
+                    <Typography sx={{ fontSize: "0.9rem" }}>
+                      <span style={{ fontWeight: "600" }}>Job Id :</span>{" "}
+                      {gridData.jobId}
+                    </Typography>
+                    <Typography sx={{ fontSize: "0.9rem" }}>
+                      <span style={{ fontWeight: "600" }}>Activity Name:</span>{" "}
+                      {activityName}
+                    </Typography>
+                    <Typography sx={{ fontSize: "0.9rem" }}>
+                      <span style={{ fontWeight: "600" }}>Asset:</span>{" "}
+                      {assetName}
+                    </Typography>
+                    <Typography sx={{ fontSize: "0.9rem" }}>
+                      <span style={{ fontWeight: "600" }}>Activity Id: </span>
+                      {gridData.activityId}
+                    </Typography>
                   </div>
                 </div>
               </div>
