@@ -150,7 +150,7 @@ export default function LogbookReportViewComponent({
   };
 
   return (
-    <>
+    <div>
       <AnimatePresence>
         {" "}
         {/* Wrap the component content with AnimatePresence */}
@@ -158,9 +158,16 @@ export default function LogbookReportViewComponent({
           key={gridData?.jobId} // Key should change for each unique view to re-trigger animation
           initial={{ opacity: 0, x: 100 }} // Start off-screen to the right
           animate={{ opacity: 1, x: 0 }} // Animate to the center
-          exit={{ opacity: 0, x: -100 }} // Exit off-screen to the left
-          transition={{ duration: 0.3 }} // Animation duration
+          // exit={{ opacity: 0, x: -100 }} // Exit off-screen to the left
+          // transition={{ duration: 0.3, ease: "easeOut" }} // Animation duration
         >
+          {/* <motion.div
+          key={gridData?.jobId} // Key should change for each unique view to re-trigger animation
+          initial={{ opacity: 1, scale: 0.8 }} // Start small and transparent
+          animate={{ opacity: 1, scale: 1 }} // Zoom in and become fully visible
+          exit={{ opacity: 1, scale: 0.8 }} // Zoom out and fade when exiting
+          // transition={{ duration: 0.2 }} // Animation duration
+        > */}
           {!showDataGrid ? ( // Show data grid if not loading.
             <div>
               <Divider sx={{ opacity: 1 }} /> {/* Horizontal line divider */}
@@ -317,6 +324,6 @@ export default function LogbookReportViewComponent({
           {/* Message to display */}
         </Alert>
       </Snackbar>
-    </>
+    </div>
   );
 }
