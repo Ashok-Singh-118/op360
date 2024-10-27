@@ -21,6 +21,8 @@ import {
   Fab,
   Grid,
   IconButton,
+  Slide,
+  Snackbar,
   Typography,
 } from "@mui/material"; // Import Material-UI components for styling and layout
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft"; // Import left arrow icon
@@ -30,7 +32,7 @@ import GetAppIcon from "@mui/icons-material/GetApp"; // Import download icon
 import { Sidebar } from "primereact/sidebar"; // Import a sidebar component for filters
 import SearchIcon from "@mui/icons-material/Search"; // Import search icon
 import { getAllGroupDetails } from "../../UserModuleUpdated/UsermoduleApi";
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from "framer-motion";
 // This page allows the user to choose a logbook by selecting a group, logbook name, from date, and to date, and then navigate between logbooks within the selected dates.
 
 const LogbookReportView = () => {
@@ -58,6 +60,10 @@ const LogbookReportView = () => {
   const [isFormValid, setIsFormValid] = useState(false); // State to check if the form is valid
   const [visible, setVisible] = useState(false); // State for sidebar visibility
   const [tenentUserData, setTenentUserData] = useState(); // State for tenant user data
+
+  const [errorOpen, setErrorOpen] = useState(false); // To control error messages
+  const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
+  const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
 
   useEffect(() => {
     // This runs once when the component loads
@@ -87,7 +93,7 @@ const LogbookReportView = () => {
     // This runs when transactionData or currentIndex changes
     console.log("transactionData.length : ", transactionData.length);
     const updateCurrentData = async () => {
-      if (transactionData.length > 0) {
+      if (transactionData && transactionData.length > 0) {
         setGridData(transactionData); // Set grid data to transaction data
         const pdfDetails = async () => {
           // Function to get PDF details
@@ -95,10 +101,17 @@ const LogbookReportView = () => {
             transactionData[currentIndex].jobId, // Get job ID from current transaction
             transactionData[currentIndex].activityId // Get activity ID from current transaction
           );
-          setActivityName(data.activityName ? data.activityName : "NA"); // Set activity name
-          setAssetName(data.assetName ? data.assetName : "NA"); // Set asset name
-          setTaskName(data.taskName ? data.taskName : "NA"); // Set task name
-          console.log("pdfDetails : ", data); // Log PDF details
+          if (!data) {
+            setsnackbarSeverity("error");
+            setSnackbarText("Error fatching details");
+            setErrorOpen(true); // Show Snackbar
+            return;
+          } else {
+            setActivityName(data.activityName ? data.activityName : "NA"); // Set activity name
+            setAssetName(data.assetName ? data.assetName : "NA"); // Set asset name
+            setTaskName(data.taskName ? data.taskName : "NA"); // Set task name
+            console.log("pdfDetails : ", data); // Log PDF details
+          }
         };
         console.log("gridData : ", gridData); // Log current grid data
         pdfDetails(); // Call function to get PDF details
@@ -205,16 +218,35 @@ const LogbookReportView = () => {
         formattedToDate
       );
 
+      // Check if transaction data is empty or undefined
+      if (!data || data.length === 0) {
+        console.warn("No transaction data found");
+        // setsnackbarSeverity("error");
+        // setSnackbarText("Error fatching transaction data.");
+        // setErrorOpen(true); // Show Snackbar
+        // setTransactionData([]); // Clear previous transaction data if any
+      }
+
       // Get user data for the current tenant
       const tenentUserData = await getUserByTenantIdApi();
+
+      // Check if tenentUserData is empty or undefined
+      if (!tenentUserData) {
+        console.warn("Tenant user data could not be retrieved");
+        setsnackbarSeverity("error");
+        setSnackbarText("Tenant user data could not be retrieved.");
+        setErrorOpen(true); // Show Snackbar
+        return;
+      }
+
       if (tenentUserData) {
         setTenentUserData(tenentUserData); // Save the tenant user data
       }
-      console.log("tenentUserData : ", tenentUserData); // Log the tenant user data
+      // console.log("tenentUserData : ", tenentUserData); // Log the tenant user data
       setTransactionData(data); // Save the transaction data
       setVisible(false); // Hide the loading spinner or modal
 
-      console.log("allTransactionData : ", data); // Log all transaction data
+      // console.log("allTransactionData : ", data); // Log all transaction data
 
       // Call a function to get additional information about the form
       forminfoByformNameAndVersion();
@@ -229,6 +261,15 @@ const LogbookReportView = () => {
     } finally {
       setIsLoading(false); // Set loading state to false at the end
     }
+  };
+
+  const handleClose = (event, reason) => {
+    // This function hides the (Snackbar) error message when we click on it.
+    if (reason === "clickaway") {
+      // If we clicked away, do nothing.
+      return;
+    }
+    setErrorOpen(false); // Otherwise, hide (Snackbar) the error message.
   };
 
   // This function generates a filename for the PDF
@@ -274,18 +315,24 @@ const LogbookReportView = () => {
         formattedToDate,
         currentIndex
       );
-      console.log("response : ", response); // Log the response from the PDF download API
-
-      const fileName = generateFilename(selectedLogbook); // Generate a filename for the PDF
-      const blob = new Blob([response.data], { type: "application/pdf" }); // Create a Blob from the response data
-      const url = window.URL.createObjectURL(blob); // Create a URL for the Blob
-      const link = document.createElement("a"); // Create an anchor element for downloading
-      link.href = url; // Set the link's href to the Blob URL
-      link.setAttribute("download", fileName); // Set the download attribute to the generated filename
-      document.body.appendChild(link); // Append the link to the document body
-      link.click(); // Simulate a click on the link to trigger the download
-      window.URL.revokeObjectURL(url); // Clean up the Blob URL
-      document.body.removeChild(link); // Remove the link from the document
+      if (!response) {
+        setsnackbarSeverity("error");
+        setSnackbarText("Error downloading PDF");
+        setErrorOpen(true); // Show Snackbar
+        return;
+      } else {
+        console.log("response : ", response); // Log the response from the PDF download API
+        const fileName = generateFilename(selectedLogbook); // Generate a filename for the PDF
+        const blob = new Blob([response.data], { type: "application/pdf" }); // Create a Blob from the response data
+        const url = window.URL.createObjectURL(blob); // Create a URL for the Blob
+        const link = document.createElement("a"); // Create an anchor element for downloading
+        link.href = url; // Set the link's href to the Blob URL
+        link.setAttribute("download", fileName); // Set the download attribute to the generated filename
+        document.body.appendChild(link); // Append the link to the document body
+        link.click(); // Simulate a click on the link to trigger the download
+        window.URL.revokeObjectURL(url); // Clean up the Blob URL
+        document.body.removeChild(link); // Remove the link from the document
+      }
     } catch (error) {
       console.error("Error downloading PDF:", error); // Log any errors that occur during download
     }
@@ -294,7 +341,7 @@ const LogbookReportView = () => {
   return (
     // Create a container for the main content with a maximum width
     <Container maxWidth="lg" sx={{ padding: "0" }}>
-      <Card sx={{boxShadow:3}}>
+      <Card sx={{ boxShadow: 3 }}>
         {/* Check if there is data in the gridData array */}
         {gridData.length > 0 && (
           // Create a grid layout for the header section
@@ -304,7 +351,7 @@ const LogbookReportView = () => {
               padding: "0.5rem 1rem",
               background: "#e0e0e0", // Set the background color of the header
               alignItems: "center", // Center align items in the grid
-               borderBottom:"1px solid #9e9e9e"
+              borderBottom: "1px solid #9e9e9e",
             }}
           >
             {/* Create a grid item for the header content */}
@@ -327,63 +374,68 @@ const LogbookReportView = () => {
                   {gridData[currentIndex].formName}{" "}
                   {/* Show the name of the current form */}
                 </span>{" "}
-                
               </Typography>
 
               {/* Button to export the logbook as a PDF */}
-              <div style={{display: "flex",
-                alignItems: "center",
-                columnGap: "1rem"}}>
-              <Button
-                size="small"
-                color="success" // Set the button color to success (green)
-                variant="contained" // Make the button look solid
-                onClick={handleExportPDF} // Call function to export PDF when clicked
-                startIcon={<GetAppIcon />} // Add an icon to the button
-                sx={{ marginLeft: "1rem",borderRadius:4,boxShadow:"none" }} // Add some space to the left of the button
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  columnGap: "1rem",
+                }}
               >
-                Export PDF
-              </Button>
-
-
-
-              {/* Check again if there is data in gridData for navigation buttons */}
-              {gridData.length > 0 && (
-                <div
-                  style={{
-                    background: "#f7f7f7", // Set a light background color
-                    display: "flex", // Use flexbox layout
-                    alignItems: "center", // Center align items
-                    backgroundColor:"transparent"
-                  }}
+                <Button
+                  size="small"
+                  color="success" // Set the button color to success (green)
+                  variant="contained" // Make the button look solid
+                  onClick={handleExportPDF} // Call function to export PDF when clicked
+                  startIcon={<GetAppIcon />} // Add an icon to the button
+                  sx={{
+                    marginLeft: "1rem",
+                    borderRadius: 4,
+                    boxShadow: "none",
+                  }} // Add some space to the left of the button
                 >
-                  {/* Button to go to the previous logbook */}
-                  <IconButton
-                    disabled={currentIndex === 0} // Disable button if at the first logbook
-                    onClick={handlePrev} // Call function to go to the previous logbook
-                    variant="contained" // Make the button look solid
-                    color="primary" // Set the button color to primary (blue)
-                    size="medium" // Set the button size to large
+                  Export PDF
+                </Button>
+
+                {/* Check again if there is data in gridData for navigation buttons */}
+                {gridData.length > 0 && (
+                  <div
+                    style={{
+                      background: "#f7f7f7", // Set a light background color
+                      display: "flex", // Use flexbox layout
+                      alignItems: "center", // Center align items
+                      backgroundColor: "transparent",
+                    }}
                   >
-                    <ArrowCircleLeftIcon fontSize="inherit" />{" "}
-                    {/* Left arrow icon */}
-                  </IconButton>
-<>
-                  <Typography>{currentIndex + 1} </Typography>
-                  </>
-                  {/* Button to go to the next logbook */}
-                  <IconButton
-                    disabled={currentIndex === gridData.length - 1} // Disable button if at the last logbook
-                    onClick={handleNext} // Call function to go to the next logbook
-                    variant="contained" // Make the button look solid
-                    color="primary" // Set the button color to primary (blue)
-                    size="medium" // Set the button size to large
-                  >
-                    <ArrowCircleRightIcon fontSize="inherit" />{" "}
-                    {/* Right arrow icon */}
-                  </IconButton>
-                </div>
-              )}
+                    {/* Button to go to the previous logbook */}
+                    <IconButton
+                      disabled={currentIndex === 0} // Disable button if at the first logbook
+                      onClick={handlePrev} // Call function to go to the previous logbook
+                      variant="contained" // Make the button look solid
+                      color="primary" // Set the button color to primary (blue)
+                      size="medium" // Set the button size to large
+                    >
+                      <ArrowCircleLeftIcon fontSize="inherit" />{" "}
+                      {/* Left arrow icon */}
+                    </IconButton>
+                    <>
+                      <Typography>{currentIndex + 1} </Typography>
+                    </>
+                    {/* Button to go to the next logbook */}
+                    <IconButton
+                      disabled={currentIndex === gridData.length - 1} // Disable button if at the last logbook
+                      onClick={handleNext} // Call function to go to the next logbook
+                      variant="contained" // Make the button look solid
+                      color="primary" // Set the button color to primary (blue)
+                      size="medium" // Set the button size to large
+                    >
+                      <ArrowCircleRightIcon fontSize="inherit" />{" "}
+                      {/* Right arrow icon */}
+                    </IconButton>
+                  </div>
+                )}
               </div>
             </Grid>
           </Grid>
@@ -516,14 +568,14 @@ const LogbookReportView = () => {
                   <div>
                     <div>
                       <center>
-                      <AnimatePresence>
-                        <motion.div
-                          key={currentIndex} // Use a unique key for animations to work properly
-                          initial={{ opacity: 0, x: 100 }} // Start off-screen to the right
-                          animate={{ opacity: 1, x: 0 }} // Animate to center
-                          exit={{ opacity: 0, x: -100 }} // Exit off-screen to the left
-                          transition={{ duration: 0.3 }} // Animation duration
-                        >
+                        {/* <AnimatePresence>
+                          <motion.div
+                            key={currentIndex} // Use a unique key for animations to work properly
+                            initial={{ opacity: 0, x: 100 }} // Start off-screen to the right
+                            animate={{ opacity: 1, x: 0 }} // Animate to center
+                            exit={{ opacity: 0, x: -100 }} // Exit off-screen to the left
+                            transition={{ duration: 0.3 }} // Animation duration
+                          > */}
                         {/* Display the logbook report view component with the current data */}
                         <LogbookReportViewComponent
                           gridData={gridData[currentIndex]} // Pass the current logbook data
@@ -535,11 +587,11 @@ const LogbookReportView = () => {
                           activityName={activityName}
                           assetName={assetName}
                         />
-                        </motion.div>
-                      </AnimatePresence>
+                        {/* </motion.div>
+                        </AnimatePresence> */}
                       </center>
                     </div>
-                    
+
                     {gridData.length > 0 && (
                       <div
                         style={{
@@ -547,7 +599,7 @@ const LogbookReportView = () => {
                           display: "flex", // Use flexbox layout
                           justifyContent: "space-between", // Space out the items
                           alignItems: "center", // Center align items
-                          borderTop:"1px solid #9e9e9e"
+                          borderTop: "1px solid #9e9e9e",
                         }}
                       >
                         {/* Button to go to the previous logbook */}
@@ -561,8 +613,8 @@ const LogbookReportView = () => {
                           <ArrowCircleLeftIcon fontSize="inherit" />{" "}
                           {/* Left arrow icon */}
                         </IconButton>
-                        
-                        <Chip color="warning" label={currentIndex + 1}/>
+
+                        <Chip color="warning" label={currentIndex + 1} />
                         {/* Button to go to the next logbook */}
                         <IconButton
                           disabled={currentIndex === gridData.length - 1} // Disable button if at the last logbook
@@ -594,6 +646,24 @@ const LogbookReportView = () => {
           </>
         )}
       </Card>
+      {/* Snackbar for showing error messages */}
+      <Snackbar
+        open={errorOpen} // Open state of the snackbar
+        autoHideDuration={3000} // Time to hide automatically
+        onClose={handleClose} // Function to call on close
+        TransitionComponent={Slide} // Transition effect
+        anchorOrigin={{ vertical: "top", horizontal: "right" }} // Position of the snackbar
+      >
+        <Alert
+          onClose={handleClose} // Function to call on close
+          severity={snackbarSeverity} // Type of alert (error, success, etc.)
+          variant="filled" // Filled variant of the alert
+          sx={{ width: "100%" }} // Full width of the alert
+        >
+          {snackbarText}
+          {/* Message to display */}
+        </Alert>
+      </Snackbar>
     </Container>
   );
 };
