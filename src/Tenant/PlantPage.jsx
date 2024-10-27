@@ -59,6 +59,8 @@ const styles = {
   },
 };
 
+// This page will allow admin to create plant using plant details like plantName, plantID, address, customerName, division etc.
+
 // Main component for the Plant Page
 export default function PlantPage() {
   // State to store the selected plant ID
