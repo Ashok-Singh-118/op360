@@ -119,12 +119,12 @@ export default function ReportConfigurator() {
   };
 
   const handleClose = (event, reason) => {
-    // This function hides the error message when we click on it.
+    // This function hides the (Snackbar) error message when we click on it.
     if (reason === "clickaway") {
       // If we clicked away, do nothing.
       return;
     }
-    setErrorOpen(false); // Otherwise, hide the error message.
+    setErrorOpen(false); // Otherwise, hide the (Snackbar) error message.
   };
 
   const handleClick = () => {
@@ -161,12 +161,40 @@ export default function ReportConfigurator() {
   useEffect(() => {
     // This runs when we select a logbook.
     if (selectedLogbookInfo) {
+      setColumnLoading(true); // Show loading animation.
       const fetchCellData = async () => {
-        setColumnLoading(true); // Show loading animation.
-        const data = await getEditableFormInfoApi(selectedLogbookInfo); // Get data for the selected logbook.
-        setCellData(data); // Store the cell data we got.
-        setColumnLoading(false); // Hide loading animation.
+        //     const data = await getEditableFormInfoApi(selectedLogbookInfo); // Get data for the selected logbook.
+        //     setCellData(data); // Store the cell data we got.
+        //     setColumnLoading(false); // Hide loading animation.
+        //   };
+        //   fetchCellData(); // Call the fetchCellData function.
+        // } else {
+        //   setCellData([]); // If no logbook is selected, reset cell data to empty.
+        // }
+        try {
+          const data = await getEditableFormInfoApi(selectedLogbookInfo); // Get data for the selected logbook.
+          // Check if data is undefined or empty
+          if (!data || data.length === 0) {
+            setsnackbarSeverity("error");
+            setSnackbarText("No data found for the selected logbook.");
+            setErrorOpen(true); // Show Snackbar
+            setShowReportConfig(false);
+            setShowReportConfigWithData(false);
+          } else {
+            setCellData(data); // Store the cell data we got.
+          }
+        } catch (error) {
+          console.error("Error fetching cell data:", error);
+          setsnackbarSeverity("error");
+          setSnackbarText("Failed to load data for the selected logbook.");
+          setErrorOpen(true); // Show Snackbar
+          setShowReportConfig(false);
+          setShowReportConfigWithData(false);
+        } finally {
+          setColumnLoading(false); // Hide loading animation.
+        }
       };
+
       fetchCellData(); // Call the fetchCellData function.
     } else {
       setCellData([]); // If no logbook is selected, reset cell data to empty.
@@ -272,21 +300,28 @@ export default function ReportConfigurator() {
     );
 
     // Check the response from the API.
-    console.log("saveLogbookConfig : ", data); // Log the response for checking.
 
-    if (data.status === 200) {
-      // If the save was successful,
-      handleClick(); // Show a success message.
-      setSnackbarText(`${data.data}`); // Show the success message text.
-      setsnackbarSeverity("success"); // Set the message to show it’s a success.
-      setShowReportConfig(true); // Show the report configuration screen.
-      fetchUserWiseReport(); // Get the reports for the user.
-      await resetAllStates(); // Reset everything to start fresh.
+    if (!data || data.length === 0) {
+      setsnackbarSeverity("error");
+      setSnackbarText("Error ! Report configuration cannot be saved.");
+      setErrorOpen(true); // Show Snackbar
+      return;
     } else {
-      // If there was an error saving,
-      handleClick(); // Show an error message.
-      setSnackbarText(`${data.data}`); // Show the error message text.
-      setsnackbarSeverity("error"); // Set the message to show it’s an error.
+      console.log("saveLogbookConfig : ", data); // Log the response for checking.
+      if (data.status === 200) {
+        // If the save was successful,
+        handleClick(); // Show a success message.
+        setSnackbarText(`${data.data}`); // Show the success message text.
+        setsnackbarSeverity("success"); // Set the message to show it’s a success.
+        setShowReportConfig(true); // Show the report configuration screen.
+        fetchUserWiseReport(); // Get the reports for the user.
+        await resetAllStates(); // Reset everything to start fresh.
+      } else {
+        // If there was an error saving,
+        handleClick(); // Show an error message.
+        setSnackbarText(`${data.data}`); // Show the error message text.
+        setsnackbarSeverity("error"); // Set the message to show it’s an error.
+      }
     }
   };
 
@@ -370,30 +405,47 @@ export default function ReportConfigurator() {
 
   // Function to fetch detailed information about a specific report
   const fetchUserWiseReportInfo = async (reportName) => {
-    // Call the API to get information about the selected report.
-    const data = await getUserWiseReportInfoApi(reportName);
-    console.log("selectedAvailableReportInfo : ", data); // Log the report information.
+    try {
+      // Call the API to get information about the selected report.
+      const data = await getUserWiseReportInfoApi(reportName);
 
-    // Split the shared users string into an array.
-    const sharedUsers = data[0]?.sharedUser.split(",");
-    console.log("fetchUserWiseReportInfo sharedUsers : ", sharedUsers); // Log the list of shared users.
+      if (!data) {
+        setsnackbarSeverity("error");
+        setSnackbarText("No data found for the specified report.");
+        setErrorOpen(true); // Show Snackbar
+        return; // Exit the function early if data is undefined
+      }
 
-    // Set the selected shared users to the state.
-    setSelectedAvailableReportSharedUser(data[0]?.sharedUser.split(","));
+      console.log("selectedAvailableReportInfo : ", data); // Log the report information.
 
-    // Prepare an initial list of selected cells based on the report data.
-    const initialSelectedCells = data.map((cell) => ({
-      cellId: cell.cellId, // Get the cell ID.
-      reportAliasId: cell.reportAliasId, // Get the report alias ID.
-      aliasId: cell.formAliasId, // Get the form alias ID.
-    }));
+      // Split the shared users string into an array.
+      const sharedUsers = data[0]?.sharedUser.split(",");
+      console.log("fetchUserWiseReportInfo sharedUsers : ", sharedUsers); // Log the list of shared users.
 
-    // Set the report name to the state.
-    setReportName(reportName);
-    console.log("initialSelectedCells : : ", initialSelectedCells); // Log the selected cells.
+      // Set the selected shared users to the state.
+      setSelectedAvailableReportSharedUser(data[0]?.sharedUser.split(","));
 
-    // Set the initial selected cells to the state.
-    setSelectedCells(initialSelectedCells);
+      // Prepare an initial list of selected cells based on the report data.
+      const initialSelectedCells = data.map((cell) => ({
+        cellId: cell.cellId, // Get the cell ID.
+        reportAliasId: cell.reportAliasId, // Get the report alias ID.
+        aliasId: cell.formAliasId, // Get the form alias ID.
+      }));
+
+      // Set the report name to the state.
+      setReportName(reportName);
+      console.log("initialSelectedCells : : ", initialSelectedCells); // Log the selected cells.
+
+      // Set the initial selected cells to the state.
+      setSelectedCells(initialSelectedCells);
+    } catch (error) {
+      console.error("Error fetching report info: ", error); // Log the error
+
+      // Show the snackbar with error information
+      setSnackbarText("Failed to fetch report information."); // Set error message
+      setsnackbarSeverity("error"); // Set severity as 'error'
+      setErrorOpen(true); // Open the snackbar
+    }
   };
 
   // Main component that renders the report configuration and data table
@@ -428,7 +480,7 @@ export default function ReportConfigurator() {
                 }
                 footer={
                   <Chip
-                    icon=<InfoOutlinedIcon />
+                    icon={<InfoOutlinedIcon />}
                     size="small"
                     //color="secondary"
                     sx={{ opacity: "0.9" }}
