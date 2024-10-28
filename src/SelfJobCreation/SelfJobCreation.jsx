@@ -237,6 +237,17 @@ export default function SelfJobCreation() {
     fetchAllActiveForms();
     getAllUsers();
     fetchDataForAssetGroup();
+    // const enterFullScreen = () => {
+    //   if (document.documentElement.requestFullscreen) {
+    //     document.documentElement.requestFullscreen();
+    //   } else if (document.documentElement.webkitRequestFullscreen) { // Safari
+    //     document.documentElement.webkitRequestFullscreen();
+    //   } else if (document.documentElement.msRequestFullscreen) { // IE11
+    //     document.documentElement.msRequestFullscreen();
+    //   }
+    // };
+    
+    // enterFullScreen(); // Request fullscreen on initial render
   }, []);
 
 
@@ -745,11 +756,26 @@ export default function SelfJobCreation() {
                         options={Array.from(allActiveFormsMap.values())}
                         clearIcon
                       />
-                      <Chip
+                      {/* <Chip
                         label="Or Select An Asset"
                         variant="filled"
                         onClick={handleSelectAssetModal}
-                      />
+                      /> */}
+                     <Button 
+  variant="contained"
+  size="small"
+ 
+  startIcon={<i className="pi pi-sitemap" style={{ fontSize: '1rem' }}></i>}
+  onClick={handleSelectAssetModal}
+  sx={{
+    borderRadius: "12px", // Adjust the value to your preferred border radius
+  }}
+>
+  <div style={{ fontWeight: "500", fontSize: "0.5rem" }}>
+    Select an Asset
+  </div>
+</Button>
+
                     </Stack>
                   </CardContent>
                 </Grid>
@@ -940,6 +966,7 @@ export default function SelfJobCreation() {
                                 // height: "30px",
                                 width: isMobile ? "6rem" : "10rem",
                               }}
+                              disabled={booleanSelfApproved}
                               itemTemplate={(option) => (
                                 <div>
                                   <span style={{ fontWeight: "bold" }}>

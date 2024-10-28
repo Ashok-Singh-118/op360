@@ -1,642 +1,520 @@
+// Importing Card component from Material-UI for card UI elements
 import Card from "@mui/material/Card";
-import { useContext, useEffect, useState } from "react";
-
+// Importing React hooks for managing component state and side effects
+import { useEffect, useState } from "react";
+// Importing Column component from PrimeReact for table column representation
 import { Column } from "primereact/column";
+// Importing Tag component from PrimeReact for displaying tags
 import { Tag } from "primereact/tag";
-import { Knob } from "primereact/knob";
-
+// Importing Ripple effect for UI elements from PrimeReact
 import { Ripple } from "primereact/ripple";
-
+// Importing Button component from PrimeReact for button UI elements
 import { Button } from "primereact/button";
-
-import { DataTable } from "primereact/datatable";
-import { useLocation, useNavigate } from "react-router-dom";
-import { InputText } from "primereact/inputtext";
+// Importing AddIcon from Material-UI for add button icon
+import AddIcon from "@mui/icons-material/Add";
+// Importing InfoOutlinedIcon from Material-UI for info icon
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+// Importing NoteAddIcon from Material-UI for note add icon
+import NoteAddIcon from "@mui/icons-material/NoteAdd";
+// Importing AppBar component from Material-UI for top app bar
 import {
   AppBar,
+  // Importing Avatar component from Material-UI for user profile image
   Avatar,
+  // Importing Badge component from Material-UI for displaying notifications
   Badge,
+  // Importing BottomNavigation component from Material-UI for bottom navigation bar
   BottomNavigation,
+  // Importing BottomNavigationAction component from Material-UI for actions in bottom navigation
   BottomNavigationAction,
+  // Importing Chip component from Material-UI for displaying small pieces of information
   Chip,
+  // Importing Container component from Material-UI for responsive layout
   Container,
+  // Importing Divider component from Material-UI for visual separation
   Divider,
+  // Importing Fab (Floating Action Button) component from Material-UI for floating action buttons
   Fab,
+  // Importing Grid component from Material-UI for responsive grid layout
   Grid,
+  // Importing Tooltip component from Material-UI for tooltips
   Tooltip,
+  // Importing Typography component from Material-UI for text styles
   Typography,
+  // Importing useMediaQuery hook from Material-UI for responsive design
   useMediaQuery,
+  // Importing useTheme hook from Material-UI to access theme
   useTheme,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import { ProgressBar } from "primereact/progressbar";
-import NoteAddIcon from "@mui/icons-material/NoteAdd";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import "primereact/resources/themes/saga-blue/theme.css"; // Import a theme
-import "primereact/resources/primereact.min.css"; // Core CSS
-import "primeicons/primeicons.css"; // Icons
-import "primeflex/primeflex.css"; // Flex utilities (optional)
-import TouchRipple from "@mui/material/ButtonBase/TouchRipple";
+// Importing Gauge component and its classes from X-Charts for creating gauge charts
 import { Gauge, gaugeClasses } from "@mui/x-charts";
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
-import TaskCreation from "./TaskCreation";
-import { motion } from "framer-motion";
-import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+// Importing PrimeFlex CSS for responsive utility classes
+import "primeflex/primeflex.css";
+// Importing PrimeIcons CSS for using PrimeReact icons
+import "primeicons/primeicons.css";
+// Importing DataTable component from PrimeReact for displaying data in table format
+import { DataTable } from "primereact/datatable";
+// Importing InputText component from PrimeReact for text input fields
+import { InputText } from "primereact/inputtext";
+// Importing ProgressBar component from PrimeReact for displaying progress bars
+import { ProgressBar } from "primereact/progressbar";
+// Importing PrimeReact core CSS for styling components
+import "primereact/resources/primereact.min.css";
+// Importing theme CSS for PrimeReact components
+import "primereact/resources/themes/saga-blue/theme.css";
+// Importing useLocation and useNavigate hooks from React Router for navigation
+import { useLocation, useNavigate } from "react-router-dom";
+// Importing API function to fetch allotted pages based on user ID
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
+// Importing CustomDialog component for displaying dialogs
 import CustomDialog from "../components/shared/dialog/dialog.component";
+// Importing SnackbarComponent for displaying snack bar notifications
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+// Importing functions for token management from AuthService helper
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
+// Importing API functions related to task management
 import {
   CheckTaskIdExists,
   deleteATask,
   getActivityConnections,
   getAllTaskByTenantId,
 } from "./TaskAPI";
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
+// Importing TaskCreation component for creating tasks
+import TaskCreation from "./TaskCreation";
 
+// Exporting TaskMaster component as the default export
 export default function TaskMaster() {
+  // State to store all tasks fetched from the API
   const [allTasks, setAllTasks] = useState([]);
+  // State to store tasks that are published
   const [publishedTasks, setAllPublishedTasks] = useState([]);
+  // State to store tasks that are pending
   const [pendingTasks, setPendingTasks] = useState([]);
+  // State to store draft tasks
   const [draftTasks, setDraftTasks] = useState([]);
+  // State to store tasks that have been rejected
   const [rejectedTasks, setRejectedTasks] = useState([]);
+  // State to store miscellaneous values (could be for form inputs or other data)
   const [values, setValues] = useState([]);
+  // State to store the selected task for viewing or editing
   const [selectedTask, setSelectedTask] = useState({});
+  // State to manage styles for rejected task cards
   const [rejectedCardStyle, setRejectedCardStyle] = useState({});
+  // State to manage styles for all task cards
   const [allCardStyle, setAllCardStyle] = useState({});
+  // State to manage styles for published task cards
   const [publishCardStyle, setPublishCardStyle] = useState({});
+  // State to manage styles for pending task cards
   const [pendingCardStyle, setPendingCardStyle] = useState({});
+  // State to manage styles for draft tasks
   const [draftStyle, setDraftStyle] = useState({});
-  const [taskDialogVisible, setTaskDialogVisible] = useState(false);
-  const [addTaskFormDialogVisible, setAddTaskFormDialogVisible] =
-    useState(false);
-  const [allGroups, setAllGroups] = useState([]);
-  const [allDepts, setAllDepts] = useState([]);
+  // State to store all asset groups fetched from the API
   const [allAssetGroups, setAllAssetGroups] = useState([]);
+  // State to store activity connections related to tasks
   const [activityConnections, setActivityConnections] = useState([]);
-  const [users, setUsers] = useState([]);
-  const [taskUpdated, setTaskUpdated] = useState(false);
-  const [activityNodePositions, setActivityNodePositions] = useState([]);
-  const [taskAdded, setTaskAdded] = useState(false);
-  const [taskName, setTaskName] = useState("");
+  // State to store the ID of the current task being processed
   const [taskId, setTaskId] = useState("");
+  // State to store the task that is to be deleted
   const [taskForDelete, setTaskForDelete] = useState(null);
-  const [edges, setEdges] = useState([]);
+  // State to manage loading state for data fetching
   const [dataLoading, setDataLoading] = useState(false);
+  // State to control visibility of the task creation dialog
   const [showCreation, setShowCreation] = useState(false);
+  // State to store details of the current task being viewed or edited
   const [taskDetails, setTaskDetails] = useState(null);
+  // State to manage global filter for the task list
   const [globalFilter, setGlobalFilter] = useState(null);
+  // State to manage the text for the snackbar notification
   const [snackbarText, setSnackbarText] = useState("Data saved !");
+  // State to manage the severity level of the snackbar notification
   const [snackbarSeverity, setsnackbarSeverity] = useState("success");
+  // State to control the open/close state of the snackbar notification
   const [snackbarOpen, setSnackbarOpen] = useState(false);
+  // State to control the open/close state of the delete confirmation dialog
   const [delOpen, setDelOpen] = useState(false);
+  // Getting the current path name from the React Router
   const currentPathName = useLocation().pathname;
-  // const navigate = useNavigate();
+  // Getting the theme object for styling from Material-UI
   const theme = useTheme();
+  // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  let options = {
-    state: {
-      task: {},
-      groups: allGroups,
-      depts: allDepts,
-      assetGroups: allAssetGroups,
-      activityConnections: activityConnections,
-    },
-  };
 
-  const newColors = ["#ff6f00", "#0097a7"];
+  // Function to retrieve the tenant ID from session storage and decrypt it
   const getTenantID = () => {
+    // Getting the tenant ID from environment variables
     const env_tenant = process.env.REACT_APP_TENANTID;
+    // Retrieving the encrypted tenant ID from session storage
     const encryptedTenant = sessionStorage.getItem(env_tenant);
+    // Decrypting the tenant ID
     const tenant = decryptTokenId(encryptedTenant);
-    console.log("Current Tenant ID : ", tenant);
-    return tenant;
-  };
-  useEffect(() => {
-    const handleBeforeUnload = (event) => {
-      // Customize the message to show in the confirmation dialog
-      const confirmationMessage = "Are you sure you want to leave?";
 
-      // Set the confirmation message
-      event.returnValue = confirmationMessage; // Standard
-      return confirmationMessage; // For older browsers
+    return tenant; // Returning the decrypted tenant ID
+  };
+
+  // useEffect hook to manage the "beforeunload" event for the window
+  useEffect(() => {
+    // Event handler for before unloading the page
+    const handleBeforeUnload = (event) => {
+      const confirmationMessage = "Are you sure you want to leave?"; // Message to display on page unload
+
+      event.returnValue = confirmationMessage; // Setting the return value for the event
+      return confirmationMessage; // Returning the confirmation message
     };
 
-    // Add event listener
+    // Adding the beforeunload event listener to the window
     window.addEventListener("beforeunload", handleBeforeUnload);
 
-    // Cleanup event listener on component unmount
+    // Cleanup function to remove the event listener on component unmount
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, []);
+  }, []); // Empty dependency array to run once on mount
+
+  // useEffect hook to fetch allotted pages for the user on component mount
   useEffect(() => {
-    fetchAllotedPages();
-  }, []);
+    fetchAllotedPages(); // Calling the function to fetch allotted pages
+  }, []); // Empty dependency array to run once on mount
+
+  // Function to fetch the pages allotted to the user based on their ID
   const fetchAllotedPages = async () => {
-    await extendTokenExpiration();
-    const allotedPages = await fetchAllotedPagesByUserId();
+    await extendTokenExpiration(); // Extending the token expiration
+    const allotedPages = await fetchAllotedPagesByUserId(); // Fetching allotted pages for the user
+    // If the current path is not in allotted pages, navigate to the restricted page
     if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
   };
+
+  // useEffect hook to fetch all tasks when the component mounts
   useEffect(() => {
     const fetchAllTasks = async () => {
-      const data = await getAllTaskByTenantId();
+      // Function to fetch all tasks by tenant ID
+      const data = await getAllTaskByTenantId(); // Fetching tasks from the API
 
-      console.log(data);
-      setAllTasks(data);
-      setValues(data);
-      setDataLoading(false);
-
-      // .catch((e) => navigate("/"));
+      setAllTasks(data); // Setting the fetched tasks to state
+      setValues(data); // Setting the fetched tasks to values state
+      setDataLoading(false); // Indicating that data loading is complete
     };
-    setDataLoading(true);
-    fetchAllTasks();
-    setDataLoading(false);
-  }, []);
+    setDataLoading(true); // Indicating that data is currently being loaded
+    fetchAllTasks(); // Calling the function to fetch all tasks
+    setDataLoading(false); // Indicating that data loading is complete
+  }, []); // Empty dependency array to run once on mount
 
+  // useEffect hook to update task states based on the fetched tasks
   useEffect(() => {
+    // If allTasks is null or undefined, reset to an empty array
     if (!allTasks) {
       setAllTasks([]);
     }
 
+    // If allTasks is not null, filter tasks by their status
     if (allTasks !== null) {
-      console.log("Inside The If : ", allTasks);
-      const published = allTasks?.filter((task) => task.status === "Published");
-      console.log(published);
-      setAllPublishedTasks(published);
-      setPendingTasks(allTasks?.filter((task) => task.status === "Pending"));
-      setDraftTasks(allTasks?.filter((task) => task.status === "Not Ready"));
-      setRejectedTasks(allTasks?.filter((task) => task.status === "Rejected"));
+      const published = allTasks?.filter((task) => task.status === "Published"); // Filtering published tasks
+
+      setAllPublishedTasks(published); // Setting published tasks to state
+      setPendingTasks(allTasks?.filter((task) => task.status === "Pending")); // Filtering pending tasks
+      setDraftTasks(allTasks?.filter((task) => task.status === "Not Ready")); // Filtering draft tasks
+      setRejectedTasks(allTasks?.filter((task) => task.status === "Rejected")); // Filtering rejected tasks
     }
-  }, [allTasks]);
+  }, [allTasks]); // Dependency on allTasks to trigger when it changes
 
-  // useEffect(() => {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       accept: "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //     },
-  //   };
-
-  //   const fetchData = async () => {
-  //     const tenantId = getTenantID();
-  //     await fetch(
-  //       `${process.env.REACT_APP_USERMODULE}/usermodule/allusersbytenantid/${tenantId}`,
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         if (data) {
-  //           console.log(data.payload);
-
-  //           // data.payload.sort((a,b) => a.userName.charAt(0) - b.userName.charAt(0));
-
-  //           setUsers(data.payload);
-  //         }
-
-  //         // console.log(rows);
-  //       });
-  //     // .catch(e => navigate('/'));
-  //   };
-
-  //   fetchData();
-  // }, []);
-
-  // useEffect(() => {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //     },
-  //   };
-
-  //   const fetchAllGroups = async () => {
-  //     const tenantId = getTenantID();
-  //     await fetch(
-  //       `${process.env.REACT_APP_USERMODULE}/usermodule/getallgroupdetails/${tenantId}`,
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         if (data) setAllGroups(data.payload);
-
-  //         console.log("userGroups", allGroups);
-  //       });
-  //     // .catch(e => navigate('/'));
-  //   };
-
-  //   fetchAllGroups();
-  // }, []);
-
-  // useEffect(() => {
-  //   const options = {
-  //     method: "GET",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-  //     },
-  //   };
-
-  //   const fetchAllDepts = async () => {
-  //     await fetch(
-  //       `${process.env.REACT_APP_USERMODULE}/usermodule/getalldeptartments`,
-  //       options
-  //     )
-  //       .then((resp) => resp.json())
-  //       .then((data) => {
-  //         if (data) {
-  //           setAllDepts(data.payload);
-
-  //           console.log("user dept", allDepts);
-  //         }
-  //       });
-  //     // .catch(e => navigate('/'));
-  //   };
-
-  //   fetchAllDepts();
-  // }, []);
-
+  // useEffect hook to fetch all asset groups when the component mounts
   useEffect(() => {
+    // Defining options for the fetch request including headers
     const options = {
-      method: "GET",
+      method: "GET", // Method for the fetch request
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        "Content-Type": "application/json", // Setting content type for the request
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Including token for authorization
       },
     };
 
+    // Function to fetch all asset groups by tenant ID
     const fetchAllAssetGroups = async () => {
-      const tenantId = getTenantID();
+      const tenantId = getTenantID(); // Getting the tenant ID
       await fetch(
-        `${process.env.REACT_APP_ASSETAPI}/api/assetgroups/${tenantId}`,
-        options
+        `${process.env.REACT_APP_ASSETAPI}/api/assetgroups/${tenantId}`, // Fetching asset groups by tenant ID
+        options // Including request options
       )
-        .then((resp) => resp.json())
+        .then((resp) => resp.json()) // Converting response to JSON
         .then((data) => {
-          setAllAssetGroups(data);
-
-          console.log(data);
+          setAllAssetGroups(data); // Setting the fetched asset groups to state
         });
-      // .catch(e => navigate('/'));
     };
 
-    fetchAllAssetGroups();
-  }, []);
+    fetchAllAssetGroups(); // Calling the function to fetch asset groups
+  }, []); // Empty dependency array to run once on mount
 
+  // useEffect hook to set styles for different task cards
   useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
-
-    const fetchAllActivityConnections = async () => {
-      // const tenantId = getTenantID();
-      // await fetch(
-      //   `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`,
-      //   options
-      // )
-      //   .then((resp) => resp.json())
-      //   .then((data) => {
-      //     setActivityConnections(data);
-      //     // if (options.state) options.state.activityConnections = data.payload;
-      //     console.log("Connections : ", data);
-      //     if (options && options.state) options.state.edges = data;
-      //   });
-      // .catch(e => navigate('/'));
-    };
-
-    fetchAllActivityConnections();
-  }, [taskId]);
-
-  useEffect(() => {
-    const options = {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    };
-
-    const fetchAllNodePositions = async () => {
-      // if (selectedTask)
-      //   await fetch(
-      //     `${process.env.REACT_APP_TASKAPI}/tasks/getAllActivityNodePositionsByTaskId?taskId=${selectedTask.taskId}`,
-      //     options
-      //   )
-      //     .then((resp) => resp.json())
-      //     .then((data) => {
-      //       setActivityNodePositions(data.payload);
-      //       console.log(data.payload);
-      //     });
-      // .catch(e => navigate('/'));
-    };
-
-    fetchAllNodePositions();
-  }, [selectedTask]);
-
-  const updateTaskHandler = (data) => {
-    const options = {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    };
-
-    const updateTask = async () => {
-      await fetch(`${process.env.REACT_APP_TASKAPI}/tasks/saveTask`, options)
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data);
-        });
-      // .catch(e => navigate('/'));
-    };
-
-    updateTask();
-
-    setTaskUpdated(taskUpdated === true ? false : true);
-  };
-
-  const addTaskHandler = (task) => {
-    const options = {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(task),
-    };
-
-    console.log("options", options);
-
-    const addTask = async () => {
-      await fetch(`${process.env.REACT_APP_TASKAPI}/tasks/saveTask`, options)
-        .then((resp) => resp.json())
-        .then((data) => {
-          console.log(data);
-        });
-      // .catch(e => navigate('/'));
-    };
-
-    addTask();
-
-    setTaskUpdated(taskUpdated === true ? false : true);
-  };
-
-  //initialize card style
-
-  useEffect(() => {
+    // Setting styles for all task cards
     setAllCardStyle({
-      height: 100,
-      width: isMobile ? "100%" : "33%",
-      margin: 20,
-      backgroundColor: "#1c1936",
-      color: "white",
+      height: 100, // Height of the card
+      width: isMobile ? "100%" : "33%", // Width based on mobile view
+      margin: 20, // Margin around the card
+      backgroundColor: "#1c1936", // Background color of the card
+      color: "white", // Text color
     });
-    // setAllCardStyle({
-    //   ...allCardStyle,
-    //   backgroundColor: "#1c1936",
-    //   color: "white",
-    // });
 
+    // Setting styles for published task cards
     setPublishCardStyle({
-      height: 100,
-      width: isMobile ? "100%" : "33%",
-      margin: 20,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      height: 100, // Height of the card
+      width: isMobile ? "100%" : "33%", // Width based on mobile view
+      margin: 20, // Margin around the card
+      backgroundColor: "#eeeeee", // Background color of the card
+      color: "black", // Text color
     });
 
+    // Setting styles for pending task cards
     setPendingCardStyle({
-      height: 100,
-      width: isMobile ? "100%" : "33%",
-      margin: 20,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      height: 100, // Height of the card
+      width: isMobile ? "100%" : "33%", // Width based on mobile view
+      margin: 20, // Margin around the card
+      backgroundColor: "#eeeeee", // Background color of the card
+      color: "black", // Text color
     });
 
+    // Setting styles for draft task cards
     setDraftStyle({
-      height: 100,
-      width: isMobile ? "100%" : "33%",
-      margin: 20,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      height: 100, // Height of the card
+      width: isMobile ? "100%" : "33%", // Width based on mobile view
+      margin: 20, // Margin around the card
+      backgroundColor: "#eeeeee", // Background color of the card
+      color: "black", // Text color
     });
 
+    // Setting styles for rejected task cards
     setRejectedCardStyle({
-      height: 100,
-      width: isMobile ? "100%" : "33%",
-      margin: 20,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      height: 100, // Height of the card
+      width: isMobile ? "100%" : "33%", // Width based on mobile view
+      margin: 20, // Margin around the card
+      backgroundColor: "#eeeeee", // Background color of the card
+      color: "black", // Text color
     });
-  }, [allTasks]);
+  }, [allTasks]); // Dependency on allTasks to trigger when it changes
 
+  // Function to handle click on "All Tasks" button
   const allTaskClickHandler = () => {
-    setValues(allTasks);
+    setValues(allTasks); // Setting the values state to all tasks
 
+    // Updating styles for all tasks card
     setAllCardStyle({
-      ...allCardStyle,
-      backgroundColor: "#1c1936",
-      color: "white",
+      ...allCardStyle, // Retaining existing styles
+      backgroundColor: "#1c1936", // Changing background color
+      color: "white", // Changing text color
     });
 
+    // Updating styles for published tasks card
     setPublishCardStyle({
-      ...publishCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...publishCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for pending tasks card
     setPendingCardStyle({
-      ...pendingCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...pendingCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for draft tasks card
     setDraftStyle({
-      ...draftStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...draftStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for rejected tasks card
     setRejectedCardStyle({
-      ...rejectedCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...rejectedCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
   };
 
+  // Function to handle click on "Published Tasks" button
   const allPublishedClickHandler = () => {
-    setValues(publishedTasks);
+    setValues(publishedTasks); // Setting the values state to published tasks
 
+    // Updating styles for all tasks card
     setAllCardStyle({
-      ...allCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...allCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for published tasks card
     setPublishCardStyle({
-      ...publishCardStyle,
-      backgroundColor: "#26a03a",
-      color: "white",
+      ...publishCardStyle, // Retaining existing styles
+      backgroundColor: "#26a03a", // Changing background color
+      color: "white", // Changing text color
     });
 
+    // Updating styles for pending tasks card
     setPendingCardStyle({
-      ...pendingCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...pendingCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for draft tasks card
     setDraftStyle({
-      ...draftStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...draftStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for rejected tasks card
     setRejectedCardStyle({
-      ...rejectedCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...rejectedCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
   };
 
+  // Function to handle click on "Pending Tasks" button
   const allPendingClickHandler = () => {
-    setValues(pendingTasks);
+    setValues(pendingTasks); // Setting the values state to pending tasks
 
+    // Updating styles for all tasks card
     setAllCardStyle({
-      ...allCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...allCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for published tasks card
     setPublishCardStyle({
-      ...publishCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...publishCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for pending tasks card
     setPendingCardStyle({
-      ...pendingCardStyle,
-      backgroundColor: "#394e97",
-      color: "white",
+      ...pendingCardStyle, // Retaining existing styles
+      backgroundColor: "#394e97", // Changing background color
+      color: "white", // Changing text color
     });
 
+    // Updating styles for draft tasks card
     setDraftStyle({
-      ...draftStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...draftStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for rejected tasks card
     setRejectedCardStyle({
-      ...rejectedCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...rejectedCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
   };
 
+  // Function to handle click on "Draft Tasks" button
   const allDraftClickHandler = () => {
-    setValues(draftTasks);
+    setValues(draftTasks); // Setting the values state to draft tasks
 
+    // Updating styles for all tasks card
     setAllCardStyle({
-      ...allCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...allCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for published tasks card
     setPublishCardStyle({
-      ...publishCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...publishCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for pending tasks card
     setPendingCardStyle({
-      ...pendingCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...pendingCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for draft tasks card
     setDraftStyle({
-      ...draftStyle,
-      backgroundColor: "#97800c",
-      color: "white",
+      ...draftStyle, // Retaining existing styles
+      backgroundColor: "#97800c", // Changing background color
+      color: "white", // Changing text color
     });
 
+    // Updating styles for rejected tasks card
     setRejectedCardStyle({
-      ...rejectedCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...rejectedCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
   };
 
+  // Function to handle click on "Rejected Tasks" button
   const allrejectedClickHandler = () => {
-    setValues(rejectedTasks);
+    setValues(rejectedTasks); // Setting the values state to rejected tasks
 
+    // Updating styles for all tasks card
     setAllCardStyle({
-      ...allCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...allCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for published tasks card
     setPublishCardStyle({
-      ...publishCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...publishCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for pending tasks card
     setPendingCardStyle({
-      ...pendingCardStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...pendingCardStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for draft tasks card
     setDraftStyle({
-      ...draftStyle,
-      backgroundColor: "#eeeeee",
-      color: "black",
+      ...draftStyle, // Retaining existing styles
+      backgroundColor: "#eeeeee", // Changing background color
+      color: "black", // Changing text color
     });
 
+    // Updating styles for rejected tasks card
     setRejectedCardStyle({
-      ...rejectedCardStyle,
-      backgroundColor: "#EF4444",
-      color: "white",
+      ...rejectedCardStyle, // Retaining existing styles
+      backgroundColor: "#EF4444", // Changing background color
+      color: "white", // Changing text color
     });
   };
 
-  const renderDepartment = (rowData) => {
-    const departments = rowData.userDeptsList;
-
-    return departments.map((department) => (
-      <div style={{ marginBottom: "0.3rem" }}>
-        <Chip
-          variant="outlined"
-          color="primary"
-          size="small"
-          key={department}
-          rounded
-          label={department}
-        ></Chip>
-      </div>
-    ));
-  };
+  // Function to render the status badge for a task
   const renderSatus = (rowData) => {
-    const allUserStatus = rowData.status;
-    console.log("statsuData", allUserStatus);
+    const allUserStatus = rowData.status; // Extracting the status from rowData
+
     return (
       <>
+        {/* Conditional rendering based on the presence of remarks */}
         {rowData?.remarks ? (
           <Badge
             badgeContent={
+              // Badge to show remarks as a tooltip
               <Tooltip title={`Remarks : ${rowData?.remarks}`} placement="top">
-                <InfoOutlinedIcon className="iconStyle" />
+                <InfoOutlinedIcon className="iconStyle" />{" "}
+                {/* Icon to indicate */}
+                remarks
               </Tooltip>
             }
           >
             <Tag
-              rounded
-              style={{ fontWeight: "600", fontSize: "0.72rem" }}
-              value={allUserStatus}
+              rounded // Styling for rounded tag
+              style={{ fontWeight: "600", fontSize: "0.72rem" }} // Custom styles for tag
+              value={allUserStatus} // Setting the tag value to the user status
               severity={
+                // Conditional severity based on the task status
                 allUserStatus === "Published"
                   ? "success"
                   : allUserStatus === "Pending"
@@ -649,11 +527,13 @@ export default function TaskMaster() {
             ></Tag>
           </Badge>
         ) : (
+          // If there are no remarks, render only the tag
           <Tag
-            rounded
-            style={{ fontWeight: "600", fontSize: "0.72rem" }}
-            value={allUserStatus}
+            rounded // Styling for rounded tag
+            style={{ fontWeight: "600", fontSize: "0.72rem" }} // Custom styles for tag
+            value={allUserStatus} // Setting the tag value to the user status
             severity={
+              // Conditional severity based on the task status
               allUserStatus === "Published"
                 ? "success"
                 : allUserStatus === "Pending"
@@ -666,117 +546,100 @@ export default function TaskMaster() {
         )}
       </>
     );
-    // return allUserStatus.map((status, index) => (
-    //   console.log("statusInfo",status)
-
-    //));
   };
 
-  const renderGroup = (rowData) => {
-    const groups = rowData.userGroupsList;
-    console.log("groupData", groups);
-
-    return groups.map((group) => (
-      <div style={{ marginBottom: "0.3rem" }}>
-        <Chip key={group} size="small" label={group}></Chip>
-      </div>
-    ));
-  };
-
+  // Function to render the task name with an optional description
   const taskNameTemplate = (rowData) => {
     return (
       <>
+        {/* Conditional rendering based on the presence of a description */}
         {rowData?.description ? (
           <Badge
             badgeContent={
+              // Badge to show description as a tooltip
               <Tooltip title={rowData.description} placement="top">
-                <InfoOutlinedIcon className="iconStyle" />
+                <InfoOutlinedIcon className="iconStyle" />{" "}
+                {/* Icon to indicate  description*/}
               </Tooltip>
             }
           >
             <Tooltip title={rowData.taskId} placement="top">
-              <Typography  sx={{fontWeight:"600",fontSize:"0.9rem"}}>{rowData.taskName}</Typography>
+              {" "}
+              {/* Tooltip for taskId */}
+              <Typography sx={{ fontWeight: "600", fontSize: "0.9rem" }}>
+                {" "}
+                {/* Styling for task name */}
+                {rowData.taskName} {/* Displaying the task name */}
+              </Typography>
             </Tooltip>
           </Badge>
         ) : (
+          // If there is no description, render only the task name
           <Tooltip title={rowData.taskId} placement="top">
-            <Typography sx={{fontWeight:"600",fontSize:"0.9rem"}}>{rowData.taskName}</Typography>
+            {" "}
+            {/* Tooltip for taskId */}
+            <Typography sx={{ fontWeight: "600", fontSize: "0.9rem" }}>
+              {" "}
+              {/* Styling for task name */}
+              {rowData.taskName} {/* Displaying the task name */}
+            </Typography>
           </Tooltip>
         )}
       </>
     );
   };
+
+  // Function to render creator information including avatar and creation time
   const cretetorInfo = (rowData) => {
-    const backgroundColor = newColors[0];
-    console.log(`checkColor ${backgroundColor}`);
-    const creatorName = rowData.creator;
+    const creatorName = rowData.creator; // Extracting creator name from rowData
     if (creatorName === "" || creatorName === null) {
-      return "";
+      return ""; // Returning empty if creator name is not available
     }
 
-    // const creatorNameFullNAme=(rowData.creator) ? null  : (rowData.creator).split("@",1);
-    const creatorNameParts = creatorName.charAt(0).toUpperCase();
+    const creationTime = rowData.creationTime; // Extracting creation time from rowData
 
-    //const creatorNameLastName = rowData.creator.split("@", 1)[0].split(".")[1];
-
-    const creationTime = rowData.creationTime;
-    console.log(
-      "cretetorInfo",
-      // creatorNameFirstName,
-      // creatorNameLastName,
-      creatorNameParts,
-      creatorName,
-      creationTime
-    );
     return (
       <>
         <div
           style={{
-            display: "flex",
-            columnGap: "1rem",
-            alignItems: "center",
-            justifyContent: "center",
+            display: "flex", // Using flexbox for layout
+            columnGap: "1rem", // Adding gap between items
+            alignItems: "center", // Aligning items vertically centered
+            justifyContent: "center", // Centering items horizontally
           }}
         >
-          <>
-            {/* <Avatar
-              sizes=""
-              sx={{
-                bgcolor: "#0097a7",
-                fontSize: "0.95rem",
-                width: 32,
-                height: 32,
-              }}
-            >
-              {creatorNameParts}
-            </Avatar> */}
-          </>
+          <></>
           <div
             style={{
-              display: "grid",
-              justifyItems: "center",
-              padding: "0.2rem",
+              display: "grid", // Using grid layout for inner content
+              justifyItems: "center", // Centering items in the grid
+              padding: "0.2rem", // Adding padding around the content
             }}
           >
             <Badge
               badgeContent={
+                // Badge to show creation time as a tooltip
                 <Tooltip title={creationTime} placement="top">
-                  <InfoOutlinedIcon className="iconStyle" />
+                  <InfoOutlinedIcon className="iconStyle" />{" "}
+                  {/* Icon to indicate creation time */}
                 </Tooltip>
               }
             >
               <Tooltip title={creatorName} placement="top">
+                {" "}
+                {/* Tooltip for creator name */}
                 <Avatar
                   style={{
-                    backgroundColor: "#2196F3",
-                    color: "#ffffff",
-                    width: 35,
-                    height: 35,
-                    fontSize: "1rem",
+                    backgroundColor: "#2196F3", // Avatar background color
+                    color: "#ffffff", // Avatar text color
+                    width: 35, // Avatar width
+                    height: 35, // Avatar height
+                    fontSize: "1rem", // Avatar font size
                   }}
-                  shape="circle"
+                  shape="circle" // Making avatar circular
                 >
-                  {getInitials(creatorName)}
+                  {getInitials(creatorName)}{" "}
+                  {/*Function to get initials from creatorName */}
                 </Avatar>
               </Tooltip>
             </Badge>
@@ -785,344 +648,275 @@ export default function TaskMaster() {
       </>
     );
   };
+
+  // Function to render reviewer information including avatar
   const reviewerInfo = (rowData) => {
-    const backgroundColor = newColors[0];
-    console.log(`checkColor ${backgroundColor}`);
-    const creatorName = rowData.reviewer;
+    const creatorName = rowData.reviewer; // Extracting reviewer name from rowData
     if (creatorName === "" || creatorName === null) {
-      return "";
+      return ""; // Returning empty if reviewer name is not available
     }
 
-    // const creatorNameFullNAme=(rowData.reviewer) ? null  : (rowData.reviewer).split("@",1);
-    const creatorNameParts = creatorName.charAt(0).toUpperCase();
-
-    //const creatorNameLastName = rowData.reviewer.split("@", 1)[0].split(".")[1];
-
-    const creationTime = rowData.creationTime;
-    console.log(
-      "cretetorInfo",
-      // creatorNameFirstName,
-      // creatorNameLastName,
-      creatorNameParts,
-      creatorName,
-      creationTime
-    );
     return (
       <>
         <div
           style={{
-            display: "flex",
-            columnGap: "1rem",
-            alignItems: "center",
-            justifyContent: "center",
+            display: "flex", // Using flexbox for layout
+            columnGap: "1rem", // Adding gap between items
+            alignItems: "center", // Aligning items vertically centered
+            justifyContent: "center", // Centering items horizontally
           }}
         >
-          <>
-            {/* <Avatar
-              sizes=""
-              sx={{
-                bgcolor: "#0097a7",
-                fontSize: "0.95rem",
-                width: 32,
-                height: 32,
-              }}
-            >
-              {creatorNameParts}
-            </Avatar> */}
-          </>
+          <></>
           <div
             style={{
-              display: "grid",
-              justifyItems: "center",
-              padding: "0.2rem",
+              display: "grid", // Using grid layout for inner content
+              justifyItems: "center", // Centering items in the grid
+              padding: "0.2rem", // Adding padding around the content
             }}
           >
-            {/* <Badge
-              badgeContent={
-                <Tooltip title={creationTime} placement="top">
-                  <InfoOutlinedIcon className="iconStyle" />
-                </Tooltip>
-              }
-            > */}
             <Tooltip title={creatorName} placement="top">
+              {" "}
+              {/* Tooltip for reviewer name */}
               <Avatar
                 style={{
-                  backgroundColor: "#2196F3",
-                  color: "#ffffff",
-                  width: 35,
-                  height: 35,
-                  fontSize: "1rem",
+                  backgroundColor: "#2196F3", // Avatar background color
+                  color: "#ffffff", // Avatar text color
+                  width: 35, // Avatar width
+                  height: 35, // Avatar height
+                  fontSize: "1rem", // Avatar font size
                 }}
-                shape="circle"
+                shape="circle" // Making avatar circular
               >
-                {getInitials(creatorName)}
+                {getInitials(creatorName)}{" "}
+                {/* Function to get initials from reviewer name */}
               </Avatar>
             </Tooltip>
-            {/* </Badge> */}
           </div>
         </div>
       </>
     );
   };
+
+  // Hook to navigate between pages
   const navigate = useNavigate();
 
+  // Function to handle row click event
   const onRowClickHandler = (event) => {
-    // if (event.data.status === "Published") {
-    //   setSnackbarText("Task has been published");
-    //   setsnackbarSeverity("error");
-    //   setSnackbarOpen(true);
-    //   return;
-    // }
-    setSelectedTask(event.data);
-    setTaskDetails(event.data);
-    setShowCreation(true);
-    console.log("dataTest : ", event.data);
+    setSelectedTask(event.data); // Setting the selected task data
+    setTaskDetails(event.data); // Setting the task details
+    setShowCreation(true); // Triggering the display of the creation form
 
-    setTaskId(event.data.taskId);
-
-    // setTaskDialogVisible(true);
-
-    //  fetchAllActivityConnections(event.data.taskId);
-
-    // setTimeout(() => {
-    //   options.state = {
-    //     task: event.data,
-    //     groups: allGroups,
-    //     depts: allDepts,
-    //     assetGroups: allAssetGroups,
-    //     edges: edges,
-    //   };
-
-    //   navigate("/workflow/edittask", options);
-    // }, 1500);
+    setTaskId(event.data.taskId); // Setting the task ID from the clicked row data
   };
 
-  console.log(activityConnections);
-  console.log(taskId);
-  console.log(selectedTask);
-
-  useEffect(() => {
-    setTaskId(selectedTask ? selectedTask.taskId : "");
-
-    console.log(taskId);
-  }, [selectedTask]);
-
+  // Effect to fetch all activity connections based on the selected task
   useEffect(() => {
     const fetchAllActivityConnections = (taskId) => {
+      // Function to fetch activity connections for a given taskId
       if (selectedTask && selectedTask.taskId) {
-        const data = getActivityConnections(selectedTask.taskId);
-        setActivityConnections(data);
+        // Check if a selected task exists and has a valid taskId
+        const data = getActivityConnections(selectedTask.taskId); // Fetch activity connections using taskId
+        setActivityConnections(data); // Update state with fetched activity connections
+        setTaskId(selectedTask ? selectedTask.taskId : ""); // Set taskId from selected task
       }
     };
 
-    fetchAllActivityConnections();
-  }, [selectedTask]);
+    fetchAllActivityConnections(); // Call the function to fetch activity connections
+  }, [selectedTask]); // Dependency on selectedTask
+
+  // ActionButton component to handle actions on each row of the table
   const ActionButton = ({ rowData }) => {
-    // console.log("rowData?.groupName : ::: ", rowData);
-    const [isAssetAssociated, setIsAssetAssociated] = useState(true);
+    const [isAssetAssociated, setIsAssetAssociated] = useState(true); // State to track if an asset is associated
 
     useEffect(() => {
+      // Effect to fetch data when rowData's taskId changes
       const fetchData = async () => {
-        // console.log("rowData?.groupName ->  ", rowData?.groupName);
-        const result = await CheckTaskIdExists(rowData?.taskId);
+        const result = await CheckTaskIdExists(rowData?.taskId); // Check if taskId exists
 
-        // console.log("setIsAssetAssociated ", result);
         setIsAssetAssociated(
+          // Set isAssetAssociated based on the result or task status
           result ||
             rowData?.status === "Published" ||
             rowData?.status === "Pending"
         );
       };
 
-      fetchData();
-    }, [rowData?.taskId]);
+      fetchData(); // Call the fetchData function
+    }, [rowData?.taskId]); // Dependency on rowData's taskId
 
     if (isAssetAssociated === null) {
-      return null; // While loading, return nothing or a loader if you prefer
+      // Check if isAssetAssociated is null
+      return null; // Return null if the value is null
     }
 
+    // Return delete button if asset is not associated
     return !isAssetAssociated ? (
       <Button
-        icon="pi pi-trash"
-        className="p-button-danger disabledFocus"
+        icon="pi pi-trash" // Trash icon for delete action
+        className="p-button-danger disabledFocus" // Danger button styling
         rounded
         text
         raised
         onClick={() => {
-          console.log("Suraj ", rowData);
-          setTaskForDelete(rowData);
-          setDelOpen(true);
+          // Handle click to set task for deletion
+          setTaskForDelete(rowData); // Set the task to be deleted
+          setDelOpen(true); // Open delete confirmation dialog
         }}
       />
     ) : (
+      // Return view button if asset is associated
       <Button
-        icon="pi pi-eye"
-        className="p-button-info disabledFocus"
+        icon="pi pi-eye" // Eye icon for view action
+        className="p-button-info disabledFocus" // Info button styling
         rounded
         text
         raised
         onClick={() => {
-          // setAssetGroupId(rowData.groupId);
-          // setAssetGroupName(rowData.groupName);
-          // setShowCreation(true);
-          setSelectedTask(rowData);
-          setTaskDetails(rowData);
-          setShowCreation(true);
-          console.log("dataTest : ", rowData);
+          // Handle click to view task details
+          setSelectedTask(rowData); // Set the selected task
+          setTaskDetails(rowData); // Set task details for display
+          setShowCreation(true); // Trigger display of creation form
 
-          setTaskId(rowData.taskId);
+          setTaskId(rowData.taskId); // Set taskId from rowData
         }}
       />
     );
   };
+
+  // Function to get initials from an email address
+  const getInitials = (email) => {
+    if (!email) {
+      // Check if email is not provided
+      return "NA"; // Return 'NA' if no email
+    }
+    const namePart = email?.split("@")[0]; // Get the part of email before '@'
+    const nameParts = namePart?.split("."); // Split the name part by '.'
+    const initials = nameParts
+      .map((part) => part.charAt(0).toUpperCase()) // Get the first character of each part and convert to uppercase
+      .join(""); // Join the initials together
+    return initials; // Return the initials
+  };
+
+  // Function to render the header for the tasks table
   const renderHeader = () => {
     return (
       <div
-        className="table-header"
+        className="table-header" // Header styling
         style={{
-          display: isMobile ? "grid" : "flex ",
-          justifyContent: "space-between",
-          alignItems: "center",
-          margin: "0rem 0.8rem",
+          display: isMobile ? "grid" : "flex ", // Grid layout for mobile, flex for desktop
+          justifyContent: "space-between", // Space out items in header
+          alignItems: "center", // Center items vertically
+          margin: "0rem 0.8rem", // Margin around the header
         }}
       >
-        <h4 className="mx-0 my-1">Manage Tasks</h4>
+        <h4 className="mx-0 my-1">Manage Tasks</h4> {/* Title for the header */}
         <span className="p-input-icon-right">
-          <i className="pi pi-search" />
+          {" "}
+          {/* Container for search input */}
+          <i className="pi pi-search" /> {/* Search icon */}
           <InputText
-            type="search"
-            className="p-inputtext-sm"
-            onInput={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Keyword Search"
+            type="search" // Input type as search
+            className="p-inputtext-sm" // Styling for input
+            onInput={(e) => setGlobalFilter(e.target.value)} // Update global filter on input
+            placeholder="Keyword Search" // Placeholder text for input
           />
         </span>
       </div>
     );
   };
-  const getInitials = (email) => {
-    if (!email) {
-      return "NA";
-    }
-    const namePart = email?.split("@")[0];
-    const nameParts = namePart?.split(".");
-    const initials = nameParts
-      .map((part) => part.charAt(0).toUpperCase())
-      .join("");
-    return initials;
-  };
-  function formatDuration(rowData) {
-    const minutes = rowData.hourMinutes;
-    const days = Math.floor(minutes / 1440); // 1440 minutes in a day
-    const hours = Math.floor((minutes % 1440) / 60); // 60 minutes in an hour
-    const mins = minutes % 60;
 
+  // Function to format duration from total minutes into a readable string
+  function formatDuration(rowData) {
+    const minutes = rowData.hourMinutes; // Get total minutes from rowData
+    const days = Math.floor(minutes / 1440); // Calculate total days
+    const hours = Math.floor((minutes % 1440) / 60); // Calculate remaining hours after extracting days
+    const mins = minutes % 60; // Calculate remaining minutes after extracting hours
+
+    // Return formatted duration string, including days, hours, and minutes
     return `${days > 0 ? `${days}d ` : ""}${
       hours > 0 ? `${hours}h ` : ""
     }${mins}m`;
   }
-  const deleteTask = async () => {
-    const success = await deleteATask(taskForDelete);
 
-    console.log("delete status ", success);
+  // Function to delete a task
+  const deleteTask = async () => {
+    const success = await deleteATask(taskForDelete); // Attempt to delete the specified task
+
     if (success?.status === 200 || success?.status === 201) {
-      console.log(
-        "after Del : ",
-        values.filter((task) => task.taskId !== taskForDelete?.taskId)
-      );
+      // Check for successful deletion
       setAllTasks(
+        // Update allTasks state to remove deleted task
         allTasks.filter((task) => task.taskId !== taskForDelete?.taskId)
       );
-      setValues(values.filter((task) => task.taskId !== taskForDelete?.taskId));
-      setDelOpen(false);
-      setsnackbarSeverity();
-      setSnackbarText("Task Deleted Successfully");
-      setSnackbarOpen(true);
+      setValues(values.filter((task) => task.taskId !== taskForDelete?.taskId)); // Update values state similarly
+      setDelOpen(false); // Close the delete confirmation dialog
+      setsnackbarSeverity(); // Set snackbar severity for success (default behavior)
+      setSnackbarText("Task Deleted Successfully"); // Set success message
+      setSnackbarOpen(true); // Open snackbar to display success message
     } else {
-      setsnackbarSeverity("error");
-      setSnackbarText("Failed To Delete");
-
-      setSnackbarOpen(true);
+      // Handle failure case
+      setsnackbarSeverity("error"); // Set snackbar severity to error
+      setSnackbarText("Failed To Delete"); // Set error message
+      setSnackbarOpen(true); // Open snackbar to display error message
     }
   };
-  const addTaskNavigationHandler = () => {
-    const options = {
-      state: {
-        users: users,
-        groups: allGroups,
-        depts: allDepts,
-        assetGroups: allAssetGroups,
-        task: {
-          taskId: "",
-          taskName: "", // Shorthand property assignment, assuming taskName is defined
-          reviewer: "",
-          description: "",
-          userGroupsList: [],
-          userDeptsList: [],
-          assetGroup: "",
-          status: "",
-          creator: "", // Assign the creator property from context
-          creationTime: "",
-        },
-      },
-    };
 
-    navigate("/workflow/addtask", options);
-  };
-  const header = renderHeader();
+  const header = renderHeader(); // Call renderHeader function to get the table header
+
+  // Main render function for the component
   return (
     <>
-      {!showCreation ? (
+      {!showCreation ? ( // Check if task creation form is not being shown
         <Container
-          maxWidth="lg"
-          sx={{ padding: "0 !important", background: "white",boxShadow:2,borderRadius:2 }}
+          maxWidth="lg" // Set maximum width for the container
+          sx={{
+            padding: "0 !important", // Remove default padding
+            background: "white", // Set background color to white
+            boxShadow: 2, // Apply shadow for elevation
+            borderRadius: 2, // Round corners of the container
+          }}
         >
           <span
             style={{
-              display: "flex",
-              justifyContent: "center",
-              textAlign: "center",
-              position: "static",
-              flexWrap: isMobile ? "wrap" : "",
+              display: "flex", // Use flexbox for layout
+              justifyContent: "center", // Center content horizontally
+              textAlign: "center", // Center text
+              position: "static", // Static position for the container
+              flexWrap: isMobile ? "wrap" : "", // Wrap content if on mobile
             }}
           >
+            {/* Card for All Tasks */}
             <Card
-              className="card1 p-ripple shadow-2"
-              style={allCardStyle}
-              onClick={allTaskClickHandler}
+              className="card1 p-ripple shadow-2" // Apply class for styles and ripple effect
+              style={allCardStyle} // Apply custom card styles
+              onClick={allTaskClickHandler} // Handle click to view all tasks
             >
               <Grid container>
                 <Grid xs={12}>
                   <Typography sx={{ padding: "0.2rem 0" }}>
                     All Tasks
-                  </Typography>
+                  </Typography>{" "}
+                  {/*  Display title */}
                 </Grid>
-                <Divider />
+                <Divider /> {/*  Add divider below the title */}
                 <Grid
-                  sx={{ background: "white" }}
+                  sx={{ background: "white" }} // Set background to white
                   container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
+                  direction="row" // Set direction to row for layout
+                  justifyContent="center" // Center content horizontally
+                  alignItems="center" // Center content vertically
                   xs={12}
                 >
-                  {/* <Knob
-                style={{ margin: "0.2rem 0" }}
-                value={allTasks ? allTasks.length : 0}
-                max={allTasks ? allTasks.length : 0}
-                valueColor="#757575"
-                size={70}
-                disabled
-              /> */}
-                  <Gauge
+                  <Gauge // Display gauge for the number of all tasks
                     width={70}
                     height={70}
                     sx={(theme) => ({
                       [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#9e9e9e",
+                        fill: "#9e9e9e", // Set color for the gauge arc
                       },
                     })}
-                    value={allTasks ? allTasks.length : 0}
-                    valueMax={allTasks ? allTasks.length : 0}
+                    value={allTasks ? allTasks.length : 0} // Set current value to number of all tasks
+                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
                   />
                 </Grid>
               </Grid>
@@ -1130,401 +924,298 @@ export default function TaskMaster() {
                 pt={{
                   root: { style: { background: "rgba(75, 175, 80, 0.3)" } },
                 }}
-              />
+              />{" "}
+              {/*  Add ripple effect */}
             </Card>
 
+            {/* Card for Published Tasks */}
             <Card
-              className="card2 p-ripple shadow-2"
-              style={publishCardStyle}
-              onClick={allPublishedClickHandler}
+              className="card2 p-ripple shadow-2" // Apply class for styles and ripple effect
+              style={publishCardStyle} // Apply custom card styles
+              onClick={allPublishedClickHandler} // Handle click to view published tasks
             >
               <Grid container>
-                <Grid
-                  //sx={{ background: "#eeeeee" }}
-                  xs={12}
-                >
+                <Grid xs={12}>
                   <Typography sx={{ padding: "0.2rem 0" }}>
                     Published Tasks
-                  </Typography>
+                  </Typography>{" "}
+                  {/*  Display title */}
                 </Grid>
-                <Divider />
+                <Divider /> {/*  Add divider below the title */}
                 <Grid
-                  sx={{ background: "white" }}
+                  sx={{ background: "white" }} // Set background to white
                   container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
+                  direction="row" // Set direction to row for layout
+                  justifyContent="center" // Center content horizontally
+                  alignItems="center" // Center content vertically
                   xs={12}
                 >
-                  {/* <Knob
-                style={{ margin: "0.2rem 0" }}
-                value={publishedTasks ? publishedTasks.length : 0}
-                max={allTasks ? allTasks.length : 0}
-                valueColor="#43a047"
-                size={70}
-                disabled
-              /> */}
-                  <Gauge
+                  <Gauge // Display gauge for the number of published tasks
                     width={70}
                     height={70}
                     sx={(theme) => ({
                       [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#43a047",
+                        fill: "#43a047", // Set color for the gauge arc
                       },
                     })}
-                    value={publishedTasks ? publishedTasks.length : 0}
-                    valueMax={allTasks ? allTasks.length : 0}
+                    value={publishedTasks ? publishedTasks.length : 0} // Set current value to number of published tasks
+                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
                   />
                 </Grid>
               </Grid>
             </Card>
 
+            {/* Card for Pending Tasks */}
             <Card
-              className="card3 p-ripple shadow-2"
-              style={pendingCardStyle}
-              onClick={allPendingClickHandler}
+              className="card3 p-ripple shadow-2" // Apply class for styles and ripple effect
+              style={pendingCardStyle} // Apply custom card styles
+              onClick={allPendingClickHandler} // Handle click to view pending tasks
             >
               <Grid container>
                 <Grid xs={12}>
                   <Typography sx={{ padding: "0.2rem 0" }}>
                     Pending Tasks
-                  </Typography>
+                  </Typography>{" "}
+                  {/*  Display title */}
                 </Grid>
-                <Divider />
+                <Divider /> {/*  Add divider below the title */}
                 <Grid
-                  sx={{ background: "white" }}
+                  sx={{ background: "white" }} // Set background to white
                   container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
+                  direction="row" // Set direction to row for layout
+                  justifyContent="center" // Center content horizontally
+                  alignItems="center" // Center content vertically
                   xs={12}
                 >
-                  {/* <Knob
-                style={{ margin: "0.2rem 0" }}
-                value={pendingTasks ? pendingTasks.length : 0}
-                max={allTasks ? allTasks.length : 0}
-                valueColor="#0288d1"
-                size={70}
-                disabled
-              /> */}
-                  <Gauge
+                  <Gauge // Display gauge for the number of pending tasks
                     width={70}
                     height={70}
                     sx={(theme) => ({
                       [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#0288d1",
+                        fill: "#0288d1", // Set color for the gauge arc
                       },
                     })}
-                    value={pendingTasks ? pendingTasks.length : 0}
-                    valueMax={allTasks ? allTasks.length : 0}
+                    value={pendingTasks ? pendingTasks.length : 0} // Set current value to number of pending tasks
+                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
                   />
                 </Grid>
               </Grid>
             </Card>
 
+            {/* Card for Draft Tasks */}
             <Card
-              className="card4 p-ripple shadow-2"
-              style={draftStyle}
-              onClick={allDraftClickHandler}
+              className="card4 p-ripple shadow-2" // Apply class for styles and ripple effect
+              style={draftStyle} // Apply custom card styles
+              onClick={allDraftClickHandler} // Handle click to view draft tasks
             >
               <Grid container>
                 <Grid xs={12}>
                   <Typography sx={{ padding: "0.2rem 0" }}>
                     Draft Tasks
-                  </Typography>
+                  </Typography>{" "}
+                  {/*  Display title */}
                 </Grid>
-                <Divider />
+                <Divider /> {/*  Add divider below the title */}
                 <Grid
-                  sx={{ background: "white" }}
+                  sx={{ background: "white" }} // Set background to white
                   container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
+                  direction="row" // Set direction to row for layout
+                  justifyContent="center" // Center content horizontally
+                  alignItems="center" // Center content vertically
                   xs={12}
                 >
-                  {/* <Knob
-                style={{ margin: "0.2rem 0" }}
-                value={draftTasks ? draftTasks.length : 0}
-                max={allTasks ? allTasks.length : 0}
-                valueColor="#ffd600"
-                size={70}
-                disabled
-              /> */}
-                  <Gauge
+                  <Gauge // Display gauge for the number of draft tasks
                     width={70}
                     height={70}
                     sx={(theme) => ({
                       [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#ffd600",
+                        fill: "#ffd600", // Set color for the gauge arc
                       },
                     })}
-                    value={draftTasks ? draftTasks.length : 0}
-                    valueMax={allTasks ? allTasks.length : 0}
+                    value={draftTasks ? draftTasks.length : 0} // Set current value to number of draft tasks
+                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
                   />
                 </Grid>
               </Grid>
             </Card>
 
+            {/* Card for Rejected Tasks */}
             <Card
-              className="card5 p-ripple shadow-2"
-              style={rejectedCardStyle}
-              onClick={allrejectedClickHandler}
+              className="card5 p-ripple shadow-2" // Apply class for styles and ripple effect
+              style={rejectedCardStyle} // Apply custom card styles
+              onClick={allrejectedClickHandler} // Handle click to view rejected tasks
             >
               <Grid container>
                 <Grid xs={12}>
                   <Typography sx={{ padding: "0.2rem 0" }}>
                     Rejected Tasks
-                  </Typography>
+                  </Typography>{" "}
+                  {/*  Display title */}
                 </Grid>
-                <Divider />
+                <Divider /> {/*  Add divider below the title */}
                 <Grid
-                  sx={{ background: "white" }}
+                  sx={{ background: "white" }} // Set background to white
                   container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
+                  direction="row" // Set direction to row for layout
+                  justifyContent="center" // Center content horizontally
+                  alignItems="center" // Center content vertically
                   xs={12}
                 >
-                  {/* <Knob
-                style={{ margin: "0.2rem 0" }}
-                value={rejectedTasks ? rejectedTasks.length : 0}
-                max={allTasks ? allTasks.length : 0}
-                valueColor="#f44336"
-                size={70}
-                disabled
-              /> */}
-                  <Gauge
+                  <Gauge // Display gauge for the number of rejected tasks
                     width={70}
                     height={70}
                     sx={(theme) => ({
                       [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#f44336",
+                        fill: "#f44336", // Set color for the gauge arc
                       },
                     })}
-                    value={rejectedTasks ? rejectedTasks.length : 0}
-                    valueMax={allTasks ? allTasks.length : 0}
+                    value={rejectedTasks ? rejectedTasks.length : 0} // Set current value to number of rejected tasks
+                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
                   />
                 </Grid>
               </Grid>
             </Card>
           </span>
 
-          {/* <InputText value={taskName} placeholder="Enter task name to filter" onChange={(e) => {
-       
-       setTaskName(e.target.value);
-
-       console.log(e.target.value);
-
-       if(taskName)
-       setValues(values.filter(value => value.taskName.includes(e.target.value)));
-      
-       else setValues(allTasks);
-        
-      }}/> */}
-
+          {/* DataTable for displaying tasks */}
           <DataTable
-            size="small"
-            className="UserInfoTableStyle HeaderColor"
-            //showGridlines
-            value={values}
-            dataKey="taskId"
-            stripedRows="true"
-            header={header}
-            globalFilter={globalFilter}
-            selectionMode="single"
-            paginator
-            rows={5}
-            style={{borderRadius:2}}
+            size="small" // Set size of the DataTable
+            className="UserInfoTableStyle HeaderColor" // Apply custom styles
+            value={values} // Set data source for the table
+            dataKey="taskId" // Unique key for the rows
+            stripedRows="true" // Enable striped row effect
+            header={header} // Set table header
+            globalFilter={globalFilter} // Set global filter for the table
+            selectionMode="single" // Enable single row selection
+            paginator // Enable pagination
+            rows={5} // Set number of rows per page
+            style={{ borderRadius: 2 }} // Apply border radius to the table
             emptyMessage={
+              // Message displayed when no data is available
               dataLoading ? (
                 <ProgressBar
-                  mode="indeterminate"
-                  style={{ height: "6px" }}
+                  mode="indeterminate" // Set progress bar mode
+                  style={{ height: "6px" }} // Set height for progress bar
                 ></ProgressBar>
               ) : (
-                "No Data Available "
+                "No Data Available " // Message for no data
               )
             }
-            // loading
-            //   </>
-
-            selection={selectedTask}
-            onSelectionChange={(e) => setSelectedTask(e.value)}
-            onRowClick={onRowClickHandler}
-            removableSort
+            selection={selectedTask} // Set currently selected task
+            onSelectionChange={(e) => setSelectedTask(e.value)} // Handle task selection change
+            onRowClick={onRowClickHandler} // Handle row click event
+            removableSort // Enable sortable columns
           >
             <Column
-              field="taskName"
+              field="taskName" // Field name for the column
               bodyStyle={{
-                minWidth: "6rem",
+                minWidth: "6rem", // Set minimum width for the column
               }}
-              sortable
-              header="Task Name"
-              body={taskNameTemplate}
+              sortable // Enable sorting for this column
+              header="Task Name" // Set column header
+              body={taskNameTemplate} // Set custom body for the column
             ></Column>
-            {/* <Column field="creator" sortable header="Creator"></Column> */}
             <Column
-              body={cretetorInfo}
+              body={cretetorInfo} // Set custom body for creator info
               bodyStyle={{
-                minWidth: "6.5rem",
+                minWidth: "6.5rem", // Set minimum width for the column
               }}
-              header="Creator Info"
+              header="Creator Info" // Set column header
             ></Column>
-            {/* <Column field="creationTime" sortable header="Creation Time"></Column> */}
             <Column
-              field="hourMinutes"
-              sortable
-              header="Total Duration(Min)"
-              body={formatDuration}
+              field="hourMinutes" // Field name for the column
+              sortable // Enable sorting for this column
+              header="Total Duration(Min)" // Set column header
+              body={formatDuration} // Set custom body for duration
             ></Column>
             <Column field="noOfActivites" header="Activities" sortable></Column>
-            {/* <Column header="Department" body={renderDepartment}></Column>
-            <Column header="Group" body={renderGroup}></Column> */}
-            {/* <Column
-              body={(rowData) => (
-                <Tooltip title={rowData.description} placement="top">
-                  <Typography
-                    style={{
-                      width: "100px",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      padding: "5px",
-                    }}
-                  >
-                    {rowData.description}
-                  </Typography>
-                </Tooltip>
-              )}
-              header="Description"
-            ></Column> */}
-            {/* <Column field="remarks" sortable header="Remarks"></Column> */}
             <Column
               bodyStyle={{
-                minWidth: "6rem",
+                minWidth: "6rem", // Set minimum width for the column
               }}
-              body={renderSatus}
-              // sortable
-              header="Status"
+              body={renderSatus} // Set custom body for status
+              header="Status" // Set column header
             ></Column>
             <Column
               body={(rowData) => (
-                <Chip size="small" label={rowData.assetGroup} />
+                <Chip size="small" label={rowData.assetGroup} /> // Display asset group as a chip
               )}
-              header="Asset Group"
+              header="Asset Group" // Set column header
             ></Column>
             <Column
-              // field="reviewer"
-
-              header="Reviewer"
-              body={reviewerInfo}
+              header="Reviewer" // Set column header
+              body={reviewerInfo} // Set custom body for reviewer info
               bodyStyle={{
-                minWidth: "6.5rem",
+                minWidth: "6.5rem", // Set minimum width for the column
               }}
             ></Column>
             <Column
-              field="Action"
-              header="Action"
-              body={(rowData) => <ActionButton rowData={rowData} />}
+              field="Action" // Field name for the action column
+              header="Action" // Set column header
+              body={(rowData) => <ActionButton rowData={rowData} />} // Render action button
             />
           </DataTable>
-          {isMobile && (
+          {isMobile && ( // Check if on mobile device
             <AppBar
-              position="fixed"
-              color="primary"
-              sx={{ top: "auto", bottom: 0 }}
+              position="fixed" // Fix position at the bottom
+              color="primary" // Set color of the AppBar
+              sx={{ top: "auto", bottom: 0 }} // Position at the bottom
             >
               <BottomNavigation showLabels>
                 <BottomNavigationAction
-                  label="Add New Task"
-                  icon={<NoteAddIcon color="primary" />}
+                  label="Add New Task" // Label for the button
+                  icon={<NoteAddIcon color="primary" />} // Icon for the button
                   onClick={() => {
-                    setShowCreation(true);
+                    setShowCreation(true); // Set to show task creation form
                   }}
                 />
               </BottomNavigation>
             </AppBar>
           )}
-          {/* <TaskFormDialog task={selectedTask} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups}
-       activityConnections={activityConnections} activityNodePositions={activityNodePositions} visible={taskDialogVisible} onHide={() => {
-            
-            setTaskDialogVisible(false);
 
-            setSelectedTask(null);
-
-            }}
-          updateTaskHandler={updateTaskHandler} logbooks={[]}/>  */}
-
-          {/*========/==========THIS IS FOR ADDING A NEW TASK}==========/===========*/}
-
-          {/* <Button
-        id=""
-        onClick={addTaskNavigationHandler}
-        style={{
-          position: "relative",
-          // left: "90rem",
-          // top: "40rem",
-          backgroundColor: "#002db3",
-        }}
-      >
-        <i className="pi pi-plus-circle"></i>
-      </Button> */}
+          {/* Floating action button for adding new task */}
           {isMobile || (
             <Tooltip title="Add New Task" placement="top">
               <Fab
-                color="primary"
-                aria-label="add"
-                size="medium"
-                // <Fab
-                //   color="primary"
-                //   aria-label="add"
-                //className="fab-animation"
+                color="primary" // Set color for the Fab
+                aria-label="add" // Aria label for accessibility
+                size="medium" // Set size of the Fab
                 style={{
-                  position: "fixed",
-                  bottom: 50,
-                  right: 50,
-                  animation: "fadeIn 0.5s ease-in-out",
+                  position: "fixed", // Fix position
+                  bottom: 50, // Position from bottom
+                  right: 50, // Position from right
+                  animation: "fadeIn 0.5s ease-in-out", // Fade-in animation
                 }}
                 onClick={() => {
-                  setShowCreation(true);
+                  setShowCreation(true); // Set to show task creation form
                 }}
               >
-                <AddIcon />
+                <AddIcon /> {/*  Add icon for the Fab */}
               </Fab>
             </Tooltip>
           )}
+          {/* Custom dialog for confirmation */}
           <CustomDialog
-            open={delOpen}
-            setOpen={setDelOpen}
-            proceedButtonText={"YES"}
-            proceedButtonClick={deleteTask}
-            cancelButtonText={"NO"}
+            open={delOpen} // Control dialog open state
+            setOpen={setDelOpen} // Function to set dialog open state
+            proceedButtonText={"YES"} // Text for proceed button
+            proceedButtonClick={deleteTask} // Function to call on proceed button click
+            cancelButtonText={"NO"} // Text for cancel button
           ></CustomDialog>
+          {/* Snackbar for notifications */}
           <SnackbarComponent
-            openPopup={snackbarOpen}
-            setOpenPopup={setSnackbarOpen}
-            dialogMessage={snackbarText}
-            snackbarSeverity={snackbarSeverity}
+            openPopup={snackbarOpen} // Control snackbar open state
+            setOpenPopup={setSnackbarOpen} // Function to set snackbar open state
+            dialogMessage={snackbarText} // Message to display in snackbar
+            snackbarSeverity={snackbarSeverity} // Severity level for snackbar
           ></SnackbarComponent>
-          {/* <AddTaskFormDialog visible={addTaskFormDialogVisible} onHide={() => setAddTaskFormDialogVisible(false)} users={users} groups={allGroups} depts={allDepts} assetGroups={allAssetGroups} addTaskHandler={addTaskHandler}
-            logbooks={[]}  activityConnections={activityConnections} activityNodePositions={activityNodePositions}/> */}
         </Container>
       ) : (
         <>
-          {/* <motion.div
-           className="box"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              duration: 0.8,
-              delay: 0.5,
-              ease: [0, 0.71, 0.2, 1.01]
-            }}
-                > */}
           <div class="fadeindown animation-duration-300 ">
-            <TaskCreation dbTaskDetails={taskDetails}></TaskCreation>
+            <TaskCreation dbTaskDetails={taskDetails}></TaskCreation>{" "}
+            {/* Render task creation component */}
           </div>
-          {/* </motion.div> */}
         </>
       )}
     </>

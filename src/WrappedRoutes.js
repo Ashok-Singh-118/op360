@@ -58,6 +58,10 @@ import GridTest from "./Logbook Configure/GridTest";
 import FormComponent from "./Logbook Configure/FormComponent";
 import AdhocJob from "./AdhocJob/AdhocJob";
 import TaskCreationForAdhoc from "./AdhocJob/TaskCreationForAdhoc";
+import HoverTypography from "./Test Ground/HoverTypography";
+import ButtonHover from "./Test Ground/HoverTypography";
+import BasicDemo from "./Test Ground/BasicDemo";
+
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
@@ -139,6 +143,8 @@ export default function WrappedRoutes() {
               <Route path="/ConfigureLogbook" element={<ConfigureLogbook />} />
               <Route path="/GridTest" element={<GridTest />} />
               <Route path="/FormComponent" element={<FormComponent />} />
+              <Route path="/snap" element={<BasicDemo />} />
+             
 
             </Routes>
           </>

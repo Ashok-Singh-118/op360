@@ -103,7 +103,7 @@ export default function PendingJobsModal({
  * is fetched and stored in the state.
  */
     const fetchAllTransactionsData = async () => {
-      console.log('fetchAllTransactionsData() called')
+// console.log('fetchAllTransactionsData() called')
       // console.log('Current Parameters to fetch Logbook :  ',  pendingJobDetailsForSelectedAsset.jobid,
       //   pendingJobDetailsForSelectedAsset.activityid,
       //   pendingJobDetailsForSelectedAsset.formname,
@@ -116,15 +116,15 @@ export default function PendingJobsModal({
         pendingJobDetailsForSelectedAsset.formname,
         pendingJobDetailsForSelectedAsset.logbookversion
       );
-      console.log("Current Response : ", data);
+// console.log("Current Response : ", data);
       if (data) {
-        console.log("data", data);
+// console.log("data", data);
         setTransactionData(data);
       }
     };
     useEffect(()=>
   {
-    console.log('useEffect() for PendingJobsModal')
+// console.log('useEffect() for PendingJobsModal')
     fetchAllTransactionsData(); 
   },[])
 
@@ -151,7 +151,7 @@ export default function PendingJobsModal({
  */
       const finishLastJob=async()=>
       {
-        console.log('finishLastJob() called')
+// console.log('finishLastJob() called')
         const success=await updateJobTime(pendingJobDetailsForSelectedAsset)
           if(success)
           {
@@ -177,7 +177,7 @@ export default function PendingJobsModal({
  */
       const updateJobDetails=async()=>
       {
-          console.log('updateJobDetails() called')
+// console.log('updateJobDetails() called')
           const success=await updateJobTime(pendingJobDetailsForSelectedAsset)
           if(success)
           {
@@ -188,9 +188,9 @@ export default function PendingJobsModal({
               //Now i need to create a new instance of job and gets navigated to the logbook
               const generateJobId = "AJ" + dayjs().format("YYYYMMDDTHHmmssSSS");
               const generateActivityId = "AA" + dayjs().format("YYYYMMDDTHHmmssSSS");
-              console.log("Generated JobId : ", generateJobId);
-              console.log("Generated ActivityId : ", generateActivityId);
-              console.log('Current PendingJobDetails : ',pendingJobDetailsForSelectedAsset)
+// console.log("Generated JobId : ", generateJobId);
+// console.log("Generated ActivityId : ", generateActivityId);
+// console.log('Current PendingJobDetails : ',pendingJobDetailsForSelectedAsset)
               const newAutoJob = createAutoJob(
                 generateJobId,
                 generateActivityId,
@@ -209,7 +209,7 @@ export default function PendingJobsModal({
                 "Started"
               );
           
-              console.log("New Auto Job Object : ", newAutoJob);
+// console.log("New Auto Job Object : ", newAutoJob);
               const success = await createNewAutoJob(newAutoJob);
               const currentTransactionData=await getAllTransactions(
                 generateJobId,
@@ -217,7 +217,7 @@ export default function PendingJobsModal({
                 pendingJobDetailsForSelectedAsset.formname,
                 pendingJobDetailsForSelectedAsset.logbookversion
               );
-              console.log('Current Transaction Data : ',currentTransactionData)
+// console.log('Current Transaction Data : ',currentTransactionData)
               if(!currentTransactionData)
               {
                 console.error('Transaction Data fetch failed !')
@@ -288,8 +288,8 @@ export default function PendingJobsModal({
  * continued or an error is shown.
  */
      const handleContinuePreviousLogbook = async () => {
-       console.log("handleContinuePreviousLogbook() called ");
-       console.log('Current transaction : ',transactionData)
+// console.log("handleContinuePreviousLogbook() called ");
+// console.log('Current transaction : ',transactionData)
 
        const currentData = {
          jobId: pendingJobDetailsForSelectedAsset.jobid,
@@ -299,13 +299,13 @@ export default function PendingJobsModal({
          versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
          transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
        };
-       console.log("Current Data : ", currentData);
+// console.log("Current Data : ", currentData);
 
-       let data = await getAllCellInfoByFormNameAndVersion(
+       let data = await getAllCellInfoByFormNameAndVersion( // A logbook check is made  whether that logbook exists or not
          pendingJobDetailsForSelectedAsset.formname,
          pendingJobDetailsForSelectedAsset.logbookversion
        );
-       console.log("Cell Details of Form : ", data);
+// console.log("Cell Details of Form : ", data);
        if (data) {
         localStorage.setItem("jobId", pendingJobDetailsForSelectedAsset.jobid);
         localStorage.setItem("activityId", pendingJobDetailsForSelectedAsset.activityid);
@@ -346,7 +346,7 @@ export default function PendingJobsModal({
         //  }
         );
        } else {
-         console.log("Logbook not found ! ");
+// console.log("Logbook not found ! ");
          setSnackbarMessage("Logbook Not found !");
          setSnackbarSeverity("error");
          setSnackbarOpen(true);
@@ -472,8 +472,9 @@ export default function PendingJobsModal({
                 </Stack>
               </Stack>
               <br />
-              {pendingJobDetailsForSelectedAsset.performer ===
-                currentLogbookApprover &&
+              {
+              // pendingJobDetailsForSelectedAsset.performer ===
+              //   currentLogbookApprover &&
                 pendingJobDetailsForSelectedAsset.status &&
                 pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
                   "started" && (
