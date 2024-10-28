@@ -550,7 +550,7 @@ export default function SelfJobCreation() {
     );
 // console.log("Current Transaction Data from API : ", currentTransactionData);
     if (!currentTransactionData) {
-      console.error("Transaction Data fetch failed !");
+// console.error("Transaction Data fetch failed !");
       setSnackbarMessage("Error !");
       setSnackbarSeverity("error");
       setSnackbarOpen(true);

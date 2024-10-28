@@ -340,10 +340,10 @@ const JobAssign = () => {
       calendarEvents.forEach((data) => {
 // console.log("Data: ", data);
         let currentDate = dayjs(data.start);
-        console.log(
-          "Current Date: ",
-          currentDate.format("YYYY-MM-DDTHH:mm:ss")
-        );
+        // console.log(
+        //   "Current Date: ",
+        //   currentDate.format("YYYY-MM-DDTHH:mm:ss")
+        // );
 // console.log("Current Month using dayjs() : ", currentDate.month()); // Note : Month count starts from 0
         if (
           currentDate.date() === selectedTime.date() &&// filtering the events time based on the current date,month and year
@@ -563,10 +563,10 @@ const JobAssign = () => {
       // }
       setFromdate(new Date(dayjs(dateselected.startStr)));
       // if(dateselected.startStr===dayjs().)
-      console.log(
-        "Is Current Date ? ",
-        dayjs().format("YYYY-MM-DD") === dateselected.startStr
-      );
+      // console.log(
+      //   "Is Current Date ? ",
+      //   dayjs().format("YYYY-MM-DD") === dateselected.startStr
+      // );
       if (dayjs().format("YYYY-MM-DD") === dateselected.startStr)
         setFromdate(new Date(dayjs().add(2, "minute")));//adding 2 minutes ahead of the current time because it will take sometime for the user to assign the job
       // calendarApi.addEvent({
@@ -630,7 +630,7 @@ const JobAssign = () => {
       setEventJobDetails(fetchedEventJob);
       setEventModalClick(true);
     } else {
-      console.error("Error fetching details of the event !");
+// console.error("Error fetching details of the event !");
       setSeverityText(`Error! `);
       setSeverityType("error");
       setSnackbarOpen(true);
@@ -763,7 +763,7 @@ const JobAssign = () => {
 // console.log("Previous Page was Job Details");
       if (dayjs().isAfter(fromdate)) {//** if  the current datetime is after the selected fromDate which means the user has selected a date in the past */
 // console.log("Current From Date : ", fromdate);
-        console.error("From Date should be greater than current datetime ! ");
+// console.error("From Date should be greater than current datetime ! ");
 // console.log("From Date  should not be in past ! ");
         setSeverityText(
           "Job can't be assigned in past ! Selected Time : " +
@@ -790,7 +790,7 @@ const JobAssign = () => {
         setSnackbarOpen(true);
         return;
       } else if (weekdays === "6" && dayjs(fromdate).day() === 0) {//* this is the event in which the user has selected a  date which is sunday while the weekdays contains exclude sunday
-        console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
+// console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
         setSeverityText("Weekdays and From Date selection is not valid !");
         setSeverityType("error");
         setSnackbarOpen(true);
@@ -1090,15 +1090,15 @@ const JobAssign = () => {
               throw new Error(`Job failed to save !`);
             }
           } catch (error) {
-            console.error("Error saving job:", error);
+// console.error("Error saving job:", error);
             throw error; // Rethrow the error to be caught in the outer catch block
           }
         })
       );
     } catch (e) {
-      console.error("Error in pushing jobs to the database:", e);
+// console.error("Error in pushing jobs to the database:", e);
       // throw new Error("One or more jobs failed to push to the database.");
-      console.error("One or more jobs failed to push to the database.");
+// console.error("One or more jobs failed to push to the database.");
       return false;
     }
 
@@ -1114,12 +1114,12 @@ const JobAssign = () => {
       //   [...toMailList]
       // );
       //! Email Service is deactivated
-      console.error('Email Service has been deactivated for repeatable jobs')
+// console.error('Email Service has been deactivated for repeatable jobs')
       const emailSuccess =true;
       if (emailSuccess) {
 // console.log("All Emails have been processed successfully ! ");
       } else {
-        console.error("Error in sending mails");
+// console.error("Error in sending mails");
       }
 
 
@@ -1218,14 +1218,14 @@ const JobAssign = () => {
               throw new Error(`Email Error`);
             }
           } catch (error) {
-            console.error("Error sending mail:", error);
+// console.error("Error sending mail:", error);
             throw error; // Rethrow the error to be caught in the outer catch block
           }
         })
       );
       if (emailNotifications.length > 0) return true;//i.e all the emails have been processed successfully because on encountering an error it will go to the catch block
     } catch (e) {
-      console.error("Error in sending  mails :", e);
+// console.error("Error in sending  mails :", e);
       // throw new Error("One or more jobs failed to push to the database.");
       // console.error("One or more jobs failed to push to the database.");
       return false;
@@ -1404,12 +1404,12 @@ const JobAssign = () => {
       //   finalRepeatableJobsArray,
       //   [...toMailList]
       // );
-      console.error("Mail Service is deactivated");
+// console.error("Mail Service is deactivated");
       const emailSuccess = true;
       if (emailSuccess) {
 // console.log("Single Mail have been processed successfully ! ");
       } else {
-        console.error("Error in sending mails");
+// console.error("Error in sending mails");
       }
 // console.log("Data has been posted successfully !");
       setSeverityText("Data saved successfully ! ");

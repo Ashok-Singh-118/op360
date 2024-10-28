@@ -12,41 +12,41 @@ import dayjs from "dayjs";
  * @returns {Object} - The adjusted end date and time after skipping weekends or Sundays
  */
 export function adjustForWeekdays(startDate, duration, weekdays) {
-    console.log("Starting Date: ", startDate);
-    console.log("Total Duration (minutes): ", duration);
-    console.log("Weekdays option: ", weekdays);
+// console.log("Starting Date: ", startDate);
+// console.log("Total Duration (minutes): ", duration);
+// console.log("Weekdays option: ", weekdays);
 
     let remainingDuration = duration;
     let adjustedEndDate = dayjs(startDate);
     
-    console.log("Initial Start Date: ", adjustedEndDate.format('D MMM YY h:mm A'));
+// console.log("Initial Start Date: ", adjustedEndDate.format('D MMM YY h:mm A'));
 
     while (remainingDuration > 0) {
         const dayOfWeek = adjustedEndDate.day();
 
         if (dayOfWeek === 6 && weekdays === '5') {
             // Skip Saturday if '5' is selected for skipping weekends
-            console.log("Saturday encountered, skipping to Monday");
+// console.log("Saturday encountered, skipping to Monday");
             adjustedEndDate = adjustedEndDate.add(2, "day").hour(0).minute(0); // Jump to Monday 12:00 AM
         } else if (dayOfWeek === 0 && (weekdays === '5' || weekdays === '6')) {
             // Skip Sunday if '5' or '6' is selected for skipping weekends or just Sundays
-            console.log("Sunday encountered, skipping to Monday");
+// console.log("Sunday encountered, skipping to Monday");
             adjustedEndDate = adjustedEndDate.add(1, "day").hour(0).minute(0); // Jump to Monday 12:00 AM
         } else {
             // Calculate minutes till midnight
             const minutesTillMidnight = 1440 - (adjustedEndDate.hour() * 60 + adjustedEndDate.minute());
             if (remainingDuration > minutesTillMidnight) {
-                console.log(`Adding ${minutesTillMidnight} minutes to reach the next day`);
+// console.log(`Adding ${minutesTillMidnight} minutes to reach the next day`);
                 adjustedEndDate = adjustedEndDate.add(minutesTillMidnight, 'minute').hour(0).minute(0); // Start at 12:00 AM next day
                 remainingDuration -= minutesTillMidnight;
             } else {
-                console.log(`Adding the remaining duration of ${remainingDuration} minutes`);
+// console.log(`Adding the remaining duration of ${remainingDuration} minutes`);
                 adjustedEndDate = adjustedEndDate.add(remainingDuration, 'minute');
                 remainingDuration = 0; // No more duration left
             }
         }
 
-        console.log("Updated time after adjustment: ", adjustedEndDate.format('D MMM YY h:mm A'));
+// console.log("Updated time after adjustment: ", adjustedEndDate.format('D MMM YY h:mm A'));
     }
 
     return adjustedEndDate;
@@ -70,7 +70,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
  export function fetchCurrentActivityList(activityList,fromdate,weekdays)
     {
       //let current_duration =0;
-      console.log('fetchCurrentActivityList() called')
+// console.log('fetchCurrentActivityList() called')
       let current_starttime=dayjs(fromdate);
   
      
@@ -285,44 +285,44 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
         let adjustedEndDate = dayjs(startDate);
         let minutesAdded = 0;
         
-        console.log(`Start Date: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
-        console.log(`Total Duration (minutes): ${duration}`);
+// console.log(`Start Date: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
+// console.log(`Total Duration (minutes): ${duration}`);
         
         while (minutesAdded < duration) {
           const dayOfWeek = adjustedEndDate.day();
           
-          console.log(`\nCurrent Date and Time: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
-          console.log(`Day of the Week: ${dayOfWeek === 0 ? 'Sunday' : adjustedEndDate.format('dddd')}`);
-          console.log(`Minutes Added So Far: ${minutesAdded}`);
+// console.log(`\nCurrent Date and Time: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
+// console.log(`Day of the Week: ${dayOfWeek === 0 ? 'Sunday' : adjustedEndDate.format('dddd')}`);
+// console.log(`Minutes Added So Far: ${minutesAdded}`);
       
           if (dayOfWeek === 0) {
             // If it's Sunday, skip to Monday 12:00 AM
             adjustedEndDate = adjustedEndDate.add(1, 'day').startOf('day');
-            console.log('It\'s Sunday, skipping to Monday 12:00 AM');
-            console.log(`New Date and Time after skipping: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
+// console.log('It\'s Sunday, skipping to Monday 12:00 AM');
+// console.log(`New Date and Time after skipping: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
           } else {
             // Add minutes only on non-Sunday days
             const nextDay = adjustedEndDate.add(1, 'day').startOf('day');
             const remainingMinutesInDay = nextDay.diff(adjustedEndDate, 'minute');
             
-            console.log(`Remaining Minutes in the Current Day: ${remainingMinutesInDay}`);
+// console.log(`Remaining Minutes in the Current Day: ${remainingMinutesInDay}`);
             
             if (remainingMinutesInDay + minutesAdded <= duration) {
               // If remaining minutes in the day are less than or equal to the remaining duration
               minutesAdded += remainingMinutesInDay;
               adjustedEndDate = nextDay; // Move to the next day
-              console.log(`Worked through the day, advancing to the next day: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
+// console.log(`Worked through the day, advancing to the next day: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
             } else {
               // If remaining duration fits within the current day, add it and stop
               const minutesToAdd = duration - minutesAdded;
               adjustedEndDate = adjustedEndDate.add(minutesToAdd, 'minute');
               minutesAdded = duration; // End the loop
-              console.log(`Adding the final ${minutesToAdd} minutes, finishing on: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
+// console.log(`Adding the final ${minutesToAdd} minutes, finishing on: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
             }
           }
         }
       
-        console.log(`\nFinal Adjusted End Date and Time: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
+// console.log(`\nFinal Adjusted End Date and Time: ${adjustedEndDate.format('D MMM YYYY h:mm A')}`);
         return adjustedEndDate;
       }
 
@@ -335,7 +335,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
  * @returns {Number} - The total duration of all activities with buffers included
  */
       export function calculateTotalDuration(activityList) {
-        console.log('calculateTotalDuration() called');
+// console.log('calculateTotalDuration() called');
       
         // Step 1: Calculate the total duration for each sequence
         const sequenceDurationMap = activityList.reduce((acc, activity) => {
@@ -351,7 +351,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
           0
         );
       
-        console.log("Task Total Duration (with buffers):", total_activity_duration);
+// console.log("Task Total Duration (with buffers):", total_activity_duration);
       
         return total_activity_duration;
       }

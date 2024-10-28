@@ -15,8 +15,8 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
 }
 ) => {
    //const [date, setDate] = useState(dayjs());
-   console.log('Current Selected FromDate() ',fromdate)
-   console.log('Current Repeat Interval day : ',repeatInterval)
+// console.log('Current Selected FromDate() ',fromdate)
+// console.log('Current Repeat Interval day : ',repeatInterval)
    useEffect(()=>
   {
     setRepeatJobDate(new Date(dayjs(fromdate)))

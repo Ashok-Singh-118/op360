@@ -56,7 +56,7 @@ export const getAssetLogbooks = async (assetId) => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error fetching Asset Details :", error);
+// console.error("Error fetching Asset Details :", error);
       // return null;
     }
   };
@@ -87,7 +87,7 @@ export const getAssetLogbooks = async (assetId) => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error fetching pending Job Details :", error);
+// console.error("Error fetching pending Job Details :", error);
       // return null;
     }
   };
@@ -141,7 +141,7 @@ export const getAssetLogbooks = async (assetId) => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error updating job :", error);
+// console.error("Error updating job :", error);
       // return null;
     }
   };
@@ -170,7 +170,7 @@ export const getAssetLogbooks = async (assetId) => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error posting job :", error);
+// console.error("Error posting job :", error);
       // return null;
     }
   };
@@ -205,7 +205,7 @@ export const getAssetLogbooks = async (assetId) => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error fetching pending SelfJob Logbook :", error);
+// console.error("Error fetching pending SelfJob Logbook :", error);
       // return null;
     }
   };
@@ -237,7 +237,7 @@ export const getAssetLogbooks = async (assetId) => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error fetching getPendingApprovalsForSelfJob :", error);
+// console.error("Error fetching getPendingApprovalsForSelfJob :", error);
       // return null;
     }
   };
@@ -269,7 +269,7 @@ export const getAssetLogbooks = async (assetId) => {
       return response.data;
       }
     } catch (error) {
-      console.error("Error updating AutoJob :", error);
+// console.error("Error updating AutoJob :", error);
       // return null;
     }
   };

@@ -50,7 +50,7 @@ export const getAllGroupId= async () => {
     return response.data;
     }
   } catch (error) {
-    console.error("Error fetching  GroupID List :", error);
+// console.error("Error fetching  GroupID List :", error);
     // return null;
   }
 };
@@ -92,7 +92,7 @@ export const getPerformerAvailability = async (start, stop, userId) => {
       return data;
     }
   } catch (error) {
-    console.error("Error fetching Performer Availability List", error);
+// console.error("Error fetching Performer Availability List", error);
     // return null;
   }
 };
@@ -130,7 +130,7 @@ export const getAssetAvailability = async (start, stop, assetId) => {
       return data;
     }
   } catch (error) {
-    console.error("Error fetching Performer Availability List", error);
+// console.error("Error fetching Performer Availability List", error);
     // return null;
   }
 };
@@ -162,7 +162,7 @@ export const getAllCalendarAssignedEvents = async (userId) => {
     return response.data;
     }
   } catch (error) {
-    console.error("Error fetching Calendar Events:", error);
+// console.error("Error fetching Calendar Events:", error);
     // return null;
   }
 };
@@ -194,7 +194,7 @@ export const getOnEventClickJob = async (start,stop,jobname,jobId) => {//tasknam
     return response.data;
     }
   } catch (error) {
-    console.error("Error fetching Calendar JobDetails:", error);
+// console.error("Error fetching Calendar JobDetails:", error);
      return null;
   }
 };
@@ -228,7 +228,7 @@ export const deleteJobDetails = async (job) => {
       return false;
     }
   } catch (error) {
-    console.error("Error occurred while deleting job details:", error);
+// console.error("Error occurred while deleting job details:", error);
     return false;
   }
 };
@@ -256,7 +256,7 @@ export const geAllJobsByTenant = async () => {//taskname will later be converted
     return response.data;
     }
   } catch (error) {
-    console.error("Error fetching All JobDetails:", error);
+// console.error("Error fetching All JobDetails:", error);
      return null;
   }
 };
@@ -291,7 +291,7 @@ export const sendEmail = async (mailProperties) => {
       return null;
     }
   } catch (error) {
-    console.error("Error occurred while sending mail : ", error);
+// console.error("Error occurred while sending mail : ", error);
     return false;
   }
 };

@@ -180,9 +180,9 @@ export default function EventModal({
       (dayjs(copyEventJob.scheduledJobStartTime).day() === 6 || dayjs(copyEventJob.scheduledJobStartTime).day() === 0)
     ) {
       //i.e saturday or sunday selection need to be checked
-      console.log(
-        "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
-      );
+      // console.log(
+      //   "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
+      // );
       setSeverityText("Weekdays and Start Time selection is not valid !");
       setSeverityType("error");
       setSnackbarOpen(true);
