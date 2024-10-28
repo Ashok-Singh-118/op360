@@ -20,6 +20,8 @@ import { Visibility, VisibilityOff } from "@mui/icons-material"; // Icons for sh
 import { fetchPlantDataApi, userSignUpApi } from "./TenantApi"; // Functions for API calls
 import { Card } from "primereact/card"; // Card component from PrimeReact
 
+// This page will allow an admin to create tenant which will assigned with a tenantID and and plant details
+
 const Tenant = () => {
   // State to hold form data
   const [formData, setFormData] = useState({

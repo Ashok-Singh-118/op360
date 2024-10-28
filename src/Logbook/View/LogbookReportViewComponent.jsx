@@ -8,11 +8,15 @@ import {
   Typography, // This is for displaying text with different styles.
   Divider, // This creates a line to separate different parts of the UI.
   Button, // This is a clickable button for user actions.
-  CircularProgress, // This shows a spinning circle to indicate loading.
+  CircularProgress,
+  Alert,
+  Snackbar,
+  Slide, // This shows a spinning circle to indicate loading.
 } from "@mui/material";
 import { extendTokenExpiration } from "../../helper/AuthService"; // This helps keep the user's session active.
 import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi"; // This gets data based on the form name and version.
 import { formatDatetime } from "../../JobAssign/helper"; // This formats date and time into a nice readable format.
+import { AnimatePresence, motion } from "framer-motion";
 
 // This component will display multiple logbooks according to various parameters like gridData, formatId, documentId, taskName, activityName, assetName etc.
 
@@ -44,6 +48,10 @@ export default function LogbookReportViewComponent({
   const [cellData, setCellData] = useState([]); // This will hold the cell data we get from our API.
   const [showDataGrid, setShowDataGrid] = useState(false); // This shows or hides the data grid.
 
+  const [errorOpen, setErrorOpen] = useState(false); // To control error messages
+  const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
+  const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
+
   console.log("tenentUserData : ", tenentUserData);
 
   useEffect(() => {
@@ -56,16 +64,32 @@ export default function LogbookReportViewComponent({
         gridData.formName, // Get data for the specific form name.
         gridData.formversion // Get data for the specific form version.
       );
-      console.log("data ::--> ", data); // Log the data we received.
-      setCellData(data); // Save the data we got into state.
-      // Calculate the total number of columns from the data.
-      setColTot(() =>
-        data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
-      );
-      setShowDataGrid(false); // Hide loading indicator.
+      if (!data) {
+        setsnackbarSeverity("error");
+        setSnackbarText("Error fatching details");
+        setErrorOpen(true); // Show Snackbar
+        return;
+      } else {
+        console.log("data ::--> ", data); // Log the data we received.
+        setCellData(data); // Save the data we got into state.
+        // Calculate the total number of columns from the data.
+        setColTot(() =>
+          data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
+        );
+        setShowDataGrid(false); // Hide loading indicator.
+      }
     }
     fetchData(); // Call the function to fetch data.
   }, [gridData.formName, gridData.formversion]); // Run when form name or version changes.
+
+  const handleClose = (event, reason) => {
+    // This function hides the (Snackbar) error message when we click on it.
+    if (reason === "clickaway") {
+      // If we clicked away, do nothing.
+      return;
+    }
+    setErrorOpen(false); // Otherwise, hide (Snackbar) the error message.
+  };
 
   // This sets the style for our grid container based on the total columns.
   const containerStyle = {
@@ -126,117 +150,180 @@ export default function LogbookReportViewComponent({
   };
 
   return (
-    <>
-      {!showDataGrid ? ( // Show data grid if not loading.
-        <div>
-          <Divider sx={{ opacity: 1 }} /> {/* Horizontal line divider */}
-          <Grid container sx={{ padding: "0.2rem 0.7rem" }}>
-            {/* Displaying report metadata */}
-            <Grid item xs={3}>
-              <Typography>
-                Version Number: <span>{gridData.formversion}</span>
-              </Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography>Format Id: {formatId}</Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography>Document Id: {documentId}</Typography>
-            </Grid>
-            <Grid item xs={3}>
-              <Typography>
-                Timestamp:{" "}
-                {console.log("My Date : ", gridData?.transactionTimestamp)}
-                {gridData?.transactionTimestamp
-                  ? formatDatetime(gridData.transactionTimestamp) // Format the timestamp.
-                  : ""}
-              </Typography>
-            </Grid>
-          </Grid>
-          <Divider /> {/* Another horizontal line divider */}
-          <div>
-            {isLoading ? ( // Show loading indicator if data is still loading.
-              <div>Loading...</div>
-            ) : (
-              <div>
-                <Grid style={containerStyle}>
-                  {" "}
-                  {/* Show the grid of cell data */}
-                  {cellData.map((item) =>
-                    item.cellData.map((elem) => (
-                      <Paper
-                        key={elem.cellId} // Unique key for each cell
-                        style={{
-                          padding: "1rem", // Space inside the cell
-                          fontSize: "0.8rem", // Font size
-                          gridColumn: `span ${elem.colSpan}`, // Span across columns
-                          gridRow: `span ${elem.rowSpan}`, // Span across rows
-                          ...convertCssStringToMuiStyles(elem.cellCSS), // Apply styles from cellCSS
-                          display: "flex", // Use flexbox to center content
-                          justifyContent: "center", // Center horizontally
-                          alignItems: "center", // Center vertically
-                        }}
-                      >
-                        {renderContent(elem)}{" "}
-                        {/* Render the content of the cell */}
-                      </Paper>
-                    ))
-                  )}
-                </Grid>
-                <div
-                  className="footer" // Footer section of the report
-                  style={{
-                    display: "flex", // Use flexbox for layout
-                    justifyContent: "space-between", // Space out left and right sections
-                    width: "100%", // Full width
-                    padding: "1rem", // Space inside the footer
-                  }}
-                >
-                  <div
-                    className="FooterLeftSide" // Left side of the footer
-                    style={{ marginLeft: "5rem", textAlign: "left" }}
-                  >
-                    <Typography>{tenentUserData?.plantName || "NA"}</Typography>
-                    <Typography>{tenentUserData?.address || "NA"}</Typography>
-                    <Typography>
-                      Division: {tenentUserData?.division || "NA"}
-                    </Typography>
-                    <Typography>
-                      Phone: {tenentUserData?.phoneNumber || "0000"}
-                    </Typography>
-                    <Typography>
-                      Email: {tenentUserData?.email || "NA"}
-                    </Typography>
-                  </div>
-                  <div
-                    className="FooterRightSide" // Right side of the footer
-                    style={{ marginRight: "5rem", textAlign: "left" }}
-                  >
-                    <Typography>Task Name: {taskName}</Typography>
-                    <Typography>Job Id: {gridData.jobId}</Typography>
-                    <Typography>Activity Name: {activityName}</Typography>
-                    <Typography>Asset: {assetName}</Typography>
-                    <Typography>Activity Id: {gridData.activityId}</Typography>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-          <Divider /> {/* Another horizontal line divider */}
-          {handleExportPDF !== undefined && handleExportPDF !== null && (
+    <div>
+      <AnimatePresence>
+        {" "}
+        {/* Wrap the component content with AnimatePresence */}
+        <motion.div
+          key={gridData?.jobId} // Key should change for each unique view to re-trigger animation
+          initial={{ opacity: 0, x: 100 }} // Start off-screen to the right
+          animate={{ opacity: 1, x: 0 }} // Animate to the center
+          // exit={{ opacity: 0, x: -100 }} // Exit off-screen to the left
+          // transition={{ duration: 0.3, ease: "easeOut" }} // Animation duration
+        >
+          {/* <motion.div
+          key={gridData?.jobId} // Key should change for each unique view to re-trigger animation
+          initial={{ opacity: 1, scale: 0.8 }} // Start small and transparent
+          animate={{ opacity: 1, scale: 1 }} // Zoom in and become fully visible
+          exit={{ opacity: 1, scale: 0.8 }} // Zoom out and fade when exiting
+          // transition={{ duration: 0.2 }} // Animation duration
+        > */}
+          {!showDataGrid ? ( // Show data grid if not loading.
             <div>
-              <br></br>
-              <Button variant="contained" onClick={handleExportPDF}>
-                Export PDF {/* Button to export the report as a PDF */}
-              </Button>
+              <Divider sx={{ opacity: 1 }} /> {/* Horizontal line divider */}
+              <Grid
+                container
+                sx={{ padding: "0.5rem 0.7rem", background: "#eeeeee" }}
+              >
+                {/* Displaying report metadata */}
+                <Grid item xs={3}>
+                  <Typography>
+                    Version Number: <span>{gridData.formversion}</span>
+                  </Typography>
+                </Grid>
+                <Grid item xs={3}>
+                  <Typography>Format Id: {formatId}</Typography>
+                </Grid>
+                <Grid item xs={3}>
+                  <Typography>Document Id: {documentId}</Typography>
+                </Grid>
+                <Grid item xs={3}>
+                  <Typography>
+                    Timestamp:{" "}
+                    {console.log("My Date : ", gridData?.transactionTimestamp)}
+                    {gridData?.transactionTimestamp
+                      ? formatDatetime(gridData.transactionTimestamp) // Format the timestamp.
+                      : ""}
+                  </Typography>
+                </Grid>
+              </Grid>
+              <Divider /> {/* Another horizontal line divider */}
+              <div>
+                {isLoading ? ( // Show loading indicator if data is still loading.
+                  <div>Loading...</div>
+                ) : (
+                  <div>
+                    <Grid style={containerStyle}>
+                      {" "}
+                      {/* Show the grid of cell data */}
+                      {cellData.map((item) =>
+                        item.cellData.map((elem) => (
+                          <Paper
+                            key={elem.cellId} // Unique key for each cell
+                            style={{
+                              padding: "1rem", // Space inside the cell
+                              fontSize: "0.8rem", // Font size
+                              gridColumn: `span ${elem.colSpan}`, // Span across columns
+                              gridRow: `span ${elem.rowSpan}`, // Span across rows
+                              ...convertCssStringToMuiStyles(elem.cellCSS), // Apply styles from cellCSS
+                              display: "flex", // Use flexbox to center content
+                              justifyContent: "center", // Center horizontally
+                              alignItems: "center", // Center vertically
+                            }}
+                          >
+                            {renderContent(elem)}{" "}
+                            {/* Render the content of the cell */}
+                          </Paper>
+                        ))
+                      )}
+                    </Grid>
+                    <div
+                      className="footer" // Footer section of the report
+                      style={{
+                        display: "flex", // Use flexbox for layout
+                        justifyContent: "space-between", // Space out left and right sections
+                        width: "100%", // Full width
+                        padding: "1rem", // Space inside the footer
+                        background: "#eeeeee",
+                      }}
+                    >
+                      <div
+                        className="FooterLeftSide" // Left side of the footer
+                        style={{ marginLeft: "5rem", textAlign: "left" }}
+                      >
+                        <Typography>
+                          {tenentUserData?.plantName || "NA"}
+                        </Typography>
+                        <Typography>
+                          {tenentUserData?.address || "NA"}
+                        </Typography>
+                        <Typography>
+                          Division: {tenentUserData?.division || "NA"}
+                        </Typography>
+                        <Typography>
+                          Phone: {tenentUserData?.phoneNumber || "0000"}
+                        </Typography>
+                        <Typography>
+                          Email: {tenentUserData?.email || "NA"}
+                        </Typography>
+                      </div>
+                      <div
+                        className="FooterRightSide" // Right side of the footer
+                        style={{ marginRight: "5rem", textAlign: "left" }}
+                      >
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>Task Name :</span>{" "}
+                          {taskName}
+                        </Typography>
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>Job Id :</span>{" "}
+                          {gridData.jobId}
+                        </Typography>
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>
+                            Activity Name:
+                          </span>{" "}
+                          {activityName}
+                        </Typography>
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>Asset:</span>{" "}
+                          {assetName}
+                        </Typography>
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>
+                            Activity Id:{" "}
+                          </span>
+                          {gridData.activityId}
+                        </Typography>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <Divider /> {/* Another horizontal line divider */}
+              {handleExportPDF !== undefined && handleExportPDF !== null && (
+                <div>
+                  <br></br>
+                  <Button variant="contained" onClick={handleExportPDF}>
+                    Export PDF {/* Button to export the report as a PDF */}
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div>
+              <CircularProgress></CircularProgress> {/* Show loading spinner */}
             </div>
           )}
-        </div>
-      ) : (
-        <div>
-          <CircularProgress></CircularProgress> {/* Show loading spinner */}
-        </div>
-      )}
-    </>
+        </motion.div>
+      </AnimatePresence>
+      <Snackbar
+        open={errorOpen} // Open state of the snackbar
+        autoHideDuration={3000} // Time to hide automatically
+        onClose={handleClose} // Function to call on close
+        TransitionComponent={Slide} // Transition effect
+        anchorOrigin={{ vertical: "top", horizontal: "right" }} // Position of the snackbar
+      >
+        <Alert
+          onClose={handleClose} // Function to call on close
+          severity={snackbarSeverity} // Type of alert (error, success, etc.)
+          variant="filled" // Filled variant of the alert
+          sx={{ width: "100%" }} // Full width of the alert
+        >
+          {snackbarText}
+          {/* Message to display */}
+        </Alert>
+      </Snackbar>
+    </div>
   );
 }
