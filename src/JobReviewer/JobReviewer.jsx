@@ -59,13 +59,20 @@ const JobReviewer = () => {
       console.log("Error in fetchData", error);
     }
   };
+  /**
+   * Checks if all activities of a job have been reviewed
+   * @param {Object} row - The job to check
+   * @returns {Boolean} True if all activities have been reviewed, false otherwise
+   */
   const isReviewStarted = (row) => {
+    // Check if all activities have been reviewed
     const check = row.task.activityList.every((activity) => {
       return activity.actvityStatus === "Completed";
     });
 
     return check; // Return the result
   };
+
   //Function wrapped to be called in use effect
   const handleUseeffectFunctions = async () => {
     await extendTokenExpiration()//function to extend token
