@@ -1,305 +1,359 @@
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
-import { InputText } from "primereact/inputtext";
-import { Dialog } from "primereact/dialog";
-// import "primereact/resources/themes/saga-blue/theme.css";
-// import "primereact/resources/primereact.min.css";
-// import "primeicons/primeicons.css";
-import { Badge, Container, Fab, Tooltip, Typography, useMediaQuery, useTheme } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import { Card, Chip } from "@mui/material";
-import AssetCreation from "./AssetCreation";
-import { Button } from "primereact/button";
-import React, { useEffect, useState } from "react";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+// Importing Material-UI icons and components
+import AddIcon from "@mui/icons-material/Add"; // Icon for adding new items
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"; // Icon for showing information
+
+// Importing Material-UI components
 import {
-  CheckAssetGroupExists,
-  deleteAnAssetGroup,
-  getAssetGroupsList,
-} from "../Logbook Asset/LogbookAssetApi";
-import CustomDialog from "../components/shared/dialog/dialog.component";
-import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
-import { useLocation, useNavigate } from "react-router-dom";
+  Badge, // For showing a small count on a component
+  Chip, // For displaying a small piece of information
+  Container, // For layout purposes
+  Fab, // Floating action button component
+  Tooltip, // For showing additional information on hover
+  useMediaQuery, // For responsive design handling
+  useTheme, // For accessing the theme properties
+} from "@mui/material";
 
-import "./assetStyle.css";
-import { ProgressBar } from "primereact/progressbar";
+// Importing PrimeReact components
+import { Button } from "primereact/button"; // Button component from PrimeReact
+import { Column } from "primereact/column"; // Column component for DataTable
+import { DataTable } from "primereact/datatable"; // DataTable component for displaying tabular data
+import { InputText } from "primereact/inputtext"; // Input field component
 
+// Importing React hooks and routing components
+import React, { useEffect, useState } from "react"; // React library and hooks
+import { useLocation, useNavigate } from "react-router-dom"; // For routing and navigation
+
+// Importing API functions
+import { fetchAllotedPagesByUserId } from "../CommonAPI"; // Fetching allotted pages by user ID
+import {
+  CheckAssetGroupExists, // Check if an asset group exists
+  deleteAnAssetGroup, // Function to delete an asset group
+  getAssetGroupsList, // Function to get a list of asset groups
+} from "../Logbook Asset/LogbookAssetApi"; // API functions for asset groups
+
+// Importing custom components
+import CustomDialog from "../components/shared/dialog/dialog.component"; // Custom dialog component
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar"; // Snackbar for notifications
+import AssetCreation from "./AssetCreation"; // Component for asset creation
+
+// Importing PrimeReact progress bar component
+import { ProgressBar } from "primereact/progressbar"; // Progress bar for showing loading state
+import "./assetStyle.css"; // CSS styles for the component
+
+// Defining the AssetMasterTest functional component
 const AssetMasterTest = () => {
-  const [snackbarText, setSnackbarText] = useState("Data saved !");
-  const [snackbarSeverity, setsnackbarSeverity] = useState("success");
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [showCreation, setShowCreation] = useState(false);
-  const [assetGroupId, setAssetGroupId] = useState("");
-  const [assetGroupName, setAssetGroupName] = useState("");
-  const [delOpen, setDelOpen] = useState(false);
-  const currentPathName = useLocation().pathname;
-  const navigate = useNavigate();
-  const [isAssetAssociatedWithTask, setIsAssetAssociatedWithTask] =
-    useState(false);
-  const [groups, setGroups] = useState([]);
-  const [loader, setLoader] = useState();
-  const [globalFilter, setGlobalFilter] = useState(null);
-  const [selectedGroupId, setSelectedGroupId] = useState(null);
-  const [dialogVisible, setDialogVisible] = useState(false);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  useEffect(() => {
-    console.log("UseEffect Called");
-    async function fetchAssetAllGroups() {
-      setLoader(true);
-      let data = await getAssetGroupsList();
-      setGroups(data);
-      setLoader(false);
-      console.log("Asset Group data : ", data);
-    }
-    fetchAssetAllGroups();
-    fetchAllotedPages();
-  }, []);
+  // State hooks for managing different states in the component
+  const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
+  const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
+  const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
+  const [showCreation, setShowCreation] = useState(false); // Boolean to control asset creation dialog visibility
+  const [assetGroupId, setAssetGroupId] = useState(""); // State to hold the asset group ID
+  const [assetGroupName, setAssetGroupName] = useState(""); // State to hold the asset group name
+  const [delOpen, setDelOpen] = useState(false); // Boolean to control delete confirmation dialog visibility
+  const currentPathName = useLocation().pathname; // Getting the current pathname from the router
+  const navigate = useNavigate(); // Function for navigation
+  const [groups, setGroups] = useState([]); // State to hold the list of asset groups
+  const [loader, setLoader] = useState(); // State to control loader visibility
+  const [globalFilter, setGlobalFilter] = useState(null); // State for managing global filter in the DataTable
+  const theme = useTheme(); // Accessing the theme object for styling
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Check if the screen size is mobile
 
+  // Using useEffect to perform side effects in the this component
+  useEffect(() => {
+    // Log message to indicate that the useEffect hook has been called
+    console.log("UseEffect Called");
+
+    // Defining an asynchronous function to fetch asset groups
+    async function fetchAssetAllGroups() {
+      setLoader(true); // Set loader to true to indicate loading state
+      let data = await getAssetGroupsList(); // Fetching the list of asset groups asynchronously
+      setGroups(data); // Updating the state with the fetched asset groups data
+      setLoader(false); // Set loader to false to indicate loading has finished
+      console.log("Asset Group data : ", data); // Log the fetched asset groups data
+    }
+
+    // Calling the fetchAssetAllGroups function to execute the data fetching
+    fetchAssetAllGroups();
+
+    // Function call to fetchAllotedPages ( fetches pages allotted to the user)
+    fetchAllotedPages();
+  }, []); // Empty dependency array means this effect runs only once after the initial render
+
+  // Function to fetch the pages allotted to the current user
   const fetchAllotedPages = async () => {
+    // Await the result of fetching allotted pages by user ID
     const allotedPages = await fetchAllotedPagesByUserId();
-    if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
+
+    // Check if the current pathname is not included in the allotted pages
+    if (!allotedPages?.includes(currentPathName)) {
+      // Navigate to the restricted page if the current path is not allowed
+      navigate("/restricted");
+    }
   };
 
+  // Function to render the header of the DataTable
   const renderHeader = () => {
     return (
       <div
-        className="table-header"
+        className="table-header" // CSS class for styling the header
         style={{
-          display:isMobile?"grid":"flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          margin: "0rem 0.8rem",
+          display: isMobile ? "grid" : "flex", // Use grid layout on mobile, flex on larger screens
+          justifyContent: "space-between", // Space out the children evenly
+          alignItems: "center", // Center items vertically
+          margin: "0rem 0.8rem", // Set margin around the header
         }}
       >
-        <h4 className="mx-0 my-1">Manage Asset Groups</h4>
+        <h4 className="mx-0 my-1">Manage Asset Groups</h4>{" "}
+        {/* Header title for the section */}
         <span className="p-input-icon-left">
-          <i className="pi pi-search" />
+          {" "}
+          {/* Container for the search input */}
+          <i className="pi pi-search" /> {/* Search icon */}
           <InputText
-            type="search"
-            className="p-inputtext-sm"
-            onInput={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Keyword Search"
+            type="search" // Input type for searching
+            className="p-inputtext-sm" // CSS class for styling the input
+            onInput={(e) => setGlobalFilter(e.target.value)} // Update global filter state on input change
+            placeholder="Keyword Search" // Placeholder text for the input field
           />
         </span>
       </div>
     );
   };
 
+  // Function to delete an asset group
   const deleteGroup = async () => {
+    // Await the result of deleting an asset group by ID
     const success = await deleteAnAssetGroup(assetGroupId);
-    console.log("delete status ", success);
-    if (success?.status === 200) {
-      setsnackbarSeverity();
-      setSnackbarText("Asset Deleted Successfully");
-      setSnackbarOpen(true);
 
-      setDelOpen(false);
+    // Log the status of the delete operation
+    console.log("delete status ", success);
+
+    // Check if the delete operation was successful
+    if (success?.status === 200) {
+      setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Asset Deleted Successfully"); // Set success message for snackbar
+      setSnackbarOpen(true); // Open the snackbar to show the message
+
+      setDelOpen(false); // Close the delete confirmation dialog
+      // Update the groups state by filtering out the deleted group
       setGroups(groups.filter((group) => group.groupId !== assetGroupId));
     } else {
-      setsnackbarSeverity("error");
-      setSnackbarText("Failed To Delete");
-
-      setSnackbarOpen(true);
+      setsnackbarSeverity("error"); // Set error severity for snackbar
+      setSnackbarText("Failed To Delete"); // Set failure message for snackbar
+      setSnackbarOpen(true); // Open the snackbar to show the message
     }
   };
 
+  // Function to render a template for group IDs in a DataTable
   const groupIdTemplate = (rowData) => {
     return (
-      <Chip
-        style={{ cursor: "pointer" }}
-        variant="outlined"
-        color="info"
+      <Chip // Using the Chip component from Material-UI
+        style={{ cursor: "pointer" }} // Set cursor to pointer for hover effect
+        variant="outlined" // Outline variant for the Chip
+        color="info" // Color for the Chip
         onClick={() => {
-          // console.log("Suraj ", rowData.groupId);
-          setAssetGroupId(rowData.groupId);
-          setAssetGroupName(rowData.groupName);
-          setShowCreation(true);
+          // Function to handle click event on the Chip
+          // console.log("Suraj ", rowData.groupId); // (Optional) Log the group ID (commented out)
+          setAssetGroupId(rowData.groupId); // Set the selected asset group ID
+          setAssetGroupName(rowData.groupName); // Set the selected asset group name
+          setShowCreation(true); // Show the asset creation dialog
         }}
-        label={rowData.groupId}
+        label={rowData.groupId} // Display the group ID as the label of the Chip
       />
     );
   };
 
+  // ActionButton component to render delete action for asset groups
   const ActionButton = ({ rowData }) => {
-    // console.log("rowData?.groupName : ::: ", rowData);
-    const [isAssetAssociated, setIsAssetAssociated] = useState(true);
+    // console.log("rowData?.groupName : ::: ", rowData); // (Optional) Log the row data for debugging
+    const [isAssetAssociated, setIsAssetAssociated] = useState(true); // State to track if the asset is associated
 
+    // useEffect to fetch asset association status when the group name changes
     useEffect(() => {
       const fetchData = async () => {
-        // console.log("rowData?.groupName ->  ", rowData?.groupName);
-        const result = await CheckAssetGroupExists(rowData?.groupName);
-        // console.log("setIsAssetAssociated ", result);
-        setIsAssetAssociated(result);
+        // console.log("rowData?.groupName ->  ", rowData?.groupName); // (Optional) Log the group name for debugging
+        const result = await CheckAssetGroupExists(rowData?.groupName); // Check if the asset group exists with any task or not
+        // console.log("setIsAssetAssociated ", result); // (Optional) Log the result of the check
+        setIsAssetAssociated(result); // Update state based on the result
       };
 
-      fetchData();
-    }, [rowData?.groupName]);
+      fetchData(); // Call the fetchData function to execute the check
+    }, [rowData?.groupName]); // Dependency array to trigger effect on group name change
 
+    // If isAssetAssociated is null, return nothing or a loader (optional)
     if (isAssetAssociated === null) {
-      return null; // While loading, return nothing or a loader if you prefer
+      return null; // While loading, return nothing
     }
 
+    // Render delete button or disabled button based on asset association status
     return !isAssetAssociated ? (
       <Tooltip title="Delete Asset">
+        {" "}
+        {/* Tooltip for delete action */}
         <Button
-          icon="pi pi-trash"
-          className="p-button-danger disabledFocus"
-          rounded
-          text
-          raised
+          icon="pi pi-trash" // Icon for the delete button
+          className="p-button-danger disabledFocus" // CSS classes for styling
+          rounded // Rounded style for the button
+          text // Text button style
+          raised // Raised button style
           onClick={() => {
-            console.log("Suraj ", rowData.groupId);
-            setAssetGroupId(rowData.groupId);
-            setDelOpen(true);
+            // Function to handle button click
+            console.log("Asset GroupId ", rowData.groupId); // Log the group ID (for debugging)
+            setAssetGroupId(rowData.groupId); // Set the asset group ID for deletion
+            setDelOpen(true); // Open the delete confirmation dialog
           }}
         />
       </Tooltip>
     ) : (
       <Tooltip title="The Asset Is Already Associated With The Task">
+        {" "}
+        {/* Tooltip for disabled button */}
         <Badge badgeContent=" " variant={<></>}>
+          {" "}
+          {/* Badge component to wrap the button */}
           <Button
-            icon="pi pi-trash"
-            className="p-button-secondary disabledFocus"
-            rounded
-            text
-            raised
-            disabled={true}
-            // onClick={() => {
-            //   setAssetGroupId(rowData.groupId);
-            //   setAssetGroupName(rowData.groupName);
-            //   setShowCreation(true);
+            icon="pi pi-trash" // Icon for the delete button
+            className="p-button-secondary disabledFocus" // CSS classes for styling
+            rounded // Rounded style for the button
+            text // Text button style
+            raised // Raised button style
+            disabled={true} // Disable the button
+            // onClick={() => { // (Optional) Uncomment to enable click action
+            //   setAssetGroupId(rowData.groupId); // Set the asset group ID
+            //   setAssetGroupName(rowData.groupName); // Set the asset group name
+            //   setShowCreation(true); // Show the asset creation dialog
             // }}
           />
         </Badge>
       </Tooltip>
     );
   };
+
+  // Call the renderHeader function to create the header for the DataTable
   const header = renderHeader();
 
   return (
     <>
+      {/* Check if the creation dialog is not shown */}
       {!showCreation ? (
         <Container maxWidth="lg">
+          {" "}
+          {/* Main container for the data table */}
           <div>
             <DataTable
-              removableSort
-              stripedRows
-              size="normal"
+              removableSort // Allow sorting to be removed
+              stripedRows // Apply striped row styles
+              size="normal" // Set table size
               emptyMessage={
-                loader ? (
+                // Message displayed when there are no rows
+                loader ? ( // Show loader if data is being fetched
                   <ProgressBar
-                    mode="indeterminate"
-                    style={{ height: "6px" }}
-                  ></ProgressBar>
+                    mode="indeterminate" // Indeterminate loading mode
+                    style={{ height: "6px" }} // Set height of the progress bar
+                  />
                 ) : (
-                  "No Data Available"
+                  "No Data Available" // Message when no data is available
                 )
               }
-              // tableStyle={{ minWidth: "50rem" }}
-              value={groups}
-              header={header}
+              value={groups} // Data source for the table
+              header={header} // Header for the table
               footer={
+                // Footer content for the table
                 <Chip
-                  icon=<InfoOutlinedIcon />
-                  size="small"
-                  label="Click on Group ID to View/Modify Asset"
+                  icon={<InfoOutlinedIcon />} // Icon for the Chip
+                  size="small" // Set Chip size
+                  label="Click on Group ID to View/Modify Asset" // Tooltip text
                 />
               }
-              className="UserInfoTableStyle dataTableStyle"
-              globalFilter={globalFilter}
-              // paginator
-              rows={10}
+              className="UserInfoTableStyle dataTableStyle" // CSS classes for styling
+              globalFilter={globalFilter} // Global filter for searching
+              // paginator // Uncomment to enable pagination
+              rows={10} // Number of rows to display
             >
+              {/* Column definitions for the DataTable */}
               <Column
-                field="groupName"
-                header="Group Name"
-                sortable
-                // style={{ width: "25%" }}
+                field="groupName" // Data field for this column
+                header="Group Name" // Column header text
+                sortable // Enable sorting for this column
               />
               <Column
-                field="groupId"
-                header="Group ID"
-                body={groupIdTemplate}
-                sortable
-                // style={{ width: "25%" }}
+                field="groupId" // Data field for this column
+                header="Group ID" // Column header text
+                body={groupIdTemplate} // Custom body rendering using groupIdTemplate
+                sortable // Enable sorting for this column
               />
               <Column
-                field="createdBy"
-                header="Created By"
-                sortable
-                //style={{ width: "25%" }}
+                field="createdBy" // Data field for this column
+                header="Created By" // Column header text
+                sortable // Enable sorting for this column
               />
               <Column
-                field="createdOn"
-                header="Created On"
-                sortable
-                //style={{ width: "25%" }}
+                field="createdOn" // Data field for this column
+                header="Created On" // Column header text
+                sortable // Enable sorting for this column
               />
               <Column
-                field="Action"
-                header="Action"
-                body={(rowData) => <ActionButton rowData={rowData} />}
+                field="Action" // Data field for this column
+                header="Action" // Column header text
+                body={(rowData) => <ActionButton rowData={rowData} />} // Custom body rendering using ActionButton
               />
             </DataTable>
 
-            <Dialog
-              header="Group ID"
-              visible={dialogVisible}
-              style={{ width: "50vw" }}
-              modal
-              onHide={() => setDialogVisible(false)}
-            >
-              <p>{selectedGroupId}</p>
-            </Dialog>
+            {/* Floating action button for adding assets */}
             <Tooltip title="Add Asset" placement="top">
+              {" "}
+              {/* Tooltip for the button */}
               <Fab
-                color="primary"
-                aria-label="add"
-                //className="fab-animation"
+                color="primary" // Button color
+                aria-label="add" // Accessibility label
                 style={{
-                  position: "fixed",
-                  bottom: 50,
-                  right: 50,
-                  animation: "fadeIn 0.5s ease-in-out",
+                  // Inline styles for positioning
+                  position: "fixed", // Fixed position on the screen
+                  bottom: 50, // Distance from the bottom of the viewport
+                  right: 50, // Distance from the right of the viewport
+                  animation: "fadeIn 0.5s ease-in-out", // Animation effect for the button
                 }}
                 onClick={() => {
-                  //console.log("Suraj ", rowData.groupId);
-                  setAssetGroupId(null);
-                  setShowCreation(true);
+                  // Function to handle button click
+                  // console.log("Suraj ", rowData.groupId); // (Optional) Log the group ID for debugging
+                  setAssetGroupId(null); // Reset asset group ID for new creation
+                  setShowCreation(true); // Show the asset creation dialog
                 }}
               >
-                <AddIcon />
+                <AddIcon /> {/* Icon for the add button */}
               </Fab>
             </Tooltip>
-            <CustomDialog
-              open={delOpen}
-              setOpen={setDelOpen}
-              proceedButtonText={"YES"}
-              proceedButtonClick={deleteGroup}
-              cancelButtonText={"NO"}
-            ></CustomDialog>
 
+            {/* Custom dialog for confirming deletion */}
+            <CustomDialog
+              open={delOpen} // State to control dialog open/close
+              setOpen={setDelOpen} // Function to update dialog state
+              proceedButtonText={"YES"} // Text for the proceed button
+              proceedButtonClick={deleteGroup} // Function to call on proceed
+              cancelButtonText={"NO"} // Text for the cancel button
+            />
+
+            {/* Snackbar component for notifications */}
             <SnackbarComponent
-              openPopup={snackbarOpen}
-              setOpenPopup={setSnackbarOpen}
-              dialogMessage={snackbarText}
-              snackbarSeverity={snackbarSeverity}
-            ></SnackbarComponent>
+              openPopup={snackbarOpen} // State to control snackbar open/close
+              setOpenPopup={setSnackbarOpen} // Function to update snackbar state
+              dialogMessage={snackbarText} // Message to display in the snackbar
+              snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
+            />
           </div>
         </Container>
       ) : (
+        // If showCreation is true, render AssetCreation component
         <div>
           <AssetCreation
-            assetGroupId={assetGroupId}
-            assetGroupName={assetGroupName}
-            allAssetGroups={groups}
-          ></AssetCreation>
+            assetGroupId={assetGroupId} // Pass asset group ID to AssetCreation
+            assetGroupName={assetGroupName} // Pass asset group name to AssetCreation
+            allAssetGroups={groups} // Pass all asset groups to AssetCreation
+          />
         </div>
       )}
     </>
   );
 };
 
-export default AssetMasterTest;
+export default AssetMasterTest; // Export the AssetMasterTest component as the default export for this module
