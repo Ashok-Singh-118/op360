@@ -13,20 +13,20 @@ const REACT_APP_TASKAPI = process.env.REACT_APP_TASKAPI;
 const REACT_APP_JOBAPI = process.env.REACT_APP_JOBAPI;
 
 // Function to get the current user's name
-export async function getCurrentUser () {
+export async function getCurrentUser() {
   try {
     // Setting up options for GET request
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     // Getting tenant and user IDs from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    const user = sessionStorage.getItem(REACT_APP_USERID);
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const user = localStorage.getItem(REACT_APP_USERID);
 
     // Decrypting tenant and user IDs
     const tenantid = decryptTokenId(tenant);
@@ -54,8 +54,8 @@ export async function getCurrentUser () {
 export async function getMenuDetails() {
   try {
     // Getting tenant and user IDs from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    const user = sessionStorage.getItem(REACT_APP_USERID);
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const user = localStorage.getItem(REACT_APP_USERID);
 
     // Decrypting tenant and user IDs
     const tenantid = decryptTokenId(tenant);
@@ -66,7 +66,7 @@ export async function getMenuDetails() {
       `${REACT_APP_USERGROUPS}/menu/${userid}/${tenantid}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
           "Content-Type": "application/json",
         },
       }
@@ -82,7 +82,7 @@ export async function getMenuDetails() {
 export async function getActivityStatusCount(userlist) {
   try {
     // Getting tenant ID from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
 
     // Decrypting tenant ID
     const tenantid = decryptTokenId(tenant);
@@ -93,7 +93,7 @@ export async function getActivityStatusCount(userlist) {
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -107,8 +107,8 @@ export async function getActivityStatusCount(userlist) {
 export async function getNotStartedJobsCount() {
   try {
     // Getting tenant and user IDs from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    const user = sessionStorage.getItem(REACT_APP_USERID);
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const user = localStorage.getItem(REACT_APP_USERID);
 
     // Decrypting tenant and user IDs
     const tenantid = decryptTokenId(tenant);
@@ -120,7 +120,7 @@ export async function getNotStartedJobsCount() {
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );

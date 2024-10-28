@@ -55,7 +55,7 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import CustomDialog from "../components/CustomDialog/CustomDialog";
 import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
-import { OverlayPanel } from 'primereact/overlaypanel'
+import { OverlayPanel } from "primereact/overlaypanel";
 import { formatDatetime } from "../JobAssign/helper";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
@@ -88,66 +88,65 @@ const JobPerformer = () => {
   //Env variable to find the keys in session storage
   const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
   const REACT_APP_USERID = process.env.REACT_APP_USERID;
-  
-  const currentPathName = useLocation().pathname;//React hook to find path name
-  const navigate = useNavigate();//React hook to navigate to a page
+
+  const currentPathName = useLocation().pathname; //React hook to find path name
+  const navigate = useNavigate(); //React hook to navigate to a page
   //State to hold
-  const [showCalendar, setshowCalendar] = useState(true);//State to toggle between calendar and tabular view
-  const [tabvalue, setTabvalue] = useState("2");//State  to hold tab value
-  const [currentActivityDetails, setCurrentActivityDetails] = useState([]);//state to hold activity details of current date
-  const [pendingActivityDetails, setPendingActivityDetails] = useState([]);//state to hold activity details of previous dates
-  const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]);//state to hold  activity details of upcoming dates
-  const [enforcedActivityDetails, setEnforcedActivityDetails] = useState([]);//state to hold enforced  activities, that is the activities which should be completed within  a certain time frame
-  const [allActivityDetails, setAllActivityDetails] = useState([]);//state to hold all activity details
-  const [jobData, setJobData] = useState(null);//state to hold all job details
-  const [calenderData, setCalenderData] = useState([]);//state to hold all calendar data
-  const [dateBasedRows, setDateBasedRows] = useState([]);//state to hold date based rows,i.e. the activity details of a selected date
-  const [selectedDate, setSelectedDate] = useState(null);//state to hold the selected date
-  const [filter, setFilter] = useState("");//state to hold filter value
-  const [showpipispinner, setShowpipispinner] = useState(true);//state to show spinner when data is loading,currently unused
-  const [isDisabledButton, setDisabledButton] = useState([]);//state to hold the row  of the start/stop button which is disabled
-  const [uploadFileDisabled, setUploadFileDisabled] = useState([]);//state to hold the row  of the file upload button which is disabled
-  const [tableType, setTableType] = useState("Individual");//state to hold the table type of tabular view
-  const [statsModal, setStatsModal] = useState(false);//state to hold whether to display stats modal or not
-  const [customDialogVisibility, setCustomDialogVisibility] = useState(false);//state to hold whether to display custom dialog or not,currently not used
-  const [customDialogContent, setCustomDialogContent] = useState("");//state to  hold the content of custom dialog
-  const [customDialogHeader, setCustomDialogHeader] = useState("");//state to hold custom dialog header,currently not used
-  const [renderTrigger, setRenderTrigger] = useState(0);//State to call use effect on change of a given activity row
-  const [stats, setStats] = useState(null);//State to show stats
+  const [showCalendar, setshowCalendar] = useState(true); //State to toggle between calendar and tabular view
+  const [tabvalue, setTabvalue] = useState("2"); //State  to hold tab value
+  const [currentActivityDetails, setCurrentActivityDetails] = useState([]); //state to hold activity details of current date
+  const [pendingActivityDetails, setPendingActivityDetails] = useState([]); //state to hold activity details of previous dates
+  const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]); //state to hold  activity details of upcoming dates
+  const [enforcedActivityDetails, setEnforcedActivityDetails] = useState([]); //state to hold enforced  activities, that is the activities which should be completed within  a certain time frame
+  const [allActivityDetails, setAllActivityDetails] = useState([]); //state to hold all activity details
+  const [jobData, setJobData] = useState(null); //state to hold all job details
+  const [calenderData, setCalenderData] = useState([]); //state to hold all calendar data
+  const [dateBasedRows, setDateBasedRows] = useState([]); //state to hold date based rows,i.e. the activity details of a selected date
+  const [selectedDate, setSelectedDate] = useState(null); //state to hold the selected date
+  const [filter, setFilter] = useState(""); //state to hold filter value
+  const [showpipispinner, setShowpipispinner] = useState(true); //state to show spinner when data is loading,currently unused
+  const [isDisabledButton, setDisabledButton] = useState([]); //state to hold the row  of the start/stop button which is disabled
+  const [uploadFileDisabled, setUploadFileDisabled] = useState([]); //state to hold the row  of the file upload button which is disabled
+  const [tableType, setTableType] = useState("Individual"); //state to hold the table type of tabular view
+  const [statsModal, setStatsModal] = useState(false); //state to hold whether to display stats modal or not
+  const [customDialogVisibility, setCustomDialogVisibility] = useState(false); //state to hold whether to display custom dialog or not,currently not used
+  const [customDialogContent, setCustomDialogContent] = useState(""); //state to  hold the content of custom dialog
+  const [customDialogHeader, setCustomDialogHeader] = useState(""); //state to hold custom dialog header,currently not used
+  const [renderTrigger, setRenderTrigger] = useState(0); //State to call use effect on change of a given activity row
+  const [stats, setStats] = useState(null); //State to show stats
   const [badgeValue, setBadgeValue] = useState({
     individualbadgeValue: 0,
     groupbadgeValue: 0,
     departmentbadgeValue: 0,
-  });//State to set badge values for performer,group and department type
-  const [jobDetails, setJobDetails] = useState(null);//State to set last 10 job details
-  const op=useRef(null)//Overlay panel to give info about current, upcoming, pending and enforced activities
+  }); //State to set badge values for performer,group and department type
+  const [jobDetails, setJobDetails] = useState(null); //State to set last 10 job details
+  const op = useRef(null); //Overlay panel to give info about current, upcoming, pending and enforced activities
   //const performer='ashok.singh@greenwave.co.in'
-  const user = sessionStorage.getItem(REACT_APP_USERID);//Encrypted User taken from session storage 
-  const performer = decryptTokenId(user);//Decrypted user
-  // const tenantid=sessionStorage.getItem("tenantId")
+  const user = localStorage.getItem(REACT_APP_USERID); //Encrypted User taken from session storage
+  const performer = decryptTokenId(user); //Decrypted user
+  // const tenantid=localStorage.getItem("tenantId")
 
   /**
-   * 
+   *
    * Function called when a date is clicked or on interval call
    */
   const handleDateClick = (obj) => {
-    
     let match = calenderData.find((dateObj) => {
       // Compare the date strings to find a match
       return dateObj.date === obj?.dateStr;
-    });//checks whether activities are present on a clicked  date or not
+    }); //checks whether activities are present on a clicked  date or not
 
     if (!match)
       match = calenderData.find((dateObj) => {
         // Compare the date strings to find a match
 
         return dateObj.date === obj;
-      });//checks whether activities are present on a selected date ,this particular check is needed when the function is called on interval
+      }); //checks whether activities are present on a selected date ,this particular check is needed when the function is called on interval
     if (!match) {
       setDateBasedRows([]);
       setshowCalendar(true);
       setSelectedDate(null);
-    }//If match is not found then everything is reset to default state and calendar view
+    } //If match is not found then everything is reset to default state and calendar view
     /**
      * If match is found then all activity of the selected date are filtered
      */
@@ -162,20 +161,19 @@ const JobPerformer = () => {
 
         // Check if the date components match
         const yearMatches =
-          Number(scheduledStartDate[2]) === matchDate.getFullYear();//Matches the year
+          Number(scheduledStartDate[2]) === matchDate.getFullYear(); //Matches the year
         const monthMatches =
-          Number(scheduledStartDate[1]) === matchDate.getMonth() + 1;//Matches the month
+          Number(scheduledStartDate[1]) === matchDate.getMonth() + 1; //Matches the month
         const dayMatches =
-          Number(scheduledStartDate[0]) === matchDate.getDate();//Matches the date
+          Number(scheduledStartDate[0]) === matchDate.getDate(); //Matches the date
 
         return yearMatches && monthMatches && dayMatches;
       });
 
-      obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj);//sets selected based on event click or inteval call
+      obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj); //sets selected based on event click or inteval call
 
-      setDateBasedRows(matchingObjects);//sets date based rows
-      setshowCalendar(false);//toggle offs  the calendar view
-
+      setDateBasedRows(matchingObjects); //sets date based rows
+      setshowCalendar(false); //toggle offs  the calendar view
     }
   };
   //Function called when a date is clicked
@@ -184,7 +182,7 @@ const JobPerformer = () => {
       inf.event.extendedProps.performerType === "Performer"
         ? "Individual"
         : inf.event.extendedProps.performerType
-    );//Sets  the table type based on performer type of the activity
+    ); //Sets  the table type based on performer type of the activity
 
     inf.event.extendedProps.performerType === undefined ||
     inf.event.extendedProps.performerType === null
@@ -192,7 +190,7 @@ const JobPerformer = () => {
       : handleDateClick(inf.event.extendedProps.date);
   };
   /**
-   * 
+   *
    * Function called on interval to filter date based rows if a date is selected
    */
   const handleSetDateBasedRows = (allActivityDetails) => {
@@ -202,32 +200,32 @@ const JobPerformer = () => {
       selectedDate === ""
     ) {
       return;
-    }//If a date is not selected then exit from the function
+    } //If a date is not selected then exit from the function
     let matchingObjects = allActivityDetails.filter((activity) => {
       const scheduledStartDateTime = activity.scheduledStartTime.split(",")[0];
       const scheduledStartDate = scheduledStartDateTime.split("-");
 
       // Check if the date components match
       const yearMatches =
-        Number(scheduledStartDate[2]) === Number(selectedDate.split("-")[0]);//Match year
+        Number(scheduledStartDate[2]) === Number(selectedDate.split("-")[0]); //Match year
       const monthMatches =
-        Number(scheduledStartDate[1]) === Number(selectedDate.split("-")[1]);//Match month
+        Number(scheduledStartDate[1]) === Number(selectedDate.split("-")[1]); //Match month
       const dayMatches =
-        Number(scheduledStartDate[0]) === Number(selectedDate.split("-")[2]);//Match date
+        Number(scheduledStartDate[0]) === Number(selectedDate.split("-")[2]); //Match date
 
       return yearMatches && monthMatches && dayMatches;
     });
     if (matchingObjects) {
       setDateBasedRows(matchingObjects);
-    }//If data is found then update the date based rows
+    } //If data is found then update the date based rows
   };
 
   const fetchData = async () => {
     try {
-      const allJobDetailsTenant = await geAllJobsByTenant();//Function to fetch all jobs based on tenant
-      const loggedInUser = getCurrentUser();//Find current user
-      const responsedata = await getUserDetailsByUserID(loggedInUser);//Find  user details based on user ID
-      const responseUserGroupName = responsedata.group;//Find the group with which the user is associated with
+      const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
+      const loggedInUser = getCurrentUser(); //Find current user
+      const responsedata = await getUserDetailsByUserID(loggedInUser); //Find  user details based on user ID
+      const responseUserGroupName = responsedata.group; //Find the group with which the user is associated with
 
       let groups = "";
       responseUserGroupName.forEach((group) => {
@@ -239,14 +237,14 @@ const JobPerformer = () => {
 
         groups
       );
-      await updateEnforcedActivitiesDetails();//Funtion called to reject enforced activities whose duration is crossed
-      const response = await fetchJobs(userlist);//Function to fetch jobs whose activities are to be performed
+      await updateEnforcedActivitiesDetails(); //Funtion called to reject enforced activities whose duration is crossed
+      const response = await fetchJobs(userlist); //Function to fetch jobs whose activities are to be performed
 
       let data = response.data;
-      setJobData(data);//Set the job
-      const responsejobs = await getLast10JobDetails(userlist);//Function to fetch last ten job based on date
-      setJobDetails(responsejobs);//Set the jobs
-      const responseStats = await getPerformerStats(userlist);//Fetch the data to be displayed on stats
+      setJobData(data); //Set the job
+      const responsejobs = await getLast10JobDetails(userlist); //Function to fetch last ten job based on date
+      setJobDetails(responsejobs); //Set the jobs
+      const responseStats = await getPerformerStats(userlist); //Fetch the data to be displayed on stats
       setStats(responseStats);
       /**
        * Function to format date time to use
@@ -321,41 +319,45 @@ const JobPerformer = () => {
       let allActivities = [];
       let enforcedActivity = [];
       let calenderDetails = [];
-      
+
       //iterate through the fetch job
       data.forEach((item) => {
-        const jobname = item.jobName;//fetch the job name
-        const jobid = item.jobID;//fetch the job id
-        item.task.activityList.forEach((activity) => {//iterate through the activity list
-          const activityName = activity.activityName;//fetch the activity name
-          const logbook = activity.logbook;//fetch the activity id
-          const scheduledStartTime = activity.scheduledActivityStartTime;//fetch  the scheduled start time
-          const scheduledEndTime = activity.scheduledActivityEndTime;//fetch the scheduled end time
-          const activityActualstart = activity.actualActivityStartTime;//fetch the actual start time
-          const activityActualend = activity.actualActivityEndTime;//fetch the actual end time
-          const activityId = activity.activityId;//fetch the activity id
-          const activityStatus = activity.actvityStatus;//fetch the activity status
-          const priority = item.priority;//fetch the priority of the job
+        const jobname = item.jobName; //fetch the job name
+        const jobid = item.jobID; //fetch the job id
+        item.task.activityList.forEach((activity) => {
+          //iterate through the activity list
+          const activityName = activity.activityName; //fetch the activity name
+          const logbook = activity.logbook; //fetch the activity id
+          const scheduledStartTime = activity.scheduledActivityStartTime; //fetch  the scheduled start time
+          const scheduledEndTime = activity.scheduledActivityEndTime; //fetch the scheduled end time
+          const activityActualstart = activity.actualActivityStartTime; //fetch the actual start time
+          const activityActualend = activity.actualActivityEndTime; //fetch the actual end time
+          const activityId = activity.activityId; //fetch the activity id
+          const activityStatus = activity.actvityStatus; //fetch the activity status
+          const priority = item.priority; //fetch the priority of the job
           const currentJob = allJobDetailsTenant.find(
             (job) => job.jobID === jobid
-          );//Fetch  all information of the current job
+          ); //Fetch  all information of the current job
 
           const previousActivityList =
             activity?.sequence > 1
               ? currentJob?.task?.activityList?.filter(
                   (act) => act?.sequence === activity.sequence - 1
                 )
-              : [];//Fetch all activities of previous sequence, needed to disable activities with buffer
-              let expectedStartTime = null;
+              : []; //Fetch all activities of previous sequence, needed to disable activities with buffer
+          let expectedStartTime = null;
 
-              expectedStartTime = previousActivityList.reduce((maxTime, act) => {
-                  const endTime = new Date(act.actualActivityEndTime);
-                  return maxTime === null || endTime > maxTime ? endTime : maxTime;
-              }, null);//Expected start time of a buffered activity, before which the activity is disabled
-              expectedStartTime= expectedStartTime && activity.buffer && new Date(expectedStartTime.getTime() + activity.buffer*60000);
-              getFormattedDateTime(scheduledStartTime);//Format date
+          expectedStartTime = previousActivityList.reduce((maxTime, act) => {
+            const endTime = new Date(act.actualActivityEndTime);
+            return maxTime === null || endTime > maxTime ? endTime : maxTime;
+          }, null); //Expected start time of a buffered activity, before which the activity is disabled
+          expectedStartTime =
+            expectedStartTime &&
+            activity.buffer &&
+            new Date(expectedStartTime.getTime() + activity.buffer * 60000);
+          getFormattedDateTime(scheduledStartTime); //Format date
 
-              //Update the current activity
+          //Update the current activity
           const jobDetail = {
             jobname: jobname,
             jobid: jobid,
@@ -385,9 +387,14 @@ const JobPerformer = () => {
             performer: activity.performer,
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
-            expectedStartTimeForBuffer:expectedStartTime,
-            durationToStart:expectedStartTime&&expectedStartTime?.getTime()>new Date().getTime() ? Math.floor((expectedStartTime?.getTime()-new Date().getTime())/1000):0
-                      
+            expectedStartTimeForBuffer: expectedStartTime,
+            durationToStart:
+              expectedStartTime &&
+              expectedStartTime?.getTime() > new Date().getTime()
+                ? Math.floor(
+                    (expectedStartTime?.getTime() - new Date().getTime()) / 1000
+                  )
+                : 0,
           };
           //Add the current activity to allactivities
           allActivities = [...allActivities, jobDetail];
@@ -406,7 +413,7 @@ const JobPerformer = () => {
             //(activityActualstart === null || activityActualend === null)
           ) {
             pendingActivity = [...pendingActivity, jobDetail];
-          }//If the current activity is before 12 hours then add it to pending activity
+          } //If the current activity is before 12 hours then add it to pending activity
           const twelveHoursLater = new Date(
             currentDate.getTime() + 12 * 60 * 60 * 1000
           ); // Add 12 hours to the current date
@@ -414,16 +421,17 @@ const JobPerformer = () => {
             scheduledStart.getTime() >= twelveHoursAgo.getTime() &&
             scheduledStart.getTime() < twelveHoursLater.getTime()
           ) {
-            currentActivity = [...currentActivity, jobDetail];//If the current activity is within 12 hours then add it to current activity
+            currentActivity = [...currentActivity, jobDetail]; //If the current activity is within 12 hours then add it to current activity
           }
           //Update the calenderdetails array with current activity
           calenderDetails = [
             ...calenderDetails,
             {
-              title: activityName,//Title of the event
+              title: activityName, //Title of the event
 
-              extendedProps: {//Additional properties to be added in the calender details
-                performerType: activity.performerType,//Performer  type of the activity, whether individual or group
+              extendedProps: {
+                //Additional properties to be added in the calender details
+                performerType: activity.performerType, //Performer  type of the activity, whether individual or group
 
                 jobname: jobname,
                 activityname: activityName,
@@ -434,7 +442,8 @@ const JobPerformer = () => {
               date: getFormattedDate(
                 activity.scheduledActivityStartTime
               ).toString(),
-              color://color of the calendar event
+              //color of the calendar event
+              color:
                 activityStatus === "Not Started"
                   ? "blue"
                   : activityStatus === "Started" ||
@@ -442,22 +451,24 @@ const JobPerformer = () => {
                   ? "green"
                   : activityStatus === "Completed"
                   ? "green"
-                  : activityStatus === "Review Started"?'orange': "red",
+                  : activityStatus === "Review Started"
+                  ? "orange"
+                  : "red",
             },
           ];
-          if (activity.enforce === true)//add the enforced activities
+          if (activity.enforce === true)
+            //add the enforced activities
             enforcedActivity = [...enforcedActivity, jobDetail];
-          if (scheduledStart > twelveHoursLater) {//add the upcoming activities
+          if (scheduledStart > twelveHoursLater) {
+            //add the upcoming activities
             upcomingActivity = [...upcomingActivity, jobDetail];
             const sevenDaysDate =
               currentDate.getTime() + 7 * 24 * 60 * 60 * 1000;
-            
           }
-         
-          
         });
       });
-      if (calenderDetails.length === 0) {//reset the date based rows if  there are no activities
+      if (calenderDetails.length === 0) {
+        //reset the date based rows if  there are no activities
 
         setDateBasedRows([]);
         setshowCalendar(true);
@@ -472,15 +483,15 @@ const JobPerformer = () => {
       handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
-      console.error(error);//print the error
+      console.error(error); //print the error
     }
   };
 
   //Wrap all functions to be called in useEffect
   const handleUseeffectFunctions = async () => {
-    await extendTokenExpiration();//function to extend  the token expiration time
+    await extendTokenExpiration(); //function to extend  the token expiration time
 
-    await fetchData();//Function to fetch datea
+    await fetchData(); //Function to fetch datea
     setShowpipispinner(false);
   };
   useEffect(() => {
@@ -499,8 +510,8 @@ const JobPerformer = () => {
   }, [renderTrigger]);
   //Function called in useEffect which is called when an activity is updated
   const handleCallUseEffectOnValueChange = async () => {
-    setDisabledButton([]);//The array which contains the list of activities whose start , stop button is disabled is reset
-    setUploadFileDisabled([]);//The array which contains the list of activities whose start , stop button is disabled is reset
+    setDisabledButton([]); //The array which contains the list of activities whose start , stop button is disabled is reset
+    setUploadFileDisabled([]); //The array which contains the list of activities whose start , stop button is disabled is reset
 
     await handleUseeffectFunctions();
   };
@@ -513,7 +524,6 @@ const JobPerformer = () => {
     return () => clearInterval(interval);
   }, [jobData]);
 
-  
   //Component to be dispayed on ui
   return (
     <div>
@@ -523,10 +533,7 @@ const JobPerformer = () => {
           <Container maxWidth="lg">
             <Grid container spacing={1} mt={3}>
               <Grid item xs={12}>
-                <PaddedPaper
-                  elevation={3}
-                  
-                >
+                <PaddedPaper elevation={3}>
                   <Box
                     sx={{
                       display: "flex",
@@ -542,8 +549,6 @@ const JobPerformer = () => {
                       className="tooltipbox"
                       sx={{ display: "flex", flexDirection: "column" }}
                     >
-                      
-
                       <Tooltip title="Calendar View On/Off" placement="top">
                         <IconButton
                           color="primary"
@@ -639,10 +644,8 @@ const JobPerformer = () => {
                               "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
                           }}
                           initialView="dayGridMonth"
-                          
                           selectMirror={true}
                           dayMaxEvents={true}
-                          
                           eventClick={(event) =>
                             handleCalendarEventClick(event)
                           }
@@ -682,7 +685,7 @@ const JobPerformer = () => {
                                         >
                                           <Badge
                                             badgeContent={
-                                              enforcedActivityDetails.length//add length of enforced activities to badge
+                                              enforcedActivityDetails.length //add length of enforced activities to badge
                                             }
                                             color="info"
                                           >
@@ -695,8 +698,8 @@ const JobPerformer = () => {
                                               {/* Icon button to display the definition of icon button on click */}
                                               <IconButton
                                                 onClick={(e) => {
-                                                  e.stopPropagation()
-                                                  op.current.toggle(e)
+                                                  e.stopPropagation();
+                                                  op.current.toggle(e);
                                                   setCustomDialogHeader(
                                                     "Enforced Activity"
                                                   );
@@ -724,7 +727,7 @@ const JobPerformer = () => {
                                       <Badge
                                         badgeContent={
                                           currentActivityDetails.length
-                                        }//add length of current activities  in the badge
+                                        } //add length of current activities  in the badge
                                         color="info"
                                       >
                                         <Typography
@@ -734,10 +737,11 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={(e) => {//display the definition of current activity on click
-                                              e.stopPropagation()
-                                              op.current.toggle(e)
-                                                  
+                                            onClick={(e) => {
+                                              //display the definition of current activity on click
+                                              e.stopPropagation();
+                                              op.current.toggle(e);
+
                                               setCustomDialogHeader(
                                                 "Current Activity"
                                               );
@@ -761,7 +765,7 @@ const JobPerformer = () => {
                                       <Badge
                                         badgeContent={
                                           pendingActivityDetails.length
-                                        }//add the length of the pending activity details in the badge
+                                        } //add the length of the pending activity details in the badge
                                         color="info"
                                       >
                                         <Typography
@@ -771,10 +775,11 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={(e) => {//add the definition of pending activity on click
-                                              e.stopPropagation()
-                                              op.current.toggle(e)
-                                                  
+                                            onClick={(e) => {
+                                              //add the definition of pending activity on click
+                                              e.stopPropagation();
+                                              op.current.toggle(e);
+
                                               setCustomDialogHeader(
                                                 "Pending Activity"
                                               );
@@ -808,10 +813,11 @@ const JobPerformer = () => {
                                           }}
                                         >
                                           <IconButton
-                                            onClick={(e) => {//display the definition of upcoming activity on click
-                                              e.stopPropagation()
-                                              op.current.toggle(e)
-                                                  
+                                            onClick={(e) => {
+                                              //display the definition of upcoming activity on click
+                                              e.stopPropagation();
+                                              op.current.toggle(e);
+
                                               setCustomDialogHeader(
                                                 "Upcoming Activity"
                                               );
@@ -956,11 +962,8 @@ const JobPerformer = () => {
         /> */}
       </Grid>
       {/* Overlay panel to display the explanation of the tabs*/}
-      <OverlayPanel ref={op} >
-      
-        <div>
-          {customDialogContent}
-        </div>
+      <OverlayPanel ref={op}>
+        <div>{customDialogContent}</div>
       </OverlayPanel>
     </div>
   );

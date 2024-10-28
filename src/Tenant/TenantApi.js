@@ -13,7 +13,7 @@ export const fetchPlantDataApi = async () => {
     const response = await fetch(`${UserGroup}/plants/`, {
       method: "GET", // We're getting information
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token to access the data
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token to access the data
         "Content-Type": "application/json", // We're asking for JSON data
       },
     });
@@ -40,7 +40,7 @@ export const userSignUpApi = async (formData) => {
     const response = await fetch(`${UserGroup}/users/user/signup`, {
       method: "POST", // We're sending data
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token for access
         "Content-Type": "application/json", // We're sending JSON data
       },
       body: JSON.stringify(formData), // Convert the data to JSON format
@@ -56,7 +56,7 @@ export const getUserByTenantIdApi = async () => {
   try {
     // Create the URL to fetch user data using a decrypted tenant ID
     const url = `${Logbook}/logbook/user/${decryptTokenId(
-      sessionStorage.getItem(process.env.REACT_APP_TENANTID) // Get and decrypt the tenant ID from session storage
+      localStorage.getItem(process.env.REACT_APP_TENANTID) // Get and decrypt the tenant ID from session storage
     )}`;
     console.log("Fetching user data from:", url); // Show the URL we're fetching from
 
@@ -64,7 +64,7 @@ export const getUserByTenantIdApi = async () => {
     const response = await fetch(url, {
       method: "GET", // We're getting information
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token for access
         "Content-Type": "application/json", // We're asking for JSON data
       },
     });
@@ -93,7 +93,7 @@ export const deletePlantByPlantIdApi = async (selectedplantId) => {
       {
         method: "DELETE", // We're deleting something
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token for access
           "Content-Type": "application/json", // We're sending JSON data
         },
       }
@@ -115,7 +115,7 @@ export const postPlantDataApi = async (newPlant) => {
     const response = await fetch(`${UserGroup}/plants/plant`, {
       method: "POST", // We're sending data
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include our token for access
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token for access
         "Content-Type": "application/json", // We're sending JSON data
       },
       body: JSON.stringify(newPlant), // Convert the new plant data to JSON format

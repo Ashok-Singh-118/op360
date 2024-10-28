@@ -39,18 +39,18 @@ export default function TaskReviewer() {
     const fetchAllTasks = async () => {
       setDataLoading(true);
 
-      const userId = sessionStorage.getItem(process.env.REACT_APP_USERID);
-      console.log("Current User : ",decryptTokenId(userId))
+      const userId = localStorage.getItem(process.env.REACT_APP_USERID);
+      console.log("Current User : ", decryptTokenId(userId));
 
       const data = await getAllTaskByTenantId();
-      console.log("Task data::",data)
+      console.log("Task data::", data);
       if (data) {
         const tasks = data.filter(
           (task) =>
-            task.reviewer.toLowerCase() === decryptTokenId(userId).toLowerCase() &&
-            task.status === "Pending"
+            task.reviewer.toLowerCase() ===
+              decryptTokenId(userId).toLowerCase() && task.status === "Pending"
         );
-        console.log("Filtered Task : ",tasks)
+        console.log("Filtered Task : ", tasks);
         setAllTasks(tasks);
       }
 
@@ -68,7 +68,7 @@ export default function TaskReviewer() {
   }, [taskDialogVisible]);
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
-    const encryptedTenant = sessionStorage.getItem(env_tenant);
+    const encryptedTenant = localStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
     console.log("Current Tenant ID : ", tenant);
     return tenant;
@@ -78,7 +78,7 @@ export default function TaskReviewer() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -210,7 +210,7 @@ export default function TaskReviewer() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(task),
     };

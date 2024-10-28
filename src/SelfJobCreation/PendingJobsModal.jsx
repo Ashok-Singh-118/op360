@@ -1,7 +1,7 @@
 import CloseIcon from "@mui/icons-material/Close"; // Importing CloseIcon for closing actions in dialogs or modals
-import PlayArrowIcon from '@mui/icons-material/PlayArrow'; // Importing PlayArrowIcon for play-related actions or buttons
-import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite'; // Importing PlayCircleFilledWhiteIcon for an alternate play button style
-import StopCircleIcon from '@mui/icons-material/StopCircle'; // Importing StopCircleIcon for stop-related actions or buttons
+import PlayArrowIcon from "@mui/icons-material/PlayArrow"; // Importing PlayArrowIcon for play-related actions or buttons
+import PlayCircleFilledWhiteIcon from "@mui/icons-material/PlayCircleFilledWhite"; // Importing PlayCircleFilledWhiteIcon for an alternate play button style
+import StopCircleIcon from "@mui/icons-material/StopCircle"; // Importing StopCircleIcon for stop-related actions or buttons
 
 import {
   Box, // Importing Box for flexible layout and spacing
@@ -10,13 +10,13 @@ import {
   DialogTitle, // Importing DialogTitle to provide a title in dialog components
   Divider, // Importing Divider for creating horizontal or vertical lines/separators
   IconButton, // Importing IconButton to create clickable icons
-  Modal // Importing Modal to create an overlay for dialog/modal content
+  Modal, // Importing Modal to create an overlay for dialog/modal content
 } from "@mui/material"; // Importing from Material UI for UI components
 
-import Button from '@mui/material/Button'; // Importing Button to create buttons for user interaction
-import Paper from '@mui/material/Paper'; // Importing Paper to create containers with elevation (shadow effect)
+import Button from "@mui/material/Button"; // Importing Button to create buttons for user interaction
+import Paper from "@mui/material/Paper"; // Importing Paper to create containers with elevation (shadow effect)
 import Stack from "@mui/material/Stack"; // Importing Stack for vertical or horizontal stacking of components
-import { styled } from '@mui/material/styles'; // Importing styled for custom styling of components using Material UI's theme
+import { styled } from "@mui/material/styles"; // Importing styled for custom styling of components using Material UI's theme
 
 import dayjs from "dayjs"; // Importing dayjs for date manipulation and formatting
 
@@ -27,36 +27,37 @@ import { useNavigate } from "react-router-dom"; // Importing useNavigate for pro
 
 import { formatDatetime } from "../JobAssign/helper"; // Importing formatDatetime function from JobAssign helper to format date and time
 
-import { getAllCellInfoByFormNameAndVersion, getAllTransactions } from "../Logbook/LogbookApi"; // Importing API functions to get cell info and transactions from the Logbook API
+import {
+  getAllCellInfoByFormNameAndVersion,
+  getAllTransactions,
+} from "../Logbook/LogbookApi"; // Importing API functions to get cell info and transactions from the Logbook API
 
 import { createNewAutoJob, updateJobTime } from "./SelfJobCreationAPI"; // Importing API functions to create a new auto job and update job time from the SelfJobCreationAPI
 
 import { createAutoJob, setLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing a helper function to set local variables for the self-job creation process
 
-
 const style = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    // width: 400,
-    bgcolor: "background.paper",
-    boxShadow: 24,
-    // p: 4,
-    borderRadius: "10px",
-    maxWidth:600,
-    maxHeight:900
-  };
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  // width: 400,
+  bgcolor: "background.paper",
+  boxShadow: 24,
+  // p: 4,
+  borderRadius: "10px",
+  maxWidth: 600,
+  maxHeight: 900,
+};
 
-  
-  const Item = styled(Paper)(({ theme }) => ({
-    backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
-    ...theme.typography.body2,
-    padding: theme.spacing(1),
-    textAlign: 'center',
-    color: theme.palette.text.secondary,
-  }));
-  
+const Item = styled(Paper)(({ theme }) => ({
+  backgroundColor: theme.palette.mode === "dark" ? "#1A2027" : "#fff",
+  ...theme.typography.body2,
+  padding: theme.spacing(1),
+  textAlign: "center",
+  color: theme.palette.text.secondary,
+}));
+
 /**
  * PendingJobsModal is a React component that displays a modal when a job is currently
  * in progress and the user tries to start a new job. The modal displays the details of
@@ -85,255 +86,280 @@ export default function PendingJobsModal({
   snackbarSeverity,
   currentLogbookApprover,
   currentAutoJobName,
-  setMainLogbookSelection
-}
+  setMainLogbookSelection,
+}) {
+  const navigate = useNavigate();
+  const [transactionData, setTransactionData] = useState({}); //Initially a blank object , for storing the transactions of a logbook
 
-) {
-    const navigate=useNavigate();
-    const [transactionData, setTransactionData] = useState({});//Initially a blank object , for storing the transactions of a logbook
+  /**
+   * Fetches all transaction data for the currently selected pending job details.
+   * It uses the job ID, activity ID, form name, and logbook version from the
+   * pending job details to retrieve the transaction data. If the data is
+   * successfully fetched, it is stored in the state.
+   *
+   * @returns {Promise<void>} A promise that resolves when the transaction data
+   * is fetched and stored in the state.
+   */
+  const fetchAllTransactionsData = async () => {
+    // console.log('fetchAllTransactionsData() called')
+    // console.log('Current Parameters to fetch Logbook :  ',  pendingJobDetailsForSelectedAsset.jobid,
+    //   pendingJobDetailsForSelectedAsset.activityid,
+    //   pendingJobDetailsForSelectedAsset.formname,
+    //   pendingJobDetailsForSelectedAsset.logbookversion)
 
+    let data = await getAllTransactions(
+      pendingJobDetailsForSelectedAsset.jobid,
+      pendingJobDetailsForSelectedAsset.activityid,
+      pendingJobDetailsForSelectedAsset.formname,
+      pendingJobDetailsForSelectedAsset.logbookversion
+    );
+    // console.log("Current Response : ", data);
+    if (data) {
+      // console.log("data", data);
+      setTransactionData(data);
+    }
+  };
+  useEffect(() => {
+    // console.log('useEffect() for PendingJobsModal')
+    fetchAllTransactionsData();
+  }, []);
 
-/**
- * Fetches all transaction data for the currently selected pending job details.
- * It uses the job ID, activity ID, form name, and logbook version from the
- * pending job details to retrieve the transaction data. If the data is
- * successfully fetched, it is stored in the state.
- *
- * @returns {Promise<void>} A promise that resolves when the transaction data
- * is fetched and stored in the state.
- */
-    const fetchAllTransactionsData = async () => {
-// console.log('fetchAllTransactionsData() called')
-      // console.log('Current Parameters to fetch Logbook :  ',  pendingJobDetailsForSelectedAsset.jobid,
-      //   pendingJobDetailsForSelectedAsset.activityid,
-      //   pendingJobDetailsForSelectedAsset.formname,
-      //   pendingJobDetailsForSelectedAsset.logbookversion)
+  /**
+   * Handles the closing of the pending job dialog.
+   * If the closing is due to user interaction and not just a backdrop click,
+   * it sets the modal open state to false.
+   *
+   * @param {Object} event - The event object
+   * @param {String} reason - The reason why the modal was closed
+   */
+  const handleDialogClose = (event, reason) => {
+    if (reason !== "backdropClick") {
+      setOpenPendingJobDlg(false);
+      //   handleReset()
+    }
+  };
 
+  /**
+   * Updates the status of the selected pending job to 'Finished' and closes the pending job modal.
+   * If the update is successful, it displays a success message and sets the main logbook selection to an empty string.
+   * If the update fails, it displays an error message.
+   */
+  const finishLastJob = async () => {
+    // console.log('finishLastJob() called')
+    const success = await updateJobTime(pendingJobDetailsForSelectedAsset);
+    if (success) {
+      setSnackbarMessage("Data updated successfully !");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+      setOpenPendingJobDlg(false);
+      setMainLogbookSelection("");
+    } else {
+      setSnackbarMessage("Error !");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    }
+  };
 
-      let data = await getAllTransactions(
-        pendingJobDetailsForSelectedAsset.jobid,
-        pendingJobDetailsForSelectedAsset.activityid,
+  /**
+   * Updates the pending job details in the database and creates a new auto job.
+   * It is called when the user clicks the 'Continue' button in the pending job modal.
+   * If the update is successful, it navigates to the logbook form page with the newly created job details.
+   * If the update fails, it displays an error message.
+   */
+  const updateJobDetails = async () => {
+    // console.log('updateJobDetails() called')
+    const success = await updateJobTime(pendingJobDetailsForSelectedAsset);
+    if (success) {
+      setSnackbarMessage("Data updated successfully !");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+      setOpenPendingJobDlg(false);
+      //Now i need to create a new instance of job and gets navigated to the logbook
+      const generateJobId = "AJ" + dayjs().format("YYYYMMDDTHHmmssSSS");
+      const generateActivityId = "AA" + dayjs().format("YYYYMMDDTHHmmssSSS");
+      // console.log("Generated JobId : ", generateJobId);
+      // console.log("Generated ActivityId : ", generateActivityId);
+      // console.log('Current PendingJobDetails : ',pendingJobDetailsForSelectedAsset)
+      const newAutoJob = createAutoJob(
+        generateJobId,
+        generateActivityId,
+        // "info@greenwave.co.in", //Later on it will be changed dynamically ....
+        // decryptTokenId(localStorage.getItem("username")),//Auto Job created by <> will be changed
+        pendingJobDetailsForSelectedAsset.jobname,
+        pendingJobDetailsForSelectedAsset.id,
+        pendingJobDetailsForSelectedAsset.assetName,
+        pendingJobDetailsForSelectedAsset.logbookid,
+        pendingJobDetailsForSelectedAsset.formname,
+        pendingJobDetailsForSelectedAsset.logbookversion,
+        // "info@greenwave.co.in",
+        // decryptTokenId(localStorage.getItem("username")),
+        pendingJobDetailsForSelectedAsset.performer,
+        pendingJobDetailsForSelectedAsset.reviewer,
+        "Started"
+      );
+
+      // console.log("New Auto Job Object : ", newAutoJob);
+      const success = await createNewAutoJob(newAutoJob);
+      const currentTransactionData = await getAllTransactions(
+        generateJobId,
+        generateActivityId,
         pendingJobDetailsForSelectedAsset.formname,
         pendingJobDetailsForSelectedAsset.logbookversion
       );
-// console.log("Current Response : ", data);
-      if (data) {
-// console.log("data", data);
-        setTransactionData(data);
+      // console.log('Current Transaction Data : ',currentTransactionData)
+      if (!currentTransactionData) {
+        // console.error('Transaction Data fetch failed !')
+        setSnackbarMessage("Error !");
+        setSnackbarSeverity("error");
+        setSnackbarOpen(true);
+        return;
       }
+      if (success) {
+        //* Setting the local variables for logbook
+        localStorage.setItem("jobId", generateJobId);
+        localStorage.setItem("activityId", generateActivityId);
+        localStorage.setItem(
+          "formName",
+          pendingJobDetailsForSelectedAsset.formname
+        );
+        localStorage.setItem(
+          "versionNumber",
+          pendingJobDetailsForSelectedAsset.logbookversion
+        );
+        //Set LocalVariables
+        setLocalVariablesForSelfJob(
+          // A similar new job is getting created
+          generateJobId,
+          generateActivityId,
+          pendingJobDetailsForSelectedAsset.jobname,
+          pendingJobDetailsForSelectedAsset.reviewer,
+          pendingJobDetailsForSelectedAsset.performer,
+          pendingJobDetailsForSelectedAsset.status,
+          pendingJobDetailsForSelectedAsset.remarks,
+          pendingJobDetailsForSelectedAsset.formname,
+          pendingJobDetailsForSelectedAsset.logbookversion,
+          // ,new Date()
+          dayjs().format("DD-MM-YYYY HH:mm:ss")
+        );
+        navigate(
+          "/workflow/LogbookForm"
+          // , {
+          // state: {
+          //   jobId: generateJobId,
+          //   activityId: generateActivityId,
+          //   // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
+          //   userId: currentLogbookApprover,
+          //   formName: pendingJobDetailsForSelectedAsset.formname,
+          //   versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+          //   transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{},
+          // },
+          // }
+        );
+      }
+    } else {
+      setSnackbarMessage("Error Updating data !");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    }
+  };
+
+  const pendingJobHeaders = [
+    "Job Id",
+    "Asset Id",
+    "Asset Name",
+    "Logbook",
+    "Performer",
+    "Reviewer",
+    "Current Status",
+  ];
+  const pendingJobProps = [
+    "jobid",
+    "assetid",
+    "assetname",
+    "formname",
+    "performer",
+    "reviewer",
+    "status",
+  ];
+
+  /**
+   * Continues the previous logbook by retrieving the current transaction data
+   * and cell information for the selected pending job. It sets the local
+   * storage and local variables with the job, activity, form, and version data.
+   * If the cell information is successfully fetched, it navigates to the
+   * logbook form page. If the data is not found, it displays an error message.
+   *
+   * @async
+   * @function handleContinuePreviousLogbook
+   * @returns {Promise<void>} A promise that resolves when the logbook is
+   * continued or an error is shown.
+   */
+  const handleContinuePreviousLogbook = async () => {
+    // console.log("handleContinuePreviousLogbook() called ");
+    // console.log('Current transaction : ',transactionData)
+
+    const currentData = {
+      jobId: pendingJobDetailsForSelectedAsset.jobid,
+      activityId: pendingJobDetailsForSelectedAsset.activityid,
+      userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
+      formName: pendingJobDetailsForSelectedAsset.formname,
+      versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+      transactionData:
+        transactionData.length > 0
+          ? transactionData[transactionData.length - 1]
+          : {},
     };
-    useEffect(()=>
-  {
-// console.log('useEffect() for PendingJobsModal')
-    fetchAllTransactionsData(); 
-  },[])
+    // console.log("Current Data : ", currentData);
 
-/**
- * Handles the closing of the pending job dialog.
- * If the closing is due to user interaction and not just a backdrop click,
- * it sets the modal open state to false.
- * 
- * @param {Object} event - The event object
- * @param {String} reason - The reason why the modal was closed
- */
-    const handleDialogClose = (event, reason) => {
-        if (reason !== "backdropClick") {
-            setOpenPendingJobDlg(false);
-        //   handleReset()
-        }
-      };
-
-    
-/**
- * Updates the status of the selected pending job to 'Finished' and closes the pending job modal.
- * If the update is successful, it displays a success message and sets the main logbook selection to an empty string.
- * If the update fails, it displays an error message.
- */
-      const finishLastJob=async()=>
-      {
-// console.log('finishLastJob() called')
-        const success=await updateJobTime(pendingJobDetailsForSelectedAsset)
-          if(success)
-          {
-              setSnackbarMessage("Data updated successfully !")
-              setSnackbarSeverity("success")
-              setSnackbarOpen(true)
-              setOpenPendingJobDlg(false)
-              setMainLogbookSelection("")
-          }
-          else{
-            setSnackbarMessage("Error !")
-                setSnackbarSeverity("error")
-                setSnackbarOpen(true)
-            }
-      }
-
-
-/**
- * Updates the pending job details in the database and creates a new auto job.
- * It is called when the user clicks the 'Continue' button in the pending job modal.
- * If the update is successful, it navigates to the logbook form page with the newly created job details.
- * If the update fails, it displays an error message.
- */
-      const updateJobDetails=async()=>
-      {
-// console.log('updateJobDetails() called')
-          const success=await updateJobTime(pendingJobDetailsForSelectedAsset)
-          if(success)
-          {
-              setSnackbarMessage("Data updated successfully !")
-              setSnackbarSeverity("success")
-              setSnackbarOpen(true)
-              setOpenPendingJobDlg(false)
-              //Now i need to create a new instance of job and gets navigated to the logbook
-              const generateJobId = "AJ" + dayjs().format("YYYYMMDDTHHmmssSSS");
-              const generateActivityId = "AA" + dayjs().format("YYYYMMDDTHHmmssSSS");
-// console.log("Generated JobId : ", generateJobId);
-// console.log("Generated ActivityId : ", generateActivityId);
-// console.log('Current PendingJobDetails : ',pendingJobDetailsForSelectedAsset)
-              const newAutoJob = createAutoJob(
-                generateJobId,
-                generateActivityId,
-                // "info@greenwave.co.in", //Later on it will be changed dynamically ....
-                // decryptTokenId(sessionStorage.getItem("username")),//Auto Job created by <> will be changed 
-                pendingJobDetailsForSelectedAsset.jobname,
-                pendingJobDetailsForSelectedAsset.id,
-                pendingJobDetailsForSelectedAsset.assetName,
-                pendingJobDetailsForSelectedAsset.logbookid,
-                pendingJobDetailsForSelectedAsset.formname,
-                pendingJobDetailsForSelectedAsset.logbookversion,
-                // "info@greenwave.co.in",
-                // decryptTokenId(sessionStorage.getItem("username")),
-                pendingJobDetailsForSelectedAsset.performer,
-                pendingJobDetailsForSelectedAsset.reviewer,
-                "Started"
-              );
-          
-// console.log("New Auto Job Object : ", newAutoJob);
-              const success = await createNewAutoJob(newAutoJob);
-              const currentTransactionData=await getAllTransactions(
-                generateJobId,
-                generateActivityId,
-                pendingJobDetailsForSelectedAsset.formname,
-                pendingJobDetailsForSelectedAsset.logbookversion
-              );
-// console.log('Current Transaction Data : ',currentTransactionData)
-              if(!currentTransactionData)
-              {
-// console.error('Transaction Data fetch failed !')
-                setSnackbarMessage("Error !")
-                setSnackbarSeverity("error")
-                setSnackbarOpen(true)
-                return;
-              }
-              if (success) {//* Setting the local variables for logbook
-                localStorage.setItem("jobId", generateJobId);
-                localStorage.setItem("activityId", generateActivityId);
-                localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
-                localStorage.setItem("versionNumber", pendingJobDetailsForSelectedAsset.logbookversion);
-                //Set LocalVariables
-                setLocalVariablesForSelfJob // A similar new job is getting created 
-                              (
-                                 generateJobId
-                                ,generateActivityId
-                                ,pendingJobDetailsForSelectedAsset.jobname
-                                ,pendingJobDetailsForSelectedAsset.reviewer
-                                ,pendingJobDetailsForSelectedAsset.performer
-                                ,pendingJobDetailsForSelectedAsset.status
-                                ,pendingJobDetailsForSelectedAsset.remarks
-                                ,pendingJobDetailsForSelectedAsset.formname
-                                ,pendingJobDetailsForSelectedAsset.logbookversion
-                                // ,new Date()
-                                ,dayjs().format("DD-MM-YYYY HH:mm:ss")
-
-                               
-                              )
-                navigate("/workflow/LogbookForm"
-                  // , {
-                  // state: {
-                  //   jobId: generateJobId,
-                  //   activityId: generateActivityId,
-                  //   // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-                  //   userId: currentLogbookApprover,
-                  //   formName: pendingJobDetailsForSelectedAsset.formname,
-                  //   versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-                  //   transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{}, 
-                  // },
-                // }
-              );
-              }
-          }
-          else{
-          setSnackbarMessage("Error Updating data !")
-              setSnackbarSeverity("error")
-              setSnackbarOpen(true)
-          }
-      }
-
-
-      const pendingJobHeaders=["Job Id","Asset Id","Asset Name","Logbook","Performer","Reviewer","Current Status"]
-      const pendingJobProps=["jobid","assetid","assetname","formname","performer","reviewer","status"]
-
-
-/**
- * Continues the previous logbook by retrieving the current transaction data
- * and cell information for the selected pending job. It sets the local
- * storage and local variables with the job, activity, form, and version data.
- * If the cell information is successfully fetched, it navigates to the
- * logbook form page. If the data is not found, it displays an error message.
- *
- * @async
- * @function handleContinuePreviousLogbook
- * @returns {Promise<void>} A promise that resolves when the logbook is
- * continued or an error is shown.
- */
-     const handleContinuePreviousLogbook = async () => {
-// console.log("handleContinuePreviousLogbook() called ");
-// console.log('Current transaction : ',transactionData)
-
-       const currentData = {
-         jobId: pendingJobDetailsForSelectedAsset.jobid,
-         activityId: pendingJobDetailsForSelectedAsset.activityid,
-         userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
-         formName: pendingJobDetailsForSelectedAsset.formname,
-         versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-         transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
-       };
-// console.log("Current Data : ", currentData);
-
-       let data = await getAllCellInfoByFormNameAndVersion( // A logbook check is made  whether that logbook exists or not
-         pendingJobDetailsForSelectedAsset.formname,
-         pendingJobDetailsForSelectedAsset.logbookversion
-       );
-// console.log("Cell Details of Form : ", data);
-       if (data) {
-        localStorage.setItem("jobId", pendingJobDetailsForSelectedAsset.jobid);
-        localStorage.setItem("activityId", pendingJobDetailsForSelectedAsset.activityid);
-        localStorage.setItem("formName", pendingJobDetailsForSelectedAsset.formname);
-        localStorage.setItem("versionNumber", pendingJobDetailsForSelectedAsset.logbookversion);
-        //Set Localvariables
-        setLocalVariablesForSelfJob
-                              (
-                                pendingJobDetailsForSelectedAsset.jobid
-                                ,pendingJobDetailsForSelectedAsset.activityid
-                                ,pendingJobDetailsForSelectedAsset.jobname
-                                ,pendingJobDetailsForSelectedAsset.reviewer
-                                ,pendingJobDetailsForSelectedAsset.performer
-                                ,pendingJobDetailsForSelectedAsset.status
-                                ,pendingJobDetailsForSelectedAsset.remarks
-                                ,pendingJobDetailsForSelectedAsset.formname
-                                ,pendingJobDetailsForSelectedAsset.logbookversion
-                                ,pendingJobDetailsForSelectedAsset.activitystarttime 
-                                ? dayjs(pendingJobDetailsForSelectedAsset.activitystarttime).format("DD-MM-YYYY HH:mm:ss")
-                                : null
-                                ,pendingJobDetailsForSelectedAsset.activityendtime 
-                                ? dayjs(pendingJobDetailsForSelectedAsset.activityendtime).format("DD-MM-YYYY HH:mm:ss")
-                                : null
-                                ,pendingJobDetailsForSelectedAsset.reviewstarttime 
-                                ? dayjs(pendingJobDetailsForSelectedAsset.reviewstarttime).format("DD-MM-YYYY HH:mm:ss")
-                                : null
-                              )
-         navigate("/workflow/LogbookForm"
+    let data = await getAllCellInfoByFormNameAndVersion(
+      // A logbook check is made  whether that logbook exists or not
+      pendingJobDetailsForSelectedAsset.formname,
+      pendingJobDetailsForSelectedAsset.logbookversion
+    );
+    // console.log("Cell Details of Form : ", data);
+    if (data) {
+      localStorage.setItem("jobId", pendingJobDetailsForSelectedAsset.jobid);
+      localStorage.setItem(
+        "activityId",
+        pendingJobDetailsForSelectedAsset.activityid
+      );
+      localStorage.setItem(
+        "formName",
+        pendingJobDetailsForSelectedAsset.formname
+      );
+      localStorage.setItem(
+        "versionNumber",
+        pendingJobDetailsForSelectedAsset.logbookversion
+      );
+      //Set Localvariables
+      setLocalVariablesForSelfJob(
+        pendingJobDetailsForSelectedAsset.jobid,
+        pendingJobDetailsForSelectedAsset.activityid,
+        pendingJobDetailsForSelectedAsset.jobname,
+        pendingJobDetailsForSelectedAsset.reviewer,
+        pendingJobDetailsForSelectedAsset.performer,
+        pendingJobDetailsForSelectedAsset.status,
+        pendingJobDetailsForSelectedAsset.remarks,
+        pendingJobDetailsForSelectedAsset.formname,
+        pendingJobDetailsForSelectedAsset.logbookversion,
+        pendingJobDetailsForSelectedAsset.activitystarttime
+          ? dayjs(pendingJobDetailsForSelectedAsset.activitystarttime).format(
+              "DD-MM-YYYY HH:mm:ss"
+            )
+          : null,
+        pendingJobDetailsForSelectedAsset.activityendtime
+          ? dayjs(pendingJobDetailsForSelectedAsset.activityendtime).format(
+              "DD-MM-YYYY HH:mm:ss"
+            )
+          : null,
+        pendingJobDetailsForSelectedAsset.reviewstarttime
+          ? dayjs(pendingJobDetailsForSelectedAsset.reviewstarttime).format(
+              "DD-MM-YYYY HH:mm:ss"
+            )
+          : null
+      );
+      navigate(
+        "/workflow/LogbookForm"
         //   , {
         //    state: {
         //      jobId: pendingJobDetailsForSelectedAsset.jobid,
@@ -344,14 +370,14 @@ export default function PendingJobsModal({
         //      transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
         //    },
         //  }
-        );
-       } else {
-// console.log("Logbook not found ! ");
-         setSnackbarMessage("Logbook Not found !");
-         setSnackbarSeverity("error");
-         setSnackbarOpen(true);
-       }
-     };
+      );
+    } else {
+      // console.log("Logbook not found ! ");
+      setSnackbarMessage("Logbook Not found !");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    }
+  };
 
   return (
     <div>
@@ -409,8 +435,8 @@ export default function PendingJobsModal({
                       alignItems: "center",
                     }}
                   >
-                    <div style={{paddingRight:".1rem"}}>
-                    Asset / Logbook is busy
+                    <div style={{ paddingRight: ".1rem" }}>
+                      Asset / Logbook is busy
                     </div>
                     <Watch visible={true} height="18" width="36" />
                   </div>
@@ -437,13 +463,8 @@ export default function PendingJobsModal({
                               ]
                             }
                           />
-                        ):(
-                          <Chip
-                            label={
-                              "NA"}
-                              
-                            
-                          />
+                        ) : (
+                          <Chip label={"NA"} />
                         )}
                       </div>
                     </Stack>
@@ -473,41 +494,42 @@ export default function PendingJobsModal({
               </Stack>
               <br />
               {
-              // pendingJobDetailsForSelectedAsset.performer ===
-              //   currentLogbookApprover &&
+                // pendingJobDetailsForSelectedAsset.performer ===
+                //   currentLogbookApprover &&
                 pendingJobDetailsForSelectedAsset.status &&
-                pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
-                  "started" && (
-                  <Stack direction="row" spacing={4} display="flex-start">
-                    <Button
-                      size="small"
-                      startIcon=<StopCircleIcon />
-                      color="secondary"
-                      variant="contained"
-                      onClick={finishLastJob}
-                    >
-                      Finish Last
-                    </Button>
-                    <Button
-                      startIcon=<PlayCircleFilledWhiteIcon />
-                      size="small"
-                      color="warning"
-                      variant="contained"
-                      onClick={handleContinuePreviousLogbook}
-                    >
-                      Continue Previous
-                    </Button>
-                    <Button
-                      startIcon=<PlayArrowIcon />
-                      size="small"
-                      color="success"
-                      variant="contained"
-                      onClick={updateJobDetails}
-                    >
-                      Start New
-                    </Button>
-                  </Stack>
-                )}
+                  pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
+                    "started" && (
+                    <Stack direction="row" spacing={4} display="flex-start">
+                      <Button
+                        size="small"
+                        startIcon=<StopCircleIcon />
+                        color="secondary"
+                        variant="contained"
+                        onClick={finishLastJob}
+                      >
+                        Finish Last
+                      </Button>
+                      <Button
+                        startIcon=<PlayCircleFilledWhiteIcon />
+                        size="small"
+                        color="warning"
+                        variant="contained"
+                        onClick={handleContinuePreviousLogbook}
+                      >
+                        Continue Previous
+                      </Button>
+                      <Button
+                        startIcon=<PlayArrowIcon />
+                        size="small"
+                        color="success"
+                        variant="contained"
+                        onClick={updateJobDetails}
+                      >
+                        Start New
+                      </Button>
+                    </Stack>
+                  )
+              }
             </DialogContent>
           </Box>
         </Box>
@@ -515,5 +537,3 @@ export default function PendingJobsModal({
     </div>
   );
 }
-
- 

@@ -122,7 +122,7 @@ export default function PlantPage() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Get the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Get the user's token
         },
       });
       if (response.status === 403) {

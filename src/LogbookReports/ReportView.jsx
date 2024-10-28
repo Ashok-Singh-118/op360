@@ -17,7 +17,7 @@ import LogbookReportsTable from "./LogbookReportsTable"; // Custom table compone
 
 export default function ReportView() {
   // Decrypt the username from the session storage (this is who created the reports)
-  const creator = decryptTokenId(sessionStorage.getItem("username"));
+  const creator = decryptTokenId(localStorage.getItem("username"));
 
   // States to manage data and user selections
   const [allLogbookReportNames, setAllLogbookReportNames] = useState([]); // Stores all distinct logbook report names

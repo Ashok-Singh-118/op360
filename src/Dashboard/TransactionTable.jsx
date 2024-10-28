@@ -26,7 +26,7 @@ export default function TransactionTable({ jobId, activityId }) {
             headers: {
               Accept: "application/json",
               // Authorization: `Bearer ${token}`, // (Commented out) Token for authorization if needed
-              Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Token retrieved from session storage
+              Authorization: `Bearer ${localStorage.getItem("token")}`, // Token retrieved from session storage
             },
           }
         );
@@ -46,7 +46,7 @@ export default function TransactionTable({ jobId, activityId }) {
 
   // Function to retrieve and decrypt the tenant ID from session storage
   const getTenantID = () => {
-    const encryptedTenant = sessionStorage.getItem(
+    const encryptedTenant = localStorage.getItem(
       process.env.REACT_APP_TENANTID
     ); // Retrieving encrypted tenant ID
     const tenant = decryptTokenId(encryptedTenant); // Decrypting the tenant ID

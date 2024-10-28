@@ -11,7 +11,7 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
   console.log(
     // Logging the URL being used to get data for debugging
     `${logbook}/logbook/reportData/${decryptTokenId(
-      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      localStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
       toDate
     )}&reportName=${reportName}`
@@ -21,14 +21,14 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
     // Making a GET request to the logbook API to fetch report data
     const response = await axios.get(
       `${logbook}/logbook/reportData/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
         toDate
       )}&reportName=${reportName}`,
       {
         headers: {
           // Sending the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -45,11 +45,11 @@ export const allLogbookReportsApi = async (creator) => {
     // Making a GET request to fetch distinct report names for the creator
     const response = await axios.get(
       `${logbook}/logbook/distinctreportnames/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?creator=${creator}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
       }
     );
@@ -83,11 +83,11 @@ export const getTransactionsByFormNameAndVersionApi = async (
     // Making a GET request to fetch transactions by form name and version
     const response = await axios.get(
       `${logbook}/logbook/getTransactionsByFormNameAndVersion/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${formName}&version=${version}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
       }
     );
@@ -103,11 +103,11 @@ export const fetchAllFormInfoApi = async () => {
     // Making a GET request to fetch all form information
     const response = await axios.get(
       `${logbook}/logbook/forminfo/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
       }
     );
@@ -124,11 +124,11 @@ export const fetchFormInfoApi = async (formName) => {
     // Making a GET request to fetch form information based on the form name
     const response = await axios.get(
       `${logbook}/logbook/forminfo/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}/${formName}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
       }
     );
@@ -144,11 +144,11 @@ export const fetchCellInfoApi = async (formName, version) => {
     // Making a GET request to fetch cell information
     const response = await axios.get(
       `${logbook}/logbook/forminfo/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}/${formName}/versions/${version}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
       }
     );
@@ -169,18 +169,18 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
     console.log(
       // Logging the URL being used to get data for debugging
       `${logbook}/logbook/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`
     );
 
     // Making a GET request to fetch transactions by form name, version, and date range
     const response = await axios.get(
       `${logbook}/logbook/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
       }
     );
@@ -196,11 +196,11 @@ export const forminfoByformNameAndVersionApi = async (formName, version) => {
     // Making a GET request to fetch form information by form name and version
     const response = await axios.get(
       `${logbook}/logbook/formInfoByformNameAndVersion/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?formName=${formName}&version=${version}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
       }
     );
@@ -222,11 +222,11 @@ export const pdfDownloadApi = async (
     // Making a GET request to download a PDF report
     const response = await axios.get(
       `${logbook}/logbook/logbookPdf/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Sending the user's token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
         },
         params: {
           formName,
@@ -257,12 +257,12 @@ export const singlePdfDownloadApi = async (formName, version, index) => {
     // Send a request to get the PDF file
     const response = await axios.get(
       `${logbook}/logbook/singleLogbookPdf/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         params: {
           // These are the extra details we want to include in the request
@@ -287,19 +287,19 @@ export const getTransactionByJobidAndActivityidApi = async (
   // Log the URL to the console so we can see what we're requesting
   console.log(
     `${logbook}/logbook/getTransactionByJobidAndActivityid/${decryptTokenId(
-      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      localStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?jobId=${jobId}&activityId=${activityId}`
   );
   try {
     // Send a request to get the transaction data
     const response = await axios.get(
       `${logbook}/logbook/getTransactionByJobidAndActivityid/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -318,18 +318,18 @@ export const pdfDetailsApi = async (jobId, activityId) => {
     // Log the URL we are hitting to get PDF details
     console.log(
       `${job}/jobs/pdfDetails/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`
     );
     // Send a request to get PDF details
     const response = await axios.get(
       `${job}/jobs/pdfDetails/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?jobId=${jobId}&activityId=${activityId}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -346,19 +346,19 @@ export const getActiveFormInfoApi = async () => {
   // Log the URL for fetching active form info
   console.log(
     `${logbook}/logbook/activeforminfo/${decryptTokenId(
-      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      localStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`
   );
   try {
     // Send a request to get active form info
     const response = await axios.get(
       `${logbook}/logbook/activeforminfo/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -373,19 +373,19 @@ export const getUsersApi = async () => {
   // Log the URL for fetching all users
   console.log(
     `${userModule}/usermodule/allusersbytenantid/${decryptTokenId(
-      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      localStorage.getItem(process.env.REACT_APP_TENANTID)
     )}`
   );
   try {
     // Send a request to get all users
     const response = await axios.get(
       `${userModule}/usermodule/allusersbytenantid/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -401,19 +401,19 @@ export const getUserWiseReportApi = async (creator) => {
   // Log the URL for fetching user-wise report
   console.log(
     `${logbook}/logbook/userwisereport/${decryptTokenId(
-      sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+      localStorage.getItem(process.env.REACT_APP_TENANTID)
     )}?userId=${creator}`
   );
   try {
     // Send a request to get user-wise report
     const response = await axios.get(
       `${logbook}/logbook/userwisereport/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?userId=${creator}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -430,12 +430,12 @@ export const getUserWiseReportInfoApi = async (reportName) => {
     // Send a request to get user-wise report information
     const response = await axios.get(
       `${logbook}/logbook/userwisereportinfo/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?reportName=${reportName}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -457,7 +457,7 @@ export const saveLogbookConfigApi = async (
     // Send a request to save the logbook configuration
     const response = await axios.post(
       `${logbook}/logbook/insertreport/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?reportName=${reportName}`,
       {
         reportConfig, // The configuration details of the report
@@ -468,7 +468,7 @@ export const saveLogbookConfigApi = async (
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -485,13 +485,13 @@ export const updateSharedUserApi = async (reportName, sharedUserLists) => {
     // Send a request to update shared users for the report
     const response = await axios.post(
       `${logbook}/logbook/updateSharedUser/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}?reportName=${reportName}&sharedUser=${sharedUserLists}`,
       {}, // No body data needed for this request
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -508,12 +508,12 @@ export const getEditableFormInfoApi = async (selectedCity) => {
     // Send a request to get editable form information
     const response = await axios.get(
       `${logbook}/logbook/editableforminfo/versions/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_TENANTID)
+        localStorage.getItem(process.env.REACT_APP_TENANTID)
       )}`,
       {
         headers: {
           // Include the user's token for authorization
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         params: {
           // These are the details we want to include in the request

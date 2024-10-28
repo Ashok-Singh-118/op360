@@ -1,14 +1,14 @@
 // MUI Icons
-import AddCircleIcon from '@mui/icons-material/AddCircle'; // Icon for adding a new item
+import AddCircleIcon from "@mui/icons-material/AddCircle"; // Icon for adding a new item
 import CancelIcon from "@mui/icons-material/Cancel"; // Icon for cancel action
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"; // Icon for confirming success
-import DeleteIcon from '@mui/icons-material/Delete'; // Icon for deleting an item
+import DeleteIcon from "@mui/icons-material/Delete"; // Icon for deleting an item
 import HomeIcon from "@mui/icons-material/Home"; // Icon for home/navigation
 import MergeIcon from "@mui/icons-material/Merge"; // Icon for merging items
-import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar'; // Icon for contacts or calendar actions
+import PermContactCalendarIcon from "@mui/icons-material/PermContactCalendar"; // Icon for contacts or calendar actions
 import ReplayIcon from "@mui/icons-material/Replay"; // Icon for replay/refresh actions
 import SaveIcon from "@mui/icons-material/Save"; // Icon for save action
-import SecurityIcon from '@mui/icons-material/Security'; // Icon for security or permission-related actions
+import SecurityIcon from "@mui/icons-material/Security"; // Icon for security or permission-related actions
 
 // MUI Tabs and TabContext
 import TabContext from "@mui/lab/TabContext"; // Context component to manage tabbed interfaces
@@ -27,7 +27,7 @@ import {
   Tooltip, // Tooltip for providing additional information on hover
   Typography, // Typography component for text
   useMediaQuery, // Hook to apply styles based on media queries
-  useTheme // Hook to access the current theme settings
+  useTheme, // Hook to access the current theme settings
 } from "@mui/material";
 
 import Box from "@mui/material/Box"; // Box component for layout and styling
@@ -80,12 +80,11 @@ import {
   saveNewGroup, // Function to save a new group
   saveUser, // Function to save a user
   updateDepartmentDetails, // Function to update department details
-  updateGroupDetails // Function to update group details
+  updateGroupDetails, // Function to update group details
 } from "./UsermoduleApi";
 
-
-import ContactPageIcon from '@mui/icons-material/ContactPage';
-import VerifiedIcon from '@mui/icons-material/Verified';
+import ContactPageIcon from "@mui/icons-material/ContactPage";
+import VerifiedIcon from "@mui/icons-material/Verified";
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -101,12 +100,12 @@ export default function AddOrUpdateUser() {
   // const [updateDepartmentValue,setUpdateDepartmentValue]=useState('') // Commented out state for updating department
   const [allUsers, setAllUsers] = useState([]); // State for storing all users
   const [tabValidations, setTabValidations] = useState(false); // State for managing tab validation checks
-  
+
   const [editMode, setEditMode] = useState(true); // State for toggling edit mode
-  
+
   const [selectedGroups, setSelectedGroups] = useState([]); // State for storing selected groups
   const [isMergeGroupActive, setIsMergeGroupActive] = useState(false); // State for tracking if group merge functionality is active
-  
+
   //** For Merge Dialog */
   const [mergeGroupDialogActive, setMergeGroupDialogActive] = useState(false); // State for managing the visibility of the merge group dialog
   const [mergeGroupDetails, setMergeGroupDetails] = useState(
@@ -114,32 +113,32 @@ export default function AddOrUpdateUser() {
   ); // State for storing the details of the group to be merged
   const [selectedGroupUsersList, setSelectedGroupUsersList] = useState([]); // State for storing the list of users from the selected group
   const [selectedUsersToMerge, setSelectedUsersToMerge] = useState([]); // State for storing users selected to be merged
-  
+
   const [confirmDialog, setConfirmDialog] = useState(false); // State for managing the confirmation dialog visibility
-  
+
   const [dataAlreadyExists, setDataAlreadyExists] = useState({
     userID: false,
     group: false,
     department: false,
   }); // State for checking if data (userID, group, department) already exists
-  
+
   const [snackbarOpen, setSnackbarOpen] = useState(false); // State for controlling snackbar visibility
   const [snackbarMessage, setSnackbarMessage] = useState(""); // State for setting snackbar message content
   const [snackbarSeverity, setSnackbarSeverity] = useState(""); // State for setting the severity level of the snackbar (info, success, error)
-  
+
   const [isGroupOrDepartmentEdit, setIsGroupOrDepartmentEdit] = useState(0); // State to track if the current edit is for a group (1) or department (2)
   const [isDialogOpen, setIsDialogOpen] = useState(false); // State for managing whether a dialog is open
   const location = useLocation(); // Hook to get the current location object
   const env_userId = process.env.REACT_APP_USERID; // Environment variable for user ID
   const env_tenantId = process.env.REACT_APP_TENANTID; // Environment variable for tenant ID
-  const user = sessionStorage.getItem(env_userId); // Fetching the user ID from session storage
+  const user = localStorage.getItem(env_userId); // Fetching the user ID from session storage
   const current_Admin = decryptTokenId(user); // Decrypting the current user ID
   const currentDate = dayjs().format("YYYY-MM-DD HH:mm:ss.SSS"); // Getting the current date in the specified format
   // const passwordExpiryDate = dayjs().add(90, 'day').format('YYYY-MM-DD HH:mm:ss.SSS'); // Commented out password expiry date calculation
-  const encryptedTenant = sessionStorage.getItem(env_tenantId); // Fetching the tenant ID from session storage
+  const encryptedTenant = localStorage.getItem(env_tenantId); // Fetching the tenant ID from session storage
   const tenant = decryptTokenId(encryptedTenant); // Decrypting the tenant ID
   const navigate = useNavigate(); // Hook to navigate between routes
-  
+
   const [globalFilter, setGlobalFilter] = useState(null); // State for managing the global filter in tables
   const theme = useTheme(); // Hook to access the current theme
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Hook to determine if the current screen size matches mobile dimensions
@@ -171,9 +170,6 @@ export default function AddOrUpdateUser() {
       []
     )
   ); // State for storing the user details
-  
-
-
 
   /**
    * Initializes the component with a default user object and fetches all relevant data such as group and department details, and all page details.
@@ -182,9 +178,9 @@ export default function AddOrUpdateUser() {
    * The user details are then set to the state.
    */
   const init = async () => {
-// console.log("Current Admin : ", current_Admin);
-// console.log("Current Tenant : ", tenant);
-// console.log("Current Date : ", currentDate);
+    // console.log("Current Admin : ", current_Admin);
+    // console.log("Current Tenant : ", tenant);
+    // console.log("Current Date : ", currentDate);
     // console.log('Password Expiry Date : ',passwordExpiryDate)
     await extendTokenExpiration();
 
@@ -216,22 +212,22 @@ export default function AddOrUpdateUser() {
       allWorkflowPageList: new Set(),
     });
 
-// console.log("Current User", current_user);
+    // console.log("Current User", current_user);
 
     // If user data is passed through location state, use it
     if (location.state) {
       const data = location.state; // On row click, the user data will be populated, else default state
-// console.log("Data from State : ", location.state);
+      // console.log("Data from State : ", location.state);
       let updatedUser = { ...data };
       delete updatedUser.avatarBgColor;
       current_user = updatedUser;
     }
 
-    const groupDetails = await getAllGroupDetails();//* fetching allGroup Details
+    const groupDetails = await getAllGroupDetails(); //* fetching allGroup Details
     const departmentDetails = await getAllDepartmentDetails(); //* fetching all department details
-// console.log("Department Details : ", departmentDetails);
-// console.log("Group Details : ", groupDetails);
-    const copyUserDetails = { ...current_user };//* creating a copy of user
+    // console.log("Department Details : ", departmentDetails);
+    // console.log("Group Details : ", groupDetails);
+    const copyUserDetails = { ...current_user }; //* creating a copy of user
 
     // Process department details
     if (departmentDetails) {
@@ -244,7 +240,7 @@ export default function AddOrUpdateUser() {
       // setAllDepartments(allDepartments);
 
       const foundDepartment = departmentDetails.find(
-        (dept) => dept?.deptID?.trim() === copyUserDetails.department//* if the department ID for the current user is found , inject that department into the object
+        (dept) => dept?.deptID?.trim() === copyUserDetails.department //* if the department ID for the current user is found , inject that department into the object
       );
       if (foundDepartment) {
         copyUserDetails.department = foundDepartment;
@@ -254,49 +250,47 @@ export default function AddOrUpdateUser() {
 
     // Process group details
     if (groupDetails) {
-      setAllGroupMap(groupDetails);//* store all the details of the group
+      setAllGroupMap(groupDetails); //* store all the details of the group
     }
 
     // Fetch all page details and update user object
-    const allPages = await fetchAllPageDetailsMap();//* fetching All Pages details in Map and injecting the data into the copied user
+    const allPages = await fetchAllPageDetailsMap(); //* fetching All Pages details in Map and injecting the data into the copied user
     if (allPages) {
       copyUserDetails.allWorkflowPageList = Array.from(allPages.Op360 || []);
       copyUserDetails.allG360PageList = Array.from(allPages.G360 || []);
     }
-// console.log("Final UserDetails before Edit : ", copyUserDetails);
+    // console.log("Final UserDetails before Edit : ", copyUserDetails);
     if (!location.state) {
-      copyUserDetails.department = new createDepartment("", "", tenant);//if the user is new then a new department object will be injected
+      copyUserDetails.department = new createDepartment("", "", tenant); //if the user is new then a new department object will be injected
     }
     copyUserDetails.department =
       copyUserDetails.department ?? createDepartment("", "", tenant);
 
     // Finalize and set the user details
     // console.log("Final User Details : ",copyUserDetails)
-    setUserDetails(copyUserDetails);//*finally setting the new user with all the initial properties
+    setUserDetails(copyUserDetails); //*finally setting the new user with all the initial properties
   };
 
-
-
-/**
- * Retrieves all users from the User Module database.
- * The API request is made using Axios and the data is returned as a promise.
- * If there is an error, it is logged and the function returns null.
- * @returns {Promise<Object[]>} A promise that resolves to an array of user objects.
- * The user objects contain the following properties:
- * - userId: The unique identifier of the user.
- * - firstName: The first name of the user.
- * - lastName: The last name of the user.
- * - email: The email address of the user.
- * - departmentId: The department ID of the user.
- * - departmentName: The department name of the user.
- * - groupIds: An array of group IDs the user belongs to.
- * - groupName: An array of group names the user belongs to.
- * - allotedPages: An array of page IDs the user has access to.
- */
+  /**
+   * Retrieves all users from the User Module database.
+   * The API request is made using Axios and the data is returned as a promise.
+   * If there is an error, it is logged and the function returns null.
+   * @returns {Promise<Object[]>} A promise that resolves to an array of user objects.
+   * The user objects contain the following properties:
+   * - userId: The unique identifier of the user.
+   * - firstName: The first name of the user.
+   * - lastName: The last name of the user.
+   * - email: The email address of the user.
+   * - departmentId: The department ID of the user.
+   * - departmentName: The department name of the user.
+   * - groupIds: An array of group IDs the user belongs to.
+   * - groupName: An array of group names the user belongs to.
+   * - allotedPages: An array of page IDs the user has access to.
+   */
   const getAllUsers = async () => {
-// console.log("getAllUsers()");
+    // console.log("getAllUsers()");
     const userList = await fetchAllUsers();
-// console.log("User List from API : ", userList);
+    // console.log("User List from API : ", userList);
     if (userList) {
       setAllUsers(userList);
     }
@@ -309,27 +303,28 @@ export default function AddOrUpdateUser() {
     // getAllCurrentDepartments();
   }, []);
 
-/**
- * Validates the user details on the first tab.
- * 
- * This function performs the following checks:
- * - Ensures the user ID and user name are not empty.
- * - If a phone number is provided, it must contain exactly 10 digits.
- * - Checks that a department and group are selected.
- * - Ensures the department and group arrays are not empty.
- * - Validates the format of the user ID as an email.
- * 
- * @returns {boolean} Returns `true` if all validations pass, otherwise `false`.
- */
+  /**
+   * Validates the user details on the first tab.
+   *
+   * This function performs the following checks:
+   * - Ensures the user ID and user name are not empty.
+   * - If a phone number is provided, it must contain exactly 10 digits.
+   * - Checks that a department and group are selected.
+   * - Ensures the department and group arrays are not empty.
+   * - Validates the format of the user ID as an email.
+   *
+   * @returns {boolean} Returns `true` if all validations pass, otherwise `false`.
+   */
   const checkTabVablidationsforFirstTab = () => {
-// console.log("checkTabVablidationsforFirstTab() called");
-// console.log("Current User Details : ", userDetails);
-// console.log("Current Group : ", userDetails?.department?.length);
+    // console.log("checkTabVablidationsforFirstTab() called");
+    // console.log("Current User Details : ", userDetails);
+    // console.log("Current Group : ", userDetails?.department?.length);
 
     if (
       userDetails.userID.length === 0 ||
       userDetails.userName.length === 0 ||
-      (userDetails.phone && userDetails.phone.toString().length > 0 &&
+      (userDetails.phone &&
+        userDetails.phone.toString().length > 0 &&
         userDetails.phone.toString().length !== 10) || //if the phone number is given then it must contain 10 digits or no digit at all
       !userDetails.department ||
       !userDetails.group ||
@@ -341,17 +336,17 @@ export default function AddOrUpdateUser() {
     }
     return true;
   };
-/**
- * Handles the change event when the user navigates between tabs.
- * 
- * This function first calls `setTabValidations(false)` to reset the tab validation state.
- * It then checks if the user is trying to navigate to the next tab.
- * If the user is on the first tab and has entered a user ID, it checks if the user ID already exists in the database.
- * If it does, it displays an error message.
- * If the user is on the last tab and has not selected a homepage, it also displays an error message.
- * If the user has not filled in all the required fields, it displays an error message and prevents the user from navigating to the next tab.
- * Otherwise, it sets the tab value to the next tab and allows the user to navigate.
- */
+  /**
+   * Handles the change event when the user navigates between tabs.
+   *
+   * This function first calls `setTabValidations(false)` to reset the tab validation state.
+   * It then checks if the user is trying to navigate to the next tab.
+   * If the user is on the first tab and has entered a user ID, it checks if the user ID already exists in the database.
+   * If it does, it displays an error message.
+   * If the user is on the last tab and has not selected a homepage, it also displays an error message.
+   * If the user has not filled in all the required fields, it displays an error message and prevents the user from navigating to the next tab.
+   * Otherwise, it sets the tab value to the next tab and allows the user to navigate.
+   */
   const handleChange = async (event, newValue) => {
     setTabValidations(false);
 
@@ -363,13 +358,13 @@ export default function AddOrUpdateUser() {
     if (
       currentTab === 1 &&
       userDetails.userID.length !== 0 &&
-      !location.state?.userID//* validate the user
+      !location.state?.userID //* validate the user
     ) {
-// console.log("Entered for User Check ! ");
+      // console.log("Entered for User Check ! ");
       // const allUsers = await fetchAllUsers();
       const userExists = allUsers.find(
         (data) => data.userID.toLowerCase() === userDetails.userID.toLowerCase()
-      );//* find if there any user exists with the same Id
+      ); //* find if there any user exists with the same Id
       if (userExists) {
         const dataFound = { ...dataAlreadyExists, userID: true };
         setDataAlreadyExists(dataFound);
@@ -386,14 +381,13 @@ export default function AddOrUpdateUser() {
     setDataAlreadyExists(dataFound);
     const hasDataExistsTrueProperty = Object.values(dataFound).some(
       (value) => value === true
-    );//* find that any Object values consists of true property
+    ); //* find that any Object values consists of true property
 
-    const validTab1 = checkTabVablidationsforFirstTab();//* checking validations for the first tab
-// console.log("Tab 1 was valid ? ", validTab1);
-// console.log("Current User Details : ", userDetails);
+    const validTab1 = checkTabVablidationsforFirstTab(); //* checking validations for the first tab
+    // console.log("Tab 1 was valid ? ", validTab1);
+    // console.log("Current User Details : ", userDetails);
 
-
-// the user has assigned some pages to the user but not selected the homepage in that case an alert will be shown
+    // the user has assigned some pages to the user but not selected the homepage in that case an alert will be shown
     if (
       currentTab === 4 &&
       userDetails.workFlowHomePage === "" &&
@@ -405,9 +399,11 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    if (validTab1 && !hasDataExistsTrueProperty) {// if all the validations are matched go to the next tab
+    if (validTab1 && !hasDataExistsTrueProperty) {
+      // if all the validations are matched go to the next tab
       setTabValue(nextTab.toString());
-    } else {//* else show on which fields the error is there as well as alert
+    } else {
+      //* else show on which fields the error is there as well as alert
       setTabValidations(true);
       setSnackbarSeverity("error");
       setSnackbarMessage("Fill the required data !");
@@ -433,22 +429,18 @@ export default function AddOrUpdateUser() {
     //       setUserDetails({...userDetails,g360HomePage:""});
     //     }
     // }
-// console.log("Previous Tab : ", currentTab);
-    setTabValue(nextTab.toString());//* by default go to the next tab
+    // console.log("Previous Tab : ", currentTab);
+    setTabValue(nextTab.toString()); //* by default go to the next tab
     // return;
     // }
     // }
   };
 
-
-
- 
-
-/**
- * Handles input change event for user ID input field.
- * Updates the user ID in the state.
- * @param {React.SyntheticEvent} e - The event object.
- */
+  /**
+   * Handles input change event for user ID input field.
+   * Updates the user ID in the state.
+   * @param {React.SyntheticEvent} e - The event object.
+   */
   const handleInputChange = (e) => {
     const { value } = e.target;
     setUserDetails((prevState) => ({
@@ -457,26 +449,26 @@ export default function AddOrUpdateUser() {
     }));
   };
 
-/**
- * Handles the back button click.
- * If the current tab is not the first tab, then it decrements the tab value by 1.
- * @returns {void}
- */
+  /**
+   * Handles the back button click.
+   * If the current tab is not the first tab, then it decrements the tab value by 1.
+   * @returns {void}
+   */
   const handleBack = () => {
     if (parseInt(tabValue) > 1) {
       setTabValue((parseInt(tabValue) - 1).toString());
     }
   };
-/**
- * Validates the format of an email address.
- * 
- * This function uses a regular expression to check if the provided email
- * address has a basic valid format. It checks for the presence of characters
- * before and after an "@" symbol, followed by a domain with a period.
- *
- * @param {string} email - The email address to be validated.
- * @returns {boolean} Returns `true` if the email address format is valid, otherwise `false`.
- */
+  /**
+   * Validates the format of an email address.
+   *
+   * This function uses a regular expression to check if the provided email
+   * address has a basic valid format. It checks for the presence of characters
+   * before and after an "@" symbol, followed by a domain with a period.
+   *
+   * @param {string} email - The email address to be validated.
+   * @returns {boolean} Returns `true` if the email address format is valid, otherwise `false`.
+   */
   const validateEmail = (email) => {
     // Regular expression for basic email validation
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -484,7 +476,7 @@ export default function AddOrUpdateUser() {
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const handleSaveOrUpdateUser = async () => {
-// console.log("handleSaveOrUpdateUser() called");
+    // console.log("handleSaveOrUpdateUser() called");
     const currentUser = { ...userDetails }; //will take care of department later on
     currentUser.userID = currentUser.userID.trim();
     currentUser.userName = currentUser.userName.trim();
@@ -517,19 +509,19 @@ export default function AddOrUpdateUser() {
     currentUser.department =
       currentUser.department ?? createDepartment("", "", tenant);
 
-// console.log("Final User : ", currentUser);
+    // console.log("Final User : ", currentUser);
     const success = await saveUser(currentUser);
-// console.log("JSON String :", JSON.stringify(currentUser));
+    // console.log("JSON String :", JSON.stringify(currentUser));
 
     if (success) {
-// console.log("User has been updated successfully !");
+      // console.log("User has been updated successfully !");
       setSnackbarSeverity("success");
       setSnackbarMessage("Data has been saved successfully !");
       setSnackbarOpen(true);
       await delay(400);
       navigate("/workflow/admin");
     } else {
-// console.log("Error updating user");
+      // console.log("Error updating user");
       setSnackbarSeverity("error");
       setSnackbarMessage("Error !");
       setSnackbarOpen(true);
@@ -537,7 +529,7 @@ export default function AddOrUpdateUser() {
   };
 
   const handleGroupDialogOpen = () => {
-// console.log("handleDialogOpen() called");
+    // console.log("handleDialogOpen() called");
 
     const new_grp = new createGroup("", "", "", "", true, tenant);
     // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
@@ -548,7 +540,7 @@ export default function AddOrUpdateUser() {
   };
 
   const handleDepartmentDialogOpen = () => {
-// console.log("handleDepartmentDialogOpen() called");
+    // console.log("handleDepartmentDialogOpen() called");
 
     const newDepartment = new createDepartment("", "", tenant);
     setNewDepartment(newDepartment);
@@ -557,7 +549,7 @@ export default function AddOrUpdateUser() {
   };
 
   const handleGroupSave = async () => {
-// console.log("handleGroupSave() called");
+    // console.log("handleGroupSave() called");
     const trimmedGroup = {
       ...newGroup,
       groupID:
@@ -569,7 +561,7 @@ export default function AddOrUpdateUser() {
           ? newGroup.groupName.trim()
           : newGroup.groupName,
     };
-// console.log("The new Group Object ", trimmedGroup);
+    // console.log("The new Group Object ", trimmedGroup);
 
     //check for group already exists or not
     const groupExists = allGroupMap.some(
@@ -579,7 +571,7 @@ export default function AddOrUpdateUser() {
     );
 
     if (groupExists) {
-// console.log("Group already exists");
+      // console.log("Group already exists");
       const dataFound = { ...dataAlreadyExists, group: true };
       setDataAlreadyExists(dataFound);
       setSnackbarSeverity("error");
@@ -593,7 +585,7 @@ export default function AddOrUpdateUser() {
     );
     //Lets say the group is already associated with any configuration, manipulating it will disturb the configuration of other modules
     if (isGroupInvolved) {
-// console.log("Group already exists");
+      // console.log("Group already exists");
       const dataFound = { ...dataAlreadyExists, group: true };
       setDataAlreadyExists(dataFound);
       setSnackbarSeverity("error");
@@ -606,7 +598,7 @@ export default function AddOrUpdateUser() {
     const success = await saveNewGroup(trimmedGroup);
 
     if (success) {
-// console.log("Group has been saved successfully !");
+      // console.log("Group has been saved successfully !");
       // const allGroupNames = [];
       const groupDetails = await getAllGroupDetails();
       if (groupDetails) {
@@ -631,21 +623,21 @@ export default function AddOrUpdateUser() {
     }
   };
 
-/**
- * Handles the saving of a new department.
- *
- * This function trims and validates the department details, then checks if
- * the department already exists in the list of all departments. If it does,
- * an error message is displayed. If the department does not exist, it attempts
- * to save the new department. Upon successful save, it updates the list of all
- * departments and displays a success message. If the save fails, it displays
- * an error message.
- *
- * @async
- * @returns {Promise<void>}
- */
+  /**
+   * Handles the saving of a new department.
+   *
+   * This function trims and validates the department details, then checks if
+   * the department already exists in the list of all departments. If it does,
+   * an error message is displayed. If the department does not exist, it attempts
+   * to save the new department. Upon successful save, it updates the list of all
+   * departments and displays a success message. If the save fails, it displays
+   * an error message.
+   *
+   * @async
+   * @returns {Promise<void>}
+   */
   const handleDepartmentSave = async () => {
-// console.log("handleDepartmentSave() called");
+    // console.log("handleDepartmentSave() called");
     const trimmedDepartment = {
       ...newDepartment,
       deptID:
@@ -658,7 +650,7 @@ export default function AddOrUpdateUser() {
           : newDepartment.deptName,
     };
 
-// console.log("The new Department Object ", trimmedDepartment);
+    // console.log("The new Department Object ", trimmedDepartment);
 
     //Check for Department already exists or not
     const deptExists = allDepartments.some(
@@ -666,10 +658,10 @@ export default function AddOrUpdateUser() {
         data.deptID.toLowerCase() === trimmedDepartment.deptID.toLowerCase() ||
         data.deptName.toLowerCase() === trimmedDepartment.deptName.toLowerCase()
     );
-// console.log("Found Department : ", deptExists);
+    // console.log("Found Department : ", deptExists);
 
     if (deptExists) {
-// console.log("Department already exists");
+      // console.log("Department already exists");
       const dataFound = { ...dataAlreadyExists, department: true };
       setDataAlreadyExists(dataFound);
 
@@ -698,7 +690,7 @@ export default function AddOrUpdateUser() {
     const success = await saveNewDepartment(trimmedDepartment);
 
     if (success) {
-// console.log("Department has been saved successfully !");
+      // console.log("Department has been saved successfully !");
       const departmentDetails = await getAllDepartmentDetails();
       if (departmentDetails) {
         setAllDepartments(departmentDetails);
@@ -717,16 +709,16 @@ export default function AddOrUpdateUser() {
     }
   };
 
-/**
- * Handles the updating of a group row.
- * It first trims the group ID and group name of the trimmedGroup object.
- * Then it calls the updateGroupDetails function to update the group.
- * If the group is updated successfully, it resets the newGroup to its initial state,
- * fetches all the group details again, and displays a success message to the user.
- * If there is an error while updating the group, it displays an error message to the user.
- */
+  /**
+   * Handles the updating of a group row.
+   * It first trims the group ID and group name of the trimmedGroup object.
+   * Then it calls the updateGroupDetails function to update the group.
+   * If the group is updated successfully, it resets the newGroup to its initial state,
+   * fetches all the group details again, and displays a success message to the user.
+   * If there is an error while updating the group, it displays an error message to the user.
+   */
   const updateGroupRow = async () => {
-// console.log("updateGroupRow() called", newGroup);
+    // console.log("updateGroupRow() called", newGroup);
     const trimmedGroup = {
       ...newGroup,
       groupID:
@@ -741,19 +733,18 @@ export default function AddOrUpdateUser() {
     // console.log("Trimmed Group : ",trimmedGroup)
     const success = await updateGroupDetails(trimmedGroup);
     if (success) {
-// console.log("Group has been saved successfully !");
+      // console.log("Group has been saved successfully !");
       // const allGroupNames = [];
       const groupDetails = await getAllGroupDetails();
       setNewGroup(createGroup("", "", "", true, tenant));
-// console.log("Update Group : ", groupDetails);
-if(groupDetails)
-{
-      setAllGroupMap(groupDetails);
-      setSnackbarSeverity("success");
-      setSnackbarMessage("Group has been saved successfully !");
-      setSnackbarOpen(true);
-      resetGrouporDepartment();
-}
+      // console.log("Update Group : ", groupDetails);
+      if (groupDetails) {
+        setAllGroupMap(groupDetails);
+        setSnackbarSeverity("success");
+        setSnackbarMessage("Group has been saved successfully !");
+        setSnackbarOpen(true);
+        resetGrouporDepartment();
+      }
     } else {
       console.error("Error updating group");
       setSnackbarSeverity("error");
@@ -762,15 +753,15 @@ if(groupDetails)
     }
   };
 
-/**
- * Handles the update of a department row.
- * It trims the department ID and name, checks if the department ID or name already exists,
- * and updates the department in the backend if it doesn't exist.
- * If successful, it retrieves all department details, updates the state, and displays a success message.
- * If there is an error, it displays an error message.
- */
+  /**
+   * Handles the update of a department row.
+   * It trims the department ID and name, checks if the department ID or name already exists,
+   * and updates the department in the backend if it doesn't exist.
+   * If successful, it retrieves all department details, updates the state, and displays a success message.
+   * If there is an error, it displays an error message.
+   */
   const handleDepartmentRowUpdate = async () => {
-// console.log("handleDepartmentRowUpdate() called");
+    // console.log("handleDepartmentRowUpdate() called");
     const trimmedDepartment = {
       ...newDepartment,
       deptID:
@@ -784,7 +775,7 @@ if(groupDetails)
     };
     const success = await updateDepartmentDetails(trimmedDepartment);
     if (success) {
-// console.log("Department has been updated successfully !");
+      // console.log("Department has been updated successfully !");
       const departmentDetails = await getAllDepartmentDetails();
       if (departmentDetails) {
         setAllDepartments(departmentDetails);
@@ -805,26 +796,26 @@ if(groupDetails)
     }
   };
 
-/**
- * Resets the group and department state to its initial state.
- * This is used to clear the fields when the user clicks on the
- * "Add New Group" or "Add New Department" buttons.
- */
+  /**
+   * Resets the group and department state to its initial state.
+   * This is used to clear the fields when the user clicks on the
+   * "Add New Group" or "Add New Department" buttons.
+   */
   const resetGrouporDepartment = () => {
-// console.log("Reset Group or Department called ");
+    // console.log("Reset Group or Department called ");
     setNewGroup(createGroup("", "", "", "", true, tenant));
     setNewDepartment(createDepartment("", "", tenant));
     setEditMode(true);
   };
 
-/**
- * Handles the deletion of a group row.
- * It first checks if the group is associated with any other entities.
- * If it is, then it shows an error message. Otherwise, it deletes the group
- * and updates the state accordingly.
- */
+  /**
+   * Handles the deletion of a group row.
+   * It first checks if the group is associated with any other entities.
+   * If it is, then it shows an error message. Otherwise, it deletes the group
+   * and updates the state accordingly.
+   */
   const deleteGroupRow = async () => {
-// console.log("deleteGroupRow() called");
+    // console.log("deleteGroupRow() called");
     let groupExists = false;
     groupExists = await checkGroupAssociation(newGroup.groupID);
     if (groupExists) {
@@ -833,14 +824,14 @@ if(groupDetails)
       setSnackbarOpen(true);
       return;
     } else {
-// console.log("Group Exists", groupExists);
+      // console.log("Group Exists", groupExists);
       if (groupExists ?? true) {
         setSnackbarSeverity("error");
         setSnackbarMessage("Error!");
         setSnackbarOpen(true);
         return;
       }
-// console.log("Group is free and can be deleted");
+      // console.log("Group is free and can be deleted");
       const success = await deleteGroupById(newGroup);
       if (success) {
         const newGroupList = allGroupMap.filter(
@@ -859,19 +850,19 @@ if(groupDetails)
     }
   };
 
-/**
- * Deletes a department after checking for any existing associations.
- *
- * This function checks if the department is associated with any users
- * or other entities using `checkDepartmentAssociation`. If any associations
- * are found, an error message is shown and the deletion process is halted.
- * If no associations exist, it attempts to delete the department using
- * `deleteDepartmentById`. Upon successful deletion, it updates the list of
- * departments, displays a success message, and resets the department form.
- * If the deletion fails, an error message is displayed.
- */
+  /**
+   * Deletes a department after checking for any existing associations.
+   *
+   * This function checks if the department is associated with any users
+   * or other entities using `checkDepartmentAssociation`. If any associations
+   * are found, an error message is shown and the deletion process is halted.
+   * If no associations exist, it attempts to delete the department using
+   * `deleteDepartmentById`. Upon successful deletion, it updates the list of
+   * departments, displays a success message, and resets the department form.
+   * If the deletion fails, an error message is displayed.
+   */
   const deleteDepartmentRow = async () => {
-// console.log("deleteDepartmentRow() called");
+    // console.log("deleteDepartmentRow() called");
 
     let deptExists = false;
     deptExists = await checkDepartmentAssociation(newDepartment.deptID);
@@ -887,9 +878,10 @@ if(groupDetails)
         setSnackbarOpen(true);
         return;
       }
-// console.log("Department is free and can be deleted");
+      // console.log("Department is free and can be deleted");
       const success = await deleteDepartmentById(newDepartment);
-      if (success) {//* if the department is deleted then filter that dept and set the new Department List
+      if (success) {
+        //* if the department is deleted then filter that dept and set the new Department List
         const newDeptList = allDepartments.filter(
           (dept) => dept.deptID !== newDepartment.deptID
         );
@@ -906,33 +898,33 @@ if(groupDetails)
     }
   };
 
-/**
- * Opens the merge groups dialog.
- * When this function is called, it resets the selected groups, sets the edit mode to true, and sets the new group to a default value.
- * It also sets the `isMergeGroupActive` state to true, which is used to conditionally render the merge groups dialog.
- */
+  /**
+   * Opens the merge groups dialog.
+   * When this function is called, it resets the selected groups, sets the edit mode to true, and sets the new group to a default value.
+   * It also sets the `isMergeGroupActive` state to true, which is used to conditionally render the merge groups dialog.
+   */
   const handleMergeGroups = () =>
     //****** This is when the dialog is open ****/
     {
-// console.log("handleMergeGroups() called");
+      // console.log("handleMergeGroups() called");
       setSelectedGroups([]);
       setEditMode(true);
       setNewGroup(createGroup("", "", "", "", true, tenant));
       setIsMergeGroupActive(true);
     };
 
-/**
- * This function is called when the user clicks on the merge groups button.
- * It will check if the group already exists, if not it will save the new group and then merge the selected groups with the new group.
- * If the selected group already exists, it will show an error message.
- * If the merge is successful then it will show a success message and reset the selected group and users to merge.
- */
+  /**
+   * This function is called when the user clicks on the merge groups button.
+   * It will check if the group already exists, if not it will save the new group and then merge the selected groups with the new group.
+   * If the selected group already exists, it will show an error message.
+   * If the merge is successful then it will show a success message and reset the selected group and users to merge.
+   */
   const handleFinalMergeUsersWithGroup = async () => {
-// console.log("handleFinalMergeUsersWithGroup() called");
+    // console.log("handleFinalMergeUsersWithGroup() called");
     console.group();
-// console.log("New Group Details to Merge : ", mergeGroupDetails);
-// console.log("Selected Groups to Merge : ", selectedGroups);
-// console.log("Selected Users to Merge : ", selectedUsersToMerge);
+    // console.log("New Group Details to Merge : ", mergeGroupDetails);
+    // console.log("Selected Groups to Merge : ", selectedGroups);
+    // console.log("Selected Users to Merge : ", selectedUsersToMerge);
     console.groupEnd();
 
     //** First the group name or Id need to be checked then  */
@@ -947,7 +939,7 @@ if(groupDetails)
           ? mergeGroupDetails.groupName.trim()
           : newGroup.groupName,
     };
-// console.log("The new Group Object ", trimmedGroup);
+    // console.log("The new Group Object ", trimmedGroup);
 
     //check for group already exists or not
     const groupExists = allGroupMap.some(
@@ -957,7 +949,7 @@ if(groupDetails)
     );
 
     if (groupExists) {
-// console.log("Group already exists");
+      // console.log("Group already exists");
       // const dataFound={...dataAlreadyExists,group:true}
       // setDataAlreadyExists(dataFound)
       setSnackbarSeverity("error");
@@ -970,17 +962,17 @@ if(groupDetails)
       trimmedGroup.groupID.toLowerCase()
     );
     if (isGroupInvolved) {
-// console.log("Group already exists");
+      // console.log("Group already exists");
       setSnackbarSeverity("error");
       setSnackbarMessage("Group ID or Name already exists !");
       setSnackbarOpen(true);
       return;
     }
 
-    const success = await saveNewGroup(trimmedGroup);//* first the group is created and then the users are associated with the newly created groupId
+    const success = await saveNewGroup(trimmedGroup); //* first the group is created and then the users are associated with the newly created groupId
 
     if (success) {
-// console.log("Group has been saved successfully !");
+      // console.log("Group has been saved successfully !");
       // const allGroupNames = [];
       const groupDetails = await getAllGroupDetails();
       if (groupDetails) {
@@ -1041,11 +1033,10 @@ if(groupDetails)
     }
   };
 
-
-/**
- * This function renders the header of the table, which contains the search bar and the Merge Groups button.
- * If the user is in the process of merging groups, it will also show the cancel button and the button to confirm the merge.
- */
+  /**
+   * This function renders the header of the table, which contains the search bar and the Merge Groups button.
+   * If the user is in the process of merging groups, it will also show the cancel button and the button to confirm the merge.
+   */
   const renderHeader = () => {
     return (
       <div
@@ -1076,10 +1067,10 @@ if(groupDetails)
                   color="success"
                   onClick={() => {
                     //* the function logic is atleast two groups need to be there while merging
-// console.log("Clicked Merged Button");
+                    // console.log("Clicked Merged Button");
                     //* This is the moment a new Dialog will pop up where a new Group will be added and merged API will be called
                     if (selectedGroups.length < 2) {
-// console.log("At least 2 groups to merge");
+                      // console.log("At least 2 groups to merge");
                       setSnackbarSeverity("error");
                       setSnackbarMessage(
                         "Please select at least 2 groups to merge"
@@ -1096,13 +1087,14 @@ if(groupDetails)
                     const allGroupIds = selectedGroups.map((group) => {
                       return group.groupID;
                     });
-// console.log("Group Id List ", allGroupIds);
-// console.log("All Users : ", allUsers);
-                    allUsers.forEach((user) => {//*fetch all the users having matching groups
+                    // console.log("Group Id List ", allGroupIds);
+                    // console.log("All Users : ", allUsers);
+                    allUsers.forEach((user) => {
+                      //*fetch all the users having matching groups
                       const found = user.group.some((group) =>
                         allGroupIds.includes(group.groupID)
                       );
-// console.log("Found?", found);
+                      // console.log("Found?", found);
                       if (found) {
                         selectedGroupsUsersList.push(user);
                       }
@@ -1115,14 +1107,14 @@ if(groupDetails)
                     setSelectedGroupUsersList(selectedGroupsUsersList);
                     setSelectedUsersToMerge(selectedGroupsUsersList);
                     setMergeGroupDialogActive(true);
-// console.log("Selected Groups to merge : ", selectedGroups);
+                    // console.log("Selected Groups to merge : ", selectedGroups);
                   }}
                 >
                   <MergeIcon />
                 </IconButton>
               }
               {
-                //when a user wants to cancel the merge operation 
+                //when a user wants to cancel the merge operation
                 <IconButton
                   // variant="contained"
                   color="error"
@@ -1151,7 +1143,7 @@ if(groupDetails)
     );
   };
 
-  const header = renderHeader();//* this is where the header is getting rendered for groups or department table
+  const header = renderHeader(); //* this is where the header is getting rendered for groups or department table
 
   // const inactiveStyle = !userDetails.active
   // ? { backgroundColor: 'red', borderColor: 'red', color: 'white' }
@@ -1198,11 +1190,81 @@ if(groupDetails)
               ></ProgressBar>
             )}
             <TabList>
-              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><PermContactCalendarIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>User Information</div></div>} value="1" />
-              <Tab  label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><SecurityIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>Authentication</div></div>} value="2" />
-              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><ContactPageIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>Page Allocation</div></div>} value="3" />
-              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><HomeIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>HomePage</div></div>}  value="4" />
-              <Tab label={<div style={{display:"flex",justifyContent:'center',alignItems:'center'}}><VerifiedIcon fontSize="small"/><div style={{paddingLeft:'.3rem'}}>Review & Confirm</div></div>}  value="5" />
+              <Tab
+                label={
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <PermContactCalendarIcon fontSize="small" />
+                    <div style={{ paddingLeft: ".3rem" }}>User Information</div>
+                  </div>
+                }
+                value="1"
+              />
+              <Tab
+                label={
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <SecurityIcon fontSize="small" />
+                    <div style={{ paddingLeft: ".3rem" }}>Authentication</div>
+                  </div>
+                }
+                value="2"
+              />
+              <Tab
+                label={
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <ContactPageIcon fontSize="small" />
+                    <div style={{ paddingLeft: ".3rem" }}>Page Allocation</div>
+                  </div>
+                }
+                value="3"
+              />
+              <Tab
+                label={
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <HomeIcon fontSize="small" />
+                    <div style={{ paddingLeft: ".3rem" }}>HomePage</div>
+                  </div>
+                }
+                value="4"
+              />
+              <Tab
+                label={
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <VerifiedIcon fontSize="small" />
+                    <div style={{ paddingLeft: ".3rem" }}>Review & Confirm</div>
+                  </div>
+                }
+                value="5"
+              />
             </TabList>
           </Box>
 
@@ -1672,7 +1734,7 @@ if(groupDetails)
                 {/* Group Info */}
                 {isGroupOrDepartmentEdit === 1 && (
                   <div>
-                    <Container  style={{ marginTop: "1.8rem" }}>
+                    <Container style={{ marginTop: "1.8rem" }}>
                       <Grid container spacing={2}>
                         <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
                           <div
@@ -1803,45 +1865,50 @@ if(groupDetails)
                                 <label for="phoneNumber">Phone Number</label>
                               </FloatLabel>
                               <br />
-                              <div style={{ display: 'flex',
-  alignItems: 'center',
-  width: '73%',
-  justifyContent: 'flex-start',columnGap:"1.5rem"}}>
                               <div
                                 style={{
-                                  margin: 0,
-                                  paddingBottom: "5px",
-                                  fontSize: ".9rem",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  width: "73%",
+                                  justifyContent: "flex-start",
+                                  columnGap: "1.5rem",
                                 }}
                               >
-                                Status 
-                              </div>
-                              <ToggleButton
-                                // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
-                                // style={{background:'red !important'}}
-                                // style={inactiveStyle}
-                                className={`custom-toggle-button ${
-                                  newGroup.active
-                                    ? "toggle-button-active"
-                                    : "toggle-button-inactive"
-                                }`}
-                                //className="activeBtn"
-                                onLabel="Active"
-                                offLabel="Inactive"
-                                // onIcon="pi pi-check"
-                                // offIcon="pi pi-times"
-                                checked={newGroup.active}
-                                onChange={(e) => {
-                                  setNewGroup((prevState) => ({
-                                    ...prevState,
-                                    active: e.value,
-                                  }));
-                                }}
-                              />
+                                <div
+                                  style={{
+                                    margin: 0,
+                                    paddingBottom: "5px",
+                                    fontSize: ".9rem",
+                                  }}
+                                >
+                                  Status
+                                </div>
+                                <ToggleButton
+                                  // style={!userDetails.active?{}:{ backgroundColor: 'red', borderColor: 'red', color: 'white' }}
+                                  // style={{background:'red !important'}}
+                                  // style={inactiveStyle}
+                                  className={`custom-toggle-button ${
+                                    newGroup.active
+                                      ? "toggle-button-active"
+                                      : "toggle-button-inactive"
+                                  }`}
+                                  //className="activeBtn"
+                                  onLabel="Active"
+                                  offLabel="Inactive"
+                                  // onIcon="pi pi-check"
+                                  // offIcon="pi pi-times"
+                                  checked={newGroup.active}
+                                  onChange={(e) => {
+                                    setNewGroup((prevState) => ({
+                                      ...prevState,
+                                      active: e.value,
+                                    }));
+                                  }}
+                                />
                               </div>
                               <br />
 
-                              <center style={{marginBottom:"0.7rem"}}>
+                              <center style={{ marginBottom: "0.7rem" }}>
                                 {editMode && (
                                   <Button
                                     variant="contained"
@@ -1857,7 +1924,6 @@ if(groupDetails)
                                     Add
                                   </Button>
                                 )}
-                               
 
                                 {!editMode && (
                                   <Button
@@ -1865,8 +1931,8 @@ if(groupDetails)
                                     color="success"
                                     size="small"
                                     onClick={updateGroupRow}
-                                    sx={{marginRight:"1rem"}}
-                                    startIcon=<SaveIcon/>
+                                    sx={{ marginRight: "1rem" }}
+                                    startIcon=<SaveIcon />
                                   >
                                     Update
                                   </Button>
@@ -1880,7 +1946,7 @@ if(groupDetails)
                                     onClick={() => {
                                       setConfirmDialog(true);
                                     }}
-                                    startIcon=<DeleteIcon/>
+                                    startIcon=<DeleteIcon />
                                   >
                                     Delete
                                   </Button>
@@ -1910,7 +1976,7 @@ if(groupDetails)
                               onRowClick={(e) => {
                                 if (isMergeGroupActive) return;
                                 const current_row = e.data;
-// console.log("Event:", e);
+                                // console.log("Event:", e);
                                 const selectedGroup = allGroupMap.find(
                                   (data) => data.groupID === current_row.groupID
                                 );
@@ -1919,8 +1985,8 @@ if(groupDetails)
                                   setNewGroup(selectedGroup);
                                 }
                                 setEditMode(false);
-// console.log("Group Event:", current_row);
-// console.log("Selected Group:", selectedGroup);
+                                // console.log("Group Event:", current_row);
+                                // console.log("Selected Group:", selectedGroup);
                               }}
                               selectionMode={"checkbox"}
                               selection={selectedGroups}
@@ -1936,9 +2002,7 @@ if(groupDetails)
                                 header="Group Id"
                                 sortable
                                 body={(rowData) => (
-                                  <Typography>
-                                    {rowData.groupID}
-                                  </Typography>
+                                  <Typography>{rowData.groupID}</Typography>
                                 )}
                               ></Column>
                               <Column
@@ -1998,15 +2062,25 @@ if(groupDetails)
                     </Container>
                   </div>
                 )}
-              {/* Department Info */}
+                {/* Department Info */}
                 {isGroupOrDepartmentEdit === 2 && (
-                  <Grid container spacing={2} sx={{marginTop:"0.5rem"}}>
-                  <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
-                    <Card style={{ padding: "1rem" ,border: "1px solid #e9e3e3",boxShadow: "3px 3px 3px #f4ecec",marginRight:'1rem',display: "grid",
-                              justifyItems: "center",alignItems:"centers",borderRadius: "1rem",    height: "17rem"
-                            }}>
-                      <div id="edit-department">
-                        {/* <br />
+                  <Grid container spacing={2} sx={{ marginTop: "0.5rem" }}>
+                    <Grid xs={12} sm={12} md={12} lg={4} xl={4}>
+                      <Card
+                        style={{
+                          padding: "1rem",
+                          border: "1px solid #e9e3e3",
+                          boxShadow: "3px 3px 3px #f4ecec",
+                          marginRight: "1rem",
+                          display: "grid",
+                          justifyItems: "center",
+                          alignItems: "centers",
+                          borderRadius: "1rem",
+                          height: "17rem",
+                        }}
+                      >
+                        <div id="edit-department">
+                          {/* <br />
                 <Dropdown
                   value={allDepartments.find(
                     (data) => data.deptID === updateDepartmentValue.deptID
@@ -2027,100 +2101,97 @@ if(groupDetails)
                   optionLabel="deptName"
                 />
                 <br /> */}
-                        <br />
+                          <br />
 
-                        <FloatLabel>
-                          <InputText
-                            id="deptID"
-                            // type="number"
-                            value={newDepartment.deptID}
-                            onChange={(event) => {
-                              // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                              setNewDepartment((prevState) => ({
-                                ...prevState,
-                                deptID: event.target.value,
-                              }));
-                            }}
-                            invalid={dataAlreadyExists.department}
-                            disabled={!editMode}//* the deptid is a unique identifier changing it  will remove the track of the current Department itself
+                          <FloatLabel>
+                            <InputText
+                              id="deptID"
+                              // type="number"
+                              value={newDepartment.deptID}
+                              onChange={(event) => {
+                                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                setNewDepartment((prevState) => ({
+                                  ...prevState,
+                                  deptID: event.target.value,
+                                }));
+                              }}
+                              invalid={dataAlreadyExists.department}
+                              disabled={!editMode} //* the deptid is a unique identifier changing it  will remove the track of the current Department itself
 
-                            //   invalid={true}
-                          />
-                          {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                          <label for="deptID">Department Id</label>
-                        </FloatLabel>
-                        <br />
-                        <FloatLabel>
-                          <InputText
-                            id="deptName"
-                            // type="number"
-                            value={newDepartment.deptName}
-                            onChange={(event) => {
-                              // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
-                              setNewDepartment((prevState) => ({
-                                ...prevState,
-                                deptName: event.target.value,
-                              }));
-                            }}
+                              //   invalid={true}
+                            />
+                            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                            <label for="deptID">Department Id</label>
+                          </FloatLabel>
+                          <br />
+                          <FloatLabel>
+                            <InputText
+                              id="deptName"
+                              // type="number"
+                              value={newDepartment.deptName}
+                              onChange={(event) => {
+                                // const formattedValue = event.target.value.slice(0, 10); // Limit to 10 digits
+                                setNewDepartment((prevState) => ({
+                                  ...prevState,
+                                  deptName: event.target.value,
+                                }));
+                              }}
 
-                            //   invalid={true}
-                          />
-                          {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
-                          <label for="deptName">Department Name</label>
-                        </FloatLabel>
-                        <br />
-                        {editMode && (
-                          <Button
-                            variant="contained"
-                            color="success"
-                            onClick={handleDepartmentSave}
-                            disabled={
-                              newDepartment.deptID.length === 0 ||
-                              newDepartment.deptName.length === 0
-                            }
-                            startIcon={<AddCircleIcon />}
-                            size="small"
-                          >
-                            Add
-                          </Button>
-                        )}
+                              //   invalid={true}
+                            />
+                            {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
+                            <label for="deptName">Department Name</label>
+                          </FloatLabel>
+                          <br />
+                          {editMode && (
+                            <Button
+                              variant="contained"
+                              color="success"
+                              onClick={handleDepartmentSave}
+                              disabled={
+                                newDepartment.deptID.length === 0 ||
+                                newDepartment.deptName.length === 0
+                              }
+                              startIcon={<AddCircleIcon />}
+                              size="small"
+                            >
+                              Add
+                            </Button>
+                          )}
 
-                        
+                          {!editMode && (
+                            <Button
+                              variant="contained"
+                              color="success"
+                              startIcon=<SaveIcon />
+                              size="small"
+                              sx={{ marginRight: "1rem" }}
+                              onClick={handleDepartmentRowUpdate}
+                            >
+                              Update
+                            </Button>
+                          )}
 
-                        {!editMode && (
-                          <Button
-                            variant="contained"
-                            color="success"
-                            startIcon=<SaveIcon/>
-                            size="small"
-                                 
-                                    sx={{marginRight:"1rem"}}
-                            onClick={handleDepartmentRowUpdate}
-                          >
-                            Update
-                          </Button>
-                        )}
-
-                        {!editMode && (
-                          <Button
-                            variant="contained"
-                            color="error"
-                             size="small"
-                            startIcon=<DeleteIcon/>
-                            onClick={() => {
-                              setConfirmDialog(true);
-                            }}
-                          >
-                            Delete
-                          </Button>
-                        )}
-                        {!editMode && (
-                          <IconButton onClick={resetGrouporDepartment}>
-                            <ReplayIcon />
-                          </IconButton>
-                        )}
-                      </div>
-                    </Card>
+                          {!editMode && (
+                            <Button
+                              variant="contained"
+                              color="error"
+                              size="small"
+                              startIcon=<DeleteIcon />
+                              onClick={() => {
+                                setConfirmDialog(true);
+                              }}
+                            >
+                              Delete
+                            </Button>
+                          )}
+                          {!editMode && (
+                            <IconButton onClick={resetGrouporDepartment}>
+                              <ReplayIcon />
+                            </IconButton>
+                          )}
+                        </div>
+                      </Card>
                     </Grid>
                     <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                       <DataTable
@@ -2134,7 +2205,7 @@ if(groupDetails)
                         globalFilter={globalFilter}
                         onRowClick={(e) => {
                           const current_row = e.data;
-// console.log("Event:", e);
+                          // console.log("Event:", e);
                           const selectedDepartment = allDepartments.find(
                             (data) => data.deptID === current_row.deptID
                           );
@@ -2143,7 +2214,7 @@ if(groupDetails)
                             setNewDepartment(selectedDepartment);
                           }
                           setEditMode(false);
-// console.log("Group Event:", current_row);
+                          // console.log("Group Event:", current_row);
                           console.log(
                             "Selected Department:",
                             selectedDepartment
@@ -2159,9 +2230,7 @@ if(groupDetails)
                           //field="deptName"
                           header="Department Name"
                           sortable
-                          body={(rowData) => (
-                                  <Chip label={rowData.deptName} />
-                                )}
+                          body={(rowData) => <Chip label={rowData.deptName} />}
                         ></Column>
                       </DataTable>
                     </Grid>
@@ -2237,7 +2306,7 @@ if(groupDetails)
                       (item) => item.page
                     )}
                     onChange={(e) => {
-// console.log("e.value : ", e.value);
+                      // console.log("e.value : ", e.value);
                       setUserDetails((prevState) => {
                         const updatedDetails = {
                           ...prevState,

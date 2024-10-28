@@ -41,7 +41,6 @@ import EllipsisText from "../Dashboard/EllipsisText";
 
 import { decryptTokenId } from "../helper/AuthService";
 
-
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
 //     backgroundColor: theme.palette.common.black,
@@ -101,11 +100,14 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 
-      await fetch(usersDataUrl+"/"+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        usersDataUrl + "/" + decryptTokenId(localStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           let userDataPayload = data;
@@ -132,11 +134,17 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 
-      await fetch(getTransactionsByUserId + user.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        getTransactionsByUserId +
+          user.userId +
+          "&tenantId=" +
+          decryptTokenId(localStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           setTransactions(data);
@@ -156,17 +164,17 @@ export default function Admin() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 
       await fetch(
-        "http://localhost:8082/usermodule/getallgroupdetails/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/getallgroupdetails/" +
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
         .then((data) => {
-          
           setAllGroups(data);
 
           console.log("userGroups", allGroups);
@@ -182,14 +190,16 @@ export default function Admin() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${(sessionStorage.getItem("token"))}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchGroupNamesByUserId = async () => {
       await fetch(
         "http://localhost:8082/usermodule/getgroupnamesbyuseridandtenantid?userId=" +
-          selectedUser.userId+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
+          selectedUser.userId +
+          "&tenantId=" +
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -211,13 +221,14 @@ export default function Admin() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchAllDepartments = async () => {
       await fetch(
-        "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8082/usermodule/getalldeptartmentsbytenantid/" +
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -236,12 +247,16 @@ export default function Admin() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchAllWorkflowPageList = async () => {
-      await fetch("http://localhost:8082/usermodule/getallpagemap?tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")), options)
+      await fetch(
+        "http://localhost:8082/usermodule/getallpagemap?tenantId=" +
+          decryptTokenId(localStorage.getItem("tenantId")),
+        options
+      )
         .then((resp) => resp.json())
         .then((data) => {
           console.log(data);
@@ -256,10 +271,9 @@ export default function Admin() {
   }, []);
 
   const groupAddedController = (data) => {
-   
     console.log(data.groupName);
 
-    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+    data.tenantId = decryptTokenId(localStorage.getItem("tenantId"));
 
     // data.phoneNumber = Number.parseInt(data.phoneNumber);
 
@@ -268,7 +282,7 @@ export default function Admin() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -300,7 +314,7 @@ export default function Admin() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 
@@ -308,7 +322,9 @@ export default function Admin() {
         "http://localhost:8082/usermodule/adddept?departmentId=" +
           data.deptName +
           "&departmentName=" +
-          data.deptName+'&tenantId='+decryptTokenId(sessionStorage.getItem('tenantId')),
+          data.deptName +
+          "&tenantId=" +
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -326,7 +342,7 @@ export default function Admin() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 
@@ -334,7 +350,9 @@ export default function Admin() {
         "http://localhost:8082/usermodule/updatedept?departmentId=" +
           oldName.deptName +
           "&departmentName=" +
-          newName.deptName+"&tenantId="+decryptTokenId(sessionStorage.getItem("tenantId")),
+          newName.deptName +
+          "&tenantId=" +
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -362,9 +380,9 @@ export default function Admin() {
     data.group = groups;
 
     //=====================TAKE USER INFO FROM SESSION=====================//
-    data.createdBy = sessionStorage.getItem("username");
+    data.createdBy = localStorage.getItem("username");
 
-    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+    data.tenantId = decryptTokenId(localStorage.getItem("tenantId"));
 
     // data.createdBy = "info@greenwave.co.in";
 
@@ -403,7 +421,7 @@ export default function Admin() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -423,15 +441,14 @@ export default function Admin() {
   };
 
   const handleUpdateUser = (data) => {
-
-    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+    data.tenantId = decryptTokenId(localStorage.getItem("tenantId"));
 
     const updateUser = async () => {
       const options = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -546,7 +563,7 @@ export default function Admin() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(data),
       };
@@ -610,7 +627,7 @@ export default function Admin() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -657,7 +674,7 @@ export default function Admin() {
 
   const renderGroups = (rowData) => {
     const groups = rowData?.group[0]?.groupName;
-    const fullGroupDate = rowData.group?.map(group => group.groupName);
+    const fullGroupDate = rowData.group?.map((group) => group.groupName);
     let groupsStr = fullGroupDate.join(",");
     let groupArray = fullGroupDate.length;
     console.log(`arrayLenght${groupArray}`);

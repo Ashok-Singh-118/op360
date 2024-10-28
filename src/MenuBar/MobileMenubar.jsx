@@ -127,8 +127,8 @@ export default function PersistentDrawerLeft() {
   const [open, setOpen] = React.useState(false); //State to open the sidebar
   const [menuJson, SetMenuJson] = React.useState([]); //state to hold the information of the menubar
   const [openedChild, setOpenedChild] = React.useState([]); //state to open a child in the menubar
-  const user = sessionStorage.getItem(REACT_APP_USERID); //constant to hold encrypted userid from session storage
-  const tenant = sessionStorage.getItem(REACT_APP_TENANTID); //constant to hold encrypted tenant from session storage
+  const user = localStorage.getItem(REACT_APP_USERID); //constant to hold encrypted userid from session storage
+  const tenant = localStorage.getItem(REACT_APP_TENANTID); //constant to hold encrypted tenant from session storage
   const tenantId = decryptTokenId(tenant); //decrypt tenant
   const userid = decryptTokenId(user); //decrypt user
   const [menuShow, setMenuShow] = React.useState(true); //state to show menu in expanded mode
@@ -160,7 +160,7 @@ export default function PersistentDrawerLeft() {
         ? data.filter(
             (task) =>
               task.reviewer ===
-                decryptTokenId(sessionStorage.getItem("username")) &&
+                decryptTokenId(localStorage.getItem("username")) &&
               task.status === "Pending"
           )
         : [];
@@ -222,7 +222,7 @@ export default function PersistentDrawerLeft() {
    * Function to fetch user details of current user
    */
   const fetchUserDetailsByUserId = async () => {
-    // const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
+    // const user = localStorage.getItem(process.env.REACT_APP_USERID);
     const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
     const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
     if (!userdetails) {
@@ -231,7 +231,7 @@ export default function PersistentDrawerLeft() {
 
     const currentuser = userdetails.userName;
     if (!currentuser) {
-      sessionStorage.clear(); // Clear the sessionStorage information
+      localStorage.clear(); // Clear the localStorage information
       navigate("/"); // Navigate to the '/' page if currentuser is undefined
     } else {
       setnewCurrentUser(currentuser); //set username of the current user
@@ -240,7 +240,7 @@ export default function PersistentDrawerLeft() {
   //Fetch user's group based on current user
   const fetchUserGroup = async () => {
     //Find encrypted current user from session storage and then decrypt it
-    const user = sessionStorage.getItem(process.env.REACT_APP_USERID);
+    const user = localStorage.getItem(process.env.REACT_APP_USERID);
     const performer = decryptTokenId(user); //
     const responsedata = await getUserDetailsByUserID(performer);
     if (!responsedata) {

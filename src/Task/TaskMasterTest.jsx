@@ -144,7 +144,7 @@ export default function TaskMaster() {
     // Getting the tenant ID from environment variables
     const env_tenant = process.env.REACT_APP_TENANTID;
     // Retrieving the encrypted tenant ID from session storage
-    const encryptedTenant = sessionStorage.getItem(env_tenant);
+    const encryptedTenant = localStorage.getItem(env_tenant);
     // Decrypting the tenant ID
     const tenant = decryptTokenId(encryptedTenant);
 
@@ -223,7 +223,7 @@ export default function TaskMaster() {
       method: "GET", // Method for the fetch request
       headers: {
         "Content-Type": "application/json", // Setting content type for the request
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Including token for authorization
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Including token for authorization
       },
     };
 

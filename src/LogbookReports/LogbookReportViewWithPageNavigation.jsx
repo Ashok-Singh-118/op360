@@ -5,7 +5,7 @@ import { Dropdown } from "primereact/dropdown";
 import { useNavigate } from "react-router-dom";
 
 function LogbookReportViewWithPageNavigation() {
-  const creator = sessionStorage.getItem("username");
+  const creator = localStorage.getItem("username");
   const [allLogbookReportNames, setAllLogbookReportNames] = useState([]);
   const [reportName, setReportName] = useState(null);
   const navigate = useNavigate();

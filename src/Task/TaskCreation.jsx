@@ -614,7 +614,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const getloggedInUser = () => {
     const loggedInUser = process.env.REACT_APP_USERID; // Retrieve the user ID from environment variables
 
-    const encryptedUser = sessionStorage.getItem(loggedInUser); // Get the encrypted user information from session storage
+    const encryptedUser = localStorage.getItem(loggedInUser); // Get the encrypted user information from session storage
     const User = decryptTokenId(encryptedUser); // Decrypt the user token
 
     return User; // Return the decrypted user ID
@@ -771,7 +771,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
     // Get the logged-in user ID from session storage
     const env_userId = process.env.REACT_APP_USERID;
-    const user = sessionStorage.getItem(env_userId);
+    const user = localStorage.getItem(env_userId);
 
     // Determine the task creator, using the dbTaskDetails or decrypting the logged-in user
     let creator =
@@ -1021,7 +1021,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   // Objective: Retrieves the tenant ID by decrypting it from the session storage.
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID; // Get the tenant ID from environment variables
-    const encryptedTenant = sessionStorage.getItem(env_tenant); // Get the encrypted tenant ID from session storage
+    const encryptedTenant = localStorage.getItem(env_tenant); // Get the encrypted tenant ID from session storage
     const tenant = decryptTokenId(encryptedTenant); // Decrypt the tenant ID
 
     return tenant; // Return the tenant ID
@@ -1592,7 +1592,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     }
 
     // Retrieve and decrypt the logged-in user ID from session storage
-    const loggedInUserIncrpited = sessionStorage.getItem(
+    const loggedInUserIncrpited = localStorage.getItem(
       process.env.REACT_APP_USERID
     );
     const loggedInUser = decryptTokenId(loggedInUserIncrpited);

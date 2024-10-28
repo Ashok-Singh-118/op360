@@ -1,57 +1,54 @@
-import axios from 'axios'
-import { decryptTokenId } from '../helper/AuthService';
+import axios from "axios";
+import { decryptTokenId } from "../helper/AuthService";
 
 //Env variable to store keys for data stored in local storage and session storage
-const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
-const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
+const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
+const REACT_APP_JOBAPI = process.env.REACT_APP_JOBAPI;
 
 /**
- * 
- * @param {*} reviewer 
+ *
+ * @param {*} reviewer
  * @returns activities to review
  */
 export async function getActivitiesToReview(reviewer) {
-    try{
-      
-      //Fetch tenant from session storage and  decrypt it
-      const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
-      const tenantId=decryptTokenId(tenant)
-      
-    const response = await axios.get(
-        `${REACT_APP_JOBAPI}/jobs/activityreview/${reviewer}/${tenantId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  try {
+    //Fetch tenant from session storage and  decrypt it
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const tenantId = decryptTokenId(tenant);
 
-            "Content-Type": "application/json",
-          },
-        }
-      );//Fetch data from api call
-      return response//return the response
-    }
-    catch(error){
-       console.log("Error in getActivitiesToReview:",error) //Log the error
-    }
+    const response = await axios.get(
+      `${REACT_APP_JOBAPI}/jobs/activityreview/${reviewer}/${tenantId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+
+          "Content-Type": "application/json",
+        },
+      }
+    ); //Fetch data from api call
+    return response; //return the response
+  } catch (error) {
+    console.log("Error in getActivitiesToReview:", error); //Log the error
+  }
 }
 
 //function to update job status when all activities in the the job are approved
-export async function updateJobStatus (jobid)  {
+export async function updateJobStatus(jobid) {
   try {
-    const tenant=sessionStorage.getItem(REACT_APP_TENANTID);
-    const tenantId=decryptTokenId(tenant)//Fetch tenant from session storage and then decrypt it
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const tenantId = decryptTokenId(tenant); //Fetch tenant from session storage and then decrypt it
     const response = await axios.put(
       `${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}/${tenantId}`,
       {}, // Empty body if not needed
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Correct header setup
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Correct header setup
           "Content-Type": "application/json",
-          
-        }
+        },
       }
     );
-    return response;//Return the response
+    return response; //Return the response
   } catch (error) {
-    console.error("Error in updateJobStatus()", error);//log the error
+    console.error("Error in updateJobStatus()", error); //log the error
   }
-};
+}

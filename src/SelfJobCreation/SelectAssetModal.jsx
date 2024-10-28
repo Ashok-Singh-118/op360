@@ -21,11 +21,9 @@ import AssetTree from "../components/shared/tree/AssetTree.component"; // Import
 import { decryptTokenId } from "../helper/AuthService"; // Importing helper function to decrypt token ID from AuthService
 import {
   getpendingJobDetails, // Importing API function to fetch details of pending jobs
-  getPendingJobInfoforLogbook // Importing API function to fetch pending job info for logbook
+  getPendingJobInfoforLogbook, // Importing API function to fetch pending job info for logbook
 } from "./SelfJobCreationAPI"; // Importing API functions from SelfJobCreationAPI for job-related details
 import { getCurrentUser } from "../UserModuleUpdated/helper";
-
-
 
 const style = {
   position: "absolute",
@@ -64,55 +62,53 @@ export default function SelectAssetModal({
   const [logbookDropdownList, setLogbookDropdownList] = useState([]);
   const [firstRender, setFirstRender] = useState(false);
 
-/**
- * Handles the change event of the asset dropdown in the select asset modal dialog.
- * Sets the selected asset state with the selected asset, fetches the asset group tree
- * for the selected asset and updates the asset tree data state.
- * @param {Event} e - Event object containing the target value (selected asset)
- * @returns {Promise<void>}
- */
+  /**
+   * Handles the change event of the asset dropdown in the select asset modal dialog.
+   * Sets the selected asset state with the selected asset, fetches the asset group tree
+   * for the selected asset and updates the asset tree data state.
+   * @param {Event} e - Event object containing the target value (selected asset)
+   * @returns {Promise<void>}
+   */
   const handleSelectAssetchange = async (e) => {
-// console.log("handleSelectAssetchange() called ", e.target.value);
+    // console.log("handleSelectAssetchange() called ", e.target.value);
     setSelectedAsset(e.target.value);
     let currentAssetValue = e.target.value.groupId;
     const treeData = await getAssetGroupTree(currentAssetValue);
-// console.log("Tree data from API : ", treeData[0]);
+    // console.log("Tree data from API : ", treeData[0]);
     if (treeData) {
       setAssetTreeData(treeData[0]);
     }
   };
-/**
- * Handles the closing of the select asset modal dialog.
- * If the closing is due to user interaction and not just a backdrop click,
- * it sets the modal open state to false.
- * 
- * @param {Object} event - The event object
- * @param {String} reason - The reason why the modal was closed
- */
+  /**
+   * Handles the closing of the select asset modal dialog.
+   * If the closing is due to user interaction and not just a backdrop click,
+   * it sets the modal open state to false.
+   *
+   * @param {Object} event - The event object
+   * @param {String} reason - The reason why the modal was closed
+   */
   const handleDialogClose = (event, reason) => {
     if (reason !== "backdropClick") {
       setOpenSelectAssetModal(false);
     }
   };
 
-
-
-/**
- * Handles the node selection event in the select asset modal dialog.
- * Sets the first render state to true, fetches the asset details from the API
- * and updates the current asset information state.
- * If there are pending jobs for the selected asset, it opens the pending job
- * dialog. If there is only one logbook associated with the asset, it updates
- * the current logbook information state and if there are pending jobs for the
- * selected logbook, it navigates to the pending job dialog.
- * If there are multiple logbooks associated with the asset, it fetches the
- * active forms for the logbooks, updates the logbook dropdown list state and
- * closes the select asset modal dialog.
- * 
- * @param {Object} node - The selected node in the asset tree
- */
+  /**
+   * Handles the node selection event in the select asset modal dialog.
+   * Sets the first render state to true, fetches the asset details from the API
+   * and updates the current asset information state.
+   * If there are pending jobs for the selected asset, it opens the pending job
+   * dialog. If there is only one logbook associated with the asset, it updates
+   * the current logbook information state and if there are pending jobs for the
+   * selected logbook, it navigates to the pending job dialog.
+   * If there are multiple logbooks associated with the asset, it fetches the
+   * active forms for the logbooks, updates the logbook dropdown list state and
+   * closes the select asset modal dialog.
+   *
+   * @param {Object} node - The selected node in the asset tree
+   */
   const handleNodeSelection = async (node) => {
-// console.log("handleNodeSelection() called ", node);
+    // console.log("handleNodeSelection() called ", node);
     // const logbookAssetPropsValues=["aliasName","nodeName"]
     //aliasName is the node.assetName and nodeName is the node.id
 
@@ -127,7 +123,7 @@ export default function SelectAssetModal({
       setCurrentAssetInfo(scanStrAssetDetails);
     }
     const pendingJobDetails = await getpendingJobDetails(assetId);
-// console.log("Pending Job Details : ", pendingJobDetails);
+    // console.log("Pending Job Details : ", pendingJobDetails);
 
     //setAssetIdScanError(false)
 
@@ -145,10 +141,10 @@ export default function SelectAssetModal({
     ) {
       //setOpenMultipleLogbookModal(true)
       if (scanStrAssetDetails.logbook.length === 1) {
-// console.log("LogbookList Size is 1");
+        // console.log("LogbookList Size is 1");
         const currentLogbook = scanStrAssetDetails.logbook[0];
-// console.log("Current Logbook : ", currentLogbook);
-// console.log("Current Active Forms Map : ", allActiveFormsMap);
+        // console.log("Current Logbook : ", currentLogbook);
+        // console.log("Current Active Forms Map : ", allActiveFormsMap);
         if (allActiveFormsMap.get(currentLogbook)) {
           console.log(
             "Form Id found in map : ",
@@ -168,22 +164,22 @@ export default function SelectAssetModal({
             pendingLogBookFormDetails
           );
           if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
-// console.log("Pending Form Details : ", pendingLogBookFormDetails);
+            // console.log("Pending Form Details : ", pendingLogBookFormDetails);
             setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
             setOpenSelectAssetModal(false);
             setOpenPendingJobDlg(true);
             return;
           }
-// console.log("Selected Logbook : ", currentLogbook);
+          // console.log("Selected Logbook : ", currentLogbook);
           setOpenSelectAssetModal(false);
           // setSelectedForm(allActiveFormsMap.get(currentLogbook))
         }
       } else {
-// console.log("Logbook List size is greater than 1");
-// console.log("allActiveFormsMap : ", allActiveFormsMap);
+        // console.log("Logbook List size is greater than 1");
+        // console.log("allActiveFormsMap : ", allActiveFormsMap);
         let newDropdownList = [];
         scanStrAssetDetails.logbook.forEach((formId) => {
-// console.log("Current formId : ", formId);
+          // console.log("Current formId : ", formId);
           console.log(
             "allActiveFormsMap?.has(formId): ",
             allActiveFormsMap?.has(formId)
@@ -199,7 +195,7 @@ export default function SelectAssetModal({
           "New Dropdown list for Multiple Logbooks => ",
           newDropdownList
         );
-// console.log(allActiveFormsMap);
+        // console.log(allActiveFormsMap);
         if (newDropdownList) {
           setLogbookDropdownList(newDropdownList);
         }
@@ -208,33 +204,33 @@ export default function SelectAssetModal({
     }
   };
 
-/**
- * Handles the logbook dropdown change event in the select asset modal dialog.
- * Sets the selected logbook state with the selected logbook, fetches the
- * pending job details for the selected logbook from the API and updates the
- * pending job details state. If there is a pending job for the selected
- * logbook, it opens the pending job dialog. If there is no pending job for the
- * selected logbook, it updates the current logbook information state.
- * @param {Object} e - The event object
- */
+  /**
+   * Handles the logbook dropdown change event in the select asset modal dialog.
+   * Sets the selected logbook state with the selected logbook, fetches the
+   * pending job details for the selected logbook from the API and updates the
+   * pending job details state. If there is a pending job for the selected
+   * logbook, it opens the pending job dialog. If there is no pending job for the
+   * selected logbook, it updates the current logbook information state.
+   * @param {Object} e - The event object
+   */
   const handleLogbookDropdwonChange = async (e) => {
-// console.log("Current Event : ", e);
-// console.log("handleLogbookDropdwonChange() called ", e.target.value);
+    // console.log("Current Event : ", e);
+    // console.log("handleLogbookDropdwonChange() called ", e.target.value);
     setSelectedLogbook(e.target.value);
     const key = e.target.value.formID;
     const formDetails = allActiveFormsMap.get(key);
-// console.log("formDetails", formDetails);
+    // console.log("formDetails", formDetails);
 
-    const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
+    const currentUser = decryptTokenId(localStorage.getItem(env_userId));
     const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
       formDetails.formName,
       formDetails.formID,
       formDetails.versionNumber,
       currentUser
     );
-// console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
+    // console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
     if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
-// console.log("Pending Form Details : ", pendingLogBookFormDetails);
+      // console.log("Pending Form Details : ", pendingLogBookFormDetails);
       setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
       setOpenPendingJobDlg(true);
       return;
@@ -252,7 +248,7 @@ export default function SelectAssetModal({
         onClose={(event, reason) => handleDialogClose(event, reason)}
         disableEscapeKeyDown
         disableScrollLock
-        sx={{ zIndex: 500}}
+        sx={{ zIndex: 500 }}
       >
         <Box sx={style}>
           <Box
@@ -261,7 +257,7 @@ export default function SelectAssetModal({
               //   display: "flex",
               //   justifyContent: "space-between",
               maxHeight: "500px",
-              width:isMobile?"100%":"800px",
+              width: isMobile ? "100%" : "800px",
               overflow: "auto",
               p: 1,
             }}
@@ -284,16 +280,21 @@ export default function SelectAssetModal({
                 p: 2,
                 fontSize: "1rem",
                 textAlign: "left",
-                display:"flex",
-                alignItems:"center"
+                display: "flex",
+                alignItems: "center",
               }}
               id="customized-dialog-title"
             >
               {/* <div style={{fontWeight:"bold"}}>
               Select Asset and Logbook : 
               </div> */}
-              <Chip label=" Select Asset and Logbook " icon={<i className="pi pi-sitemap" style={{ fontSize: '1rem' }}></i>}/>
-             {/* { selectedNode?.assetName &&
+              <Chip
+                label=" Select Asset and Logbook "
+                icon={
+                  <i className="pi pi-sitemap" style={{ fontSize: "1rem" }}></i>
+                }
+              />
+              {/* { selectedNode?.assetName &&
               <Chip
               color="info"
               label={selectedNode.assetName}
@@ -336,7 +337,7 @@ export default function SelectAssetModal({
                   data={assetTreeData}
                   setSelectedNodeFn={async (node) => {
                     //setSelectedNode is a function right ...
-// console.log("selected node", node);
+                    // console.log("selected node", node);
                     setLogbookDropdownList([]);
                     setSelectedNode(node);
                     handleNodeSelection(node);

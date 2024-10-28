@@ -5,9 +5,9 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing a fun
 // Function to retrieve the tenant ID from session storage and decrypt it
 const getTenantID = () => {
   const env_tenant = process.env.REACT_APP_TENANTID; // Retrieve tenant ID from environment variables
-  const encryptedTenant = sessionStorage.getItem(env_tenant); // Get encrypted tenant ID from session storage
+  const encryptedTenant = localStorage.getItem(env_tenant); // Get encrypted tenant ID from session storage
   const tenant = decryptTokenId(encryptedTenant); // Decrypt the tenant ID
-  console.log('Current Tenant ID : ', tenant); // Log the current tenant ID
+  console.log("Current Tenant ID : ", tenant); // Log the current tenant ID
   return tenant; // Return the decrypted tenant ID
 };
 
@@ -22,13 +22,12 @@ export const handleSaveTask = async (dataLocal) => {
       dataLocal, // Data to be sent in the request body
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization header
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
         },
       }
     );
     console.log("status : ", response.status); // Log the response status
     return response.status; // Return the response status
-
   } catch (error) {
     console.error("Error posting data:", error); // Log any errors that occur
   }
@@ -44,29 +43,35 @@ export const handleSaveActivityConnections = async (dataLocal) => {
       dataLocal, // Data to be sent in the request body
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization header
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
         },
       }
     );
     console.log("status : ", response.status); // Log the response status
     return response.status; // Return the response status
-
   } catch (error) {
     console.error("Error posting data:", error); // Log any errors that occur
   }
 };
 
 // Function to fetch activity connections based on task ID
-export const getActivityConnections = async (taskId) => { // !need to import later on
+export const getActivityConnections = async (taskId) => {
+  // !need to import later on
   try {
     const tenantId = getTenantID(); // Retrieve the tenant ID
-    console.log("Connect : ", `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`); // Log the API URL
+    console.log(
+      "Connect : ",
+      `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`
+    ); // Log the API URL
 
-    const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`, {
-      headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}` // Set the authorization header
-      },
-    });
+    const response = await axios.get(
+      `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
+        },
+      }
+    );
     if (response.data) {
       console.log("ConnectionList  : ", response.data); // Log the fetched connection list
       return response.data; // Return the connection list
@@ -78,17 +83,24 @@ export const getActivityConnections = async (taskId) => { // !need to import lat
 };
 
 // Function to fetch all tasks for the current tenant
-export const getAllTaskByTenantId = async () => { // !need to import later on
+export const getAllTaskByTenantId = async () => {
+  // !need to import later on
   try {
     const tenantId = getTenantID(); // Retrieve the tenant ID
     const loggedInuser = getCurrentUser(); // Get the current logged-in user
-    console.log("getAllTaskByTenantId : ", `${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`); // Log the API URL
+    console.log(
+      "getAllTaskByTenantId : ",
+      `${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`
+    ); // Log the API URL
 
-    const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`, {
-      headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}` // Set the authorization header
-      },
-    });
+    const response = await axios.get(
+      `${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
+        },
+      }
+    );
     if (response.data) {
       console.log("ConnectionList  : ", response.data); // Log the fetched connection list
       return response.data; // Return the connection list
@@ -103,12 +115,18 @@ export const getAllTaskByTenantId = async () => { // !need to import later on
 export const CheckTaskIdExists = async (taskId) => {
   try {
     const tenantId = getTenantID(); // Retrieve the tenant ID
-    console.log("Api URL JobCheck : ", `${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`); // Log the API URL
-    const response = await axios.get(`${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`, {
-      headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}` // Set the authorization header
-      },
-    });
+    console.log(
+      "Api URL JobCheck : ",
+      `${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`
+    ); // Log the API URL
+    const response = await axios.get(
+      `${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
+        },
+      }
+    );
     console.log("Check response : ", response.data); // Log the response data
     return response.data; // Return the response data
   } catch (error) {
@@ -126,7 +144,7 @@ export const deleteATask = async (task) => {
       `${process.env.REACT_APP_TASKAPI}/task/deleteTask/${tenantId}`, // Construct the API URL
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization header
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
         },
         data: task, // Data to be sent in the request body
       }

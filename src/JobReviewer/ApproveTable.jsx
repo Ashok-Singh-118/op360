@@ -11,7 +11,7 @@ import {
   InputAdornment, // Component for adding adornments to input fields
   Tooltip as MuiTooltip, // Tooltip component from Material-UI, renamed to MuiTooltip
   TextField, // Component for input fields
-  Tooltip // Tooltip component from Material-UI
+  Tooltip, // Tooltip component from Material-UI
 } from "@mui/material";
 
 import Box from "@mui/material/Box"; // Component for layout and spacing
@@ -40,7 +40,7 @@ import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to deriv
 
 // Importing API function for updating job and activity
 import {
-  updateJobAndActivity // Function to update job and activity information
+  updateJobAndActivity, // Function to update job and activity information
 } from "../JobPerformer/JobPerformerAPI";
 
 // Importing dialog components from PrimeReact
@@ -75,26 +75,25 @@ const styles = {
   },
 };
 export default function ApproveTable({
-  rows,//prop to hold jobs
-  filter,//prop to filter jobs
-  setFilter,//prop to change filter value
-  isDisabled,//prop to hold the list of disabled jobs
-  setDisabled,//prop to change the list of disabled jobs
-  renderTrigger,//prop to call useEffect on change
-  setRenderTrigger,//prop to change render trigger
+  rows, //prop to hold jobs
+  filter, //prop to filter jobs
+  setFilter, //prop to change filter value
+  isDisabled, //prop to hold the list of disabled jobs
+  setDisabled, //prop to change the list of disabled jobs
+  renderTrigger, //prop to call useEffect on change
+  setRenderTrigger, //prop to change render trigger
 }) {
-  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));//State to  track which rows are open
-  const [remarks, setRemarks] = useState(null);//State to hold remarks
-  const [openDialog, setOpenDialog] = useState(false);//state  to track dialog visibility
-  const [jobHandleConfirm, setJobHandleConfirm] = useState(null);//state to hold the job to update after confirm is clicked through popup
-  const [valueHandleConfirm, setValueHandleConfirm] = useState(null);//state to hold whether the job is accepted or rejected
-  const [timelineEvent, setTimelineEvent] = useState([]);//state to display timeline, currently not used
-  const [showLogbook, setShowLogbook] = useState(false);//state to show logbook
-  const [logbookdata, setLogbookdata] = useState({});//state to hold logbook data
-  const [confirmLabel, setConfirmLabel] = useState(null);//state to hold the label to display in  the confirm dialog
+  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false)); //State to  track which rows are open
+  const [remarks, setRemarks] = useState(null); //State to hold remarks
+  const [openDialog, setOpenDialog] = useState(false); //state  to track dialog visibility
+  const [jobHandleConfirm, setJobHandleConfirm] = useState(null); //state to hold the job to update after confirm is clicked through popup
+  const [valueHandleConfirm, setValueHandleConfirm] = useState(null); //state to hold whether the job is accepted or rejected
+  const [timelineEvent, setTimelineEvent] = useState([]); //state to display timeline, currently not used
+  const [showLogbook, setShowLogbook] = useState(false); //state to show logbook
+  const [logbookdata, setLogbookdata] = useState({}); //state to hold logbook data
+  const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label to display in  the confirm dialog
 
-
-  const navigate = useNavigate();//state to navigate to a given page, currently not used
+  const navigate = useNavigate(); //state to navigate to a given page, currently not used
   const filteredRows = rows.filter((row) => {
     if (rows && rows.length > 0) {
       return Object.values(row).some(
@@ -103,16 +102,16 @@ export default function ApproveTable({
           value.toLowerCase().includes(filter.toLowerCase())
       );
     }
-  });//filter rows based on input
+  }); //filter rows based on input
 
   //Function to fetch decrypted tenant id from session storage
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
-    const encryptedTenant = sessionStorage.getItem(env_tenant);
+    const encryptedTenant = localStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
     return tenant;
   };
-  
+
   // const convertToDate = (date) => {
   //   const dateParts = date.split(/[T\-:]/);
   //   let formattedDate =
@@ -136,8 +135,6 @@ export default function ApproveTable({
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
   };
-  
-
 
   /**
    * Function to update the job and remove the modal
@@ -169,13 +166,14 @@ export default function ApproveTable({
   };
   //Function to expand a job and display it's activities
   const handleRowClick = (index) => {
-    const newRows = Array(rows.length).fill(false);// Create a new array to track the open/closed state of each row, initialized to false
+    const newRows = Array(rows.length).fill(false); // Create a new array to track the open/closed state of each row, initialized to false
     let newOpenRows = null;
-    newOpenRows = openRows.length === 0 ? newRows : openRows;// Initialize newOpenRows; if there are no currently open rows, use the newRows array
+    newOpenRows = openRows.length === 0 ? newRows : openRows; // Initialize newOpenRows; if there are no currently open rows, use the newRows array
     newOpenRows = newOpenRows.map((row, i) => (i === index ? !row : false));
-    let timeline = [];// Initialize an empty array to hold the timeline of activities
-    
-    rows[index].task.activityList.forEach((item) => {// Iterate over the activityList of the clicked job
+    let timeline = []; // Initialize an empty array to hold the timeline of activities
+
+    rows[index].task.activityList.forEach((item) => {
+      // Iterate over the activityList of the clicked job
       const sequence = item.sequence; // Extracting sequence from activityId
       const activityStatus = item.activityStatus;
       // Check if a sequence object already exists
@@ -209,24 +207,25 @@ export default function ApproveTable({
       remarks: remarks,
       jobStatus: approveOrRejectValue,
       actualJobEndTime: new Date(),
-    };//update the value of the job
+    }; //update the value of the job
 
-    updateJobAndActivity(updatedJob);//call the  function to update the job and activity
+    updateJobAndActivity(updatedJob); //call the  function to update the job and activity
 
-    setRenderTrigger(renderTrigger + 1);//update the state which calls the useeffect
+    setRenderTrigger(renderTrigger + 1); //update the state which calls the useeffect
     setRemarks(null);
     setConfirmLabel(null);
   };
 
   return (
-    <Box>{/* Main container for the job details section */}
+    <Box>
+      {/* Main container for the job details section */}
       <Box
         sx={{
-          display: "flex",// Use flexbox for layout
-          flexDirection: "row",// Arrange items in a row
-          alignItems: "center",// Center items vertically
-          justifyContent: "space-between",// Space items evenly
-          marginBottom: "0.8rem",// Margin below this box
+          display: "flex", // Use flexbox for layout
+          flexDirection: "row", // Arrange items in a row
+          alignItems: "center", // Center items vertically
+          justifyContent: "space-between", // Space items evenly
+          marginBottom: "0.8rem", // Margin below this box
         }}
       >
         {/* Typography component for the section title */}
@@ -309,7 +308,7 @@ export default function ApproveTable({
           {/* Body of the table */}
           <TableBody>
             {filteredRows.map((row, index) => {
-              const isEvenRow = index % 2 === 0;//constant to check whether the current row is even
+              const isEvenRow = index % 2 === 0; //constant to check whether the current row is even
               return (
                 <React.Fragment key={index}>
                   <TableRow
@@ -394,7 +393,7 @@ export default function ApproveTable({
                         }
                       /> */}
                       <>
-                      {/* Display job status using prime react icons. Different icons for different status */}
+                        {/* Display job status using prime react icons. Different icons for different status */}
 
                         {row.jobStatus === "Completed" ? (
                           <MuiTooltip title="Completed" placement="right">
@@ -498,7 +497,6 @@ export default function ApproveTable({
                           <MuiTooltip title="Not Started" placement="right">
                             <PrimeReactButton
                               icon="pi pi-stopwatch"
-                              
                               rounded
                               text
                               raised
@@ -559,8 +557,8 @@ export default function ApproveTable({
                         unmountOnExit
                       >
                         {/* collapsible table which contains the details of the activities
-                          * for the expanded job
-                        */}
+                         * for the expanded job
+                         */}
                         <Box sx={{ margin: 1 }}>
                           <Table size="small" aria-label="purchases">
                             <TableHead>
@@ -751,14 +749,15 @@ export default function ApproveTable({
                                               height: "35px",
                                             }}
                                           >
-                                            {activity.performer?.length > 0
-                                              ? deriveInitials(
-                                                  activity.performer
-                                                )//function to derive initials
-                                              : deriveInitials(
-                                                  activity.groupOrDeptName
-                                                )//function to derive initials
-                                                }
+                                            {
+                                              activity.performer?.length > 0
+                                                ? deriveInitials(
+                                                    activity.performer
+                                                  ) //function to derive initials
+                                                : deriveInitials(
+                                                    activity.groupOrDeptName
+                                                  ) //function to derive initials
+                                            }
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
@@ -785,7 +784,8 @@ export default function ApproveTable({
                                               height: "35px",
                                             }}
                                           >
-                                            {deriveInitials(activity.approver)//function to derive initials
+                                            {
+                                              deriveInitials(activity.approver) //function to derive initials
                                             }
                                           </Avatar>
                                         </Badge>
@@ -799,7 +799,7 @@ export default function ApproveTable({
                                     >
                                       {activity.logbook?.length > 0 && (
                                         <>
-                                        {/* view logbook if the the activity status is anything but not started */}
+                                          {/* view logbook if the the activity status is anything but not started */}
                                           {activity.actvityStatus !==
                                             "Not Started" &&
                                           activity.actvityStatus !==
@@ -830,7 +830,9 @@ export default function ApproveTable({
                                         </>
                                       )}
                                       {/* show blank if there is no logbook */}
-                                      {!activity.logbook?.length && <div>---</div>}
+                                      {!activity.logbook?.length && (
+                                        <div>---</div>
+                                      )}
                                     </TableCell>
 
                                     <TableCell
@@ -839,7 +841,6 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      
                                       <>
                                         <p
                                           style={{
@@ -853,7 +854,7 @@ export default function ApproveTable({
                                           )}
                                         </p>
                                         <p style={{ margin: 0, padding: 0 }}>
-                                           {/* convert date time toa given format */}
+                                          {/* convert date time toa given format */}
                                           {formatDatetime(
                                             activity.scheduledActivityEndTime
                                           )}
@@ -878,7 +879,6 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      
                                       <>
                                         <p
                                           style={{
@@ -886,7 +886,7 @@ export default function ApproveTable({
                                             padding: 0,
                                           }}
                                         >
-                                           {/* convert date time to a given format or show - for blank datetime */}
+                                          {/* convert date time to a given format or show - for blank datetime */}
                                           {activity.actualActivityStartTime ===
                                           null
                                             ? "-"
@@ -1055,7 +1055,6 @@ export default function ApproveTable({
                                           >
                                             <PrimeReactButton
                                               icon="pi pi-stopwatch"
-                                              
                                               rounded
                                               text
                                               raised

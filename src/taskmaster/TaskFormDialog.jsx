@@ -100,9 +100,9 @@ export default function TaskFormDialog(props) {
   const [edges, setEdges] = useState([]);
   const [nodes, setNodes] = useState([]);
   const [, forceUpdate] = useState([]);
-  const [groups,setGroups] = useState('');
-  const [department,setDepartment] = useState('');
-  const [assetIds,setAssetIds] = useState([]);
+  const [groups, setGroups] = useState("");
+  const [department, setDepartment] = useState("");
+  const [assetIds, setAssetIds] = useState([]);
 
   const stepperRef = useRef(null);
 
@@ -124,14 +124,11 @@ export default function TaskFormDialog(props) {
   }));
 
   useEffect(() => {
-
-
     setTask(task);
 
     // setFormDialogVisible(props.visible);
 
     // setSelectedDepartmentList();
-
   }, []);
 
   const updateTask = () => {
@@ -159,53 +156,53 @@ export default function TaskFormDialog(props) {
     setAssetGroup({});
   };
 
-  
-  const resetFields=()=>
-    {
-      setActivitySelected(false);
+  const resetFields = () => {
+    setActivitySelected(false);
 
-      // setAssetData([]);
+    // setAssetData([]);
 
-      // setSelectedActivity('');
+    // setSelectedActivity('');
 
-      setActivityName("");
+    setActivityName("");
 
-      setActivityId("");
+    setActivityId("");
 
-      setSelectedAssets([]);
+    setSelectedAssets([]);
 
-      setCount(0);
+    setCount(0);
 
-      // let hour = Math.floor(selectedActivity.duration / 60);
+    // let hour = Math.floor(selectedActivity.duration / 60);
 
-      setHour(0);
+    setHour(0);
 
-      // let mins = selectedActivity.duration % 60;
+    // let mins = selectedActivity.duration % 60;
 
-      setMinutes(1);
+    setMinutes(1);
 
-      setBuffer(0);
+    setBuffer(0);
 
-      setEnforce(false);
-    }
+    setEnforce(false);
+  };
 
   useEffect(() => {
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchAssetTree = async () => {
       await fetch(
-        "http://localhost:8088/api/assetGroups/" + assetGroup.groupId+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+        "http://localhost:8088/api/assetGroups/" +
+          assetGroup.groupId +
+          "/" +
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
         .then((data) => {
-
           if (data && data.length !== 0) setTreeData(data[0]);
 
           console.log(data[0]);
@@ -220,57 +217,54 @@ export default function TaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchLogbooks = async () => {
       if (selectedNode) {
         await fetch(
-           'http://localhost:8088/api/logbookbyasset/'+selectedNode.id+"/"+decryptTokenId(sessionStorage.getItem("tenantId")),
+          "http://localhost:8088/api/logbookbyasset/" +
+            selectedNode.id +
+            "/" +
+            decryptTokenId(localStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())
           .then((data) => {
-
             let logbooks = [];
 
-            if(data)
-             logbooks =  data.map((ele) => ele.LogbookName);
+            if (data) logbooks = data.map((ele) => ele.LogbookName);
 
             setLogbooks(logbooks);
 
             console.log(logbooks);
 
-            if(data){
-
-            let assetIds = data.map(asset => { 
-                
+            if (data) {
+              let assetIds = data.map((asset) => {
                 return {
-                  assetId : asset.AssetId,
-                assetName : asset.AssetName
-              }
+                  assetId: asset.AssetId,
+                  assetName: asset.AssetName,
+                };
               });
 
               setAssetIds(assetIds);
-
             }
 
-             if(data && data.length){
-            let groups = data[0].groups;
+            if (data && data.length) {
+              let groups = data[0].groups;
 
-            let department = data[0].department;
+              let department = data[0].department;
 
-            setGroups(groups);
-            setDepartment(department);
-             }
+              setGroups(groups);
+              setDepartment(department);
+            }
           });
       }
     };
 
     fetchLogbooks();
   }, [selectedNode]);
-
 
   // useEffect(() => {
   //   console.log(logbookDropdownVisible);
@@ -390,7 +384,7 @@ export default function TaskFormDialog(props) {
 
     activity.asset = assets;
 
-    let assetIds = '';
+    let assetIds = "";
 
     if (selectedAssets) {
       for (let i = 0; i < selectedAssets.length; i++) {
@@ -428,7 +422,7 @@ export default function TaskFormDialog(props) {
     // if(assetId && assetId.length){
 
     //     for(let i = 0;i<assetId.length;i++){
-                
+
     //         if(i === assetId.length - 1)
     //           assetIDs += assetId[i];
 
@@ -442,7 +436,7 @@ export default function TaskFormDialog(props) {
 
     activity.groups = groups;
     activity.department = department;
-    activity.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+    activity.tenantId = decryptTokenId(localStorage.getItem("tenantId"));
 
     activity.durationMin = hour * 60 + minutes;
     activity.activityAbrv = activityId;
@@ -477,7 +471,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        'Authorization' : `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -581,7 +575,7 @@ export default function TaskFormDialog(props) {
     //     return activity;
     // });
 
-    data.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+    data.tenantId = decryptTokenId(localStorage.getItem("tenantId"));
 
     console.log(data.activityList, "---------------", activities);
 
@@ -630,13 +624,13 @@ export default function TaskFormDialog(props) {
     if (validation && validation.error === "ERROR") {
       alert(validation.message);
 
-      if(toast && toast.current)
-      toast.current.show({
-        severity: "error",
-        summary: "Error",
-        detail: validation.message,
-        life: 1000,
-      });
+      if (toast && toast.current)
+        toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: validation.message,
+          life: 1000,
+        });
 
       return "ERROR";
     }
@@ -645,7 +639,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -706,7 +700,7 @@ export default function TaskFormDialog(props) {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(data),
     };
@@ -727,20 +721,19 @@ export default function TaskFormDialog(props) {
   };
 
   useEffect(() => {
-
     const options = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
-
 
     const fetchTask = async () => {
       if (task && task.taskId)
         await fetch(
-          "http://localhost:8095/tasks/getTaskByTaskId?taskId=" + task.taskId,options
+          "http://localhost:8095/tasks/getTaskByTaskId?taskId=" + task.taskId,
+          options
         )
           .then((resp) => resp.json())
           .then((data) => {
@@ -756,7 +749,9 @@ export default function TaskFormDialog(props) {
   const renderAssets = (row) => {
     // console.log(row);
 
-    return row.assetNameList.map((assetName) => <Tag rounded value={assetName} />);
+    return row.assetNameList.map((assetName) => (
+      <Tag rounded value={assetName} />
+    ));
   };
 
   const addConnections = (connections) => {
@@ -772,7 +767,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(connections),
       };
@@ -793,16 +788,13 @@ export default function TaskFormDialog(props) {
             setTaskUpdated(!taskUpdated);
           }
         })
-        .catch(e => console.log(e));
+        .catch((e) => console.log(e));
     };
 
     saveConnections();
   };
 
-
-
   const saveNodePositions = (nodes) => {
-
     console.log(nodes);
     console.log(!nodes.length);
 
@@ -812,7 +804,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(nodes),
     };
@@ -835,54 +827,51 @@ export default function TaskFormDialog(props) {
     saveNodes();
   };
 
+  useEffect(
+    () => {
+      const saveNodePositions = (nodes) => {
+        console.log(nodes);
 
+        if (nodes) console.log(!nodes.length);
 
+        if (nodes && !nodes.length) return;
 
-  useEffect(() => {
-    const saveNodePositions = (nodes) => {
-      console.log(nodes);
+        const options = {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify(nodes),
+        };
 
-      if (nodes) console.log(!nodes.length);
+        console.log(options.body);
 
-      if (nodes && !nodes.length) return;
+        const saveNodes = async () => {
+          await fetch("http://localhost:8095/tasks/saveActivityNodes", options)
+            .then((resp) => resp.json())
+            .then((data) => {
+              console.log("==========DATA ", data);
 
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(nodes),
+              setActivityNodePositions(data.payload);
+
+              setNodePositionSaved(data.payload === 200);
+
+              setTaskUpdated(!taskUpdated);
+            })
+            .catch((err) => console.log(err));
+        };
+
+        saveNodes();
       };
 
-      console.log(options.body);
+      console.log(activityNodePositions);
 
-      const saveNodes = async () => {
-        await fetch("http://localhost:8095/tasks/saveActivityNodes", options)
-          .then((resp) => resp.json())
-          .then((data) => {
-            console.log("==========DATA ", data);
-
-            setActivityNodePositions(data.payload);
-
-            setNodePositionSaved(data.payload === 200);
-
-            setTaskUpdated(!taskUpdated);
-          })
-          .catch((err) => console.log(err));
-      };
-
-      saveNodes();
-    };
-
-    console.log(activityNodePositions);
-
-    saveNodePositions(activityNodePositions);
-  }, 
-  [nodeDataCreated]
-  // []
-);
-
+      saveNodePositions(activityNodePositions);
+    },
+    [nodeDataCreated]
+    // []
+  );
 
   // useEffect(() => {
 
@@ -895,16 +884,17 @@ export default function TaskFormDialog(props) {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`
-       },
-
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
     };
 
     const fetchAllActivityConnections = async () => {
       await fetch(
         "http://localhost:8095/tasks/getAllActivityConnectionsByTaskId?taskId=" +
-          location.state.task.taskId,options
+          location.state.task.taskId,
+        options
       )
         .then((resp) => resp.json())
         .then((data) => {
@@ -943,9 +933,10 @@ export default function TaskFormDialog(props) {
   useEffect(() => {
     const options = {
       method: "GET",
-      headers: { "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
-       },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
     };
 
     const fetchAllNodePositions = async () => {
@@ -963,7 +954,7 @@ export default function TaskFormDialog(props) {
     };
 
     fetchAllNodePositions();
-  },[taskUpdated]);
+  }, [taskUpdated]);
 
   const renderSpinner = () => {
     return (
@@ -1002,9 +993,10 @@ export default function TaskFormDialog(props) {
     const deleteActivity = async () => {
       const options = {
         method: "DELETE",
-        headers: { "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
-         },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
       };
 
       await fetch(
@@ -1135,7 +1127,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -1168,7 +1160,7 @@ export default function TaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(activityConnections),
       };
@@ -1416,7 +1408,7 @@ export default function TaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        'Authorization': `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(activityDetails),
     };
@@ -1540,11 +1532,9 @@ export default function TaskFormDialog(props) {
   };
 
   useEffect(() => {
-
     console.log(activityConnections);
 
     checkAllconnections(activityConnections);
-
   }, [activityConnections]);
 
   useEffect(() => {
@@ -1685,7 +1675,7 @@ export default function TaskFormDialog(props) {
                       <Chip label={task ? task.reviewer : ""} />
                     </Grid>
                   </Grid>
-                   <Grid container spacing={2}>
+                  <Grid container spacing={2}>
                     <Grid xs={6}>
                       <Typography sx={{ width: "120px", textAlign: "left" }}>
                         Groups
@@ -1707,8 +1697,8 @@ export default function TaskFormDialog(props) {
                           : ""}
                       </div>
                     </Grid>
-                  </Grid> 
-                   <Grid container spacing={2}>
+                  </Grid>
+                  <Grid container spacing={2}>
                     <Grid xs={6}>
                       <Typography sx={{ width: "120px", textAlign: "left" }}>
                         Departments
@@ -1727,7 +1717,7 @@ export default function TaskFormDialog(props) {
                           })
                         : ""}
                     </Grid>
-                  </Grid> 
+                  </Grid>
                 </Grid>
                 <Grid xs={6} sx={{ border: "1px solid #e5e7eb", padding: 0 }}>
                   <DataTable
@@ -1904,75 +1894,80 @@ export default function TaskFormDialog(props) {
                           {/* //=========================================================== */}
 
                           <Grid
-                          container
-                          style={{
-                            marginTop: "0",
-                          }}
-                          sx={{ mt: 1 }}
-                          spacing={2}
-                        >
-                          <Grid
-                            sx={{
-                              border: "1px solid #dbdbdb",
-                              padding: "0.5rem",
+                            container
+                            style={{
+                              marginTop: "0",
                             }}
-                            xs={6}
+                            sx={{ mt: 1 }}
+                            spacing={2}
                           >
-                            <Typography sx={{ ml: 7 }}>Task Name</Typography>
-                          </Grid>
-                          <Grid
-                            sx={{
-                              border: "1px solid #dbdbdb",
-                              padding: "0.5rem",
-                            }}
-                            xs={6}
-                          >
-                            <Typography>{task ? task.taskName : ""}</Typography>
-                          </Grid>
+                            <Grid
+                              sx={{
+                                border: "1px solid #dbdbdb",
+                                padding: "0.5rem",
+                              }}
+                              xs={6}
+                            >
+                              <Typography sx={{ ml: 7 }}>Task Name</Typography>
+                            </Grid>
+                            <Grid
+                              sx={{
+                                border: "1px solid #dbdbdb",
+                                padding: "0.5rem",
+                              }}
+                              xs={6}
+                            >
+                              <Typography>
+                                {task ? task.taskName : ""}
+                              </Typography>
+                            </Grid>
 
-                          <Grid
-                            sx={{
-                              border: "1px solid #dbdbdb",
-                              padding: "0.5rem",
-                            }}
-                            xs={6}
-                          >
-                            <Typography sx={{ ml: 7 }}>Description</Typography>
-                          </Grid>
+                            <Grid
+                              sx={{
+                                border: "1px solid #dbdbdb",
+                                padding: "0.5rem",
+                              }}
+                              xs={6}
+                            >
+                              <Typography sx={{ ml: 7 }}>
+                                Description
+                              </Typography>
+                            </Grid>
 
-                          <Grid
-                            sx={{
-                              border: "1px solid #dbdbdb",
-                              padding: "0.5rem",
-                            }}
-                            xs={6}
-                          >
-                            <Typography>
-                              {task ? task.description : ""}
-                            </Typography>
-                          </Grid>
+                            <Grid
+                              sx={{
+                                border: "1px solid #dbdbdb",
+                                padding: "0.5rem",
+                              }}
+                              xs={6}
+                            >
+                              <Typography>
+                                {task ? task.description : ""}
+                              </Typography>
+                            </Grid>
 
-                          <Grid
-                            sx={{
-                              border: "1px solid #dbdbdb",
-                              padding: "0.5rem",
-                            }}
-                            xs={6}
-                          >
-                            <Typography sx={{ ml: 7 }}>Approver</Typography>
-                          </Grid>
+                            <Grid
+                              sx={{
+                                border: "1px solid #dbdbdb",
+                                padding: "0.5rem",
+                              }}
+                              xs={6}
+                            >
+                              <Typography sx={{ ml: 7 }}>Approver</Typography>
+                            </Grid>
 
-                          <Grid
-                            sx={{
-                              border: "1px solid #dbdbdb",
-                              padding: "0.5rem",
-                            }}
-                            xs={6}
-                          >
-                            <Typography>{task ? task.reviewer : ""}</Typography>
+                            <Grid
+                              sx={{
+                                border: "1px solid #dbdbdb",
+                                padding: "0.5rem",
+                              }}
+                              xs={6}
+                            >
+                              <Typography>
+                                {task ? task.reviewer : ""}
+                              </Typography>
+                            </Grid>
                           </Grid>
-</Grid>
-
 
                           {/* <div
                             style={{
@@ -2028,7 +2023,7 @@ export default function TaskFormDialog(props) {
                             />
                           </div>  */}
 
-                            {/* <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
+                          {/* <AddAsset assetGroup={assetGroup} assetGroups={assetGroups} setAssetGroup={setAssetGroup} treeData={treeData}
                           setSelectedNode={setSelectedNode}/> 
                           <div
                             style={{
@@ -2038,17 +2033,17 @@ export default function TaskFormDialog(props) {
                               marginBottom: "1rem",
                             }}
                           >  */}
-                            <Typography sx={{ width: "150px" }}>
-                              Select Asset group
-                            </Typography>
-                            <Dropdown
-                              options={assetGroups}
-                              style={{ width: "250px" }}
-                              optionLabel="groupName"
-                              value={assetGroup}
-                              onChange={(e) => setAssetGroup(e.value)}
-                              placeholder="Select Asset Group"
-                            />
+                          <Typography sx={{ width: "150px" }}>
+                            Select Asset group
+                          </Typography>
+                          <Dropdown
+                            options={assetGroups}
+                            style={{ width: "250px" }}
+                            optionLabel="groupName"
+                            value={assetGroup}
+                            onChange={(e) => setAssetGroup(e.value)}
+                            placeholder="Select Asset Group"
+                          />
                           {/* </div> */}
                         </div>
                       </div>
@@ -2190,13 +2185,10 @@ export default function TaskFormDialog(props) {
                                     {console.log(selectedAssets)}
 
                                     <AssetDialog
-                                      onHide={() =>
-                                        {
-                                        setAssetDialogVisible(false)
-                                        setLogbooks([])
-                                        }
-                                      }
-
+                                      onHide={() => {
+                                        setAssetDialogVisible(false);
+                                        setLogbooks([]);
+                                      }}
                                       treeData={treeData}
                                       logbooks={logbooks}
                                       selectedLogbook={selectedLogbook}
@@ -2257,13 +2249,12 @@ export default function TaskFormDialog(props) {
                                       inputId="minmax-buttons"
                                       value={hour}
                                       // onValueChange={(e) => setHour(e.value)}
-                                      onValueChange={(e) =>{
-                                        if(e.value===0)
-                                          {
-                                              setMinutes(1)
-                                          }
-                                        setHour(e.value)}
-                                      }
+                                      onValueChange={(e) => {
+                                        if (e.value === 0) {
+                                          setMinutes(1);
+                                        }
+                                        setHour(e.value);
+                                      }}
                                       mode="decimal"
                                       showButtons
                                       min={0}
@@ -2764,7 +2755,11 @@ export default function TaskFormDialog(props) {
                           iconPos="right"
                           size="small"
                           rounded
-                          disabled={!allActivitiesConnected || (activityConnections && activityConnections.length === 0)}
+                          disabled={
+                            !allActivitiesConnected ||
+                            (activityConnections &&
+                              activityConnections.length === 0)
+                          }
                           onClick={() => {
                             console.log(activityConnections);
 
@@ -2795,9 +2790,8 @@ export default function TaskFormDialog(props) {
 
                             setTimeout(() => {
                               // if(Object.keys(disconnectedNode) && !Object.keys(disconnectedNode).length)
-                              if(stepperRef && stepperRef.current)
-                              stepperRef.current.nextCallback();
-
+                              if (stepperRef && stepperRef.current)
+                                stepperRef.current.nextCallback();
                             }, 1500);
                             // }
                           }}
@@ -2817,35 +2811,87 @@ export default function TaskFormDialog(props) {
                               sx={{ mt: 1 }}
                               spacing={2}
                             >
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
-                                <Typography  sx={{ ml: 7 }}>Task Name</Typography>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
+                                <Typography sx={{ ml: 7 }}>
+                                  Task Name
+                                </Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
                                 <Typography>{task.taskName}</Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
-                                <Typography  sx={{ ml: 7 }}>Approver</Typography>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
+                                <Typography sx={{ ml: 7 }}>Approver</Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
                                 <Typography>{task.reviewer}</Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
-                                <Typography  sx={{ ml: 7 }}>Description</Typography>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
+                                <Typography sx={{ ml: 7 }}>
+                                  Description
+                                </Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
                                 <Typography>{task.description}</Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
-                                <Typography  sx={{ ml: 7 }}>Groups</Typography>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
+                                <Typography sx={{ ml: 7 }}>Groups</Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
                                 {task.userGroupsList.map((userGroup) => {
                                   return (
                                     <Tag
@@ -2858,11 +2904,25 @@ export default function TaskFormDialog(props) {
                                 })}
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
-                                <Typography  sx={{ ml: 7 }}>Departments</Typography>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
+                                <Typography sx={{ ml: 7 }}>
+                                  Departments
+                                </Typography>
                               </Grid>
 
-                              <Grid sx={{ border: "1px solid #dbdbdb", padding: "0.5rem", }} xs={6}>
+                              <Grid
+                                sx={{
+                                  border: "1px solid #dbdbdb",
+                                  padding: "0.5rem",
+                                }}
+                                xs={6}
+                              >
                                 {task.userDeptsList.map((userDept) => {
                                   return (
                                     <Tag
@@ -2901,7 +2961,7 @@ export default function TaskFormDialog(props) {
                                   ></Column>
                                   <Column
                                     field="activityName"
-                                   header="Name"
+                                    header="Name"
                                     headerStyle={{
                                       backgroundColor: "black",
                                       color: "white",
@@ -2909,7 +2969,7 @@ export default function TaskFormDialog(props) {
                                   ></Column>
                                   <Column
                                     field="activityAbrv"
-                                      header="Activity Identifier"
+                                    header="Activity Identifier"
                                     headerStyle={{
                                       backgroundColor: "black",
                                       color: "white",
@@ -2973,30 +3033,29 @@ export default function TaskFormDialog(props) {
 
                               task.status = "Pending";
 
-                              console.log('Task================',task);
+                              console.log("Task================", task);
 
                               if (updateTaskHandler(task) === "ERROR") {
+                                if (toast && toast.current)
+                                  toast.current.show({
+                                    severity: "error",
+                                    summary: "Error",
+                                    detail: "invalid task",
+                                    life: 3000,
+                                  });
 
-                                if(toast && toast.current)
-                                toast.current.show({
-                                  severity: "error",
-                                  summary: "Error",
-                                  detail: "invalid task",
-                                  life: 3000,
-                                });
+                                console.log("Task================", task);
 
-                                console.log('Task================',task);
-
-                                alert('error');
+                                alert("error");
 
                                 navigate("/workflow/taskmaster");
 
                                 return;
                               }
 
-                              alert('clicked');
+                              alert("clicked");
 
-                               navigate("/workflow/taskmaster");
+                              navigate("/workflow/taskmaster");
                             }}
                           />
                         </div>

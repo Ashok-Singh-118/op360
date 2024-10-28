@@ -4,7 +4,7 @@ import {
   Container, // A responsive fixed-width container
   Grid, // A grid layout component for responsive design
   Paper, // A component that provides a material design paper effect
-  styled // A utility for creating styled components
+  styled, // A utility for creating styled components
 } from "@mui/material"; // Importing Material-UI components
 
 import { Skeleton } from "primereact/skeleton"; // Importing Skeleton for loading placeholders
@@ -21,19 +21,19 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
   color: theme.palette.text.secondary, // Setting text color from theme
 }));
 const JobReviewer = () => {
-  const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID //constant to store encrypted tenant from session storage
-  const REACT_APP_USERID=process.env.REACT_APP_USERID//constant to store encrypted tenant from userid
+  const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; //constant to store encrypted tenant from session storage
+  const REACT_APP_USERID = process.env.REACT_APP_USERID; //constant to store encrypted tenant from userid
 
-  const [jobs, setJobs] = useState([]);//state to store all jobs
-  const [filter, setFilter] = useState("");//state to store filtered jobs
-  const currentPathName = useLocation().pathname;//React hook to fetch current path
-  const navigate = useNavigate();//React hook to navigate to a path
+  const [jobs, setJobs] = useState([]); //state to store all jobs
+  const [filter, setFilter] = useState(""); //state to store filtered jobs
+  const currentPathName = useLocation().pathname; //React hook to fetch current path
+  const navigate = useNavigate(); //React hook to navigate to a path
   // const reviewer='info@greenwave.co.in'
-  const user = sessionStorage.getItem(REACT_APP_USERID);//fetch user from session storeage
-  const reviewer = decryptTokenId(user);//decrypt user
-  const [showpipispinner, setShowpipispinner] = useState(true);//state to show spinner before data load
-  const [isDisabled, setDisabled] = useState([]);//state to disable a row when a button is clicked for that row
-  const [renderTrigger, setRenderTrigger] = useState(0);//state to render useeffect when a row is updated
+  const user = localStorage.getItem(REACT_APP_USERID); //fetch user from session storeage
+  const reviewer = decryptTokenId(user); //decrypt user
+  const [showpipispinner, setShowpipispinner] = useState(true); //state to show spinner before data load
+  const [isDisabled, setDisabled] = useState([]); //state to disable a row when a button is clicked for that row
+  const [renderTrigger, setRenderTrigger] = useState(0); //state to render useeffect when a row is updated
 
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
@@ -45,16 +45,14 @@ const JobReviewer = () => {
    */
   const fetchData = async () => {
     try {
-      const response = await fetchJobsToReview(reviewer);//Function which calls an api to fetch data from db
-      const data = response.data;//Fetch response
+      const response = await fetchJobsToReview(reviewer); //Function which calls an api to fetch data from db
+      const data = response.data; //Fetch response
       let jobDetails = data.map((job) => ({
         ...job,
         reviewStarted: isReviewStarted(job),
       }));
 
-      
       setJobs(jobDetails);
-
     } catch (error) {
       console.log("Error in fetchData", error);
     }
@@ -75,9 +73,9 @@ const JobReviewer = () => {
 
   //Function wrapped to be called in use effect
   const handleUseeffectFunctions = async () => {
-    await extendTokenExpiration()//function to extend token
-    
-    await fetchData();//Function to fetch data
+    await extendTokenExpiration(); //function to extend token
+
+    await fetchData(); //Function to fetch data
     setShowpipispinner(false);
   };
   //Useeffect called on initial render
@@ -89,7 +87,7 @@ const JobReviewer = () => {
   useEffect(() => {
     handleUseeffectFunctions();
 
-    setDisabled([]);//Reset the rows whose start/stop buttons are disabled
+    setDisabled([]); //Reset the rows whose start/stop buttons are disabled
   }, [renderTrigger]);
   React.useEffect(() => {
     const interval = setInterval(() => {
@@ -114,11 +112,9 @@ const JobReviewer = () => {
       )} */}
       {/* {!showpipispinner && ( */}
       <>
-      {/* Container which wraps the jobs to review */}
+        {/* Container which wraps the jobs to review */}
         <Container maxWidth="lg">
-           <Grid container columnSpacing={2}>
-            
-          </Grid> 
+          <Grid container columnSpacing={2}></Grid>
           <Grid container mt={3}>
             <Grid item xs={12}>
               {showpipispinner ? (

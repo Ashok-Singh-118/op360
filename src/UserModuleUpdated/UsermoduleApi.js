@@ -2,7 +2,6 @@ import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
 import { getCurrentUser } from "./helper";
 
-
 const User_API = process.env.REACT_APP_USERMODULE;
 /**
  * Retrieves the tenant ID from session storage.
@@ -14,18 +13,15 @@ const User_API = process.env.REACT_APP_USERMODULE;
 
 export const getTenantID = () => {
   const env_tenant = process.env.REACT_APP_TENANTID;
-// console.log("Tenant Varaible from env : ", env_tenant);
-  const encryptedTenant = sessionStorage.getItem(env_tenant);
-  if(encryptedTenant)
-  {
-  const tenant = decryptTokenId(encryptedTenant);
-// console.log("Current Tenant ID : ", tenant);
-  return tenant;
+  // console.log("Tenant Varaible from env : ", env_tenant);
+  const encryptedTenant = localStorage.getItem(env_tenant);
+  if (encryptedTenant) {
+    const tenant = decryptTokenId(encryptedTenant);
+    // console.log("Current Tenant ID : ", tenant);
+    return tenant;
   }
-  return '';
+  return "";
 };
-
-
 
 /**
  * Retrieves all users for the current tenant ID.
@@ -44,19 +40,19 @@ export const getTenantID = () => {
  */
 export const fetchAllUsers = async () => {
   try {
-// console.log("fetchAllUsers() called : ");
+    // console.log("fetchAllUsers() called : ");
     const response = await axios.get(
       `${User_API}/users/allusers/${getTenantID()}`,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for All Users : ", response);
+    // console.log("Current Response for All Users : ", response);
     if (response.status === 200) {
-// console.log("Current response for All Users  : ", response.data);
+      // console.log("Current response for All Users  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -67,7 +63,7 @@ export const fetchAllUsers = async () => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching Approver List:", error);
+    // console.error("Error fetching Approver List:", error);
     // return null;
   }
 };
@@ -84,20 +80,20 @@ export const fetchAllUsers = async () => {
  * If an error occurs while fetching the group details, the promise is rejected with an error object.
  */
 export const getAllGroupDetails = async () => {
-// console.log("getAllGroupDetails() called ");
+  // console.log("getAllGroupDetails() called ");
   try {
     const response = await axios.get(
       `${User_API}/users/allgroups/${getTenantID()}`,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for getAllGroupDetails : ", response);
+    // console.log("Current Response for getAllGroupDetails : ", response);
     if (response.status === 200) {
-// console.log("Current response for getAllGroupDetails  : ", response.data);
+      // console.log("Current response for getAllGroupDetails  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -108,7 +104,7 @@ export const getAllGroupDetails = async () => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching getAllGroupDetails:", error);
+    // console.error("Error fetching getAllGroupDetails:", error);
     // return null;
   }
 };
@@ -129,13 +125,13 @@ export const getAllDepartmentDetails = async () => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for All Departments : ", response);
+    // console.log("Current Response for All Departments : ", response);
     if (response.status === 200) {
-// console.log("Current response for All Departments  : ", response.data);
+      // console.log("Current response for All Departments  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -146,7 +142,7 @@ export const getAllDepartmentDetails = async () => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching getAllDepartmentDetails:", error);
+    // console.error("Error fetching getAllDepartmentDetails:", error);
     // return null;
   }
 };
@@ -162,20 +158,19 @@ export const getAllDepartmentDetails = async () => {
  */
 
 export const fetchAllPageDetails = async () => {
- 
   try {
     const response = await axios.get(
       `${User_API}/users/pages/${getTenantID()}`,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for All Pages : ", response);
+    // console.log("Current Response for All Pages : ", response);
     if (response.status === 200) {
-// console.log("Current response for All Pages  : ", response.data);
+      // console.log("Current response for All Pages  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -186,7 +181,7 @@ export const fetchAllPageDetails = async () => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching Pages List:", error);
+    // console.error("Error fetching Pages List:", error);
     // return null;
   }
 };
@@ -205,13 +200,13 @@ export const fetchAllPageDetailsMap = async () => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for All Pages map : ", response);
+    // console.log("Current Response for All Pages map : ", response);
     if (response.status === 200) {
-// console.log("Current response for All Pages map : ", response.data);
+      // console.log("Current response for All Pages map : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -222,7 +217,7 @@ export const fetchAllPageDetailsMap = async () => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching Pages List map:", error);
+    // console.error("Error fetching Pages List map:", error);
     // return null;
   }
 };
@@ -244,16 +239,16 @@ export const checkGroupAssociation = async (groupId) => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         // params:{
         //   groupId:groupId
         // }
       }
     );
-// console.log(" Response for Group Association ?  : ", response);
+    // console.log(" Response for Group Association ?  : ", response);
     if (response.status === 200) {
-// console.log("Data Response for Group Association  : ", response.data);
+      // console.log("Data Response for Group Association  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -264,7 +259,7 @@ export const checkGroupAssociation = async (groupId) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching Group Association:", error);
+    // console.error("Error fetching Group Association:", error);
     // return null;
   }
 };
@@ -284,14 +279,14 @@ export const checkDepartmentAssociation = async (deptId) => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         // params:{
         //   deptId:deptId
         // }
       }
     );
-// console.log(" Response for Department association ?  : ", response);
+    // console.log(" Response for Department association ?  : ", response);
     if (response.status === 200) {
       console.log(
         "Data Response for Department Association  : ",
@@ -307,7 +302,7 @@ export const checkDepartmentAssociation = async (deptId) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching Department Association:", error);
+    // console.error("Error fetching Department Association:", error);
     // return null;
   }
 };
@@ -336,13 +331,13 @@ export const getUserDetailsByUserID = async (userId) => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log(" Response for User  : ", response);
+    // console.log(" Response for User  : ", response);
     if (response.status === 200) {
-// console.log("User Details  : ", response.data);
+      // console.log("User Details  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -353,7 +348,7 @@ export const getUserDetailsByUserID = async (userId) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching User Details:", error);
+    // console.error("Error fetching User Details:", error);
     // return null;
   }
 };
@@ -374,7 +369,7 @@ export const getTransactionsDataByUserId = async (userId) => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         // params:{
         //   userId:userId,
@@ -382,9 +377,9 @@ export const getTransactionsDataByUserId = async (userId) => {
         // }
       }
     );
-// console.log(" Response for Transaction  : ", response);
+    // console.log(" Response for Transaction  : ", response);
     if (response.status === 200) {
-// console.log("User Transaction Details  : ", response.data);
+      // console.log("User Transaction Details  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -395,7 +390,7 @@ export const getTransactionsDataByUserId = async (userId) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching User Transaction Details:", error);
+    // console.error("Error fetching User Transaction Details:", error);
     // return null;
   }
 };
@@ -404,7 +399,7 @@ export const getTransactionsDataByUserId = async (userId) => {
  * Saves a user to the User Module database.
  * The API request is made using Axios and the data is returned as a promise.
  * If there is an error, it is logged and the function returns null.
- * @param {Object} userDetails The user details object 
+ * @param {Object} userDetails The user details object
  * @returns {Promise<Object>} A promise that resolves to an array of user objects.
  * The user objects contain the following properties:
  * - userId: The unique identifier of the user.
@@ -423,10 +418,10 @@ export const saveUser = async (userDetails) => {
     const response = await axios.post(`${User_API}/users/`, userDetails, {
       headers: {
         ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
-// console.log("Current Response for saveUser : ", response);
+    // console.log("Current Response for saveUser : ", response);
     if (response.status === 200) {
       // console.log("Current response for All Users  : ",response.data)
       // let approverList=[];
@@ -435,12 +430,12 @@ export const saveUser = async (userDetails) => {
       //   approverList.push(user.userId
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
-// console.log("User has been updated or created");
+      // console.log("User has been updated or created");
 
       return true;
     }
   } catch (error) {
-// console.error("Error fetching saveUser:", error);
+    // console.error("Error fetching saveUser:", error);
     // return null;
   }
 };
@@ -455,10 +450,10 @@ export const saveNewGroup = async (group) => {
     const response = await axios.post(`${User_API}/users/groups`, group, {
       headers: {
         ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
-// console.log("Current Response for saveNewGroup : ", response);
+    // console.log("Current Response for saveNewGroup : ", response);
     if (response.status === 200) {
       // console.log("Current response for All Users  : ",response.data)
       // let approverList=[];
@@ -467,12 +462,12 @@ export const saveNewGroup = async (group) => {
       //   approverList.push(user.userId
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
-// console.log("saveNewGroup success");
+      // console.log("saveNewGroup success");
 
       return true;
     }
   } catch (error) {
-// console.error("Error in saveNewGroup:", error);
+    // console.error("Error in saveNewGroup:", error);
     // return null;
   }
 };
@@ -490,11 +485,11 @@ export const saveNewDepartment = async (department) => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for saveNewDepartment : ", response);
+    // console.log("Current Response for saveNewDepartment : ", response);
     if (response.status === 200) {
       // console.log("Current response for All Users  : ",response.data)
       // let approverList=[];
@@ -503,12 +498,12 @@ export const saveNewDepartment = async (department) => {
       //   approverList.push(user.userId
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
-// console.log("saveNewDepartment success");
+      // console.log("saveNewDepartment success");
 
       return true;
     }
   } catch (error) {
-// console.error("Error fetching saveNewDepartment : ", error);
+    // console.error("Error fetching saveNewDepartment : ", error);
     // return null;
   }
 };
@@ -529,11 +524,11 @@ export const updateDepartmentDetails = async (department) => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Department that was updated : ", response);
+    // console.log("Department that was updated : ", response);
     if (response.status === 200) {
       // console.log("Current response for All Users  : ",response.data)
       // let approverList=[];
@@ -542,12 +537,12 @@ export const updateDepartmentDetails = async (department) => {
       //   approverList.push(user.userId
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
-// console.log("Department has been updated or created");
+      // console.log("Department has been updated or created");
 
       return true;
     }
   } catch (error) {
-// console.error("Error Updating department:", error);
+    // console.error("Error Updating department:", error);
     // return null;
   }
 };
@@ -565,10 +560,10 @@ export const updateGroupDetails = async (group) => {
     const response = await axios.put(`${User_API}/users/groups`, group, {
       headers: {
         ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
-// console.log("Group was updated : ", response);
+    // console.log("Group was updated : ", response);
     if (response.status === 200) {
       // console.log("Current response for All Users  : ",response.data)
       // let approverList=[];
@@ -577,12 +572,12 @@ export const updateGroupDetails = async (group) => {
       //   approverList.push(user.userId
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
-// console.log("Group has been updated");
+      // console.log("Group has been updated");
 
       return true;
     }
   } catch (error) {
-// console.error("Error Updating Group:", error);
+    // console.error("Error Updating Group:", error);
     // return null;
   }
 };
@@ -596,21 +591,21 @@ export const updateGroupDetails = async (group) => {
  * @returns {Promise<Object>} A promise that resolves to the response data if the deletion is successful.
  */
 export const deleteGroupById = async (group) => {
-// console.log("The group that will be deleted : ", group);
+  // console.log("The group that will be deleted : ", group);
   try {
     const response = await axios.delete(`${User_API}/users/groups`, {
       headers: {
         ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       // params:{
       //   groupId:groupId
       // }
       data: group,
     });
-// console.log(" Response for Group Deleted ?  : ", response);
+    // console.log(" Response for Group Deleted ?  : ", response);
     if (response.status === 200) {
-// console.log("Data  Response for Group   : ", response.data);
+      // console.log("Data  Response for Group   : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -621,7 +616,7 @@ export const deleteGroupById = async (group) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error deleting group:", error);
+    // console.error("Error deleting group:", error);
     // return null;
   }
 };
@@ -640,16 +635,16 @@ export const deleteDepartmentById = async (dept) => {
     const response = await axios.delete(`${User_API}/users/departments`, {
       headers: {
         ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       data: dept,
       // params:{
       //   deptId:deptId
       // }
     });
-// console.log(" Response for Department Deleted ?  : ", response);
+    // console.log(" Response for Department Deleted ?  : ", response);
     if (response.status === 200) {
-// console.log("Data payload Response for Department   : ", response.data);
+      // console.log("Data payload Response for Department   : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -660,7 +655,7 @@ export const deleteDepartmentById = async (dept) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error deleting Department:", error);
+    // console.error("Error deleting Department:", error);
     // return null;
   }
 };
@@ -683,18 +678,18 @@ export const saveMergedGroups = async (groupID, userIdList) => {
       tenantId: tenant,
     };
 
-// console.log("Created Object for mergeData : ", mergeData);
+    // console.log("Created Object for mergeData : ", mergeData);
     const response = await axios.post(
       `${User_API}/users/mergeGroups`,
       mergeData,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for Merged Group Save : ", response);
+    // console.log("Current Response for Merged Group Save : ", response);
     if (response.status === 200) {
       // console.log("Current response for All Users  : ",response.data)
       // let approverList=[];
@@ -703,12 +698,12 @@ export const saveMergedGroups = async (groupID, userIdList) => {
       //   approverList.push(user.userId
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
-// console.log("Group has been merged successfully !");
+      // console.log("Group has been merged successfully !");
 
       return true;
     }
   } catch (error) {
-// console.error("Error merging Group:", error);
+    // console.error("Error merging Group:", error);
     // return null;
   }
 };
@@ -721,7 +716,7 @@ export const saveMergedGroups = async (groupID, userIdList) => {
 export const changeUserPassword = async (user) => {
   try {
     const env_userId = process.env.REACT_APP_USERID;
-    const currentUser = decryptTokenId(sessionStorage.getItem(env_userId));
+    const currentUser = decryptTokenId(localStorage.getItem(env_userId));
     const updatedUser = { ...user, modifiedBy: currentUser };
     const tenantId = getTenantID();
     const response = await axios.put(
@@ -730,7 +725,7 @@ export const changeUserPassword = async (user) => {
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         // ,params:{
         //   userId:userId,
@@ -738,9 +733,9 @@ export const changeUserPassword = async (user) => {
         // }
       }
     );
-// console.log(" Response for Change Password : ", response);
+    // console.log(" Response for Change Password : ", response);
     if (response.status === 200) {
-// console.log("Response for Change Password Data: ", response.data);
+      // console.log("Response for Change Password Data: ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -751,7 +746,7 @@ export const changeUserPassword = async (user) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error fetching User Change Password  Details:", error);
+    // console.error("Error fetching User Change Password  Details:", error);
     // return null;
   }
 };
@@ -763,19 +758,19 @@ export const changeUserPassword = async (user) => {
  */
 export const checkOldPassword = async (oldPassword) => {
   try {
-// console.log("checkOldPassword() called : ");
+    // console.log("checkOldPassword() called : ");
     const response = await axios.get(
       `${User_API}/users/password/${getCurrentUser()}/${getTenantID()}/${oldPassword}`,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
-// console.log("Current Response for checkOldPassword : ", response);
+    // console.log("Current Response for checkOldPassword : ", response);
     if (response.status === 200) {
-// console.log("Current response for checkOldPassword  : ", response.data);
+      // console.log("Current response for checkOldPassword  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -786,7 +781,7 @@ export const checkOldPassword = async (oldPassword) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error in  checkOldPassword:", error);
+    // console.error("Error in  checkOldPassword:", error);
     // return null;
   }
 };
@@ -798,16 +793,16 @@ export const checkOldPassword = async (oldPassword) => {
  */
 export const updateLastLogin = async (user) => {
   try {
-// console.log("updateLastLogin() called : ");
+    // console.log("updateLastLogin() called : ");
     const response = await axios.put(`${User_API}/users/login`, user, {
       headers: {
         ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
-// console.log("Current Response for updateLastLogin : ", response);
+    // console.log("Current Response for updateLastLogin : ", response);
     if (response.status === 200) {
-// console.log("Current response for updateLastLogin  : ", response.data);
+      // console.log("Current response for updateLastLogin  : ", response.data);
       // let approverList=[];
       // response.data.forEach(user=>{if(
       //   user.allotedPages.includes("JobReviewer"))
@@ -818,7 +813,7 @@ export const updateLastLogin = async (user) => {
       return response.data;
     }
   } catch (error) {
-// console.error("Error in  updateLastLogin:", error);
+    // console.error("Error in  updateLastLogin:", error);
     // return null;
   }
 };

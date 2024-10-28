@@ -90,13 +90,13 @@ const styles = {
 };
 
 export default function ActivityReviewTable({
-  rows,//prop to hold jobs, whose activities are to be reviewed
-  filter,//prop to filter activities
-  setFilter,//prop to change filter
-  isDisabled,//prop to disable button for a few rows
-  setDisabled,//prop to change the list of disabled rows
-  renderTrigger,//prop to call useEffect on change
-  setRenderTrigger,//prop to change render trigger
+  rows, //prop to hold jobs, whose activities are to be reviewed
+  filter, //prop to filter activities
+  setFilter, //prop to change filter
+  isDisabled, //prop to disable button for a few rows
+  setDisabled, //prop to change the list of disabled rows
+  renderTrigger, //prop to call useEffect on change
+  setRenderTrigger, //prop to change render trigger
 }) {
   const [remarks, setRemarks] = useState(null); //State to store remarks of a given activity
   const [openDialog, setOpenDialog] = useState(false); //State to open popup
@@ -109,7 +109,7 @@ export default function ActivityReviewTable({
   //function to fetch decrypted tenant from session storage
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
-    const encryptedTenant = sessionStorage.getItem(env_tenant);
+    const encryptedTenant = localStorage.getItem(env_tenant);
     const tenant = decryptTokenId(encryptedTenant);
     return tenant;
   };
@@ -183,7 +183,7 @@ export default function ActivityReviewTable({
       // state: {
       //   jobId: row.jobID,
       //   activityId: activity.activityId,
-      //   userId: decryptTokenId(sessionStorage.getItem("username")), //Later on it will be changed dynamically
+      //   userId: decryptTokenId(localStorage.getItem("username")), //Later on it will be changed dynamically
       //   formName: activity.logbook,
       //   versionNumber: version,
       //   transactionData:
@@ -206,7 +206,7 @@ export default function ActivityReviewTable({
    * Function to confirm whether to approve or reject  the activity
 
    */
-  
+
   const handleDialogOpen = (job, activity, value) => {
     setOpenDialog(true); //set the state to open the dialog box
     setJobHandleConfirm(job); //set the state which holds the job whose activity is to be updated
@@ -232,7 +232,7 @@ export default function ActivityReviewTable({
       ...job,
       task: {
         ...job.task,
-        activityList: [{ ...updatedActivity }],//add the activity to update
+        activityList: [{ ...updatedActivity }], //add the activity to update
       },
     }; //modify the job with the  updated activity
 
@@ -318,7 +318,7 @@ export default function ActivityReviewTable({
     }
   };
 
-/*************  ✨ Codeium Command 🌟  *************/
+  /*************  ✨ Codeium Command 🌟  *************/
   /**
    * Function to check if the given bytearray matches the given signature
    * @param {Uint8Array} byteArray - the bytearray to check
@@ -336,7 +336,7 @@ export default function ActivityReviewTable({
     // If all bytes match, return true
     return true;
   };
-/******  91217cc4-9bb6-4bb4-95aa-7a410c9f5d19  *******/
+  /******  91217cc4-9bb6-4bb4-95aa-7a410c9f5d19  *******/
 
   const downloadFile = (byteArray, fileName, mimeType) => {
     // Create Blob from byte array
@@ -367,15 +367,15 @@ export default function ActivityReviewTable({
 
   return (
     // This component renders a table that displays the activities to be reviewed.
-  // The table is searchable and it also has a filter by job id.
-  // The table also has a status column which displays the status of the activity.
-  // The status is retrieved from the logbook.
-  // The table also has a remarks column which displays the remarks of the activity.
-  // The remarks are retrieved from the logbook.
-  // The table also has an action column which displays the action that can be taken on the activity.
-  // The actions are approve, reject and start review.
-  // The component also has a dialog which pops up when the user clicks on the start review button.
-  // The dialog asks the user to confirm whether they want to start the review or not.
+    // The table is searchable and it also has a filter by job id.
+    // The table also has a status column which displays the status of the activity.
+    // The status is retrieved from the logbook.
+    // The table also has a remarks column which displays the remarks of the activity.
+    // The remarks are retrieved from the logbook.
+    // The table also has an action column which displays the action that can be taken on the activity.
+    // The actions are approve, reject and start review.
+    // The component also has a dialog which pops up when the user clicks on the start review button.
+    // The dialog asks the user to confirm whether they want to start the review or not.
     <Box>
       <Panel
         className="tabViewStyle forBorderRadius noPadding"
@@ -437,8 +437,8 @@ export default function ActivityReviewTable({
         <TableContainer
           component={Paper}
           sx={{
-            maxHeight: 600,//set the max height of the table container
-            border: "1px solid #e0e0e0",//set the border details of the table
+            maxHeight: 600, //set the max height of the table container
+            border: "1px solid #e0e0e0", //set the border details of the table
             boxShadow: "none",
           }}
         >
@@ -617,7 +617,7 @@ export default function ActivityReviewTable({
                             </p>
                           </>
                         </TableCell>
-                        
+
                         <TableCell align="center">
                           {/* Actual Start and End Time */}
                           {/* If activity.actualActivityStartTime or activity.actualActivityEndTime is null, show "---" */}
@@ -757,7 +757,6 @@ export default function ActivityReviewTable({
                               <MuiTooltip title="Not Started" placement="right">
                                 <PrimeReactButton
                                   icon="pi pi-stopwatch"
-                                  
                                   rounded
                                   text
                                   raised
@@ -789,7 +788,6 @@ export default function ActivityReviewTable({
                                     activity.actFile
                                   )
                                 }
-                                
                               >
                                 <CloudDownloadIcon color="success" />
                               </IconButton>
@@ -806,7 +804,7 @@ export default function ActivityReviewTable({
                               color="info"
                               size="small"
                               onClick={() => handleReview(row, activity)}
-                              disabled={isDisabled.includes(activity)}//disable those activities which are in isDisabled array
+                              disabled={isDisabled.includes(activity)} //disable those activities which are in isDisabled array
                             >
                               <Typography fontSize="10px">
                                 Start Review
@@ -825,8 +823,13 @@ export default function ActivityReviewTable({
                                 <IconButton
                                   variant="contained"
                                   color="success"
-                                  onClick={() =>
-                                    handleDialogOpen(row, activity, "Completed")// function to open dialog to confirm acceptance
+                                  onClick={
+                                    () =>
+                                      handleDialogOpen(
+                                        row,
+                                        activity,
+                                        "Completed"
+                                      ) // function to open dialog to confirm acceptance
                                   }
                                   disabled={isDisabled.includes(activity)}
                                 >
@@ -836,8 +839,13 @@ export default function ActivityReviewTable({
                               <Tooltip title="Reject">
                                 <IconButton
                                   color="error"
-                                  onClick={() =>
-                                    handleDialogOpen(row, activity, "Rejected")// function to open dialog to confirm rejection
+                                  onClick={
+                                    () =>
+                                      handleDialogOpen(
+                                        row,
+                                        activity,
+                                        "Rejected"
+                                      ) // function to open dialog to confirm rejection
                                   }
                                   disabled={isDisabled.includes(activity)}
                                 >

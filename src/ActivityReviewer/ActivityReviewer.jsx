@@ -3,7 +3,7 @@ import {
   Badge, // Badge component for displaying notifications or status
   CircularProgress, // CircularProgress component for loading indicators
   Container, // Container component for layout purposes
-  Typography // Typography component for text styling
+  Typography, // Typography component for text styling
 } from "@mui/material";
 
 // Importing Paper component for creating a paper-like surface
@@ -60,22 +60,22 @@ Row.propTypes = {
 */
 
 export default function ActivityReviewer() {
-  const currentPathName = useLocation().pathname;//Fetch the current url using React Hook
-  const navigate = useNavigate();//React hook to navigate to a given page
-  const [jobs, setJobs] = useState([]);//Jobs whose activities are to be reviewed
-  const [selfjobs, setSelfJobs] = useState([]);//Self jobs to be reviewed
-  const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;//env variable to store keys of session storage
-  const REACT_APP_USERID = process.env.REACT_APP_USERID;//env variable to store keys of session storage
+  const currentPathName = useLocation().pathname; //Fetch the current url using React Hook
+  const navigate = useNavigate(); //React hook to navigate to a given page
+  const [jobs, setJobs] = useState([]); //Jobs whose activities are to be reviewed
+  const [selfjobs, setSelfJobs] = useState([]); //Self jobs to be reviewed
+  const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; //env variable to store keys of session storage
+  const REACT_APP_USERID = process.env.REACT_APP_USERID; //env variable to store keys of session storage
 
-  const [selfjobfilter, setSelfjobfilter] = useState("");//state to store filter of self jobs
+  const [selfjobfilter, setSelfjobfilter] = useState(""); //state to store filter of self jobs
   // const reviewer='info@greenwave.co.in'
-  const user = sessionStorage.getItem(REACT_APP_USERID);//fetch current user from session storage
-  const reviewer = decryptTokenId(user);//decrypt it
-  const [filter, setFilter] = useState("");//State to store the filtered activities to review
-  const [showpipispinner, setShowpipispinner] = useState(true);//State to  show or hide the spinner
-  const [isDisabled, setDisabled] = useState([]);//state to hold the rows whose buttons are disabled
-  const [renderTrigger, setRenderTrigger] = useState(0);//state to render useEffect when  changed
-  const [isActivityReviewer, setIsActivityReviewer] = useState(0);//state to change tabs from activities to review and  self jobs to review
+  const user = localStorage.getItem(REACT_APP_USERID); //fetch current user from session storage
+  const reviewer = decryptTokenId(user); //decrypt it
+  const [filter, setFilter] = useState(""); //State to store the filtered activities to review
+  const [showpipispinner, setShowpipispinner] = useState(true); //State to  show or hide the spinner
+  const [isDisabled, setDisabled] = useState([]); //state to hold the rows whose buttons are disabled
+  const [renderTrigger, setRenderTrigger] = useState(0); //state to render useEffect when  changed
+  const [isActivityReviewer, setIsActivityReviewer] = useState(0); //state to change tabs from activities to review and  self jobs to review
 
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
@@ -83,20 +83,22 @@ export default function ActivityReviewer() {
     if (!allotedPages.includes(currentPathName)) navigate("/restricted");
   };
   //Function to count the activities to  be reviewed and self jobs to be reviewed
-  const countActivitiesAndSelfJobs=()=>{
-    let activitycount=0
-    let selfjobcount=selfjobs?.length//Length of self jobs to be reviewed
-    jobs?.map((job)=>activitycount=activitycount+job?.task?.activityList?.length)//find the length of activites to reviewed from the state jobs
-    return {activitycount,selfjobcount}//Wrap the counts in an object
-  }
+  const countActivitiesAndSelfJobs = () => {
+    let activitycount = 0;
+    let selfjobcount = selfjobs?.length; //Length of self jobs to be reviewed
+    jobs?.map(
+      (job) => (activitycount = activitycount + job?.task?.activityList?.length)
+    ); //find the length of activites to reviewed from the state jobs
+    return { activitycount, selfjobcount }; //Wrap the counts in an object
+  };
   /**
    * Function to fetch data
    * */
   const fetchData = async () => {
     try {
-      const response = await getActivitiesToReview(reviewer);//Fetch activities to review from api call
+      const response = await getActivitiesToReview(reviewer); //Fetch activities to review from api call
       const data = response.data;
-      setJobs(data);//store the response in job
+      setJobs(data); //store the response in job
       const selfjobresponse = await getPendingApprovalsForSelfJob(reviewer);
       setSelfJobs(selfjobresponse);
     } catch (error) {
@@ -106,14 +108,14 @@ export default function ActivityReviewer() {
   //Functions to be called  in useEffect
 
   const handleUseeffectFunctions = async () => {
-    await extendTokenExpiration();//Function called to extend token expiration time
-    await fetchData();//Function to fetch data
-    setShowpipispinner(false);//hide the spinner after data is fetched
+    await extendTokenExpiration(); //Function called to extend token expiration time
+    await fetchData(); //Function to fetch data
+    setShowpipispinner(false); //hide the spinner after data is fetched
   };
   //Functions to be called when a row is update
   const handleRenderUseEffectOnStateChange = async () => {
     await handleUseeffectFunctions();
-    setDisabled([]);//reset the list which contains the activities whose buttons are disabled
+    setDisabled([]); //reset the list which contains the activities whose buttons are disabled
   };
   /**
    * Useeffect called when the component mounts
@@ -152,8 +154,9 @@ export default function ActivityReviewer() {
         </div>
       )}
       {!showpipispinner && (
-        
-        <Container maxWidth="xl" style={{ padding: "0 !important" }}> {/* Container which wraps the activity review tab and self jobs to review tab*/}
+        <Container maxWidth="xl" style={{ padding: "0 !important" }}>
+          {" "}
+          {/* Container which wraps the activity review tab and self jobs to review tab*/}
           <TabView
             activeIndex={isActivityReviewer}
             onTabChange={(e) => setIsActivityReviewer(e.index)}
@@ -162,7 +165,10 @@ export default function ActivityReviewer() {
             {/** Header of activities to review tab */}
             <TabPanel
               header={
-                <Badge badgeContent={countActivitiesAndSelfJobs().activitycount} color="info">
+                <Badge
+                  badgeContent={countActivitiesAndSelfJobs().activitycount}
+                  color="info"
+                >
                   <Typography>Activities To Review</Typography>
                 </Badge>
               }
@@ -182,13 +188,17 @@ export default function ActivityReviewer() {
             </TabPanel>
             <TabPanel
               header={
-                <Badge badgeContent={countActivitiesAndSelfJobs().selfjobcount} color="info">
-                  <Typography>Self Jobs To Review</Typography>{/*Header of self job tab */}
+                <Badge
+                  badgeContent={countActivitiesAndSelfJobs().selfjobcount}
+                  color="info"
+                >
+                  <Typography>Self Jobs To Review</Typography>
+                  {/*Header of self job tab */}
                 </Badge>
               }
             >
               <Paper elevation={1}>
-                 {/*Component to render to review self jobs */}
+                {/*Component to render to review self jobs */}
                 <SelfJobTable
                   renderTrigger={renderTrigger}
                   setRenderTrigger={setRenderTrigger}

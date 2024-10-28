@@ -6,7 +6,7 @@ const getTenantID = () => {
   // Getting the environment-specific tenant veriable name.
   const env_tenant = process.env.REACT_APP_TENANTID;
   // Retrieving the encrypted tenant ID from the session storage.
-  const encryptedTenant = sessionStorage.getItem(env_tenant);
+  const encryptedTenant = localStorage.getItem(env_tenant);
   // Decrypting the tenant ID.
   const tenant = decryptTokenId(encryptedTenant);
   // Returning the tenant ID.
@@ -24,7 +24,7 @@ export const getAssetGroupsList = async () => {
     const tenantId = getTenantID(); // Get the current tenant ID using the helper function.
     const response = await axios.get(`${asset}/api/assetgroups/${tenantId}`, {
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token for secure access.
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token for secure access.
       },
     });
     return response.data; // Return the list of asset groups.
@@ -42,7 +42,7 @@ export const CheckAssetGroupExists = async (groupName) => {
       `${task}/task/checkTaskExist/${groupName}/${tenantId}`, // Send a GET request with the group name and tenant ID.
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token for secure access.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token for secure access.
         },
       }
     );
@@ -62,7 +62,7 @@ export const assetInfoByAssetIdApi = async (assetId) => {
       `${asset}/api/assetInfoByAssetId/${assetId}/${tenantId}`, // Send a GET request to fetch asset details by asset ID and tenant ID.
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token for secure access.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token for secure access.
         },
       }
     );
@@ -81,7 +81,7 @@ export const getAllDepartments = async () => {
       `${userModule}/usermodule/getalldeptartmentsbytenantid/${tenantId}`, // Send a GET request to fetch all departments for the tenant.
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token for secure access.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token for secure access.
         },
       }
     );
@@ -100,7 +100,7 @@ export const getAllGroup = async () => {
       `${userModule}/usermodule/getallgroupnamesbytenantid/${tenantId}`, // API call to get all group names based on tenant ID.
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token in request headers.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token in request headers.
         },
       }
     );
@@ -119,7 +119,7 @@ export const getAssetGroupTree = async (assetGroupId) => {
       `${asset}/api/assetGroups/${assetGroupId}/${tenantId}`, // API call to get the asset group tree by asset group ID and tenant ID.
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token in request headers.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token in request headers.
           "Content-type": "text/plain", // Set the content type to plain text.
         },
       }
@@ -137,12 +137,12 @@ export const handlePostData = async (dataLocal) => {
     const tenantId = getTenantID(); // Get the tenant ID using the helper function.
     const response = await axios.post(
       `${asset}/api/assetgroup/${decryptTokenId(
-        sessionStorage.getItem(process.env.REACT_APP_USERID) // Decrypt and get the user ID from session storage.
+        localStorage.getItem(process.env.REACT_APP_USERID) // Decrypt and get the user ID from session storage.
       )}/${tenantId}`, // URL for posting the data, including the user ID and tenant ID.
       dataLocal, // The data that needs to be posted (submitted).
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token in request headers.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token in request headers.
         },
       }
     );
@@ -161,7 +161,7 @@ export const deleteAnAssetGroup = async (assetgroup) => {
       `${asset}/api/assetgroup/${assetgroup}/${tenantId}`, // API call to delete an asset group using its ID and the tenant ID.
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token in request headers.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token in request headers.
         },
       }
     );
@@ -178,7 +178,7 @@ export const getAllAssetGroups = async () => {
     const tenantId = getTenantID(); // Get the tenant ID using the helper function.
     const response = await axios.get(`${asset}/api/assetgroups/${tenantId}`, {
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token in request headers.
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token in request headers.
       },
     });
     if (response.data) {
@@ -198,7 +198,7 @@ export const getGroupByGroupId = async (groupId) => {
       `${userModule}/usermodule/getGroupByGroupId?groupId=${groupId}&tenantId=${tenantId}`, // API call to get group details by group ID and tenant ID.
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include authorization token in request headers.
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token in request headers.
         },
       }
     );

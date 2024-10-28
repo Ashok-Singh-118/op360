@@ -80,7 +80,7 @@ export default function TaskHome() {
         method: "GET",
         headers: {
           accept: "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 
@@ -123,14 +123,14 @@ export default function TaskHome() {
       method: "GET",
       headers: {
         accept: "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchData = async () => {
       await fetch(
         "http://localhost:8082/usermodule/allusersbytenantid/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -156,14 +156,14 @@ export default function TaskHome() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchAllGroups = async () => {
       await fetch(
         "http://localhost:8082/usermodule/getallgroupdetails/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -183,7 +183,7 @@ export default function TaskHome() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -211,14 +211,14 @@ export default function TaskHome() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
     const fetchAllAssetGroups = async () => {
       await fetch(
         "http://localhost:8088/api/assetgroups/" +
-          decryptTokenId(sessionStorage.getItem("tenantId")),
+          decryptTokenId(localStorage.getItem("tenantId")),
         options
       )
         .then((resp) => resp.json())
@@ -238,7 +238,7 @@ export default function TaskHome() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -271,7 +271,7 @@ export default function TaskHome() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -705,7 +705,7 @@ export default function TaskHome() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 

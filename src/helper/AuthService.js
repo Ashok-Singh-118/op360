@@ -52,12 +52,12 @@ export const login = async (username, password, tenantId) => {
       const encryptedUserName = AES.encrypt(username, secretKey).toString();
 
       // Store the token and encrypted values in session storage
-      await sessionStorage.setItem("token", res.token); // Save the token
-      await sessionStorage.setItem(
+      await localStorage.setItem("token", res.token); // Save the token
+      await localStorage.setItem(
         process.env.REACT_APP_TENANTID,
         encryptedTenantId // Save the encrypted tenant ID
       );
-      await sessionStorage.setItem(
+      await localStorage.setItem(
         process.env.REACT_APP_USERID,
         encryptedUserName // Save the encrypted username
       );
@@ -74,32 +74,27 @@ export const login = async (username, password, tenantId) => {
 
 // Function to log out the user
 export const logout = (setUserData) => {
-  sessionStorage.clear(); // Clear all session storage data when logging out
+  localStorage.clear(); // Clear all session storage data when logging out
 };
 
 // Function to check if a user is authenticated (logged in)
 export const isAuthenticated = () => {
-  const token = sessionStorage.getItem("token"); // Get the token from session storage
+  const token = localStorage.getItem("token"); // Get the token from session storage
   return !!token; // Return true if there's a token, false otherwise
 };
 
 // Function to extend the token expiration time
 export const extendTokenExpiration = async () => {
-  const tenantId=getTenantID(); //get Tenant Id information
+  const tenantId = getTenantID(); //get Tenant Id information
   try {
-    const token = sessionStorage.getItem("token"); // Get the token from session storage
-    
+    const token = localStorage.getItem("token"); // Get the token from session storage
+
     // If there's no token, clear session storage and redirect to home
     if (!token) {
-      
-      
-     
-      if(tenantId)
-        window.location.href = `/?tenant=${tenantId}`;
-      else
-        window.location.href = "/";
+      if (tenantId) window.location.href = `/?tenant=${tenantId}`;
+      else window.location.href = "/";
 
-        sessionStorage.clear();
+      localStorage.clear();
       return;
     }
 
@@ -111,7 +106,7 @@ export const extendTokenExpiration = async () => {
     // If the response indicates forbidden access, clear session and redirect
     if (response.status === 403) {
       window.location.href = `/?tenant=${tenantId}`;
-      sessionStorage.clear();
+      localStorage.clear();
       // window.location.href = "/";
       return;
     }
@@ -123,10 +118,10 @@ export const extendTokenExpiration = async () => {
     }
 
     const newToken = response.data; // Get the new token from the response
-    sessionStorage.setItem("token", newToken); // Save the new token in session storage
+    localStorage.setItem("token", newToken); // Save the new token in session storage
   } catch (error) {
     console.error(error); // Log the error for debugging
-    window.location.href = `/?tenant=${tenantId}`;; // Redirect to home on error
+    window.location.href = `/?tenant=${tenantId}`; // Redirect to home on error
   }
 };
 
@@ -150,7 +145,7 @@ export const passwordUpdateHandler = async (
         },
         headers: {
           "Content-Type": "application/json", // Set the content type
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Include the token for authorization
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include the token for authorization
         },
       }
     );

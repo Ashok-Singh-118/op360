@@ -37,7 +37,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 export default function ReportConfigurator() {
   // We get the creator's ID from session storage and decrypt it to use later.
   const creator = decryptTokenId(
-    sessionStorage.getItem(process.env.REACT_APP_USERID)
+    localStorage.getItem(process.env.REACT_APP_USERID)
   );
 
   // Here we set up different pieces of information that we will use in our app.

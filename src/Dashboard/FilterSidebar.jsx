@@ -57,7 +57,7 @@ export default function Dashboard() {
   const [isTimelineClick, setIsTimelineClick] = useState(false); // State to control whether the timeline view is selected
 
   const [containerSize, setContainerSize] = useState("lg"); // State to set the container size (default: "large")
-  const tenantId = sessionStorage.getItem("tenantId"); // Retrieve tenantId from session storage
+  const tenantId = localStorage.getItem("tenantId"); // Retrieve tenantId from session storage
   const currentPathName = useLocation().pathname; // Get the current path using the location hook
   const navigate = useNavigate(); // Hook for programmatic navigation
   // //console.log("tenantId : ", tenantId); // Log the tenant ID for debugging purposes (commented out)

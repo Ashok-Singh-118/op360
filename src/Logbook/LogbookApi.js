@@ -10,7 +10,7 @@ const getTenantID = () => {
   // Getting the environment-specific tenant veriable name.
   const env_tenant = process.env.REACT_APP_TENANTID;
   // Retrieving the encrypted tenant ID from the session storage.
-  const encryptedTenant = sessionStorage.getItem(env_tenant);
+  const encryptedTenant = localStorage.getItem(env_tenant);
   // Decrypting the tenant ID.
   const tenant = decryptTokenId(encryptedTenant);
   // Returning the tenant ID.
@@ -28,7 +28,7 @@ export const getAllFormInfo = async () => {
       {
         headers: {
           // Send the authorization token in the request headers to ensure secure access
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -53,7 +53,7 @@ export const getAllActiveFormInfo = async () => {
       {
         headers: {
           // Send the authorization token in the request headers for secure access
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -94,7 +94,7 @@ export const getAllTransactions = async (
         },
         headers: {
           // Send the authorization token in the request headers for secure access
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -126,7 +126,7 @@ export const getAllCellInfoByFormNameAndVersion = async (
     const response = await axios.get(url, {
       headers: {
         // Include the authorization token in the request headers to ensure the user is authenticated
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
     // Return the retrieved data
@@ -151,7 +151,7 @@ export const getQueryResult = async (body) => {
       {
         headers: {
           // Authorization token for secure access and specifying content type as plain text
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
           "Content-type": "text/plain",
         },
       }
@@ -178,7 +178,7 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
       {
         headers: {
           // Authorization token and specifying content type as plain text
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
           "Content-type": "text/plain",
         },
       }
@@ -216,7 +216,7 @@ export const getCellEditHistory = async (cellId, jobId, activityId) => {
         },
         headers: {
           // Include the authorization token in the request headers
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       }
     );
@@ -245,7 +245,7 @@ export const SaveTransaction = async (requestBody) => {
       {
         headers: {
           // Authorization token and specify the content type to accept JSON responses
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
           Accept: "application/json",
         },
       }
@@ -273,7 +273,7 @@ export const getFormInfoByFormName = async (formName) => {
     const response = await axios.get(url, {
       headers: {
         // Include the authorization token in the request headers
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
     // Return the form information data

@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 import CloseIcon from "@mui/icons-material/Close";
 import {
@@ -7,27 +7,26 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Modal
+  Modal,
 } from "@mui/material";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
-import { getPendingJobInfoforLogbook } from './SelfJobCreationAPI';
-import DocumentScannerIcon from '@mui/icons-material/DocumentScanner';
-import BarcodeIcon from '@mui/icons-material/QrCode2';
-
+import { getPendingJobInfoforLogbook } from "./SelfJobCreationAPI";
+import DocumentScannerIcon from "@mui/icons-material/DocumentScanner";
+import BarcodeIcon from "@mui/icons-material/QrCode2";
 
 const style = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    // width: 400,
-    bgcolor: "background.paper",
-    boxShadow: 24,
-    // p: 4,
-    borderRadius: "10px",
-    maxWidth:600,
-    maxHeight:900
-  };
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  // width: 400,
+  bgcolor: "background.paper",
+  boxShadow: 24,
+  // p: 4,
+  borderRadius: "10px",
+  maxWidth: 600,
+  maxHeight: 900,
+};
 export default function MultipleLogbookModal({
   openMultipleLogbookModal,
   setOpenMultipleLogbookModal,
@@ -38,10 +37,10 @@ export default function MultipleLogbookModal({
   setSelectedLogbook,
   // allActiveFormsMap,
   setPendingJobDetailsForSelectedAsset,
-  setOpenPendingJobDlg
+  setOpenPendingJobDlg,
 }) {
   // const env_userId=process.env.REACT_APP_USERID;
-  
+
   /**
    * Handles the closing of the multiple logbook modal dialog.
    * If the closing is due to user interaction and not just a backdrop click,
@@ -49,51 +48,50 @@ export default function MultipleLogbookModal({
    * @param {Object} event - The event object
    * @param {String} reason - The reason why the modal was closed
    */
-    const handleDialogClose = (event, reason) => {
-        if (reason !== "backdropClick") {
-            setOpenMultipleLogbookModal(false);
-            setSelectedLogbook('')
-        //   handleReset()
-        }
-      };
-
-/**
- * Handles the logbook selection change event in the multiple logbook modal dialog.
- * Sets the selected logbook state with the selected logbook, fetches the
- * pending job details for the selected logbook from the API and updates the
- * pending job details state. If there is a pending job for the selected
- * logbook, it opens the pending job dialog. If there is no pending job for the
- * selected logbook, it updates the current logbook information state.
- * @param {Object} e - The event object
- */
-      const handleLogbookChange=async(e)=>
-      {
-// console.log('handleLogbookChange() called')
-        setSelectedLogbook(e.target.value)
-        const key=e.target.value
-        // const formDetails=allActiveFormsMap.get(key)
-        const formDetails=e.target.value
-// console.log('formDetails',formDetails)
-        if(formDetails)
-        {
-          //Check for any pending job exists for this logbook or not ! 
-
-          setCurrentLogbookInfo(formDetails);
-
-          // const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
-    const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber)
-// console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
-    if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
-    {
-// console.log("Pending Form Details : ",pendingLogBookFormDetails)
-      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
-      setOpenPendingJobDlg(true)
-      return;
-
+  const handleDialogClose = (event, reason) => {
+    if (reason !== "backdropClick") {
+      setOpenMultipleLogbookModal(false);
+      setSelectedLogbook("");
+      //   handleReset()
     }
+  };
 
-        }
+  /**
+   * Handles the logbook selection change event in the multiple logbook modal dialog.
+   * Sets the selected logbook state with the selected logbook, fetches the
+   * pending job details for the selected logbook from the API and updates the
+   * pending job details state. If there is a pending job for the selected
+   * logbook, it opens the pending job dialog. If there is no pending job for the
+   * selected logbook, it updates the current logbook information state.
+   * @param {Object} e - The event object
+   */
+  const handleLogbookChange = async (e) => {
+    // console.log('handleLogbookChange() called')
+    setSelectedLogbook(e.target.value);
+    const key = e.target.value;
+    // const formDetails=allActiveFormsMap.get(key)
+    const formDetails = e.target.value;
+    // console.log('formDetails',formDetails)
+    if (formDetails) {
+      //Check for any pending job exists for this logbook or not !
+
+      setCurrentLogbookInfo(formDetails);
+
+      // const currentUser=decryptTokenId(localStorage.getItem(env_userId))
+      const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
+        formDetails.formName,
+        formDetails.formID,
+        formDetails.versionNumber
+      );
+      // console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
+      if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
+        // console.log("Pending Form Details : ",pendingLogBookFormDetails)
+        setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
+        setOpenPendingJobDlg(true);
+        return;
       }
+    }
+  };
 
   return (
     <div>
@@ -131,21 +129,21 @@ export default function MultipleLogbookModal({
               <CloseIcon />
             </IconButton>
             <DialogTitle
-  sx={{
-    fontWeight: "bold",
-    textAlign: "left",
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-  }}
-  id="customized-dialog-title"
->
-  <Chip
-    color="info"
-    label="Multiple logbooks found for scanned asset :"
-    icon={<i className="pi pi-book"></i>} // Adding the icon inside the Chip
-  />
-</DialogTitle>
+              sx={{
+                fontWeight: "bold",
+                textAlign: "left",
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+              id="customized-dialog-title"
+            >
+              <Chip
+                color="info"
+                label="Multiple logbooks found for scanned asset :"
+                icon={<i className="pi pi-book"></i>} // Adding the icon inside the Chip
+              />
+            </DialogTitle>
             {/* <br/> */}
             <DialogContent>
               {/* <FormControl >
@@ -166,9 +164,12 @@ export default function MultipleLogbookModal({
                 </Select>
               </FormControl> */}
               <PrimeReactDropdown
-              value={selectedLogbook} onChange={(e) => handleLogbookChange(e)} 
-              placeholder="Select Logbook" filter optionLabel="formName" options={multipleLogbooksDropdown}
-              
+                value={selectedLogbook}
+                onChange={(e) => handleLogbookChange(e)}
+                placeholder="Select Logbook"
+                filter
+                optionLabel="formName"
+                options={multipleLogbooksDropdown}
               />
 
               {/* {selectedLogbook} */}
@@ -179,7 +180,3 @@ export default function MultipleLogbookModal({
     </div>
   );
 }
-
- 
-
-

@@ -1604,12 +1604,12 @@ const handleChangeRowsPerPageRemarksTable = (
 const getTenantID = () => {
   const env_tenant = process.env.REACT_APP_TENANTID;
   console.log("Tenant Varaible from env : ", env_tenant);
-  const encryptedTenant = sessionStorage.getItem(env_tenant);
+  const encryptedTenant = localStorage.getItem(env_tenant);
   const tenant = decryptTokenId(encryptedTenant);
   console.log("Current Tenant ID : ", tenant);
 
   const userId = decryptTokenId(
-    sessionStorage.getItem(process.env.REACT_APP_USERID)
+    localStorage.getItem(process.env.REACT_APP_USERID)
   );
   console.log("userId", userId);
   return { tenant, userId };

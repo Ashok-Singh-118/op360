@@ -24,7 +24,7 @@
 //             //=================FROM CONTEXT================//
 //             //  data = data.filter(job => job.Assigner === 'somnath.deshmukh@greenwave.co.in');
 //             data = data.filter(
-//               (job) => job.Assigner === sessionStorage.getItem("username")
+//               (job) => job.Assigner === localStorage.getItem("username")
 //             );
 
 //             setJobs(data);
@@ -170,14 +170,10 @@
 //     </div>
 //   );
 // }
-import React from 'react'
+import React from "react";
 
 function OnDemandJobAssignHome() {
-  return (
-    <div>
-      
-    </div>
-  )
+  return <div></div>;
 }
 
-export default OnDemandJobAssignHome
+export default OnDemandJobAssignHome;

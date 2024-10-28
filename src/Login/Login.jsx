@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
-import loginVideo from "./loginVideo.mp4"
+import loginVideo from "./loginVideo.mp4";
 import {
   Button,
   Container,
@@ -96,12 +96,12 @@ function Login() {
   // useEffect runs when the component mounts, checking for tenant ID and session data
   useEffect(() => {
     // check If the session storage has a password, decrypt it to pre-fill username and password fields of the login form
-    if (sessionStorage.getItem(process.env.REACT_APP_PASSWORD)) {
+    if (localStorage.getItem(process.env.REACT_APP_PASSWORD)) {
       setUsername(
-        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID))
+        decryptTokenId(localStorage.getItem(process.env.REACT_APP_USERID))
       ); // setting the username
       setPassword(
-        decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_PASSWORD))
+        decryptTokenId(localStorage.getItem(process.env.REACT_APP_PASSWORD))
       ); //setting the password
     }
   }, [location.search]); // Only re-run the effect when the search string changes
@@ -129,7 +129,7 @@ function Login() {
       return;
     }
     setLoading(true); // Show loading spinner
-    sessionStorage.clear(); // Clear previous session data
+    localStorage.clear(); // Clear previous session data
     const loggedIn = await login(username, password, tenantId); // Call login API
     let token = "";
 
@@ -138,12 +138,12 @@ function Login() {
       setLoggedInUser(loggedIn);
 
       if (
-        sessionStorage.getItem("token") !== null &&
-        sessionStorage.getItem("token") !== ""
+        localStorage.getItem("token") !== null &&
+        localStorage.getItem("token") !== ""
       ) {
         //check if the token is not empty
 
-        token = sessionStorage.getItem("token"); // Get the session token
+        token = localStorage.getItem("token"); // Get the session token
 
         // Check if the password is expired or if this is the user's first login
         const today = new Date();
@@ -184,7 +184,7 @@ function Login() {
       // Check if the token is available after a short delay
       const startTime = Date.now();
       while (token === null && Date.now() - startTime < 2000) {
-        token = sessionStorage.getItem("token");
+        token = localStorage.getItem("token");
       }
 
       if (!token) {
@@ -304,7 +304,7 @@ function Login() {
             left: "50%", // Moves the box halfway across the screen
             transform: "translate(-50%, -50%)", // Centers the box perfectly
             width: isMobile ? "90%" : "55rem", // Sets the width based on whether it's on mobile or not
-            borderRadius:3,
+            borderRadius: 3,
           }}
         >
           {/* A grid layout to arrange items horizontally */}
@@ -313,7 +313,6 @@ function Login() {
             sx={{
               background: "#f9f9fb", // Sets the background color to white
               boxShadow: 2, // Adds a shadow around the grid
-             
             }}
             spacing={0} // No space between grid items
           >
@@ -422,40 +421,38 @@ function Login() {
             {/* Second half of the grid - an image shown only on non-mobile screens */}
             {!isMobile && (
               <Grid item xs={6}>
-              <div
-  style={{
-    position: "relative",
-    width: "100%",
-    height: "100%",
-    borderLeft: "1px solid #d6d6d6", // Adds a border on the left
-    borderBottom:"1px solid #f9f9fb"
-  }}
->
-  <video
-    autoPlay
-    loop
-    muted
-    
-      style={{
-        // backgroundImage: `url(${h})`, // Background image
-        backgroundSize: "cover", // Image covers the entire space
-        backgroundPosition: "center", // Image is centered
-        width: "100%", // Takes full width of the container
-        height: "100%", // Takes full height of the container
-        borderLeft: "1px solid #d6d6d6", // Adds a border on the left
-        pointerEvents:"none",
-      // width: "100%",
-      // height: "100%",
-      objectFit: "cover", // Ensures the video covers the entire container
-      // zIndex: -1, // Places the video behind any other content
-    }}
-  >
-    <source src={loginVideo} type="video/mp4" />
-    {/* Your browser does not support the video tag. */}
-  </video>
-  {/* Additional content can be placed here */}
-</div>
-
+                <div
+                  style={{
+                    position: "relative",
+                    width: "100%",
+                    height: "100%",
+                    borderLeft: "1px solid #d6d6d6", // Adds a border on the left
+                    borderBottom: "1px solid #f9f9fb",
+                  }}
+                >
+                  <video
+                    autoPlay
+                    loop
+                    muted
+                    style={{
+                      // backgroundImage: `url(${h})`, // Background image
+                      backgroundSize: "cover", // Image covers the entire space
+                      backgroundPosition: "center", // Image is centered
+                      width: "100%", // Takes full width of the container
+                      height: "100%", // Takes full height of the container
+                      borderLeft: "1px solid #d6d6d6", // Adds a border on the left
+                      pointerEvents: "none",
+                      // width: "100%",
+                      // height: "100%",
+                      objectFit: "cover", // Ensures the video covers the entire container
+                      // zIndex: -1, // Places the video behind any other content
+                    }}
+                  >
+                    <source src={loginVideo} type="video/mp4" />
+                    {/* Your browser does not support the video tag. */}
+                  </video>
+                  {/* Additional content can be placed here */}
+                </div>
               </Grid>
             )}
           </Grid>

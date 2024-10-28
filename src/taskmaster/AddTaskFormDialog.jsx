@@ -145,7 +145,7 @@ export default function AddTaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -161,7 +161,7 @@ export default function AddTaskFormDialog(props) {
           "http://localhost:8088/api/logbookbyasset/" +
             selectedNode.id +
             "/" +
-            decryptTokenId(sessionStorage.getItem("tenantId")),
+            decryptTokenId(localStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())
@@ -197,7 +197,7 @@ export default function AddTaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -207,7 +207,7 @@ export default function AddTaskFormDialog(props) {
           "http://localhost:8088/api/assetGroups/" +
             assetGroup.groupId +
             "/" +
-            decryptTokenId(sessionStorage.getItem("tenantId")),
+            decryptTokenId(localStorage.getItem("tenantId")),
           options
         )
           .then((resp) => resp.json())
@@ -283,9 +283,9 @@ export default function AddTaskFormDialog(props) {
       userDeptsList: selectedDepartmentList,
       assetGroup: assetGroup.groupName,
       status: "Not Ready",
-      creator: decryptTokenId(sessionStorage.getItem("username")), // Assign the creator property from context
+      creator: decryptTokenId(localStorage.getItem("username")), // Assign the creator property from context
       creationTime: creationTime,
-      tenantId: decryptTokenId(sessionStorage.getItem("tenantId")),
+      tenantId: decryptTokenId(localStorage.getItem("tenantId")),
     };
 
     setTask(task);
@@ -375,7 +375,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(task),
     };
@@ -503,7 +503,7 @@ export default function AddTaskFormDialog(props) {
     activity.groups = groups;
     activity.department = department;
 
-    activity.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+    activity.tenantId = decryptTokenId(localStorage.getItem("tenantId"));
 
     const validation = validateActivity(activity);
 
@@ -529,7 +529,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -624,7 +624,7 @@ export default function AddTaskFormDialog(props) {
       //method: "GET",                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       // body: JSON.stringify(activity),
     };
@@ -705,7 +705,7 @@ export default function AddTaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(connections),
       };
@@ -751,7 +751,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(nodes),
     };
@@ -812,7 +812,7 @@ export default function AddTaskFormDialog(props) {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       };
 
@@ -921,7 +921,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(activity),
     };
@@ -952,7 +952,7 @@ export default function AddTaskFormDialog(props) {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
 
@@ -1004,7 +1004,7 @@ export default function AddTaskFormDialog(props) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify(activityConnections),
       };
@@ -1418,7 +1418,7 @@ export default function AddTaskFormDialog(props) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(activityDetails),
     };
@@ -1630,7 +1630,7 @@ export default function AddTaskFormDialog(props) {
       method: "GET",
       headers: {
         accept: "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     };
     try {

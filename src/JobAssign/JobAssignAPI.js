@@ -1,5 +1,5 @@
 import axios from "axios";
-import { decryptTokenId } from '../helper/AuthService'
+import { decryptTokenId } from "../helper/AuthService";
 
 // const username = "user123";
 // const password = "pass123";
@@ -12,21 +12,19 @@ import { decryptTokenId } from '../helper/AuthService'
  * The decrypted tenant ID is then returned
  * @returns {string} The decrypted tenant ID
  */
-const getTenantID=()=>
-  {
-    const env_tenant=process.env.REACT_APP_TENANTID;
-// console.log('Tenant Varaible from env : ',env_tenant)
-    const encryptedTenant= sessionStorage.getItem(env_tenant);
-    const tenant= decryptTokenId(encryptedTenant)
-// console.log('Current Tenant ID : ',tenant)
-    return tenant;
-  }
+const getTenantID = () => {
+  const env_tenant = process.env.REACT_APP_TENANTID;
+  // console.log('Tenant Varaible from env : ',env_tenant)
+  const encryptedTenant = localStorage.getItem(env_tenant);
+  const tenant = decryptTokenId(encryptedTenant);
+  // console.log('Current Tenant ID : ',tenant)
+  return tenant;
+};
 
 // const tenantId=getTenantID();
 
- const JOB_API=process.env.REACT_APP_JOBAPI //* getting the port from where the endpoints of API will be processed
- const MAIL_API=process.env.REACT_APP_MAILAPI
-
+const JOB_API = process.env.REACT_APP_JOBAPI; //* getting the port from where the endpoints of API will be processed
+const MAIL_API = process.env.REACT_APP_MAILAPI;
 
 /**
  * This function makes a GET request to the job assign API to retrieve the list of group IDs
@@ -35,22 +33,21 @@ const getTenantID=()=>
  * The response data is then returned
  * @returns {Array} The list of group IDs
  */
-export const getAllGroupId= async () => {
+export const getAllGroupId = async () => {
   try {
-    const tenantId=getTenantID();
+    const tenantId = getTenantID();
     const response = await axios.get(`${JOB_API}/jobassign/tags/${tenantId}`, {
       headers: {
         ////Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
-    if(response.data)
-    {
-// console.log("Current response for Group ID : ",response.data)
-    return response.data;
+    if (response.data) {
+      // console.log("Current response for Group ID : ",response.data)
+      return response.data;
     }
   } catch (error) {
-// console.error("Error fetching  GroupID List :", error);
+    // console.error("Error fetching  GroupID List :", error);
     // return null;
   }
 };
@@ -69,30 +66,30 @@ export const getAllGroupId= async () => {
  */
 export const getPerformerAvailability = async (start, stop, userId) => {
   try {
-    const tenantId=getTenantID();
-// console.log('getPerformerAvailability()')
+    const tenantId = getTenantID();
+    // console.log('getPerformerAvailability()')
     const response = await fetch(
       `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${userId}`,
       {
         method: "GET",
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
           "Content-Type": "application/json",
         },
       }
     );
-// console.log('Response : ',response)
-   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  const data = await response.json();
+    // console.log('Response : ',response)
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
     if (response.ok) {
-// console.log("Current response for Performer Availability : ", data);
+      // console.log("Current response for Performer Availability : ", data);
       return data;
     }
   } catch (error) {
-// console.error("Error fetching Performer Availability List", error);
+    // console.error("Error fetching Performer Availability List", error);
     // return null;
   }
 };
@@ -107,38 +104,33 @@ export const getPerformerAvailability = async (start, stop, userId) => {
  */
 export const getAssetAvailability = async (start, stop, assetId) => {
   try {
-// console.log('getPerformerAvailability()')
-    const tenantId=getTenantID();
+    // console.log('getPerformerAvailability()')
+    const tenantId = getTenantID();
     const response = await fetch(
       `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${assetId}`,
       {
         method: "GET",
         headers: {
           ////Authorization: "Basic " + encoded,
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
           "Content-Type": "application/json",
         },
       }
     );
-// console.log('Response : ',response)
-   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  const data = await response.json();
+    // console.log('Response : ',response)
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
     if (response.ok) {
-// console.log("Current response for Performer Availability : ", data);
+      // console.log("Current response for Performer Availability : ", data);
       return data;
     }
   } catch (error) {
-// console.error("Error fetching Performer Availability List", error);
+    // console.error("Error fetching Performer Availability List", error);
     // return null;
   }
 };
-
-
-
-
-
 
 /**
  * This function retrieves the list of events for a given user ID.
@@ -149,20 +141,22 @@ export const getAssetAvailability = async (start, stop, assetId) => {
  */
 export const getAllCalendarAssignedEvents = async (userId) => {
   try {
-    const tenantId=getTenantID();
-    const response = await axios.get(`${JOB_API}/jobassign/events/${tenantId}?userId=${userId}`, {
-      headers: {
-        //Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
-      },
-    });
-    if(response.data)
-    {
-// console.log("Current response for Calendar Events  : ",response.data)
-    return response.data;
+    const tenantId = getTenantID();
+    const response = await axios.get(
+      `${JOB_API}/jobassign/events/${tenantId}?userId=${userId}`,
+      {
+        headers: {
+          //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+    if (response.data) {
+      // console.log("Current response for Calendar Events  : ",response.data)
+      return response.data;
     }
   } catch (error) {
-// console.error("Error fetching Calendar Events:", error);
+    // console.error("Error fetching Calendar Events:", error);
     // return null;
   }
 };
@@ -177,28 +171,30 @@ export const getAllCalendarAssignedEvents = async (userId) => {
  * @param {string} jobId The ID of the job
  * @returns {Object} The job details for the given event
  */
-export const getOnEventClickJob = async (start,stop,jobname,jobId) => {//taskname will later be converted to jobname
+export const getOnEventClickJob = async (start, stop, jobname, jobId) => {
+  //taskname will later be converted to jobname
   try {
-// console.log('getOnEventClickJob() called ')
-    const tenantId=getTenantID();
-    const response = await axios.get(`${JOB_API}/jobassign/jobdetails/${tenantId}`, {
-      headers: {
-        //Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
-      },
-      params: { start: start, stop: stop,jobname:jobname,jobId:jobId }
-    });
-    if(response.data)
-    {
-// console.log("Current response for Calendar Click Job  : ",response.data)
-    return response.data;
+    // console.log('getOnEventClickJob() called ')
+    const tenantId = getTenantID();
+    const response = await axios.get(
+      `${JOB_API}/jobassign/jobdetails/${tenantId}`,
+      {
+        headers: {
+          //Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        params: { start: start, stop: stop, jobname: jobname, jobId: jobId },
+      }
+    );
+    if (response.data) {
+      // console.log("Current response for Calendar Click Job  : ",response.data)
+      return response.data;
     }
   } catch (error) {
-// console.error("Error fetching Calendar JobDetails:", error);
-     return null;
+    // console.error("Error fetching Calendar JobDetails:", error);
+    return null;
   }
 };
-
 
 /**
  * Deletes the job details for the given job.
@@ -208,27 +204,28 @@ export const getOnEventClickJob = async (start,stop,jobname,jobId) => {//tasknam
  * @returns {boolean} True if the job details are deleted successfully, False otherwise
  */
 export const deleteJobDetails = async (job) => {
-// console.log("Job Details to Detete: ",job)
+  // console.log("Job Details to Detete: ",job)
   try {
-    const tenantId=getTenantID();
-    const response = await axios.delete(`${JOB_API}/jobassign/deletejobs/${tenantId}`, 
-    
+    const tenantId = getTenantID();
+    const response = await axios.delete(
+      `${JOB_API}/jobassign/deletejobs/${tenantId}`,
+
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         data: job,
       }
     );
-// console.log('Current Response for delete : ',response)
+    // console.log('Current Response for delete : ',response)
     if (response.status === 200) {
       return true;
     } else {
       return false;
     }
   } catch (error) {
-// console.error("Error occurred while deleting job details:", error);
+    // console.error("Error occurred while deleting job details:", error);
     return false;
   }
 };
@@ -239,29 +236,27 @@ export const deleteJobDetails = async (job) => {
  * The response data is then returned.
  * @returns {Object} The list of all job details for the given tenant
  */
-export const geAllJobsByTenant = async () => {//taskname will later be converted to jobname
+export const geAllJobsByTenant = async () => {
+  //taskname will later be converted to jobname
   try {
-// console.log('getOnEventClickJob() called ')
-    const tenantId=getTenantID();
+    // console.log('getOnEventClickJob() called ')
+    const tenantId = getTenantID();
     const response = await axios.get(`${JOB_API}/jobs/allJobs/${tenantId}`, {
       headers: {
         //Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       // params: { start: start, stop: stop,jobname:jobname }
     });
-    if(response.data)
-    {
-// console.log("Current response for All Jobs  : ",response.data)
-    return response.data;
+    if (response.data) {
+      // console.log("Current response for All Jobs  : ",response.data)
+      return response.data;
     }
   } catch (error) {
-// console.error("Error fetching All JobDetails:", error);
-     return null;
+    // console.error("Error fetching All JobDetails:", error);
+    return null;
   }
 };
-
-
 
 /**
  * Sends email notifications using the provided mail properties.
@@ -271,16 +266,17 @@ export const geAllJobsByTenant = async () => {//taskname will later be converted
  * @returns {Object} The response object if the email is sent successfully, null otherwise
  */
 export const sendEmail = async (mailProperties) => {
-// console.log("sendEmail: ",mailProperties)
+  // console.log("sendEmail: ",mailProperties)
   try {
-    const tenantId=getTenantID();
-// console.log(" Stringified Mail  : ",JSON.stringify(mailProperties))
-    const response = await axios.post(`${MAIL_API}/mail/notifications`, 
+    const tenantId = getTenantID();
+    // console.log(" Stringified Mail  : ",JSON.stringify(mailProperties))
+    const response = await axios.post(
+      `${MAIL_API}/mail/notifications`,
       mailProperties,
       {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-          "Content-Type": "application/json"
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
         },
       }
     );
@@ -291,11 +287,7 @@ export const sendEmail = async (mailProperties) => {
       return null;
     }
   } catch (error) {
-// console.error("Error occurred while sending mail : ", error);
+    // console.error("Error occurred while sending mail : ", error);
     return false;
   }
 };
-
-
-
-

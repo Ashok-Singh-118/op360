@@ -15,8 +15,8 @@ const REACT_APP_USERMODULE = process.env.REACT_APP_USERMODULE; // User module en
 export async function getLast10JobDetails(userlist) {
   try {
     // Get the tenant ID from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+
     // Decrypt the tenant ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
 
@@ -27,7 +27,7 @@ export async function getLast10JobDetails(userlist) {
         // Set the headers for the request
         headers: {
           "Content-Type": "application/json", // Set the content type to JSON
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
@@ -44,8 +44,8 @@ export async function getLast10JobDetails(userlist) {
 export async function getPerformerStats(userlist) {
   try {
     // Get the tenant ID from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+
     // Decrypt the tenant ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
 
@@ -56,7 +56,7 @@ export async function getPerformerStats(userlist) {
         // Set the headers for the request
         headers: {
           "Content-Type": "application/json", // Set the content type to JSON
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
@@ -73,23 +73,22 @@ export async function getPerformerStats(userlist) {
 export async function fetchJobs(userlist) {
   try {
     // Get the tenant ID from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+
     // Get the user ID from session storage
-    const user = sessionStorage.getItem(REACT_APP_USERID);
-    
+    const user = localStorage.getItem(REACT_APP_USERID);
+
     // Decrypt the tenant ID and user ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
 
-    
     // Make a GET request to the job API to retrieve the jobs
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/${tenantid}/${userlist}`,
       {
         // Set the headers for the request
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
           "Content-Type": "application/json", // Set the content type to JSON
         },
       }
@@ -106,13 +105,12 @@ export async function fetchJobs(userlist) {
 // Export an async function to update a job and activity
 export async function updateJobAndActivity(job) {
   try {
-    
     // Get the tenant ID from session storage
-    const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-    
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+
     // Get the user ID from session storage
-    const user = sessionStorage.getItem(REACT_APP_USERID);
-    
+    const user = localStorage.getItem(REACT_APP_USERID);
+
     // Decrypt the tenant ID and user ID using the decryptTokenId function
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
@@ -125,12 +123,11 @@ export async function updateJobAndActivity(job) {
         // Set the headers for the request
         headers: {
           "Content-Type": "application/json", // Set the content type to JSON
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
 
-    
     // Return the response
     return response;
   } catch (error) {
@@ -150,7 +147,7 @@ export async function updateActivityStatus(job) {
         // Set the headers for the request
         headers: {
           "Content-Type": "application/json", // Set the content type to JSON
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );
@@ -172,7 +169,7 @@ export async function getJobDetailsBasedOnJobId(jobid, tenantid) {
       {
         // Set the headers for the request
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
           "Content-Type": "application/json", // Set the content type to JSON
         },
       }
@@ -189,8 +186,8 @@ export async function getJobDetailsBasedOnJobId(jobid, tenantid) {
 // Export an async function to update enforced activities details
 export async function updateEnforcedActivitiesDetails() {
   // Get the tenant ID from session storage
-  const tenant = sessionStorage.getItem(REACT_APP_TENANTID);
-  
+  const tenant = localStorage.getItem(REACT_APP_TENANTID);
+
   // Decrypt the tenant ID using the decryptTokenId function
   const tenantid = decryptTokenId(tenant);
 
@@ -203,7 +200,7 @@ export async function updateEnforcedActivitiesDetails() {
         // Set the headers for the request
         headers: {
           "Content-Type": "application/json", // Set the content type to JSON
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Set the authorization token
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
         },
       }
     );

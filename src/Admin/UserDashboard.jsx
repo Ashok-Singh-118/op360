@@ -262,7 +262,7 @@ export default function UserDashboard(props) {
       submitUser.group = selectedGroups;
 
       //=================Tenant is fetched from session storage=============//
-      submitUser.tenantId = decryptTokenId(sessionStorage.getItem("tenantId"));
+      submitUser.tenantId = decryptTokenId(localStorage.getItem("tenantId"));
 
       props.handleUpdateUser(submitUser);
     },

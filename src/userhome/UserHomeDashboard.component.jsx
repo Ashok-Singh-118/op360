@@ -15,7 +15,11 @@ import { Toast } from "primereact/toast";
 import { Message } from "primereact/message";
 import { useNavigate } from "react-router-dom";
 import { decryptTokenId } from "../helper/AuthService";
-import { changeUserPassword, checkOldPassword, getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
+import {
+  changeUserPassword,
+  checkOldPassword,
+  getUserDetailsByUserID,
+} from "../UserModuleUpdated/UsermoduleApi";
 import { createUser } from "../UserModuleUpdated/helper";
 import { FloatLabel } from "primereact/floatlabel";
 
@@ -26,16 +30,16 @@ export default function UserHomeDashboard() {
   // let [password, setPassword] = useState("");
   const toast = useRef(null);
 
-  // const [userId, setUserId] = useState(sessionStorage.getItem("username"));
+  // const [userId, setUserId] = useState(localStorage.getItem("username"));
   const [value, setValue] = useState(0);
 
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   // const REACT_APP_USERMODULE=process.env.REACT_APP_USERMODULE
   const env_userId = process.env.REACT_APP_USERID;
   // const env_tenantId = process.env.REACT_APP_TENANTID;
-  const user = sessionStorage.getItem(env_userId);
+  const user = localStorage.getItem(env_userId);
   const current_Admin = decryptTokenId(user);
 
   const handleChange = (event, newValue) => {
@@ -43,28 +47,24 @@ export default function UserHomeDashboard() {
   };
 
   const navigate = useNavigate();
-  const getCurrentUser=()=>
-    {
-  
-    
-  
+  const getCurrentUser = () => {
     const env_userId = process.env.REACT_APP_USERID;
-    
-    const user = sessionStorage.getItem(env_userId);
+
+    const user = localStorage.getItem(env_userId);
     const current_Admin = decryptTokenId(user);
     return current_Admin;
-    }
+  };
 
   // useEffect(() => {
-  //   // setCurrentUser({ userId: sessionStorage.getItem("username") });
+  //   // setCurrentUser({ userId: localStorage.getItem("username") });
 
   //   //================GET USER ID FROM SESSION STORAGE THEN PASS IT===================//
 
   //   let userID = '';
 
-  //   if (sessionStorage) {
+  //   if (localStorage) {
 
-  //     userID = decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_USERID));
+  //     userID = decryptTokenId(localStorage.getItem(process.env.REACT_APP_USERID));
 
   //     setUserId(userID);
 
@@ -75,12 +75,12 @@ export default function UserHomeDashboard() {
   //       method: "GET",
   //       headers: {
   //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //         Authorization: `Bearer ${localStorage.getItem("token")}`,
   //       },
   //     };
 
   //     await fetch(
-  //       `${REACT_APP_USERMODULE}/usermodule/userbyuseridandtenantid/`+userID+"/"+decryptTokenId(sessionStorage.getItem(process.env.REACT_APP_TENANTID)),
+  //       `${REACT_APP_USERMODULE}/usermodule/userbyuseridandtenantid/`+userID+"/"+decryptTokenId(localStorage.getItem(process.env.REACT_APP_TENANTID)),
   //       options
   //     )
   //       .then((resp) => resp.json())
@@ -108,7 +108,7 @@ export default function UserHomeDashboard() {
   //     method: "GET",
   //     headers: {
   //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       Authorization: `Bearer ${localStorage.getItem("token")}`,
   //     },
   //   };
 
@@ -154,7 +154,7 @@ export default function UserHomeDashboard() {
   //       method: "GET",
   //       headers: {
   //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //         Authorization: `Bearer ${localStorage.getItem("token")}`,
   //       },
   //     };
 
@@ -196,7 +196,7 @@ export default function UserHomeDashboard() {
   //     method: "GET",
   //     headers: {
   //       "Content-Type": "application/json",
-  //       Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  //       Authorization: `Bearer ${localStorage.getItem("token")}`,
   //     },
   //   };
   //   const oldPassword = document.getElementById("oldPassword").value; // Ensure you have an input with id 'oldPassword'
@@ -274,67 +274,54 @@ export default function UserHomeDashboard() {
   //   console.log("Updated", newPassword); // Log after state has been updated
   // }, [newPassword]);
 
-
-  useEffect(()=>
-  {
-    console.log("UseEffect() called for UserHomeDashboard  ")
+  useEffect(() => {
+    console.log("UseEffect() called for UserHomeDashboard  ");
     fetchUserDetails();
-    
+  }, []);
 
-  },[])
-
-  const fetchUserDetails= async()=>
-  {
-    const userData=await getUserDetailsByUserID(current_Admin);
-    console.log("User Details from API ",userData)
-    if(userData)
-    {
+  const fetchUserDetails = async () => {
+    const userData = await getUserDetailsByUserID(current_Admin);
+    console.log("User Details from API ", userData);
+    if (userData) {
       setCurrentUser(userData);
-      setContent(
-                  <UserDetails user={userData}  />
-                );
+      setContent(<UserDetails user={userData} />);
     }
-   
-  }
+  };
 
-  const handleChangePassword=async()=>
-  {
+  const handleChangePassword = async () => {
     console.log("handleChangePassword() called ");
-    console.log("Old Password : ",oldPassword)
-    const isOldPasswordVerified= await checkOldPassword(oldPassword);
-    console.log("isOldPasswordVerified",isOldPasswordVerified);
-    if(isOldPasswordVerified)
-    {
-      console.log("Old Password is verified now the new Password Change will get invoked")
-      if(newPassword!==confirmPassword)
-      {
+    console.log("Old Password : ", oldPassword);
+    const isOldPasswordVerified = await checkOldPassword(oldPassword);
+    console.log("isOldPasswordVerified", isOldPasswordVerified);
+    if (isOldPasswordVerified) {
+      console.log(
+        "Old Password is verified now the new Password Change will get invoked"
+      );
+      if (newPassword !== confirmPassword) {
         toast.current.show({
-                    severity: "error",
-                    summary: "Error",
-                    detail: "Please  enter the same password in both fields",
+          severity: "error",
+          summary: "Error",
+          detail: "Please  enter the same password in both fields",
 
-                    life: 3000,
-                  });
-      }
-      else
-      {
-        console.log("New Password and Confirm Password are same now the API call will get invoked")
-        const user=createUser(getCurrentUser(),"",newPassword);
-        const isPasswordChanged=changeUserPassword(user);
-        if(isPasswordChanged)
-        {
+          life: 3000,
+        });
+      } else {
+        console.log(
+          "New Password and Confirm Password are same now the API call will get invoked"
+        );
+        const user = createUser(getCurrentUser(), "", newPassword);
+        const isPasswordChanged = changeUserPassword(user);
+        if (isPasswordChanged) {
           toast.current.show({
-                        severity: "success",
-                        summary: "Success",
-                        detail: "Password updated successfully",
-                        life: 3000,
-                      });
-            setConfirmPassword('')
-            setNewPassword('')
-            setOldPassword('')
-        }
-        else
-        {
+            severity: "success",
+            summary: "Success",
+            detail: "Password updated successfully",
+            life: 3000,
+          });
+          setConfirmPassword("");
+          setNewPassword("");
+          setOldPassword("");
+        } else {
           toast.current.show({
             severity: "error",
             summary: "Error",
@@ -344,9 +331,7 @@ export default function UserHomeDashboard() {
           });
         }
       }
-    }
-    else
-    {
+    } else {
       toast.current.show({
         severity: "error",
         summary: "Error",
@@ -355,9 +340,7 @@ export default function UserHomeDashboard() {
         life: 3000,
       });
     }
-
-
-  }
+  };
 
   const renderChangePassword = () => {
     return (
@@ -470,12 +453,12 @@ export default function UserHomeDashboard() {
               }}
             /> */}
 
-            {/* {oldPassword ? null : (
+        {/* {oldPassword ? null : (
               <Message severity="error" text="Old password is required" />
             )} */}
-          {/* </div> */}
+        {/* </div> */}
 
-          {/* <div className="flex flex-wrap align-items-center mb-3 gap-2">
+        {/* <div className="flex flex-wrap align-items-center mb-3 gap-2">
             <label htmlFor="new password" className="p-sr-only">
               New Password
             </label>
@@ -495,12 +478,12 @@ export default function UserHomeDashboard() {
               value={newPassword}
             /> */}
 
-            {/* {newPassword ? null : (
+        {/* {newPassword ? null : (
               <Message severity="error" text="New password is required" />
             )} */}
-          {/* </div> */}
+        {/* </div> */}
 
-          {/* <div className="flex flex-wrap align-items-center mb-3 gap-2">
+        {/* <div className="flex flex-wrap align-items-center mb-3 gap-2">
             <label htmlFor="username" className="p-sr-only">
               Confirm Password
             </label>
@@ -519,71 +502,68 @@ export default function UserHomeDashboard() {
               value={confirmPassword}
             /> */}
 
-            {/* {confirmPassword ? null : (
+        {/* {confirmPassword ? null : (
               <Message severity="error" text="Confirm password is required" />
             )} */}
-          {/* </div> */}
+        {/* </div> */}
 
-          <FloatLabel>
-  <Password
-    id="oldPassword"
-    value={oldPassword}
-    feedback={false}  // Disable password strength feedback if not needed
-    invalid={oldPassword === ""}
-    onChange={(e) => setOldPassword(e.target.value)}
-    placeholder="Old Password"
-  />
-  <label htmlFor="oldPassword">Old Password</label>
-</FloatLabel>
+        <FloatLabel>
+          <Password
+            id="oldPassword"
+            value={oldPassword}
+            feedback={false} // Disable password strength feedback if not needed
+            invalid={oldPassword === ""}
+            onChange={(e) => setOldPassword(e.target.value)}
+            placeholder="Old Password"
+          />
+          <label htmlFor="oldPassword">Old Password</label>
+        </FloatLabel>
 
-<FloatLabel>
-  <Password
-    id="newPassword"
-    value={newPassword}
-    feedback={false}
-    invalid={newPassword === ""}
-    onChange={(e) => setNewPassword(e.target.value)}
-    placeholder="New Password"
-  />
-  <label htmlFor="newPassword">New Password</label>
-</FloatLabel>
+        <FloatLabel>
+          <Password
+            id="newPassword"
+            value={newPassword}
+            feedback={false}
+            invalid={newPassword === ""}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="New Password"
+          />
+          <label htmlFor="newPassword">New Password</label>
+        </FloatLabel>
 
-<FloatLabel>
-  <Password
-    id="confirmPassword"
-    value={confirmPassword}
-    feedback={false}
-    invalid={confirmPassword === ""}
-    onChange={(e) => setConfirmPassword(e.target.value)}
-    placeholder="Confirm Password"
-  />
-  <label htmlFor="confirmPassword">Confirm Password</label>
-</FloatLabel>
+        <FloatLabel>
+          <Password
+            id="confirmPassword"
+            value={confirmPassword}
+            feedback={false}
+            invalid={confirmPassword === ""}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Confirm Password"
+          />
+          <label htmlFor="confirmPassword">Confirm Password</label>
+        </FloatLabel>
 
+        <div className="flex flex-wrap align-items-center mb-3 gap-2">
+          <label htmlFor="bt" className="p-sr-only">
+            Submit
+          </label>
+          <Button
+            id="bt"
+            rounded
+            size="small"
+            icon="pi pi-lock"
+            severity="success"
+            placeholder="Confirm Password"
+            label="Change Password"
+            className="p-invalid mr-2"
+            onClick={handleChangePassword}
+          />
 
-
-          <div className="flex flex-wrap align-items-center mb-3 gap-2">
-            <label htmlFor="bt" className="p-sr-only">
-              Submit
-            </label>
-            <Button
-              id="bt"
-              rounded
-              size="small"
-              icon="pi pi-lock"
-              severity="success"
-              placeholder="Confirm Password"
-              label="Change Password"
-              className="p-invalid mr-2"
-              onClick={handleChangePassword}
-            />
-
-            {/* {newPassword !== confirmPassword ? null : (
+          {/* {newPassword !== confirmPassword ? null : (
               <Message severity="error" text="Passwords must match" />
             )} */}
-          </div>
         </div>
-    
+      </div>
     );
   };
 
@@ -593,7 +573,7 @@ export default function UserHomeDashboard() {
       <Container maxWidth="lg">
         <Card sx={{ padding: "0.8rem" }}>
           <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-          <Toast ref={toast} style={{ zIndex: "9999" }} />
+            <Toast ref={toast} style={{ zIndex: "9999" }} />
             <Tabs
               value={value}
               onChange={handleChange}

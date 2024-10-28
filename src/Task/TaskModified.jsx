@@ -717,7 +717,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         ? dbTaskDetails?.status
         : "Not Ready";
 
-    const user = sessionStorage.getItem("username");
+    const user = localStorage.getItem("username");
 
     let creator =
       dbTaskDetails?.creator !== "" ||
@@ -936,7 +936,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   };
 
   const getTenantID = () => {
-    const encryptedTenant = sessionStorage.getItem("tenantId");
+    const encryptedTenant = localStorage.getItem("tenantId");
     const tenant = decryptTokenId(encryptedTenant);
     console.log("Current Tenant ID : ", tenant);
     return tenant;
