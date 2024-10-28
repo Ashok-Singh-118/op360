@@ -340,10 +340,10 @@ const JobAssign = () => {
       calendarEvents.forEach((data) => {
 // console.log("Data: ", data);
         let currentDate = dayjs(data.start);
-        console.log(
-          "Current Date: ",
-          currentDate.format("YYYY-MM-DDTHH:mm:ss")
-        );
+        // console.log(
+        //   "Current Date: ",
+        //   currentDate.format("YYYY-MM-DDTHH:mm:ss")
+        // );
 // console.log("Current Month using dayjs() : ", currentDate.month()); // Note : Month count starts from 0
         if (
           currentDate.date() === selectedTime.date() &&// filtering the events time based on the current date,month and year
@@ -563,10 +563,10 @@ const JobAssign = () => {
       // }
       setFromdate(new Date(dayjs(dateselected.startStr)));
       // if(dateselected.startStr===dayjs().)
-      console.log(
-        "Is Current Date ? ",
-        dayjs().format("YYYY-MM-DD") === dateselected.startStr
-      );
+      // console.log(
+      //   "Is Current Date ? ",
+      //   dayjs().format("YYYY-MM-DD") === dateselected.startStr
+      // );
       if (dayjs().format("YYYY-MM-DD") === dateselected.startStr)
         setFromdate(new Date(dayjs().add(2, "minute")));//adding 2 minutes ahead of the current time because it will take sometime for the user to assign the job
       // calendarApi.addEvent({
