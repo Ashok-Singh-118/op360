@@ -754,10 +754,11 @@ export default function ApproveTable({
                                             {activity.performer?.length > 0
                                               ? deriveInitials(
                                                   activity.performer
-                                                )
+                                                )//function to derive initials
                                               : deriveInitials(
                                                   activity.groupOrDeptName
-                                                )}
+                                                )//function to derive initials
+                                                }
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
@@ -784,7 +785,8 @@ export default function ApproveTable({
                                               height: "35px",
                                             }}
                                           >
-                                            {deriveInitials(activity.approver)}
+                                            {deriveInitials(activity.approver)//function to derive initials
+                                            }
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
