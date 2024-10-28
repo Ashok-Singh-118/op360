@@ -75,13 +75,13 @@ const styles = {
   },
 };
 export default function ApproveTable({
-  rows,
-  filter,
-  setFilter,
-  isDisabled,
-  setDisabled,
-  renderTrigger,
-  setRenderTrigger,
+  rows,//prop to hold jobs
+  filter,//prop to filter jobs
+  setFilter,//prop to change filter value
+  isDisabled,//prop to hold the list of disabled jobs
+  setDisabled,//prop to change the list of disabled jobs
+  renderTrigger,//prop to call useEffect on change
+  setRenderTrigger,//prop to change render trigger
 }) {
   const [openRows, setOpenRows] = useState(Array(rows.length).fill(false));//State to  track which rows are open
   const [remarks, setRemarks] = useState(null);//State to hold remarks

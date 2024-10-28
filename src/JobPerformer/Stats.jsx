@@ -1,33 +1,25 @@
-import React, { useEffect } from "react"; // Import React and useEffect hook
-import JobPieChart from "./JobPiechart"; // Import JobPieChart component
-import HorizontalGraph from "./HorizontalGraph"; // Import HorizontalGraph component
 import {
   Avatar,
-  Button,
-  Grid,
-  Stack,
-  Tooltip,
-  Typography,
-  styled,
-  Paper,
-  Modal,
-  Box,
-  Chip,
   Badge,
-} from "@mui/material"; // Import Material UI components
-import {
+  Chip,
+  Grid,
+  Modal,
+  Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-} from "@mui/material"; // Import table components from Material UI
+  Tooltip,
+  Typography,
+  styled
+} from "@mui/material"; // Import Material UI components
 import { green, orange, red } from "@mui/material/colors"; // Import color utilities from Material UI
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined"; // Import warning icon
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"; // Import info icon
-import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined"; // Import cancel icon
-import { useState } from "react"; // Import useState hook
+import React, { useEffect, useState } from "react"; // Import React and useEffect hook
+import HorizontalGraph from "./HorizontalGraph"; // Import HorizontalGraph component
+import JobPieChart from "./JobPiechart"; // Import JobPieChart component
 
 // Styled Paper component with padding
 const PaddedPaper = styled(Paper)(({ theme }) => ({

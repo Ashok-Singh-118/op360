@@ -90,13 +90,13 @@ const styles = {
 };
 
 export default function ActivityReviewTable({
-  rows,
-  filter,
-  setFilter,
-  isDisabled,
-  setDisabled,
-  renderTrigger,
-  setRenderTrigger,
+  rows,//prop to hold jobs, whose activities are to be reviewed
+  filter,//prop to filter activities
+  setFilter,//prop to change filter
+  isDisabled,//prop to disable button for a few rows
+  setDisabled,//prop to change the list of disabled rows
+  renderTrigger,//prop to call useEffect on change
+  setRenderTrigger,//prop to change render trigger
 }) {
   const [remarks, setRemarks] = useState(null); //State to store remarks of a given activity
   const [openDialog, setOpenDialog] = useState(false); //State to open popup

@@ -67,17 +67,17 @@ import {
   updateJobAndActivity, // Function to update job and activity information in the backend
 } from "./JobPerformerAPI"; // API for job performer-related functions
 export default function ActivityDetailTable({
-  activityDetails,
-  filter,
-  setFilter,
-  setActivityDetails,
-  jobDetails,
-  isDisabled,
-  setDisabled,
-  uploadFileDisabled,
-  setUploadFileDisabled,
-  renderTrigger,
-  setRenderTrigger,
+  activityDetails,//prop to hold activity details
+  filter,//prop to filter activity details
+  setFilter,//prop to change filter
+  setActivityDetails,//prop to change activity details
+  jobDetails,//prop to hold job details
+  isDisabled,//prop to hold the row of disabled jobs
+  setDisabled,//prop to change the row of disabled jobs
+  uploadFileDisabled,//prop to hold the rows which has disabled upload file button
+  setUploadFileDisabled,//prop to change the rows which has disabled upload file button
+  renderTrigger,//prop to hold a property which will trigger re-render of useEffect
+  setRenderTrigger,//prop to change render trigger
 }) {
   const [fileContent, setFileContent] = useState(null);//State to store file content
   const [fileUrl, setFileUrl] = useState(null);//state to store file url
