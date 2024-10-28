@@ -415,6 +415,7 @@ export default function ApproveTable({
                             />
                           </MuiTooltip>
                         ) : row.jobStatus === "Rejected" ? (
+                          // display rejected using prime react icons
                           <MuiTooltip title="Rejected" placement="right">
                             <PrimeReactButton
                               icon="pi pi-times"
@@ -433,6 +434,7 @@ export default function ApproveTable({
                             />
                           </MuiTooltip>
                         ) : row.jobStatus === "Sent For Approval" ? (
+                          // Display sent for approval using prime react icon
                           <MuiTooltip
                             title="Sent For Approval"
                             placement="right"
@@ -454,6 +456,7 @@ export default function ApproveTable({
                             />
                           </MuiTooltip>
                         ) : row.jobStatus === "Started" ? (
+                          // Display started using prime react icon
                           <MuiTooltip title="Started" placement="right">
                             <PrimeReactButton
                               icon="pi pi-play"
@@ -472,6 +475,7 @@ export default function ApproveTable({
                             />
                           </MuiTooltip>
                         ) : row.jobStatus === "Review Started" ? (
+                          // Display review started using prime react icon
                           <MuiTooltip title="Review Started" placement="right">
                             <PrimeReactButton
                               icon="pi pi-file-check"
@@ -490,6 +494,7 @@ export default function ApproveTable({
                             />
                           </MuiTooltip>
                         ) : row.jobStatus === "Not Started" ? (
+                          // Display not started using prime react icon
                           <MuiTooltip title="Not Started" placement="right">
                             <PrimeReactButton
                               icon="pi pi-stopwatch"
