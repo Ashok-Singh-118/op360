@@ -1,10 +1,10 @@
 import axios from 'axios'
 import { decryptTokenId } from '../helper/AuthService';
 
-const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID
-const REACT_APP_USERID=process.env.REACT_APP_USERID
+const REACT_APP_TENANTID=process.env.REACT_APP_TENANTID//key of session storage stored in env
+const REACT_APP_USERID=process.env.REACT_APP_USERID//key of session storage stored in env
 
-const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI
+const REACT_APP_JOBAPI=process.env.REACT_APP_JOBAPI//key of local storage stored in env
 
 /**
  * 
