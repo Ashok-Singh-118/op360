@@ -14,7 +14,8 @@ import {
   Button, // Button component
   Chip, // Chip component for displaying tags
   Collapse, // Component for collapsible content
-  Badge as MuiBadge, // Badge component, renamed to avoid conflict
+  Badge as MuiBadge,
+  TextField, // Badge component, renamed to avoid conflict
   Tooltip, // Tooltip component for displaying additional info
   useMediaQuery, // Hook for handling responsive design
 } from "@mui/material";
@@ -43,7 +44,7 @@ import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // API call for fet
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // API call for jobs to review
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // API call for logbook reports
 import { getAllTaskByTenantId } from "../Task/TaskAPI"; // API call for tasks by tenant ID
-import { getCurrentUser  } from "../UserModuleUpdated/helper"; // Helper to get current user details
+import { getCurrentUser } from "../UserModuleUpdated/helper"; // Helper to get current user details
 import {
   getTenantID, // Function to get Tenant ID
   getUserDetailsByUserID, // Function to get user details by user ID
@@ -54,11 +55,11 @@ import {
   // getCurrentUser ,
   // getCurrentUser ,
   getMenuDetails, // Function to get menu details
-  getNotStartedJobsCount // Function to get count of not started jobs
+  getNotStartedJobsCount, // Function to get count of not started jobs
 } from "./MenubarAPI"; // Menubar API functions
 
 import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
-import GwLogo from './resources/gwlogo.png'; // Importing logo image
+import GwLogo from "./resources/gwlogo.png"; // Importing logo image
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -156,6 +157,7 @@ export default function MiniDrawer({ children }) {
   const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
   const [logbookReports, setLogbookReports] = React.useState(null); //state to hold all logbook reports of the current user
   const [allReportsLength, setAllReportsLength] = React.useState(0); //state to hold  the number of logbook reports of the current user
+  const [filter, setFilter] = React.useState(""); //state to filter logbook reports of the current user
   const [performerBadge, setPerformerBadge] = React.useState(0); //state to show the number of activities to be performed by the user
   const [assignerBadge, setAssignerBadge] = React.useState(0); //state to show the number of jobs assigned by the user
   const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
@@ -189,6 +191,17 @@ export default function MiniDrawer({ children }) {
 
     setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
   };
+  const filteredLogbookreports = logbookReports?.filter((row) => {
+    if (filter === null || filter === "" || filter === undefined)
+      return logbookReports;
+    if (logbookReports && logbookReports.length > 0) {
+      return Object.values(row).some(
+        (value) =>
+          typeof value === "string" &&
+          value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
+      );
+    }
+  }); //filter the rows based on the input value
 
   /**
    * Function to find the the number of activities to be
@@ -331,7 +344,7 @@ export default function MiniDrawer({ children }) {
       const allreportsize = allreports;
       //setAllReportsLength(allreports.size());
       setLogbookReports(
-        allreports.map((report) => ({
+        allreports?.map((report) => ({
           label: report,
           path: `/workflow/reportview?selectedReport=${report}`,
         }))
@@ -643,16 +656,22 @@ export default function MiniDrawer({ children }) {
               {/* Drawer header with menu icon and close icon */}
               <DrawerHeader variant="permanent">
                 <>
-                <div style={{display:"flex",justifyContent:'center',alignItems:'center'}}>
-                <img
-    src={GwLogo}
-    alt="GwLogo"
-    style={{ width: '2.4rem', height: '2.4rem' }}
-/>
-<div>
-  <Chip label="Operations360"/>
-</div>
-</div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <img
+                      src={GwLogo}
+                      alt="GwLogo"
+                      style={{ width: "2.4rem", height: "2.4rem" }}
+                    />
+                    <div>
+                      <Chip label="Operations360" />
+                    </div>
+                  </div>
                   {/* Menu icon button */}
                   <IconButton
                     color="inherit"
@@ -690,64 +709,81 @@ export default function MiniDrawer({ children }) {
 
             {/* Logbook reports list */}
             <List>
-              {/* Back button */}
-              {logbookReports && (
-                <Button
-                  onClick={() => {
-                    setLogbookReports(null);
-                  }}
-                >
-                  <i class="fa fa-arrow-left" aria-hidden="true"></i>
-                </Button>
-              )}
+              <>
+                {/* Back button */}
+                {logbookReports && (
+                  <Button
+                    onClick={() => {
+                      setLogbookReports(null);
+                    }}
+                  >
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                  </Button>
+                )}
+              </>
               {/* Logbook report items */}
-              {logbookReports &&
-                logbookReports.map((itemLogbook, itemindex) => {
+              {logbookReports && open && (
+                <TextField
+                  label="Search Reports"
+                  onChange={(event) => setFilter(event.target.value)}
+                  fullWidth
+                ></TextField>
+              )}
+
+              {filteredLogbookreports &&
+                filteredLogbookreports.map((itemLogbook, itemindex) => {
                   const params = new URLSearchParams(location.search); // Parse the query string
                   const selectedReport = params.get("selectedReport");
                   const isSelected = selectedReport === itemLogbook.label;
                   return (
-                    <ListItem
-                      sx={{
-                        borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-                        background: isSelected ? "#e9eff7" : "inherit",
-                      }}
-                    >
-                      {/* Tooltip with report label */}
-                      <Tooltip placement="right" title={itemLogbook.label}>
-                        {/* Report item button */}
-                        <ListItemButton
-                          key={itemindex}
-                          sx={{
-                            minHeight: 48,
-                            justifyContent: open ? "initial" : "center",
-                            color: isSelected ? "#4097FF" : "",
-                            marginLeft: isSelected ? "-5px" : "",
-                          }}
-                          onClick={() =>
-                            handleLinkClick(itemLogbook.path, itemLogbook.label)
-                          }
-                        >
-                          {/* Report icon */}
-                          <ListItemIcon
+                    <>
+                      <ListItem
+                        sx={{
+                          borderLeft: isSelected
+                            ? " 5px solid #4097FF"
+                            : "none",
+                          background: isSelected ? "#e9eff7" : "inherit",
+                        }}
+                      >
+                        {/* Tooltip with report label */}
+                        <Tooltip placement="right" title={itemLogbook.label}>
+                          {/* Report item button */}
+                          <ListItemButton
+                            key={itemindex}
                             sx={{
-                              minWidth: 0,
-                              mr: open ? 3 : "auto",
-                              justifyContent: "center",
-                              alignItems: "center",
+                              minHeight: 48,
+                              justifyContent: open ? "initial" : "center",
                               color: isSelected ? "#4097FF" : "",
+                              marginLeft: isSelected ? "-5px" : "",
                             }}
+                            onClick={() =>
+                              handleLinkClick(
+                                itemLogbook.path,
+                                itemLogbook.label
+                              )
+                            }
                           >
-                            <FontAwesomeIcon icon="fa-solid fa-file-lines" />
-                          </ListItemIcon>
-                          {/* Report label */}
-                          <ListItemText
-                            primary={itemLogbook.label}
-                            sx={{ opacity: open ? 1 : 0 }}
-                          />
-                        </ListItemButton>
-                      </Tooltip>
-                    </ListItem>
+                            {/* Report icon */}
+                            <ListItemIcon
+                              sx={{
+                                minWidth: 0,
+                                mr: open ? 3 : "auto",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                color: isSelected ? "#4097FF" : "",
+                              }}
+                            >
+                              <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                            </ListItemIcon>
+                            {/* Report label */}
+                            <ListItemText
+                              primary={itemLogbook.label}
+                              sx={{ opacity: open ? 1 : 0 }}
+                            />
+                          </ListItemButton>
+                        </Tooltip>
+                      </ListItem>
+                    </>
                   );
                 })}
             </List>

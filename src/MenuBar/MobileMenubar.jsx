@@ -10,7 +10,8 @@ import {
   Avatar, // Import Avatar component for displaying user images
   Button, // Import Button component for clickable buttons
   Collapse, // Import Collapse component for expandable content
-  Badge as MuiBadge, // Import Badge component and alias it as MuiBadge to avoid naming conflicts
+  Badge as MuiBadge,
+  TextField, // Import Badge component and alias it as MuiBadge to avoid naming conflicts
   Tooltip, // Import Tooltip component for displaying additional information on hover
   useMediaQuery, // Import hook for handling media queries
 } from "@mui/material"; // Import components from Material-UI
@@ -38,11 +39,11 @@ import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // I
 import {
   //  getCurrentUser , // Commented out import for getting the current user
   getMenuDetails, // Import function for fetching menu details
-  getNotStartedJobsCount // Import function for counting jobs that have not started
+  getNotStartedJobsCount, // Import function for counting jobs that have not started
 } from "./MenubarAPI"; // Import functions from MenubarAPI module
 
 import { getAllTaskByTenantId } from "../Task/TaskAPI"; // Import function for fetching tasks by tenant ID
-import { getCurrentUser  } from "../UserModuleUpdated/helper"; // Import function for getting current user details
+import { getCurrentUser } from "../UserModuleUpdated/helper"; // Import function for getting current user details
 
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI"; // Import function for fetching activities to review
 import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // Import function for fetching jobs for performers
@@ -57,10 +58,12 @@ library.add(fas); // Add solid icons to the Font Awesome library
 const drawerWidth = 240; // Define the width of the drawer
 
 const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
-  ({ theme }) => ({ // Define the Main component with styles
+  ({ theme }) => ({
+    // Define the Main component with styles
     flexGrow: 1, // Make the main content take up available space
     padding: theme.spacing(3), // Add padding to the main content
-    transition: theme.transitions.create("margin", { // Define transition for the main content
+    transition: theme.transitions.create("margin", {
+      // Define transition for the main content
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
     }),
@@ -69,7 +72,8 @@ const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
       {
         props: ({ open }) => open, // Define a variant for when the drawer is open
         style: {
-          transition: theme.transitions.create("margin", { // Define transition for the main content when the drawer is open
+          transition: theme.transitions.create("margin", {
+            // Define transition for the main content when the drawer is open
             easing: theme.transitions.easing.easeOut,
             duration: theme.transitions.duration.enteringScreen,
           }),
@@ -82,8 +86,10 @@ const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
 
 const AppBar = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== "open",
-})(({ theme }) => ({ // Define the AppBar component with styles
-  transition: theme.transitions.create(["margin", "width"], { // Define transition for the app bar
+})(({ theme }) => ({
+  // Define the AppBar component with styles
+  transition: theme.transitions.create(["margin", "width"], {
+    // Define transition for the app bar
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
@@ -93,7 +99,8 @@ const AppBar = styled(MuiAppBar, {
       style: {
         width: `calc(100% - ${drawerWidth}px)`, // Calculate the width of the app bar when the drawer is open
         marginLeft: `${drawerWidth}px`, // Set the margin left for the app bar when the drawer is open
-        transition: theme.transitions.create(["margin", "width"], { // Define transition for the app bar when the drawer is open
+        transition: theme.transitions.create(["margin", "width"], {
+          // Define transition for the app bar when the drawer is open
           easing: theme.transitions.easing.easeOut,
           duration: theme.transitions.duration.enteringScreen,
         }),
@@ -102,7 +109,8 @@ const AppBar = styled(MuiAppBar, {
   ],
 }));
 
-const DrawerHeader = styled("div")(({ theme }) => ({ // Define the DrawerHeader component with styles
+const DrawerHeader = styled("div")(({ theme }) => ({
+  // Define the DrawerHeader component with styles
   display: "flex", // Set the display to flex for the drawer header
   alignItems: "center", // Center the content vertically
   padding: theme.spacing(0, 1), // Add padding to the drawer header
@@ -132,6 +140,7 @@ export default function PersistentDrawerLeft() {
   const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
   const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
+  const [filter, setFilter] = React.useState(""); //state to filter logbook reports of the current user
 
   /*
    * function to set the length of all  reports of the current user
@@ -540,193 +549,211 @@ export default function PersistentDrawerLeft() {
       );
     });
   };
- //Function to expand the sidebar
- const handleDrawerOpen = () => {
-  setOpen(true);
-  setMenuShow(false);
-};
+  //Function to expand the sidebar
+  const handleDrawerOpen = () => {
+    setOpen(true);
+    setMenuShow(false);
+  };
 
-//Function to contract the sidebar
-const handleDrawerClose = () => {
-  setMenuShow(true);
-  setOpen(false);
-  setOpenedChild([]);
-};
+  const filteredLogbookreports = logbookReports?.filter((row) => {
+    if (filter === null || filter === "" || filter === undefined)
+      return logbookReports;
+    if (logbookReports && logbookReports.length > 0) {
+      return Object.values(row).some(
+        (value) =>
+          typeof value === "string" &&
+          value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
+      );
+    }
+  }); //filter the rows based on the input value
 
-//Function to logout
-const handleLogout = () => {
-  logout();
-};
+  //Function to contract the sidebar
+  const handleDrawerClose = () => {
+    setMenuShow(true);
+    setOpen(false);
+    setOpenedChild([]);
+  };
 
-return (
-  // Container box with flex display and fixed height
-  <Box sx={{ display: "flex", height: "3rem" }}>
-    <CssBaseline />
-    {/* // App bar with fixed position and conditional styles based on 'open' state */}
-    <AppBar
-      position="fixed"
-      open={open}
-      sx={{
-        background: "white",
-        boxShadow:
-          "box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;",
-      }}
-    >
-      <Toolbar>
-        {/* // Drawer toggle button with conditional display based on 'open' state */}
-        <IconButton
-          color="primary"
-          aria-label="open drawer"
-          onClick={handleDrawerOpen}
-          edge="start"
-          sx={[
-            {
-              mr: 2,
-            },
-            open && { display: "none" },
-          ]}
-        >
-          {menuShow && <MenuIcon />}
-        </IconButton>
-        {/* // App title with custom styles */}
-        <Typography
-          sx={{
-            fontSize: "0.65rem",
-            background: "#1976d2",
-            padding: "5px 10px",
-            borderRadius: "2rem",
-          }}
-          variant="h6"
-          noWrap
-          component="div"
-        >
-          Operations 360
-        </Typography>
-        {/* // User avatar with tooltip and conditional styles */}
-        <Tooltip title={newCurrentUser} placement="right">
-          <Avatar
+  //Function to logout
+  const handleLogout = () => {
+    logout();
+  };
+
+  return (
+    // Container box with flex display and fixed height
+    <Box sx={{ display: "flex", height: "3rem" }}>
+      <CssBaseline />
+      {/* // App bar with fixed position and conditional styles based on 'open' state */}
+      <AppBar
+        position="fixed"
+        open={open}
+        sx={{
+          background: "white",
+          boxShadow:
+            "box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;",
+        }}
+      >
+        <Toolbar>
+          {/* // Drawer toggle button with conditional display based on 'open' state */}
+          <IconButton
+            color="primary"
+            aria-label="open drawer"
+            onClick={handleDrawerOpen}
+            edge="start"
+            sx={[
+              {
+                mr: 2,
+              },
+              open && { display: "none" },
+            ]}
+          >
+            {menuShow && <MenuIcon />}
+          </IconButton>
+          {/* // App title with custom styles */}
+          <Typography
             sx={{
-              width: 25,
-              height: 25,
-              fontSize: "0.8rem",
-              background: "#4097FF",
-              color: "white",
-              marginLeft: "auto",
+              fontSize: "0.65rem",
+              background: "#1976d2",
+              padding: "5px 10px",
+              borderRadius: "2rem",
             }}
+            variant="h6"
+            noWrap
+            component="div"
           >
-            {convertToInitials(newCurrentUser)}
-          </Avatar>
-        </Tooltip>
-        {/* // Logout button with conditional styles and click handler */}
-        <Button
-          // disabled={!open}
-          size="small"
-          onClick={() => {
-            handleLogout();
-            navigate("/");
-          }}
-          startIcon={<LogoutIcon />}
-          // variant="outlined"
-          color="error"
-        >
-          
-        </Button>
-      </Toolbar>
-    </AppBar>
-    {/* // Drawer component with conditional styles and content */}
-    <Drawer
-      sx={{
-        width: drawerWidth,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: drawerWidth,
-          boxSizing: "border-box",
-        },
-      }}
-      variant="persistent"
-      anchor="left"
-      open={open}
-    >
-      <DrawerHeader>
-        {/* // Drawer close button with conditional icon based on direction */}
-        <IconButton onClick={handleDrawerClose}>
-          {theme.direction === "ltr" ? (
-            <ChevronLeftIcon />
-          ) : (
-            <ChevronRightIcon />
-          )}
-        </IconButton>
-      </DrawerHeader>
-      <Divider />
-      {/* // List of menu items with conditional rendering based on 'menuJson' and 'logbookReports' states */}
-      <List>
-        {menuJson && logbookReports === null && renderTree(menuJson)}
-      </List>
-      <List>
-        {logbookReports && (
+            Operations 360
+          </Typography>
+          {/* // User avatar with tooltip and conditional styles */}
+          <Tooltip title={newCurrentUser} placement="right">
+            <Avatar
+              sx={{
+                width: 25,
+                height: 25,
+                fontSize: "0.8rem",
+                background: "#4097FF",
+                color: "white",
+                marginLeft: "auto",
+              }}
+            >
+              {convertToInitials(newCurrentUser)}
+            </Avatar>
+          </Tooltip>
+          {/* // Logout button with conditional styles and click handler */}
           <Button
+            // disabled={!open}
+            size="small"
             onClick={() => {
-              setLogbookReports(null);
+              handleLogout();
+              navigate("/");
             }}
-          >
-            <i class="fa fa-arrow-left" aria-hidden="true"></i>
-          </Button>
-        )}
-        {logbookReports &&
-          logbookReports.map((itemLogbook, itemindex) => {
-            const params = new URLSearchParams(location.search); // Parse the query string
-            const selectedReport = params.get("selectedReport");
-            const isSelected = selectedReport === itemLogbook.label;
-            return (
-              <ListItem
-                sx={{
-                  borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-                  background: isSelected ? "#e9eff7" : "inherit",
-                }}
-              >
-                <Tooltip placement="right" title={itemLogbook.label}>
-                  <ListItemButton
-                    key={itemindex}
-                    sx={{
-                      minHeight: 48,
-                      justifyContent: open ? "initial" : "center",
-                      color: isSelected ? "#4097FF" : "",
-                      marginLeft: isSelected ? "-5px" : "",
-                    }}
-                    onClick={() =>
-                      handleLinkClick(itemLogbook.path, itemLogbook.label)
-                    }
-                  >
-                    <ListItemIcon
-                      sx={{
-                        minWidth: 0,
-                        mr: open ? 3 : "auto",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        color: isSelected ? "#4097FF" : "",
-                      }}
-                    >
-                      <FontAwesomeIcon icon="fa-solid fa-file-lines" />
-                    </ListItemIcon>
-                    <ListItemText
- primary={itemLogbook.label}
-                      sx={{ opacity: open ? 1 : 0 }}
-                    />
-                  </ListItemButton>
-                </Tooltip>
-              </ListItem>
-            );
-          })}
-      </List>
-      <div>
+            startIcon={<LogoutIcon />}
+            // variant="outlined"
+            color="error"
+          ></Button>
+        </Toolbar>
+      </AppBar>
+      {/* // Drawer component with conditional styles and content */}
+      <Drawer
+        sx={{
+          width: drawerWidth,
+          flexShrink: 0,
+          "& .MuiDrawer-paper": {
+            width: drawerWidth,
+            boxSizing: "border-box",
+          },
+        }}
+        variant="persistent"
+        anchor="left"
+        open={open}
+      >
+        <DrawerHeader>
+          {/* // Drawer close button with conditional icon based on direction */}
+          <IconButton onClick={handleDrawerClose}>
+            {theme.direction === "ltr" ? (
+              <ChevronLeftIcon />
+            ) : (
+              <ChevronRightIcon />
+            )}
+          </IconButton>
+        </DrawerHeader>
         <Divider />
-       
-      </div>
-    </Drawer>
-    {/* // Main content area with conditional padding based on mobile device */}
-    <Main open={open} sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
-      <DrawerHeader />
-    </Main>
-  </Box>
-);
+        {/* // List of menu items with conditional rendering based on 'menuJson' and 'logbookReports' states */}
+        <List>
+          {menuJson && logbookReports === null && renderTree(menuJson)}
+        </List>
+        <List>
+          {logbookReports && (
+            <Button
+              onClick={() => {
+                setLogbookReports(null);
+              }}
+            >
+              <i class="fa fa-arrow-left" aria-hidden="true"></i>
+            </Button>
+          )}
+          {/* Logbook report items */}
+          {logbookReports && open && (
+            <TextField
+              label="Search Reports"
+              onChange={(event) => setFilter(event.target.value)}
+              fullWidth
+            ></TextField>
+          )}
+
+          {filteredLogbookreports &&
+            filteredLogbookreports.map((itemLogbook, itemindex) => {
+              const params = new URLSearchParams(location.search); // Parse the query string
+              const selectedReport = params.get("selectedReport");
+              const isSelected = selectedReport === itemLogbook.label;
+              return (
+                <ListItem
+                  sx={{
+                    borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+                    background: isSelected ? "#e9eff7" : "inherit",
+                  }}
+                >
+                  <Tooltip placement="right" title={itemLogbook.label}>
+                    <ListItemButton
+                      key={itemindex}
+                      sx={{
+                        minHeight: 48,
+                        justifyContent: open ? "initial" : "center",
+                        color: isSelected ? "#4097FF" : "",
+                        marginLeft: isSelected ? "-5px" : "",
+                      }}
+                      onClick={() =>
+                        handleLinkClick(itemLogbook.path, itemLogbook.label)
+                      }
+                    >
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 0,
+                          mr: open ? 3 : "auto",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          color: isSelected ? "#4097FF" : "",
+                        }}
+                      >
+                        <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={itemLogbook.label}
+                        sx={{ opacity: open ? 1 : 0 }}
+                      />
+                    </ListItemButton>
+                  </Tooltip>
+                </ListItem>
+              );
+            })}
+        </List>
+        <div>
+          <Divider />
+        </div>
+      </Drawer>
+      {/* // Main content area with conditional padding based on mobile device */}
+      <Main open={open} sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
+        <DrawerHeader />
+      </Main>
+    </Box>
+  );
 }
