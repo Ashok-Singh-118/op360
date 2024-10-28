@@ -289,14 +289,15 @@ export default function SelectAssetModal({
               }}
               id="customized-dialog-title"
             >
-              <div style={{fontWeight:"bold"}}>
+              {/* <div style={{fontWeight:"bold"}}>
               Select Asset and Logbook : 
-              </div>
-             { selectedNode?.assetName &&
+              </div> */}
+              <Chip label=" Select Asset and Logbook " icon={<i className="pi pi-sitemap" style={{ fontSize: '1rem' }}></i>}/>
+             {/* { selectedNode?.assetName &&
               <Chip
               color="info"
               label={selectedNode.assetName}
-              />}
+              />} */}
             </DialogTitle>
             <Divider />
 

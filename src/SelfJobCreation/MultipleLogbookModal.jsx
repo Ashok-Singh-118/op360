@@ -1,19 +1,18 @@
-import React from 'react'
+import React from 'react';
 
 import CloseIcon from "@mui/icons-material/Close";
 import {
-    Box,
-    DialogTitle,
-    IconButton,
-    Modal,DialogContent
+  Box,
+  Chip,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Modal
 } from "@mui/material";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import { decryptTokenId } from '../helper/AuthService';
-import { getPendingJobInfoforLogbook } from './SelfJobCreationAPI';
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+import { getPendingJobInfoforLogbook } from './SelfJobCreationAPI';
+import DocumentScannerIcon from '@mui/icons-material/DocumentScanner';
+import BarcodeIcon from '@mui/icons-material/QrCode2';
 
 
 const style = {
@@ -116,7 +115,7 @@ export default function MultipleLogbookModal({
               maxHeight: "500px",
               width: "1000px",
               overflow: "auto",
-              p: 2,
+              // p: 2,
             }}
           >
             <IconButton
@@ -132,18 +131,22 @@ export default function MultipleLogbookModal({
               <CloseIcon />
             </IconButton>
             <DialogTitle
-              sx={{
-                m: 0,
-                p: 2,
-                fontWeight: "bold",
-                color: "blue",
-                textAlign: "left",
-              }}
-              id="customized-dialog-title"
-            >
-              Multiple Logbook found for Scanned Asset :
-            </DialogTitle>
-            <br/>
+  sx={{
+    fontWeight: "bold",
+    textAlign: "left",
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+  }}
+  id="customized-dialog-title"
+>
+  <Chip
+    color="info"
+    label="Multiple logbooks found for scanned asset :"
+    icon={<i className="pi pi-book"></i>} // Adding the icon inside the Chip
+  />
+</DialogTitle>
+            {/* <br/> */}
             <DialogContent>
               {/* <FormControl >
                 <InputLabel id="Select Logbook">Select Logbook</InputLabel>
