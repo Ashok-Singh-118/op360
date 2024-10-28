@@ -318,14 +318,25 @@ export default function ActivityReviewTable({
     }
   };
 
+/*************  ✨ Codeium Command 🌟  *************/
+  /**
+   * Function to check if the given bytearray matches the given signature
+   * @param {Uint8Array} byteArray - the bytearray to check
+   * @param {number[]} signature - the signature to check against
+   * @returns {boolean} true if the bytearray matches the signature, false otherwise
+   */
   const checkSignature = (byteArray, signature) => {
+    // Iterate through the bytearray and check if each byte matches the corresponding byte in the signature
     for (let i = 0; i < signature.length; i++) {
       if (byteArray[i] !== signature[i]) {
+        // If any byte does not match, return false
         return false;
       }
     }
+    // If all bytes match, return true
     return true;
   };
+/******  91217cc4-9bb6-4bb4-95aa-7a410c9f5d19  *******/
 
   const downloadFile = (byteArray, fileName, mimeType) => {
     // Create Blob from byte array
