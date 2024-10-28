@@ -198,7 +198,7 @@ const JobDetailForModal = ({
 
       const total_activity_duration=calculateTotalDuration(foundTask.activityList);//* calculate the totalActivity Duration for the given task
       setCurrentTotalActivityDuration(total_activity_duration);
-       console.log("Current Task  : ",event.target.value );
+// console.log("Current Task  : ",event.target.value );
        //* setting the task object
       setTask(event.target.value);
     } else {
@@ -356,10 +356,10 @@ const JobDetailForModal = ({
     //When the user is toggling the performer is getting reset because at any given time if the group is selected then performer dropdown is diabled and i don't want to show previous setvalues in diabled state
     {
       let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-      console.log(
-        "Copy Current Activity Details: ",
-        copyCurrentActivityDetails
-      );
+      // console.log(
+      //   "Copy Current Activity Details: ",
+      //   copyCurrentActivityDetails
+      // );
 
       let resetList = copyCurrentActivityDetails.map((data) => {//* resetting all the performers to all the activities to ""
         // Update the performer value to an empty string
@@ -386,10 +386,10 @@ const JobDetailForModal = ({
     // The asset need to be reset because whether that particular asset is available for that user or not need to be validated
     {
       let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-      console.log(
-        "Copy Current Activity Details: ",
-        copyCurrentActivityDetails
-      );
+      // console.log(
+      //   "Copy Current Activity Details: ",
+      //   copyCurrentActivityDetails
+      // );
 
       let resetList = copyCurrentActivityDetails.map((data) => {//resetting both performer and asset
         // Update the performer value to an empty string

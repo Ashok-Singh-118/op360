@@ -220,7 +220,7 @@ export default function PendingJobsModal({
 // console.log('Current Transaction Data : ',currentTransactionData)
               if(!currentTransactionData)
               {
-                console.error('Transaction Data fetch failed !')
+// console.error('Transaction Data fetch failed !')
                 setSnackbarMessage("Error !")
                 setSnackbarSeverity("error")
                 setSnackbarOpen(true)

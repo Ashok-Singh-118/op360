@@ -97,10 +97,10 @@ const [allPerformersList,setAllperformersList]=useState([])
 
   
   useEffect(() => {
-    console.log(
-      "Selected Activity List : ",
-      currentAssetForSelectedTask.activityList
-    );
+    // console.log(
+    //   "Selected Activity List : ",
+    //   currentAssetForSelectedTask.activityList
+    // );
     // console.log("Current User Group Map : ", userGroupMap);
     const fetched_performerList = [];
     const fetched_approverList = [];

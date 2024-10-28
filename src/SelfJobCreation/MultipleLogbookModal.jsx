@@ -68,12 +68,12 @@ export default function MultipleLogbookModal({
  */
       const handleLogbookChange=async(e)=>
       {
-        console.log('handleLogbookChange() called')
+// console.log('handleLogbookChange() called')
         setSelectedLogbook(e.target.value)
         const key=e.target.value
         // const formDetails=allActiveFormsMap.get(key)
         const formDetails=e.target.value
-        console.log('formDetails',formDetails)
+// console.log('formDetails',formDetails)
         if(formDetails)
         {
           //Check for any pending job exists for this logbook or not ! 
@@ -82,10 +82,10 @@ export default function MultipleLogbookModal({
 
           // const currentUser=decryptTokenId(sessionStorage.getItem(env_userId))
     const pendingLogBookFormDetails=await getPendingJobInfoforLogbook(formDetails.formName,formDetails.formID,formDetails.versionNumber)
-    console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
+// console.log('pendingLogBookFormDetails : ',pendingLogBookFormDetails )
     if(pendingLogBookFormDetails && pendingLogBookFormDetails.jobid)
     {
-      console.log("Pending Form Details : ",pendingLogBookFormDetails)
+// console.log("Pending Form Details : ",pendingLogBookFormDetails)
       setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails)
       setOpenPendingJobDlg(true)
       return;

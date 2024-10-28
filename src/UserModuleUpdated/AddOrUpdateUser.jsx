@@ -738,14 +738,14 @@ export default function AddOrUpdateUser() {
           ? newGroup.groupName.trim()
           : newGroup.groupName,
     };
-    console.log("Trimmed Group : ",trimmedGroup)
+    // console.log("Trimmed Group : ",trimmedGroup)
     const success = await updateGroupDetails(trimmedGroup);
     if (success) {
 // console.log("Group has been saved successfully !");
       // const allGroupNames = [];
       const groupDetails = await getAllGroupDetails();
       setNewGroup(createGroup("", "", "", true, tenant));
-console.log("Update Group : ", groupDetails);
+// console.log("Update Group : ", groupDetails);
 if(groupDetails)
 {
       setAllGroupMap(groupDetails);
