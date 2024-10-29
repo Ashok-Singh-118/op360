@@ -241,20 +241,27 @@ export default function LogbookReportViewComponent({
                         className="FooterLeftSide" // Left side of the footer
                         style={{ marginLeft: "5rem", textAlign: "left" }}
                       >
-                        <Typography>
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>
+                            Plant Name :
+                          </span>{" "}
                           {tenentUserData?.plantName || "NA"}
                         </Typography>
-                        <Typography>
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>Address :</span>{" "}
                           {tenentUserData?.address || "NA"}
                         </Typography>
-                        <Typography>
-                          Division: {tenentUserData?.division || "NA"}
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>Division:</span>{" "}
+                          {tenentUserData?.division || "NA"}
                         </Typography>
-                        <Typography>
-                          Phone: {tenentUserData?.phoneNumber || "0000"}
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>Phone:</span>{" "}
+                          {tenentUserData?.phoneNumber || "0000"}
                         </Typography>
-                        <Typography>
-                          Email: {tenentUserData?.email || "NA"}
+                        <Typography sx={{ fontSize: "0.9rem" }}>
+                          <span style={{ fontWeight: "600" }}>Email:</span>{" "}
+                          {tenentUserData?.email || "NA"}
                         </Typography>
                       </div>
                       <div
