@@ -937,7 +937,9 @@ export default function ReportConfigurator() {
                     <Column
                       header="Field" // Column header
                       body={(rowData) => {
-                        return rowData.reportAliasId || rowData.aliasId; // Show the report alias or regular alias
+                        return rowData.reportAliasId
+                          ? rowData.reportAliasId
+                          : rowData.aliasId; // Show the report alias or regular alias
                       }}
                     />
                     {/* This column shows the type of data */}
@@ -1012,10 +1014,10 @@ export default function ReportConfigurator() {
                 <Dialog
                   header="User Information" // Title of the dialog
                   visible={dialogVisible} // Show or hide the dialog
-                  style={{ width: "45vw" }} // Width of the dialog
+                  // style={{ width: "45vw" }} // Width of the dialog
                   maximizable // Allow maximizing the dialog
                   modal // Make it modal
-                  contentStyle={{ height: "300px" }} // Height of the content inside
+                  // contentStyle={{ height: "300px" }} // Height of the content inside
                   onHide={() => setDialogVisible(false)} // Function to close the dialog
                   footer={() => {
                     return (
@@ -1091,7 +1093,7 @@ export default function ReportConfigurator() {
                 style={{
                   padding: "0.5rem", // Padding around this section
                   display: "flex", // Arrange items in a row
-                  alignItems: "center", // Center items vertically
+                  alignItems: "stretch", // Center and stretch items vertically
                   justifyContent: "space-between", // Space items evenly
                 }}
               >
@@ -1112,8 +1114,9 @@ export default function ReportConfigurator() {
                 {/* Share button */}
                 <Button
                   label="Share" // Button label
+                  aria-label="Share" // Accessibility label
                   size="small" // Small button size
-                  style={{ margin: "0 1rem" }} // Margin for spacing
+                  // style={{ margin: "0 1rem" }} // Margin for spacing
                   rounded // Round the button edges
                   icon="pi pi-share-alt" // Share icon
                   onClick={() => {
@@ -1125,6 +1128,7 @@ export default function ReportConfigurator() {
                   <div>
                     <Button
                       label="Save Report" // Button label
+                      aria-label="Save Report" // Accessibility label
                       size="small" // Small button size
                       severity="success" // Color of the button
                       rounded // Round the button edges

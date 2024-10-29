@@ -697,8 +697,16 @@ export default function PersistentDrawerLeft() {
           {logbookReports && open && (
             <TextField
               label="Search Reports"
+              size="small"
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                // padding: "0px 10px",
+                margin: "0.5rem",
+              }}
               onChange={(event) => setFilter(event.target.value)}
-              fullWidth
+              // fullWidth
             ></TextField>
           )}
 

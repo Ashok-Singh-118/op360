@@ -735,7 +735,8 @@ export default function MiniDrawer({ children }) {
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-                    padding: "0px 10px",
+                    // padding: "0px 10px",
+                    margin: "0.5rem",
                   }}
                   onChange={(event) => setFilter(event.target.value)}
                   //fullWidth
