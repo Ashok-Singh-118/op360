@@ -389,7 +389,6 @@ export default function PersistentDrawerLeft() {
                   color: isSelected ? "#4097FF" : "",
                   marginLeft: isSelected ? "-5px" : "",
                 }}
-                component="a" href={item.path}
               
                 // Handle click event to navigate to the item's path
                 onClick={() => handleLinkClick(item.path, item.label)}

@@ -416,7 +416,7 @@ export default function MiniDrawer({ children }) {
             <Tooltip placement="right" title={item.label}>
               {/* // Render a ListItemButton with a custom style */}
               <ListItemButton
-              component="a" href={item.path}
+              
                 sx={{
                   minHeight: 48,
                   justifyContent: open ? "initial" : "center",
