@@ -458,7 +458,7 @@ const JobAssign = () => {
   useEffect(() => {
     // console.log("UseEffect Main JobAssign Page");
     extendTokenExpiration(); //extend the token expiration time with each refresh
-    userHasPageAccess();
+    userHasPageAccess();//Check if the user has access to the page
     // fetchDepartmentMapDetails();
     fetchAllUserGroupData();
     fetchAllCalendarEvents();
@@ -467,12 +467,17 @@ const JobAssign = () => {
   }, []);
 
   useEffect(() => {
-    //this useEffect is responsible everytime for fectching the fresh jobs and calendar events everytime the refresh data is toggled
-    // console.log("UseEffect for refreshData called");
-    //fetchDepartmentMapDetails();
-    fetchAllCalendarEvents();
-    fetchAllJobs();
-  }, [refreshData]);
+    //this useEffect is responsible everytime for fectching the fresh jobs and calendar events at a given interval
+    const intervalId = setInterval(() => {
+      // Call the functions every 2 seconds
+      fetchAllCalendarEvents();
+      console.log('Interval called')
+      fetchAllJobs();
+    }, 2000); // 2000 ms = 2 seconds
+
+    // Clear the interval when the component unmounts to avoid memory leaks
+    return () => clearInterval(intervalId);
+  }, []);
 
   // const fetchDepartmentMapDetails = async () => {
   //   console.log("fetchDepartmentMapDetails() called");
