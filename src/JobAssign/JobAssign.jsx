@@ -465,6 +465,7 @@ const JobAssign = () => {
     fetchAllJobs();
     getAllApprover();
   }, []);
+  
 
   useEffect(() => {
     //this useEffect is responsible everytime for fectching the fresh jobs and calendar events everytime the refresh data is toggled
