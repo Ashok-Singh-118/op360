@@ -453,7 +453,9 @@ export default function PlantPage() {
                       // When the value changes, update the state
                       setNewPlant({
                         ...newPlant,
-                        plantID: removeAllSpecialChar(e.target.value.trim()), // Clean up the input
+                        plantID: removeAllSpecialChar(
+                          e.target.value.toUpperCase().trim()
+                        ), // Clean up the input
                       });
                       // Check for errors in the input
                       setFormErrors({

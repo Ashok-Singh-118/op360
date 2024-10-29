@@ -554,7 +554,10 @@ export default function MiniDrawer({ children }) {
                       item.label
                     )
                   }
-                  sx={{ opacity: open ? 1 : 0 }}
+                  sx={{
+                    opacity: open ? 1 : 0,
+                    whiteSpace: open ? "pre-wrap" : "none",
+                  }}
                 />
               </ListItemButton>
             </Tooltip>
@@ -720,13 +723,21 @@ export default function MiniDrawer({ children }) {
                     <i class="fa fa-arrow-left" aria-hidden="true"></i>
                   </Button>
                 )}
+                <br />
               </>
               {/* Logbook report items */}
               {logbookReports && open && (
                 <TextField
                   label="Search Reports"
+                  size="small"
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    padding: "0px 10px",
+                  }}
                   onChange={(event) => setFilter(event.target.value)}
-                  fullWidth
+                  //fullWidth
                 ></TextField>
               )}
 
@@ -778,7 +789,10 @@ export default function MiniDrawer({ children }) {
                             {/* Report label */}
                             <ListItemText
                               primary={itemLogbook.label}
-                              sx={{ opacity: open ? 1 : 0 }}
+                              sx={{
+                                opacity: open ? 1 : 0,
+                                whiteSpace: open ? "pre-wrap" : "none",
+                              }}
                             />
                           </ListItemButton>
                         </Tooltip>
