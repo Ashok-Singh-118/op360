@@ -471,7 +471,7 @@ const JobAssign = () => {
     const intervalId = setInterval(() => {
       // Call the functions every 2 seconds
       fetchAllCalendarEvents();
-      console.log('Interval called')
+      // console.log('Interval called')
       fetchAllJobs();
     }, 2000); // 2000 ms = 2 seconds
 
