@@ -414,6 +414,8 @@ export default function MiniDrawer({ children }) {
               ))}
             {/* // Render a tooltip with the item label */}
             <Tooltip placement="right" title={item.label}>
+              {/* Anchor tag to duplicate the link in new window */}
+              <a href={item.path} style={{textDecoration: 'none' ,color:'black' }} onClick={(event)=>{event.preventDefault()}}>
               {/* // Render a ListItemButton with a custom style */}
               <ListItemButton
               
@@ -426,6 +428,7 @@ export default function MiniDrawer({ children }) {
                 // Handle click event to navigate to the item's path
                 onClick={() => handleLinkClick(item.path, item.label)}
               >
+                
                 {/* // Check if the item has a logo */}
                 {item.logo && (
                   // Render a ListItemIcon with a custom style
@@ -465,12 +468,16 @@ export default function MiniDrawer({ children }) {
                     ) : (
                       <FontAwesomeIcon icon={item.logo} />
                     )}
+                    
                   </ListItemIcon>
                 )}
                 {/* // Render a ListItemText with a custom style */}
+                
                 <ListItemText
+                
                   primary={
                     // Check if the item label is one of the special cases
+                    
                     item.label === "Performer-notUsed" ? (
                       <div
                         style={{
@@ -560,7 +567,9 @@ export default function MiniDrawer({ children }) {
                     whiteSpace: open ? "pre-wrap" : "none",
                   }}
                 />
+                
               </ListItemButton>
+              </a>
             </Tooltip>
             {/* // Check if the item has child items */}
             {Array.isArray(item.items) ? (
@@ -760,6 +769,8 @@ export default function MiniDrawer({ children }) {
                       >
                         {/* Tooltip with report label */}
                         <Tooltip placement="right" title={itemLogbook.label}>
+                        <a href={itemLogbook.path} style={{textDecoration: 'none' ,color:'black'}} onClick={(event)=>{event.preventDefault()}}>
+              
                           {/* Report item button */}
                           <ListItemButton
                             key={itemindex}
@@ -797,6 +808,7 @@ export default function MiniDrawer({ children }) {
                               }}
                             />
                           </ListItemButton>
+                          </a>
                         </Tooltip>
                       </ListItem>
                     </>
