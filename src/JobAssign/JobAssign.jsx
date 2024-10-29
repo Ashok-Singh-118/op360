@@ -124,6 +124,7 @@ import {
 
 // Importing DangerousIcon from Material UI to display a warning/error icon
 import DangerousIcon from "@mui/icons-material/Dangerous";
+import { Calendar } from "primereact/calendar";
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -250,6 +251,8 @@ const JobAssign = () => {
   // State for storing all jobs data
   const [allJobs, setAllJobs] = useState([]); // State for storing all jobs
 
+  const [listEventDate,setListEventDate]=useState(new Date())
+
   // State for managing routing and location with React Router
   const location = useLocation(); // Hook for accessing the current location
   const navigate = useNavigate(); // Hook for programmatic navigation
@@ -340,31 +343,33 @@ const JobAssign = () => {
       // console.log("Filtered Events : ",filteredEvents)
       // setfilteredEventsList(filteredEvents)
 
-      let filteredEvents = []; //this is responsible for  the list of events items beside the calendar
-      let selectedTime = dayjs(); // fetching the current dateandtime using dayjs() library
-      // console.log("Month: ", selectedTime.month()); //while fetching the month the index starts from 0
-      // console.log("Year: ", selectedTime.year());
-      // console.log("Date: ", selectedTime.date());
+      // let filteredEvents = []; //this is responsible for  the list of events items beside the calendar
+      // let selectedTime = dayjs(); // fetching the current dateandtime using dayjs() library
+      // // console.log("Month: ", selectedTime.month()); //while fetching the month the index starts from 0
+      // // console.log("Year: ", selectedTime.year());
+      // // console.log("Date: ", selectedTime.date());
 
-      calendarEvents.forEach((data) => {
-        // console.log("Data: ", data);
-        let currentDate = dayjs(data.start);
-        // console.log(
-        //   "Current Date: ",
-        //   currentDate.format("YYYY-MM-DDTHH:mm:ss")
-        // );
-        // console.log("Current Month using dayjs() : ", currentDate.month()); // Note : Month count starts from 0
-        if (
-          currentDate.date() === selectedTime.date() && // filtering the events time based on the current date,month and year
-          currentDate.month() === selectedTime.month() &&
-          currentDate.year() === selectedTime.year()
-        ) {
-          // console.log("Data found: ", data);
-          filteredEvents.push(data); //pushing the filtered events
-        }
-      });
-      // console.log("Filtered Events : ", filteredEvents);
-      setfilteredEventsList(filteredEvents); //setting the current Filtered EventsList
+      // calendarEvents.forEach((data) => {
+      //   // console.log("Data: ", data);
+      //   let currentDate = dayjs(data.start);
+      //   // console.log(
+      //   //   "Current Date: ",
+      //   //   currentDate.format("YYYY-MM-DDTHH:mm:ss")
+      //   // );
+      //   // console.log("Current Month using dayjs() : ", currentDate.month()); // Note : Month count starts from 0
+      //   if (
+      //     currentDate.date() === selectedTime.date() && // filtering the events time based on the current date,month and year
+      //     currentDate.month() === selectedTime.month() &&
+      //     currentDate.year() === selectedTime.year()
+      //   ) {
+      //     // console.log("Data found: ", data);
+      //     filteredEvents.push(data); //pushing the filtered events
+      //   }
+      // });
+      // // console.log("Filtered Events : ", filteredEvents);
+      // setfilteredEventsList(filteredEvents); //setting the current Filtered EventsList
+
+      // setListEventDate(new Date())
     }
   };
   // function createUserDropdown(userName, userValue) {
@@ -468,12 +473,18 @@ const JobAssign = () => {
   
 
   useEffect(() => {
-    //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time the refresh data is toggled
+    //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time at a given interval
     // console.log("UseEffect for refreshData called");
     //fetchDepartmentMapDetails();
-    fetchAllCalendarEvents();
-    fetchAllJobs();
-  }, [refreshData]);
+    const intervalId = setInterval(() => {
+      // Call the functions every 2 seconds
+      fetchAllCalendarEvents();//it is based on the assigner
+      fetchAllJobs();//this is for all jobs across that tenant
+    }, 2000); // 2000 ms = 2 seconds
+
+    // Clear the interval when the component unmounts to avoid memory leaks
+    return () => clearInterval(intervalId);
+  }, []);
 
   // const fetchDepartmentMapDetails = async () => {
   //   console.log("fetchDepartmentMapDetails() called");
@@ -1709,7 +1720,7 @@ const JobAssign = () => {
                 >
                   Date :
                 </Typography>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DesktopDatePicker
                     sx={{
                       background: "white",
@@ -1720,7 +1731,17 @@ const JobAssign = () => {
                     format="DD-MM-YYYY"
                     onChange={(newValue) => handleFilterEvents(newValue)}
                   />
-                </LocalizationProvider>
+                </LocalizationProvider> */}
+                <Calendar
+                  value={listEventDate}
+                  dateFormat="dd/mm/yy"
+                  showIcon
+                  onChange={(e) => {
+                    setListEventDate(e.value);
+
+                    handleFilterEvents(e.value);
+                  }}
+                />
                 <List>
                   <ListSubheader
                     sx={{
@@ -1734,80 +1755,89 @@ const JobAssign = () => {
                   >
                     List of Events :
                   </ListSubheader>
-                  {filteredEventsList.map((data) => (
-                    <ListItem
-                      key={data.id}
-                      sx={{
-                        backgroundColor: "#4fc3f7", //colors.greenAccent[500],
-                        margin: "10px 0",
-                        borderRadius: 2,
-                        cursor: "pointer",
-                      }}
-                      onClick={() => {
-                        handleListItemClick(data);
-                      }}
-                    >
-                      <ListItemText
-                        primary={
-                          <Box
-                            sx={{
-                              display: "grid",
-                              alignItems: "center",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            <Typography
-                              variant="caption"
+                  {currentEvents
+                    .filter(
+                      (data) =>
+                        dayjs(data.start).date() ===
+                          dayjs(listEventDate).date() &&
+                        dayjs(data.start).month() ===
+                          dayjs(listEventDate).month() &&
+                        dayjs(data.start).year() === dayjs(listEventDate).year()
+                    )
+                    .map((data) => (
+                      <ListItem
+                        key={data.id}
+                        sx={{
+                          backgroundColor: "#4fc3f7", //colors.greenAccent[500],
+                          margin: "10px 0",
+                          borderRadius: 2,
+                          cursor: "pointer",
+                        }}
+                        onClick={() => {
+                          handleListItemClick(data);
+                        }}
+                      >
+                        <ListItemText
+                          primary={
+                            <Box
                               sx={{
-                                marginRight: "0.3rem",
-                                fontSize: "0.7rem",
-                                // fontWeight: "bold",
-                                //color:"black"
+                                display: "grid",
+                                alignItems: "center",
+                                whiteSpace: "nowrap",
                               }}
                             >
-                              Job Name:
-                            </Typography>
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                fontSize: "0.7rem",
-                                whiteSpace: "pre-wrap",
-                                fontWeight: "bold",
-                              }}
-                            >
-                              {data.title}
-                            </Typography>
-                          </Box>
-                        }
-                        secondary={
-                          <Box sx={{ display: "grid", alignItems: "center" }}>
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                marginRight: "0.3rem",
-                                fontSize: "0.7rem",
-                                //fontWeight: "bold",
-                                // color:"black"
-                              }}
-                            >
-                              Start:
-                            </Typography>
-                            <Chip
-                              label={formatDatetime(dayjs(data.start))}
-                              size="small"
-                              sx={{
-                                fontSize: "0.7rem",
-                                height: "18px", // Adjusted height for smaller chip
-                                padding: "10px 5px", // Tighter padding
-                                backgroundColor: "#e0e0e0",
-                                color: "#333",
-                              }}
-                            />
-                          </Box>
-                        }
-                      />
-                    </ListItem>
-                  ))}
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  marginRight: "0.3rem",
+                                  fontSize: "0.7rem",
+                                  // fontWeight: "bold",
+                                  //color:"black"
+                                }}
+                              >
+                                Job Name:
+                              </Typography>
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  fontSize: "0.7rem",
+                                  whiteSpace: "pre-wrap",
+                                  fontWeight: "bold",
+                                }}
+                              >
+                                {data.title}
+                              </Typography>
+                            </Box>
+                          }
+                          secondary={
+                            <Box sx={{ display: "grid", alignItems: "center" }}>
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  marginRight: "0.3rem",
+                                  fontSize: "0.7rem",
+                                  //fontWeight: "bold",
+                                  // color:"black"
+                                }}
+                              >
+                                Start:
+                              </Typography>
+                              <Chip
+                                label={formatDatetime(dayjs(data.start))}
+                                size="small"
+                                sx={{
+                                  fontSize: "0.7rem",
+                                  height: "18px", // Adjusted height for smaller chip
+                                  padding: "10px 5px", // Tighter padding
+                                  backgroundColor: "#e0e0e0",
+                                  color: "#333",
+                                }}
+                              />
+                            </Box>
+                          }
+                        />
+                      </ListItem>
+                    ))}
                 </List>
               </div>
             </Box>
