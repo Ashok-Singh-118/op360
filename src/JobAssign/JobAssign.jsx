@@ -124,9 +124,6 @@ import {
 
 // Importing DangerousIcon from Material UI to display a warning/error icon
 import DangerousIcon from "@mui/icons-material/Dangerous";
-import { Calendar } from "primereact/calendar";
-import { getCurrentUser } from "../UserModuleUpdated/helper";
-
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -253,18 +250,10 @@ const JobAssign = () => {
   // State for storing all jobs data
   const [allJobs, setAllJobs] = useState([]); // State for storing all jobs
 
-  //State for storing list date
-  const [listEventDate,setListEventDate]=useState(new Date());
-
   // State for managing routing and location with React Router
   const location = useLocation(); // Hook for accessing the current location
   const navigate = useNavigate(); // Hook for programmatic navigation
 
-/**
- * Resets all useState variables to their initial values.
- * This is used to clear the job details and activity details forms.
- * It also resets the repeat job settings and clears any validation errors.
- */
   const handleReset = () => {
     // method for resetting all useStates
     setActiveStep(0);
@@ -312,13 +301,6 @@ const JobAssign = () => {
     setIsSaveDisabled(false);
   };
 
-/**
- * Retrieves all calendar events for the current user from the job assign API.
- * The events are then mapped to a custom object for rendering on the calendar.
- * The custom object includes the event title, start and end dates, job ID, job status, event end time, priority, and description.
- * The filtered events are then set as the state of the component.
- * @returns {Promise<void>}
- */
   const fetchAllCalendarEvents = async () => {
     // To access all the calendarEvents which is visible in UI
     // console.log("fetchAllCalendarEvents() called");
@@ -358,62 +340,33 @@ const JobAssign = () => {
       // console.log("Filtered Events : ",filteredEvents)
       // setfilteredEventsList(filteredEvents)
 
-      // let filteredEvents = []; //this is responsible for  the list of events items beside the calendar
-      // let selectedTime = dayjs(listEventDate); // fetching the current dateandtime using dayjs() library
-      // console.log('List Event Date : ',listEventDate)
-      // // console.log("Month: ", selectedTime.month()); //while fetching the month the index starts from 0
-      // // console.log("Year: ", selectedTime.year());
-      // // console.log("Date: ", selectedTime.date());
+      let filteredEvents = []; //this is responsible for  the list of events items beside the calendar
+      let selectedTime = dayjs(); // fetching the current dateandtime using dayjs() library
+      // console.log("Month: ", selectedTime.month()); //while fetching the month the index starts from 0
+      // console.log("Year: ", selectedTime.year());
+      // console.log("Date: ", selectedTime.date());
 
-      // calendarEvents.forEach((data) => {
-      //   // console.log("Data: ", data);
-      //   let currentDate = dayjs(data.start);
-      //   // console.log(
-      //   //   "Current Date: ",
-      //   //   currentDate.format("YYYY-MM-DDTHH:mm:ss")
-      //   // );
-      //   // console.log("Current Month using dayjs() : ", currentDate.month()); // Note : Month count starts from 0
-      //   if (
-      //     currentDate.date() === selectedTime.date() && // filtering the events time based on the current date,month and year
-      //     currentDate.month() === selectedTime.month() &&
-      //     currentDate.year() === selectedTime.year()
-      //   ) {
-      //     // console.log("Data found: ", data);
-      //     filteredEvents.push(data); //pushing the filtered events
-      //   }
-      // });
-      // // console.log("Filtered Events : ", filteredEvents);
-      // setfilteredEventsList(filteredEvents); //setting the current Filtered EventsList
+      calendarEvents.forEach((data) => {
+        // console.log("Data: ", data);
+        let currentDate = dayjs(data.start);
+        // console.log(
+        //   "Current Date: ",
+        //   currentDate.format("YYYY-MM-DDTHH:mm:ss")
+        // );
+        // console.log("Current Month using dayjs() : ", currentDate.month()); // Note : Month count starts from 0
+        if (
+          currentDate.date() === selectedTime.date() && // filtering the events time based on the current date,month and year
+          currentDate.month() === selectedTime.month() &&
+          currentDate.year() === selectedTime.year()
+        ) {
+          // console.log("Data found: ", data);
+          filteredEvents.push(data); //pushing the filtered events
+        }
+      });
+      // console.log("Filtered Events : ", filteredEvents);
+      setfilteredEventsList(filteredEvents); //setting the current Filtered EventsList
     }
   };
-
-
-/**
- * This function fetches the events assigned to the current user from the database
- * and filters them based on the current date,month and year. The filtered events
- * are then set as the current state of the component.
- * @returns {Promise<void>}
- */
-const fetchCurrentDateListData = async () => {
-  const selectedTime = dayjs(); // Fetching the current date and time using Day.js
-  const userId = getCurrentUser();
-  let eventsList = await getAllCalendarAssignedEvents(userId);
-
-  if (eventsList) {
-    const filteredEvents = eventsList.filter((data) => {
-      const eventDate = dayjs(data.scheduleStart); // Assuming `data.date` holds the event date in a parseable format
-      return (
-        eventDate.date() === selectedTime.date() &&
-        eventDate.month() === selectedTime.month() &&
-        eventDate.year() === selectedTime.year()
-      );
-    });
-
-    console.log("Filtered Events:", filteredEvents);
-    setfilteredEventsList(filteredEvents); // Setting the current filtered events list
-  }
-};
-
   // function createUserDropdown(userName, userValue) {
   //   return {
   //     userName: userName,
@@ -509,25 +462,18 @@ const fetchCurrentDateListData = async () => {
     // fetchDepartmentMapDetails();
     fetchAllUserGroupData();
     fetchAllCalendarEvents();
-    fetchCurrentDateListData();
     fetchAllJobs();
     getAllApprover();
   }, []);
   
 
   useEffect(() => {
-    //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time at a given interval
+    //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time the refresh data is toggled
     // console.log("UseEffect for refreshData called");
     //fetchDepartmentMapDetails();
-    const intervalId = setInterval(() => {
-      // Call the functions every 2 seconds
-      fetchAllCalendarEvents();
-      fetchAllJobs();
-    }, 2000); // 2000 ms = 2 seconds
-
-    // Clear the interval when the component unmounts to avoid memory leaks
-    return () => clearInterval(intervalId);
-  }, []);
+    fetchAllCalendarEvents();
+    fetchAllJobs();
+  }, [refreshData]);
 
   // const fetchDepartmentMapDetails = async () => {
   //   console.log("fetchDepartmentMapDetails() called");
@@ -677,12 +623,12 @@ const fetchCurrentDateListData = async () => {
     let eventStop = dayjs(info.event.extendedProps.eventEndTime).format(
       "YYYY-MM-DD HH:mm:ss.SSS"
     );
-    console.log(
-      "Formatted Start : ",
-      eventStart,
-      "  Formatted Stop : ",
-      eventStop
-    );
+    // console.log(
+    //   "Formatted Start : ",
+    //   eventStart,
+    //   "  Formatted Stop : ",
+    //   eventStop
+    // );
 
     const eventJobId = info.event.extendedProps.jobId;
     const fetchedEventJob = await getOnEventClickJob(
@@ -1535,7 +1481,7 @@ const fetchCurrentDateListData = async () => {
     //console.log("Current Filtered Events: ", filteredEvents);
 
     setfilteredEventsList(filteredEvents);
-    // return filteredEvents;
+    return filteredEvents;
   };
 
   /**
@@ -1764,7 +1710,7 @@ const fetchCurrentDateListData = async () => {
                   Date :
                 </Typography>
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  {/* <DesktopDatePicker
+                  <DesktopDatePicker
                     sx={{
                       background: "white",
                       color: "black",
@@ -1773,11 +1719,7 @@ const fetchCurrentDateListData = async () => {
                     defaultValue={dayjs()}
                     format="DD-MM-YYYY"
                     onChange={(newValue) => handleFilterEvents(newValue)}
-                  /> */}
-                  <Calendar value={listEventDate} dateFormat="dd/mm/yy"  showIcon onChange={(e) => {setListEventDate(e.value)
-                          
-                          handleFilterEvents(e.value)
-                  }}/>
+                  />
                 </LocalizationProvider>
                 <List>
                   <ListSubheader
