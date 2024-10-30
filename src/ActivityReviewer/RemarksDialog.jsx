@@ -1,12 +1,9 @@
-import * as React from 'react';
+import { TextField } from '@mui/material';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import { TextField } from '@mui/material';
+import * as React from 'react';
 export default function RemarksDialog(
 {
     open, setOpen,proceedButtonClick,remarks,setRemarks,confirmLabel,handleClose

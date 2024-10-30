@@ -401,7 +401,6 @@ export default function ActivityReviewTable({
     }
   };
 
-  /*************  ✨ Codeium Command 🌟  *************/
   /**
    * Function to check if the given bytearray matches the given signature
    * @param {Uint8Array} byteArray - the bytearray to check
@@ -419,8 +418,7 @@ export default function ActivityReviewTable({
     // If all bytes match, return true
     return true;
   };
-  /******  91217cc4-9bb6-4bb4-95aa-7a410c9f5d19  *******/
-
+  
   const downloadFile = (byteArray, fileName, mimeType) => {
     // Create Blob from byte array
     const blob = new Blob([byteArray], { type: mimeType });
