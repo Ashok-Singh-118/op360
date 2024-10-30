@@ -254,7 +254,7 @@ export default function TaskReviewer() {
             )
           }
           tableStyle={{ fontSize: "0.8rem" }}
-          className="UserInfoTableStyle"
+          className="UserInfoTableStyle HeaderColor"
           selectionMode="single"
           // selection={selectedTask}
           // onSelectionChange={(e) => setSelectedTask(e.value)}
@@ -267,7 +267,7 @@ export default function TaskReviewer() {
           <Column field="creator" header="Creator"></Column>
           <Column
             field="hourMinutes"
-            style={{ width: "7rem" }}
+            style={{ width: "10rem" }}
             header="Total Duration"
           ></Column>
           {/* <Column field="reviewer" header="Task Reviewer"></Column> */}

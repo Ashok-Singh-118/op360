@@ -265,7 +265,7 @@ const AssetMasterTest = () => {
                   label="Click on Group ID to View/Modify Asset" // Tooltip text
                 />
               }
-              className="UserInfoTableStyle dataTableStyle" // CSS classes for styling
+              className="UserInfoTableStyle dataTableStyle HeaderColor" // CSS classes for styling
               globalFilter={globalFilter} // Global filter for searching
               // paginator // Uncomment to enable pagination
               rows={10} // Number of rows to display
@@ -300,8 +300,7 @@ const AssetMasterTest = () => {
             </DataTable>
 
             {/* Floating action button for adding assets */}
-            <Tooltip title="Add Asset" placement="top">
-              {" "}
+            <Tooltip title="Add Asset" placement="left">
               {/* Tooltip for the button */}
               <Fab
                 color="primary" // Button color

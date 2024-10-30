@@ -110,9 +110,9 @@ export default function MultipleLogbookModal({
             sx={{
               //   display: "flex",
               //   justifyContent: "space-between",
-              maxHeight: "500px",
-              width: "1000px",
-              overflow: "auto",
+              // maxHeight: "500px",
+               width: "500px",
+               overflow: "auto",
               // p: 2,
             }}
           >
