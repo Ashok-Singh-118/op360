@@ -323,19 +323,19 @@ export default function ActivityDetailTable({
 
   /**
    * Function to send email notifications to activity reviewers
-   * @param {array} finalRepeatableJobsArray - Array of objects containing job details
+   * @param {array} jobsToMail - Array of objects containing job details
    * @param {array} toMailList - Array of email addresses to send the notifications to
    * @returns {boolean} - True if all emails were sent successfully, false otherwise
    */
   const sendEmailNotificationsToReviewActivities = async (
-    finalRepeatableJobsArray,
+    jobsToMail,
     toMailList
   ) => {
     try {
       const homePage = process.env.REACT_APP_HOME;
 
       const emailNotifications = await Promise.all(
-        finalRepeatableJobsArray.map(async (data) => {
+        jobsToMail.map(async (data) => {
           try {
             const finalMailHtml = createHtmlString(data, homePage);
             // Remove the outer <div> tags from the HTML string

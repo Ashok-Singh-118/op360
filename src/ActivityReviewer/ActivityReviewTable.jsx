@@ -6,6 +6,10 @@ import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group 
 import PersonIcon from "@mui/icons-material/Person"; // Icon representing a single person
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
 
+// Importing custom components and API functions
+import EmailJobReview from "../Email Template/EmailJobReview"; // Component for reviewing email activity
+import { sendEmail } from "../JobAssign/JobAssignAPI"; // Function to send emails related to job assignments
+
 // Importing Material-UI components for UI elements
 import {
   Avatar, // Component for user avatars
@@ -29,6 +33,9 @@ import TableContainer from "@mui/material/TableContainer"; // Component for cont
 import TableHead from "@mui/material/TableHead"; // Component for table header
 import TableRow from "@mui/material/TableRow"; // Component for table rows
 import Typography from "@mui/material/Typography"; // Component for displaying text
+
+import ReactDOMServer from "react-dom/server"; // For server-side rendering of React components
+
 
 // Importing PrimeReact button component
 import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact
@@ -69,6 +76,7 @@ import { updateJobStatus } from "./ActivityReviewerAPI"; // Function to update j
 
 // Importing RemarksDialog component for displaying remarks
 import RemarksDialog from "./RemarksDialog"; // Component for displaying remarks dialog
+import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
 
 // Defining styles for various components
 const styles = {
@@ -263,11 +271,86 @@ export default function ActivityReviewTable({
         ...job.task,
         activityList: [{ ...updatedActivity }],
       },
-    }; //update the job with the given activity
+    }; 
+    //update the job with the given activity
     await updateJobAndActivity(updatedJob);
     approveOrRejectValue === "Completed" && updateJobStatus(job.jobID); //call the function which updates the job status when all activities are approved
+    
+    //Send mail to reviewer if the job status is Sent For Approval
+    if(approveOrRejectValue === "Completed")
+    {
+      const allJobs=await geAllJobsByTenant()//Function call to fetch all jobs
+      let jobToMailReviewer=allJobs.find((currentjob)=>currentjob.jobID===job.jobID)//Filter the job to send mail to the reviewer
+      const approver = jobToMailReviewer.approver; //add the approver
+      if(jobToMailReviewer.status==='Sent For Approval')
+          sendEmailNotificationsToReviewActivities(
+        [jobToMailReviewer],
+        [approver]
+      );//function called to send mail to reviewer
+    }
     setRenderTrigger(renderTrigger + 1); //update the trigger which call a useEffect on change
   };
+  /**
+   * Function to send email notifications to activity reviewers
+   * @param {array} jobsToMail - Array of objects containing job details
+   * @param {array} toMailList - Array of email addresses to send the notifications to
+   * @returns {boolean} - True if all emails were sent successfully, false otherwise
+   */
+  const sendEmailNotificationsToReviewActivities = async (
+    jobsToMail,
+    toMailList
+  ) => {
+    try {
+      const homePage = process.env.REACT_APP_HOME;
+
+      const emailNotifications = await Promise.all(
+        jobsToMail.map(async (data) => {
+          try {
+            let finalMailHtml = createHtmlString(data, homePage);
+            // Remove the outer <div> tags from the HTML string
+            finalMailHtml = finalMailHtml
+              .replace(/^<div>/, "")
+              .replace(/<\/div>$/, "");
+            // Create the mail object with the html string and mail list
+            const mailObject = {
+              toMailIds: toMailList,
+              messageSubject: "Job",
+              htmlPage: finalMailHtml,
+            };
+            // Call the sendEmail function to send the mail
+            const success = await sendEmail(mailObject);
+            if (success?.status === 200) {
+              return data;
+            } else {
+              throw new Error(`Email Error: ${JSON.stringify(data)}`);
+            }
+          } catch (error) {
+            console.error("Error sending mail:", error);
+            throw error; // Rethrow the error to be caught in the outer catch block
+          }
+        })
+      );
+      if (emailNotifications.length > 0) return true;
+    } catch (e) {
+      console.error("Error in sending  mails :", e);
+      return false;
+    }
+  };
+  /**
+   * Function to create the HTML string for the email notifications
+   * @param {object} data - Job data
+   * @param {string} forwardLink - The link to be forwarded to the reviewer
+   * @returns {string} - The HTML string for the email notification
+   */
+  const createHtmlString = (data, forwardLink) => {
+    const updatedData = { ...data, forwardLink: forwardLink };
+    // Render the EmailActivityReview component to a string using ReactDomServer
+    const htmlData = ReactDOMServer.renderToString(
+      <EmailJobReview data={updatedData} />
+    );
+    return htmlData;
+  };
+
   //Function called when a blob is downloaded
   const handleDownloadBlob = (file, filename) => {
     if (file === undefined) return;
