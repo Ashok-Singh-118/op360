@@ -13,7 +13,8 @@ import {
   Avatar, // Component for displaying user avatars
   Button, // Button component
   Chip, // Chip component for displaying tags
-  Collapse, // Component for collapsible content
+  Collapse,
+  Link, // Component for collapsible content
   Badge as MuiBadge,
   TextField, // Badge component, renamed to avoid conflict
   Tooltip, // Tooltip component for displaying additional info
@@ -413,12 +414,11 @@ export default function MiniDrawer({ children }) {
                 </ListItemButton>
               ))}
             {/* // Render a tooltip with the item label */}
-            <Tooltip placement="right" title={item.label}>
+            <Tooltip placement="right" title={open ? "" : item.label}>
               {/* Anchor tag to duplicate the link in new window */}
-              <a href={item.path} style={{textDecoration: 'none' ,color:'black' }} onClick={(event)=>{event.preventDefault()}}>
+
               {/* // Render a ListItemButton with a custom style */}
               <ListItemButton
-              
                 sx={{
                   minHeight: 48,
                   justifyContent: open ? "initial" : "center",
@@ -428,148 +428,254 @@ export default function MiniDrawer({ children }) {
                 // Handle click event to navigate to the item's path
                 onClick={() => handleLinkClick(item.path, item.label)}
               >
-                
-                {/* // Check if the item has a logo */}
-                {item.logo && (
-                  // Render a ListItemIcon with a custom style
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 0,
-                      mr: open ? 3 : "auto",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      color: isSelected ? "#4097FF" : "",
+                <Link
+                  href={item.path}
+                  style={{ textDecoration: "none", color: "black" }}
+                  onClick={(event) => {
+                    event.preventDefault();
+                  }}
+                >
+                  {/* // Check if the item has a logo */}
+                  {item.logo && (
+                    // Render a ListItemIcon with a custom style
+                    <ListItemIcon
+                      sx={{
+                        minWidth: 0,
+                        mr: open ? 3 : "auto",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        color: isSelected ? "#4097FF" : "",
+                      }}
+                    >
+                      {/* // Render a FontAwesomeIcon with a badge based on the item label */}
+                      {item.label === "Performer" ? (
+                        <MuiBadge badgeContent={performerBadge} color="info">
+                          <FontAwesomeIcon icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.label === "Reports" ? (
+                        <MuiBadge badgeContent={allReportsLength} color="info">
+                          <FontAwesomeIcon icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.label === "Task Reviewer" ? (
+                        <MuiBadge badgeContent={taskReviewerBadge} color="info">
+                          <FontAwesomeIcon icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.label === "Activity Reviewer" ? (
+                        <MuiBadge
+                          badgeContent={activityReviewerBadge}
+                          color="info"
+                        >
+                          <FontAwesomeIcon icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.label === "Job Reviewer" ? (
+                        <MuiBadge badgeContent={jobReviewerBadge} color="info">
+                          <FontAwesomeIcon icon={item.logo} />
+                        </MuiBadge>
+                      ) : (
+                        <FontAwesomeIcon icon={item.logo} />
+                      )}
+                    </ListItemIcon>
+                  )}
+                </Link>
+                {/* // Render a ListItemText with a custom style */}
+                {open ? (
+                  <Link
+                    href={item.path}
+                    style={{ textDecoration: "none", color: "black" }}
+                    onClick={(event) => {
+                      event.preventDefault();
                     }}
                   >
-                    {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                    {item.label === "Performer" ? (
-                      <MuiBadge badgeContent={performerBadge} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.label === "Reports" ? (
-                      <MuiBadge badgeContent={allReportsLength} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.label === "Task Reviewer" ? (
-                      <MuiBadge badgeContent={taskReviewerBadge} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.label === "Activity Reviewer" ? (
-                      <MuiBadge
-                        badgeContent={activityReviewerBadge}
-                        color="info"
-                      >
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.label === "Job Reviewer" ? (
-                      <MuiBadge badgeContent={jobReviewerBadge} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : (
-                      <FontAwesomeIcon icon={item.logo} />
-                    )}
-                    
-                  </ListItemIcon>
+                    <ListItemText
+                      primary={
+                        // Check if the item label is one of the special cases
+
+                        item.label === "Performer-notUsed" ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              columnGap: "0.8rem",
+                            }}
+                          >
+                            Performer
+                            <Badge
+                              style={{
+                                minWidth: "1.1rem",
+                                height: "1.1rem",
+                                lineHeight: "1.1rem",
+                              }}
+                              size="normal"
+                              severity="info"
+                              value={performerBadge}
+                            ></Badge>
+                          </div>
+                        ) : item.label === "Job Assign-notUsed" ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              columnGap: "0.8rem",
+                            }}
+                          >
+                            Job Assign
+                            <Badge
+                              style={{
+                                minWidth: "1.1rem",
+                                height: "1.1rem",
+                                lineHeight: "1.1rem",
+                              }}
+                              size="normal "
+                              severity="info"
+                              value={assignerBadge}
+                            ></Badge>
+                          </div>
+                        ) : item.label === "Task Reviewer-notUsed" ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              columnGap: "0.8rem",
+                            }}
+                          >
+                            Task Reviewer
+                            <Badge
+                              style={{
+                                minWidth: "1.1rem",
+                                height: "1.1rem",
+                                lineHeight: "1.1rem",
+                              }}
+                              size="normal"
+                              severity="info"
+                              value={taskReviewerBadge}
+                            ></Badge>
+                          </div>
+                        ) : item.label === "Reports-notUsed" ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              columnGap: "0.8rem",
+                            }}
+                          >
+                            Reports
+                            <Badge
+                              style={{
+                                minWidth: "1.1rem",
+                                height: "1.1rem",
+                                lineHeight: "1.1rem",
+                              }}
+                              size="normal"
+                              severity="info"
+                              value={allReportsLength}
+                            ></Badge>
+                          </div>
+                        ) : (
+                          item.label
+                        )
+                      }
+                      sx={{
+                        opacity: open ? 1 : 0,
+                        whiteSpace: open ? "pre-wrap" : "none",
+                      }}
+                    />
+                  </Link>
+                ) : (
+                  <ListItemText
+                    primary={
+                      // Check if the item label is one of the special cases
+
+                      item.label === "Performer-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Performer
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal"
+                            severity="info"
+                            value={performerBadge}
+                          ></Badge>
+                        </div>
+                      ) : item.label === "Job Assign-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Job Assign
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal "
+                            severity="info"
+                            value={assignerBadge}
+                          ></Badge>
+                        </div>
+                      ) : item.label === "Task Reviewer-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Task Reviewer
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal"
+                            severity="info"
+                            value={taskReviewerBadge}
+                          ></Badge>
+                        </div>
+                      ) : item.label === "Reports-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Reports
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal"
+                            severity="info"
+                            value={allReportsLength}
+                          ></Badge>
+                        </div>
+                      ) : (
+                        item.label
+                      )
+                    }
+                    sx={{
+                      opacity: open ? 1 : 0,
+                      whiteSpace: open ? "pre-wrap" : "none",
+                    }}
+                  />
                 )}
-                {/* // Render a ListItemText with a custom style */}
-                
-                <ListItemText
-                
-                  primary={
-                    // Check if the item label is one of the special cases
-                    
-                    item.label === "Performer-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Performer
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal"
-                          severity="info"
-                          value={performerBadge}
-                        ></Badge>
-                      </div>
-                    ) : item.label === "Job Assign-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Job Assign
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal "
-                          severity="info"
-                          value={assignerBadge}
-                        ></Badge>
-                      </div>
-                    ) : item.label === "Task Reviewer-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Task Reviewer
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal"
-                          severity="info"
-                          value={taskReviewerBadge}
-                        ></Badge>
-                      </div>
-                    ) : item.label === "Reports-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Reports
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal"
-                          severity="info"
-                          value={allReportsLength}
-                        ></Badge>
-                      </div>
-                    ) : (
-                      item.label
-                    )
-                  }
-                  sx={{
-                    opacity: open ? 1 : 0,
-                    whiteSpace: open ? "pre-wrap" : "none",
-                  }}
-                />
-                
               </ListItemButton>
-              </a>
             </Tooltip>
             {/* // Check if the item has child items */}
             {Array.isArray(item.items) ? (
@@ -674,15 +780,23 @@ export default function MiniDrawer({ children }) {
                       display: "flex",
                       justifyContent: "center",
                       alignItems: "center",
+                      marginLeft:open?"1rem":0
                     }}
                   >
-                    <img
+                    {/* <img
                       src={GwLogo}
                       alt="GwLogo"
                       style={{ width: "2.4rem", height: "2.4rem" }}
-                    />
+                    /> */}
                     <div>
-                      <Chip label="Operations360" />
+                      <Chip label="Operations360" size="medium" avatar={<>
+                        <img
+                      src={GwLogo}
+                      alt="GwLogo"
+                      style={{ width: "2rem", height: "2rem" }}
+                    
+                    />
+                      </>}/>
                     </div>
                   </div>
                   {/* Menu icon button */}
@@ -725,15 +839,23 @@ export default function MiniDrawer({ children }) {
               <>
                 {/* Back button */}
                 {logbookReports && (
+                  <Tooltip
+                          placement="right"
+                          title="Back To Main Menu"
+                        >
                   <Button
                     onClick={() => {
                       setLogbookReports(null);
                     }}
+                    // variant="contained"
+                    // size="small"
+                    // sx={{background:"red"}}
                   >
                     <i class="fa fa-arrow-left" aria-hidden="true"></i>
                   </Button>
+                  </Tooltip>
                 )}
-                <br />
+                <br/>
               </>
               {/* Logbook report items */}
               {logbookReports && open && (
@@ -768,9 +890,10 @@ export default function MiniDrawer({ children }) {
                         }}
                       >
                         {/* Tooltip with report label */}
-                        <Tooltip placement="right" title={itemLogbook.label}>
-                        <a href={itemLogbook.path} style={{textDecoration: 'none' ,color:'black'}} onClick={(event)=>{event.preventDefault()}}>
-              
+                        <Tooltip
+                          placement="right"
+                          title={open ? "" : itemLogbook.label}
+                        >
                           {/* Report item button */}
                           <ListItemButton
                             key={itemindex}
@@ -788,27 +911,56 @@ export default function MiniDrawer({ children }) {
                             }
                           >
                             {/* Report icon */}
-                            <ListItemIcon
-                              sx={{
-                                minWidth: 0,
-                                mr: open ? 3 : "auto",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                color: isSelected ? "#4097FF" : "",
+                            <Link
+                              href={itemLogbook.path}
+                              style={{ textDecoration: "none", color: "black" }}
+                              onClick={(event) => {
+                                event.preventDefault();
                               }}
                             >
-                              <FontAwesomeIcon icon="fa-solid fa-file-lines" />
-                            </ListItemIcon>
+                              <ListItemIcon
+                                sx={{
+                                  minWidth: 0,
+                                  mr: open ? 3 : "auto",
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                  color: isSelected ? "#4097FF" : "",
+                                }}
+                              >
+                                <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                              </ListItemIcon>
+                            </Link>
                             {/* Report label */}
-                            <ListItemText
-                              primary={itemLogbook.label}
-                              sx={{
-                                opacity: open ? 1 : 0,
-                                whiteSpace: open ? "pre-wrap" : "none",
-                              }}
-                            />
+                            {open ? (
+                              <Link
+                                href={itemLogbook.path}
+                                style={{
+                                  textDecoration: "none",
+                                  color: "black",
+                                }}
+                                onClick={(event) => {
+                                  event.preventDefault();
+                                }}
+                              >
+                                <ListItemText
+                                  primary={itemLogbook.label}
+                                  sx={{
+                                    opacity: open ? 1 : 0,
+                                    whiteSpace: open ? "pre-wrap" : "none",
+                                  }}
+                                />
+                              </Link>
+                            ) : (
+                              <ListItemText
+                                primary={itemLogbook.label}
+                                sx={{
+                                  opacity: open ? 1 : 0,
+                                  whiteSpace: open ? "pre-wrap" : "none",
+                                }}
+                              />
+                            )}
                           </ListItemButton>
-                          </a>
+                          {/* </a> */}
                         </Tooltip>
                       </ListItem>
                     </>

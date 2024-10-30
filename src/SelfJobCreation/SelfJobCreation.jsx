@@ -720,6 +720,7 @@ export default function SelfJobCreation() {
                         //   console.log("Chip clicked");
                         //   logbookSelectRef.current.click();
                         // }}
+                        sx={{boxShadow:1}}
                       />
                       {/* <FormControl fullWidth>
                 <InputLabel id="Select Logbook">Select Logbook</InputLabel>
@@ -753,12 +754,20 @@ export default function SelfJobCreation() {
                         options={Array.from(allActiveFormsMap.values())}
                         clearIcon
                       />
-                      {/* <Chip
-                        label="Or Select An Asset"
+                      <Chip
+                        label="Select An Asset"
                         variant="filled"
+                        sx={{boxShadow:3}}
+                        color="primary"
                         onClick={handleSelectAssetModal}
-                      /> */}
-                      <Button
+                        avatar={<>
+                          <i
+                            className="pi pi-sitemap"
+                            style={{ fontSize: "1rem" }}
+                          ></i>
+                        </>}
+                      />
+                      {/* <Button
                         variant="contained"
                         size="small"
                         startIcon={
@@ -775,7 +784,7 @@ export default function SelfJobCreation() {
                         <div style={{ fontWeight: "500", fontSize: "0.5rem" }}>
                           Select an Asset
                         </div>
-                      </Button>
+                      </Button> */}
                     </Stack>
                   </CardContent>
                 </Grid>
