@@ -38,7 +38,8 @@ import CustomDialog from "../components/shared/confirmationDialog/dialog.compone
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";  // API call to update job and activity details
 import {
   deleteJobDetails,  // API call to delete job details
-  getAllGroupId  // API call to get all group IDs
+  getAllGroupId,  // API call to get all group IDs
+  getOnEventClickJob
 } from "./JobAssignAPI";  // Importing job assignment API methods
 // import { fetchAllUsers } from "../Admin/UserModuleAPi";  // API call to fetch all users (currently commented out)
 
@@ -118,10 +119,51 @@ export default function EventModal({
   const [totalEventActivityDuration,setTotalEventActvityDuration]=useState(0)
 
 
-  // useEffect(()=>
-  // {
-  //   handleFromDateChange(eventFromDateChange,weekdays)
-  // },[weekdays,eventFromDateChange])
+  useEffect(() => {
+    // Declare intervalId at the top level of useEffect
+    let intervalId = null;
+  
+    // Check if polling should start based on jobStatus
+    if (
+      eventJobDetails.jobStatus.toLowerCase() !== 'completed' &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'rejected'
+    ) {
+      intervalId = setInterval(() => {
+        fetchEventJobPoll();
+      }, 2000); // 2000 milliseconds = 2 seconds
+    }
+  
+    // Clear the interval when the component unmounts or when jobStatus becomes 'completed' or 'rejected'
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [eventJobDetails.jobStatus]); // Re-run effect when jobStatus changes
+  
+  
+
+  const fetchEventJobPoll=async()=>
+  {
+    // console.log('fetchEventJobPoll() called')
+    let eventStart = dayjs(eventJobDetails.scheduledJobStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+    let eventStop = dayjs(eventJobDetails.scheduledJobEndTime).format(
+      "YYYY-MM-DD HH:mm:ss.SSS"
+    );
+    const fetchedEventJob = await getOnEventClickJob(
+      eventStart,
+      eventStop,
+      eventJobDetails.jobName,
+      eventJobDetails.jobID
+    );
+    if (fetchedEventJob?.jobID) {
+    //  console.log("Fetched Event Jobs : ", fetchedEventJob);
+      // console.log("Stringified Job", JSON.stringify(fetchedEventJob));
+
+      setEventJobDetails(fetchedEventJob);
+    }
+     
+  }
 
 /**
  * Asynchronously fetches all users and filters them based on if they have the "Job Reviewer" page in their allotedPages.
