@@ -367,11 +367,22 @@ export default function ActivityDetailTable({
       return false;
     }
   };
+  /**
+   * Function to create the HTML string for the email notifications
+   * @param {object} data - Job data
+   * @param {string} forwardLink - The link to be forwarded to the reviewer
+   * @returns {string} - The HTML string for the email notification
+   */
   const createHtmlString = (data, forwardLink) => {
+    // Create a copy of the job data and add the forward link to it
     const updatedData = { ...data, forwardLink: forwardLink };
+
+    // Render the EmailActivityReview component to a string using ReactDomServer
     const htmlData = ReactDOMServer.renderToString(
       <EmailActivityReview data={updatedData} />
     );
+
+    // Return the rendered HTML string
     return htmlData;
   };
 
