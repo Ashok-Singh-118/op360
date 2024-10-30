@@ -609,6 +609,8 @@ export default function SelfJobCreation() {
           currentLogbookApprover={currentLogbookApprover}
           currentAutoJobName={currentAutoJobName}
           setMainLogbookSelection={setMainLogbookSelection}
+          setCurrentAssetInfo={setCurrentAssetInfo}
+          setCurrentLogbookInfo={setCurrentAssetInfo}
         />
       )}
       <MultipleLogbookModal

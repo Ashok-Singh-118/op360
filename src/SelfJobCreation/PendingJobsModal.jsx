@@ -87,6 +87,8 @@ export default function PendingJobsModal({
   currentLogbookApprover,
   currentAutoJobName,
   setMainLogbookSelection,
+  setCurrentAssetInfo,
+      setCurrentLogbookInfo
 }) {
   const navigate = useNavigate();
   const [transactionData, setTransactionData] = useState({}); //Initially a blank object , for storing the transactions of a logbook
@@ -135,6 +137,8 @@ export default function PendingJobsModal({
   const handleDialogClose = (event, reason) => {
     if (reason !== "backdropClick") {
       setOpenPendingJobDlg(false);
+      setCurrentAssetInfo({});
+      setCurrentLogbookInfo({});
       //   handleReset()
     }
   };
