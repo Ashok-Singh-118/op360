@@ -649,7 +649,7 @@ export default function SelfJobCreation() {
               sx={{
                 //width: { xs: "100%", sm: "90%", md: "27rem" },
                 // width:"100%",
-                // height: "34rem",
+                 height: "100%",
                 //marginLeft: "45px",
                 borderRadius: 2,
                 boxShadow: 1,
