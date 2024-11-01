@@ -178,18 +178,18 @@ export default function LogbookReportViewComponent({
                 {/* Displaying report metadata */}
                 <Grid item xs={3}>
                   <Typography>
-                    Version Number: <span>{gridData.formversion}</span>
+                  <span style={{ fontWeight: "600" }}>Version Number:</span>  <span>{gridData.formversion}</span> 
                   </Typography>
                 </Grid>
                 <Grid item xs={3}>
-                  <Typography>Format Id: {formatId}</Typography>
+                  <Typography> <span style={{ fontWeight: "600" }}>Format Id:</span> {formatId}</Typography>
                 </Grid>
                 <Grid item xs={3}>
-                  <Typography>Document Id: {documentId}</Typography>
+                  <Typography> <span style={{ fontWeight: "600" }}>Document Id:</span> {documentId}</Typography>
                 </Grid>
                 <Grid item xs={3}>
                   <Typography>
-                    Timestamp:{" "}
+                  <span style={{ fontWeight: "600" }}>Timestamp:</span>
                     {console.log("My Date : ", gridData?.transactionTimestamp)}
                     {gridData?.transactionTimestamp
                       ? formatDatetime(gridData.transactionTimestamp) // Format the timestamp.

@@ -283,7 +283,11 @@ export default function CardDataView({ products, header }) {
                     justifyContent="center"
                     alignItems="center"
                     xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
+                   // sx={{ marginBottom: "0.5rem" }}
+                   sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                   >
                     {/* Create a Grid container for the "Schedule" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -310,7 +314,11 @@ export default function CardDataView({ products, header }) {
                     justifyContent="center"
                     alignItems="center"
                     xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
+                   // sx={{ marginBottom: "0.5rem" }}
+                   sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                   >
                     {/* Create a Grid container for the "Actual" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -359,7 +367,11 @@ export default function CardDataView({ products, header }) {
                     justifyContent="center"
                     alignItems="center"
                     xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
+                    //sx={{ marginBottom: "0.5rem" }}
+                    sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                   >
                     {/* Create a Grid container for the "Benchmark" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -388,7 +400,11 @@ export default function CardDataView({ products, header }) {
                     justifyContent="center"
                     alignItems="center"
                     xs={6}
-                    sx={{ marginBottom: "0.5rem" }}
+                   // sx={{ marginBottom: "0.5rem", borderRight: "1px solid #e5e7eb" }}
+                   sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                   >
                     {/* Create a Grid container for the "Actual" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -738,7 +754,11 @@ export default function CardDataView({ products, header }) {
                       justifyContent="center" // Center the content horizontally
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
-                      sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                     // sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                      sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -753,7 +773,7 @@ export default function CardDataView({ products, header }) {
                       justifyContent="center" // Center the content horizontally
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
-                      sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                      //sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
                     >
                       <Typography
                         textAlign="center" // Center align the text
@@ -770,7 +790,10 @@ export default function CardDataView({ products, header }) {
                       justifyContent="center" // Center the content horizontally
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
-                      sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                      sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -824,7 +847,11 @@ export default function CardDataView({ products, header }) {
                       justifyContent="center" // Center the content horizontally
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
-                      sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                      //sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                      sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -858,7 +885,11 @@ export default function CardDataView({ products, header }) {
                       justifyContent="center" // Center the content horizontally
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
-                      sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                     // sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                     sx={{
+                                paddingBottom: "0.5rem", // Set bottom padding
+                                borderRight: "1px solid #e5e7eb", // Set right border
+                              }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -1488,7 +1519,7 @@ export default function CardDataView({ products, header }) {
                               textAlign: "center", // Center text
                             }}
                           >
-                            Job Information{" "}
+                            Job Information 
                             {/* Header text for job information  */}
                           </Typography>
                         </div>
@@ -1692,21 +1723,25 @@ export default function CardDataView({ products, header }) {
                             </Grid>
                           </Grid>
                         </Grid>
-                        {/* Gauge Display */}
+                        {/* Spacer grid item  */}
+                      </Grid>
+                      
                         <Grid
                           container
                           direction="column"
                           justifyContent="center" // Center items vertically
                           alignItems="center" // Center items horizontally
                           xs={4} // Occupy 4 out of 12 columns
+                          //sx={{background:"green"}}
                         >
                           <div
                             style={{
                               position: "relative", // Set relative positioning for inner elements
                               width: "150", // Set width for the gauge container
                               height: "150", // Set height for the gauge container
-                              marginLeft: "3rem", // Set left margin
-                              marginTop: "0.8rem", // Set top margin
+                              marginLeft: "-7rem", // Set left margin
+                              marginTop: "-8rem", // Set top margin
+                              
                             }}
                           >
                             {/* Gauge for past activities percentage */}
@@ -1767,8 +1802,8 @@ export default function CardDataView({ products, header }) {
                             <div
                               style={{
                                 position: "absolute", // Set absolute positioning for the text
-                                top: "66px", // Align to the middle
-                                left: "0px", // Align to the left
+                                top: "44px", // Align to the middle
+                                left: "25px", // Align to the left
                                 zIndex: 2, // Set z-index to place above other elements
                               }}
                             >
@@ -1783,15 +1818,20 @@ export default function CardDataView({ products, header }) {
                               </Typography>
                             </div>
                           </div>
-                          <Typography
-                            sx={{ fontSize: "0.75rem", margin: "1.5rem" }} // Set font size and margin for the label
-                          >
-                            Actual vs Plan {/* Label for gauge comparison */}
-                          </Typography>
+                          
                         </Grid>
-                        <Grid sx={{ padding: "0.57rem" }} item xs={12}></Grid>{" "}
-                        {/* Spacer grid item  */}
-                      </Grid>
+                        <Grid sx={{ padding: "0.57rem", }} container xs={12} >
+                        <Grid item xs={8}></Grid>
+                        <Grid item xs={4}>
+                          <Typography
+                            sx={{ fontSize: "0.75rem",textAlign:"center" }} 
+                          >
+                            Actual vs Plan 
+                          </Typography>
+                          </Grid> 
+                          </Grid>
+                          <Grid sx={{ padding: "0.57rem" }} item xs={12}></Grid>
+                       
                     </Grid>
                   </div>
                 </div>
