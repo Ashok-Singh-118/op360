@@ -8,11 +8,11 @@ import {
 } from "./LogbookReportsApi"; // API functions for fetching logbook reports
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Helper functions for token management
 import axios from "axios"; // Library to make HTTP requests
-import { Box, Chip, Container, Divider, Fab, Typography } from "@mui/material"; // Material-UI components for layout and styling
+import { AppBar, BottomNavigation, BottomNavigationAction, Box, Chip, Container, Divider, Fab, Typography, useMediaQuery, useTheme } from "@mui/material"; // Material-UI components for layout and styling
 import { Sidebar } from "primereact/sidebar"; // Sidebar component for extra UI elements
 import SearchIcon from "@mui/icons-material/Search"; // Search icon for the button
 import LogbookReportsTable from "./LogbookReportsTable"; // Custom table component for logbook reports
-
+import ContentPasteSearchIcon from "@mui/icons-material/ContentPasteSearch"; // Importing MUI icon for search functionality
 // This page shows menu for choosing fromdatetime and todatetime with spefic reportname in its url, it will show report if present within fromdatetime and todatetime
 
 export default function ReportView() {
@@ -28,7 +28,8 @@ export default function ReportView() {
   const [visible, setVisible] = useState(false); // Controls the visibility of the sidebar
   const location = useLocation(); // Retrieves the current location (used to track URL params)
   const urlParams = new URLSearchParams(location.search); // Parses URL search parameters
-
+  const theme = useTheme(); // Access the current theme
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Check if the current screen size is mobile using breakpoints from the theme
   // Utility function to format the date into a specific string format (YYYY-MM-DD HH:mm:ss.SSS)
   const getFormattedDate = (date) => {
     const year = date.getFullYear();
@@ -84,6 +85,7 @@ export default function ReportView() {
     <>
       <div>
         {/* Floating Action Button (FAB) for triggering the sidebar */}
+        {isMobile || (
         <Fab
           size="small"
           color="inherit"
@@ -99,6 +101,27 @@ export default function ReportView() {
         >
           <SearchIcon /> {/* Search icon inside the button */}
         </Fab>
+        )} 
+        {/* Bottom navigation for mobile view */}
+      {isMobile && (
+        <AppBar
+          position="fixed" // Fix the position at the bottom
+          color="primary" // Primary color for the app bar
+          sx={{ top: "auto", bottom: 0 }} // Position at the bottom
+        >
+          <BottomNavigation showLabels>
+            {/* Navigation action for search */}
+            <BottomNavigationAction
+              label="Search" // Label for the navigation action
+              onClick={() => {
+                console.log("visible ", visible); // Logs the current state of sidebar visibility
+                setVisible(true); // Opens the sidebar when clicked
+              }}
+              icon={<ContentPasteSearchIcon />} // Icon for the navigation action
+            />
+          </BottomNavigation>
+        </AppBar>
+      )}
 
         {/* Sidebar component that slides in from the right side of the screen */}
         <Sidebar
