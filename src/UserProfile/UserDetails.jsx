@@ -1,17 +1,17 @@
-import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled'; // Importing AccessTimeFilled icon
-import AccountCircleIcon from '@mui/icons-material/AccountCircle'; // Importing AccountCircle icon
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'; // Importing AdminPanelSettings icon
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'; // Importing CalendarMonth icon
-import CancelIcon from '@mui/icons-material/Cancel'; // Importing Cancel icon
-import EditIcon from '@mui/icons-material/Edit'; // Importing Edit icon
-import EmailIcon from '@mui/icons-material/Email'; // Importing Email icon
-import GroupsIcon from '@mui/icons-material/Groups'; // Importing Groups icon
-import HomeIcon from '@mui/icons-material/Home'; // Importing Home icon
-import ManageHistoryIcon from '@mui/icons-material/ManageHistory'; // Importing ManageHistory icon
-import PagesIcon from '@mui/icons-material/Pages'; // Importing Pages icon
-import PhoneIcon from '@mui/icons-material/Phone'; // Importing Phone icon
-import SaveIcon from '@mui/icons-material/Save'; // Importing Save icon
-import WorkspacesIcon from '@mui/icons-material/Workspaces'; // Importing Workspaces icon
+import AccessTimeFilledIcon from "@mui/icons-material/AccessTimeFilled"; // Importing AccessTimeFilled icon
+import AccountCircleIcon from "@mui/icons-material/AccountCircle"; // Importing AccountCircle icon
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings"; // Importing AdminPanelSettings icon
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth"; // Importing CalendarMonth icon
+import CancelIcon from "@mui/icons-material/Cancel"; // Importing Cancel icon
+import EditIcon from "@mui/icons-material/Edit"; // Importing Edit icon
+import EmailIcon from "@mui/icons-material/Email"; // Importing Email icon
+import GroupsIcon from "@mui/icons-material/Groups"; // Importing Groups icon
+import HomeIcon from "@mui/icons-material/Home"; // Importing Home icon
+import ManageHistoryIcon from "@mui/icons-material/ManageHistory"; // Importing ManageHistory icon
+import PagesIcon from "@mui/icons-material/Pages"; // Importing Pages icon
+import PhoneIcon from "@mui/icons-material/Phone"; // Importing Phone icon
+import SaveIcon from "@mui/icons-material/Save"; // Importing Save icon
+import WorkspacesIcon from "@mui/icons-material/Workspaces"; // Importing Workspaces icon
 import { Chip, Grid, IconButton, TextField, Typography } from "@mui/material"; // Importing various MUI components like Chip, Grid, IconButton, etc.
 import dayjs from "dayjs"; // Importing dayjs for date manipulation
 import { Button } from "primereact/button"; // Importing Button from PrimeReact
@@ -23,12 +23,12 @@ import { useRef, useState } from "react"; // Importing hooks: useRef for referen
 import { formatDatetime } from "../JobAssign/helper"; // Importing helper function to format date and time
 import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user details
 import RowExpansionTemplate from "../UserModuleUpdated/RowExpansionTemplate"; // Importing a template component for row expansion in the data table
-import { getTransactionsDataByUserId, saveUser } from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions to fetch transaction data and save user details
+import {
+  getTransactionsDataByUserId,
+  saveUser,
+} from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions to fetch transaction data and save user details
 
-
-
-
-export default function UserDetails({currentUser:user,setCurrentUser}) {
+export default function UserDetails({ currentUser: user, setCurrentUser }) {
   // const [user, setUser] = useState(currentUser);
   // const [logDialogVisibile, setLogDialogVisibile] = useState(false);
   const [transactionsDialog, setTransactionsDialog] = useState(false); // State to manage the visibility of the transactions dialog
@@ -37,21 +37,23 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
   const [editMode, setEditMode] = useState(false); // State to toggle between edit mode and view mode
   const [newUserName, setNewUserName] = useState(user.userName); // State to hold the new user name, initialized with the current user's username
   const toast = useRef(null); // useRef to reference the Toast component for displaying notifications
-  
+
   //   const [transactions,setTransactions] = useState(props.transactions);
- 
-/**
- * Fetches and formats transactions for the current user.
- * 
- * This function retrieves the transaction data for the current user using their user ID.
- * It formats the timestamp of each transaction to a more readable AM/PM format.
- * The formatted transaction data is then set to the state to be displayed in a dialog.
- * If transaction data is available, it triggers the opening of the transactions dialog.
- */
+
+  /**
+   * Fetches and formats transactions for the current user.
+   *
+   * This function retrieves the transaction data for the current user using their user ID.
+   * It formats the timestamp of each transaction to a more readable AM/PM format.
+   * The formatted transaction data is then set to the state to be displayed in a dialog.
+   * If transaction data is available, it triggers the opening of the transactions dialog.
+   */
   const handleTransactions = async () => {
     // console.log(rowData); // This will log the entire row data related to the button
-    const userTransactions = await getTransactionsDataByUserId(getCurrentUser());
-// console.log(userTransactions);
+    const userTransactions = await getTransactionsDataByUserId(
+      getCurrentUser()
+    );
+    // console.log(userTransactions);
 
     if (userTransactions) {
       const formattedTransactions = userTransactions.map((transaction) => {
@@ -61,12 +63,11 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
         };
       });
 
-// console.log("Transactions Data : ", formattedTransactions);
+      // console.log("Transactions Data : ", formattedTransactions);
       setTransactionsDialogData(formattedTransactions);
       setTransactionsDialog(true);
     }
   };
-
 
   //   console.log("Current Transaction Data:", data);
   //   const oldData = data.userDetails;
@@ -536,242 +537,339 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
   // };
 
   const rowExpansionTemplate = (data) => {
-    return (
-      <RowExpansionTemplate data={data} />
-    );
+    return <RowExpansionTemplate data={data} />;
   };
 
-/**
- * Handles the saving of a new user name.
- * 
- * This function is called when the user attempts to save a new user name.
- * It first checks if the new user name is different from the current one.
- * If not, it exits edit mode and resets the new user name input.
- * If the user name has changed, it creates an updated user object,
- * calls the `saveUser` API to update the user name, and displays a success or error message
- * based on the API response. It also updates the current user state with the new user name.
- * 
- * @returns {Promise<void>}
- */
+  /**
+   * Handles the saving of a new user name.
+   *
+   * This function is called when the user attempts to save a new user name.
+   * It first checks if the new user name is different from the current one.
+   * If not, it exits edit mode and resets the new user name input.
+   * If the user name has changed, it creates an updated user object,
+   * calls the `saveUser` API to update the user name, and displays a success or error message
+   * based on the API response. It also updates the current user state with the new user name.
+   *
+   * @returns {Promise<void>}
+   */
 
- const  handleSaveNewUserName=async()=>
- {
-// console.log('handleSaveNewUserName() called')
+  const handleSaveNewUserName = async () => {
+    // console.log('handleSaveNewUserName() called')
 
-  const userObject=JSON.parse(JSON.stringify(user))//To crate a  deep copy of the user
-  if(userObject.userName===newUserName)
-  {
-    setEditMode(false)
-    
-    setNewUserName(user.userName)
-    return
-  }
-  const updatedUser={...userObject,userName:newUserName}
+    const userObject = JSON.parse(JSON.stringify(user)); //To crate a  deep copy of the user
+    if (userObject.userName === newUserName) {
+      setEditMode(false);
 
-  const userUpdated=await saveUser(updatedUser);//updating the user
-  if(userUpdated)//If the user is updated then the corresponding username is also updated
-  {
-    toast.current.show({
-      severity: "success",
-      summary: "Success",
-      life: 3000,
-    });
-    setEditMode(false)
-    
-    setNewUserName(user.userName)
-    setCurrentUser({...user,userName:newUserName})
-  }
-  else//* show an error alert 
-  {
-    toast.current.show({
-      severity: "error",
-      summary: "Error",
-      // detail: "Please check your old password ! ",
+      setNewUserName(user.userName);
+      return;
+    }
+    const updatedUser = { ...userObject, userName: newUserName };
 
-      life: 3000,
-    });
-  }
- }
+    const userUpdated = await saveUser(updatedUser); //updating the user
+    if (userUpdated) {
+      //If the user is updated then the corresponding username is also updated
+      toast.current.show({
+        severity: "success",
+        summary: "Success",
+        life: 3000,
+      });
+      setEditMode(false);
 
+      setNewUserName(user.userName);
+      setCurrentUser({ ...user, userName: newUserName });
+    } //* show an error alert
+    else {
+      toast.current.show({
+        severity: "error",
+        summary: "Error",
+        // detail: "Please check your old password ! ",
+
+        life: 3000,
+      });
+    }
+  };
 
   return (
     <>
-     <Toast ref={toast} style={{ zIndex: "9999" }} />
-      <Grid rowGap={0} container >
-        
-          <Grid
-            sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" ,display:"grid",justifyContent:"start"}}
-            item
-            xs={3}
-          >
-            <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" ,alignItems:"center",display:"grid",justifyContent:"start"}}>
-              <Chip label="User Name" icon={<AccountCircleIcon/>}></Chip>
-             
-            </Typography>
-          </Grid>
-          <Grid
-            sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" ,display:"flex",alignItems:"center"}}
-            item
-            xs={9}
-          >
-
-           {!editMode&& <Typography sx={{ fontSize: "0.9rem" }}>
-              {user ? user.userName : ""}
-            </Typography>
-            }
-
-
-          {!editMode && <IconButton  size="small" onClick={()=>
-              {
-                setNewUserName(user.userName)
-                setEditMode(true)
-              }
-            }>
-              <EditIcon color="info" fontSize="small" />
-            </IconButton>}
-
-          {
-            editMode &&
-
-           
-//               <FloatLabel>
-//     <InputText id="username" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} />
-//     <label htmlFor="username">Username</label>
-// </FloatLabel>
-
-         
-           
-            
-            <div>
-             <TextField
-  variant="outlined"
-  size="small" // This makes the TextField smaller
-  value={newUserName}
-  onChange={(e) => setNewUserName(e.target.value)}
-/>
-
- 
-              <IconButton  size="small"  onClick={()=>{
-              // setEditMode(false)
-              handleSaveNewUserName();
-              }}>
-              <SaveIcon  color="success" fontSize="small"/>
-            </IconButton>
-
-
-            <IconButton size="small"   onClick={()=>{
-              setEditMode(false)
-              setNewUserName(user.userName)
-              }}>
-              <CancelIcon color="error" fontSize="small" />
-            </IconButton>
-
-            </div>
-
-          }
-
-
-
-          </Grid>
+      <Toast ref={toast} style={{ zIndex: "9999" }} />
+      <Grid rowGap={0} container>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "grid",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Email" icon={<EmailIcon/>}></Chip>
+          <Typography
+            sx={{
+              fontWeight: "500",
+              fontSize: "0.9rem",
+              alignItems: "center",
+              display: "grid",
+              justifyContent: "start",
+            }}
+          >
+            <Chip label="User Name" icon={<AccountCircleIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
+        >
+          {!editMode && (
+            <Typography sx={{ fontSize: "0.9rem" }}>
+              {user ? user.userName : ""}
+            </Typography>
+          )}
+
+          {!editMode && (
+            <IconButton
+              size="small"
+              onClick={() => {
+                setNewUserName(user.userName);
+                setEditMode(true);
+              }}
+            >
+              <EditIcon color="info" fontSize="small" />
+            </IconButton>
+          )}
+
+          {editMode && (
+            //               <FloatLabel>
+            //     <InputText id="username" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} />
+            //     <label htmlFor="username">Username</label>
+            // </FloatLabel>
+
+            <div>
+              <TextField
+                variant="outlined"
+                size="small" // This makes the TextField smaller
+                value={newUserName}
+                onChange={(e) => setNewUserName(e.target.value)}
+              />
+
+              <IconButton
+                size="small"
+                onClick={() => {
+                  // setEditMode(false)
+                  handleSaveNewUserName();
+                }}
+              >
+                <SaveIcon color="success" fontSize="small" />
+              </IconButton>
+
+              <IconButton
+                size="small"
+                onClick={() => {
+                  setEditMode(false);
+                  setNewUserName(user.userName);
+                }}
+              >
+                <CancelIcon color="error" fontSize="small" />
+              </IconButton>
+            </div>
+          )}
+        </Grid>
+        <Grid
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
+          item
+          xs={12}
+          md={3}
+          lg={3}
+        >
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+            <Chip label="Email" icon={<EmailIcon />}></Chip>
+          </Typography>
+        </Grid>
+        <Grid
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
+          item
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.userID : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="OP360 Home Page" icon={<HomeIcon/>}></Chip>
+            <Chip label="OP360 Home Page" icon={<HomeIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.workFlowHomePage : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="G360 Home Page" icon={<HomeIcon/>}></Chip>
+            <Chip label="G360 Home Page" icon={<HomeIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.g360HomePage : ""}
           </Typography>
         </Grid>
 
-
-
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Department" icon={<WorkspacesIcon/>}></Chip>
+            <Chip label="Department" icon={<WorkspacesIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user?.department?.deptName : ""}
           </Typography>
         </Grid>
 
-
-
-
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Groups" icon={<GroupsIcon/>}></Chip>
+            <Chip label="Groups" icon={<GroupsIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user && user.group
               ? user?.group?.map((grp) => (
                   <Chip
                     rounded
-                     color="info"
+                    color="info"
                     variant="outlined"
                     size="small"
                     style={{ marginRight: "0.2rem", marginBottom: "0.5rem" }}
@@ -782,20 +880,37 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           </Typography>
         </Grid>
 
-
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Alloted Pages" icon={<PagesIcon/>}></Chip>
+            <Chip label="Alloted Pages" icon={<PagesIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user && user.allotedPages
@@ -813,115 +928,230 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Phone Number" icon={<PhoneIcon/>}></Chip>
+            <Chip label="Phone Number" icon={<PhoneIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.phone : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Created On" icon={<CalendarMonthIcon/>}></Chip>
+            <Chip label="Created On" icon={<CalendarMonthIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
-            {user ?formatDatetime( dayjs( user.createdOn)): ""}
+            {user ? formatDatetime(dayjs(user.createdOn)) : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Modified On" icon={<CalendarMonthIcon/>}></Chip>
+            <Chip label="Modified On" icon={<CalendarMonthIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? formatDatetime(dayjs(user.modifiedOn)) : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Created By" icon={<AdminPanelSettingsIcon/>}></Chip>
+            <Chip label="Created By" icon={<AdminPanelSettingsIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.createdBy : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Modified By" icon={<AdminPanelSettingsIcon/>}></Chip>
+            <Chip label="Modified By" icon={<AdminPanelSettingsIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.modifiedBy : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Last Login" icon={<AccessTimeFilledIcon/>}></Chip>
+            <Chip label="Last Login" icon={<AccessTimeFilledIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? formatDatetime(dayjs(user.lastLogIn)) : "NA"}
           </Typography>
         </Grid>
         {/* <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
           xs={3}
         >
@@ -939,36 +1169,75 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
           </Typography>
         </Grid> */}
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Password Expiry Date" icon={<CalendarMonthIcon/>}></Chip>
+            <Chip
+              label="Password Expiry Date"
+              icon={<CalendarMonthIcon />}
+            ></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           <Typography sx={{ fontSize: "0.9rem" }}>
             {user ? user.passwordExpiryDate : ""}
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+           sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={3}
+          xs={12}
+          md={3}
+          lg={3}
         >
           <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
-          <Chip label="Logs" icon={<ManageHistoryIcon/>}></Chip>
+            <Chip label="Logs" icon={<ManageHistoryIcon />}></Chip>
           </Typography>
         </Grid>
         <Grid
-          sx={{ padding: "0.5rem 1rem", border: 1, borderColor: "divider" }}
+          sx={{
+            padding: "0.5rem 1rem",
+            border: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: { xs: "center", sm: "center", md: "start",lg:"start" }
+          }}
           item
-          xs={9}
+          xs={12}
+          md={9}
+          lg={9}
         >
           {/* <LogButton
             // trData={props.transactions}
@@ -982,43 +1251,45 @@ export default function UserDetails({currentUser:user,setCurrentUser}) {
             visible={logDialogVisibile}
           ></LogButton> */}
           <Button
-        // label="Log"
-        rounded
-        icon="pi pi-file" // Add the PrimeIcon for a lock
-        severity="info"
-        onClick={() => handleTransactions()}
-      />
-
+            // label="Log"
+            rounded
+            icon="pi pi-file" // Add the PrimeIcon for a lock
+            severity="info"
+            onClick={() => handleTransactions()}
+          />
         </Grid>
         <div>
-        <Dialog
-          visible={transactionsDialog}
-          // style={{ width:isMobile?"95%" :"50vw" }}
-          onHide={() => {
-            if (!transactionsDialog) return;
-            setTransactionsDialog(false);
-          }}
-        >
-          <div>
-            <DataTable
-              className="UserInfoTableStyle dataTableStyle HeaderColor"
-              value={transactionsDialogData}
-              expandedRows={expandedRows}
-              onRowToggle={(e) => setExpandedRows(e.data)}
-              rowExpansionTemplate={rowExpansionTemplate}
-              dataKey="transaction_id"
-              header="Transactions"
-              stripedRows
-              	
-            >
-              <Column expander />
-              <Column field="transaction_id" header="Transaction ID" sortable />
-              <Column field="timestamp" header="Time" sortable />
-              <Column field="modified_by" header="Modified By" sortable />
-              <Column field="data" header="Information Modified" sortable />
-            </DataTable>
-          </div>
-        </Dialog>
+          <Dialog
+            visible={transactionsDialog}
+            //style={{ width:isMobile?"95%" :"50vw" }}
+            onHide={() => {
+              if (!transactionsDialog) return;
+              setTransactionsDialog(false);
+            }}
+          >
+            <div>
+              <DataTable
+                className="UserInfoTableStyle dataTableStyle HeaderColor"
+                value={transactionsDialogData}
+                expandedRows={expandedRows}
+                onRowToggle={(e) => setExpandedRows(e.data)}
+                rowExpansionTemplate={rowExpansionTemplate}
+                dataKey="transaction_id"
+                header="Transactions"
+                stripedRows
+              >
+                <Column expander />
+                <Column
+                  field="transaction_id"
+                  header="Transaction ID"
+                  sortable
+                />
+                <Column field="timestamp" header="Time" sortable />
+                <Column field="modified_by" header="Modified By" sortable />
+                <Column field="data" header="Information Modified" sortable />
+              </DataTable>
+            </div>
+          </Dialog>
         </div>
       </Grid>
 
