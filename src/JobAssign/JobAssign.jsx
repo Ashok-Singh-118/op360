@@ -37,7 +37,9 @@ import {
   StepLabel, // Label for each step
   Stepper, // Stepper component for multi-step processes
   Tooltip, // Tooltip component for providing additional information on hover
-  Typography, // Typography component for displaying text
+  Typography,
+  useMediaQuery,
+  useTheme, // Typography component for displaying text
 } from "@mui/material";
 
 // Importing React along with useEffect and useState hooks
@@ -47,7 +49,12 @@ import React, { useEffect, useState } from "react";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded"; // Checkmark icon
 import EngineeringIcon from "@mui/icons-material/Engineering"; // Engineering icon
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord"; // Circle icon for status indicators
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
 
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 // Importing MuiAlert from Material UI to display custom alerts
 import MuiAlert from "@mui/material/Alert";
 
@@ -251,11 +258,16 @@ const JobAssign = () => {
   // State for storing all jobs data
   const [allJobs, setAllJobs] = useState([]); // State for storing all jobs
 
-  const [listEventDate,setListEventDate]=useState(new Date())
+  const [listEventDate, setListEventDate] = useState(new Date());
 
   // State for managing routing and location with React Router
   const location = useLocation(); // Hook for accessing the current location
   const navigate = useNavigate(); // Hook for programmatic navigation
+
+  // Getting the theme object for styling from Material-UI
+  const theme = useTheme();
+  // Checking if the screen size is mobile based on theme breakpoints
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const handleReset = () => {
     // method for resetting all useStates
@@ -470,7 +482,6 @@ const JobAssign = () => {
     fetchAllJobs();
     getAllApprover();
   }, []);
-  
 
   useEffect(() => {
     //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time at a given interval
@@ -478,8 +489,8 @@ const JobAssign = () => {
     //fetchDepartmentMapDetails();
     const intervalId = setInterval(() => {
       // Call the functions every 2 seconds
-      fetchAllCalendarEvents();//it is based on the assigner
-      fetchAllJobs();//this is for all jobs across that tenant
+      fetchAllCalendarEvents(); //it is based on the assigner
+      fetchAllJobs(); //this is for all jobs across that tenant
     }, 2000); // 2000 ms = 2 seconds
 
     // Clear the interval when the component unmounts to avoid memory leaks
@@ -1635,32 +1646,13 @@ const JobAssign = () => {
             {severityText}
           </MuiAlert>
         </Snackbar>
-
-        <Box
-          component={motion.div}
-          key={"eventsList"}
-          variants={fadeInOutAnimation}
-          initial="hidden"
-          animate="show"
-        >
-          <Box display="flex" justifyContent="space-between">
-            {/* CALENDAR SIDEBAR */}
-            <Box
-              flex="1 1 20%"
-              backgroundColor="#1F2A40" //{colors.primary[400]}
-              //p="15px"
-              borderRadius="4px"
-              maxHeight={"95vh"}
-              overflow={"auto"}
-              component={motion.div}
-              variants={fadeInOutAnimation}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "15px",
-                }}
+        {isMobile && (
+          <>
+            <Accordion sx={{background:"#1F2A40",marginBottom:"0.5rem"}} >
+              <AccordionSummary
+                expandIcon={<ArrowDownwardIcon  sx={{color:"white"}}/>}
+                aria-controls="panel1-content"
+                id="panel1-header"
               >
                 <Typography
                   variant="h6"
@@ -1674,53 +1666,24 @@ const JobAssign = () => {
                 >
                   Events
                 </Typography>
-                <div>
-                  <Tooltip title="Critical priority">
-                    <FiberManualRecordIcon
-                      fontSize="small"
-                      sx={{
-                        color: "red",
-                        marginRight: "4px",
-                        fontSize: ".7rem",
-                        cursor: "pointer",
-                      }}
-                    />
-                  </Tooltip>
-
-                  <Tooltip title="Normal priority">
-                    <FiberManualRecordIcon
-                      fontSize="small"
-                      sx={{
-                        color: "orange",
-                        marginRight: "4px",
-                        fontSize: ".7rem",
-                      }}
-                    />
-                  </Tooltip>
-
-                  <Tooltip title="Low priority">
-                    <FiberManualRecordIcon
-                      fontSize="small"
-                      sx={{
-                        color: "blue",
-                        marginRight: "4px",
-                        fontSize: ".7rem",
-                      }}
-                    />
-                  </Tooltip>
+              </AccordionSummary>
+              <Divider sx={{color:"white"}}/>
+              <AccordionDetails>
+              <div style={{display:"flex",alignItems:"center",columnGap:"0.5rem",justifyContent:"center"}}>
+              <Chip label="Critical Priority" color="error"/>
+              <Chip label="Normal Priority" color="success"/>
+              <Chip label="Low Priority" color="info"/>
                 </div>
-              </div>
-              <Divider sx={{ borderColor: "#606e77" }} />
-              <div style={{ padding: "7px 15px 15px 15px" }}>
-                <Typography
-                  variant="caption"
-                  display="block"
-                  gutterBottom
-                  sx={{ color: "white", fontSize: "0.8rem" }}
-                >
-                  Date :
-                </Typography>
-                {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div style={{ padding: "7px 15px 15px 15px" }}>
+                  <Typography
+                    variant="caption"
+                    display="block"
+                    gutterBottom
+                    sx={{ color: "white", fontSize: "0.8rem" }}
+                  >
+                    Date :
+                  </Typography>
+                  {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DesktopDatePicker
                     sx={{
                       background: "white",
@@ -1732,115 +1695,333 @@ const JobAssign = () => {
                     onChange={(newValue) => handleFilterEvents(newValue)}
                   />
                 </LocalizationProvider> */}
-                <Calendar
-                  value={listEventDate}
-                  dateFormat="dd/mm/yy"
-                  showIcon
-                  onChange={(e) => {
-                    setListEventDate(e.value);
+                  <Calendar
+                    value={listEventDate}
+                    style={{ width: "100%" }}
+                    dateFormat="dd/mm/yy"
+                    showIcon
+                    onChange={(e) => {
+                      setListEventDate(e.value);
 
-                    handleFilterEvents(e.value);
-                  }}
-                />
-                <List>
-                  <ListSubheader
-                    sx={{
-                      borderRadius: 2,
-                      color: "black",
-                      fontWeight: "bold",
-                      fontSize: "14px",
+                      handleFilterEvents(e.value);
                     }}
-                    component="div"
-                    id="nested-list-subheader"
+                  />
+                  <List>
+                    <ListSubheader
+                      sx={{
+                        borderRadius: 2,
+                        color: "black",
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                      }}
+                      component="div"
+                      id="nested-list-subheader"
+                    >
+                      List of Events :
+                    </ListSubheader>
+                    {currentEvents
+                      .filter(
+                        (data) =>
+                          dayjs(data.start).date() ===
+                            dayjs(listEventDate).date() &&
+                          dayjs(data.start).month() ===
+                            dayjs(listEventDate).month() &&
+                          dayjs(data.start).year() ===
+                            dayjs(listEventDate).year()
+                      )
+                      .map((data) => (
+                        <ListItem
+                          key={data.id}
+                          sx={{
+                            backgroundColor: "#4fc3f7", //colors.greenAccent[500],
+                            margin: "10px 0",
+                            borderRadius: 2,
+                            cursor: "pointer",
+                          }}
+                          onClick={() => {
+                            handleListItemClick(data);
+                          }}
+                        >
+                          <ListItemText
+                            primary={
+                              <Box
+                                sx={{
+                                  display: "grid",
+                                  alignItems: "center",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    marginRight: "0.3rem",
+                                    fontSize: "0.7rem",
+                                    // fontWeight: "bold",
+                                    //color:"black"
+                                  }}
+                                >
+                                  Job Name:
+                                </Typography>
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    fontSize: "0.7rem",
+                                    whiteSpace: "pre-wrap",
+                                    fontWeight: "bold",
+                                  }}
+                                >
+                                  {data.title}
+                                </Typography>
+                              </Box>
+                            }
+                            secondary={
+                              <Box
+                                sx={{ display: "grid", alignItems: "center" }}
+                              >
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    marginRight: "0.3rem",
+                                    fontSize: "0.7rem",
+                                    //fontWeight: "bold",
+                                    // color:"black"
+                                  }}
+                                >
+                                  Start:
+                                </Typography>
+                                <Chip
+                                  label={formatDatetime(dayjs(data.start))}
+                                  size="small"
+                                  sx={{
+                                    fontSize: "0.7rem",
+                                    height: "18px", // Adjusted height for smaller chip
+                                    padding: "10px 5px", // Tighter padding
+                                    backgroundColor: "#e0e0e0",
+                                    color: "#333",
+                                  }}
+                                />
+                              </Box>
+                            }
+                          />
+                        </ListItem>
+                      ))}
+                  </List>
+                </div>
+              </AccordionDetails>
+            </Accordion>
+         
+          </>
+        )}
+        <Box
+          component={motion.div}
+          key={"eventsList"}
+          variants={fadeInOutAnimation}
+          initial="hidden"
+          animate="show"
+        >
+          <Box display="flex" justifyContent="space-between">
+            {/* CALENDAR SIDEBAR */}
+            {isMobile || (
+              <Box
+                flex="1 1 20%"
+                backgroundColor="#1F2A40" //{colors.primary[400]}
+                //p="15px"
+                borderRadius="4px"
+                maxHeight={"95vh"}
+                overflow={"auto"}
+                component={motion.div}
+                variants={fadeInOutAnimation}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    padding: "15px",
+                  }}
+                >
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      background: "#4fc3f7",
+                      color: "#282828",
+                      padding: "3px 15px",
+                      borderRadius: "1rem",
+                      fontSize: "0.8rem",
+                    }}
                   >
-                    List of Events :
-                  </ListSubheader>
-                  {currentEvents
-                    .filter(
-                      (data) =>
-                        dayjs(data.start).date() ===
-                          dayjs(listEventDate).date() &&
-                        dayjs(data.start).month() ===
-                          dayjs(listEventDate).month() &&
-                        dayjs(data.start).year() === dayjs(listEventDate).year()
-                    )
-                    .map((data) => (
-                      <ListItem
-                        key={data.id}
+                    Events
+                  </Typography>
+                  <div>
+                    <Tooltip title="Critical priority">
+                      <FiberManualRecordIcon
+                        fontSize="small"
                         sx={{
-                          backgroundColor: "#4fc3f7", //colors.greenAccent[500],
-                          margin: "10px 0",
-                          borderRadius: 2,
+                          color: "red",
+                          marginRight: "4px",
+                          fontSize: ".7rem",
                           cursor: "pointer",
                         }}
-                        onClick={() => {
-                          handleListItemClick(data);
+                      />
+                    </Tooltip>
+
+                    <Tooltip title="Normal priority">
+                      <FiberManualRecordIcon
+                        fontSize="small"
+                        sx={{
+                          color: "orange",
+                          marginRight: "4px",
+                          fontSize: ".7rem",
                         }}
-                      >
-                        <ListItemText
-                          primary={
-                            <Box
-                              sx={{
-                                display: "grid",
-                                alignItems: "center",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              <Typography
-                                variant="caption"
+                      />
+                    </Tooltip>
+
+                    <Tooltip title="Low priority">
+                      <FiberManualRecordIcon
+                        fontSize="small"
+                        sx={{
+                          color: "blue",
+                          marginRight: "4px",
+                          fontSize: ".7rem",
+                        }}
+                      />
+                    </Tooltip>
+                  </div>
+                </div>
+                <Divider sx={{ borderColor: "#606e77" }} />
+                <div style={{ padding: "7px 15px 15px 15px" }}>
+                  <Typography
+                    variant="caption"
+                    display="block"
+                    gutterBottom
+                    sx={{ color: "white", fontSize: "0.8rem" }}
+                  >
+                    Date :
+                  </Typography>
+                  {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DesktopDatePicker
+                    sx={{
+                      background: "white",
+                      color: "black",
+                      borderRadius: 2,
+                    }}
+                    defaultValue={dayjs()}
+                    format="DD-MM-YYYY"
+                    onChange={(newValue) => handleFilterEvents(newValue)}
+                  />
+                </LocalizationProvider> */}
+                  <Calendar
+                    value={listEventDate}
+                    dateFormat="dd/mm/yy"
+                    showIcon
+                    onChange={(e) => {
+                      setListEventDate(e.value);
+
+                      handleFilterEvents(e.value);
+                    }}
+                  />
+                  <List>
+                    <ListSubheader
+                      sx={{
+                        borderRadius: 2,
+                        color: "black",
+                        fontWeight: "bold",
+                        fontSize: "14px",
+                      }}
+                      component="div"
+                      id="nested-list-subheader"
+                    >
+                      List of Events :
+                    </ListSubheader>
+                    {currentEvents
+                      .filter(
+                        (data) =>
+                          dayjs(data.start).date() ===
+                            dayjs(listEventDate).date() &&
+                          dayjs(data.start).month() ===
+                            dayjs(listEventDate).month() &&
+                          dayjs(data.start).year() ===
+                            dayjs(listEventDate).year()
+                      )
+                      .map((data) => (
+                        <ListItem
+                          key={data.id}
+                          sx={{
+                            backgroundColor: "#4fc3f7", //colors.greenAccent[500],
+                            margin: "10px 0",
+                            borderRadius: 2,
+                            cursor: "pointer",
+                          }}
+                          onClick={() => {
+                            handleListItemClick(data);
+                          }}
+                        >
+                          <ListItemText
+                            primary={
+                              <Box
                                 sx={{
-                                  marginRight: "0.3rem",
-                                  fontSize: "0.7rem",
-                                  // fontWeight: "bold",
-                                  //color:"black"
+                                  display: "grid",
+                                  alignItems: "center",
+                                  whiteSpace: "nowrap",
                                 }}
                               >
-                                Job Name:
-                              </Typography>
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  fontSize: "0.7rem",
-                                  whiteSpace: "pre-wrap",
-                                  fontWeight: "bold",
-                                }}
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    marginRight: "0.3rem",
+                                    fontSize: "0.7rem",
+                                    // fontWeight: "bold",
+                                    //color:"black"
+                                  }}
+                                >
+                                  Job Name:
+                                </Typography>
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    fontSize: "0.7rem",
+                                    whiteSpace: "pre-wrap",
+                                    fontWeight: "bold",
+                                  }}
+                                >
+                                  {data.title}
+                                </Typography>
+                              </Box>
+                            }
+                            secondary={
+                              <Box
+                                sx={{ display: "grid", alignItems: "center" }}
                               >
-                                {data.title}
-                              </Typography>
-                            </Box>
-                          }
-                          secondary={
-                            <Box sx={{ display: "grid", alignItems: "center" }}>
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  marginRight: "0.3rem",
-                                  fontSize: "0.7rem",
-                                  //fontWeight: "bold",
-                                  // color:"black"
-                                }}
-                              >
-                                Start:
-                              </Typography>
-                              <Chip
-                                label={formatDatetime(dayjs(data.start))}
-                                size="small"
-                                sx={{
-                                  fontSize: "0.7rem",
-                                  height: "18px", // Adjusted height for smaller chip
-                                  padding: "10px 5px", // Tighter padding
-                                  backgroundColor: "#e0e0e0",
-                                  color: "#333",
-                                }}
-                              />
-                            </Box>
-                          }
-                        />
-                      </ListItem>
-                    ))}
-                </List>
-              </div>
-            </Box>
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    marginRight: "0.3rem",
+                                    fontSize: "0.7rem",
+                                    //fontWeight: "bold",
+                                    // color:"black"
+                                  }}
+                                >
+                                  Start:
+                                </Typography>
+                                <Chip
+                                  label={formatDatetime(dayjs(data.start))}
+                                  size="small"
+                                  sx={{
+                                    fontSize: "0.7rem",
+                                    height: "18px", // Adjusted height for smaller chip
+                                    padding: "10px 5px", // Tighter padding
+                                    backgroundColor: "#e0e0e0",
+                                    color: "#333",
+                                  }}
+                                />
+                              </Box>
+                            }
+                          />
+                        </ListItem>
+                      ))}
+                  </List>
+                </div>
+              </Box>
+            )}
 
             {/* CALENDAR */}
             <Box
