@@ -671,10 +671,12 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           title={
             // Content of the tooltip
             <>
-              <Typography>Approver : {rowData.approver}</Typography> //
-              Approver's email
-              <Typography>Job Name : {rowData.jobName}</Typography> // Job name
-              <Typography>Job Id : {rowData.jobId}</Typography> // Job ID
+              <Typography>Approver : {rowData.approver}</Typography> 
+               {/* Approver's email */}
+              <Typography>Job Name : {rowData.jobName}</Typography> 
+              {/* Job name */}
+              <Typography>Job Id : {rowData.jobId}</Typography> 
+               {/* Job ID */}
             </>
           }
           placement="top" // Tooltip position

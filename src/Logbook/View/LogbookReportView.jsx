@@ -10,9 +10,13 @@ import {
   pdfDownloadApi, // Function to download a PDF
 } from "../../LogbookReports/LogbookReportsApi"; // API functions for logbook reports
 import { getUserByTenantIdApi } from "../../Tenant/TenantApi"; // Function to get user information by tenant ID
+import ContentPasteSearchIcon from "@mui/icons-material/ContentPasteSearch";
 import {
   Alert,
   AlertTitle,
+  AppBar,
+  BottomNavigation,
+  BottomNavigationAction,
   Button,
   Card,
   Chip,
@@ -24,6 +28,8 @@ import {
   Slide,
   Snackbar,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material"; // Import Material-UI components for styling and layout
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft"; // Import left arrow icon
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight"; // Import right arrow icon
@@ -32,7 +38,7 @@ import GetAppIcon from "@mui/icons-material/GetApp"; // Import download icon
 import { Sidebar } from "primereact/sidebar"; // Import a sidebar component for filters
 import SearchIcon from "@mui/icons-material/Search"; // Import search icon
 import { getAllGroupDetails } from "../../UserModuleUpdated/UsermoduleApi";
-import { AnimatePresence, motion } from "framer-motion";
+//import { AnimatePresence, motion } from "framer-motion";
 // This page allows the user to choose a logbook by selecting a group, logbook name, from date, and to date, and then navigate between logbooks within the selected dates.
 
 const LogbookReportView = () => {
@@ -64,7 +70,8 @@ const LogbookReportView = () => {
   const [errorOpen, setErrorOpen] = useState(false); // To control error messages
   const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
   const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
-
+  const theme = useTheme(); // Access the current theme
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm")); 
   useEffect(() => {
     // This runs once when the component loads
     extendTokenExpiration(); // Keep the user logged in
@@ -443,6 +450,7 @@ const LogbookReportView = () => {
 
         {/* Floating action button to open the sidebar for filtering */}
         <div>
+        {isMobile || (
           <Fab
             size="small" // Set the size of the floating button to small
             color="inherit" // Use the default color for the button
@@ -458,6 +466,27 @@ const LogbookReportView = () => {
           >
             <SearchIcon /> {/* Add a search icon to the button */}
           </Fab>
+        )}
+        {/* Bottom navigation for mobile view */}
+      {isMobile && (
+        <AppBar
+          position="fixed" // Fix the position at the bottom
+          color="primary" // Primary color for the app bar
+          sx={{ top: "auto", bottom: 0 }} // Position at the bottom
+        >
+          <BottomNavigation showLabels>
+            {/* Navigation action for search */}
+            <BottomNavigationAction
+              label="Search" // Label for the navigation action
+              onClick={() => {
+              console.log("visible ", visible); // Log the visibility state
+              setVisible(true); // Set the sidebar to be visible
+            }}
+              icon={<ContentPasteSearchIcon />} // Icon for the navigation action
+            />
+          </BottomNavigation>
+        </AppBar>
+      )}
 
           {/* Sidebar for filtering logbooks */}
           <Sidebar

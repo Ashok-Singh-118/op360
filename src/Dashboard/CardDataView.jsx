@@ -1987,7 +1987,8 @@ export default function CardDataView({ products, header }) {
             border: "1px solid #f0ebeb",
             borderRadius: "8px",
             padding: "0.5em",
-            backgroundColor: "white",
+            
+            width:isMobile? "100%": "",
           }}
         >
           <div
@@ -2131,7 +2132,7 @@ export default function CardDataView({ products, header }) {
               {/* This component displays job-related information, including a carousel of activities and a summary of job details.
  It uses Material-UI Grid, Carousel, and Typography components for layout and styling. */}
 
-              <Grid item xs={6}>
+              <Grid item  xs={12} sm={12} md={6} lg={6} xl={6} >
                 {" "}
                 {/* Take up 6 columns in the grid layout*/}
                 <div
@@ -2172,7 +2173,7 @@ export default function CardDataView({ products, header }) {
                 </div>
               </Grid>
 
-              <Grid item xs={6}>
+              <Grid item  xs={12} sm={12} md={6} lg={6} xl={6}>
                 {" "}
                 {/* Take up 6 columns in the grid layout */}
                 <div

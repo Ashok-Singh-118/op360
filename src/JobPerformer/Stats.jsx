@@ -148,7 +148,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       <>
         <Grid container spacing={1} mt={3}>
           {/* Grid items for displaying job and activity counts */}
-          <Grid item xs={4}>
+          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
             <PaddedPaper
               elevation={3}
               sx={{ display: "flex", flexDirection: "row", height: "55px" }}
@@ -196,7 +196,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             </PaddedPaper>
           </Grid>
           {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={4}>
+          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
             <PaddedPaper
               elevation={3}
               // sx={{ display: "flex", justifyContent: "center" }}
@@ -204,7 +204,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               <Typography>Approved</Typography>
             </PaddedPaper>
           </Grid>
-          <Grid item xs={4}>
+          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
             <PaddedPaper
               elevation={3}
               // sx={{ display: "flex", justifyContent: "center" }}
@@ -213,7 +213,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             </PaddedPaper>
           </Grid>
           {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper
               elevation={3}
               sx={{
@@ -235,7 +235,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </Avatar>
             </PaddedPaper>
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper
               elevation={3}
               sx={{
@@ -258,7 +258,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             </PaddedPaper>
           </Grid>
           {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper
               elevation={3}
               sx={{
@@ -280,7 +280,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </Avatar>
             </PaddedPaper>
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper
               elevation={3}
               sx={{
@@ -303,7 +303,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             </PaddedPaper>
           </Grid>
           {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper
               elevation={3}
               sx={{
@@ -325,7 +325,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </Avatar>
             </PaddedPaper>
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper
               elevation={3}
               sx={{
@@ -348,12 +348,12 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             </PaddedPaper>
           </Grid>
           {/* Grid items for displaying horizontal graphs */}
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper elevation={3}>
               <HorizontalGraph dataset={pendingjobs} />
             </PaddedPaper>
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper elevation={3}>
               <JobPieChart
                 dataset={todaysActivities}
@@ -363,12 +363,12 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             </PaddedPaper>
           </Grid>
           {/* More grid items for displaying horizontal graphs */}
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper elevation={3}>
               <HorizontalGraph dataset={approvedjobs} />
             </PaddedPaper>
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper elevation={3}>
               <JobPieChart
                 label={"Approved Activity"}
@@ -377,13 +377,13 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               />
             </PaddedPaper>
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper elevation={3}>
               <HorizontalGraph dataset={rejectedjobs} />
             </PaddedPaper>
           </Grid>
 
-          <Grid item xs={2}>
+          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
             <PaddedPaper elevation={3}>
               <JobPieChart
                 label={"Rejected Activity"}
@@ -395,7 +395,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
         </Grid>
         <br />
         {/* Table for displaying job details */}
-        <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
+        
+        <TableContainer  component={Paper} sx={{maxHeight: "25rem"}}>
           <Table>
             <TableHead>
               <TableRow>

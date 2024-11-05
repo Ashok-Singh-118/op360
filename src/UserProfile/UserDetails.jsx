@@ -12,7 +12,7 @@ import PagesIcon from "@mui/icons-material/Pages"; // Importing Pages icon
 import PhoneIcon from "@mui/icons-material/Phone"; // Importing Phone icon
 import SaveIcon from "@mui/icons-material/Save"; // Importing Save icon
 import WorkspacesIcon from "@mui/icons-material/Workspaces"; // Importing Workspaces icon
-import { Chip, Grid, IconButton, TextField, Typography } from "@mui/material"; // Importing various MUI components like Chip, Grid, IconButton, etc.
+import { Chip, Grid, IconButton, TextField, Typography, useMediaQuery, useTheme } from "@mui/material"; // Importing various MUI components like Chip, Grid, IconButton, etc.
 import dayjs from "dayjs"; // Importing dayjs for date manipulation
 import { Button } from "primereact/button"; // Importing Button from PrimeReact
 import { Column } from "primereact/column"; // Importing Column component for PrimeReact DataTable
@@ -37,7 +37,8 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
   const [editMode, setEditMode] = useState(false); // State to toggle between edit mode and view mode
   const [newUserName, setNewUserName] = useState(user.userName); // State to hold the new user name, initialized with the current user's username
   const toast = useRef(null); // useRef to reference the Toast component for displaying notifications
-
+  const theme = useTheme(); // Access the current theme
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   //   const [transactions,setTransactions] = useState(props.transactions);
 
   /**
@@ -1258,10 +1259,10 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
             onClick={() => handleTransactions()}
           />
         </Grid>
-        <div>
+        <Grid>
           <Dialog
             visible={transactionsDialog}
-            //style={{ width:isMobile?"95%" :"50vw" }}
+            style={{ width:isMobile?"95%" :"50vw" }}
             onHide={() => {
               if (!transactionsDialog) return;
               setTransactionsDialog(false);
@@ -1290,7 +1291,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
               </DataTable>
             </div>
           </Dialog>
-        </div>
+        </Grid>
       </Grid>
 
       {/* <div style={{ textAlign: "center" }}>

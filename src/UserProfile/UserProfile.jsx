@@ -212,7 +212,7 @@ export default function UserProfile() {
             <TabPanel value="2">
               {/* {userPassword.oldPassword} */}
               {!oldPswdVerified && (
-                <div className="card flex justify-content-center">
+                <div className="card flex justify-content-center" style={{flexDirection: "column",alignItems:"center"}}>
                   <Password
                     variant="filled"
                     value={userPassword.oldPassword}
@@ -228,6 +228,7 @@ export default function UserProfile() {
                     placeholder="Old Password"
                   />
                   &nbsp;
+                  <br/>
                   <Button
                     label="Check"
                     severity="success"
