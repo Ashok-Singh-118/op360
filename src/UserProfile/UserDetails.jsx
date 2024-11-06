@@ -19,7 +19,7 @@ import { Column } from "primereact/column"; // Importing Column component for Pr
 import { DataTable } from "primereact/datatable"; // Importing DataTable component from PrimeReact
 import { Dialog } from "primereact/dialog"; // Importing Dialog component from PrimeReact
 import { Toast } from "primereact/toast"; // Importing Toast component for displaying notifications
-import { useRef, useState } from "react"; // Importing hooks: useRef for referencing DOM elements, useState for state management
+import { useEffect, useRef, useState } from "react"; // Importing hooks: useRef for referencing DOM elements, useState for state management
 import { formatDatetime } from "../JobAssign/helper"; // Importing helper function to format date and time
 import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user details
 import RowExpansionTemplate from "../UserModuleUpdated/RowExpansionTemplate"; // Importing a template component for row expansion in the data table
@@ -27,6 +27,8 @@ import {
   getTransactionsDataByUserId,
   saveUser,
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions to fetch transaction data and save user details
+import { useLocation, useNavigate } from "react-router-dom";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 export default function UserDetails({ currentUser: user, setCurrentUser }) {
   // const [user, setUser] = useState(currentUser);
@@ -39,6 +41,18 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
   const toast = useRef(null); // useRef to reference the Toast component for displaying notifications
   const theme = useTheme(); // Access the current theme
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const location = useLocation();
+  const navigate=useNavigate()
+
+
+
+  useEffect(()=>
+  {
+    // userHasPageAccess();
+  },[])
+
+
+ 
   //   const [transactions,setTransactions] = useState(props.transactions);
 
   /**

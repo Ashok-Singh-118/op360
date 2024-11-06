@@ -38,7 +38,7 @@ import Tooltip, { tooltipClasses } from "@mui/material/Tooltip"; // Tooltip comp
 // PrimeReact ProgressBar
 import { ProgressBar } from "primereact/progressbar"; // Progress bar component for displaying task progress
 
-import { useNavigate } from "react-router-dom"; // React Router hook for programmatic navigation
+import { useLocation, useNavigate } from "react-router-dom"; // React Router hook for programmatic navigation
 
 // Helper functions for authentication
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
@@ -71,6 +71,7 @@ import {
   fetchAllUsers,
   getTransactionsDataByUserId,
 } from "./UsermoduleApi";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 // const StyledTableCell = styled(TableCell)(({ theme }) => ({
 //   [`&.${tableCellClasses.head}`]: {
@@ -126,7 +127,10 @@ export default function UserOverview() {
 
   const env_userId = process.env.REACT_APP_USERID;
 
+  const location = useLocation(); // Hook for accessing the current location
+
   useEffect(() => {
+    userHasPageAccess();
     /**
      * Asynchronously fetches all users and updates the state with modified user data.
      * - Displays a loading indicator while fetching data.
@@ -207,6 +211,28 @@ export default function UserOverview() {
       life: 3000,
     });
   };
+
+
+  /**
+   ** Checks if the user has access to the current page based on the pages they
+   * *are allowed to access, and navigates to the restricted page if they don't.
+   */
+   const userHasPageAccess = async () => {
+    // console.log("userHasPageAccess() called ");
+    const allotedPages = await fetchAllotedPagesByUserId(); //fetch the privilege of pages which the current user has access to
+    if (allotedPages) {
+      const current_path = location.pathname; // the current path i.e current URL
+      const index = allotedPages.findIndex(
+        //the index of the page is  fetched from the array
+        (data) => data.toLowerCase() === current_path
+      );
+      if (index === -1) {
+        //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
+        navigate("/restricted");
+      }
+    }
+  };
+
 
   /**
    * Called when a user is selected from the table.

@@ -10,7 +10,7 @@ import ManageAccountsIcon from "@mui/icons-material/ManageAccounts"; // Importin
 import { TabContext, TabPanel } from "@mui/lab"; // Importing TabContext and TabPanel components from MUI's Lab package
 import { Password } from "primereact/password"; // Importing Password component from PrimeReact for password input
 import { Toast } from "primereact/toast"; // Importing Toast component from PrimeReact for showing notifications
-import { useNavigate } from "react-router-dom"; // Importing useNavigate hook from React Router to programmatically navigate between pages
+import { useLocation, useNavigate } from "react-router-dom"; // Importing useNavigate hook from React Router to programmatically navigate between pages
 import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user details
 import {
   changeUserPassword,
@@ -18,6 +18,7 @@ import {
   getTenantID,
   getUserDetailsByUserID,
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions for changing user password, checking old password, getting tenant ID, and fetching user details by user ID
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 export default function UserProfile() {
   const [currentUser, setCurrentUser] = useState({}); // State to hold the current user's details, initialized as an empty object
@@ -33,11 +34,34 @@ export default function UserProfile() {
   const [oldPswdVerified, setOldPswdVerified] = useState(false); // State to track whether the old password has been verified, initialized as false
 
   const navigate = useNavigate(); // useNavigate hook to programmatically navigate between routes
+  const location =useLocation();
 
   useEffect(() => {
     // console.log("UseEffect() called for UserHomeDashboard  ");
+    userHasPageAccess();
     fetchUserDetails();
   }, []);
+
+  /**
+   ** Checks if the user has access to the current page based on the pages they
+   * *are allowed to access, and navigates to the restricted page if they don't.
+   */
+   const userHasPageAccess = async () => {
+    // console.log("userHasPageAccess() called ");
+    const allotedPages = await fetchAllotedPagesByUserId(); //fetch the privilege of pages which the current user has access to
+    if (allotedPages) {
+      const current_path = location.pathname; // the current path i.e current URL
+      const index = allotedPages.findIndex(
+        //the index of the page is  fetched from the array
+        (data) => data.toLowerCase() === current_path
+      );
+      if (index === -1) {
+        //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
+        navigate("/restricted");
+      }
+    }
+  };
+
 
   /**
    * Fetches user details for the currently logged in user.

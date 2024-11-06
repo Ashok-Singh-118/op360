@@ -85,6 +85,7 @@ import {
 
 import ContactPageIcon from "@mui/icons-material/ContactPage";
 import VerifiedIcon from "@mui/icons-material/Verified";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -300,8 +301,31 @@ export default function AddOrUpdateUser() {
   useEffect(() => {
     init();
     getAllUsers();
+    userHasPageAccess();
     // getAllCurrentDepartments();
   }, []);
+
+
+   /**
+   ** Checks if the user has access to the current page based on the pages they
+   * *are allowed to access, and navigates to the restricted page if they don't.
+   */
+   const userHasPageAccess = async () => {
+    // console.log("userHasPageAccess() called ");
+    const allotedPages = await fetchAllotedPagesByUserId(); //fetch the privilege of pages which the current user has access to
+    if (allotedPages) {
+      const parent_path = "/workflow/admin"; // the parent path i.e parent URL
+      const index = allotedPages.findIndex(
+        //the index of the page is  fetched from the array
+        (data) => data.toLowerCase() === parent_path
+      );
+      if (index === -1) {
+        //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
+        navigate("/restricted");
+      }
+    }
+  };
+
 
   /**
    * Validates the user details on the first tab.
