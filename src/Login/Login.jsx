@@ -18,6 +18,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Divider,
 } from "@mui/material";
 // Importing various Material UI components:
 // - Button: Material UI button component for clickable actions.
@@ -37,7 +38,7 @@ import {
 import loginImage from "../Image/bg-login.png"; // Importing the login background image used for visual elements.
 
 import Operations360logo from "../Image/logo.png"; // Importing the logo of the application to be displayed on the login page.
-
+import Greenwavelogo from "../Image/gw-logo.png";
 import { useState } from "react"; // Importing 'useState' hook from React to manage component-level state variables.
 
 // Importing helper functions from an external AuthService file:
@@ -325,11 +326,18 @@ function Login() {
                 {/* Another grid inside the card for aligning content */}
                 <Grid container>
                   {/* The company logo at the top */}
-                  <Grid sx={{ mb: 0.5, mt: 2 }} item xs={12}>
+                  <Grid sx={{ mb: 1.5, mt: 1.5,display:"flex",alignItems: 'center',columnGap:"1rem", justifyContent: 'center' }} item xs={12} >
+                    <img
+                      style={{ width: "40px", height: "40px" }}
+                      src={Greenwavelogo} // Source of the company logo
+                      alt="Greenwave Logo" // No alternate text 
+                      
+                    />
+                    <Divider orientation="vertical" />
                     <img
                       style={{ width: "40px", height: "40px" }}
                       src={Operations360logo} // Source of the company logo
-                      alt="" // No alternate text
+                      alt="Operations360 logo" // No alternate text
                     />
                   </Grid>
 
@@ -339,10 +347,11 @@ function Login() {
                     item
                     xs={12}
                   >
-                    <Typography variant="h6" gutterBottom>
+                    <Typography variant="h6" sx={{textAlign:"center"}} gutterBottom>
                       Welcome to Operations360™ {/* The title text */}
                     </Typography>
                   </Grid>
+                  
                 </Grid>
                 {/* The login form */}
                 <form>
@@ -405,15 +414,9 @@ function Login() {
                   </Button>
                 </form>
                 {/* Social icon to visit the company's website */}
-                <Box sx={{ textAlign: "center" }}>
-                  <IconButton
-                    target="_blank" // Opens the link in a new tab
-                    href="https://greenwave.co.in/" // The company's website URL
-                    color="primary"
-                  >
-                    <FontAwesomeIcon icon="fa-solid fa-globe" />{" "}
-                    {/* World icon */}
-                  </IconButton>
+                
+                <Box sx={{ textAlign: "left" }}>
+                  <Typography sx={{fontSize:"0.55rem"}}>* A Digitalization Platform Developed by Greenwave Solutions Pvt Ltd</Typography>
                 </Box>
               </Card>
             </Grid>

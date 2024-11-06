@@ -23,7 +23,9 @@ import {
   InputLabel, // MUI component for labeling input fields
   OutlinedInput, // MUI component for an outlined input field
   Stack, // MUI component for stacking elements in a vertical or horizontal direction
-  Tooltip, // MUI component for displaying informative tooltips
+  Tooltip,
+  useMediaQuery,
+  useTheme, // MUI component for displaying informative tooltips
 } from "@mui/material";
 
 import { Dialog } from "primereact/dialog"; // Import Dialog component from PrimeReact
@@ -128,6 +130,8 @@ export default function AssetCreation({
   const debounceTimeout = useRef(null); // Ref to store debounce timeout
   const [isAssetNameMatched, setIsAssetNameMatched] = useState(false); // State to check if asset name matches
   const [logbookIdListMap, setLogbookIdListMap] = useState([]); // State to store mapping of logbook IDs
+  const theme = useTheme(); // detect the theme
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // using theme to detect the screen resolution
 
   useEffect(() => {
     // Objective: Fetch the group list and department details, check if the asset group exists,
@@ -1290,10 +1294,10 @@ export default function AssetCreation({
                 {/* The outer div serves as a container for the split-screen layout.
       The 'onClick' event handler triggers 'handleClickOutsideNode' function when this area is clicked. */}
 
-                <div style={{ display: "flex", width: "100%" }}>
+                <div style={{ display: "flex", width: "100%",flexDirection:isMobile?"column":"" }}>
                   {/* This div uses flexbox to arrange its child elements horizontally and takes up the full width of its parent. */}
 
-                  <div className="left-panel">
+                  <div className="left-panel" style={{width:isMobile?"100%":"45%"}}>
                     {/* The left panel is designated for creating or displaying the device tree. */}
 
                     <div id="create-device-tree">
@@ -1368,6 +1372,7 @@ export default function AssetCreation({
 
                   <div
                     className={`right-panel ${data === null ? "hidden" : ""}`}
+                    style={{width:isMobile?"100%":"55%"}}
                   >
                     {/* The outer div represents the right panel of the layout. 
       It conditionally applies the "hidden" class if 'data' is null, 
@@ -1379,10 +1384,12 @@ export default function AssetCreation({
                       <>
                         <div>
                           <Dialog
-                            header={`Create Asset for : ${selectedNode.assetName}`}
+                            header={<>
+                              <Typography>Create Asset for : <span style={{background:"#9e9e9e",color:"white",padding:"0.2rem 1rem",borderRadius:"1rem"}}>{selectedNode.assetName}</span></Typography>
+                            </>}
                             visible={visible}
                             maximizable
-                            style={{ width: "50vw" }}
+                            style={{ width:isMobile?"90%":"50vw" }}
                             onHide={() => setVisible(false)}
                           >
                             {/* The Dialog component serves as a modal pop-up for creating an asset. 
@@ -1504,7 +1511,7 @@ export default function AssetCreation({
                                     filter
                                     fullWidth
                                     placeholder="Select Groups"
-                                    style={{ width: "31.5rem" }}
+                                    style={{ width:isMobile?"100%":"31.5rem" }}
                                     // MultiSelect component for selecting groups associated with the asset.
                                     // It updates the 'selectedGroups' state and is disabled if 'loading' is true.
                                   />
@@ -1523,7 +1530,7 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a Category"
-                                  style={{ width: "31.5rem" }}
+                                  style={{ width: isMobile?"100%":"31.5rem" }}
                                   // Dropdown for selecting the asset category.
                                   // It updates the 'selectedCategory' state.
                                 />
@@ -1539,7 +1546,7 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a unit"
-                                  style={{ width: "31.5rem" }}
+                                  style={{ width: isMobile?"100%":"31.5rem" }}
                                   // Dropdown for selecting the unit of measurement for the asset.
                                   // It updates the 'selectedUnit' state.
                                 />

@@ -434,6 +434,7 @@ export default function MiniDrawer({ children }) {
                   onClick={(event) => {
                     event.preventDefault();
                   }}
+                  // sx={{background:"green"}}
                 >
                   {/* // Check if the item has a logo */}
                   {item.logo && (
@@ -445,6 +446,11 @@ export default function MiniDrawer({ children }) {
                         justifyContent: "center",
                         alignItems: "center",
                         color: isSelected ? "#4097FF" : "",
+                        //background:"red",
+                        width: "1rem",
+                        // minHeight: "30px",
+                        // border:"1px solid red"
+                        //background:"rgba(128, 128, 128, 0.5)"
                       }}
                     >
                       {/* // Render a FontAwesomeIcon with a badge based on the item label */}
@@ -472,7 +478,15 @@ export default function MiniDrawer({ children }) {
                           <FontAwesomeIcon icon={item.logo} />
                         </MuiBadge>
                       ) : (
-                        <FontAwesomeIcon icon={item.logo} />
+                        <FontAwesomeIcon
+                          // style={{
+                          //   minWidth: "16px",
+                          //   minHeight: "16px",
+                          //   maxWidth: "16px",
+                          //   maxHeight: "16px",
+                          // }}
+                          icon={item.logo}
+                        />
                       )}
                     </ListItemIcon>
                   )}
@@ -780,7 +794,7 @@ export default function MiniDrawer({ children }) {
                       display: "flex",
                       justifyContent: "center",
                       alignItems: "center",
-                      marginLeft:open?"1rem":0
+                      marginLeft: open ? "1rem" : 0,
                     }}
                   >
                     {/* <img
@@ -789,14 +803,19 @@ export default function MiniDrawer({ children }) {
                       style={{ width: "2.4rem", height: "2.4rem" }}
                     /> */}
                     <div>
-                      <Chip label="Operations360" size="medium" avatar={<>
-                        <img
-                      src={GwLogo}
-                      alt="GwLogo"
-                      style={{ width: "2rem", height: "2rem" }}
-                    
-                    />
-                      </>}/>
+                      <Chip
+                        label="Operations360"
+                        size="medium"
+                        avatar={
+                          <>
+                            <img
+                              src={GwLogo}
+                              alt="GwLogo"
+                              style={{ width: "2rem", height: "2rem" }}
+                            />
+                          </>
+                        }
+                      />
                     </div>
                   </div>
                   {/* Menu icon button */}
@@ -839,23 +858,20 @@ export default function MiniDrawer({ children }) {
               <>
                 {/* Back button */}
                 {logbookReports && (
-                  <Tooltip
-                          placement="right"
-                          title="Back To Main Menu"
-                        >
-                  <Button
-                    onClick={() => {
-                      setLogbookReports(null);
-                    }}
-                    // variant="contained"
-                    // size="small"
-                    // sx={{background:"red"}}
-                  >
-                    <i class="fa fa-arrow-left" aria-hidden="true"></i>
-                  </Button>
+                  <Tooltip placement="right" title="Back To Main Menu">
+                    <Button
+                      onClick={() => {
+                        setLogbookReports(null);
+                      }}
+                      // variant="contained"
+                      // size="small"
+                      // sx={{background:"red"}}
+                    >
+                      <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                    </Button>
                   </Tooltip>
                 )}
-                <br/>
+                <br />
               </>
               {/* Logbook report items */}
               {logbookReports && open && (

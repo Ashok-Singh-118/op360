@@ -239,7 +239,7 @@ const AssetMasterTest = () => {
         <Container maxWidth="lg">
           {" "}
           {/* Main container for the data table */}
-          <div>
+          <div >
             <DataTable
               removableSort // Allow sorting to be removed
               stripedRows // Apply striped row styles
