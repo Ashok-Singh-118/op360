@@ -6,29 +6,30 @@ import { formatDatetime } from "../JobAssign/helper";
 
 /**
  * RowExpansionTemplate is a functional component that renders a comparison
- * between old and new user details. It displays various user attributes 
- * such as User ID, User Name, Phone, Group, Department, and more in a 
+ * between old and new user details. It displays various user attributes
+ * such as User ID, User Name, Phone, Group, Department, and more in a
  * structured format using Material-UI Grid and Typography components.
- * 
+ *
  * The component receives a `data` object as a prop, containing `userDetails`
  * and `newUserDetails`, which represent old and new user data respectively.
- * 
+ *
  * Each user detail is displayed in two sections: "OLD DATA" and "NEW DATA",
- * with a side-by-side comparison of attributes. The component also uses 
- * `LogButtonDashboard` and `Tag` components for displaying certain fields 
+ * with a side-by-side comparison of attributes. The component also uses
+ * `LogButtonDashboard` and `Tag` components for displaying certain fields
  * like group names, admin status, and more.
- * 
+ *
  * @param {object} props - The component props.
  * @returns {JSX.Element} The rendered component.
  */
-const RowExpansionTemplate = ({data}) => {
-// console.log("Current Transaction Data:", data);
-    const oldData = data.userDetails;
-// console.log("Old Transaction : ", oldData);
-    const newData = data.newUserDetails;
+const RowExpansionTemplate = ({ data }) => {
+  // console.log("Current Transaction Data:", data);
+  const oldData = data.userDetails;
+  // console.log("Old Transaction : ", oldData);
+  const newData = data.newUserDetails;
 
-    return (
-      <div>
+  return (
+    <Grid container spacing={2}>
+      <Grid item xs={12} sm={12} md={6} lg={6} xl={6}>
         <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
           <Grid
             container
@@ -184,8 +185,9 @@ const RowExpansionTemplate = ({data}) => {
             item
             xs={6}
           >
-            {dayjs(oldData?.modifiedOn).isValid() ? formatDatetime(dayjs(oldData.modifiedOn)) : ""}
-
+            {dayjs(oldData?.modifiedOn).isValid()
+              ? formatDatetime(dayjs(oldData.modifiedOn))
+              : ""}
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -256,8 +258,8 @@ const RowExpansionTemplate = ({data}) => {
               : ""}
           </Grid>
         </Grid>
-
-        <br />
+      </Grid>
+      <Grid item  xs={12} sm={12} md={6} lg={6} xl={6}>
         <Grid sx={{ border: "1px solid #f5f5f5", boxShadow: 1 }} container>
           <Grid
             item
@@ -413,8 +415,9 @@ const RowExpansionTemplate = ({data}) => {
             item
             xs={6}
           >
-            {dayjs(newData?.modifiedOn).isValid() ? formatDatetime(dayjs(newData.modifiedOn)) : ""}
-
+            {dayjs(newData?.modifiedOn).isValid()
+              ? formatDatetime(dayjs(newData.modifiedOn))
+              : ""}
           </Grid>
           <Grid
             sx={{ padding: "0.7rem 1rem", border: "1px solid #f5f5f5" }}
@@ -485,8 +488,9 @@ const RowExpansionTemplate = ({data}) => {
               : ""}
           </Grid>
         </Grid>
-      </div>
-    );
-  };
+      </Grid>
+    </Grid>
+  );
+};
 
-  export default RowExpansionTemplate;
+export default RowExpansionTemplate;

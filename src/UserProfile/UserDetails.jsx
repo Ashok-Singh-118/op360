@@ -1276,7 +1276,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
         <Grid>
           <Dialog
             visible={transactionsDialog}
-            style={{ width:isMobile?"95%" :"50vw" }}
+            style={{ width:isMobile?"95%" :"70vw" }}
             onHide={() => {
               if (!transactionsDialog) return;
               setTransactionsDialog(false);
