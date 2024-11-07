@@ -1290,14 +1290,23 @@ export default function AssetCreation({
               <Divider />
               {/* The 'Divider' component visually separates content within the card. */}
 
-              <div className="split-screen" onClick={handleClickOutsideNode}>
+              <div className="split-screen"  onClick={handleClickOutsideNode}>
                 {/* The outer div serves as a container for the split-screen layout.
       The 'onClick' event handler triggers 'handleClickOutsideNode' function when this area is clicked. */}
 
-                <div style={{ display: "flex", width: "100%",flexDirection:isMobile?"column":"" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    flexDirection: isMobile ? "column" : "",
+                  }}
+                >
                   {/* This div uses flexbox to arrange its child elements horizontally and takes up the full width of its parent. */}
 
-                  <div className="left-panel" style={{width:isMobile?"100%":"45%"}}>
+                  <div
+                    className="left-panel"
+                    style={{ width: isMobile ? "100%" : "45%",height:"38rem" }}
+                  >
                     {/* The left panel is designated for creating or displaying the device tree. */}
 
                     <div id="create-device-tree">
@@ -1372,7 +1381,7 @@ export default function AssetCreation({
 
                   <div
                     className={`right-panel ${data === null ? "hidden" : ""}`}
-                    style={{width:isMobile?"100%":"55%"}}
+                    style={{ width: isMobile ? "100%" : "55%" ,height:"38rem"}}
                   >
                     {/* The outer div represents the right panel of the layout. 
       It conditionally applies the "hidden" class if 'data' is null, 
@@ -1384,12 +1393,26 @@ export default function AssetCreation({
                       <>
                         <div>
                           <Dialog
-                            header={<>
-                              <Typography>Create Asset for : <span style={{background:"#9e9e9e",color:"white",padding:"0.2rem 1rem",borderRadius:"1rem"}}>{selectedNode.assetName}</span></Typography>
-                            </>}
+                            header={
+                              <>
+                                <Typography>
+                                  Create Asset for :{" "}
+                                  <span
+                                    style={{
+                                      background: "#9e9e9e",
+                                      color: "white",
+                                      padding: "0.2rem 1rem",
+                                      borderRadius: "1rem",
+                                    }}
+                                  >
+                                    {selectedNode.assetName}
+                                  </span>
+                                </Typography>
+                              </>
+                            }
                             visible={visible}
                             maximizable
-                            style={{ width:isMobile?"90%":"50vw" }}
+                            style={{ width: isMobile ? "90%" : "50vw" }}
                             onHide={() => setVisible(false)}
                           >
                             {/* The Dialog component serves as a modal pop-up for creating an asset. 
@@ -1511,7 +1534,9 @@ export default function AssetCreation({
                                     filter
                                     fullWidth
                                     placeholder="Select Groups"
-                                    style={{ width:isMobile?"100%":"31.5rem" }}
+                                    style={{
+                                      width: isMobile ? "100%" : "31.5rem",
+                                    }}
                                     // MultiSelect component for selecting groups associated with the asset.
                                     // It updates the 'selectedGroups' state and is disabled if 'loading' is true.
                                   />
@@ -1530,7 +1555,9 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a Category"
-                                  style={{ width: isMobile?"100%":"31.5rem" }}
+                                  style={{
+                                    width: isMobile ? "100%" : "31.5rem",
+                                  }}
                                   // Dropdown for selecting the asset category.
                                   // It updates the 'selectedCategory' state.
                                 />
@@ -1546,7 +1573,9 @@ export default function AssetCreation({
                                   filter
                                   variant="filled"
                                   placeholder="Select a unit"
-                                  style={{ width: isMobile?"100%":"31.5rem" }}
+                                  style={{
+                                    width: isMobile ? "100%" : "31.5rem",
+                                  }}
                                   // Dropdown for selecting the unit of measurement for the asset.
                                   // It updates the 'selectedUnit' state.
                                 />

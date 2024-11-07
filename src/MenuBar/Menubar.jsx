@@ -61,6 +61,7 @@ import {
 
 import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
 import GwLogo from "./resources/gwlogo.png"; // Importing logo image
+import GwWhiteLogo from "../Image/GWWhiteLogo.png"; // Importing white logo image
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -80,6 +81,32 @@ const openedMixin = (theme) => ({
     duration: theme.transitions.duration.enteringScreen,
   }),
   overflowX: " hidden",
+});
+
+const CssTextField = styled(TextField)({
+  "& label.Mui-focused": {
+    color: "white",
+  },
+  "& label.MuiInputLabel-root": {
+    color: "white",
+  },
+  "& label..MuiInputLabel-filled": {
+    color: "white",
+  },
+  "& .MuiInput-underline:after": {
+    borderBottomColor: "#B2BAC2",
+  },
+  "& .MuiOutlinedInput-root": {
+    "& fieldset": {
+      borderColor: "#E0E3E7",
+    },
+    "&:hover fieldset": {
+      borderColor: "#B2BAC2",
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: "#6F7E8C",
+    },
+  },
 });
 
 // Function to define styles for closed drawer
@@ -381,7 +408,7 @@ export default function MiniDrawer({ children }) {
             // Apply styles based on whether the item is selected
             sx={{
               borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-              background: isSelected ? "#e9eff7" : "inherit",
+              background: isSelected ? "#4a5b64" : "inherit",
             }}
             // Add a class name for styling
             className="menuTree scrollBarHide"
@@ -456,26 +483,26 @@ export default function MiniDrawer({ children }) {
                       {/* // Render a FontAwesomeIcon with a badge based on the item label */}
                       {item.label === "Performer" ? (
                         <MuiBadge badgeContent={performerBadge} color="info">
-                          <FontAwesomeIcon icon={item.logo} />
+                          <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.label === "Reports" ? (
                         <MuiBadge badgeContent={allReportsLength} color="info">
-                          <FontAwesomeIcon icon={item.logo} />
+                          <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.label === "Task Reviewer" ? (
                         <MuiBadge badgeContent={taskReviewerBadge} color="info">
-                          <FontAwesomeIcon icon={item.logo} />
+                          <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.label === "Activity Reviewer" ? (
                         <MuiBadge
                           badgeContent={activityReviewerBadge}
                           color="info"
                         >
-                          <FontAwesomeIcon icon={item.logo} />
+                          <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.label === "Job Reviewer" ? (
                         <MuiBadge badgeContent={jobReviewerBadge} color="info">
-                          <FontAwesomeIcon icon={item.logo} />
+                          <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : (
                         <FontAwesomeIcon
@@ -485,6 +512,7 @@ export default function MiniDrawer({ children }) {
                           //   maxWidth: "16px",
                           //   maxHeight: "16px",
                           // }}
+                          color="white"
                           icon={item.logo}
                         />
                       )}
@@ -585,7 +613,9 @@ export default function MiniDrawer({ children }) {
                             ></Badge>
                           </div>
                         ) : (
-                          item.label
+                          <Typography sx={{ color: "#ffffffe8" }}>
+                            {item.label}
+                          </Typography>
                         )
                       }
                       sx={{
@@ -745,7 +775,7 @@ export default function MiniDrawer({ children }) {
         <AppBar
           position="fixed"
           open={open}
-          sx={{ zIndex: 500, background: "none", boxShadow: "none" }}
+          sx={{ zIndex: 500, background: "#263238", boxShadow: "none" }}
         >
           {/* Mobile toolbar */}
           {isMobile && (
@@ -774,7 +804,12 @@ export default function MiniDrawer({ children }) {
 
         {/* Drawer component */}
         {isMobile || (
-          <Drawer variant="permanent" open={open} className="muiMeunuBarZIndex">
+          <Drawer
+            variant="permanent"
+            open={open}
+            className="muiMeunuBarZIndex"
+            sx={{ background: "#263238" }}
+          >
             {/* Fixed section at the top of the drawer */}
             <div
               className="fixedSection"
@@ -782,7 +817,7 @@ export default function MiniDrawer({ children }) {
                 position: "sticky",
                 top: "0",
                 left: "0",
-                background: "white",
+                background: "#263238",
                 zIndex: "+1",
               }}
             >
@@ -806,10 +841,15 @@ export default function MiniDrawer({ children }) {
                       <Chip
                         label="Operations360"
                         size="medium"
+                        sx={{
+                          backgroundColor: "#3c4a52", // Set to a light color for dark backgrounds
+                          color: "white", // Text color for contrast
+                          //border: "1px solid #ddd" // Optional border for emphasis
+                        }}
                         avatar={
                           <>
                             <img
-                              src={GwLogo}
+                              src={GwWhiteLogo}
                               alt="GwLogo"
                               style={{ width: "2rem", height: "2rem" }}
                             />
@@ -830,22 +870,33 @@ export default function MiniDrawer({ children }) {
                     }}
                   >
                     {" "}
-                    {menuShow && <MenuIcon />}
+                    {menuShow && (
+                      <MenuIcon
+                        sx={{
+                          color: "#fff",
+                          background: "#36444a",
+                          padding: "0.2rem",
+                          borderRadius: "50%",
+                          width: "1.3em",
+                          height: "1.3em",
+                        }}
+                      />
+                    )}
                   </IconButton>
                 </>
                 {/* Close icon */}
                 {!menuShow && (
                   <IconButton onClick={handleDrawerClose}>
                     {theme.direction === "rtl" ? (
-                      <ChevronRightIcon />
+                      <ChevronRightIcon sx={{color:"white"}}/>
                     ) : (
-                      <ChevronLeftIcon />
+                      <ChevronLeftIcon sx={{color:"white"}}/>
                     )}
                   </IconButton>
                 )}
               </DrawerHeader>
               {/* Divider */}
-              <Divider />
+              <Divider sx={{borderColor:"#ffffff30"}}/>
             </div>
 
             {/* Navigation menu list */}
@@ -867,7 +918,7 @@ export default function MiniDrawer({ children }) {
                       // size="small"
                       // sx={{background:"red"}}
                     >
-                      <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                      <i class="fa fa-arrow-left" style={{color:"#fffffff2"}} aria-hidden="true"></i>
                     </Button>
                   </Tooltip>
                 )}
@@ -875,19 +926,30 @@ export default function MiniDrawer({ children }) {
               </>
               {/* Logbook report items */}
               {logbookReports && open && (
-                <TextField
-                  label="Search Reports"
-                  size="small"
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    // padding: "0px 10px",
-                    margin: "0.5rem",
-                  }}
-                  onChange={(event) => setFilter(event.target.value)}
-                  //fullWidth
-                ></TextField>
+                <>
+                  {/* <TextField
+                    label="Search Reports"
+                    size="small"
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      
+                      margin: "0.5rem",
+                    }}
+                    onChange={(event) => setFilter(event.target.value)}
+                   
+                    color="info"
+                    focused
+                  ></TextField> */}
+                  <CssTextField
+                    size="small"
+                    sx={{ margin: "0.5rem" }}
+                    label="Search Reports"
+                    onChange={(event) => setFilter(event.target.value)}
+                    id="custom-css-outlined-input"
+                  />
+                </>
               )}
 
               {filteredLogbookreports &&
@@ -902,7 +964,7 @@ export default function MiniDrawer({ children }) {
                           borderLeft: isSelected
                             ? " 5px solid #4097FF"
                             : "none",
-                          background: isSelected ? "#e9eff7" : "inherit",
+                          background: isSelected ? "#4a5b64" : "inherit",
                         }}
                       >
                         {/* Tooltip with report label */}
@@ -943,7 +1005,10 @@ export default function MiniDrawer({ children }) {
                                   color: isSelected ? "#4097FF" : "",
                                 }}
                               >
-                                <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                                <FontAwesomeIcon
+                                  color="white"
+                                  icon="fa-solid fa-file-lines"
+                                />
                               </ListItemIcon>
                             </Link>
                             {/* Report label */}
@@ -963,6 +1028,7 @@ export default function MiniDrawer({ children }) {
                                   sx={{
                                     opacity: open ? 1 : 0,
                                     whiteSpace: open ? "pre-wrap" : "none",
+                                    color: "#ffffffe8",
                                   }}
                                 />
                               </Link>
@@ -994,14 +1060,14 @@ export default function MiniDrawer({ children }) {
                 position: "sticky",
                 bottom: "0",
                 left: "0",
-                background: "white",
+                background: "#263238",
                 zIndex: "+1",
               }}
             >
               {/* User profile and logout button */}
               <div>
                 {/* Divider */}
-                <Divider />
+                <Divider sx={{borderColor:"#ffffff30"}}/>
                 {/* User profile button */}
                 <ListItemButton
                   sx={{
@@ -1050,9 +1116,9 @@ export default function MiniDrawer({ children }) {
                             handleLogout();
                             navigate(`/?tenant=${tenant}`);
                           }}
-                          startIcon={<LogoutIcon />}
+                          startIcon={<LogoutIcon  sx={{color:"##FF4181"}}/>}
                           variant="outlined"
-                          color="error"
+                          sx={{border:"1px solid #FF4181",color:"#FF4181",borderRadius:"1rem"}}
                         >
                           Logout
                         </Button>

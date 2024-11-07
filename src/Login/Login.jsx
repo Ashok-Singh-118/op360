@@ -326,19 +326,18 @@ function Login() {
                 {/* Another grid inside the card for aligning content */}
                 <Grid container>
                   {/* The company logo at the top */}
-                  <Grid sx={{ mb: 1.5, mt: 1.5,display:"flex",alignItems: 'center',columnGap:"1rem", justifyContent: 'center' }} item xs={12} >
-                    <img
+                  <Grid
+                    // sx={{ mb: 1.5, mt: 1.5,display:"flex",alignItems: 'center',columnGap:"1rem", justifyContent: 'center' }}
+                    item
+                    xs={12}
+                  >
+                    {/* <img
                       style={{ width: "40px", height: "40px" }}
                       src={Greenwavelogo} // Source of the company logo
                       alt="Greenwave Logo" // No alternate text 
                       
                     />
-                    <Divider orientation="vertical" />
-                    <img
-                      style={{ width: "40px", height: "40px" }}
-                      src={Operations360logo} // Source of the company logo
-                      alt="Operations360 logo" // No alternate text
-                    />
+                    <Divider orientation="vertical" /> */}
                   </Grid>
 
                   {/* Welcome text */}
@@ -347,11 +346,29 @@ function Login() {
                     item
                     xs={12}
                   >
-                    <Typography variant="h6" sx={{textAlign:"center"}} gutterBottom>
-                      Welcome to Operations360™ {/* The title text */}
-                    </Typography>
+                    <Box
+                      sx={{
+                        textAlign: "left",
+                        display: "flex",
+                        alignItems: "center",
+                        columnGap: "1rem",
+                        justifyItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Typography
+                        sx={{ fontSize: "1rem", }}
+                      >
+                        Welcome to Operations360™
+                      </Typography>
+
+                      <img
+                        style={{ width: "30px", height: "30px" }}
+                        src={Operations360logo} // Source of the company logo
+                        alt="Operations360 Logo" // No alternate text
+                      />
+                    </Box>
                   </Grid>
-                  
                 </Grid>
                 {/* The login form */}
                 <form>
@@ -399,7 +416,7 @@ function Login() {
                       () =>
                         handleLogin(username, password, urlParams.get("tenant")) // Triggers the login function
                     }
-                    autoFocus
+                    //autoFocus
                   >
                     Log In {/* Button text */}
                     {/* A loading spinner inside the button when loading is true */}
@@ -414,9 +431,28 @@ function Login() {
                   </Button>
                 </form>
                 {/* Social icon to visit the company's website */}
-                
-                <Box sx={{ textAlign: "left" }}>
-                  <Typography sx={{fontSize:"0.55rem"}}>* A Digitalization Platform Developed by Greenwave Solutions Pvt Ltd</Typography>
+                <Box
+                  sx={{
+                    textAlign: "left",
+                    display: "flex",
+                    alignItems: "center",
+                    columnGap: "1rem",
+                    justifyItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Typography
+                    sx={{ fontSize: "0.75rem", paddingLeft: ".15rem" }}
+                  >
+                    
+                     by Greenwave Solutions Pvt Ltd
+                  </Typography>
+
+                  <img
+                    style={{ width: "30px", height: "30px" }}
+                    src={Greenwavelogo} // Source of the company logo
+                    alt="Greenwave Logo" // No alternate text
+                  />
                 </Box>
               </Card>
             </Grid>

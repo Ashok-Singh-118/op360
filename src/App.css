@@ -8,6 +8,7 @@ body{
   /* Mui Menu Bar */
   .muiMeunuBarZIndex.MuiDrawer-docked .MuiDrawer-paper{
     z-index: +300 !important;
+    background: #263238;
   }
 
   .CurrentUserStatus{
