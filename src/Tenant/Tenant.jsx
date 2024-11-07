@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react"; // Import React and hooks for state and effects
 import {
+  Alert,
   Autocomplete, // Component for auto-complete input
   Box, // Box component for layout
   Button, // Button component
@@ -12,7 +13,9 @@ import {
   InputLabel, // Label for input fields
   MenuItem, // Menu item for dropdowns
   OutlinedInput, // Input with an outline
-  Select, // Dropdown select component
+  Select,
+  Slide,
+  Snackbar, // Dropdown select component
   TextField, // Text input field
   Typography, // Text typography component
 } from "@mui/material"; // Material UI library for components
@@ -54,6 +57,24 @@ const Tenant = () => {
 
   // State to hold the list of plants
   const [plantList, setPlantList] = useState([]);
+
+  const [errorOpen, setErrorOpen] = useState(false); // To control error messages
+  const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
+  const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
+
+  const handleClose = (event, reason) => {
+    // This function hides the (Snackbar) error message when we click on it.
+    if (reason === "clickaway") {
+      // If we clicked away, do nothing.
+      return;
+    }
+    setErrorOpen(false); // Otherwise, hide the (Snackbar) error message.
+  };
+
+  const handleClick = () => {
+    // This function shows the error message.
+    setErrorOpen(true); // Set the error message to open.
+  };
 
   // Function to capitalize the first letter of each word
   const capitalizeWords = (str) =>
@@ -183,8 +204,16 @@ const Tenant = () => {
       }
       const result = await response.json(); // Parse the response data
       console.log("Form submitted successfully:", result); // Log success message
+      handleClick(); // Show error message.
+      setSnackbarText(`Form submitted successfully:`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     } catch (error) {
       console.error("Error submitting the form:", error); // Log any errors that occur
+      handleClick(); // Show error message.
+      setSnackbarText(`Error submitting the form:`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
     }
   };
 
@@ -988,6 +1017,23 @@ const Tenant = () => {
           </Box>
         </form>
       </Card>
+      <Snackbar
+        open={errorOpen} // Open state of the snackbar
+        autoHideDuration={3000} // Time to hide automatically
+        onClose={handleClose} // Function to call on close
+        TransitionComponent={Slide} // Transition effect
+        anchorOrigin={{ vertical: "top", horizontal: "right" }} // Position of the snackbar
+      >
+        <Alert
+          onClose={handleClose} // Function to call on close
+          severity={snackbarSeverity} // Type of alert (error, success, etc.)
+          variant="filled" // Filled variant of the alert
+          sx={{ width: "100%" }} // Full width of the alert
+        >
+          {snackbarText}
+          {/* Message to display */}
+        </Alert>
+      </Snackbar>
     </Container>
   );
 };
