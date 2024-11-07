@@ -1030,12 +1030,12 @@ export default function TaskCreation({ dbTaskDetails }) {
   // Objective: Handles the click event for adding an asset logbook, with validations for groups and duplicate entries.
   const handleAddAssetLogbookClick = () => {
     // Validate if a group is selected, show an error if false
-    if (!selectedGroups) {
-      setSnackbarOpen(true); // Open the snackbar
-      setSnackbarText("Please select a group !"); // Set snackbar text for error
-      setsnackbarSeverity("error"); // Set snackbar severity to error
-      return;
-    }
+    // if (!selectedGroups) {
+    //   setSnackbarOpen(true); // Open the snackbar
+    //   setSnackbarText("Please select a group !"); // Set snackbar text for error
+    //   setsnackbarSeverity("error"); // Set snackbar severity to error
+    //   return;
+    // }
 
     // Prepare the new asset logbook object
     const newAssetLogbook = {

@@ -161,6 +161,7 @@ export default function ActivityReviewTable({
   };
   //Function to navigate to logbook form
   async function handleLinkClick(row, activity) {
+    if(activity.logbook === null || activity.logbook === "") return;
     const activeForms = await getAllActiveFormInfo(); //fetches all active forms
     let version = 0;
     activeForms.map((obj) => {
@@ -609,7 +610,7 @@ export default function ActivityReviewTable({
                             <div
                               style={{ display: "flex", flexDirection: "row" }}
                             >
-                              {activity.actvityStatus === "Review Started" ? (
+                              {activity.actvityStatus === "Review Started" && activity.logbook!==null && activity.logbook!==""? (
                                 <Chip
                                   label={activity.activityName}
                                   color="info"
