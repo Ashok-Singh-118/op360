@@ -722,7 +722,9 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
                 {/* Display initials or "NA" if none available */}
               </MuiAvatar>
             }
-            variant="outlined" // Chip variant
+            //variant="outlined" // Chip variant
+            size="medium"
+            
           />
         </MuiTooltip>
       </div>

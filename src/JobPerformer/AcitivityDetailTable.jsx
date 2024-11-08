@@ -617,41 +617,56 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
-                    Job Name
-                  </BoldTableCell>{" "}
+                <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Job Name 
+                    </Typography>
+                  </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Activity Name
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
-                    {" "}
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     {/* Custom component to display table header in bold */}
                     Scheduled Start vs Stop Time
+                    </Typography>
                   </BoldTableCell>
-                  {/* <BoldTableCell align="center">
+                  {/* <BoldTableCell align="center" >
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Activity Status
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Actual Start vs Stop Time
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Attachment
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Remarks
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Action
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                 </TableRow>
@@ -889,40 +904,56 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
-                    Job Name
-                  </BoldTableCell>{" "}
+                <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Job Name 
+                    </Typography>
+                  </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Activity Name
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Scheduled Start vs Stop Time
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  {/* <BoldTableCell align="center">
+                  {/* <BoldTableCell align="center" >
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Activity Status
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Actual Start vs Stop Time
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  {/* <BoldTableCell align="center" ">Actual End</BoldTableCell> */}
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Attachment
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Remarks
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Action
+                    </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                 </TableRow>
@@ -1157,36 +1188,52 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
-                    Job Name
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Job Name 
+                    </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Activity Name
+                    </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
                     {/* Custom component to display table header in bold */}
+                    <Typography className="MuiDatatableTableHeader-Font">
                     Scheduled Start vs Stop Time
+                    </Typography>
                   </BoldTableCell>
 
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Activity Status
+                    </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Actual Start vs Stop Time
+                    </Typography>
                   </BoldTableCell>
-                  {/* <BoldTableCell align="center">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Attachment
+                    </Typography>
                   </BoldTableCell>
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Remarks
+                    </Typography>
                   </BoldTableCell>
 
-                  <BoldTableCell sx={{ padding: 1 }} align="center">
+                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Action
+                    </Typography>
                   </BoldTableCell>
                 </TableRow>
               </TableHead>

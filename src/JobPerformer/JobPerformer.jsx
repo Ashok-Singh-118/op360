@@ -656,12 +656,12 @@ const JobPerformer = () => {
                         />
                       </Box>
                     ) : (
-                      <Box>
+                      <Box >
                         {/* render tabular view when date based rows is blank and showcalendar is false */}
                         {dateBasedRows.length === 0 ||
                         selectedDate === null ||
                         selectedDate === undefined ? (
-                          <Box>
+                          <Box >
                             <TabContext value={tabvalue}>
                               <Box
                                 sx={{ borderBottom: 1, borderColor: "divider" }}

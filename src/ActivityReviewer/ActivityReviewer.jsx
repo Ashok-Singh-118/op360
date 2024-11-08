@@ -160,7 +160,8 @@ export default function ActivityReviewer() {
           <TabView
             activeIndex={isActivityReviewer}
             onTabChange={(e) => setIsActivityReviewer(e.index)}
-            sx={{ borderBottom: 1, borderColor: "divider" }}
+            //sx={{ borderBottom: 1, borderColor: "divider" }}
+            className="tabViewStyle noPadding"
           >
             {/** Header of activities to review tab */}
             <TabPanel

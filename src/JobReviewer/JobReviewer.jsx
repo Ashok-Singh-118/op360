@@ -1,6 +1,6 @@
 // Importing necessary components and libraries
 import {
-  Box, // A wrapper component for layout
+  Box, CircularProgress, // A wrapper component for layout
   Container, // A responsive fixed-width container
   Grid, // A grid layout component for responsive design
   Paper, // A component that provides a material design paper effect
@@ -118,10 +118,12 @@ const JobReviewer = () => {
           <Grid container mt={3}>
             <Grid item xs={12}>
               {showpipispinner ? (
-                <Skeleton height="25rem"></Skeleton>
+                <div style={{display: "grid",justifyItems: "center",height: "80vh",alignItems: "center"}}>
+                <CircularProgress color="info" size="3rem"/>
+                </div>
               ) : (
                 <>
-                  <PaddedPaper elevation={3}>
+                  <PaddedPaper elevation={3} sx={{padding:"0.5rem"}}>
                     <Box sx={{ width: "100%", typography: "body1" }}>
                       {/* Component which contains the jobs to review */}
                       <ApprovedTable

@@ -250,7 +250,7 @@ export default function TaskMaster() {
       height: 100, // Height of the card
       width: isMobile ? "100%" : "33%", // Width based on mobile view
       margin: 20, // Margin around the card
-      backgroundColor: "#1c1936", // Background color of the card
+      backgroundColor: "#00838f", // Background color of the card
       color: "white", // Text color
     });
 
@@ -298,7 +298,7 @@ export default function TaskMaster() {
     // Updating styles for all tasks card
     setAllCardStyle({
       ...allCardStyle, // Retaining existing styles
-      backgroundColor: "#1c1936", // Changing background color
+      backgroundColor: "#00838f", // Changing background color
       color: "white", // Changing text color
     });
 

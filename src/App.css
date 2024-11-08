@@ -1,16 +1,16 @@
+/* Common CSS */
 body{
   /* caret-color: transparent; */
   /* transform: scaleX(0.45);
   transform: scaleY(0.95); */
-  background-color: #F3F6F8 !important;
-   
-  }
+  background-color: #F3F6F8 !important; 
+}
+
   /* Mui Menu Bar */
   .muiMeunuBarZIndex.MuiDrawer-docked .MuiDrawer-paper{
     z-index: +300 !important;
     background: #263238;
   }
-
   .CurrentUserStatus{
     position: relative;
     background-color: rgb(72, 60, 46);
@@ -24,6 +24,8 @@ body{
   }
 
 
+
+
   /* Common Style */
   .p-dialog .p-dialog-header{
     padding: 1rem 1rem 0.2rem 1rem !important;
@@ -35,6 +37,8 @@ body{
   background: #00000002 !important;
 }
 
+
+
 /* Button Style */
 .disabledFocus.p-button.p-button-danger:enabled:focus{
 /* box-shadow: none !important; */
@@ -44,7 +48,11 @@ body{
   height: 0.85rem !important;
 
 }
+
 /* tab style */
+
+
+
 
 /* MenuSection Style */
 .menuTreeSectionStyle .MuiTreeItem-content .MuiTreeItem-label{
@@ -57,10 +65,16 @@ background-color: rgb(255, 0, 0) !important;
 .menuTreeSectionStyle .MuiTreeItem-content{
   padding: 0;
 }
+
+
 /* React Flow Name Hide */
 .react-flow__attribution{
   display: none;
 }
+
+
+
+
 /* DatePIcker */
 .p-datepicker table td {
   padding: 0.2rem;
@@ -79,15 +93,13 @@ background-color: rgb(255, 0, 0) !important;
   text-align: center;
   padding: 0.5rem 0.5rem;
 }
-
-
 .UserInfoTableStyle.p-datatable .p-column-header-content {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .UserInfoTableStyle.p-datatable .p-datatable-tbody > tr > td{
-  padding: 0.5rem 0.5rem;
+  padding: 0.35rem 0.35rem;
   text-align: center;
 }
 .dataTableStyle{
@@ -103,15 +115,15 @@ background-color: rgb(255, 0, 0) !important;
   height: 25rem !important;
 }
 .HeaderColor.p-datatable .p-datatable-thead > tr > th {
-  background-color: #263238;
-  color: white;
+  background-color:#DBE0E9;
+  color: #263238;
 }
 .HeaderColor.p-datatable .p-sortable-column .p-sortable-column-icon{
-  color: white !important;
+  color: #263238 !important;
 }
 
 .HeaderColorExpandable.p-datatable .p-datatable-thead > tr > th {
-  background-color: #484a4b;
+  background-color:#495c81;
   color: white;
 }
 .HeaderColorExpandable.p-datatable .p-sortable-column .p-sortable-column-icon{
@@ -120,20 +132,31 @@ background-color: rgb(255, 0, 0) !important;
 .p-column-filter-menu{
   margin-left: 0 !important;
 }
+
 /* MUI DateTable */
-.MuiTableCell-root{
-  /* padding: 0.5rem !important; */
+.MuiDatatableTableHeader.MuiTableCell-root { 
+  background-color:#DBE0E9;
+  padding: 0.5rem 0.5rem;
 }
-/* .css-1ex1afd-MuiTableCell-root{
-  padding: 10px !important;
+.MuiDatatableTableHeader-Font{
+  color: #263238;
+   font-weight: 600 !important; 
+  font-size: 0.9rem !important;
 }
-.css-1oapq7t-MuiTableCell-root{
-  padding: 12px !important;
-} */
+.Expanded-MuiDatatableTableHeader.MuiTableCell-root { 
+  background-color:#495c81;
+  padding: 0.5rem 0.5rem;
+}
+
+
+
 .HeaderStyle.p-column-filter-menu {
   display: inline-flex;
   margin-left: 0;
 }
+
+
+/* Primereact Dialog */
 
 .newresetDialog.p-dialog{
   box-shadow: none !important;
@@ -142,6 +165,9 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.5rem 1rem !important;
 }
 .newresetDialog.p-dialog .p-dialog-header{padding: 0.5rem 1rem 0.5rem 1rem !important}
+
+
+
 /* Dropdown */
 .p-dropdown-items-wrapper{
   /* max-width: 200px !important; */
@@ -150,6 +176,9 @@ background-color: rgb(255, 0, 0) !important;
 .MuiDrawer-paper::-webkit-scrollbar {
   display: none;
 }
+
+
+
 /* Calender Style*/
 .fc .fc-toolbar-title {
   font-size: 1.2rem;
@@ -157,6 +186,10 @@ background-color: rgb(255, 0, 0) !important;
 .noPadding.p-card .p-card-body{
   padding: 0 !important;
 }
+
+
+
+
 /* primereact-fieldset  */
 .fieldSetStyle.p-fieldset .p-fieldset-legend {
   padding: 0.5rem;
@@ -172,6 +205,9 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.2rem;
 }
 
+
+
+
 /* Primereact Tab View */
 .tabViewStyle.p-tabview .p-tabview-panels
 {
@@ -183,43 +219,17 @@ background-color: rgb(255, 0, 0) !important;
 .noPadding.p-panel.p-panel-toggleable .p-panel-header{
   padding: 0.2rem 1.25rem !important; 
 }
+.HeaderStyle.p-panel .p-panel-header{
+  padding: 0 !important;
+}
+.HeaderStyle.p-panel-header{
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
 
 
 /* React Fullcalendar Style */
-
-.fc {
-  /* --fc-bg-color: #fff7e6; 
-  --fc-border-color: #ffcc66; 
-  --fc-event-bg-color: #ff9933; 
-  --fc-event-text-color: #333333; 
-  --fc-today-bg-color: #ffebcc; 
-  --fc-button-bg-color: #ffcc66; 
-  --fc-button-border-color: #ff9933; 
-  --fc-button-text-color: #333333;  */
-}
-/* 
-.fc-theme-standard .fc-scrollgrid {
-  background-color: var(--fc-bg-color);
-}
-
-.fc-daygrid-day-number {
-  color: var(--fc-border-color);
-}
-
-.fc-event {
-  background-color: var(--fc-event-bg-color);
-  color: var(--fc-event-text-color);
-} */
-
-/* .fc-button {
-  background-color: var(--fc-button-bg-color);
-  border-color: var(--fc-button-border-color);
-  color: var(--fc-button-text-color);
-} */
-
-/* .fc-today {
-  background-color: var(--fc-today-bg-color);
-} */
 .fc .fc-button{
   text-transform: capitalize;
   font-size: 0.95rem;
@@ -228,11 +238,6 @@ background-color: rgb(255, 0, 0) !important;
   background-color: transparent;
   border: none;
 }
-
-
-
-
-
 
 
 
@@ -268,10 +273,16 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.6rem;
   font-size: 0.7rem;
 }
+
+
+
 /* Dropdown Set Max Height */
 .setMaxHeight.MuiList-root-MuiMenu-list{
   background: red !important;
 }
+
+
+
 
 /* MenuBar Style */
 .MuiListItem-root{
@@ -287,6 +298,9 @@ background-color: rgb(255, 0, 0) !important;
   /* display: none !important; */
 }
 
+
+
+
 /* primereact card */
 .primeCardStyle.p-card .p-card-content{
   padding: 0 !important;
@@ -297,6 +311,7 @@ background-color: rgb(255, 0, 0) !important;
 .cardBodyPadding.p-card .p-card-body {
   padding: 0rem;
 }
+
 
 /* carousel style */
 .p-carousel-prev{
@@ -309,6 +324,9 @@ background-color: rgb(255, 0, 0) !important;
   /* color: white;
   background: #a6cfef; */
 }
+
+
+
 /* Chip Style */
 .primereact-chip-style.p-divider.p-divider-horizontal{
   margin:  0 0 0 0.5rem !important;
@@ -317,6 +335,8 @@ background-color: rgb(255, 0, 0) !important;
 .primereact-chip-style.p-divider .p-divider-content {
   background-color: whitesmoke !important;
 }
+
+
 
 /* primereact tag color */
 .p-tag-custom {
@@ -330,6 +350,9 @@ background-color: rgb(255, 0, 0) !important;
 .p-paginator .p-dropdown{
   height: 2rem !important;
 }
+
+
+
 /* MUi Tab style */
 .css-1h9z7r5-MuiButtonBase-root-MuiTab-root.Mui-selected{
   color: #1976d2;
@@ -337,6 +360,8 @@ background-color: rgb(255, 0, 0) !important;
   background: #f6faff;
   padding: 0.5rem 1rem;
 }
+
+
 
 
 /* Mobile View */
@@ -372,16 +397,6 @@ background-color: rgb(255, 0, 0) !important;
     padding: 0.8rem 0 !important ;
   }
 }
-
-
-
-
-
-
-
-
-
-
 
 
 

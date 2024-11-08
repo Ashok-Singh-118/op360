@@ -232,16 +232,17 @@ export default function SelfJobTable({
     <Box>{/**Box to wrap the self job table */}
       {/* Panel to minimize or maximize the self  job table */}
       <Panel
-      className="tabViewStyle forBorderRadius noPadding"
+      className="tabViewStyle forBorderRadius noPadding HeaderStyle"
         ref={ref}
         header={
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "space-between",
+              justifyContent: "flex-end",
               width: "100%",
               padding: "0.5rem 0rem",
+              marginLeft:"0.5rem",
             }}
           >
             {/* <Typography fontWeight="bold">Self Jobs To Review</Typography> */}
@@ -265,7 +266,7 @@ export default function SelfJobTable({
             />
           </Box>
         }
-        toggleable
+        //toggleable
       >
         {/* <TextField
         size="small"
@@ -296,40 +297,40 @@ export default function SelfJobTable({
             {/* Table header */}
             <TableHead>
               <TableRow sx={{ width: "max-content" }}>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Job Name
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Logbook
                   </Typography>
                 </TableCell>
 
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Performer
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Start Time
                   </Typography>
                 </TableCell>
 
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     End Time
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Remarks
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Action
                   </Typography>
                 </TableCell>

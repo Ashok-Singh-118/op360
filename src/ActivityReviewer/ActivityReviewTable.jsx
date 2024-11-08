@@ -460,16 +460,18 @@ export default function ActivityReviewTable({
     // The dialog asks the user to confirm whether they want to start the review or not.
     <Box>
       <Panel
-        className="tabViewStyle forBorderRadius noPadding"
+        className="tabViewStyle forBorderRadius noPadding HeaderStyle"
         ref={ref}
+        style={{padding:"0"}}
         header={
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "space-between",
+              justifyContent: "flex-end",
               width: "100%",
               padding: "0.5rem 0rem",
+              marginLeft:"0.5rem"
             }}
           >
             {/* <Typography fontWeight="bold" sx={{ fontSize: "0.85rem" }}>
@@ -497,7 +499,7 @@ export default function ActivityReviewTable({
             />
           </Box>
         }
-        toggleable
+        //toggleable
       >
         {/* <TextField
           size="small"
@@ -528,60 +530,61 @@ export default function ActivityReviewTable({
             {/* Table head of the  table */}
             <TableHead>
               <TableRow>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Job Name
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Activity Name
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Performer
                   </Typography>
                 </TableCell>
 
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
-                    Schedule Start Time vs Stop Time
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
+                  <span style={{display:"grid"}}><span>Schedule Start Time</span> <span>vs Stop Time</span></span>
                   </Typography>
                 </TableCell>
-                {/* <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+                {/* <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Schedule Stop Time
                 </Typography>
               </TableCell> */}
 
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
-                    Actual Start Time vs Stop Time
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
+                    
+                    <span style={{display:"grid"}}><span>Actual Start Time</span> <span>vs Stop Time</span></span>
                   </Typography>
                 </TableCell>
-                {/* <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+                {/* <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Actual Stop Time
                 </Typography>
               </TableCell> */}
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Status
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Attachment
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Remarks
                   </Typography>
                 </TableCell>
-                <TableCell align="center" sx={styles.jobHead}>
-                  <Typography variant="body1" sx={styles.typography}>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
                     Action
                   </Typography>
                 </TableCell>
@@ -608,7 +611,7 @@ export default function ActivityReviewTable({
                         <TableCell align="center">
                           <Tooltip title={activity.logbook}>
                             <div
-                              style={{ display: "flex", flexDirection: "row" }}
+                              style={{ display: "flex", flexDirection: "row",justifyContent:"center" }}
                             >
                               {activity.actvityStatus === "Review Started" && activity.logbook!==null && activity.logbook!==""? (
                                 <Chip

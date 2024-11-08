@@ -217,7 +217,7 @@ export default function ApproveTable({
   };
 
   return (
-    <Box>
+    <Box >
       {/* Main container for the job details section */}
       <Box
         sx={{
@@ -225,11 +225,11 @@ export default function ApproveTable({
           flexDirection: "row", // Arrange items in a row
           alignItems: "center", // Center items vertically
           justifyContent: "space-between", // Space items evenly
-          marginBottom: "0.8rem", // Margin below this box
+          marginBottom: "0.5rem", // Margin below this box
         }}
       >
         {/* Typography component for the section title */}
-        <Typography sx={{ fontSize: "0.9rem", fontWeight: "600" }}>
+        <Typography sx={{ fontSize: "1rem", fontWeight: "bold", marginLeft: "1rem", }}>
           Job Details
         </Typography>
         <TextField
@@ -251,7 +251,7 @@ export default function ApproveTable({
       </Box>
       {/* Table container to display the job details table */}
       <TableContainer
-        component={Paper}
+        //component={Paper}
         sx={{ border: "1px solid #e0e0e0", boxShadow: "none", maxHeight: 1000 }}
         // style the table
       >
@@ -260,46 +260,46 @@ export default function ApproveTable({
           {/* Table header */}
           <TableHead>
             <TableRow>
-              <TableCell align="center" sx={styles.jobHead}></TableCell>
+              <TableCell align="center" className="MuiDatatableTableHeader"></TableCell>
 
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
-                  Job Name
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
+                  Job Name 
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Progress
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Tag Name
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Priority
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Schedule Start Time
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Schedule Stop Time
                 </Typography>
               </TableCell>
 
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Status
                 </Typography>
               </TableCell>
-              <TableCell align="center" sx={styles.jobHead}>
-                <Typography variant="body1" sx={styles.typography}>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Start Review
                 </Typography>
               </TableCell>
@@ -312,13 +312,13 @@ export default function ApproveTable({
               return (
                 <React.Fragment key={index}>
                   <TableRow
-                    sx={{ "& > *": { borderBottom: "unset" } }}
+                    sx={{ "& > *": { borderBottom: "none !important" } }}
                     style={{
                       backgroundColor: isEvenRow ? "#f5f5f5" : "white",
                       padding: "10px",
                     }}
                   >
-                    <TableCell sx={styles.tableCell}>
+                    <TableCell sx={styles.tableCell} width="10px">
                       <IconButton
                         aria-label="expand row"
                         size="small"
@@ -333,11 +333,11 @@ export default function ApproveTable({
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       <Tooltip title={row.jobID} placement="top">
-                        <div style={{ display: "flex", flexDirection: "row" }}>
+                        <div style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent: "center"}}>
                           <Chip label={row.jobName}></Chip>
                           {row.task.activityList.find(
                             (act) => act.enforce === true
-                          ) && <Badge variant="dot" color="warning"></Badge>}
+                          ) && <Tooltip title="Enforced" placement="right"><Badge variant="dot" color="warning"></Badge></Tooltip>}
                         </div>
                       </Tooltip>
                     </TableCell>
@@ -559,7 +559,7 @@ export default function ApproveTable({
                         {/* collapsible table which contains the details of the activities
                          * for the expanded job
                          */}
-                        <Box sx={{ margin: 1 }}>
+                        <Box sx={{ margin: 0}}>
                           <Table size="small" aria-label="purchases">
                             <TableHead>
                               <TableRow
@@ -572,61 +572,67 @@ export default function ApproveTable({
                               >
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
                                     width: "7%",
                                     //background:"blue"
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Order
                                 </TableCell>
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
                                     width: "14%",
                                     //background:"blue"
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Activity Name
                                 </TableCell>
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
                                     width: "10%",
                                     // background:"blue"
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Performer
                                 </TableCell>
 
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
                                     width: "10%",
                                     // background:"blue"
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Approver
                                 </TableCell>
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
                                     //width: "10%",
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Log book
                                 </TableCell>
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
                                     width: "26%",
                                     // background:"red"
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Schedule Start Time vs Stop Time
                                 </TableCell>
@@ -641,11 +647,12 @@ export default function ApproveTable({
                                 </TableCell> */}
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
 
                                     width: "26%",
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Actual Start Time vs Stop Time
                                 </TableCell>
@@ -660,10 +667,11 @@ export default function ApproveTable({
                                 </TableCell> */}
                                 <TableCell
                                   sx={{
-                                    ...styles.activityHead,
+                                    //...styles.activityHead,
                                     ...styles.typography,
                                     width: "10%",
                                   }}
+                                  className="Expanded-MuiDatatableTableHeader"
                                 >
                                   Status
                                 </TableCell>

@@ -7,7 +7,7 @@ import {
   Avatar, // Component for displaying user images or initials
   Badge, // Component for displaying a badge with a count or status
   BottomNavigation, // Bottom navigation component for mobile interfaces
-  BottomNavigationAction, // Actions within BottomNavigation component
+  BottomNavigationAction, Box, // Actions within BottomNavigation component
   Card, // Container component for displaying content in a card layout
   Chip, // Component for displaying small blocks of text or filters
   Container, // Wrapper for content with margin/padding
@@ -19,7 +19,7 @@ import {
 } from "@mui/material";
 
 import { styled, useTheme } from "@mui/material/styles"; // Styling and theming for MUI components
-
+import KeyIcon from '@mui/icons-material/Key';
 // PrimeReact Components
 import { Button } from "primereact/button"; // Button component from PrimeReact
 import { Column } from "primereact/column"; // Column component used in DataTable
@@ -331,14 +331,31 @@ export default function UserOverview() {
   //*for change password
   const renderChangePassword = (rowData) => {
     return (
-      <Button
-        rounded
-        // label="Change Password"
-        icon="pi pi-key" // Add the PrimeIcon for a lock
-        severity="warning"
-        onClick={() => changePasswordClickHandler(rowData)} // Handle the click event and holding the userdata of the selected row(user)
-        // className="p-button-primary" // Optional: Add your desired button style
-      />
+      <>
+        <Button
+          rounded
+         
+          size="small"
+          icon={<><KeyIcon /></>}
+          severity="warning"
+          onClick={() => changePasswordClickHandler(rowData)} 
+          
+        />
+        {/* <IconButton
+          onClick={() => changePasswordClickHandler(rowData)}
+          sx={{
+            background: "#ffa726",
+            "&:hover": { background:"#ef6c00" },
+            color: "#ffa726",
+          }}
+        >
+          <>
+           
+            <KeyIcon onClick={() => changePasswordClickHandler(rowData)} sx={{ color: "white", "&:hover": { color: "white" } }} />
+           
+          </>
+        </IconButton> */}
+      </>
     );
   };
   /**
@@ -352,6 +369,7 @@ export default function UserOverview() {
     // console.log("change password clicked : ", rowData);
     setChangePasswordData({ ...changePasswordData, userData: rowData });
     setChangePassowordDialogVisible(true);
+    console.log("ResetButtonClick")
   };
 
   /**
@@ -761,8 +779,8 @@ export default function UserOverview() {
               onRowUnselect={onRowUnselect}
               metaKeySelection={true}
               size={"small"}
-              className="UserInfoTableStyle"
-              tableStyle={{ fontSize: "0.9rem" }}
+              className="UserInfoTableStyle HeaderColor"
+              //tableStyle={{ fontSize: "0.9rem" }}
             >
               <Column
                 sortable
@@ -984,12 +1002,22 @@ export default function UserOverview() {
           {/* TransactionsDialog */}
           <Dialog
             visible={transactionsDialog}
-            style={{ width:isMobile?"95%" :"70vw" }}
+            maximizeIcon
+            minimizeIcon
+            style={{ width:isMobile?"95%" :"70vw",height:isMobile?"70%" :"40rem" }}
             onHide={() => {
               if (!transactionsDialog) return;
               setTransactionsDialog(false);
               setTransactionsUser("");
             }}
+            header=<div style={{display:"flex",columnGap:"0.7rem"}}>
+                    Transactions 
+                    <Chip
+                      size="small"
+                      color="info"
+                      label={`${transactionsUser}`}
+                    />
+                  </div>
           >
             <div>
               <DataTable
@@ -999,16 +1027,7 @@ export default function UserOverview() {
                 onRowToggle={(e) => setExpandedRows(e.data)}
                 rowExpansionTemplate={rowExpansionTemplate}
                 dataKey="transaction_id"
-                header={
-                  <div>
-                    Transactions :
-                    <Chip
-                      size="small"
-                      color="info"
-                      label={`${transactionsUser}`}
-                    />
-                  </div>
-                }
+               
                 // header="Transactions"
                 stripedRows
               >
@@ -1019,8 +1038,8 @@ export default function UserOverview() {
                   sortable
                 />
                 <Column field="timestamp" header="Time" sortable />
-                <Column field="modified_by" header="Modified By" sortable />
-                <Column field="data" header="Information Modified" sortable />
+                <Column body={(rowData)=><Chip label={rowData.modified_by}/>} header="Modified By"  />
+                <Column  style={{ width: '20rem' }} field="data" header="Information Modified"  />
               </DataTable>
             </div>
           </Dialog>
