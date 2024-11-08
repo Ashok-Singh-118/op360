@@ -112,7 +112,7 @@ export default function TaskReviewer() {
                   y: Number(activity.yPos),
                 },
                 data: {
-                  label: activity.actAbrv + " (" + activity.duration + " mins)",
+                  label: activity.activityName + " (" + activity.duration + " mins)",
                 },
               };
             } else return null;

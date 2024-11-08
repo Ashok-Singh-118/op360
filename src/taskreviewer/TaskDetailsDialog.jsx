@@ -80,11 +80,9 @@ export default function TaskDetailsDialog(props) {
           body: JSON.stringify(task),
         }
       );
-      const data = await response.json();
-      console.log("data.status: ", data.status);
-      if (data?.status === "Published") {
-        console.log(" Inside the IF ");
-        return true;
+      console.log("After update:"+response.ok);
+      if (response.ok) {
+        return true
       } else {
         return false;
       }
@@ -98,9 +96,8 @@ export default function TaskDetailsDialog(props) {
   const updateTaskStatus = (task) => {
     console.log(task);
     const status = fetchUpdateTaskStatus(task);
-    // if(status !== undefined && status === true){
-    //   return true
-    // }
+     if(status !== undefined && status === true)
+      setTaskDialogVisible(false);
     return status;
   };
   const handleApproveClick = async (task, updateTaskStatus) => {
