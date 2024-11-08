@@ -32,6 +32,7 @@ import { fetchLogbooksAndAssets } from "./DashboardAPI"; // Importing API functi
 import ManufacturingTablesContainer from "./ManufacturingTablesContainer"; // Importing custom component for manufacturing-related tables
 import TimelineContainer from "./TimelineContainer"; // Importing custom component for displaying timeline data
 import "./styles.css"; // Importing custom CSS styles for the dashboard
+import { extendTokenExpiration } from "../helper/AuthService";
 
 export default function Dashboard() {
   const [visible, setVisible] = useState(false); // State for controlling sidebar visibility
@@ -71,6 +72,8 @@ export default function Dashboard() {
   // Function to fetch the pages allotted to the user by their ID
   // If the user is not allowed to access the current page, they are redirected to the restricted page
   const fetchAllotedPages = async () => {
+    await extendTokenExpiration(); //function to extend  the token expiration time
+
     const allotedPages = await fetchAllotedPagesByUserId(); // Fetch allotted pages from the API
     if (!allotedPages.includes(currentPathName)) navigate("/restricted"); // Redirect to restricted page if current path is not in the allotted pages
   };
