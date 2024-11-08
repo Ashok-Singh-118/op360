@@ -505,7 +505,7 @@ export default function TaskMaster() {
               <Tooltip title={`Remarks : ${rowData?.remarks}`} placement="top">
                 <InfoOutlinedIcon className="iconStyle" />{" "}
                 {/* Icon to indicate */}
-                remarks
+                {/* remarks */}
               </Tooltip>
             }
           >
