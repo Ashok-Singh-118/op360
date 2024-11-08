@@ -18,7 +18,7 @@ function NumberBox({
         type="number" // Use type "text" to allow input of numbers and decimals
         defaultValue={value ? value : ""}
         // value={elem.numVal ? elem.numVal : ""}
-        onChange={onNumberChange}
+        onBlur={onNumberChange}
         // onBlur={() => onCellValueChange(col)}
         disabled={disabled}
         required={required}
