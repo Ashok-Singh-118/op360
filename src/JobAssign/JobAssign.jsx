@@ -1439,17 +1439,17 @@ const JobAssign = () => {
       const finalRepeatableJobsArray = [];
       finalRepeatableJobsArray.push(finalJob);
       const toMailList = generateToMailUsers(finalRepeatableJobsArray);
-      // const emailSuccess = await sendEmailNotificationsForAssignedJobs(
-      //   finalRepeatableJobsArray,
-      //   [...toMailList]
-      // );
+      const emailSuccess = await sendEmailNotificationsForAssignedJobs(
+        finalRepeatableJobsArray,
+        [...toMailList]
+      );
       // console.error("Mail Service is deactivated");
-      const emailSuccess = true;
-      if (emailSuccess) {
+      //const emailSuccess = true;
+      // if (emailSuccess) {
         // console.log("Single Mail have been processed successfully ! ");
-      } else {
+      // } else {
         // console.error("Error in sending mails");
-      }
+      // }
       // console.log("Data has been posted successfully !");
       setSeverityText("Data saved successfully ! ");
       setSeverityType("success");
