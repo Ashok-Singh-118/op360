@@ -33,7 +33,7 @@ export const encryptTokenId = (value) => {
 
 // Function to log in a user
 export const login = async (username, password, tenantId) => {
-  console.log("tenantId while login : ", tenantId); // Log the tenant ID for debugging
+  // console.log("tenantId while login : ", tenantId); // Log the tenant ID for debugging
 
   try {
     // Send a POST request to the authentication service to log in
@@ -155,4 +155,21 @@ export const passwordUpdateHandler = async (
     console.error("Error updating password:", error); // Log the error for debugging
   }
   return null; // Return null if there's an error
+};
+
+export const userWiseTenant = async (userId) => {
+  try {
+    // console.log("updateLastLogin() called : ");
+    const response = await axios.get(`${AUTH_API}/auth/userWiseTenant`, {
+      params: {
+        userId: userId,
+      },
+    });
+    if (response.status === 200) {
+      return response.data;
+    }
+  } catch (error) {
+    console.error("Error in userWiseTenant:", error);
+    return null;
+  }
 };

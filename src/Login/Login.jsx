@@ -7,7 +7,6 @@ import {
   Grid,
   Card,
   TextField,
-  IconButton,
   Typography,
   Box,
   Alert,
@@ -18,7 +17,6 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Divider,
 } from "@mui/material";
 // Importing various Material UI components:
 // - Button: Material UI button component for clickable actions.
@@ -35,6 +33,10 @@ import {
 // - Dialog: A modal window component for user interactions.
 // - DialogActions, DialogContent, DialogContentText, DialogTitle: Subcomponents of Dialog used to manage the content, title, and actions inside the dialog box.
 
+import { Dialog as PrimeDialog } from "primereact/dialog";
+import { Dropdown as PrimeDropdown } from "primereact/dropdown";
+import { Button as PrimeButton } from "primereact/button";
+
 import loginImage from "../Image/bg-login.png"; // Importing the login background image used for visual elements.
 
 import Operations360logo from "../Image/logo.png"; // Importing the logo of the application to be displayed on the login page.
@@ -44,7 +46,8 @@ import { useState } from "react"; // Importing 'useState' hook from React to man
 // Importing helper functions from an external AuthService file:
 import {
   decryptTokenId, // - decryptTokenId: A function to decrypt stored tokens, used to pre-fill login data.
-  login, // - login: Function to handle the actual login process by interacting with backend APIs.
+  login,
+  userWiseTenant, // - login: Function to handle the actual login process by interacting with backend APIs.
 } from "../helper/AuthService";
 
 // Importing hooks from 'react-router-dom' for navigation and working with routes:
@@ -69,6 +72,7 @@ import {
 import { InputText } from "primereact/inputtext"; // Importing 'InputText' from PrimeReact library, used for input fields like passwords.
 
 import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
+import { FormControl } from "react-bootstrap";
 
 // This component handles user login for the application
 function Login() {
@@ -86,6 +90,14 @@ function Login() {
 
   const [newPassword, setNewPassword] = useState();
   const [confirmPassword, setConfirmPassword] = useState();
+
+  // States for tenant selection dialog
+  const [tenantDialogOpen, setTenantDialogOpen] = useState(false);
+  const [selectedTenant, setSelectedTenant] = useState("");
+
+  // States for tenent and multiple tenants(if present)
+  const [tenant, setTenant] = useState("");
+  const [multipleTenants, setMultipleTenants] = useState([]);
 
   const theme = useTheme(); // detect the theme
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // using theme to detect the screen resolution
@@ -202,6 +214,84 @@ function Login() {
     }
     setLoading(false); // Hide loading spinner
   };
+
+  // Fetch user-wise tenants and show a dropdown if multiple tenants are present
+  const fetchUserWiseTenant = async () => {
+    const userWiseTenants = await userWiseTenant(username);
+    if (userWiseTenants.length > 0) {
+      if (userWiseTenants.length === 1) {
+        setTenant(userWiseTenants[0]);
+      } else {
+        setMultipleTenants(userWiseTenants);
+        setTenantDialogOpen(true);
+      }
+    } else {
+      handleClick();
+      setSnackbarText(`No Tenant found for Email : ${username}`);
+      setsnackbarSeverity("error");
+    }
+  };
+
+  // Dialog to select tenant if multiple tenants are present
+  // const renderTenantSelectionDialog = () => (
+  //   <Dialog
+  //     open={tenantDialogOpen}
+  //     onClose={() => setTenantDialogOpen(false)}
+  //     aria-labelledby="tenant-dialog-title"
+  //   >
+  //     <DialogTitle id="tenant-dialog-title">Select Tenant</DialogTitle>
+  //     <DialogContent>
+  //       <FormControl fullWidth margin="normal">
+  //         <InputLabel id="selectTenant">Select Tenant</InputLabel>
+  //         <Select
+  //           labelId="selectTenant"
+  //           value={selectedTenant}
+  //           label="Select Tenant"
+  //           onChange={(e) => {
+  //             const tenantValue = e.target.value
+  //             setSelectedTenant(tenantValue)
+  //             setTenant(tenantValue)
+  //             setTenantDialogOpen(false)
+  //           }}
+  //         >
+  //           {multipleTenants.map((tenant) => (
+  //             <MenuItem key={tenant} value={tenant}>
+  //               {tenant}
+  //             </MenuItem>
+  //           ))}
+  //         </Select>
+  //       </FormControl>
+  //     </DialogContent>
+  //   </Dialog>
+  // )
+
+  const renderTenantSelectionDialog = () => (
+    <PrimeDialog
+      visible={tenantDialogOpen}
+      onHide={() => setTenantDialogOpen(false)}
+      header="Select Tenant"
+    >
+      <div className="p-field">
+        <label htmlFor="selectTenant">Select Tenant : </label>
+        <PrimeDropdown
+          id="selectTenant"
+          value={selectedTenant}
+          options={multipleTenants.map((tenant) => ({
+            label: tenant,
+            value: tenant,
+          }))}
+          onChange={(e) => {
+            const tenantValue = e.value;
+            setSelectedTenant(tenantValue);
+            setTenant(tenantValue);
+            setTenantDialogOpen(false);
+          }}
+          placeholder="Select a Tenant"
+          className="p-mt-2"
+        />
+      </div>
+    </PrimeDialog>
+  );
 
   // Render the change password dialog if required
   const renderChangePassword = (loggedInUser) => (
@@ -356,9 +446,7 @@ function Login() {
                         justifyContent: "center",
                       }}
                     >
-                      <Typography
-                        sx={{ fontSize: "1rem", }}
-                      >
+                      <Typography sx={{ fontSize: "1rem" }}>
                         Welcome to Operations360™
                       </Typography>
 
@@ -381,6 +469,7 @@ function Login() {
                     size="small" // Smaller input size
                     value={username} // Binds to the username state
                     onChange={(e) => setUsername(e.target.value)} // Updates username when typing
+                    onBlur={fetchUserWiseTenant}
                   />
 
                   {/* Input field for entering the password */}
@@ -399,7 +488,8 @@ function Login() {
                         handleLogin(
                           username,
                           password,
-                          urlParams.get("tenant")
+                          tenant
+                          // urlParams.get("tenant")
                         );
                       }
                     }}
@@ -414,7 +504,12 @@ function Login() {
                     sx={{ mb: 3, mt: 2.5 }} // Adds margins around the button
                     onClick={
                       () =>
-                        handleLogin(username, password, urlParams.get("tenant")) // Triggers the login function
+                        handleLogin(
+                          username,
+                          password,
+                          tenant
+                          // urlParams.get("tenant")
+                        ) // Triggers the login function
                     }
                     //autoFocus
                   >
@@ -444,8 +539,7 @@ function Login() {
                   <Typography
                     sx={{ fontSize: "0.75rem", paddingLeft: ".15rem" }}
                   >
-                    
-                     by Greenwave Solutions Pvt Ltd
+                    by Greenwave Solutions Pvt Ltd
                   </Typography>
 
                   <img
@@ -514,12 +608,10 @@ function Login() {
           {snackbarText} {/* The message inside the alert */}
         </Alert>
       </Snackbar>
-
       {/* Logs the logged-in user to the console */}
-      {console.log("loggedInUser : ", loggedInUser)}
-
       {/* Renders a "Change Password" form if the user is logged in */}
       {renderChangePassword(loggedInUser)}
+      {renderTenantSelectionDialog()}
     </Container>
   );
 }

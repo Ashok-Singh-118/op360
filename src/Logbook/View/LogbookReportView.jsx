@@ -71,7 +71,7 @@ const LogbookReportView = () => {
   const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
   const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
   const theme = useTheme(); // Access the current theme
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm")); 
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   useEffect(() => {
     // This runs once when the component loads
     extendTokenExpiration(); // Keep the user logged in
@@ -98,7 +98,7 @@ const LogbookReportView = () => {
 
   useEffect(() => {
     // This runs when transactionData or currentIndex changes
-    console.log("transactionData.length : ", transactionData.length);
+    // console.log("transactionData.length : ", transactionData.length);
     const updateCurrentData = async () => {
       if (transactionData && transactionData.length > 0) {
         setGridData(transactionData); // Set grid data to transaction data
@@ -117,10 +117,10 @@ const LogbookReportView = () => {
             setActivityName(data.activityName ? data.activityName : "NA"); // Set activity name
             setAssetName(data.assetName ? data.assetName : "NA"); // Set asset name
             setTaskName(data.taskName ? data.taskName : "NA"); // Set task name
-            console.log("pdfDetails : ", data); // Log PDF details
+            // console.log("pdfDetails : ", data); // Log PDF details
           }
         };
-        console.log("gridData : ", gridData); // Log current grid data
+        // console.log("gridData : ", gridData); // Log current grid data
         pdfDetails(); // Call function to get PDF details
       }
     };
@@ -153,22 +153,22 @@ const LogbookReportView = () => {
     const uniqueLogbooks = new Set(); // Create a set for unique logbooks
     let GroupArray = []; // Array to store groups
     if (data) {
-      console.log("fetchAllFormInfo : ", data); // Log fetched form info
+      // console.log("fetchAllFormInfo : ", data); // Log fetched form info
       setAllFormInfo(data); // Store all form info in state
       data.forEach((item) => {
         let splitGroups = item.userGroup.split(","); // Split user groups
         GroupArray.push(...splitGroups); // Add groups to the array
-        console.log("item.userGroup : ", item.userGroup); // Log user group
+        // console.log("item.userGroup : ", item.userGroup); // Log user group
         if (splitGroups.includes(selectedGroup)) {
           uniqueLogbooks.add(item.formName); // Add logbook if group matches
         }
       });
       const groupname = await getAllGroupDetails(); // calling getAllGroupDetails to get all group details like groupname, groupid in form of a object
       GroupArray.forEach((item) => {
-        console.log("userGroups : ", item); // Log each user group
+        // console.log("userGroups : ", item); // Log each user group
         uniqueGroups.add(item); // Add group to unique set
       });
-      console.log("uniqueGroups : ", uniqueGroups); // Log unique groups
+      // console.log("uniqueGroups : ", uniqueGroups); // Log unique groups
       setLogbooks(Array.from(uniqueLogbooks).sort()); // Sort and set logbooks in state
       // setGroups(Array.from(uniqueGroups).sort()); // Sort and set groups in state
       setGroups(groupname); // set all group details object in groups variable
@@ -185,7 +185,7 @@ const LogbookReportView = () => {
       selectedLogbook,
       selectedVersion
     );
-    console.log("forminfoByformNameAndVersion : ", data); // Log form info
+    // console.log("forminfoByformNameAndVersion : ", data); // Log form info
     if (data === null) {
       // If no data, set to "NA"
       setFormatId("NA");
@@ -249,11 +249,11 @@ const LogbookReportView = () => {
       if (tenentUserData) {
         setTenentUserData(tenentUserData); // Save the tenant user data
       }
-      // console.log("tenentUserData : ", tenentUserData); // Log the tenant user data
+      console.log("tenentUserData : ", tenentUserData); // Log the tenant user data
       setTransactionData(data); // Save the transaction data
       setVisible(false); // Hide the loading spinner or modal
 
-      // console.log("allTransactionData : ", data); // Log all transaction data
+      console.log("allTransactionData : ", data); // Log all transaction data
 
       // Call a function to get additional information about the form
       forminfoByformNameAndVersion();
@@ -300,7 +300,7 @@ const LogbookReportView = () => {
 
     // Combine the formatted hour, minute, and second into a string
     const formattedTime = `${formattedHour}:${formattedMinute}:${formattedSecond}`;
-    console.log("formattedTime : ", formattedTime); // Log the formatted time
+    // console.log("formattedTime : ", formattedTime); // Log the formatted time
 
     const frmName = formName.replace(/ /g, "_"); // Replace spaces in form name with underscores
     // Return a filename like "FormName-2024-10-12-10:30:45.pdf"
@@ -328,7 +328,7 @@ const LogbookReportView = () => {
         setErrorOpen(true); // Show Snackbar
         return;
       } else {
-        console.log("response : ", response); // Log the response from the PDF download API
+        // console.log("response : ", response); // Log the response from the PDF download API
         const fileName = generateFilename(selectedLogbook); // Generate a filename for the PDF
         const blob = new Blob([response.data], { type: "application/pdf" }); // Create a Blob from the response data
         const url = window.URL.createObjectURL(blob); // Create a URL for the Blob
@@ -450,43 +450,43 @@ const LogbookReportView = () => {
 
         {/* Floating action button to open the sidebar for filtering */}
         <div>
-        {isMobile || (
-          <Fab
-            size="small" // Set the size of the floating button to small
-            color="inherit" // Use the default color for the button
-            sx={{
-              position: "fixed", // Fix the button to the top right of the screen
-              left: "94%",
-              top: "2%",
-            }}
-            onClick={() => {
-              console.log("visible ", visible); // Log the visibility state
-              setVisible(true); // Set the sidebar to be visible
-            }}
-          >
-            <SearchIcon /> {/* Add a search icon to the button */}
-          </Fab>
-        )}
-        {/* Bottom navigation for mobile view */}
-      {isMobile && (
-        <AppBar
-          position="fixed" // Fix the position at the bottom
-          color="primary" // Primary color for the app bar
-          sx={{ top: "auto", bottom: 0 }} // Position at the bottom
-        >
-          <BottomNavigation showLabels>
-            {/* Navigation action for search */}
-            <BottomNavigationAction
-              label="Search" // Label for the navigation action
+          {isMobile || (
+            <Fab
+              size="small" // Set the size of the floating button to small
+              color="inherit" // Use the default color for the button
+              sx={{
+                position: "fixed", // Fix the button to the top right of the screen
+                left: "94%",
+                top: "2%",
+              }}
               onClick={() => {
-              console.log("visible ", visible); // Log the visibility state
-              setVisible(true); // Set the sidebar to be visible
-            }}
-              icon={<ContentPasteSearchIcon />} // Icon for the navigation action
-            />
-          </BottomNavigation>
-        </AppBar>
-      )}
+                // console.log("visible ", visible); // Log the visibility state
+                setVisible(true); // Set the sidebar to be visible
+              }}
+            >
+              <SearchIcon /> {/* Add a search icon to the button */}
+            </Fab>
+          )}
+          {/* Bottom navigation for mobile view */}
+          {isMobile && (
+            <AppBar
+              position="fixed" // Fix the position at the bottom
+              color="primary" // Primary color for the app bar
+              sx={{ top: "auto", bottom: 0 }} // Position at the bottom
+            >
+              <BottomNavigation showLabels>
+                {/* Navigation action for search */}
+                <BottomNavigationAction
+                  label="Search" // Label for the navigation action
+                  onClick={() => {
+                    // console.log("visible ", visible); // Log the visibility state
+                    setVisible(true); // Set the sidebar to be visible
+                  }}
+                  icon={<ContentPasteSearchIcon />} // Icon for the navigation action
+                />
+              </BottomNavigation>
+            </AppBar>
+          )}
 
           {/* Sidebar for filtering logbooks */}
           <Sidebar
