@@ -3,7 +3,7 @@ import UserDetails from "./UserDetails"; // Importing UserDetails component
 //import PasswordChangeForm from "./PasswordChange" // (Commented out) Potential import for password change form
 import { Button } from "primereact/button"; // Importing Button component from PrimeReact
 
-import { Box, Card, Container, Tab, Tabs } from "@mui/material"; // Importing various MUI components like Box, Card, Container, Tab, and Tabs
+import { Box, Card, Container, Tab, Tabs, useMediaQuery, useTheme } from "@mui/material"; // Importing various MUI components like Box, Card, Container, Tab, and Tabs
 //icon
 import LockResetIcon from "@mui/icons-material/LockReset"; // Importing LockReset icon from MUI
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts"; // Importing ManageAccounts icon from MUI
@@ -23,7 +23,8 @@ import { fetchAllotedPagesByUserId } from "../CommonAPI";
 export default function UserProfile() {
   const [currentUser, setCurrentUser] = useState({}); // State to hold the current user's details, initialized as an empty object
   const toast = useRef(null); // useRef to reference the Toast component for displaying notifications
-
+  const theme = useTheme(); // Access the current theme
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   // const [userId, setUserId] = useState(localStorage.getItem("username")); // (Commented out) Potential state for storing the user ID from session storage
   const [value, setValue] = useState("1"); // State to manage the current tab value, defaulting to the first tab
   const [userPassword, setUserPassword] = useState({
@@ -195,7 +196,7 @@ export default function UserProfile() {
   // const navigate = useNavigate();
 
   return (
-    <Container maxWidth="lg">
+    <Container maxWidth="lg" sx={{padding:isMobile?"0":""}}>
       <Card sx={{ padding: "0.8rem" }}>
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
           <Toast ref={toast} style={{ zIndex: "9999" }} />
@@ -266,7 +267,7 @@ export default function UserProfile() {
 
               {oldPswdVerified && (
                 <div>
-                  <div className="card flex justify-content-center">
+                  <div className="card flex justify-content-center" style={{flexDirection: "column",alignItems: "center"}}>
                     <Password
                       variant="filled"
                       value={userPassword.newPassword}
@@ -298,7 +299,7 @@ export default function UserProfile() {
                     />
                     &nbsp;
                   </div>
-                  <br />
+                  
                   <div className="card flex justify-content-center">
                     <Button
                       label="Submit"

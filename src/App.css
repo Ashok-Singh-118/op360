@@ -365,10 +365,12 @@ background-color: rgb(255, 0, 0) !important;
     font-size: 0.72rem; 
   }
   .fc .fc-toolbar {
-    
      justify-content: space-between; 
      flex-direction: column;  
-}
+  }
+  .MuiTabPanel-root {
+    padding: 0.8rem 0 !important ;
+  }
 }
 
 
