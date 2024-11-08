@@ -2829,11 +2829,11 @@ export default function TaskCreation({ dbTaskDetails }) {
 
                           <TabPanel header="Without Asset">
                             {" "}
-                            // Tab panel for without asset
+                            {/* // Tab panel for without asset */}
                             <div>
                               <PrimeCard style={{ boxShadow: "none" }}>
                                 {" "}
-                                // Card for dropdowns
+                                {/* // Card for dropdowns */}
                                 <div
                                   style={{
                                     display: "grid", // Grid layout for dropdowns
