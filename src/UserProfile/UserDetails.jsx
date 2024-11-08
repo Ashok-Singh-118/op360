@@ -927,7 +927,9 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" ,display: isMobile?'flex':"",
+           flexDirection: isMobile?'row-reverse':"", flexWrap: isMobile?'wrap':"", 
+           justifyContent:isMobile? 'center':"", alignItems: isMobile?'center':""}}>
             {user && user.allotedPages
               ? user.allotedPages.map((page) => (
                   <Chip
@@ -1281,6 +1283,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
               if (!transactionsDialog) return;
               setTransactionsDialog(false);
             }}
+            header="Transactions"
           >
             <div>
               <DataTable
@@ -1290,7 +1293,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
                 onRowToggle={(e) => setExpandedRows(e.data)}
                 rowExpansionTemplate={rowExpansionTemplate}
                 dataKey="transaction_id"
-                header="Transactions"
+                //header="Transactions"
                 stripedRows
               >
                 <Column expander />
@@ -1300,8 +1303,8 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
                   sortable
                 />
                 <Column field="timestamp" header="Time" sortable />
-                <Column field="modified_by" header="Modified By" sortable />
-                <Column field="data" header="Information Modified" sortable />
+                <Column body={(rowData)=><Chip label={rowData.modified_by}/>}  header="Modified By"  />
+                <Column field="data" header="Information Modified"  />
               </DataTable>
             </div>
           </Dialog>
