@@ -91,7 +91,7 @@ export const extendTokenExpiration = async () => {
 
     // If there's no token, clear session storage and redirect to home
     if (!token) {
-      if (tenantId) window.location.href = `/?tenant=${tenantId}`;
+      if (tenantId) window.location.href = `/`;
       else window.location.href = "/";
 
       localStorage.clear();
