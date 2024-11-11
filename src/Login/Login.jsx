@@ -73,6 +73,7 @@ import { InputText } from "primereact/inputtext"; // Importing 'InputText' from 
 
 import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
 import { FormControl } from "react-bootstrap";
+import { faL } from "@fortawesome/free-solid-svg-icons";
 
 // This component handles user login for the application
 function Login() {
@@ -200,14 +201,14 @@ function Login() {
         token = localStorage.getItem("token");
       }
 
-      if (!token && tenantDialogOpen === false) {
+      if (!token) {
         // If login failed, show an error message
         handleClick();
         setSnackbarText("Failed to login. Check User ID and password");
         setsnackbarSeverity("error");
       }
     } else {
-      if (tenantDialogOpen === true) {
+      if (tenant) {
         // If login failed, show an error message
         handleClick();
         setSnackbarText("Failed to login. Check User ID and password");
@@ -227,6 +228,8 @@ function Login() {
         setMultipleTenants(userWiseTenants);
         if (!tenant) {
           setTenantDialogOpen(true);
+        } else {
+          setTenantDialogOpen(false);
         }
       }
     } else {
