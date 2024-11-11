@@ -239,29 +239,54 @@ function Login() {
     }
   };
 
+  // const renderTenantSelectionDialog = () => (
+  //   <PrimeDialog
+  //     visible={tenantDialogOpen}
+  //     onHide={() => setTenantDialogOpen(false)}
+  //     header="Select Tenant"
+  //   >
+  //     <div className="p-field">
+  //       <PrimeDropdown
+  //         id="selectTenant"
+  //         value={selectedTenant}
+  //         options={multipleTenants.map((tenant) => ({
+  //           label: tenant,
+  //           value: tenant,
+  //         }))}
+  //         onChange={(e) => {
+  //           const tenantValue = e.value;
+  //           setSelectedTenant(tenantValue);
+  //           setTenant(tenantValue);
+  //           setTenantDialogOpen(false);
+  //         }}
+  //         placeholder="Select a Tenant"
+  //         className="p-mt-2"
+  //       />
+  //     </div>
+  //   </PrimeDialog>
+  // );
+
   const renderTenantSelectionDialog = () => (
     <PrimeDialog
       visible={tenantDialogOpen}
       onHide={() => setTenantDialogOpen(false)}
       header="Select Tenant"
     >
-      <div className="p-field">
-        <PrimeDropdown
-          id="selectTenant"
-          value={selectedTenant}
-          options={multipleTenants.map((tenant) => ({
-            label: tenant,
-            value: tenant,
-          }))}
-          onChange={(e) => {
-            const tenantValue = e.value;
-            setSelectedTenant(tenantValue);
-            setTenant(tenantValue);
-            setTenantDialogOpen(false);
-          }}
-          placeholder="Select a Tenant"
-          className="p-mt-2"
-        />
+      <div className="p-grid p-dir-col p-justify-center">
+        {multipleTenants.map((tenant) => (
+          <PrimeButton
+            style={{ margin: "5px" }}
+            rounded
+            key={tenant}
+            label={tenant}
+            className="p-mt-2 p-button-outlined"
+            onClick={() => {
+              setSelectedTenant(tenant);
+              setTenant(tenant);
+              setTenantDialogOpen(false);
+            }}
+          />
+        ))}
       </div>
     </PrimeDialog>
   );
