@@ -55,6 +55,7 @@ import TimelapseIcon from '@mui/icons-material/Timelapse';  // Icon for indicati
 import { Calendar } from "primereact/calendar";  // PrimeReact calendar component for date selection
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";  // API call to fetch all users from updated user module
 import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, formatDuration } from "./helper";  // Helper functions for job scheduling and duration calculations
+import { Dropdown } from "primereact/dropdown";
 
 
 
@@ -118,6 +119,8 @@ export default function EventModal({
 
   const [totalEventActivityDuration,setTotalEventActvityDuration]=useState(0)
 
+  const [eventToDate,setEventToDate]=useState(null) // State for storing the end date, default is the current dateToDate]
+
 
   useEffect(() => {
     // Declare intervalId at the top level of useEffect
@@ -140,6 +143,12 @@ export default function EventModal({
       }
     };
   }, [eventJobDetails.jobStatus]); // Re-run effect when jobStatus changes
+
+
+  useEffect(() => {
+    setEventToDate(eventJobDetails.scheduledJobEndTime)
+
+  }, []);
   
   
 
@@ -159,7 +168,7 @@ export default function EventModal({
     if (fetchedEventJob?.jobID) {
     //  console.log("Fetched Event Jobs : ", fetchedEventJob);
       // console.log("Stringified Job", JSON.stringify(fetchedEventJob));
-
+      // setEventToDate(fetchedEventJob.scheduledJobEndTime)
       setEventJobDetails(fetchedEventJob);
     }
      
@@ -185,9 +194,9 @@ export default function EventModal({
         if (
           user.allotedPages.some(
             (data) => data.page.toLowerCase() === "job reviewer"
-          )
+          ) && user.active
         )
-          approverList.push(user.userID);
+          approverList.push(user);
       });
 
       setApproverList(approverList);
@@ -240,10 +249,10 @@ export default function EventModal({
 
 // console.log("Start Time Event : ", eventJobDetails.scheduledJobStartTime);
     copyEventJob.scheduledJobStartTime = dayjs(
-      eventJobDetails.scheduledJobStartTime
+      eventFromDateChange
     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
     copyEventJob.scheduledJobEndTime = dayjs(
-      eventJobDetails.scheduledJobEndTime
+      eventToDate
     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
 // console.log("Job Details sent for Update => ", copyEventJob);
 
@@ -322,8 +331,9 @@ export default function EventModal({
 
     const finalToDate=adjustForWeekdays(selectedTime,totalEventActivityDuration,eventJobDetails.weekdays)
 // console.log('Final To date : ',finalToDate.format('D MMM YY h:mm A'))
-    setEventJobDetails({...eventJobDetails,scheduledJobStartTime:selectedTime,scheduledJobEndTime:finalToDate})
+    // setEventJobDetails({...eventJobDetails,scheduledJobStartTime:selectedTime,scheduledJobEndTime:finalToDate})
     setEventFromDateChange(selectedTime)
+    setEventToDate(finalToDate)
 
 
   };
@@ -356,7 +366,7 @@ export default function EventModal({
   useEffect(() => {
 // console.log("UseEffect() called for EventModal");
     // fetchDataForAssetGroup();
-    getAllApprover();
+    getAllApprover();//this is responsible for fetching users who are going to approve the  job
     fetchTagList();
     const parsedEventJobDetails = JSON.parse(JSON.stringify(eventJobDetails));
     // setCopyPrevEventJobDetails(parsedEventJobDetails)
@@ -667,7 +677,7 @@ export default function EventModal({
             </Grid>
 
             <Grid item xs={12}>
-              <FormControl fullWidth>
+              {/* <FormControl fullWidth>
                 <InputLabel>Approver</InputLabel>
                 <Select
                   value={
@@ -706,7 +716,60 @@ export default function EventModal({
                     <LinearProgress />
                   )}
                 </Select>
-              </FormControl>
+              </FormControl> */}
+
+              <Dropdown
+                  options={approverList}
+                  value={
+                    approverList.length > 0
+                      ? eventJobDetails && eventJobDetails.approver
+                      : ""
+                  }
+                  disabled={
+                    eventJobDetails.jobStatus === null ||
+                    (eventJobDetails.jobStatus &&
+                      eventJobDetails.jobStatus.toLowerCase() !== "not started")
+                  }
+                  onChange={(event) => {
+                    setEventJobDetails({
+                      ...eventJobDetails,
+                      approver: event.target.value,
+                    });
+                  }}
+                  optionValue='userID'
+                  placeholder="Select Approver"
+                   className="w-full"
+                  
+                  // style={{
+                  //   // height: "30px",
+                  //   width: isMobile ? "6rem" : "10rem",
+                  // }}
+                  // disabled={booleanSelfApproved}
+                  itemTemplate={(option) => (
+                    <div>
+                      <span style={{ fontWeight: "bold" }}>
+                        {option.userName}
+                      </span>
+                      {"( " + option.userID + " )"}
+                    </div>
+                  )}
+                  valueTemplate={(option) =>
+                    option ? (
+                      <div className="flex align-items-center">
+                        <span style={{ fontWeight: "bold" }}>
+                          {option.userName}
+                        </span>
+                        {"( " + option.userID + " )"}
+                      </div>
+                    ) : (
+                      <span>Select Approver</span> // Display when no option is selected
+                    )
+                  }
+                  optionLabel="userName"
+                  filter
+                  // optionLabel={"userName"}
+                  clearIcon
+                  />
             </Grid>
 
             <Grid item xs={12}>
@@ -816,7 +879,7 @@ export default function EventModal({
                   showIcon
                   id="calendar-12h"
                   dateFormat="dd/mm/yy"
-                  value={new Date(dayjs(eventJobDetails.scheduledJobEndTime))}
+                  value={new Date(dayjs(eventToDate))}
                   showTime
                   hourFormat="12"
                   disabled

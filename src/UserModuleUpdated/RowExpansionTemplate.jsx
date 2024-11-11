@@ -50,10 +50,10 @@ const RowExpansionTemplate = ({ data }) => {
               <Typography sx={{ fontWeight: "700" }}>Fields</Typography>
             </Grid>
             <Grid item xs={4} sx={{ padding: "0.7rem 1rem", textAlign: "center" }}>
-              <Typography sx={{ fontWeight: "700" }}>OLD DATA</Typography>
+              <Typography sx={{ fontWeight: "700" }}>Old Data</Typography>
             </Grid>
             <Grid item xs={4} sx={{ padding: "0.7rem 1rem", textAlign: "center" }}>
-              <Typography sx={{ fontWeight: "700" }}>NEW DATA
+              <Typography sx={{ fontWeight: "700" }}>New Data
                 {/* {!oldData.userID &&<Chip size="small" label="User added" color="success"/>} */}
                 </Typography>
             </Grid>

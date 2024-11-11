@@ -19,7 +19,7 @@ import ListSubheader from "@mui/material/ListSubheader";
 import dayjs from "dayjs";
 import { motion } from "framer-motion";
 import { Calendar } from "primereact/calendar";
-import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+import { Dropdown, Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { memo, useMemo } from "react";
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 import {
@@ -723,7 +723,7 @@ const JobDetailForModal = ({
 
 
 {/* The list of Job Approvers */}
-          <UsersDropdown
+          {/* <UsersDropdown
             usersDropdownList={approverList}
             selectedOption={approver}
             dropdownLabel={"Approver"}
@@ -732,7 +732,49 @@ const JobDetailForModal = ({
             fullWidth={true}
             disabled={assetGroup === ""}
             // currentRow={row}
-          />
+          /> */}
+
+<Dropdown
+                  options={approverList}
+                  value={approver}
+                  onChange={(event) => setApprover(event.target.value)
+                  }
+                  optionValue='userID'
+                  placeholder="Select Approver"
+                  // invalid={validationForActivityDetails && row.approver === ""}
+                  disabled={assetGroup === ""}
+                   className="w-full"
+                  // style={{
+                  //   // height: "30px",
+                  //   width: isMobile ? "6rem" : "10rem",
+                  // }}
+                  // disabled={booleanSelfApproved}
+                  itemTemplate={(option) => (
+                    <div>
+                      <span style={{ fontWeight: "bold" }}>
+                        {option.userName}
+                      </span>
+                      {"( " + option.userID + " )"}
+                    </div>
+                  )}
+                  valueTemplate={(option) =>
+                    option ? (
+                      <div className="flex align-items-center">
+                        <span style={{ fontWeight: "bold" }}>
+                          {option.userName}
+                        </span>
+                        {"( " + option.userID + " )"}
+                      </div>
+                    ) : (
+                      <span>Select Approver</span> // Display when no option is selected
+                    )
+                  }
+                  optionLabel="userName"
+                  filter
+                  // optionLabel={"userName"}
+                  clearIcon
+                  />
+
         </Grid>
 {/* Weekday Selection */}
         <Grid item xs={12}>

@@ -418,7 +418,7 @@ const JobAssign = () => {
             )
           )
             approverList.push(
-              createUserDropdown("(" + user.userName + ")", user.userID) //pushing the data into the approverList into a custom object
+              user //pushing the data into the approverList into a custom object
             );
         });
       // console.log("Final Approver List : ", approverList);

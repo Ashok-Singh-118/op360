@@ -42,7 +42,7 @@ import WatchLaterIcon from '@mui/icons-material/WatchLater';
 // Import motion component from framer-motion library
 import { motion } from "framer-motion";
 // Import Dropdown component from PrimeReact library
-import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+import { Dropdown, Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 // Import custom UsersDropdown component
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 // Import utility functions from helper file
@@ -109,17 +109,17 @@ const [allPerformersList,setAllperformersList]=useState([])
       allUsersData.forEach((user) => {//* users who have access to 'Performer Page'  will be treated as performers
         if (user.allotedPages.some((data)=>data.page.toLowerCase()==='performer'))
         {
-          fetched_performerList.push(createUserDropdown('('+user.userName+')',user.userID));
+          fetched_performerList.push(user);
           
   }
   if (user.allotedPages.some((data)=>data.page.toLowerCase()==='activity reviewer')){//* users who have access to 'Activity reviewer' page will have the privilege to approve an activity 
-          fetched_approverList.push(createUserDropdown('('+user.userName+')',user.userID));
+          fetched_approverList.push(user);
         }
 
 })
 
 setAllperformersList(fetched_performerList)
-setApproverList(fetched_approverList)
+setApproverList(fetched_approverList)//this is for activity reviewer
 // setAllDepartmentsList(departmentMap)
 // setCurrentActivityDetailsObject(currentAssetForSelectedTask.activityList)
 
@@ -229,7 +229,7 @@ setApproverList(fetched_approverList)
  * @param {Number} index - The index of the row in the currentActivityDetailsObject state.
  */
 const handleApproverChange= (event, row, index) => {
-  
+  console.log('Approver => ',event.target.value)
   const updatedList = [...currentActivityDetailsObject];
   const updatedObject = { ...updatedList[index] };
   updatedObject.approver = event.target.value;
@@ -772,25 +772,70 @@ const handleFilterChange=(row,index,radioValue)=>
 
 
                   {row?.filterSelection === "individuals" && (
-                    <UsersDropdown
-                      usersDropdownList={allPerformersList}
-                      selectedOption={row.performer}
-                      dropdownLabel={"Select performer"}
-                      handleDropdownChange={(event) => {
-                        // row.groupOrDeptName = null;
-                        // row.performerType = "Performer";
-                        // row.groupOrDept = false;
-                        handlePerformerChange(event, row, index);
-                      }}
-                      error={
+                    // <UsersDropdown
+                    //   usersDropdownList={allPerformersList}
+                    //   selectedOption={row.performer}
+                    //   dropdownLabel={"Select performer"}
+                    //   handleDropdownChange={(event) => {
+                    //     // row.groupOrDeptName = null;
+                    //     // row.performerType = "Performer";
+                    //     // row.groupOrDept = false;
+                    //     handlePerformerChange(event, row, index);
+                    //   }}
+                    //   error={
+                    //     validationForActivityDetails &&
+                    //     row.performer === "" &&
+                    //     row?.filterSelection === "individuals"
+                    //   }
+                    //   currentRow={row}
+                    //   style={{ minWidth: "400px" }}
+                    //   // disabled={!toggleChecked}
+                    // />
+                     <Dropdown
+                  options={allPerformersList}
+                  value={row.performer}
+                  onChange={(event) => {
+                    handlePerformerChange(event, row, index);
+                  }}
+                  
+                   className="w-full"
+                  optionValue='userID'
+                  placeholder="Select Performer"
+                     invalid={
                         validationForActivityDetails &&
                         row.performer === "" &&
                         row?.filterSelection === "individuals"
                       }
-                      currentRow={row}
-                      style={{ minWidth: "400px" }}
-                      // disabled={!toggleChecked}
-                    />
+                  // style={{
+                  //   // height: "30px",
+                  //   width: isMobile ? "6rem" : "10rem",
+                  // }}
+                  // disabled={booleanSelfApproved}
+                  itemTemplate={(option) => (
+                    <div>
+                      <span style={{ fontWeight: "bold" }}>
+                        {option.userName}
+                      </span>
+                      {"( " + option.userID + " )"}
+                    </div>
+                  )}
+                  valueTemplate={(option) =>
+                    option ? (
+                      <div className="flex align-items-center">
+                        <span style={{ fontWeight: "bold" }}>
+                          {option.userName}
+                        </span>
+                        {"( " + option.userID + " )"}
+                      </div>
+                    ) : (
+                      <span>Select Performer</span> // Display when no option is selected
+                    )
+                  }
+                  optionLabel="userName"
+                  filter
+                  // optionLabel={"userName"}
+                  clearIcon
+                  />
                   )}
                   {/* deprecated */}
                   {row?.filterSelection?.toLowerCase() === "department" && (
@@ -924,7 +969,7 @@ const handleFilterChange=(row,index,radioValue)=>
 
 
                     {/* List of Approvers */}
-                  <UsersDropdown
+                  {/* <UsersDropdown
                     usersDropdownList={approverList}
                     selectedOption={row.approver}
                     dropdownLabel={"Select Approver"}
@@ -934,6 +979,47 @@ const handleFilterChange=(row,index,radioValue)=>
                     error={validationForActivityDetails && row.approver === ""}
                     currentRow={row}
                     style={{ minWidth: "400px"}}
+                  /> */}
+
+                  <Dropdown
+                  options={approverList}
+                  value={row.approver}
+                  onChange={(event) => {
+                    handleApproverChange(event, row, index);
+                  }}
+                   className="w-full"
+                  optionValue='userID'
+                  placeholder="Select Approver"
+                  invalid={validationForActivityDetails && row.approver === ""}
+                  // style={{
+                  //   // height: "30px",
+                  //   width: isMobile ? "6rem" : "10rem",
+                  // }}
+                  // disabled={booleanSelfApproved}
+                  itemTemplate={(option) => (
+                    <div>
+                      <span style={{ fontWeight: "bold" }}>
+                        {option.userName}
+                      </span>
+                      {"( " + option.userID + " )"}
+                    </div>
+                  )}
+                  valueTemplate={(option) =>
+                    option ? (
+                      <div className="flex align-items-center">
+                        <span style={{ fontWeight: "bold" }}>
+                          {option.userName}
+                        </span>
+                        {"( " + option.userID + " )"}
+                      </div>
+                    ) : (
+                      <span>Select Approver</span> // Display when no option is selected
+                    )
+                  }
+                  optionLabel="userName"
+                  filter
+                  // optionLabel={"userName"}
+                  clearIcon
                   />
                   {/* </div> */}
 
