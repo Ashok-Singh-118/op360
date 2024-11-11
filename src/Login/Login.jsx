@@ -246,7 +246,6 @@ function Login() {
       header="Select Tenant"
     >
       <div className="p-field">
-        <label htmlFor="selectTenant">Select Tenant : </label>
         <PrimeDropdown
           id="selectTenant"
           value={selectedTenant}
