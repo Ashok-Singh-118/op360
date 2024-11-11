@@ -220,7 +220,7 @@ function Login() {
   // Fetch user-wise tenants and show a dropdown if multiple tenants are present
   const fetchUserWiseTenant = async () => {
     const userWiseTenants = await userWiseTenant(username);
-    if (userWiseTenants.length > 0) {
+    if (userWiseTenants && userWiseTenants.length > 0) {
       if (userWiseTenants.length === 1) {
         setTenant(userWiseTenants[0]);
       } else {
