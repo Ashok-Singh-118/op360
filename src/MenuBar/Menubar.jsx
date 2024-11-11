@@ -888,15 +888,15 @@ export default function MiniDrawer({ children }) {
                 {!menuShow && (
                   <IconButton onClick={handleDrawerClose}>
                     {theme.direction === "rtl" ? (
-                      <ChevronRightIcon sx={{color:"white"}}/>
+                      <ChevronRightIcon sx={{ color: "white" }} />
                     ) : (
-                      <ChevronLeftIcon sx={{color:"white"}}/>
+                      <ChevronLeftIcon sx={{ color: "white" }} />
                     )}
                   </IconButton>
                 )}
               </DrawerHeader>
               {/* Divider */}
-              <Divider sx={{borderColor:"#ffffff30"}}/>
+              <Divider sx={{ borderColor: "#ffffff30" }} />
             </div>
 
             {/* Navigation menu list */}
@@ -918,7 +918,11 @@ export default function MiniDrawer({ children }) {
                       // size="small"
                       // sx={{background:"red"}}
                     >
-                      <i class="fa fa-arrow-left" style={{color:"#fffffff2"}} aria-hidden="true"></i>
+                      <i
+                        class="fa fa-arrow-left"
+                        style={{ color: "#fffffff2" }}
+                        aria-hidden="true"
+                      ></i>
                     </Button>
                   </Tooltip>
                 )}
@@ -1067,7 +1071,7 @@ export default function MiniDrawer({ children }) {
               {/* User profile and logout button */}
               <div>
                 {/* Divider */}
-                <Divider sx={{borderColor:"#ffffff30"}}/>
+                <Divider sx={{ borderColor: "#ffffff30" }} />
                 {/* User profile button */}
                 <ListItemButton
                   sx={{
@@ -1114,11 +1118,16 @@ export default function MiniDrawer({ children }) {
                           onClick={() => {
                             const tenant = getTenantID();
                             handleLogout();
-                            navigate(`/?tenant=${tenant}`);
+                            // navigate(`/?tenant=${tenant}`);
+                            navigate(`/`);
                           }}
-                          startIcon={<LogoutIcon  sx={{color:"##FF4181"}}/>}
+                          startIcon={<LogoutIcon sx={{ color: "##FF4181" }} />}
                           variant="outlined"
-                          sx={{border:"1px solid #FF4181",color:"#FF4181",borderRadius:"1rem"}}
+                          sx={{
+                            border: "1px solid #FF4181",
+                            color: "#FF4181",
+                            borderRadius: "1rem",
+                          }}
                         >
                           Logout
                         </Button>

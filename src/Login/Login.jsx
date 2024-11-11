@@ -73,6 +73,7 @@ import { InputText } from "primereact/inputtext"; // Importing 'InputText' from 
 
 import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
 import { FormControl } from "react-bootstrap";
+import { faL } from "@fortawesome/free-solid-svg-icons";
 
 // This component handles user login for the application
 function Login() {
@@ -96,7 +97,7 @@ function Login() {
   const [selectedTenant, setSelectedTenant] = useState("");
 
   // States for tenent and multiple tenants(if present)
-  const [tenant, setTenant] = useState("");
+  const [tenant, setTenant] = useState(null);
   const [multipleTenants, setMultipleTenants] = useState([]);
 
   const theme = useTheme(); // detect the theme
@@ -207,10 +208,12 @@ function Login() {
         setsnackbarSeverity("error");
       }
     } else {
-      // If login failed, show an error message
-      handleClick();
-      setSnackbarText("Failed to login. Check User ID and password");
-      setsnackbarSeverity("error");
+      if (tenant) {
+        // If login failed, show an error message
+        handleClick();
+        setSnackbarText("Failed to login. Check User ID and password");
+        setsnackbarSeverity("error");
+      }
     }
     setLoading(false); // Hide loading spinner
   };
@@ -218,12 +221,16 @@ function Login() {
   // Fetch user-wise tenants and show a dropdown if multiple tenants are present
   const fetchUserWiseTenant = async () => {
     const userWiseTenants = await userWiseTenant(username);
-    if (userWiseTenants.length > 0) {
+    if (userWiseTenants && userWiseTenants.length > 0) {
       if (userWiseTenants.length === 1) {
         setTenant(userWiseTenants[0]);
       } else {
         setMultipleTenants(userWiseTenants);
-        setTenantDialogOpen(true);
+        if (!tenant) {
+          setTenantDialogOpen(true);
+        } else {
+          setTenantDialogOpen(false);
+        }
       }
     } else {
       handleClick();
@@ -231,39 +238,6 @@ function Login() {
       setsnackbarSeverity("error");
     }
   };
-
-  // Dialog to select tenant if multiple tenants are present
-  // const renderTenantSelectionDialog = () => (
-  //   <Dialog
-  //     open={tenantDialogOpen}
-  //     onClose={() => setTenantDialogOpen(false)}
-  //     aria-labelledby="tenant-dialog-title"
-  //   >
-  //     <DialogTitle id="tenant-dialog-title">Select Tenant</DialogTitle>
-  //     <DialogContent>
-  //       <FormControl fullWidth margin="normal">
-  //         <InputLabel id="selectTenant">Select Tenant</InputLabel>
-  //         <Select
-  //           labelId="selectTenant"
-  //           value={selectedTenant}
-  //           label="Select Tenant"
-  //           onChange={(e) => {
-  //             const tenantValue = e.target.value
-  //             setSelectedTenant(tenantValue)
-  //             setTenant(tenantValue)
-  //             setTenantDialogOpen(false)
-  //           }}
-  //         >
-  //           {multipleTenants.map((tenant) => (
-  //             <MenuItem key={tenant} value={tenant}>
-  //               {tenant}
-  //             </MenuItem>
-  //           ))}
-  //         </Select>
-  //       </FormControl>
-  //     </DialogContent>
-  //   </Dialog>
-  // )
 
   const renderTenantSelectionDialog = () => (
     <PrimeDialog
@@ -502,15 +476,18 @@ function Login() {
                     size="medium" // Medium size button
                     disabled={loading} // Disables the button if loading is true
                     sx={{ mb: 3, mt: 2.5 }} // Adds margins around the button
-                    onClick={
-                      () =>
-                        handleLogin(
-                          username,
-                          password,
-                          tenant
-                          // urlParams.get("tenant")
-                        ) // Triggers the login function
-                    }
+                    onClick={() => {
+                      if (username) {
+                        // Call fetchUserWiseTenant if username is filled
+                        fetchUserWiseTenant();
+                      }
+                      handleLogin(
+                        username,
+                        password,
+                        tenant
+                        // urlParams.get("tenant")
+                      ); // Triggers the login function
+                    }}
                     //autoFocus
                   >
                     Log In {/* Button text */}
