@@ -14,8 +14,10 @@ import {
   Button, // Button component
   Chip, // Chip component for displaying tags
   Collapse,
-  Link, // Component for collapsible content
+  Link,
+  MenuItem, // Component for collapsible content
   Badge as MuiBadge,
+  Popover,
   TextField, // Badge component, renamed to avoid conflict
   Tooltip, // Tooltip component for displaying additional info
   useMediaQuery, // Hook for handling responsive design
@@ -191,6 +193,16 @@ export default function MiniDrawer({ children }) {
   const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
   const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
+  const [openMenu, setOpenMenu] = React.useState(null);
+
+  const handleMenuClick = (event) => {
+    setOpenMenu(event.currentTarget); // Opens the menu
+    //renderUserAndAdmin();
+  };
+
+  const handleCloseMenu = () => {
+    setOpenMenu(null); // Closes the menu
+  };
 
   /*
    * function to set the length of all  reports of the current user
@@ -745,6 +757,111 @@ export default function MiniDrawer({ children }) {
       );
     });
   };
+  const renderUserAndAdmin = () => {
+    console.log(menuJson);
+    const menuItems = menuJson;
+
+    const isSelectedSection = location.pathname === menuItems.path;
+    console.log("isSelectedSection", location.pathname, menuItems.path);
+    return (
+      <Box
+        sx={{
+          background: "#263238",
+        }}
+      >
+        {menuItems.map((menuItem, index) =>
+          menuItem.label === "My Profile" ? (
+            <Box key={index}>
+              <Link
+                href={menuItem.path}
+                style={{ textDecoration: "none", color: "black" }}
+                // onClick={(event) => {
+                //   event.preventDefault();
+
+                // }}
+              >
+                <MenuItem
+                  sx={{
+                    borderLeft:
+                      location.pathname === "/workflow/userprofile"
+                        ? " 5px solid #4097FF"
+                        : "none",
+                    background:
+                      location.pathname === "/workflow/userprofile"
+                        ? "#4a5b64"
+                        : "",
+                  }}
+                >
+                  <ListItemIcon>
+                    <FontAwesomeIcon color="white" icon={menuItem.logo} />
+                  </ListItemIcon>
+                  <Typography sx={{ color: "white" }}>
+                    {menuItem.label}
+                  </Typography>
+                </MenuItem>
+                <Divider
+                  sx={{
+                    borderColor: "#ffffff30",
+                    margin: "3px 0px !important",
+                  }}
+                />
+              </Link>
+            </Box>
+          ) : menuItem.label === "Admin" ? (
+            <Box key={index}>
+              <Link
+                href={menuItem.path}
+                style={{ textDecoration: "none", color: "black" }}
+                // onClick={(event) => {
+                //   event.preventDefault();
+
+                // }}
+              >
+                <MenuItem
+                  sx={{
+                    borderLeft:
+                      location.pathname === "/workflow/admin"
+                        ? " 5px solid #4097FF"
+                        : "none",
+                    background:
+                      location.pathname === "/workflow/admin" ? "#4a5b64" : "",
+                  }}
+                >
+                  <ListItemIcon>
+                    <FontAwesomeIcon color="white" icon={menuItem.logo} />
+                  </ListItemIcon>
+                  <Typography sx={{ color: "white" }}>
+                    {menuItem.label}
+                  </Typography>
+                </MenuItem>
+                <Divider
+                  sx={{
+                    borderColor: "#ffffff30",
+                    margin: "3px 0px !important",
+                  }}
+                />
+              </Link>
+            </Box>
+          ) : null
+        )}
+        <MenuItem
+          onClick={() => {
+            const tenant = getTenantID();
+            handleLogout();
+            // navigate(`/?tenant=${tenant}`);
+            navigate(`/`);
+          }}
+        >
+          <ListItemIcon>
+            <LogoutIcon sx={{ color: "white" }} fontSize="small" />
+          </ListItemIcon>
+          <Typography sx={{ color: "white" }}>Logout</Typography>
+        </MenuItem>
+      </Box>
+    );
+  };
+  
+
   //Function to expand the sidebar
   const handleDrawerOpen = () => {
     setOpen(true);
@@ -1078,6 +1195,7 @@ export default function MiniDrawer({ children }) {
                     minHeight: 48,
                     justifyContent: open ? "initial" : "center",
                   }}
+                  onClick={handleMenuClick}
                 >
                   {/* User avatar */}
                   <ListItemIcon
@@ -1112,29 +1230,40 @@ export default function MiniDrawer({ children }) {
                     }}
                     primary={
                       <>
-                        <Button
+                        {/* <Button
                           disabled={!open}
                           size="small"
-                          onClick={() => {
-                            const tenant = getTenantID();
-                            handleLogout();
-                            // navigate(`/?tenant=${tenant}`);
-                            navigate(`/`);
-                          }}
-                          startIcon={<LogoutIcon sx={{ color: "##FF4181" }} />}
+                          
+                          //startIcon={<LogoutIcon sx={{ color: "##FF4181" }} />}
                           variant="outlined"
                           sx={{
-                            border: "1px solid #FF4181",
-                            color: "#FF4181",
+                            border: "1px solid white",
+                            color: "white",
                             borderRadius: "1rem",
                           }}
                         >
-                          Logout
-                        </Button>
+                          {newCurrentUser}
+                        </Button> */}
                       </>
                     }
                   />
                 </ListItemButton>
+                <Popover
+                  open={Boolean(openMenu)}
+                  anchorEl={openMenu}
+                  onClose={handleCloseMenu}
+                  anchorOrigin={{
+                    vertical: "center",
+                    horizontal: "right",
+                  }}
+                  transformOrigin={{
+                    vertical: "center",
+                    horizontal: "left",
+                  }}
+                  sx={{marginTop:"1rem",boxShadow:0}}
+                >
+                  {renderUserAndAdmin()}
+                </Popover>
               </div>
             </div>
           </Drawer>
