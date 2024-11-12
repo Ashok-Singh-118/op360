@@ -16,6 +16,8 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 // Importing CloseIcon from Material UI for a close button icon
 import CloseIcon from "@mui/icons-material/Close";
 
+import SaveIcon from '@mui/icons-material/Save';
+
 // Importing various Material UI components for layout, input, dialogs, lists, buttons, etc.
 import {
   Box, // A flexible box container
@@ -1457,7 +1459,7 @@ const JobAssign = () => {
       setSnackbarOpen(true);
       setOpenDialog(false);
       handleReset();
-      setRefreshData(!refreshData);
+      // setRefreshData(!refreshData);
     } else {
       // console.log("Error !!! Data has not been posted successfully !");
       setSeverityText("Error !");
@@ -2624,10 +2626,21 @@ const JobAssign = () => {
                             </Button>
                             <Box sx={{ flex: "1 1 auto" }} />
                             {/* button for saving the job */}
+                           
+                            <Tooltip placement="left-end"
+                              title={
+                                isRepeatChecked &&
+                                Number(repeatInterval) === 0 &&
+                                Number(repeatMinute) === 0 &&
+                                Number(repeatHour) === 0
+                                  ? "Please enter repeat interval"
+                                  : "Save Job"
+                              }>
                             <Button
                               variant="contained"
                               color="success"
                               onClick={handleSave}
+                              endIcon={<SaveIcon/>}
                               disabled={
                                 //disabled when all the repeat intervals are in 0 state i.e no interval is given
                                 isSaveDisabled ||
@@ -2639,6 +2652,7 @@ const JobAssign = () => {
                             >
                               Save
                             </Button>
+                            </Tooltip>
                             {/* {isSaveDisabled && <CircularProgress />} */}
                             {/* showing progress while the data is posted */}
                             {isSaveDisabled && (

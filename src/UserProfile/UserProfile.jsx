@@ -164,8 +164,8 @@ export default function UserProfile() {
       handleReset();
 
       setTimeout(() => {
-        navigate(`/?tenant=${getTenantID()}`);
-        setValue("1");
+        navigate(`/`);
+        // setValue("1");
       }, 1000);
     } else {
       toast.current.show({

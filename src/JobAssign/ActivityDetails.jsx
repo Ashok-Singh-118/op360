@@ -229,7 +229,7 @@ setApproverList(fetched_approverList)//this is for activity reviewer
  * @param {Number} index - The index of the row in the currentActivityDetailsObject state.
  */
 const handleApproverChange= (event, row, index) => {
-  console.log('Approver => ',event.target.value)
+  // console.log('Approver => ',event.target.value)
   const updatedList = [...currentActivityDetailsObject];
   const updatedObject = { ...updatedList[index] };
   updatedObject.approver = event.target.value;

@@ -168,7 +168,7 @@ export default function EventModal({
       eventJobDetails.jobID
     );
     if (fetchedEventJob?.jobID) {
-      console.log("Fetched Event Jobs : ", fetchedEventJob);
+      // console.log("Fetched Event Jobs : ", fetchedEventJob);
       // console.log("Stringified Job", JSON.stringify(fetchedEventJob));
       // setEventToDate(fetchedEventJob.scheduledJobEndTime)
       setEventJobDetails(fetchedEventJob);
@@ -307,7 +307,7 @@ export default function EventModal({
       setRefreshData(!refreshData);
     } else {
       // setEventModalClick(false);
-      setSeverityText("Data Delete Failed ! ");
+      setSeverityText("Error ! ");
       setSeverityType("error");
       setSnackbarOpen(true);
       // setRefreshData(!refreshData); //Poll is added so no need to change this state
