@@ -1873,6 +1873,7 @@ const JobAssign = () => {
                           color: "orange",
                           marginRight: "4px",
                           fontSize: ".7rem",
+                          cursor: "pointer",
                         }}
                       />
                     </Tooltip>
@@ -1884,6 +1885,7 @@ const JobAssign = () => {
                           color: "blue",
                           marginRight: "4px",
                           fontSize: ".7rem",
+                          cursor: "pointer",
                         }}
                       />
                     </Tooltip>
