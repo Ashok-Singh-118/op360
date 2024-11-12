@@ -224,6 +224,12 @@ function Login() {
     if (userWiseTenants && userWiseTenants.length > 0) {
       if (userWiseTenants.length === 1) {
         setTenant(userWiseTenants[0]);
+        handleLogin(
+          username,
+          password,
+          userWiseTenants[0]
+          // urlParams.get("tenant")
+        );
       } else {
         setMultipleTenants(userWiseTenants);
         if (!tenant) {
