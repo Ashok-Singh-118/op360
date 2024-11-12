@@ -72,6 +72,7 @@ export default function SelectAssetModal({
   const handleSelectAssetchange = async (e) => {
     // console.log("handleSelectAssetchange() called ", e.target.value);
     setSelectedAsset(e.target.value);
+    setLogbookDropdownList([]);
     let currentAssetValue = e.target.value.groupId;
     const treeData = await getAssetGroupTree(currentAssetValue);
     // console.log("Tree data from API : ", treeData[0]);
