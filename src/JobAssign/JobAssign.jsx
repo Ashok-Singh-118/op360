@@ -936,7 +936,7 @@ const JobAssign = () => {
     const repeatInterval_value = repeatInterval;
     const repeatHour_value = repeatHour;
     const repeatMinute_value = repeatMinute;
-    const repeatTill_value = dayjs(repeatJobDate).add(1, "day"); //** for adjustment in while loop i.e to include the day including the day it was selected
+    const repeatTill_value = dayjs(repeatJobDate).add(1, "day"); //** for adjustment in while loop i.e to include the repeat day , the day it was selected
     // console.log("WeekDay Selected : ", weekdays);
     // console.log("Last Scheduled formatted Start Time : ", lastStartTime);
     // console.log("Last Scheduled formatted Stop Time : ", lastStopTime);
@@ -1152,13 +1152,13 @@ const JobAssign = () => {
       //Now a mail will be send to inform the performers of the assigned jobs
 
       const toMailList = generateToMailUsers(finalRepeatableJobsArray); //*generate the toMailList users to whom the mail will be forwarded
-      // const emailSuccess = await sendEmailNotificationsForAssignedJobs(
-      //   finalRepeatableJobsArray,
-      //   [...toMailList]
-      // );
-      //! Email Service is deactivated
+      const emailSuccess = await sendEmailNotificationsForAssignedJobs(
+        finalRepeatableJobsArray,
+        [...toMailList]
+      );
+    
       // console.error('Email Service has been deactivated for repeatable jobs')
-      const emailSuccess = true;
+      // const emailSuccess = true;
       if (emailSuccess) {
         // console.log("All Emails have been processed successfully ! ");
       } else {
