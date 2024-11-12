@@ -119,17 +119,19 @@ export default function EventModal({
 
   const [totalEventActivityDuration,setTotalEventActvityDuration]=useState(0)
 
-  const [eventToDate,setEventToDate]=useState(null) // State for storing the end date, default is the current dateToDate]
+  // const [eventToDate,setEventToDate]=useState(null) // State for storing the end date, default is the current dateToDate]
 
 
   useEffect(() => {
     // Declare intervalId at the top level of useEffect
+    //Poll will only get invoked in case the job status is 'started'
     let intervalId = null;
   
     // Check if polling should start based on jobStatus
     if (
       eventJobDetails.jobStatus.toLowerCase() !== 'completed' &&
-      eventJobDetails.jobStatus.toLowerCase() !== 'rejected'
+      eventJobDetails.jobStatus.toLowerCase() !== 'rejected'  &&
+      eventJobDetails.jobStatus.toLowerCase() !== 'not started'
     ) {
       intervalId = setInterval(() => {
         fetchEventJobPoll();
@@ -145,10 +147,10 @@ export default function EventModal({
   }, [eventJobDetails.jobStatus]); // Re-run effect when jobStatus changes
 
 
-  useEffect(() => {
-    setEventToDate(eventJobDetails.scheduledJobEndTime)
+  // useEffect(() => {
+  //   setEventToDate(eventJobDetails.scheduledJobEndTime)
 
-  }, []);
+  // }, []);
   
   
 
@@ -166,7 +168,7 @@ export default function EventModal({
       eventJobDetails.jobID
     );
     if (fetchedEventJob?.jobID) {
-    //  console.log("Fetched Event Jobs : ", fetchedEventJob);
+      console.log("Fetched Event Jobs : ", fetchedEventJob);
       // console.log("Stringified Job", JSON.stringify(fetchedEventJob));
       // setEventToDate(fetchedEventJob.scheduledJobEndTime)
       setEventJobDetails(fetchedEventJob);
@@ -198,7 +200,7 @@ export default function EventModal({
         )
           approverList.push(user);
       });
-
+      //The same state is being used ( both for 'job reviewer' && 'activity reviewer' )in the activityDetails tab ( because in both cases they are treated as approvers (job or activity )) an, by the time it gets mounted in the job Assign Tab the data will change once again 
       setApproverList(approverList);
     }
   }
@@ -249,10 +251,10 @@ export default function EventModal({
 
 // console.log("Start Time Event : ", eventJobDetails.scheduledJobStartTime);
     copyEventJob.scheduledJobStartTime = dayjs(
-      eventFromDateChange
+      eventJobDetails.scheduledJobStartTime
     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
     copyEventJob.scheduledJobEndTime = dayjs(
-      eventToDate
+      eventJobDetails.scheduledJobEndTime
     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
 // console.log("Job Details sent for Update => ", copyEventJob);
 
@@ -308,7 +310,7 @@ export default function EventModal({
       setSeverityText("Data Delete Failed ! ");
       setSeverityType("error");
       setSnackbarOpen(true);
-      setRefreshData(!refreshData);
+      // setRefreshData(!refreshData); //Poll is added so no need to change this state
     }
     setIsLoading(false)
   };
@@ -331,9 +333,9 @@ export default function EventModal({
 
     const finalToDate=adjustForWeekdays(selectedTime,totalEventActivityDuration,eventJobDetails.weekdays)
 // console.log('Final To date : ',finalToDate.format('D MMM YY h:mm A'))
-    // setEventJobDetails({...eventJobDetails,scheduledJobStartTime:selectedTime,scheduledJobEndTime:finalToDate})
-    setEventFromDateChange(selectedTime)
-    setEventToDate(finalToDate)
+    setEventJobDetails({...eventJobDetails,scheduledJobStartTime:selectedTime,scheduledJobEndTime:finalToDate})
+    // setEventFromDateChange(selectedTime)
+    // setEventToDate(finalToDate)
 
 
   };
@@ -879,7 +881,7 @@ export default function EventModal({
                   showIcon
                   id="calendar-12h"
                   dateFormat="dd/mm/yy"
-                  value={new Date(dayjs(eventToDate))}
+                  value={new Date(dayjs(eventJobDetails.scheduledJobEndTime))}
                   showTime
                   hourFormat="12"
                   disabled
