@@ -775,10 +775,11 @@ export default function MiniDrawer({ children }) {
               <Link
                 href={menuItem.path}
                 style={{ textDecoration: "none", color: "black" }}
-                // onClick={(event) => {
-                //   event.preventDefault();
-
-                // }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  
+                  handleLinkClick(menuItem.path, menuItem.label);
+                }}
               >
                 <MenuItem
                   sx={{
@@ -812,10 +813,10 @@ export default function MiniDrawer({ children }) {
               <Link
                 href={menuItem.path}
                 style={{ textDecoration: "none", color: "black" }}
-                // onClick={(event) => {
-                //   event.preventDefault();
-
-                // }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  handleLinkClick(menuItem.path, menuItem.label);
+                }}
               >
                 <MenuItem
                   sx={{
