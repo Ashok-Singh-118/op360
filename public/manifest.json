@@ -1,6 +1,7 @@
 {
   "short_name": "Operations360",
   "name": "operations360",
+  "description": "Operations360 by Greenwave Solutions Pvt Ltd",
   "icons": [
     {
       "src": "favicon.ico",
@@ -18,7 +19,7 @@
       "sizes": "512x512"
     }
   ],
-  "start_url": ".",
+  "start_url": "./index.html",
   "display": "standalone",
   "theme_color": "#000000",
   "background_color": "#ffffff"
