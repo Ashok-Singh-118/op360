@@ -761,15 +761,13 @@ export default function MiniDrawer({ children }) {
     console.log(menuJson);
     const menuItems = menuJson;
 
-    const isSelectedSection = location.pathname === menuItems.path;
-    console.log("isSelectedSection", location.pathname, menuItems.path);
     return (
       <Box
         sx={{
           background: "#263238",
         }}
       >
-        {menuItems.map((menuItem, index) =>
+        {menuItems?.map((menuItem, index) =>
           menuItem.label === "My Profile" ? (
             <Box key={index}>
               <Link
@@ -778,7 +776,7 @@ export default function MiniDrawer({ children }) {
                 onClick={(event) => {
                   event.preventDefault();
                   
-                  handleLinkClick(menuItem.path, menuItem.label);
+                  menuItem?.path&& handleLinkClick(menuItem.path, menuItem.label);
                 }}
               >
                 <MenuItem
@@ -815,7 +813,7 @@ export default function MiniDrawer({ children }) {
                 style={{ textDecoration: "none", color: "black" }}
                 onClick={(event) => {
                   event.preventDefault();
-                  handleLinkClick(menuItem.path, menuItem.label);
+                  menuItem?.path&& handleLinkClick(menuItem.path, menuItem.label);
                 }}
               >
                 <MenuItem
