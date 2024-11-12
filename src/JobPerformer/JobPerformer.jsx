@@ -1,62 +1,46 @@
+import dayGridPlugin from "@fullcalendar/daygrid";
+import interactionPlugin from "@fullcalendar/interaction";
+import listPlugin from "@fullcalendar/list";
+import FullCalendar from "@fullcalendar/react";
+import timeGridPlugin from "@fullcalendar/timegrid";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import InfoIcon from "@mui/icons-material/Info";
+import TableChartIcon from "@mui/icons-material/TableChart";
+import ViewComfyIcon from "@mui/icons-material/ViewComfy";
+import { TabContext, TabList, TabPanel } from "@mui/lab";
 import {
-  Avatar,
   Badge,
   Box,
-  Button,
-  ButtonGroup,
   Chip,
   Container,
   Fab,
   Grid,
   IconButton,
   Paper,
-  Stack,
-  Switch,
   Tab,
   Tooltip,
   Typography,
   styled,
-  tooltipClasses,
+  tooltipClasses
 } from "@mui/material";
-import InfoIcon from "@mui/icons-material/Info";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+import { OverlayPanel } from "primereact/overlaypanel";
 import React, { useEffect, useRef, useState } from "react";
-import { blue, deepOrange, green, orange, red } from "@mui/material/colors";
-import { formatDate } from "@fullcalendar/core";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import listPlugin from "@fullcalendar/list";
-import { TabContext, TabList, TabPanel } from "@mui/lab";
+import { useLocation, useNavigate } from "react-router-dom";
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
+import { formatDatetime } from "../JobAssign/helper";
+import {
+  getUserDetailsByUserID
+} from "../UserModuleUpdated/UsermoduleApi";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import AcitivityDetailTable from "./AcitivityDetailTable";
-import JobDetails from "./JobDetails";
-import axios from "axios";
 import {
   fetchJobs,
-  getLast10JobDetails,
   getPerformerStats,
-  updateEnforcedActivitiesDetails,
+  updateEnforcedActivitiesDetails
 } from "./JobPerformerAPI";
-import {
-  getUserDetailsByUserID,
-  getAllGroupDetails,
-} from "../UserModuleUpdated/UsermoduleApi";
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import Stats from "./Stats";
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
-import { useLocation, useNavigate } from "react-router-dom";
-import ViewComfyIcon from "@mui/icons-material/ViewComfy";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import TableChartIcon from "@mui/icons-material/TableChart";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import { getCurrentUser } from "../UserModuleUpdated/helper";
-import CustomDialog from "../components/CustomDialog/CustomDialog";
-import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
-import { OverlayPanel } from "primereact/overlaypanel";
-import { formatDatetime } from "../JobAssign/helper";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -144,7 +128,8 @@ const JobPerformer = () => {
       }); //checks whether activities are present on a selected date ,this particular check is needed when the function is called on interval
     if (!match) {
       setDateBasedRows([]);
-      setshowCalendar(true);
+      // setshowCalendar(true);
+      setTabvalue("2");
       setSelectedDate(null);
     } //If match is not found then everything is reset to default state and calendar view
     /**
@@ -242,7 +227,41 @@ const JobPerformer = () => {
 
       let data = response.data;
       setJobData(data); //Set the job
-      const responsejobs = await getLast10JobDetails(userlist); //Function to fetch last ten job based on date
+      // const responsejobs = await getLast10JobDetails(userlist); //Function to fetch last ten job based on date
+      // setJobDetails(responsejobs); //Set the jobs
+      console.log("Logged in user;",loggedInUser)
+      const responsejobs = allJobDetailsTenant?.filter((job) => {
+        // Filter activities for each job, keeping only those where the performer matches the logged-in user
+        const filteredActivities = job.task.activityList.filter((activity) => 
+          activity.performer.toLowerCase() === loggedInUser.toLowerCase() || 
+          responseUserGroupName.some((group) => 
+            group.groupName.toLowerCase().trim() === activity.groupOrDeptName.toLowerCase().trim()
+          )
+        );
+      
+        // If there are matching activities, update the job to keep only those activities
+        if (filteredActivities.length > 0) {
+          job.task.activityList = filteredActivities;
+          console.log("Filtered activities:", filteredActivities);
+          return true; // Keep this job in the responsejobs array
+        }
+      
+        return false; // Remove this job from the responsejobs array if no matching activities
+      })
+        .sort((a, b) => {
+          // Sort jobs by the `scheduledJobStartTime`, make sure it's a valid Date
+          const dateA = new Date(a.scheduledJobStartTime); // Use correct date field
+          const dateB = new Date(b.scheduledJobStartTime);
+          return dateB - dateA; // Sort in descending order (most recent first)
+        })
+        .filter((job) => {
+          // Filter jobs where the `scheduledJobStartTime` is before or equal to the current date
+          return new Date(job.scheduledJobStartTime) <= new Date();
+        })
+        .slice(0, 10); // Limit to the top 10 most recent jobs
+      
+      console.log(responsejobs);
+      
       setJobDetails(responsejobs); //Set the jobs
       const responseStats = await getPerformerStats(userlist); //Fetch the data to be displayed on stats
       setStats(responseStats);
@@ -471,7 +490,8 @@ const JobPerformer = () => {
         //reset the date based rows if  there are no activities
 
         setDateBasedRows([]);
-        setshowCalendar(true);
+        // setshowCalendar(true);
+        setTabvalue("2");
         setSelectedDate(null);
       }
       //Update the states

@@ -1,8 +1,11 @@
 import {
   Avatar,
   Badge,
+  Box,
   Chip,
+  Collapse,
   Grid,
+  IconButton,
   Modal,
   Paper,
   Stack,
@@ -14,12 +17,14 @@ import {
   TableRow,
   Tooltip,
   Typography,
-  styled
+  styled,
 } from "@mui/material"; // Import Material UI components
 import { green, orange, red } from "@mui/material/colors"; // Import color utilities from Material UI
 import React, { useEffect, useState } from "react"; // Import React and useEffect hook
 import HorizontalGraph from "./HorizontalGraph"; // Import HorizontalGraph component
 import JobPieChart from "./JobPiechart"; // Import JobPieChart component
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"; // Icon for downward arrow
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight"; // Icon for rightward arrow
 
 // Styled Paper component with padding
 const PaddedPaper = styled(Paper)(({ theme }) => ({
@@ -35,6 +40,30 @@ const BoldTableCell = styled(TableCell)(({ theme }) => ({
   color: "white", // Set text color to white
 }));
 
+// // Defining styles for various components using a styles object
+// const styles = {
+//   typography: {
+//     fontSize: "0.9rem", // Setting font size
+//     color: "white", // Setting text color to white
+//     fontWeight: 400, // Setting font weight
+//     textAlign: "center", // Center aligning text
+//   },
+//   jobHead: {
+//     backgroundColor: "#263238", // Setting background color for job header
+//     padding: "12px", // Setting padding for job header
+//   },
+//   activityHead: {
+//     backgroundColor: "#565b5e", // Setting background color for activity header
+//     padding: "7px", // Setting padding for activity header
+//     width: "900px", // Setting width for activity header
+//   },
+//   tableCellHeader: {
+//     padding: "5px", // Setting padding for table header cells
+//   },
+//   tableCell: {
+//     padding: "10px", // Setting padding for table cells
+//   },
+// };
 // Main Stats component
 export default function Stats({ open, setOpen, data, jobDetails }) {
   // States to manage job and activity counts
@@ -45,7 +74,20 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
   const [todaysActivities, setTodaysActivities] = useState(null); // State for today's activities
   const [approvedActivities, setApprovedActivities] = useState(null); // State for approved activities
   const [rejectedActivities, setRejectedActivities] = useState(null); // State for rejected activities
+  const [openRows, setOpenRows] = useState([]
+  ); //State to  track which rows are open
 
+  //Function to expand a job and display it's activities
+  const handleRowClick = (index) => {
+    const newRows = Array(jobDetails?.length).fill(false); // Create a new array to track the open/closed state of each row, initialized to false
+    let newOpenRows = null;
+    console.log("Open....",openRows?.length )
+    newOpenRows = openRows?.length === 0 ? newRows : openRows; // Initialize newOpenRows; if there are no currently open rows, use the newRows array
+    newOpenRows = newOpenRows.map((row, i) => {i===index &&console.log(row);return i === index ? !row : false});
+    setOpenRows(newOpenRows);
+    console.log("Index row click:", index);
+    console.log("New open rows:", newOpenRows);
+  };
   // Function to close the modal
   const handleClose = () => setOpen(false);
 
@@ -75,7 +117,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       Object.keys(data).length > 0 &&
       Object.keys(data.approved).length > 0
     )
-      setApprovedJobs(convertHorizontalGraphToArray(data.approved)); // Set approved jobs data
+      setApprovedJobs(convertHorizontalGraphToArray(data.approved));
+    // Set approved jobs data
     else setApprovedJobs(null); // Set to null if no data
 
     if (
@@ -83,7 +126,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       Object.keys(data).length > 0 &&
       Object.keys(data.pending).length > 0
     )
-      setPendingJobs(convertHorizontalGraphToArray(data.pending)); // Set pending jobs data
+      setPendingJobs(convertHorizontalGraphToArray(data.pending));
+    // Set pending jobs data
     else setPendingJobs(null); // Set to null if no data
 
     if (
@@ -91,7 +135,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       Object.keys(data).length > 0 &&
       Object.keys(data.rejected).length > 0
     )
-      setRejectedJobs(convertHorizontalGraphToArray(data.rejected)); // Set rejected jobs data
+      setRejectedJobs(convertHorizontalGraphToArray(data.rejected));
+    // Set rejected jobs data
     else setRejectedJobs(null); // Set to null if no data
 
     if (
@@ -99,15 +144,17 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       Object.keys(data).length > 0 &&
       Object.keys(data.approvedactivities).length > 0
     )
-      setApprovedActivities(convertPieChartToArray(data.approvedactivities)); // Set approved activities data
+      setApprovedActivities(convertPieChartToArray(data.approvedactivities));
+    // Set approved activities data
     else setApprovedActivities(null); // Set to null if no data
 
-   if (
+    if (
       data &&
       Object.keys(data).length > 0 &&
       Object.keys(data.rejectedactivities).length > 0
     )
-      setRejectedActivities(convertPieChartToArray(data.rejectedactivities)); // Set rejected activities data
+      setRejectedActivities(convertPieChartToArray(data.rejectedactivities));
+    // Set rejected activities data
     else setRejectedActivities(null); // Set to null if no data
 
     if (
@@ -115,7 +162,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       Object.keys(data).length > 0 &&
       Object.keys(data.todaysactivities).length > 0
     )
-      setTodaysActivities(convertPieChartToArray(data.todaysactivities)); // Set today's activities data
+      setTodaysActivities(convertPieChartToArray(data.todaysactivities));
+    // Set today's activities data
     else setTodaysActivities(null); // Set to null if no data
   };
 
@@ -264,7 +312,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               sx={{
                 display: "flex",
                 flexDirection: "row",
-                justifyContent : "space-between",
+                justifyContent: "space-between",
               }}
             >
               <Typography>Job</Typography>
@@ -395,39 +443,131 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
         </Grid>
         <br />
         {/* Table for displaying job details */}
-        
-        <TableContainer  component={Paper} sx={{maxHeight: "25rem"}}>
+
+        <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
           <Table>
             <TableHead>
               <TableRow>
+                <BoldTableCell></BoldTableCell>
                 <BoldTableCell align="center">Job Name</BoldTableCell>
-                <BoldTableCell align="center">Job ID</BoldTableCell>
                 <BoldTableCell align="center">Status</BoldTableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {jobDetails?.map((job, index) => (
-                <TableRow key={index}>
-                  <TableCell align="center">{job.jobName}</TableCell>
-                  <TableCell align="center">{job.jobID}</TableCell>
-                  <TableCell align="center">
-                    <Chip
-                      label={job.jobStatus}
-                      size="small"
-                      color={
-                        job.jobStatus.toLowerCase() === "started"
-                          ? "success"
-                          : job.jobStatus.toLowerCase() === "completed"
-                          ? "primary"
-                          : job.jobStatus.toLowerCase() === "sent for approvral"
-                          ? "success"
-                          : job.jobStatus.toLowerCase() === "rejected"
-                          ? "error"
-                          : "default"
-                      }
-                    />
-                  </TableCell>
-                </TableRow>
+                <React.Fragment key={index}>
+                  <TableRow key={index}>
+                    <TableCell>
+                      <IconButton
+                        aria-label="expand row"
+                        size="small"
+                        onClick={() => handleRowClick(index)}
+                      >
+                        {openRows[index] ? (
+                          <KeyboardArrowDownIcon />
+                        ) : (
+                          <KeyboardArrowRightIcon />
+                        )}
+                      </IconButton>
+                    </TableCell>
+                    <TableCell align="center">{job.jobName}</TableCell>
+                    <TableCell align="center">
+                      <Chip
+                        label={job.jobStatus}
+                        size="small"
+                        color={
+                          job.jobStatus.toLowerCase() === "started"
+                            ? "success"
+                            : job.jobStatus.toLowerCase() === "completed"
+                            ? "primary"
+                            : job.jobStatus.toLowerCase() ===
+                              "sent for approval"
+                            ? "success"
+                            : job.jobStatus.toLowerCase() === "rejected"
+                            ? "error"
+                            : "default"
+                        }
+                      />
+                    </TableCell>
+                  </TableRow>
+                  {openRows[index] && (
+                    <TableRow>
+                      <TableCell colSpan={12}>
+                        <Collapse
+                          in={openRows[index]}
+                          timeout="auto"
+                          unmountOnExit
+                        >
+                          {/* collapsible table which contains the details of the activities
+                           * for the expanded job
+                           */}
+                          <Box>
+                            <Table size="small" aria-label="purchases">
+                              <TableHead>
+                                <TableRow>
+                                  <TableCell className="Expanded-MuiDatatableTableHeader" sx={{color:"white"}} align="center">
+                                    Activity Name
+                                  </TableCell>
+                                  <TableCell className="Expanded-MuiDatatableTableHeader"sx={{color:"white"}} align="center">
+                                    Status
+                                  </TableCell>
+                                </TableRow>
+                              </TableHead>
+                              <TableBody>
+                                {job.task.activityList.map(
+                                  (activity, activityIndex) => (
+                                    <TableRow key={activityIndex}>
+                                      <TableCell align="center">
+                                        <Chip
+                                          label={activity.activityName}
+                                          color={
+                                            activity.enforce === true
+                                              ? "warning"
+                                              : "default"
+                                          }
+                                        />
+                                      </TableCell>
+                                      <TableCell align="center">
+                                        {/* <Chip
+                                        size="small"
+                                        label={activity.actvityStatus}
+                                        color={
+                                          activity.actvityStatus === "Completed"
+                                            ? "success"
+                                            : activity.actvityStatus ===
+                                              "Sent For Approval"
+                                            ? "primary"
+                                            : "default"
+                                        }
+                                        
+                                      /> */}
+                                        <Chip
+                                          label={activity.actvityStatus}
+                                          color={
+                                            activity.actvityStatus.toLowerCase() === "started"
+                                              ? "success"
+                                              : activity.actvityStatus.toLowerCase() === "completed"
+                                              ? "primary"
+                                              : activity.actvityStatus.toLowerCase() ===
+                                                "sent for approval"
+                                              ? "success"
+                                              : activity.actvityStatus.toLowerCase() === "rejected"
+                                              ? "error"
+                                              : "default"
+                                          }
+                                        />
+                                      </TableCell>
+                                    </TableRow>
+                                  )
+                                )}
+                              </TableBody>
+                            </Table>
+                          </Box>
+                        </Collapse>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))}
             </TableBody>
           </Table>
