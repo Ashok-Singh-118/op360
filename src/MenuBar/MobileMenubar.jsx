@@ -201,19 +201,19 @@ export default function PersistentDrawerLeft() {
     jobreviewercount();
     fetchUserDetailsByUserId();
   }, []);
-  // React.useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     fetchData();
-  //   allReportsSize();
-  //   fetchActivitiesCount();
-  //   fetchJobsCount();
-  //   taskreviewcount();
-  //   activityreviewercount()
-  //   jobreviewercount()
-  //   fetchUserDetailsByUserId();
-  //   }, 5000);
-  //   return () => clearInterval(interval);
-  // }, []);
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      fetchData();
+    allReportsSize();
+    fetchActivitiesCount();
+    fetchJobsCount();
+    taskreviewcount();
+    activityreviewercount()
+    jobreviewercount()
+    fetchUserDetailsByUserId();
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   //Functions
 
