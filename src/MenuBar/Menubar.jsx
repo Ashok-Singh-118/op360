@@ -411,10 +411,10 @@ export default function MiniDrawer({ children }) {
     return items.map((item, index) => {
       // Determine if the current item is selected based on the location pathname
       const isSelected = location.pathname === item.path;
-
-      // Return a React Fragment with a unique key
+       // Return a React Fragment with a unique key
       return (
-        <React.Fragment key={index}>
+        item.label!=='Admin' && item.label!=='My Profile' &&
+     <React.Fragment key={index}>
           {/* // Render a ListItem component */}
           <ListItem
             // Apply styles based on whether the item is selected
