@@ -1,4 +1,4 @@
-import { Checkbox, Chip, Grid, TextField, Typography } from "@mui/material";
+import { Checkbox, Chip, Grid, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
@@ -22,6 +22,10 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
     setRepeatJobDate(new Date(dayjs(fromdate)))
   },[])
 
+ // Getting the theme object for styling from Material-UI
+ const theme = useTheme();
+ // Checking if the screen size is mobile based on theme breakpoints
+ const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
 
 
@@ -63,10 +67,11 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
      
 
       <Grid item xs={12} sx={{
-          display: "flex",
+          display: isMobile?"grid":"flex",
           justifyContent: "space-between",
           alignItems: "center",
           marginTop: "10px",
+          rowGap:isMobile?"0.5rem":""
         }}>
        <Chip
   label="Repeat Interval"

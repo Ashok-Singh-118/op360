@@ -25,7 +25,8 @@ import {
   Tooltip,  // Tooltip component for displaying hints
   Typography,  // Typography component for text and headings
   styled,  // Utility to create custom styled components
-  tableCellClasses  // Table cell styling utility
+  tableCellClasses,  useMediaQuery,  // Table cell styling utility
+  useTheme
 } from "@mui/material";  // Material UI components for UI layout and controls
 
 import Autocomplete from "@mui/material/Autocomplete";  // Autocomplete input field for suggestions
@@ -120,6 +121,10 @@ export default function EventModal({
   const [totalEventActivityDuration,setTotalEventActvityDuration]=useState(0)
 
   // const [eventToDate,setEventToDate]=useState(null) // State for storing the end date, default is the current dateToDate]
+  // Getting the theme object for styling from Material-UI
+  const theme = useTheme();
+  // Checking if the screen size is mobile based on theme breakpoints
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
 
   useEffect(() => {
@@ -441,6 +446,7 @@ export default function EventModal({
             variant="contained"
             color="success"
             label="Job Started"
+            size="small"
             // {
             //   <div style={{ display: 'flex', alignItems: 'center' }}>
             //      <span style={{ marginLeft: '0.5rem',paddingRight:'.2rem' }}>Job has started</span>
@@ -466,7 +472,7 @@ export default function EventModal({
   </div>
 </div>
 
-
+{isMobile ||
   <div
     style={{
       display: "flex",
@@ -552,7 +558,7 @@ export default function EventModal({
       </Button>
     {/* </motion.div> */}
   </div>
-
+}
   <div>
     <Tooltip title="Close">
     <IconButton
@@ -752,7 +758,10 @@ export default function EventModal({
                       <span style={{ fontWeight: "bold" }}>
                         {option.userName}
                       </span>
+                      
+                      {isMobile?"":<span>
                       {"( " + option.userID + " )"}
+                      </span>}
                     </div>
                   )}
                   valueTemplate={(option) =>
@@ -761,7 +770,9 @@ export default function EventModal({
                         <span style={{ fontWeight: "bold" }}>
                           {option.userName}
                         </span>
-                        {"( " + option.userID + " )"}
+                        {isMobile?"":<span>
+                      {"( " + option.userID + " )"}
+                      </span>}
                       </div>
                     ) : (
                       <span>Select Approver</span> // Display when no option is selected
@@ -821,7 +832,8 @@ export default function EventModal({
 
             <Grid
               item
-              xs={6}
+              xs={12} sm={12}
+          md={6} lg={6}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -831,7 +843,7 @@ export default function EventModal({
             >
         
               {/* <div>{eventJobDetails.scheduledJobStartTime}</div> */}
-              <Typography sx={{ fontWeight: 500 }}>Start Time :</Typography>
+              <Typography sx={{ fontWeight: 500 }}>Start Time</Typography>
               <Calendar
                 showIcon
                 id="calendar-12h"
@@ -866,7 +878,8 @@ export default function EventModal({
 
             <Grid
               item
-              xs={6}
+              xs={12} sm={12}
+          md={6} lg={6}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -967,7 +980,7 @@ export default function EventModal({
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "flex-end",
+                  justifyContent: isMobile?"center":"flex-end",
                   alignItems: "center",
                   marginTop: "10px",
                 }}
@@ -1282,6 +1295,96 @@ export default function EventModal({
             </Grid>
             {/* {tag} */}
           </Grid>
+
+   {/* For Mobile View        */}
+   {isMobile &&
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      columnGap: "1rem",
+      justifyContent:"center",
+      margin:"0.7rem 0rem"
+    }}
+  >
+    {isLoading && (
+      <RotatingLines
+        visible={true}
+        height="20"
+        width="20"
+        strokeWidth="5"
+      />
+    )}
+
+    {/* <motion.div
+      whileHover={{
+        scale: 1.1,
+        boxShadow: "0px 0px 8px rgb(255, 255, 255)",
+      }}
+    > */}
+      <Button
+        variant="contained"
+        onClick={handleEventUpdateClick}
+        disabled={
+          isLoading || // The component is disabled if the data is still loading.
+        
+          eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
+        
+          (eventJobDetails.jobStatus && 
+            eventJobDetails.jobStatus.toLowerCase() !== "not started") || 
+            // Disabled if job status is present and not "not started".
+          
+          (eventJobDetails.weekdays === "5" &&
+            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || 
+             dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
+            // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
+        
+          (eventJobDetails.weekdays === "6" &&
+            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0) 
+            // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
+        }
+        
+        startIcon={<PublishedWithChangesIcon />}
+      >
+        Update
+      </Button>
+    {/* </motion.div> */}
+
+    {/* <motion.div
+      whileHover={{
+        scale: 1.1,
+        boxShadow: "0px 0px 8px rgb(255, 255, 255)",
+      }}
+    > */}
+      <Button
+        onClick={() => {
+          setConfirmationDialog(true);
+        }}
+        variant="contained"
+        sx={{
+          background: "red",
+          "&:hover": {
+            background: "darkred", // Change to the desired hover color
+          },
+        }}
+        disabled={
+          isLoading ||
+          eventJobDetails.jobStatus === null ||
+          (eventJobDetails.jobStatus &&
+            eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
+          (eventJobDetails.weekdays === "5" &&
+            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+              dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) ||
+          (eventJobDetails.weekdays === "6" &&
+            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+        }
+        startIcon={<DeleteIcon />}
+      >
+        Delete
+      </Button>
+    
+  </div>
+   }
           {/* <Snackbar
       open={snackbarOpen}
     //  autoHideDuration={6000}

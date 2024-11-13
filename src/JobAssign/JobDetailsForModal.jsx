@@ -10,7 +10,9 @@ import {
   Select,
   TextField,
   Tooltip,
-  Typography
+  Typography,
+  useMediaQuery,
+  useTheme
 } from "@mui/material";
 import React, { useEffect } from "react";
 
@@ -98,6 +100,12 @@ const JobDetailForModal = ({
   setValidationForJobDetailsForModal,
   setIsLoading,
 }) => {
+  
+  // Getting the theme object for styling from Material-UI
+  const theme = useTheme();
+  // Checking if the screen size is mobile based on theme breakpoints
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
 /**
  * Fetches the asset groups from the API and sets the assetGroupList state
  * to the fetched data. The data is first mapped to only include the groupName
@@ -754,7 +762,9 @@ const JobDetailForModal = ({
                       <span style={{ fontWeight: "bold" }}>
                         {option.userName}
                       </span>
+                      {isMobile?"":<span>
                       {"( " + option.userID + " )"}
+                      </span>}
                     </div>
                   )}
                   valueTemplate={(option) =>
@@ -763,7 +773,9 @@ const JobDetailForModal = ({
                         <span style={{ fontWeight: "bold" }}>
                           {option.userName}
                         </span>
-                        {"( " + option.userID + " )"}
+                        {isMobile?"":<span>
+                      {"( " + option.userID + " )"}
+                      </span>}
                       </div>
                     ) : (
                       <span>Select Approver</span> // Display when no option is selected
@@ -813,7 +825,8 @@ const JobDetailForModal = ({
 
         <Grid
           item
-          xs={6}
+          xs={12} sm={12}
+          md={6} lg={6}
           sx={{
             display: "flex",
             alignItems: "center",
@@ -838,7 +851,7 @@ const JobDetailForModal = ({
               minDate={dayjs()}
             ></MobileDateTimePicker>
           </LocalizationProvider> */}
-          <Typography sx={{ fontWeight: 500 }}>Start Time :</Typography>
+          <Typography sx={{ fontWeight: 500 }}>Start Time</Typography>
           {/* From Date Selection */}
           <Calendar
             showIcon
@@ -865,7 +878,8 @@ const JobDetailForModal = ({
 
         <Grid
           item
-          xs={6}
+          xs={12} sm={12}
+          md={6} lg={6}
           sx={{
             display: "flex",
             alignItems: "center",

@@ -1,4 +1,7 @@
 /* Common CSS */
+:root {
+   --fc-button-bg-color: #014f55;
+}
 body{
   /* caret-color: transparent; */
   /* transform: scaleX(0.45);

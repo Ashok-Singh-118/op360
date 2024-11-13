@@ -20,7 +20,9 @@ import {
   TableRow,
   Tooltip,
   styled,
-  tableCellClasses
+  tableCellClasses,
+  useMediaQuery,
+  useTheme
 } from "@mui/material";
 // Import dayjs library for date manipulation
 import dayjs from "dayjs";
@@ -92,7 +94,9 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
 // const [severityType,setSeverityType]=useState("info")
 // const [snackbarOpen,setSnackbarOpen]=useState(false) 
 const [allPerformersList,setAllperformersList]=useState([])
-
+const theme = useTheme();
+// Checking if the screen size is mobile based on theme breakpoints
+const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   
 
   
@@ -580,7 +584,7 @@ const handleFilterChange=(row,index,radioValue)=>
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: isMobile?"center":"flex-end",
           alignItems: "center",
           marginTop: "10px",
         }}
@@ -798,7 +802,8 @@ const handleFilterChange=(row,index,radioValue)=>
                     handlePerformerChange(event, row, index);
                   }}
                   
-                   className="w-full"
+                   //className="w-full"
+                   style={{maxWidth: isMobile?"160px":"250px" }}
                   optionValue='userID'
                   placeholder="Select Performer"
                      invalid={
@@ -816,7 +821,9 @@ const handleFilterChange=(row,index,radioValue)=>
                       <span style={{ fontWeight: "bold" }}>
                         {option.userName}
                       </span>
+                      {isMobile?"":<span>
                       {"( " + option.userID + " )"}
+                      </span>}
                     </div>
                   )}
                   valueTemplate={(option) =>
@@ -825,7 +832,9 @@ const handleFilterChange=(row,index,radioValue)=>
                         <span style={{ fontWeight: "bold" }}>
                           {option.userName}
                         </span>
-                        {"( " + option.userID + " )"}
+                        {isMobile?"":<span>
+                      {"( " + option.userID + " )"}
+                      </span>}
                       </div>
                     ) : (
                       <span>Select Performer</span> // Display when no option is selected
@@ -840,7 +849,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   {/* deprecated */}
                   {row?.filterSelection?.toLowerCase() === "department" && (
                     <FormControl
-                      style={{ minWidth: "400px" }}
+                     style={{ maxWidth: isMobile?"200px":"" }}
                       error={
                         validationForActivityDetails &&
                         row?.filterSelection?.toLowerCase() === "department" &&
@@ -878,7 +887,7 @@ const handleFilterChange=(row,index,radioValue)=>
   {/* if the filterSelection is of type group then the below field will br rendered */}
                   {row?.filterSelection?.toLowerCase() === "usergroup" && (
                     <FormControl
-                      style={{ minWidth: "400px" }}
+                      style={{ maxWidth: isMobile?"200px":"" }}
                       error={
                         validationForActivityDetails &&
                         row?.filterSelection?.toLowerCase() === "usergroup" &&
@@ -991,6 +1000,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   optionValue='userID'
                   placeholder="Select Approver"
                   invalid={validationForActivityDetails && row.approver === ""}
+                  style={{maxWidth: isMobile?"160px":"250px" }}
                   // style={{
                   //   // height: "30px",
                   //   width: isMobile ? "6rem" : "10rem",
@@ -1001,7 +1011,10 @@ const handleFilterChange=(row,index,radioValue)=>
                       <span style={{ fontWeight: "bold" }}>
                         {option.userName}
                       </span>
+                      
+                      {isMobile?"":<span>
                       {"( " + option.userID + " )"}
+                      </span>}
                     </div>
                   )}
                   valueTemplate={(option) =>
@@ -1010,7 +1023,10 @@ const handleFilterChange=(row,index,radioValue)=>
                         <span style={{ fontWeight: "bold" }}>
                           {option.userName}
                         </span>
-                        {"( " + option.userID + " )"}
+                        
+                        {isMobile?"":<span>
+                      {"( " + option.userID + " )"}
+                      </span>}
                       </div>
                     ) : (
                       <span>Select Approver</span> // Display when no option is selected
