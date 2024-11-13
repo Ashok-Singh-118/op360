@@ -34,6 +34,7 @@ import {
   Tooltip, // Component for displaying tooltips
   Typography, // Component for text styling
 } from "@mui/material"; // Importing Material-UI components
+import AddCircleIcon from '@mui/icons-material/AddCircle';//Mui's circle icon
 
 // Importing styled-components for custom styling
 import { styled } from "@mui/material/styles"; // Function for creating styled components
@@ -772,7 +773,7 @@ export default function ActivityDetailTable({
 
                       <TableCell align="center">
                         {row.activityStatus === "Started" && (
-                          <Tooltip title="Upload File" placement="top">
+                          <Tooltip title={row.attachmentData?"Change File":"Upload File"} placement="top">
                             <IconButton
                               component="label"
                               variant="contained"
@@ -787,7 +788,7 @@ export default function ActivityDetailTable({
                                 else return false;
                               })} //disable upload button for the given row
                             >
-                              <CloudUploadIcon color="secondary" />
+                              {row.attachmentData ?<AddCircleIcon color="secondary"/> :<CloudUploadIcon color="secondary" />}
                               <input
                                 type="file"
                                 style={{ display: "none" }}
@@ -1058,7 +1059,7 @@ export default function ActivityDetailTable({
                         <TableCell align="center">
                           {/**Table cell to upload and download file for a given activity */}
                           {row.activityStatus === "Started" && (
-                            <Tooltip title="Upload File">
+                            <Tooltip title={row.attachmentData?"Change File":"Upload File"}>
                               <IconButton
                                 component="label"
                                 variant="contained"
@@ -1073,7 +1074,7 @@ export default function ActivityDetailTable({
                                   else return false;
                                 })}
                               >
-                                <CloudUploadIcon color="secondary" />
+                                {row.attachmentData ?<AddCircleIcon color="secondary"/> :<CloudUploadIcon color="secondary" />}
                                 <input
                                   type="file"
                                   style={{ display: "none" }}
@@ -1338,7 +1339,7 @@ export default function ActivityDetailTable({
 
                         <TableCell align="center">
                           {row.activityStatus === "Started" && (
-                            <Tooltip title="Upload File">
+                            <Tooltip title={row.attachmentData?"Change File":"Upload File"}>
                               <IconButton
                                 component="label"
                                 variant="contained"
@@ -1353,7 +1354,7 @@ export default function ActivityDetailTable({
                                   else return false;
                                 })}
                               >
-                                <CloudUploadIcon color="secondary" />
+                                {row.attachmentData ?<AddCircleIcon color="secondary"/> :<CloudUploadIcon color="secondary" />}
                                 <input
                                   type="file"
                                   style={{ display: "none" }}

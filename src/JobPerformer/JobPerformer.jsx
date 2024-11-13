@@ -168,7 +168,7 @@ const JobPerformer = () => {
         ? "Individual"
         : inf.event.extendedProps.performerType
     ); //Sets  the table type based on performer type of the activity
-
+    //check whether the activity is performed by an individual or a group
     inf.event.extendedProps.performerType === undefined ||
     inf.event.extendedProps.performerType === null
       ? handleDateClick(inf.event.start)
@@ -242,7 +242,6 @@ const JobPerformer = () => {
         // If there are matching activities, update the job to keep only those activities
         if (filteredActivities.length > 0) {
           job.task.activityList = filteredActivities;
-          console.log("Filtered activities:", filteredActivities);
           return true; // Keep this job in the responsejobs array
         }
       

@@ -74,19 +74,18 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
   const [todaysActivities, setTodaysActivities] = useState(null); // State for today's activities
   const [approvedActivities, setApprovedActivities] = useState(null); // State for approved activities
   const [rejectedActivities, setRejectedActivities] = useState(null); // State for rejected activities
-  const [openRows, setOpenRows] = useState([]
-  ); //State to  track which rows are open
+  const [openRows, setOpenRows] = useState([]); //State to  track which rows are open
 
   //Function to expand a job and display it's activities
   const handleRowClick = (index) => {
     const newRows = Array(jobDetails?.length).fill(false); // Create a new array to track the open/closed state of each row, initialized to false
     let newOpenRows = null;
-    console.log("Open....",openRows?.length )
+    console.log("Open....", openRows?.length);
     newOpenRows = openRows?.length === 0 ? newRows : openRows; // Initialize newOpenRows; if there are no currently open rows, use the newRows array
-    newOpenRows = newOpenRows.map((row, i) => {i===index &&console.log(row);return i === index ? !row : false});
-    setOpenRows(newOpenRows);
-    console.log("Index row click:", index);
-    console.log("New open rows:", newOpenRows);
+    newOpenRows = newOpenRows.map((row, i) => {
+      return i === index ? !row : false;
+    });
+    setOpenRows(newOpenRows);//Set the open rows with new set of values
   };
   // Function to close the modal
   const handleClose = () => setOpen(false);
@@ -171,11 +170,6 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
   useEffect(() => {
     renderdata(); // Call renderdata function
   }, [data]);
-
-  // Use effect to log today's activities on change
-  useEffect(() => {
-    console.log("Today's activities::", todaysActivities); // Log today's activities
-  }, [todaysActivities]);
 
   // JSX for the modal content
   return (
@@ -505,10 +499,18 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                             <Table size="small" aria-label="purchases">
                               <TableHead>
                                 <TableRow>
-                                  <TableCell className="Expanded-MuiDatatableTableHeader" sx={{color:"white"}} align="center">
+                                  <TableCell
+                                    className="Expanded-MuiDatatableTableHeader"
+                                    sx={{ color: "white" }}
+                                    align="center"
+                                  >
                                     Activity Name
                                   </TableCell>
-                                  <TableCell className="Expanded-MuiDatatableTableHeader"sx={{color:"white"}} align="center">
+                                  <TableCell
+                                    className="Expanded-MuiDatatableTableHeader"
+                                    sx={{ color: "white" }}
+                                    align="center"
+                                  >
                                     Status
                                   </TableCell>
                                 </TableRow>
@@ -544,14 +546,17 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                                         <Chip
                                           label={activity.actvityStatus}
                                           color={
-                                            activity.actvityStatus.toLowerCase() === "started"
+                                            activity.actvityStatus.toLowerCase() ===
+                                            "started"
                                               ? "success"
-                                              : activity.actvityStatus.toLowerCase() === "completed"
+                                              : activity.actvityStatus.toLowerCase() ===
+                                                "completed"
                                               ? "primary"
                                               : activity.actvityStatus.toLowerCase() ===
                                                 "sent for approval"
                                               ? "success"
-                                              : activity.actvityStatus.toLowerCase() === "rejected"
+                                              : activity.actvityStatus.toLowerCase() ===
+                                                "rejected"
                                               ? "error"
                                               : "default"
                                           }
