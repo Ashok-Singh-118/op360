@@ -245,11 +245,11 @@ export default function ActivityDetailTable({
     let startTime =
       data.activityActualstart !== "-" && data.activityActualstart !== null
         ? parseDateTime(data.activityActualstart)
-        : null;
+        : null;//parse the activity start time
     let stopTime =
       data.activityActualend !== "-" && data.activityActualend !== null
         ? parseDateTime(data.activityActualend)
-        : null;
+        : null;//parse the activity stop time
 
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
     if (data.activityStatus === "Started")
