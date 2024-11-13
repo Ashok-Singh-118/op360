@@ -17,6 +17,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Checkbox,
+  FormControlLabel,
 } from "@mui/material";
 // Importing various Material UI components:
 // - Button: Material UI button component for clickable actions.
@@ -34,10 +36,10 @@ import {
 // - DialogActions, DialogContent, DialogContentText, DialogTitle: Subcomponents of Dialog used to manage the content, title, and actions inside the dialog box.
 
 import { Dialog as PrimeDialog } from "primereact/dialog";
-import { Dropdown as PrimeDropdown } from "primereact/dropdown";
+// import { Dropdown as PrimeDropdown } from "primereact/dropdown";
 import { Button as PrimeButton } from "primereact/button";
 
-import loginImage from "../Image/bg-login.png"; // Importing the login background image used for visual elements.
+// import loginImage from "../Image/bg-login.png"; // Importing the login background image used for visual elements.
 
 import Operations360logo from "../Image/logo.png"; // Importing the logo of the application to be displayed on the login page.
 import Greenwavelogo from "../Image/gw-logo.png";
@@ -56,7 +58,7 @@ import {
   useNavigate, // - useNavigate: Used to navigate programmatically to different routes in the application.
 } from "react-router-dom";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"; // Importing 'FontAwesomeIcon' component for using FontAwesome icons in the UI.
+// import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"; // Importing 'FontAwesomeIcon' component for using FontAwesome icons in the UI.
 
 import { useTheme } from "@mui/material/styles"; // Importing 'useTheme' from Material UI to access the theme object for responsive design and custom styling.
 
@@ -72,8 +74,9 @@ import {
 import { InputText } from "primereact/inputtext"; // Importing 'InputText' from PrimeReact library, used for input fields like passwords.
 
 import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
-import { FormControl } from "react-bootstrap";
-import { faL } from "@fortawesome/free-solid-svg-icons";
+// import { FormControl } from "react-bootstrap";
+// import { faL } from "@fortawesome/free-solid-svg-icons";
+import { AES } from "crypto-js";
 
 // This component handles user login for the application
 function Login() {
@@ -94,18 +97,44 @@ function Login() {
 
   // States for tenant selection dialog
   const [tenantDialogOpen, setTenantDialogOpen] = useState(false);
-  const [selectedTenant, setSelectedTenant] = useState("");
 
   // States for tenent and multiple tenants(if present)
-  const [tenant, setTenant] = useState(null);
+  const [tenant, setTenant] = useState(
+    localStorage.getItem("savedTenant")
+      ? localStorage.getItem("savedTenant")
+      : null
+  );
   const [multipleTenants, setMultipleTenants] = useState([]);
+
+  const [afterLogInTenantDialogOpen, setAfterLogInTenantDialogOpen] =
+    useState(false);
+  const [afterLogInMultipleTenants, setAfterLogInMultipleTenants] = useState(
+    []
+  );
+
+  const [loginButtonText, setLoginButtonText] = useState("Log In"); // State to control button text
 
   const theme = useTheme(); // detect the theme
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // using theme to detect the screen resolution
 
   // Get URL parameters (like tenantId) from the page location
   const location = useLocation();
-  const urlParams = new URLSearchParams(location.search);
+  // const urlParams = new URLSearchParams(location.search);
+
+  // Secret key for encrypting and decrypting data
+  const secretKey =
+    "a8F4m9Jk1Tz2Xy7L6R5Pk3D8Ws0Nv4Gh2Uz9Bk6Qw5Ty1Vz8Jk4Mn2Qw3Er5Tg7";
+
+  const [isChecked, setIsChecked] = useState(tenant ? true : false);
+
+  // // Update localStorage when checkbox is checked
+  // useEffect(() => {
+  //   if (isChecked) {
+  //     localStorage.setItem("savedTenant", tenant);
+  //   } else {
+  //     localStorage.removeItem("savedTenant");
+  //   }
+  // }, [isChecked, tenant]);
 
   // useEffect runs when the component mounts, checking for tenant ID and session data
   useEffect(() => {
@@ -133,89 +162,246 @@ function Login() {
     setOpen(false);
   };
 
-  // Handles the login process when the user hits the login button
-  const handleLogin = async (username, password, tenantId) => {
+  // // Handles the login process when the user hits the login button
+  // const handleLogin = async (username, password, tenantId) => {
+  //   if (!username || !password) {
+  //     // If username or password is empty, show an error notification
+  //     handleClick();
+  //     setSnackbarText("User ID and password are required.");
+  //     setsnackbarSeverity("error");
+  //     return;
+  //   }
+  //   setLoading(true); // Show loading spinner
+  //   localStorage.clear(); // Clear previous session data
+  //   const loggedInObject = await login(username, password, [tenantId]); // Call login API
+  //   console.log("loggedIn : ", loggedInObject);
+
+  //   let token = "";
+  //   let loggedIn = null;
+
+  //   if (loggedInObject !== null && loggedInObject.length === 1) {
+  //     loggedIn = loggedInObject[0].user;
+
+  //     // Encrypt the tenant ID and username for storage
+  //     const encryptedTenantId = AES.encrypt(
+  //       loggedInObject[0].tenantId,
+  //       secretKey
+  //     ).toString();
+  //     const encryptedUserName = AES.encrypt(username, secretKey).toString();
+
+  //     // Store the token and encrypted values in session storage
+  //     await localStorage.setItem("token", loggedInObject[0].token); // Save the token
+  //     await localStorage.setItem(
+  //       process.env.REACT_APP_TENANTID,
+  //       encryptedTenantId // Save the encrypted tenant ID
+  //     );
+  //     await localStorage.setItem(
+  //       process.env.REACT_APP_USERID,
+  //       encryptedUserName // Save the encrypted username
+  //     );
+  //   } else {
+  //     setAfterLogInMultipleTenants(loggedInObject);
+  //     setAfterLogInTenantDialogOpen(true);
+  //   }
+
+  //   if (loggedIn !== null) {
+  //     // If login is successful, set the user data
+  //     setLoggedInUser(loggedIn);
+
+  //     if (
+  //       localStorage.getItem("token") !== null &&
+  //       localStorage.getItem("token") !== ""
+  //     ) {
+  //       //check if the token is not empty
+
+  //       token = localStorage.getItem("token"); // Get the session token
+
+  //       // Check if the password is expired or if this is the user's first login
+  //       const today = new Date();
+  //       const yyyy = today.getFullYear();
+  //       let mm = today.getMonth() + 1; // Months start at 0!
+  //       let dd = today.getDate();
+  //       if (dd < 10) dd = "0" + dd;
+  //       if (mm < 10) mm = "0" + mm;
+  //       const formattedToday = yyyy + "-" + mm + "-" + dd;
+
+  //       const todayDate = new Date(formattedToday);
+  //       const expiryDate = new Date(loggedIn.passwordExpiryDate);
+
+  //       const isPasswordExpired =
+  //         todayDate >= expiryDate || loggedIn.firstLoginRequired;
+
+  //       if (isPasswordExpired) {
+  //         // If the password is expired or it's the first login, open the password change dialog
+  //         setChangePasswordDialogOpen(true);
+  //       } else {
+  //         // Otherwise, fetch page details and navigate to the required page
+  //         const allPages = await fetchAllPageDetails();
+  //         const requiredPage = allPages?.find(
+  //           (data) =>
+  //             data.aliasName.toLowerCase() ===
+  //             loggedIn.workFlowHomePage.toLowerCase()
+  //         )?.pageUrl;
+
+  //         if (requiredPage) {
+  //           navigate(requiredPage); // Navigate to the user's home page
+  //           await updateLastLogin(loggedIn); // Update the last login time
+  //         } else {
+  //           navigate("/workflow/userprofile"); // If no specific page, navigate to profile
+  //         }
+  //       }
+  //     }
+
+  //     // Check if the token is available after a short delay
+  //     const startTime = Date.now();
+  //     while (token === null && Date.now() - startTime < 2000) {
+  //       token = localStorage.getItem("token");
+  //     }
+
+  //     if (!token) {
+  //       // If login failed, show an error message
+  //       handleClick();
+  //       setSnackbarText("Failed to login. Check User ID and password");
+  //       setsnackbarSeverity("error");
+  //     }
+  //   } else {
+  //     if (tenant) {
+  //       // If login failed, show an error message
+  //       handleClick();
+  //       setSnackbarText("Failed to login. Check User ID and password");
+  //       setsnackbarSeverity("error");
+  //     }
+  //   }
+  //   setLoading(false); // Hide loading spinner
+  // };
+
+  // Method to validate input fields and show error notification if needed
+  const validateLoginInput = (username, password) => {
     if (!username || !password) {
-      // If username or password is empty, show an error notification
       handleClick();
       setSnackbarText("User ID and password are required.");
       setsnackbarSeverity("error");
-      return;
+      return false;
     }
-    setLoading(true); // Show loading spinner
-    localStorage.clear(); // Clear previous session data
-    const loggedIn = await login(username, password, tenantId); // Call login API
-    let token = "";
+    return true;
+  };
 
-    if (loggedIn !== null) {
-      // If login is successful, set the user data
-      setLoggedInUser(loggedIn);
+  // Method to call the login API
+  const performLogin = async (username, password, tenantId) => {
+    const savedTenant = localStorage.getItem("savedTenant");
 
-      if (
-        localStorage.getItem("token") !== null &&
-        localStorage.getItem("token") !== ""
-      ) {
-        //check if the token is not empty
+    localStorage.clear();
 
-        token = localStorage.getItem("token"); // Get the session token
+    localStorage.setItem("savedTenant", savedTenant);
+    return await login(username, password, tenantId);
+  };
 
-        // Check if the password is expired or if this is the user's first login
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        let mm = today.getMonth() + 1; // Months start at 0!
-        let dd = today.getDate();
-        if (dd < 10) dd = "0" + dd;
-        if (mm < 10) mm = "0" + mm;
-        const formattedToday = yyyy + "-" + mm + "-" + dd;
+  // Method to store session data
+  const storeSessionData = async (loginData, username) => {
+    const encryptedTenantId = AES.encrypt(
+      loginData.tenantId,
+      secretKey
+    ).toString();
+    const encryptedUserName = AES.encrypt(username, secretKey).toString();
 
-        const todayDate = new Date(formattedToday);
-        const expiryDate = new Date(loggedIn.passwordExpiryDate);
+    await localStorage.setItem("token", loginData.token);
+    await localStorage.setItem(
+      process.env.REACT_APP_TENANTID,
+      encryptedTenantId
+    );
+    await localStorage.setItem(process.env.REACT_APP_USERID, encryptedUserName);
+  };
 
-        const isPasswordExpired =
-          todayDate >= expiryDate || loggedIn.firstLoginRequired;
+  // Method to check password expiry and handle first login requirements
+  const checkPasswordExpiry = (loggedIn) => {
+    const today = new Date();
+    const formattedToday = `${today.getFullYear()}-${(today.getMonth() + 1)
+      .toString()
+      .padStart(2, "0")}-${today.getDate().toString().padStart(2, "0")}`;
+    const todayDate = new Date(formattedToday);
+    const expiryDate = new Date(loggedIn.passwordExpiryDate);
 
-        if (isPasswordExpired) {
-          // If the password is expired or it's the first login, open the password change dialog
+    return todayDate >= expiryDate || loggedIn.firstLoginRequired;
+  };
+
+  // Method to navigate to the user-specific page or default profile
+  const navigateToHomePage = async (loggedIn) => {
+    const allPages = await fetchAllPageDetails();
+    const requiredPage = allPages?.find(
+      (data) =>
+        data.aliasName.toLowerCase() === loggedIn.workFlowHomePage.toLowerCase()
+    )?.pageUrl;
+
+    if (requiredPage) {
+      navigate(requiredPage);
+      await updateLastLogin(loggedIn);
+    } else {
+      navigate("/workflow/userprofile");
+    }
+  };
+
+  // Method to handle login error
+  const handleLoginError = () => {
+    handleClick();
+    setSnackbarText("Failed to login. Check User ID and password");
+    setsnackbarSeverity("error");
+  };
+
+  // Main handleLogin function, now broken down into smaller methods
+  const handleLogin = async (username, password, tenantId) => {
+    if (!validateLoginInput(username, password)) return;
+
+    setLoading(true);
+
+    if (tenant) {
+      const loggedInObject = await performLogin(username, password, [tenant]);
+
+      if (loggedInObject) {
+        localStorage.setItem("savedTenant", tenant);
+
+        setLoginButtonText(`Logging in as ${tenant}`);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        setLoginButtonText("Log In");
+
+        const loggedIn = loggedInObject[0].user;
+        await storeSessionData(loggedInObject[0], username);
+        setLoggedInUser(loggedIn);
+
+        if (checkPasswordExpiry(loggedIn)) {
           setChangePasswordDialogOpen(true);
         } else {
-          // Otherwise, fetch page details and navigate to the required page
-          const allPages = await fetchAllPageDetails();
-          const requiredPage = allPages?.find(
-            (data) =>
-              data.aliasName.toLowerCase() ===
-              loggedIn.workFlowHomePage.toLowerCase()
-          )?.pageUrl;
-
-          if (requiredPage) {
-            navigate(requiredPage); // Navigate to the user's home page
-            await updateLastLogin(loggedIn); // Update the last login time
-          } else {
-            navigate("/workflow/userprofile"); // If no specific page, navigate to profile
-          }
+          await navigateToHomePage(loggedIn);
         }
       }
-
-      // Check if the token is available after a short delay
-      const startTime = Date.now();
-      while (token === null && Date.now() - startTime < 2000) {
-        token = localStorage.getItem("token");
-      }
-
-      if (!token) {
-        // If login failed, show an error message
-        handleClick();
-        setSnackbarText("Failed to login. Check User ID and password");
-        setsnackbarSeverity("error");
-      }
-    } else {
-      if (tenant) {
-        // If login failed, show an error message
-        handleClick();
-        setSnackbarText("Failed to login. Check User ID and password");
-        setsnackbarSeverity("error");
-      }
     }
-    setLoading(false); // Hide loading spinner
+
+    const loggedInObject = await performLogin(username, password, tenantId);
+
+    if (loggedInObject && loggedInObject.length === 1) {
+      const loggedIn = loggedInObject[0].user;
+
+      localStorage.setItem("savedTenant", loggedInObject[0].tenantId);
+
+      setLoginButtonText(`Logging in as ${loggedInObject[0].tenantId}`);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      setLoginButtonText("Log In");
+
+      await storeSessionData(loggedInObject[0], username);
+      setLoggedInUser(loggedIn);
+
+      if (checkPasswordExpiry(loggedIn)) {
+        setChangePasswordDialogOpen(true);
+      } else {
+        await navigateToHomePage(loggedIn);
+      }
+    } else if (loggedInObject) {
+      setAfterLogInMultipleTenants(loggedInObject);
+      setAfterLogInTenantDialogOpen(true);
+    } else {
+      handleLoginError();
+    }
+
+    setLoading(false);
   };
 
   // Fetch user-wise tenants and show a dropdown if multiple tenants are present
@@ -245,33 +431,6 @@ function Login() {
     }
   };
 
-  // const renderTenantSelectionDialog = () => (
-  //   <PrimeDialog
-  //     visible={tenantDialogOpen}
-  //     onHide={() => setTenantDialogOpen(false)}
-  //     header="Select Tenant"
-  //   >
-  //     <div className="p-field">
-  //       <PrimeDropdown
-  //         id="selectTenant"
-  //         value={selectedTenant}
-  //         options={multipleTenants.map((tenant) => ({
-  //           label: tenant,
-  //           value: tenant,
-  //         }))}
-  //         onChange={(e) => {
-  //           const tenantValue = e.value;
-  //           setSelectedTenant(tenantValue);
-  //           setTenant(tenantValue);
-  //           setTenantDialogOpen(false);
-  //         }}
-  //         placeholder="Select a Tenant"
-  //         className="p-mt-2"
-  //       />
-  //     </div>
-  //   </PrimeDialog>
-  // );
-
   const renderTenantSelectionDialog = () => (
     <PrimeDialog
       visible={tenantDialogOpen}
@@ -287,9 +446,52 @@ function Login() {
             label={tenant}
             className="p-mt-2 p-button-outlined"
             onClick={() => {
-              setSelectedTenant(tenant);
-              setTenant(tenant);
               setTenantDialogOpen(false);
+              setTenant(tenant);
+              handleLogin(
+                username,
+                password,
+                [tenant]
+                // urlParams.get("tenant")
+              );
+            }}
+          />
+        ))}
+      </div>
+    </PrimeDialog>
+  );
+
+  const renderAfterLoginTenantSelectionDialog = () => (
+    <PrimeDialog
+      visible={afterLogInTenantDialogOpen}
+      onHide={() => setAfterLogInTenantDialogOpen(false)}
+      header="Select Tenant"
+    >
+      <div className="p-grid p-dir-col p-justify-center">
+        {afterLogInMultipleTenants.map((tenant) => (
+          <PrimeButton
+            style={{ margin: "5px" }}
+            rounded
+            key={tenant.tenantId}
+            label={tenant.tenantId}
+            className="p-mt-2 p-button-outlined"
+            onClick={async () => {
+              setAfterLogInTenantDialogOpen(false);
+              const loggedIn = tenant.user;
+
+              localStorage.setItem("savedTenant", tenant.tenantId);
+
+              setLoginButtonText(`Logging in as ${tenant.tenantId}`);
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+              setLoginButtonText("Log In");
+
+              await storeSessionData(tenant, username);
+              setLoggedInUser(loggedIn);
+              if (checkPasswordExpiry(loggedIn)) {
+                setChangePasswordDialogOpen(true);
+              } else {
+                await navigateToHomePage(loggedIn);
+              }
             }}
           />
         ))}
@@ -474,6 +676,7 @@ function Login() {
                     value={username} // Binds to the username state
                     onChange={(e) => setUsername(e.target.value)} // Updates username when typing
                     onBlur={fetchUserWiseTenant}
+                    InputLabelProps={{ shrink: true }} // Forces the label to stay above
                   />
 
                   {/* Input field for entering the password */}
@@ -486,6 +689,7 @@ function Login() {
                     size="small"
                     value={password} // Binds to the password state
                     onChange={(e) => setPassword(e.target.value)} // Updates password when typing
+                    InputLabelProps={{ shrink: true }} // Forces the label to stay above
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         // When "Enter" is pressed, it triggers login
@@ -499,6 +703,40 @@ function Login() {
                     }}
                   />
 
+                  {tenant && (
+                    <>
+                      <TextField
+                        fullWidth
+                        label="Tenant" // The label above the input
+                        type="Tenant" // Hides the text as it's typed
+                        variant="outlined"
+                        margin="normal"
+                        size="small"
+                        value={tenant} // Binds to the password state
+                        InputLabelProps={{ shrink: true }} // Forces the label to stay above
+                      />
+                      {/* <Checkbox
+                        checked={isChecked}
+                        onChange={(e) => {
+                          setIsChecked(e.target.checked); // Update checkbox state
+                          localStorage.setItem("savedTenant", tenant); // Update localStorage when checkbox is checked
+                        }}
+                      /> */}
+                      <FormControlLabel
+                        label="Save This Tenant"
+                        control={
+                          <Checkbox
+                            checked={isChecked}
+                            onChange={(e) => {
+                              setIsChecked(e.target.checked); // Update checkbox state
+                              localStorage.setItem("savedTenant", tenant); // Update localStorage when checkbox is checked
+                            }}
+                          />
+                        }
+                      />
+                    </>
+                  )}
+
                   {/* The login button */}
                   <Button
                     variant="contained" // The button is solid
@@ -506,21 +744,23 @@ function Login() {
                     size="medium" // Medium size button
                     disabled={loading} // Disables the button if loading is true
                     sx={{ mb: 3, mt: 2.5 }} // Adds margins around the button
-                    onClick={() => {
-                      if (username) {
-                        // Call fetchUserWiseTenant if username is filled
-                        fetchUserWiseTenant();
-                      }
+                    onClick={async () => {
+                      // if (username) {
+                      //   // Call fetchUserWiseTenant if username is filled
+                      //   fetchUserWiseTenant();
+                      // }
+                      const userTenant = await userWiseTenant(username);
                       handleLogin(
                         username,
                         password,
-                        tenant
+                        userTenant
                         // urlParams.get("tenant")
                       ); // Triggers the login function
                     }}
                     //autoFocus
                   >
-                    Log In {/* Button text */}
+                    {/* Log In */}
+                    {loginButtonText} {/* Button text */}
                     {/* A loading spinner inside the button when loading is true */}
                     {loading && (
                       <RotatingLines
@@ -619,6 +859,7 @@ function Login() {
       {/* Renders a "Change Password" form if the user is logged in */}
       {renderChangePassword(loggedInUser)}
       {renderTenantSelectionDialog()}
+      {renderAfterLoginTenantSelectionDialog()}
     </Container>
   );
 }
