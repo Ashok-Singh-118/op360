@@ -193,7 +193,7 @@ export default function MiniDrawer({ children }) {
   const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
   const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
-  const [openMenu, setOpenMenu] = React.useState(null);
+  const [openMenu, setOpenMenu] = React.useState(false);//state to open menu when user clicks on user name
 
   const handleMenuClick = (event) => {
     setOpenMenu(event.currentTarget); // Opens the menu
@@ -201,7 +201,7 @@ export default function MiniDrawer({ children }) {
   };
 
   const handleCloseMenu = () => {
-    setOpenMenu(null); // Closes the menu
+    setOpenMenu(false); // Closes the menu
   };
 
   /*
@@ -375,9 +375,10 @@ export default function MiniDrawer({ children }) {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
 
-      navigate(path);
+      navigate(path);//Navigates to the respective page
       setMenuShow(true);
-      setOpen(false);
+      setOpenMenu(false)//Closes the menu which opens on username click
+      setOpen(false);//closes the sidebar
     } else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
@@ -758,7 +759,6 @@ export default function MiniDrawer({ children }) {
     });
   };
   const renderUserAndAdmin = () => {
-    console.log(menuJson);
     const menuItems = menuJson;
 
     return (
@@ -1248,7 +1248,7 @@ export default function MiniDrawer({ children }) {
                   />
                 </ListItemButton>
                 <Popover
-                  open={Boolean(openMenu)}
+                  open={openMenu}
                   anchorEl={openMenu}
                   onClose={handleCloseMenu}
                   anchorOrigin={{
