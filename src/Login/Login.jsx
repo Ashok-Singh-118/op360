@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect } from "react";
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
 import loginVideo from "./loginVideo.mp4";
 import {
@@ -38,6 +38,8 @@ import {
 // - DialogActions, DialogContent, DialogContentText, DialogTitle: Subcomponents of Dialog used to manage the content, title, and actions inside the dialog box.
 
 // import loginImage from "../Image/bg-login.png"; // Importing the login background image used for visual elements.
+
+import debounce from "lodash.debounce";
 
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -104,8 +106,6 @@ function Login() {
       : null
   );
   const [multipleTenants, setMultipleTenants] = useState([]);
-
-  const [loginButtonText, setLoginButtonText] = useState("Log In"); // State to control button text
 
   // const [showDropdown, setShowDropdown] = useState(true);
 
@@ -227,11 +227,6 @@ function Login() {
       if (loggedInObject && loggedInObject !== null) {
         localStorage.setItem("savedTenant", tenant);
 
-        console.log("handleLogin : tenant :: ", tenant);
-        setLoginButtonText(`Logging in as ${tenant} ...`);
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        setLoginButtonText("Log In");
-
         setLoggedInUser(loggedInObject);
 
         if (checkPasswordExpiry(loggedInObject)) {
@@ -306,16 +301,9 @@ function Login() {
         setMultipleTenants(userWiseTenants);
       }
     } else {
-      // handleClick();
-      // setSnackbarText(`No Tenant found for Email : ${username}`);
-      // setsnackbarSeverity("error");
-
-      console.log("fetchUserWiseTenant else part ::::::  ", userWiseTenants);
       handleClick();
-      setSnackbarText(`No Tenant found for Email: ${username}`);
+      setSnackbarText(`No Tenant found for Email : ${username}`);
       setsnackbarSeverity("error");
-      setTenant(null); // Clear the tenant to hide Chip/Dropdown
-      setMultipleTenants([]); // Clear multipleTenants
     }
   };
 
@@ -408,6 +396,49 @@ function Login() {
     </Dialog>
   );
 
+  const handleTenantCheck = useCallback(
+    debounce(async (username) => {
+      const savedTenant = localStorage.getItem("savedTenant");
+      console.log("email field : savedTenant :: ", savedTenant);
+      console.log("email field : tenant :: ", tenant);
+
+      const userWiseTenants = await userWiseTenant(username);
+
+      if (userWiseTenants.length === 0) {
+        setTenantDialogOpen(true);
+        setMultipleTenants([]);
+        handleClick();
+        setSnackbarText(`No Tenant found for Email : ${username}`);
+        setsnackbarSeverity("error");
+        return;
+      } else {
+        console.log("tenant : ", userWiseTenants);
+        setMultipleTenants(userWiseTenants);
+        setTenantDialogOpen(true);
+      }
+
+      if (savedTenant) {
+        // console.log("check : ", userWiseTenants);
+        setTenantDialogOpen(false);
+        return;
+      }
+    }, 600), // Adjust debounce delay as needed
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      handleTenantCheck.cancel(); // Cancel debounce on component unmount
+    };
+  }, [handleTenantCheck]);
+
+  // Trigger debounced tenant check on username change
+  const handleUsernameChange = (e) => {
+    const value = e.target.value;
+    setUsername(value);
+    handleTenantCheck(value); // Call debounced function with the new value
+  };
+
   // The main component that returns a login form layout
   return (
     // A container with a maximum width of "lg" and no padding
@@ -487,7 +518,7 @@ function Login() {
                 {/* The login form */}
                 <form>
                   {/* Input field for entering the email */}
-                  <TextField
+                  {/* <TextField
                     fullWidth // Makes the input take the full width
                     label="Email" // The label above the input
                     variant="outlined" // Adds a border around the input
@@ -495,20 +526,42 @@ function Login() {
                     size="small" // Smaller input size
                     value={username} // Binds to the username state
                     onChange={(e) => setUsername(e.target.value)} // Updates username when typing
-                    onBlur={() => {
+                    onBlur={async () => {
                       const savedTenant = localStorage.getItem("savedTenant");
 
                       console.log("email field : savedTenant :: ", savedTenant);
                       console.log("email field : tenant :: ", tenant);
+                      const userWiseTenants = await userWiseTenant(username);
+                      if (userWiseTenants.length === 0) {
+                        setTenantDialogOpen(true);
+
+                        handleClick();
+                        setSnackbarText(
+                          `No Tenant found for Email : ${username}`
+                        );
+                        setsnackbarSeverity("error");
+
+                        return;
+                      }
                       if (savedTenant) {
                         console.log("check : ", tenantDialogOpen);
                         setTenantDialogOpen(false);
                         return;
                         // setSavedTenant(savedTenant);
                       }
-                      fetchUserWiseTenant();
                     }}
                     InputLabelProps={{ shrink: true }} // Forces the label to stay above
+                  /> */}
+
+                  <TextField
+                    fullWidth
+                    label="Email"
+                    variant="outlined"
+                    margin="normal"
+                    size="small"
+                    value={username}
+                    onChange={handleUsernameChange} // Use debounced function on change
+                    InputLabelProps={{ shrink: true }}
                   />
 
                   {/* Combined tenant selection dropdown or text field */}
@@ -529,12 +582,12 @@ function Login() {
                           const selectedTenant = e.value;
                           setTenant(selectedTenant);
                           setTenantDialogOpen(false); // Close dropdown and switch to Chip
-                          localStorage.setItem("savedTenant", selectedTenant);
+                          // localStorage.setItem("savedTenant", selectedTenant);
                         }}
                         className="p-mt-2 p-dropdown"
                         style={{ width: "100%" }}
                       />
-                    ) : (
+                    ) : multipleTenants?.length === 1 ? (
                       <>
                         {console.log("tenant fetched : ", multipleTenants)}
                         <Box
@@ -567,6 +620,8 @@ function Login() {
                           />
                         </Box>
                       </>
+                    ) : (
+                      ""
                     )
                   ) : (
                     // Display Chip and Save Tenant checkbox when tenantDialogOpen is false
@@ -598,12 +653,9 @@ function Login() {
                             }} // Toggle to Dropdown when clicked
                             // style={{ width: "100%" }} // Full width and margin styling
                             onDelete={async () => {
+                              localStorage.removeItem("savedTenant");
                               await fetchUserWiseTenant();
                               if (multipleTenants?.length > 0) {
-                                console.log(
-                                  "multipleTenants : : ::  ",
-                                  multipleTenants
-                                );
                                 await setTenantDialogOpen(true);
                               }
                             }} // Action for cross icon click
@@ -701,8 +753,8 @@ function Login() {
                     }}
                     //autoFocus
                   >
-                    {/* Log In */}
-                    {loginButtonText} {/* Button text */}
+                    Log In
+                    {/* Button text */}
                     {/* A loading spinner inside the button when loading is true */}
                     {loading && (
                       <RotatingLines
