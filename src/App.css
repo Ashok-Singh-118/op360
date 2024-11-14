@@ -1,6 +1,13 @@
 /* Common CSS */
 :root {
-   --fc-button-bg-color: #014f55;
+   --fc-button-bg-color: #e0e0e0;
+   --fc-button-text-color: black;
+   --fc-button-border-color: #c3bfbf;
+   --fc-button-border-color: #c3bfbf;
+   --fc-button-active-bg-color: #b9b5b5;
+   --fc-button-active-border-color: #b4b0b0;
+   --fc-button-hover-bg-color: #b9b5b5;
+    --fc-button-hover-border-color: #b4b0b0;
 }
 body{
   /* caret-color: transparent; */
@@ -352,6 +359,11 @@ background-color: rgb(255, 0, 0) !important;
 }
 .p-paginator .p-dropdown{
   height: 2rem !important;
+}
+
+
+.CalenderButtonStyle .p-button{
+  background:#607d8b;
 }
 
 

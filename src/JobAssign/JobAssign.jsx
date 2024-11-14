@@ -1651,23 +1651,23 @@ const JobAssign = () => {
         </Snackbar>
         {isMobile && (
           <>
-            <Accordion sx={{ background: "#104448", marginBottom: "0.5rem" }}>
+            <Accordion sx={{ background: "#e0e0e0", marginBottom: "0.5rem" }}>
               <AccordionSummary
-                expandIcon={<ArrowDownwardIcon sx={{ color: "white" }} />}
+                expandIcon={<ArrowDownwardIcon sx={{ color: "#607d8b" }} />}
                 aria-controls="panel1-content"
                 id="panel1-header"
               >
                 <Typography
                   //variant="h6"
                   sx={{
-                    background: "#ffffff",
-                    color: "#282828",
+                    background: "#607d8b",
+                    color: "white",
                     padding: "3px 15px",
                     borderRadius: "1rem",
                     fontSize: "0.8rem",
                   }}
                 >
-                  Events
+                  Events  
                 </Typography>
               </AccordionSummary>
               <Divider sx={{ color: "white" }} />
@@ -1691,7 +1691,7 @@ const JobAssign = () => {
                     variant="caption"
                     display="block"
                     gutterBottom
-                    sx={{ color: "white", fontSize: "0.8rem" }}
+                    sx={{ color: "black", fontSize: "0.8rem" }}
                   >
                     Date :
                   </Typography>
@@ -1711,6 +1711,7 @@ const JobAssign = () => {
                     value={listEventDate}
                     style={{ width: "100%" }}
                     dateFormat="dd/mm/yy"
+                    className="CalenderButtonStyle"
                     showIcon
                     onChange={(e) => {
                       setListEventDate(e.value);
@@ -1745,7 +1746,7 @@ const JobAssign = () => {
                         <ListItem
                           key={data.id}
                           sx={{
-                            backgroundColor: "#4fc3f7", //colors.greenAccent[500],
+                            backgroundColor: "#607d8b", //colors.greenAccent[500],
                             margin: "10px 0",
                             borderRadius: 2,
                             cursor: "pointer",
@@ -1769,7 +1770,7 @@ const JobAssign = () => {
                                     marginRight: "0.3rem",
                                     fontSize: "0.7rem",
                                     // fontWeight: "bold",
-                                    //color:"black"
+                                    color:"#ffffffeb"
                                   }}
                                 >
                                   Job Name:
@@ -1780,6 +1781,7 @@ const JobAssign = () => {
                                     fontSize: "0.7rem",
                                     whiteSpace: "pre-wrap",
                                     fontWeight: "bold",
+                                    color:"white"
                                   }}
                                 >
                                   {data.title}
@@ -1797,6 +1799,7 @@ const JobAssign = () => {
                                     fontSize: "0.7rem",
                                     //fontWeight: "bold",
                                     // color:"black"
+                                    color:"#ffffffeb"
                                   }}
                                 >
                                   Start:
@@ -1835,7 +1838,7 @@ const JobAssign = () => {
             {isMobile || (
               <Box
                 flex="1 1 20%"
-                backgroundColor="#014f55" //{colors.primary[400]}
+                backgroundColor="#e0e0e0" //{colors.primary[400]}
                 //p="15px"
                 borderRadius="4px"
                 maxHeight={"95vh"}
@@ -1853,8 +1856,8 @@ const JobAssign = () => {
                   <Typography
                     variant="h6"
                     sx={{
-                      background: "#4fc3f7",
-                      color: "#282828",
+                      background: "#607d8b",
+                      color: "white",
                       padding: "3px 15px",
                       borderRadius: "1rem",
                       fontSize: "0.8rem",
@@ -1900,13 +1903,13 @@ const JobAssign = () => {
                     </Tooltip>
                   </div>
                 </div>
-                <Divider sx={{ borderColor: "#606e77" }} />
+                <Divider sx={{ borderColor: "#bdbdbd" }} />
                 <div style={{ padding: "7px 15px 15px 15px" }}>
                   <Typography
                     variant="caption"
                     display="block"
                     gutterBottom
-                    sx={{ color: "white", fontSize: "0.8rem" }}
+                    sx={{ color: "black", fontSize: "0.8rem" }}
                   >
                     Date :
                   </Typography>
@@ -1925,6 +1928,7 @@ const JobAssign = () => {
                   <Calendar
                     value={listEventDate}
                     dateFormat="dd/mm/yy"
+                    className="CalenderButtonStyle"
                     showIcon
                     onChange={(e) => {
                       setListEventDate(e.value);
@@ -1959,7 +1963,7 @@ const JobAssign = () => {
                         <ListItem
                           key={data.id}
                           sx={{
-                            backgroundColor: "#4fc3f7", //colors.greenAccent[500],
+                            backgroundColor: "#607d8b", //colors.greenAccent[500],
                             margin: "10px 0",
                             borderRadius: 2,
                             cursor: "pointer",
@@ -1982,6 +1986,7 @@ const JobAssign = () => {
                                   sx={{
                                     marginRight: "0.3rem",
                                     fontSize: "0.7rem",
+                                    color:"#ffffffeb"
                                     // fontWeight: "bold",
                                     //color:"black"
                                   }}
@@ -1994,6 +1999,7 @@ const JobAssign = () => {
                                     fontSize: "0.7rem",
                                     whiteSpace: "pre-wrap",
                                     fontWeight: "bold",
+                                    color:"white"
                                   }}
                                 >
                                   {data.title}
@@ -2009,6 +2015,7 @@ const JobAssign = () => {
                                   sx={{
                                     marginRight: "0.3rem",
                                     fontSize: "0.7rem",
+                                    color:"#ffffffeb"
                                     //fontWeight: "bold",
                                     // color:"black"
                                   }}
