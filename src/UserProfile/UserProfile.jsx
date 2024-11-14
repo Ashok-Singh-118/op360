@@ -19,6 +19,7 @@ import {
   getUserDetailsByUserID,
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions for changing user password, checking old password, getting tenant ID, and fetching user details by user ID
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import { extendTokenExpiration } from "../helper/AuthService";
 
 export default function UserProfile() {
   const [currentUser, setCurrentUser] = useState({}); // State to hold the current user's details, initialized as an empty object
@@ -39,6 +40,7 @@ export default function UserProfile() {
 
   useEffect(() => {
     // console.log("UseEffect() called for UserHomeDashboard  ");
+    extendTokenExpiration();
     userHasPageAccess();
     fetchUserDetails();
   }, []);
