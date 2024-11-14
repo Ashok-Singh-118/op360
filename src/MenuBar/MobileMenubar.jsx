@@ -8,7 +8,7 @@ import LogoutIcon from "@mui/icons-material/Logout"; // Import the logout icon f
 import MenuIcon from "@mui/icons-material/Menu"; // Import the menu icon from Material-UI
 import {
   Avatar, // Import Avatar component for displaying user images
-  Button, // Import Button component for clickable buttons
+  Button, Chip, // Import Button component for clickable buttons
   Collapse, // Import Collapse component for expandable content
   Badge as MuiBadge,
   TextField, // Import Badge component and alias it as MuiBadge to avoid naming conflicts
@@ -210,7 +210,7 @@ export default function PersistentDrawerLeft() {
     taskreviewcount();
     activityreviewercount()
     jobreviewercount()
-    fetchUserDetailsByUserId();
+    // fetchUserDetailsByUserId();
     }, 5000);
     return () => clearInterval(interval);
   }, []);
@@ -308,6 +308,8 @@ export default function PersistentDrawerLeft() {
     } else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
+      if(!(allreports?.length>0))
+        setLogbookReports([])
       const allreportsize = allreports;
       //setAllReportsLength(allreports.size());
       setLogbookReports(
@@ -693,7 +695,7 @@ export default function PersistentDrawerLeft() {
             </Button>
           )}
           {/* Logbook report items */}
-          {logbookReports && open && (
+          {logbookReports && open && logbookReports?.length>0 && (
             <TextField
               label="Search Reports"
               size="small"
@@ -707,6 +709,20 @@ export default function PersistentDrawerLeft() {
               onChange={(event) => setFilter(event.target.value)}
               // fullWidth
             ></TextField>
+          )}
+          {logbookReports && open && (
+            <Chip
+              label="No Logbook Found"
+              size="small"
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                // padding: "0px 10px",
+                margin: "0.5rem",
+              }}
+              // fullWidth
+            /> 
           )}
 
           {filteredLogbookreports &&

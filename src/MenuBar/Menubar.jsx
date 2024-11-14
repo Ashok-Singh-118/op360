@@ -283,7 +283,7 @@ export default function MiniDrawer({ children }) {
       taskreviewcount();
       activityreviewercount();
       jobreviewercount();
-      fetchUserDetailsByUserId();
+      // fetchUserDetailsByUserId();
     }, 5000);
     return () => clearInterval(interval);
   }, []);
@@ -382,6 +382,8 @@ export default function MiniDrawer({ children }) {
     } else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
+      if(!(allreports?.length>0))
+        setLogbookReports([])
       const allreportsize = allreports;
       //setAllReportsLength(allreports.size());
       setLogbookReports(
@@ -1057,7 +1059,7 @@ export default function MiniDrawer({ children }) {
                 <br />
               </>
               {/* Logbook report items */}
-              {logbookReports && open && (
+              {logbookReports && open  && logbookReports?.length>0 && (
                 <>
                   {/* <TextField
                     label="Search Reports"
@@ -1083,7 +1085,20 @@ export default function MiniDrawer({ children }) {
                   />
                 </>
               )}
-
+              {logbookReports && open && (
+            <Chip
+              label="No Logbook Found"
+              size="small"
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center", backgroundColor:'white',
+                // padding: "0px 10px",
+                margin: "0.5rem",
+              }}
+              // fullWidth
+            /> 
+          )}
               {filteredLogbookreports &&
                 filteredLogbookreports.map((itemLogbook, itemindex) => {
                   const params = new URLSearchParams(location.search); // Parse the query string
