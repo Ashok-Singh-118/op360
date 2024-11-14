@@ -54,9 +54,10 @@ import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";
 import TimelapseIcon from '@mui/icons-material/Timelapse';  // Icon for indicating time-related actions
 
 import { Calendar } from "primereact/calendar";  // PrimeReact calendar component for date selection
-import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";  // API call to fetch all users from updated user module
+import { fetchAllUsers, getTenantID } from "../UserModuleUpdated/UsermoduleApi";  // API call to fetch all users from updated user module
 import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, formatDuration } from "./helper";  // Helper functions for job scheduling and duration calculations
 import { Dropdown } from "primereact/dropdown";
+import { EventSourcePolyfill } from "event-source-polyfill";
 
 
 
@@ -128,26 +129,78 @@ export default function EventModal({
 
 
   useEffect(() => {
-    // Declare intervalId at the top level of useEffect
-    //Poll will only get invoked in case the job status is 'started'
-    let intervalId = null;
-  
-    // Check if polling should start based on jobStatus
-    if (
-      eventJobDetails.jobStatus.toLowerCase() !== 'completed' &&
-      eventJobDetails.jobStatus.toLowerCase() !== 'rejected'  &&
-      eventJobDetails.jobStatus.toLowerCase() !== 'not started'
-    ) {
-      intervalId = setInterval(() => {
-        fetchEventJobPoll();
-      }, 2000); // 2000 milliseconds = 2 seconds
+    const tenantId = getTenantID();
+    const JOB_API = process.env.REACT_APP_JOBAPI;
+ 
+    // Function to create a new EventSource
+    const createEventSource = () => {
+      if (
+        eventJobDetails.jobStatus.toLowerCase() !== 'completed' &&
+        eventJobDetails.jobStatus.toLowerCase() !== 'rejected'  &&
+        eventJobDetails.jobStatus.toLowerCase() !== 'not started'
+      ){
+      //  const eventStart = dayjs(
+      //               eventJobDetails.scheduledJobStartTime
+      //             ).format("YYYY-MM-DD HH:mm:ss.SSS");
+      //             const eventStop = dayjs(
+      //               eventJobDetails.scheduledJobEndTime
+      //             ).format("YYYY-MM-DD HH:mm:ss.SSS");
+      //             console.log("Event Start : ",eventStart,"Event Stop : ",eventStop)
+// console.log("Job Name : ",eventJobDetails.jobName,"Job ID : ",eventJobDetails.jobID)
+        const eventSource = new EventSourcePolyfill(`${JOB_API}/jobassign/sse/${tenantId}?jobId=${eventJobDetails.jobID}`, {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`
+            },
+        });
+ 
+        // Event listener for incoming messages
+        eventSource.onmessage = (event) => {
+            try {
+                const updatedJob = JSON.parse(event.data); // Assuming the server sends JSON data
+// console.log("New job data received:", updatedJob);
+                if(updatedJob)
+                {
+                  // console.warn('Job is updating')
+                  setEventJobDetails(updatedJob);
+                }
+                // fetchAllCalendarEvents(newJobs)
+                // setAllJobs(newJobs); // Update state with new jobs
+
+               
+            } catch (error) {
+// console.error("Error parsing job data:", error);
+               
+            }
+        };
+ 
+        // Error handling for EventSource
+        eventSource.onerror = (error) => {
+// console.error("Error in SSE connection:", error);
+          // if(eventSource)
+          //   eventSource.close();  // Close the current connection
+// console.log('eventSource.readyState',eventSource.readyState)
+          if (eventSource.readyState === EventSource.CONNECTING) {
+            console.warn("SSE connection is trying to connect.");
+        } else{
+            console.warn("SSE connection is closed.");
+            eventSource.close(); 
+        }
+          
+          // Re-attempt connection after delay
+          // setTimeout(createEventSource, 5000); // Reconnect after 5 seconds
+      };
+ 
+        return eventSource;
     }
-  
-    // Clear the interval when the component unmounts or when jobStatus becomes 'completed' or 'rejected'
+    };
+ 
+    const eventSource = createEventSource();
+ 
+    // Cleanup function to close the EventSource connection when the component unmounts
     return () => {
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
+// console.log("Closing SSE connection");
+        if(eventSource)
+          eventSource.close();
     };
   }, [eventJobDetails.jobStatus]); // Re-run effect when jobStatus changes
 
@@ -159,27 +212,8 @@ export default function EventModal({
   
   
 
-  const fetchEventJobPoll=async()=>
-  {
-    // console.log('fetchEventJobPoll() called')
-    let eventStart = dayjs(eventJobDetails.scheduledJobStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-    let eventStop = dayjs(eventJobDetails.scheduledJobEndTime).format(
-      "YYYY-MM-DD HH:mm:ss.SSS"
-    );
-    const fetchedEventJob = await getOnEventClickJob(
-      eventStart,
-      eventStop,
-      eventJobDetails.jobName,
-      eventJobDetails.jobID
-    );
-    if (fetchedEventJob?.jobID) {
-      // console.log("Fetched Event Jobs : ", fetchedEventJob);
-      // console.log("Stringified Job", JSON.stringify(fetchedEventJob));
-      // setEventToDate(fetchedEventJob.scheduledJobEndTime)
-      setEventJobDetails(fetchedEventJob);
-    }
-     
-  }
+ 
+
 
 /**
  * Asynchronously fetches all users and filters them based on if they have the "Job Reviewer" page in their allotedPages.

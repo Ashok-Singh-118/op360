@@ -119,7 +119,8 @@ import EmailJobAssign from "../Email Template/EmailJobAssign";
 //** Importing API functions to fetch all users and group details
 import {
   fetchAllUsers, //** API to fetch all user data
-  getAllGroupDetails, //** API to fetch group details
+  getAllGroupDetails,
+  getTenantID, //** API to fetch group details
 } from "../UserModuleUpdated/UsermoduleApi";
 
 //** Importing various helper functions for managing jobs and activities
@@ -135,6 +136,7 @@ import {
 // Importing DangerousIcon from Material UI to display a warning/error icon
 import DangerousIcon from "@mui/icons-material/Dangerous";
 import { Calendar } from "primereact/calendar";
+import { EventSourcePolyfill } from "event-source-polyfill";
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -319,15 +321,15 @@ const JobAssign = () => {
     setIsSaveDisabled(false);
   };
 
-  const fetchAllCalendarEvents = async () => {
+  const fetchAllCalendarEvents =  (eventsList) => {
     // To access all the calendarEvents which is visible in UI
     // console.log("fetchAllCalendarEvents() called");
     // let userId='info@greenwave.co.in'
-    let userId = localStorage.getItem(env_userId); //the respective encrypted userId is fetched from session storage
-    userId = decryptTokenId(localStorage.getItem(env_userId)); //the userId is further decrypted to get the userId in plaintext
+    // let userId = localStorage.getItem(env_userId); //the respective encrypted userId is fetched from session storage
+    // userId = decryptTokenId(localStorage.getItem(env_userId)); //the userId is further decrypted to get the userId in plaintext
     // console.log("Current Session UserId : ", userId);
 
-    let eventsList = await getAllCalendarAssignedEvents(userId); //based on the current userId fetch the calendar eventsList
+    // let eventsList = await getAllCalendarAssignedEvents(userId); //based on the current userId fetch the calendar eventsList
     // console.log("eventsList", eventsList);
     //Currently all jobs are showing
     if (eventsList) {
@@ -335,23 +337,25 @@ const JobAssign = () => {
         // console.log("event.jobId : ", event.jobId);
 
         // Format the start and end dates
-        const start = dayjs(event.scheduleStart).format("YYYY-MM-DDTHH:mm:ss");
-        const end = dayjs(event.scheduleStop).format("YYYY-MM-DDTHH:mm:ss");
+// console.log(event)
+        // const start = dayjs(event.scheduleStart).format("YYYY-MM-DDTHH:mm:ss");
+        // const end = dayjs(event.scheduleStop).format("YYYY-MM-DDTHH:mm:ss");
 
         return {
           // create a custom object to render the events  on the calendar
-          id: event.jobId, //id of the event
-          title: event.jobname, //title of the event
-          start: start, //start of the event
-          end: end, //end of the event
-          jobId: event.jobId, //jobId of the event
-          eventStatus: event.status, //current jobstatus of the event
-          eventEndTime: end, //event endTime
+          id: event.jobID, //id of the event
+          title: event.jobName, //title of the event
+          start: event.scheduledJobStartTime, //start of the event
+          end: event.scheduledJobEndTime, //end of the event
+          jobId: event.jobID, //jobId of the event
+          eventStatus: event.jobStatus, //current jobstatus of the event
+          eventEndTime: event.scheduledJobEndTime, //event endTime
           priority: event.priority, //the priority of the event
-          description: `Priority: ${event.priority} Job ID: ${event.jobId} JobName: ${event.jobname}`, //the description of the event
+          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`, //the description of the event
         };
       });
-      // console.log("Current Set Events : ", calendarEvents);
+
+// console.log("Current Calendar Events : ", calendarEvents);
       setCurrentEvents(calendarEvents);
       // const filteredEvents =handleFilterEvents(dayjs())
       // setCurrentEvents(filteredEvents)
@@ -481,24 +485,84 @@ const JobAssign = () => {
     userHasPageAccess();
     // fetchDepartmentMapDetails();
     fetchAllUserGroupData();
-    fetchAllCalendarEvents();
-    fetchAllJobs();
+    // fetchAllCalendarEvents();
+    // fetchAllJobs();
     getAllApprover();
   }, []);
 
-  useEffect(() => {
-    //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time at a given interval
-    // console.log("UseEffect for refreshData called");
-    //fetchDepartmentMapDetails();
-    const intervalId = setInterval(() => {
-      // Call the functions every 2 seconds
-      fetchAllCalendarEvents(); //it is based on the assigner
-      fetchAllJobs(); //this is for all jobs across that tenant
-    }, 2000); // 2000 ms = 2 seconds
+  // useEffect(() => {
+  //   //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time at a given interval
+  //   // console.log("UseEffect for refreshData called");
+  //   //fetchDepartmentMapDetails();
+  //   const intervalId = setInterval(() => {
+  //     // Call the functions every 2 seconds
+  //     fetchAllCalendarEvents(); //it is based on the assigner
+  //     fetchAllJobs(); //this is for all jobs across that tenant
+  //   }, 2000); // 2000 ms = 2 seconds
 
-    // Clear the interval when the component unmounts to avoid memory leaks
-    return () => clearInterval(intervalId);
-  }, []);
+  //   // Clear the interval when the component unmounts to avoid memory leaks
+  //   return () => clearInterval(intervalId);
+  // }, []);
+
+
+  useEffect(() => {
+    const tenantId = getTenantID();
+    const JOB_API = process.env.REACT_APP_JOBAPI;
+ 
+    // Function to create a new EventSource
+    const createEventSource = () => {
+        const eventSource = new EventSourcePolyfill(`${JOB_API}/jobs/sse/${tenantId}`, {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`
+            },
+        });
+ 
+        // Event listener for incoming messages
+        eventSource.onmessage = (event) => {
+            try {
+              
+                const newJobs = JSON.parse(event.data); // Assuming the server sends JSON data
+// console.log("New job data received:", newJobs);
+             if (newJobs) {
+              // console.warn('Main Jobs are updated')
+               fetchAllCalendarEvents(newJobs);
+              setAllJobs(newJobs); // Update state with new jobs
+                }
+               
+            } catch (error) {
+                // console.error("Error parsing job data:", error);
+               
+            }
+        };
+ 
+        // Error handling for EventSource
+        eventSource.onerror = (error) => {
+          console.error("Error in SSE connection:", error);
+          // if(eventSource)
+          //   eventSource.close();  // Close the current connection
+// console.log('eventSource.readyState',eventSource.readyState)
+          if (eventSource.readyState === EventSource.CONNECTING) {
+            console.warn("SSE connection is trying to connect.");
+        } else{
+            console.warn("SSE connection is closed.");
+            eventSource.close(); 
+        }
+          
+          // Re-attempt connection after delay
+          // setTimeout(createEventSource, 5000); // Reconnect after 5 seconds
+      };
+ 
+        return eventSource;
+    };
+ 
+    const eventSource = createEventSource();
+ 
+    // Cleanup function to close the EventSource connection when the component unmounts
+    return () => {
+// console.log("Closing SSE connection");
+        eventSource.close();
+    };
+}, []); // Add dependencies as necessary
 
   // const fetchDepartmentMapDetails = async () => {
   //   console.log("fetchDepartmentMapDetails() called");
@@ -657,8 +721,7 @@ const JobAssign = () => {
 
     const eventJobId = info.event.extendedProps.jobId;
     const fetchedEventJob = await getOnEventClickJob(
-      eventStart,
-      eventStop,
+     
       info.event.title,
       eventJobId
     );
@@ -1580,8 +1643,8 @@ const JobAssign = () => {
     //the job status which is 'Not Started' state will be able to modify
     let fetchedEventJob = await getOnEventClickJob(
       //* fetch the event details
-      eventStart,
-      eventStop,
+      // eventStart,
+      // eventStop,
       data.title,
       data.id
     );
@@ -1620,6 +1683,7 @@ const JobAssign = () => {
       },
     },
   };
+
 
   return (
     <Container

@@ -171,7 +171,7 @@ export const getAllCalendarAssignedEvents = async (userId) => {
  * @param {string} jobId The ID of the job
  * @returns {Object} The job details for the given event
  */
-export const getOnEventClickJob = async (start, stop, jobname, jobId) => {
+export const getOnEventClickJob = async (jobname, jobId) => {
   //taskname will later be converted to jobname
   try {
     // console.log('getOnEventClickJob() called ')
@@ -183,7 +183,7 @@ export const getOnEventClickJob = async (start, stop, jobname, jobId) => {
           //Authorization: "Basic " + encoded,
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
-        params: { start: start, stop: stop, jobname: jobname, jobId: jobId },
+        params: {  jobname: jobname, jobId: jobId },
       }
     );
     if (response.data) {
