@@ -47,24 +47,22 @@ export const login = async (username, password, tenantId) => {
     if (response.status === 200) {
       const res = response.data; // Get the response data
 
-      //   // Encrypt the tenant ID and username for storage
-      //   const encryptedTenantId = AES.encrypt(res.tenantId, secretKey).toString();
-      //   const encryptedUserName = AES.encrypt(username, secretKey).toString();
+      // Encrypt the tenant ID and username for storage
+      const encryptedTenantId = AES.encrypt(res.tenantId, secretKey).toString();
+      const encryptedUserName = AES.encrypt(username, secretKey).toString();
 
-      //   // Store the token and encrypted values in session storage
-      //   await localStorage.setItem("token", res.token); // Save the token
-      //   await localStorage.setItem(
-      //     process.env.REACT_APP_TENANTID,
-      //     encryptedTenantId // Save the encrypted tenant ID
-      //   );
-      //   await localStorage.setItem(
-      //     process.env.REACT_APP_USERID,
-      //     encryptedUserName // Save the encrypted username
-      //   );
+      // Store the token and encrypted values in session storage
+      await localStorage.setItem("token", res.token); // Save the token
+      await localStorage.setItem(
+        process.env.REACT_APP_TENANTID,
+        encryptedTenantId // Save the encrypted tenant ID
+      );
+      await localStorage.setItem(
+        process.env.REACT_APP_USERID,
+        encryptedUserName // Save the encrypted username
+      );
 
-      //   return res.user; // Return the user data
-
-      return res;
+      return res.user; // Return the user data
     } else {
       throw new Error("Failed to login"); // Throw an error if login fails
     }
@@ -78,9 +76,12 @@ export const login = async (username, password, tenantId) => {
 export const logout = (setUserData) => {
   const savedTenant = localStorage.getItem("savedTenant");
 
-  localStorage.clear(); // Clear all session storage data when logging out
-
-  localStorage.setItem("savedTenant", savedTenant);
+  if (savedTenant) {
+    localStorage.clear(); // Clear all session storage data when logging out
+    localStorage.setItem("savedTenant", savedTenant);
+  } else {
+    localStorage.clear(); // Clear all session storage data when logging out
+  }
 };
 
 // Function to check if a user is authenticated (logged in)
