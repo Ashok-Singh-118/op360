@@ -532,7 +532,7 @@ function Login() {
                           localStorage.setItem("savedTenant", selectedTenant);
                         }}
                         className="p-mt-2 p-dropdown"
-                        style={{ width: "100%" }}
+                        style={{ width: "100%",marginTop:"0.55rem" }}
                       />
                     ) : (
                       <>
@@ -540,7 +540,8 @@ function Login() {
                         <Box
                           display="flex"
                           alignItems="center"
-                          justifyContent="space-between"
+                          justifyContent="flex-star"
+                           marginTop="0.55rem"
                         >
                           <Typography whiteSpace={"nowrap"}>
                             Tenant :{" "}
@@ -576,7 +577,9 @@ function Login() {
                         <Box
                           display="flex"
                           alignItems="center"
-                          justifyContent="space-between"
+                          justifyContent="flex-star"
+                          marginTop="0.55rem"
+                          //background="red"
                         >
                           <Typography whiteSpace={"nowrap"}>
                             Tenant :{" "}
@@ -730,12 +733,13 @@ function Login() {
                   >
                     by Greenwave Solutions Pvt Ltd
                   </Typography>
-
+                  <a href="https://www.greenwave.com" target="_blank" >
                   <img
                     style={{ width: "30px", height: "30px" }}
                     src={Greenwavelogo} // Source of the company logo
                     alt="Greenwave Logo" // No alternate text
                   />
+                  </a>
                 </Box>
               </Card>
             </Grid>
