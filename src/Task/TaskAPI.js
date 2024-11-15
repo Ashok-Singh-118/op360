@@ -7,15 +7,15 @@ const getTenantID = () => {
   const env_tenant = process.env.REACT_APP_TENANTID; // Retrieve tenant ID from environment variables
   const encryptedTenant = localStorage.getItem(env_tenant); // Get encrypted tenant ID from session storage
   const tenant = decryptTokenId(encryptedTenant); // Decrypt the tenant ID
-  console.log("Current Tenant ID : ", tenant); // Log the current tenant ID
+  // console.log("Current Tenant ID : ", tenant); // Log the current tenant ID
   return tenant; // Return the decrypted tenant ID
 };
 
 // Function to save task details to the server
 export const handleSaveTask = async (dataLocal) => {
   try {
-    console.log("dataLocal for Post : ", dataLocal); // Log the data being sent
-    console.log("dataLocal for Post as JSON : ", JSON.stringify(dataLocal)); // Log the JSON string of the data
+    // console.log("dataLocal for Post : ", dataLocal); // Log the data being sent
+    // console.log("dataLocal for Post as JSON : ", JSON.stringify(dataLocal)); // Log the JSON string of the data
     const tenantId = getTenantID(); // Retrieve the tenant ID
     const response = await axios.post(
       `${process.env.REACT_APP_TASKAPI}/task/saveTaskDetails/${tenantId}`, // Construct the API URL
@@ -26,7 +26,7 @@ export const handleSaveTask = async (dataLocal) => {
         },
       }
     );
-    console.log("status : ", response.status); // Log the response status
+    // console.log("status : ", response.status); // Log the response status
     return response.status; // Return the response status
   } catch (error) {
     console.error("Error posting data:", error); // Log any errors that occur
@@ -36,7 +36,7 @@ export const handleSaveTask = async (dataLocal) => {
 // Function to save activity connections to the server
 export const handleSaveActivityConnections = async (dataLocal) => {
   try {
-    console.log("dataLocal : ", dataLocal); // Log the data being sent
+    // console.log("dataLocal : ", dataLocal); // Log the data being sent
     const tenantId = getTenantID(); // Retrieve the tenant ID
     const response = await axios.post(
       `${process.env.REACT_APP_TASKAPI}/task/saveActivityConnection/${tenantId}`, // Construct the API URL
@@ -47,7 +47,7 @@ export const handleSaveActivityConnections = async (dataLocal) => {
         },
       }
     );
-    console.log("status : ", response.status); // Log the response status
+    // console.log("status : ", response.status); // Log the response status
     return response.status; // Return the response status
   } catch (error) {
     console.error("Error posting data:", error); // Log any errors that occur
@@ -59,10 +59,10 @@ export const getActivityConnections = async (taskId) => {
   // !need to import later on
   try {
     const tenantId = getTenantID(); // Retrieve the tenant ID
-    console.log(
-      "Connect : ",
-      `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`
-    ); // Log the API URL
+    // console.log(
+    //   "Connect : ",
+    //   `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`
+    // ); // Log the API URL
 
     const response = await axios.get(
       `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`,
@@ -73,7 +73,7 @@ export const getActivityConnections = async (taskId) => {
       }
     );
     if (response.data) {
-      console.log("ConnectionList  : ", response.data); // Log the fetched connection list
+      // console.log("ConnectionList  : ", response.data); // Log the fetched connection list
       return response.data; // Return the connection list
     }
   } catch (error) {
@@ -88,10 +88,10 @@ export const getAllTaskByTenantId = async () => {
   try {
     const tenantId = getTenantID(); // Retrieve the tenant ID
     const loggedInuser = getCurrentUser(); // Get the current logged-in user
-    console.log(
-      "getAllTaskByTenantId : ",
-      `${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`
-    ); // Log the API URL
+    // console.log(
+    //   "getAllTaskByTenantId : ",
+    //   `${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`
+    // ); // Log the API URL
 
     const response = await axios.get(
       `${process.env.REACT_APP_TASKAPI}/task/alltask/${loggedInuser}/${tenantId}`,
@@ -102,7 +102,7 @@ export const getAllTaskByTenantId = async () => {
       }
     );
     if (response.data) {
-      console.log("ConnectionList  : ", response.data); // Log the fetched connection list
+      // console.log("ConnectionList  : ", response.data); // Log the fetched connection list
       return response.data; // Return the connection list
     }
   } catch (error) {
@@ -115,10 +115,10 @@ export const getAllTaskByTenantId = async () => {
 export const CheckTaskIdExists = async (taskId) => {
   try {
     const tenantId = getTenantID(); // Retrieve the tenant ID
-    console.log(
-      "Api URL JobCheck : ",
-      `${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`
-    ); // Log the API URL
+    // console.log(
+    //   "Api URL JobCheck : ",
+    //   `${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`
+    // ); // Log the API URL
     const response = await axios.get(
       `${process.env.REACT_APP_TASKAPI}/task/checkJobExist/${taskId}/${tenantId}`,
       {
@@ -127,7 +127,7 @@ export const CheckTaskIdExists = async (taskId) => {
         },
       }
     );
-    console.log("Check response : ", response.data); // Log the response data
+    // console.log("Check response : ", response.data); // Log the response data
     return response.data; // Return the response data
   } catch (error) {
     console.error("Error fetching Asset Groups List with versions:", error); // Log any errors that occur
@@ -137,7 +137,7 @@ export const CheckTaskIdExists = async (taskId) => {
 
 // Function to delete a task by sending the task data to the server
 export const deleteATask = async (task) => {
-  console.log("MyTask : ", task); // Log the task being deleted
+  // console.log("MyTask : ", task); // Log the task being deleted
   try {
     const tenantId = getTenantID(); // Retrieve the tenant ID
     const response = await axios.delete(
@@ -149,7 +149,7 @@ export const deleteATask = async (task) => {
         data: task, // Data to be sent in the request body
       }
     );
-    console.log("response delete  : ", response.status); // Log the response status
+    // console.log("response delete  : ", response.status); // Log the response status
     return response; // Return the response
   } catch (error) {
     console.error("Error posting data:", error); // Log any errors that occur
