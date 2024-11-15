@@ -1084,7 +1084,7 @@ export default function MiniDrawer({ children }) {
                   />
                 </>
               )}
-              {!logbookReports?.length > 0 && open && (
+              {logbookReports&&!logbookReports?.length > 0  && (
                 <Chip
                   label="No Reports Found"
                   size="small"
