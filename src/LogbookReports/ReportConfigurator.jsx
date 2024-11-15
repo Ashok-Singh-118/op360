@@ -535,6 +535,7 @@ export default function ReportConfigurator() {
                     />
                   )}
                 />
+                <Column field="creator" header="Creator" />
                 {/* Column for form version */}
                 <Column
                   field="sharedUser" // This column shows the users who share the report
