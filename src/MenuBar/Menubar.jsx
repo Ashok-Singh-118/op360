@@ -1084,21 +1084,25 @@ export default function MiniDrawer({ children }) {
                   />
                 </>
               )}
-              {logbookReports&&!logbookReports?.length > 0  && (
-                <Chip
-                  label="No Reports Found"
-                  size="small"
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    backgroundColor: "white",
-                    // padding: "0px 10px",
-                    margin: "0.5rem",
-                  }}
-                  // fullWidth
-                />
-              )}
+              {logbookReports &&
+                !logbookReports?.length > 0 &&
+                open &&(
+                  <>
+                  {console.log("logbookReports :: ",logbookReports)}
+                  <Chip
+                    label="No Reports Found"
+                    size="small"
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      backgroundColor: "white",
+                      // padding: "0px 10px",
+                      margin: "0.5rem",
+                    }}
+                    // fullWidth
+                  /></>
+                )}
               {filteredLogbookreports &&
                 filteredLogbookreports.map((itemLogbook, itemindex) => {
                   const params = new URLSearchParams(location.search); // Parse the query string
