@@ -785,7 +785,7 @@ function Login() {
                   >
                     by Greenwave Solutions Pvt Ltd
                   </Typography>
-                  <a href="https://www.greenwave.com" target="_blank" >
+                  <a href="https://www.greenwave.co.in" target="_blank" >
                   <img
                     style={{ width: "30px", height: "30px" }}
                     src={Greenwavelogo} // Source of the company logo
