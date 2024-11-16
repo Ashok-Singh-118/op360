@@ -96,7 +96,10 @@ export default function EventModal({
   setSeverityType,
   refreshData,
   setRefreshData,
-  setIsSaveDisabled
+  setIsSaveDisabled,
+  confirmationDialog,
+  setConfirmationDialog,
+  handleEventUpdateClick,
   // weekdays,
   // setWeekdays
 }) {
@@ -117,7 +120,7 @@ export default function EventModal({
   const [eventFromDateChange, setEventFromDateChange] = useState(null);
   // const [copyPrevEventJobDetails, setCopyPrevEventJobDetails] = useState({});
 
-  const [confirmationDialog, setConfirmationDialog] = useState(false);
+  // const [confirmationDialog, setConfirmationDialog] = useState(false);
 
   const [totalEventActivityDuration,setTotalEventActvityDuration]=useState(0)
 
@@ -261,61 +264,61 @@ export default function EventModal({
  * Checks for the validity of weekdays and start time selection.
  * Updates the job details and triggers a refresh of the data upon success.
  */
-  const handleEventUpdateClick = async () => {
-// console.log("handleEventUpdateClick() called");
-// console.log("Final Json to PUT : ", eventJobDetails);
-    let copyEventJob = { ...eventJobDetails };
-    setIsLoading(true)
+//   const handleEventUpdateClick = async () => {
+// // console.log("handleEventUpdateClick() called");
+// // console.log("Final Json to PUT : ", eventJobDetails);
+//     let copyEventJob = { ...eventJobDetails };
+//     setIsLoading(true)
 
-    if (
-      eventJobDetails.weekdays === "5" &&
-      (dayjs(copyEventJob.scheduledJobStartTime).day() === 6 || dayjs(copyEventJob.scheduledJobStartTime).day() === 0)
-    ) {
-      //i.e saturday or sunday selection need to be checked
-      // console.log(
-      //   "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
-      // );
-      setSeverityText("Weekdays and Start Time selection is not valid !");
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      return;
-    } else if (eventJobDetails.weekdays === "6" && dayjs(copyEventJob.scheduledJobStartTime).day() === 0) {
-// console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
-      setSeverityText("Weekdays and From Date selection is not valid !");
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      return;
-    }
+//     if (
+//       eventJobDetails.weekdays === "5" &&
+//       (dayjs(copyEventJob.scheduledJobStartTime).day() === 6 || dayjs(copyEventJob.scheduledJobStartTime).day() === 0)
+//     ) {
+//       //i.e saturday or sunday selection need to be checked
+//       // console.log(
+//       //   "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
+//       // );
+//       setSeverityText("Weekdays and Start Time selection is not valid !");
+//       setSeverityType("error");
+//       setSnackbarOpen(true);
+//       return;
+//     } else if (eventJobDetails.weekdays === "6" && dayjs(copyEventJob.scheduledJobStartTime).day() === 0) {
+// // console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
+//       setSeverityText("Weekdays and From Date selection is not valid !");
+//       setSeverityType("error");
+//       setSnackbarOpen(true);
+//       return;
+//     }
 
 
-// console.log("Start Time Event : ", eventJobDetails.scheduledJobStartTime);
-    copyEventJob.scheduledJobStartTime = dayjs(
-      eventJobDetails.scheduledJobStartTime
-    ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-    copyEventJob.scheduledJobEndTime = dayjs(
-      eventJobDetails.scheduledJobEndTime
-    ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-// console.log("Job Details sent for Update => ", copyEventJob);
+// // console.log("Start Time Event : ", eventJobDetails.scheduledJobStartTime);
+//     copyEventJob.scheduledJobStartTime = dayjs(
+//       eventJobDetails.scheduledJobStartTime
+//     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+//     copyEventJob.scheduledJobEndTime = dayjs(
+//       eventJobDetails.scheduledJobEndTime
+//     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+// // console.log("Job Details sent for Update => ", copyEventJob);
 
-    const newList=fetchCurrentActivityList(copyEventJob.task.activityList,copyEventJob.scheduledJobStartTime,copyEventJob.weekdays)
-    copyEventJob.task.activityList=newList
-    const success = await updateJobAndActivity(copyEventJob);
-    if (success.status === 200) {
-      setEventModalClick(false);
-      setSeverityText("Data Updated successfully ! ");
-      setSeverityType("success");
-      setSnackbarOpen(true);
-      setRefreshData(!refreshData);//* toggling the refreshData to show the updated data because it will trigger the useEffect for fetching the data
-    } else {
-      // setEventModalClick(false);
-      setSeverityText("Data Updation Failed ! ");
-      setSeverityType("error");
-      setSnackbarOpen(true);
-      // setRefreshData(!refreshData);
-    }
+//     const newList=fetchCurrentActivityList(copyEventJob.task.activityList,copyEventJob.scheduledJobStartTime,copyEventJob.weekdays)
+//     copyEventJob.task.activityList=newList
+//     const success = await updateJobAndActivity(copyEventJob);
+//     if (success.status === 200) {
+//       setEventModalClick(false);
+//       setSeverityText("Data Updated successfully ! ");
+//       setSeverityType("success");
+//       setSnackbarOpen(true);
+//       setRefreshData(!refreshData);//* toggling the refreshData to show the updated data because it will trigger the useEffect for fetching the data
+//     } else {
+//       // setEventModalClick(false);
+//       setSeverityText("Data Updation Failed ! ");
+//       setSeverityType("error");
+//       setSnackbarOpen(true);
+//       // setRefreshData(!refreshData);
+//     }
 
-    setIsLoading(false)
-  };
+//     setIsLoading(false)
+//   };
 
 /**
  * Asynchronously handles the deletion of an event job.
@@ -436,181 +439,197 @@ export default function EventModal({
 
   return (
     <>
-<div
-  style={{
-    position: "fixed",
-    top:10,
-    left: 4,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between", // Ensures space between Job Details and buttons
-    zIndex: 2,
-    backgroundColor: "white", // Optional: background color for better visibility
-    borderRadius: "8px", // Optional: rounded corners for a better look
-    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)", // Optional: subtle shadow for better visibility
-    padding: "0.5rem", // Optional: padding for better spacing
-    width: "98%", // Adjust width based on your needs or parent container
-  }}
->
-<div
-  style={{
-    display: "flex",
-    alignItems: "center", // Ensures both elements are vertically aligned
-    flex: 1,
-    // justifyContent: "space-between", // Makes sure Job Details is on the left, and the status chip is on the right
-    marginRight: "1rem", // Space between Job Details and the buttons
-  }}
->
-  {/* <div>
+      <div
+        style={{
+          position: "fixed",
+          top: 10,
+          left: 4,
+          display: "none",
+          alignItems: "center",
+          justifyContent: "space-between", // Ensures space between Job Details and buttons
+          zIndex: 2,
+          backgroundColor: "white", // Optional: background color for better visibility
+          borderRadius: "8px", // Optional: rounded corners for a better look
+          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)", // Optional: subtle shadow for better visibility
+          padding: "0.5rem", // Optional: padding for better spacing
+          width: "98%", // Adjust width based on your needs or parent container
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center", // Ensures both elements are vertically aligned
+            flex: 1,
+            // justifyContent: "space-between", // Makes sure Job Details is on the left, and the status chip is on the right
+            marginRight: "1rem", // Space between Job Details and the buttons
+          }}
+        >
+          {/* <div>
     Job Details
   </div> */}
-    <div style={{display:"flex"}}>
-                    <EngineeringIcon fontSize="small"/>
-                    <div style={{fontSize:".7rem",fontWeight:"bold"}}>
-                    Job Details
-                    </div>
-                    </div>
-  
+          <div style={{ display: "flex" }}>
+            <EngineeringIcon fontSize="small" />
+            <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
+              Job Details
+            </div>
+          </div>
 
-  <div>
-    {eventJobDetails.jobStatus &&
-      eventJobDetails.jobStatus.toLowerCase() === "started" ? (
-        <div style={{ marginLeft: "1rem" }}> {/* Add margin for spacing */}
-          <Chip
-            variant="contained"
-            color="success"
-            label="Job Started"
-            size="small"
-            // {
-            //   <div style={{ display: 'flex', alignItems: 'center' }}>
-            //      <span style={{ marginLeft: '0.5rem',paddingRight:'.2rem' }}>Job has started</span>
-            //     <CircularProgress 
-            //       color="inherit" 
-            //       size={12} // Adjusts size to make it look like a small dot
-            //       thickness={8} // Increases thickness to make it more like a dot
-            //     />
-               
-            //   </div>
-            // }
-            icon={<PlayCircleOutlineIcon/>}
-          />
+          <div>
+            {eventJobDetails.jobStatus &&
+            eventJobDetails.jobStatus.toLowerCase() === "started" ? (
+              <div style={{ marginLeft: "1rem" }}>
+                {" "}
+                {/* Add margin for spacing */}
+                <Chip
+                  variant="contained"
+                  color="success"
+                  label="Job Started"
+                  size="small"
+                  // {
+                  //   <div style={{ display: 'flex', alignItems: 'center' }}>
+                  //      <span style={{ marginLeft: '0.5rem',paddingRight:'.2rem' }}>Job has started</span>
+                  //     <CircularProgress
+                  //       color="inherit"
+                  //       size={12} // Adjusts size to make it look like a small dot
+                  //       thickness={8} // Increases thickness to make it more like a dot
+                  //     />
+
+                  //   </div>
+                  // }
+                  icon={<PlayCircleOutlineIcon />}
+                />
+              </div>
+            ) : (
+              <div style={{ marginLeft: "1rem" }}>
+                {" "}
+                {/* Add margin for spacing */}
+                <Chip
+                  variant="contained"
+                  color={
+                    eventJobDetails.jobStatus.toLowerCase() === "rejected"
+                      ? "error"
+                      : eventJobDetails.jobStatus.toLowerCase() === "completed"
+                      ? "success"
+                      : "info"
+                  }
+                  label={eventJobDetails.jobStatus}
+                  icon={
+                    eventJobDetails.jobStatus.toLowerCase() === "rejected" ? (
+                      <DangerousIcon />
+                    ) : eventJobDetails.jobStatus.toLowerCase() ===
+                      "completed" ? (
+                      <CheckCircleIcon />
+                    ) : (
+                      <InfoIcon />
+                    )
+                  }
+                />
+              </div>
+            )}
+          </div>
         </div>
-      ):(<div style={{ marginLeft: "1rem" }}> {/* Add margin for spacing */}
-        <Chip
-          variant="contained"
-          color={eventJobDetails.jobStatus.toLowerCase()==="rejected"?"error":eventJobDetails.jobStatus.toLowerCase()==="completed"?"success":"info"}
-          label={eventJobDetails.jobStatus}
-          icon={eventJobDetails.jobStatus.toLowerCase()==="rejected"?<DangerousIcon/>:eventJobDetails.jobStatus.toLowerCase()==="completed"?<CheckCircleIcon/>:<InfoIcon/>}
-        />
-      </div>)}
-  </div>
-</div>
 
-{isMobile ||
-  <div
-    style={{
-      display: "flex",
-      alignItems: "center",
-      columnGap: "1rem",
-      marginLeft:"20px"
-    }}
-  >
-    {isLoading && (
-      <RotatingLines
-        visible={true}
-        height="20"
-        width="20"
-        strokeWidth="5"
-      />
-    )}
+        {isMobile || (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              columnGap: "1rem",
+              marginLeft: "20px",
+            }}
+          >
+            {isLoading && (
+              <RotatingLines
+                visible={true}
+                height="20"
+                width="20"
+                strokeWidth="5"
+              />
+            )}
 
-    {/* <motion.div
+            {/* <motion.div
       whileHover={{
         scale: 1.1,
         boxShadow: "0px 0px 8px rgb(255, 255, 255)",
       }}
     > */}
-      <Button
-        variant="contained"
-        onClick={handleEventUpdateClick}
-        disabled={
-          isLoading || // The component is disabled if the data is still loading.
-        
-          eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
-        
-          (eventJobDetails.jobStatus && 
-            eventJobDetails.jobStatus.toLowerCase() !== "not started") || 
-            // Disabled if job status is present and not "not started".
-          
-          (eventJobDetails.weekdays === "5" &&
-            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || 
-             dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
-            // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
-        
-          (eventJobDetails.weekdays === "6" &&
-            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0) 
-            // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
-        }
-        
-        startIcon={<PublishedWithChangesIcon />}
-      >
-        Update
-      </Button>
-    {/* </motion.div> */}
+            <Button
+              variant="contained"
+              onClick={handleEventUpdateClick}
+              disabled={
+                isLoading || // The component is disabled if the data is still loading.
+                eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
+                (eventJobDetails.jobStatus &&
+                  eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
+                // Disabled if job status is present and not "not started".
 
-    {/* <motion.div
+                (eventJobDetails.weekdays === "5" &&
+                  (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                      0)) ||
+                // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
+
+                (eventJobDetails.weekdays === "6" &&
+                  dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
+              }
+              startIcon={<PublishedWithChangesIcon />}
+            >
+              Update
+            </Button>
+            {/* </motion.div> */}
+
+            {/* <motion.div
       whileHover={{
         scale: 1.1,
         boxShadow: "0px 0px 8px rgb(255, 255, 255)",
       }}
     > */}
-      <Button
-        onClick={() => {
-          setConfirmationDialog(true);
-        }}
-        variant="contained"
-        sx={{
-          background: "red",
-          "&:hover": {
-            background: "darkred", // Change to the desired hover color
-          },
-        }}
-        disabled={
-          isLoading ||
-          eventJobDetails.jobStatus === null ||
-          (eventJobDetails.jobStatus &&
-            eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
-          (eventJobDetails.weekdays === "5" &&
-            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
-              dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) ||
-          (eventJobDetails.weekdays === "6" &&
-            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
-        }
-        startIcon={<DeleteIcon />}
-      >
-        Delete
-      </Button>
-    {/* </motion.div> */}
-  </div>
-}
-  <div>
-    <Tooltip title="Close">
-    <IconButton
-    size="small"
-      aria-label="close"
-      onClick={(event, reason) => handleEventDialogClose(event, reason)}
-      sx={{
-        color:"red"
-      }}
-    >
-      <CloseIcon  />
-     
-    </IconButton>
-    </Tooltip>
-  </div>
-</div>
-
-
+            <Button
+              onClick={() => {
+                setConfirmationDialog(true);
+              }}
+              variant="contained"
+              sx={{
+                background: "red",
+                "&:hover": {
+                  background: "darkred", // Change to the desired hover color
+                },
+              }}
+              disabled={
+                isLoading ||
+                eventJobDetails.jobStatus === null ||
+                (eventJobDetails.jobStatus &&
+                  eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
+                (eventJobDetails.weekdays === "5" &&
+                  (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                      0)) ||
+                (eventJobDetails.weekdays === "6" &&
+                  dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+              }
+              startIcon={<DeleteIcon />}
+            >
+              Delete
+            </Button>
+            {/* </motion.div> */}
+          </div>
+        )}
+        <div>
+          <Tooltip title="Close">
+            <IconButton
+              size="small"
+              aria-label="close"
+              onClick={(event, reason) => handleEventDialogClose(event, reason)}
+              sx={{
+                color: "red",
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+          </Tooltip>
+        </div>
+      </div>
 
       <motion.div
         key="modal"
@@ -659,10 +678,8 @@ export default function EventModal({
           */}
 
           <Grid container spacing={2} sx={{ padding: 0 }} maxWidth="xl">
-            {/* <Grid item xs={12}>
-              <Typography>Your details</Typography>
-            </Grid> 
-            */}
+          
+            
 
             <Grid item xs={12} sx={{ marginTop: "1.4rem" }}>
               <FormControl required disabled fullWidth>
@@ -761,62 +778,61 @@ export default function EventModal({
               </FormControl> */}
 
               <Dropdown
-                  options={approverList}
-                  value={
-                    approverList.length > 0
-                      ? eventJobDetails && eventJobDetails.approver
-                      : ""
-                  }
-                  disabled={
-                    eventJobDetails.jobStatus === null ||
-                    (eventJobDetails.jobStatus &&
-                      eventJobDetails.jobStatus.toLowerCase() !== "not started")
-                  }
-                  onChange={(event) => {
-                    setEventJobDetails({
-                      ...eventJobDetails,
-                      approver: event.target.value,
-                    });
-                  }}
-                  optionValue='userID'
-                  placeholder="Select Approver"
-                   className="w-full"
-                  
-                  // style={{
-                  //   // height: "30px",
-                  //   width: isMobile ? "6rem" : "10rem",
-                  // }}
-                  // disabled={booleanSelfApproved}
-                  itemTemplate={(option) => (
-                    <div>
+                options={approverList}
+                value={
+                  approverList.length > 0
+                    ? eventJobDetails && eventJobDetails.approver
+                    : ""
+                }
+                disabled={
+                  eventJobDetails.jobStatus === null ||
+                  (eventJobDetails.jobStatus &&
+                    eventJobDetails.jobStatus.toLowerCase() !== "not started")
+                }
+                onChange={(event) => {
+                  setEventJobDetails({
+                    ...eventJobDetails,
+                    approver: event.target.value,
+                  });
+                }}
+                optionValue="userID"
+                placeholder="Select Approver"
+                className="w-full"
+                // style={{
+                //   // height: "30px",
+                //   width: isMobile ? "6rem" : "10rem",
+                // }}
+                // disabled={booleanSelfApproved}
+                itemTemplate={(option) => (
+                  <div>
+                    <span style={{ fontWeight: "bold" }}>
+                      {option.userName}
+                    </span>
+
+                    {isMobile ? "" : <span>{"( " + option.userID + " )"}</span>}
+                  </div>
+                )}
+                valueTemplate={(option) =>
+                  option ? (
+                    <div className="flex align-items-center">
                       <span style={{ fontWeight: "bold" }}>
                         {option.userName}
                       </span>
-                      
-                      {isMobile?"":<span>
-                      {"( " + option.userID + " )"}
-                      </span>}
+                      {isMobile ? (
+                        ""
+                      ) : (
+                        <span>{"( " + option.userID + " )"}</span>
+                      )}
                     </div>
-                  )}
-                  valueTemplate={(option) =>
-                    option ? (
-                      <div className="flex align-items-center">
-                        <span style={{ fontWeight: "bold" }}>
-                          {option.userName}
-                        </span>
-                        {isMobile?"":<span>
-                      {"( " + option.userID + " )"}
-                      </span>}
-                      </div>
-                    ) : (
-                      <span>Select Approver</span> // Display when no option is selected
-                    )
-                  }
-                  optionLabel="userName"
-                  filter
-                  // optionLabel={"userName"}
-                  clearIcon
-                  />
+                  ) : (
+                    <span>Select Approver</span> // Display when no option is selected
+                  )
+                }
+                optionLabel="userName"
+                filter
+                // optionLabel={"userName"}
+                clearIcon
+              />
             </Grid>
 
             <Grid item xs={12}>
@@ -866,8 +882,10 @@ export default function EventModal({
 
             <Grid
               item
-              xs={12} sm={12}
-          md={6} lg={6}
+              xs={12}
+              sm={12}
+              md={6}
+              lg={6}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -875,7 +893,6 @@ export default function EventModal({
                 justifyContent: "flex-start",
               }}
             >
-        
               {/* <div>{eventJobDetails.scheduledJobStartTime}</div> */}
               <Typography sx={{ fontWeight: 500 }}>Start Time</Typography>
               <Calendar
@@ -904,16 +921,21 @@ export default function EventModal({
                     dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
                 }
                 disabledDays={
-                  eventJobDetails.weekdays === "5" ? [0, 6] : 
-                  eventJobDetails.weekdays === "6" ? [0] : 
-                  []}
+                  eventJobDetails.weekdays === "5"
+                    ? [0, 6]
+                    : eventJobDetails.weekdays === "6"
+                    ? [0]
+                    : []
+                }
               />
             </Grid>
 
             <Grid
               item
-              xs={12} sm={12}
-          md={6} lg={6}
+              xs={12}
+              sm={12}
+              md={6}
+              lg={6}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -922,7 +944,6 @@ export default function EventModal({
               }}
             >
               <>
-              
                 <Typography sx={{ fontWeight: 500 }}>End Time</Typography>
                 <Calendar
                   showIcon
@@ -1014,7 +1035,7 @@ export default function EventModal({
               <div
                 style={{
                   display: "flex",
-                  justifyContent: isMobile?"center":"flex-end",
+                  justifyContent: isMobile ? "center" : "flex-end",
                   alignItems: "center",
                   marginTop: "10px",
                 }}
@@ -1030,7 +1051,6 @@ export default function EventModal({
               </div>
             </Grid>
 
-          
             <Grid item xs={12}>
               <TableContainer
                 className="dataTableStyle"
@@ -1041,9 +1061,7 @@ export default function EventModal({
                   <TableHead>
                     <TableRow>
                       {/* <StyledTableCell align="center">Sequence</StyledTableCell> */}
-                      <StyledTableCell align="center">
-                        Sequence
-                      </StyledTableCell>
+                      <StyledTableCell align="center">Sequence</StyledTableCell>
                       <StyledTableCell align="center">
                         Activity Name
                       </StyledTableCell>
@@ -1074,11 +1092,11 @@ export default function EventModal({
                         >
                           {index + 1}
                         </StyledTableCell> */}
-                         <StyledTableCell align="center">
-                         <div style={{fontWeight:"bold"}}>
+                        <StyledTableCell align="center">
+                          <div style={{ fontWeight: "bold" }}>
                             {row.sequence}
-                            </div>
-                         </StyledTableCell>
+                          </div>
+                        </StyledTableCell>
                         <StyledTableCell align="center">
                           <div
                             style={{
@@ -1087,56 +1105,69 @@ export default function EventModal({
                               columnGap: "0.5rem",
                             }}
                           >
-                            <div style={{display:'flex',placeItems:'flex-start',alignItems:'center'}}>
-                             
-                            <div>
-                            {row.actvityStatus.toLowerCase()==='started'&&  <div style={{marginTop:"0.3rem",marginRight: "0.2rem",}}>
-                            <Tooltip title="Started">
+                            <div
+                              style={{
+                                display: "flex",
+                                placeItems: "flex-start",
+                                alignItems: "center",
+                              }}
+                            >
                               <div>
-                            <Hourglass
-                              visible={true}
-                              height="12"
-                              width="12"
-                              colors={["green", "lightgreen"]}
-                            />
-                            </div>
-                            </Tooltip>
-                            </div>}
+                                {row.actvityStatus.toLowerCase() ===
+                                  "started" && (
+                                  <div
+                                    style={{
+                                      marginTop: "0.3rem",
+                                      marginRight: "0.2rem",
+                                    }}
+                                  >
+                                    <Tooltip title="Started">
+                                      <div>
+                                        <Hourglass
+                                          visible={true}
+                                          height="12"
+                                          width="12"
+                                          colors={["green", "lightgreen"]}
+                                        />
+                                      </div>
+                                    </Tooltip>
+                                  </div>
+                                )}
 
-                            {row.actvityStatus.toLowerCase() ===
-                          "rejected" && (
-                          <Tooltip title="Rejected">
-                            <DangerousIcon
-                              fontSize="small"
-                              color="error"
-                              sx={{
-                                width: "0.9rem",
-                                height: "0.9rem",
-                                marginRight: "0.2rem",
-                                marginTop:"0.3rem",
-                              }}
-                            />
-                          </Tooltip>
-                        )}
-                        {row.actvityStatus.toLowerCase().toLowerCase() ===
-                          "completed" && (
-                          <Tooltip title="Completed">
-                            <CheckCircleRoundedIcon
-                              fontSize="small"
-                              color="success"
-                              sx={{
-                                width: "0.9rem",
-                                height: "0.9rem",
-                                marginTop:"0.3rem",
-                                marginRight: "0.2rem",
-                              }}
-                            />
-                          </Tooltip>
-                        )}
-                      </div>
-                      
-                      </div>
-                            
+                                {row.actvityStatus.toLowerCase() ===
+                                  "rejected" && (
+                                  <Tooltip title="Rejected">
+                                    <DangerousIcon
+                                      fontSize="small"
+                                      color="error"
+                                      sx={{
+                                        width: "0.9rem",
+                                        height: "0.9rem",
+                                        marginRight: "0.2rem",
+                                        marginTop: "0.3rem",
+                                      }}
+                                    />
+                                  </Tooltip>
+                                )}
+                                {row.actvityStatus
+                                  .toLowerCase()
+                                  .toLowerCase() === "completed" && (
+                                  <Tooltip title="Completed">
+                                    <CheckCircleRoundedIcon
+                                      fontSize="small"
+                                      color="success"
+                                      sx={{
+                                        width: "0.9rem",
+                                        height: "0.9rem",
+                                        marginTop: "0.3rem",
+                                        marginRight: "0.2rem",
+                                      }}
+                                    />
+                                  </Tooltip>
+                                )}
+                              </div>
+                            </div>
+
                             <Chip color="primary" label={row.activityName} />
                           </div>
                         </StyledTableCell>
@@ -1330,95 +1361,95 @@ export default function EventModal({
             {/* {tag} */}
           </Grid>
 
-   {/* For Mobile View        */}
-   {isMobile &&
-  <div
-    style={{
-      display: "flex",
-      alignItems: "center",
-      columnGap: "1rem",
-      justifyContent:"center",
-      margin:"0.7rem 0rem"
-    }}
-  >
-    {isLoading && (
-      <RotatingLines
-        visible={true}
-        height="20"
-        width="20"
-        strokeWidth="5"
-      />
-    )}
+          {/* For Mobile View        */}
+          {isMobile && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                columnGap: "1rem",
+                justifyContent: "center",
+                margin: "0.7rem 0rem",
+              }}
+            >
+              {isLoading && (
+                <RotatingLines
+                  visible={true}
+                  height="20"
+                  width="20"
+                  strokeWidth="5"
+                />
+              )}
 
-    {/* <motion.div
+              {/* <motion.div
       whileHover={{
         scale: 1.1,
         boxShadow: "0px 0px 8px rgb(255, 255, 255)",
       }}
     > */}
-      <Button
-        variant="contained"
-        onClick={handleEventUpdateClick}
-        disabled={
-          isLoading || // The component is disabled if the data is still loading.
-        
-          eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
-        
-          (eventJobDetails.jobStatus && 
-            eventJobDetails.jobStatus.toLowerCase() !== "not started") || 
-            // Disabled if job status is present and not "not started".
-          
-          (eventJobDetails.weekdays === "5" &&
-            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 || 
-             dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) || 
-            // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
-        
-          (eventJobDetails.weekdays === "6" &&
-            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0) 
-            // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
-        }
-        
-        startIcon={<PublishedWithChangesIcon />}
-      >
-        Update
-      </Button>
-    {/* </motion.div> */}
+              <Button
+                variant="contained"
+                onClick={handleEventUpdateClick}
+                disabled={
+                  isLoading || // The component is disabled if the data is still loading.
+                  eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
+                  (eventJobDetails.jobStatus &&
+                    eventJobDetails.jobStatus.toLowerCase() !==
+                      "not started") ||
+                  // Disabled if job status is present and not "not started".
 
-    {/* <motion.div
+                  (eventJobDetails.weekdays === "5" &&
+                    (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                      dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                        0)) ||
+                  // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
+
+                  (eventJobDetails.weekdays === "6" &&
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                  // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
+                }
+                startIcon={<PublishedWithChangesIcon />}
+              >
+                Update
+              </Button>
+              {/* </motion.div> */}
+
+              {/* <motion.div
       whileHover={{
         scale: 1.1,
         boxShadow: "0px 0px 8px rgb(255, 255, 255)",
       }}
     > */}
-      <Button
-        onClick={() => {
-          setConfirmationDialog(true);
-        }}
-        variant="contained"
-        sx={{
-          background: "red",
-          "&:hover": {
-            background: "darkred", // Change to the desired hover color
-          },
-        }}
-        disabled={
-          isLoading ||
-          eventJobDetails.jobStatus === null ||
-          (eventJobDetails.jobStatus &&
-            eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
-          (eventJobDetails.weekdays === "5" &&
-            (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
-              dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)) ||
-          (eventJobDetails.weekdays === "6" &&
-            dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
-        }
-        startIcon={<DeleteIcon />}
-      >
-        Delete
-      </Button>
-    
-  </div>
-   }
+              <Button
+                onClick={() => {
+                  setConfirmationDialog(true);
+                }}
+                variant="contained"
+                sx={{
+                  background: "red",
+                  "&:hover": {
+                    background: "darkred", // Change to the desired hover color
+                  },
+                }}
+                disabled={
+                  isLoading ||
+                  eventJobDetails.jobStatus === null ||
+                  (eventJobDetails.jobStatus &&
+                    eventJobDetails.jobStatus.toLowerCase() !==
+                      "not started") ||
+                  (eventJobDetails.weekdays === "5" &&
+                    (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
+                      dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                        0)) ||
+                  (eventJobDetails.weekdays === "6" &&
+                    dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                }
+                startIcon={<DeleteIcon />}
+              >
+                Delete
+              </Button>
+            </div>
+          )}
           {/* <Snackbar
       open={snackbarOpen}
     //  autoHideDuration={6000}

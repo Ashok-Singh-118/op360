@@ -483,4 +483,20 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
   {
     return dayjs(datetime).format('D MMM YY h:mm A');
   }
+
+
+  export function areActivityIdsMatching(result, currentActivityDetailsObject) {
+    if (result.length !== currentActivityDetailsObject.length) {
+      return false; // Different lengths, immediately return false
+    }
+  
+    for (let i = 0; i < result.length; i++) {
+      if (result[i].activityId !== currentActivityDetailsObject[i].activityId) {
+        return false; // Mismatch found, return false immediately
+      }
+    }
+  
+    return true; // All activityIds match
+  }
+  
       

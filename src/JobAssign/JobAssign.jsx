@@ -14,9 +14,17 @@ import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
 
 // Importing CloseIcon from Material UI for a close button icon
-import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/Delete";  // Icon for delete action
 
 import SaveIcon from '@mui/icons-material/Save';
+
+// import DangerousIcon from '@mui/icons-material/Dangerous';  // Icon for danger or error states
+import EngineeringIcon from '@mui/icons-material/Engineering';  // Icon for engineering or technical tasks
+import InfoIcon from '@mui/icons-material/Info';  // Icon for informational states
+import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';  // Icon for play or start actions
+import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";  // Icon for indicating changes or updates
+import TimelapseIcon from '@mui/icons-material/Timelapse';  // Icon for indicating time-related actions
+
 
 // Importing various Material UI components for layout, input, dialogs, lists, buttons, etc.
 import {
@@ -50,7 +58,7 @@ import React, { useEffect, useState } from "react";
 import LooksOneIcon from '@mui/icons-material/LooksOne';
 // Importing additional Material UI icons for UI elements
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded"; // Checkmark icon
-import EngineeringIcon from "@mui/icons-material/Engineering"; // Engineering icon
+// import EngineeringIcon from "@mui/icons-material/Engineering"; // Engineering icon
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord"; // Circle icon for status indicators
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -137,6 +145,8 @@ import {
 import DangerousIcon from "@mui/icons-material/Dangerous";
 import { Calendar } from "primereact/calendar";
 import { EventSourcePolyfill } from "event-source-polyfill";
+import { Dialog } from "primereact/dialog";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";  // Icon for indicating completion
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -274,6 +284,8 @@ const JobAssign = () => {
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
+   const [confirmationDialog, setConfirmationDialog] = useState(false);
+
   const handleReset = () => {
     // method for resetting all useStates
     setActiveStep(0);
@@ -351,7 +363,9 @@ const JobAssign = () => {
           eventStatus: event.jobStatus, //current jobstatus of the event
           eventEndTime: event.scheduledJobEndTime, //event endTime
           priority: event.priority, //the priority of the event
-          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`, //the description of the event
+          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`, //the description of the event,
+          // nowIndicator: true,
+          //  display: 'background'
         };
       });
 
@@ -848,6 +862,63 @@ const JobAssign = () => {
     }
     return true;
   };
+
+
+  const handleEventUpdateClick = async () => {
+    // console.log("handleEventUpdateClick() called");
+    // console.log("Final Json to PUT : ", eventJobDetails);
+        let copyEventJob = { ...eventJobDetails };
+        setIsLoading(true)
+    
+        if (
+          eventJobDetails.weekdays === "5" &&
+          (dayjs(copyEventJob.scheduledJobStartTime).day() === 6 || dayjs(copyEventJob.scheduledJobStartTime).day() === 0)
+        ) {
+          //i.e saturday or sunday selection need to be checked
+          // console.log(
+          //   "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
+          // );
+          setSeverityText("Weekdays and Start Time selection is not valid !");
+          setSeverityType("error");
+          setSnackbarOpen(true);
+          return;
+        } else if (eventJobDetails.weekdays === "6" && dayjs(copyEventJob.scheduledJobStartTime).day() === 0) {
+    // console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
+          setSeverityText("Weekdays and From Date selection is not valid !");
+          setSeverityType("error");
+          setSnackbarOpen(true);
+          return;
+        }
+    
+    
+    // console.log("Start Time Event : ", eventJobDetails.scheduledJobStartTime);
+        copyEventJob.scheduledJobStartTime = dayjs(
+          eventJobDetails.scheduledJobStartTime
+        ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+        copyEventJob.scheduledJobEndTime = dayjs(
+          eventJobDetails.scheduledJobEndTime
+        ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    // console.log("Job Details sent for Update => ", copyEventJob);
+    
+        const newList=fetchCurrentActivityList(copyEventJob.task.activityList,copyEventJob.scheduledJobStartTime,copyEventJob.weekdays)
+        copyEventJob.task.activityList=newList
+        const success = await updateJobAndActivity(copyEventJob);
+        if (success.status === 200) {
+          setEventModalClick(false);
+          setSeverityText("Data Updated successfully ! ");
+          setSeverityType("success");
+          setSnackbarOpen(true);
+          setRefreshData(!refreshData);//* toggling the refreshData to show the updated data because it will trigger the useEffect for fetching the data
+        } else {
+          // setEventModalClick(false);
+          setSeverityText("Data Updation Failed ! ");
+          setSeverityType("error");
+          setSnackbarOpen(true);
+          // setRefreshData(!refreshData);
+        }
+    
+        setIsLoading(false)
+      };
 
   /**
    * * Handles the next button click event in the Job Assignment modal.
@@ -1685,6 +1756,209 @@ const JobAssign = () => {
   };
 
 
+  const handleEventDidMount = (info) => {
+    // Get event start and end times
+    // const start = new Date(info.event.start);
+   const  backgroundColor=
+   info.event.extendedProps.priority?.toLowerCase() ===
+    "critical"
+      ? "#ffcdd2" //showing the priority of job
+      : info.event.extendedProps.priority?.toLowerCase() ===
+        "low"
+      ? "#bbdefb"
+      : "#ffe0b2"
+    // const end = new Date(info.event.end);
+    // const durationInMinutes = (end - start) / (1000 * 60);
+
+    // Apply a background color based on the duration
+    // if (durationInMinutes <= 60) {
+    //   info.el.style.backgroundColor = '#d1f7d6'; // Light green for short events
+    // } else if (durationInMinutes <= 240) {
+    //   info.el.style.backgroundColor = '#ffefba'; // Light yellow for medium events
+    // } else {
+    //   info.el.style.backgroundColor = '#ffd6d6'; // Light red for long events
+    // }
+    info.el.style.backgroundColor = backgroundColor;
+    // info.el.style.border = "1px solid black";
+    info.el.style.boxShadow = "1px 1px 3px 1px rgba(0, 0, 0, 0.2)";
+
+
+
+  };
+  //   // Set border color based on priority
+  //   switch (info.event.extendedProps.priority?.toLowerCase()) {
+  //     case 'critical':
+  //       info.el.style.borderColor = 'red'
+  //       console.log('red')
+  //       break;
+  //     case 'normal':
+  //       info.el.style.borderColor = 'orange';
+  //       console.log('orange')
+  //       break;
+  //     case 'low':
+  //       info.el.style.borderColor = 'green';
+  //       console.log('green')
+  //       break;
+  //     default:
+  //       info.el.style.borderColor = 'white'; // Default color for unspecified priorities
+  //   }
+  
+  //   // Optional: Add additional styling based on event status
+  //   // if (info.event.extendedProps.eventStatus === 'Completed') {
+  //   //   info.el.classList.add('completed-event');
+  //   // }
+  // };
+  
+  const eventContent=(arg) => {
+    return (
+      <Box
+        sx={{
+          display: isMobile ? "grid" : "flex",
+          alignItems: "center",
+          padding: "2px 6px", // Smaller padding
+          // border: ".1px solid black",
+          //
+          backgroundColor:
+            arg.event.extendedProps.priority?.toLowerCase() ===
+            "critical"
+              ? "#ffcdd2" //showing the priority of job
+              : arg.event.extendedProps.priority?.toLowerCase() ===
+                "low"
+              ? "#bbdefb"
+              : "#ffe0b2",
+          borderRadius: "6px", // Slight rounding for a clean look
+          fontSize: "0.7rem", // Smaller text for concise appearance
+          // maxWidth: '1.5rem', // Limit width to prevent long overflow
+          overflow: "hidden", // Ensures no overflow
+          // textOverflow: 'ellipsis', // Add ellipsis for overflow
+          // whiteSpace: 'nowrap', // Keep everything on one line
+          cursor: "pointer",
+        }}
+      >
+        {/* {
+        arg.event.extendedProps.eventStatus.toLowerCase()==="started"?
+        (
+        <div style={{width:".5rem"}}>
+          <LinearProgress/>
+        </div>
+        ):(<div>
+           <FiberManualRecordIcon 
+          fontSize="small" 
+          sx={{ color:arg.event.extendedProps.eventStatus.toLowerCase()==="rejected"?"red":arg.event.extendedProps.eventStatus.toLowerCase()==="completed"?"green":"#1976d2"
+            
+            , marginRight: '4px',fontSize:'.7rem'}} 
+        />
+        </div>)
+       } */}
+        {isMobile || (
+          <div>
+            <FiberManualRecordIcon
+              fontSize="small"
+              sx={{
+                color:
+                  arg.event.extendedProps.priority?.toLowerCase() ===
+                  "critical"
+                    ? "red"
+                    : arg.event.extendedProps.priority?.toLowerCase() ===
+                      "low"
+                    ? "blue"
+                    : "orange",
+
+                marginRight: "4px",
+                fontSize: ".7rem",
+              }}
+            />
+
+            {/* {arg.event.extendedProps.eventStatus.toLowerCase()} */}
+          </div>
+        )}
+        {/* {JSON.stringify(arg)+'hello'} */}
+
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+          }}
+        >
+          <strong
+            style={{
+              color: "#333",
+              fontWeight: 700,
+              paddingLeft: isMobile ? "0.1rem" : ".4rem",
+              paddingRight: isMobile ? "0.1rem" : ".4rem",
+              whiteSpace: "nowrap",
+              // wordWrap: "break-word",
+              //overflowWrap: "break-word",
+              textOverflow: "ellipsis",
+              //fontSize: "clamp(0.8rem, 2.5vw, 1.2rem)"
+              //width:"20px"
+              overflow: "hidden",
+            }}
+          >
+            {arg.event.title}
+          </strong>
+        </Box>
+
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: isMobile ? "center" : "",
+          }}
+        >
+          {arg.event.extendedProps.eventStatus?.toLowerCase() ===
+            "rejected" && (
+            <Tooltip title="Job Rejected">
+              <DangerousIcon
+                fontSize="small"
+                color="error"
+                sx={{
+                  width: "0.9rem",
+                  height: "0.9rem",
+                  marginRight: "0.2rem",
+                }}
+              />
+            </Tooltip>
+          )}
+          {arg.event.extendedProps.eventStatus?.toLowerCase() ===
+            "completed" && (
+            <Tooltip title="Job Completed">
+              <CheckCircleRoundedIcon
+                fontSize="small"
+                color="success"
+                sx={{
+                  width: "0.9rem",
+                  height: "0.9rem",
+                  marginRight: "0.2rem",
+                }}
+              />
+            </Tooltip>
+          )}
+          {arg.event.extendedProps.eventStatus?.toLowerCase() ===
+            "started" && (
+            <Tooltip title="Job Started">
+              {/* <LinearProgress
+                sx={{
+                  width: "0.5rem",
+                  height: "0.5rem",
+                  marginRight: "0.2rem",
+                }}
+              /> */}
+              <div style={{ display: isMobile ? "grid" : "" }}>
+                <Hourglass
+                  visible={true}
+                  height={isMobile ? "9" : "12"}
+                  width={isMobile ? "9" : "12"}
+                  colors={["green", "lightgreen"]}
+                />
+              </div>
+            </Tooltip>
+          )}
+        </Box>
+      </Box>
+    );
+  }
   return (
     <Container
       maxWidth="lg"
@@ -1731,7 +2005,7 @@ const JobAssign = () => {
                     fontSize: "0.8rem",
                   }}
                 >
-                  Events  
+                  Events
                 </Typography>
               </AccordionSummary>
               <Divider sx={{ color: "white" }} />
@@ -1742,14 +2016,13 @@ const JobAssign = () => {
                     alignItems: "center",
                     columnGap: "0.5rem",
                     justifyContent: "center",
-                    
                   }}
                 >
                   <Chip size="small" label="Critical Priority" color="error" />
                   <Chip size="small" label="Normal Priority" color="warning" />
                   <Chip size="small" label="Low Priority" color="info" />
                 </div>
-                
+
                 <div style={{ padding: "7px 15px 15px 15px" }}>
                   <Typography
                     variant="caption"
@@ -1834,7 +2107,7 @@ const JobAssign = () => {
                                     marginRight: "0.3rem",
                                     fontSize: "0.7rem",
                                     // fontWeight: "bold",
-                                    color:"#ffffffeb"
+                                    color: "#ffffffeb",
                                   }}
                                 >
                                   Job Name:
@@ -1845,7 +2118,7 @@ const JobAssign = () => {
                                     fontSize: "0.7rem",
                                     whiteSpace: "pre-wrap",
                                     fontWeight: "bold",
-                                    color:"white"
+                                    color: "white",
                                   }}
                                 >
                                   {data.title}
@@ -1863,7 +2136,7 @@ const JobAssign = () => {
                                     fontSize: "0.7rem",
                                     //fontWeight: "bold",
                                     // color:"black"
-                                    color:"#ffffffeb"
+                                    color: "#ffffffeb",
                                   }}
                                 >
                                   Start:
@@ -2050,7 +2323,7 @@ const JobAssign = () => {
                                   sx={{
                                     marginRight: "0.3rem",
                                     fontSize: "0.7rem",
-                                    color:"#ffffffeb"
+                                    color: "#ffffffeb",
                                     // fontWeight: "bold",
                                     //color:"black"
                                   }}
@@ -2063,7 +2336,7 @@ const JobAssign = () => {
                                     fontSize: "0.7rem",
                                     whiteSpace: "pre-wrap",
                                     fontWeight: "bold",
-                                    color:"white"
+                                    color: "white",
                                   }}
                                 >
                                   {data.title}
@@ -2079,7 +2352,7 @@ const JobAssign = () => {
                                   sx={{
                                     marginRight: "0.3rem",
                                     fontSize: "0.7rem",
-                                    color:"#ffffffeb"
+                                    color: "#ffffffeb",
                                     //fontWeight: "bold",
                                     // color:"black"
                                   }}
@@ -2145,155 +2418,8 @@ const JobAssign = () => {
                 eventClick={(e) => handleEventClick(e)}
                 //eventsSet={(events) => setCurrentEvents(events)}
                 events={currentEvents}
-                eventContent={(arg) => {
-                  return (
-                    <Box
-                      sx={{
-                        display: isMobile ? "grid" : "flex",
-                        alignItems: "center",
-                        padding: "2px 6px", // Smaller padding
-                        //
-                        backgroundColor:
-                          arg.event.extendedProps.priority.toLowerCase() ===
-                          "critical"
-                            ? "#ffcdd2" //showing the priority of job
-                            : arg.event.extendedProps.priority.toLowerCase() ===
-                              "low"
-                            ? "#bbdefb"
-                            : "#ffe0b2",
-                        borderRadius: "6px", // Slight rounding for a clean look
-                        fontSize: "0.7rem", // Smaller text for concise appearance
-                        // maxWidth: '1.5rem', // Limit width to prevent long overflow
-                        overflow: "hidden", // Ensures no overflow
-                        // textOverflow: 'ellipsis', // Add ellipsis for overflow
-                        // whiteSpace: 'nowrap', // Keep everything on one line
-                        cursor: "pointer",
-                      }}
-                    >
-                      {/* {
-                      arg.event.extendedProps.eventStatus.toLowerCase()==="started"?
-                      (
-                      <div style={{width:".5rem"}}>
-                        <LinearProgress/>
-                      </div>
-                      ):(<div>
-                         <FiberManualRecordIcon 
-                        fontSize="small" 
-                        sx={{ color:arg.event.extendedProps.eventStatus.toLowerCase()==="rejected"?"red":arg.event.extendedProps.eventStatus.toLowerCase()==="completed"?"green":"#1976d2"
-                          
-                          , marginRight: '4px',fontSize:'.7rem'}} 
-                      />
-                      </div>)
-                     } */}
-                      {isMobile || (
-                        <div>
-                          <FiberManualRecordIcon
-                            fontSize="small"
-                            sx={{
-                              color:
-                                arg.event.extendedProps.priority.toLowerCase() ===
-                                "critical"
-                                  ? "red"
-                                  : arg.event.extendedProps.priority.toLowerCase() ===
-                                    "low"
-                                  ? "blue"
-                                  : "orange",
-
-                              marginRight: "4px",
-                              fontSize: ".7rem",
-                            }}
-                          />
-
-                          {/* {arg.event.extendedProps.eventStatus.toLowerCase()} */}
-                        </div>
-                      )}
-                      {/* {JSON.stringify(arg)+'hello'} */}
-
-                      <Box
-                        sx={{
-                          display: "flex",
-                          flexDirection: "column",
-                          overflow: "hidden",
-                        }}
-                      >
-                        <strong
-                          style={{
-                            color: "#333",
-                            fontWeight: 700,
-                            paddingLeft: isMobile ? "0.1rem" : ".4rem",
-                            paddingRight: isMobile ? "0.1rem" : ".4rem",
-                            whiteSpace: "nowrap",
-                            // wordWrap: "break-word",
-                            //overflowWrap: "break-word",
-                            textOverflow: "ellipsis",
-                            //fontSize: "clamp(0.8rem, 2.5vw, 1.2rem)"
-                            //width:"20px"
-                            overflow: "hidden",
-                          }}
-                        >
-                          {arg.event.title}
-                        </strong>
-                      </Box>
-
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: isMobile ? "center" : "",
-                        }}
-                      >
-                        {arg.event.extendedProps.eventStatus.toLowerCase() ===
-                          "rejected" && (
-                          <Tooltip title="Job Rejected">
-                            <DangerousIcon
-                              fontSize="small"
-                              color="error"
-                              sx={{
-                                width: "0.9rem",
-                                height: "0.9rem",
-                                marginRight: "0.2rem",
-                              }}
-                            />
-                          </Tooltip>
-                        )}
-                        {arg.event.extendedProps.eventStatus.toLowerCase() ===
-                          "completed" && (
-                          <Tooltip title="Job Completed">
-                            <CheckCircleRoundedIcon
-                              fontSize="small"
-                              color="success"
-                              sx={{
-                                width: "0.9rem",
-                                height: "0.9rem",
-                                marginRight: "0.2rem",
-                              }}
-                            />
-                          </Tooltip>
-                        )}
-                        {arg.event.extendedProps.eventStatus.toLowerCase() ===
-                          "started" && (
-                          <Tooltip title="Job Started">
-                            {/* <LinearProgress
-                              sx={{
-                                width: "0.5rem",
-                                height: "0.5rem",
-                                marginRight: "0.2rem",
-                              }}
-                            /> */}
-                            <div style={{ display: isMobile ? "grid" : "" }}>
-                              <Hourglass
-                                visible={true}
-                                height={isMobile ? "9" : "12"}
-                                width={isMobile ? "9" : "12"}
-                                colors={["green", "lightgreen"]}
-                              />
-                            </div>
-                          </Tooltip>
-                        )}
-                      </Box>
-                    </Box>
-                  );
-                }}
+                eventDidMount={handleEventDidMount} // Custom styling
+                eventContent={eventContent}
 
                 // droppable={false}
                 // initialEvents={[
@@ -2314,7 +2440,7 @@ const JobAssign = () => {
           </Box>
         </Box>
         {/* Main Modal Dialog */}
-        <Modal
+        {/* <Modal
           sx={{ zIndex: 500 }}
           open={openDialog}
           onClose={(event, reason) => handleDialogClose(event, reason)}
@@ -2323,9 +2449,38 @@ const JobAssign = () => {
           disableEscapeKeyDown
           disableScrollLock
           // fullWidth={fullWidth}
+        > */}
+        <Dialog
+          visible={openDialog}
+          maximizable
+          style={{
+            maxHeight: isMobile ? "78vh" : "",
+            width: isMobile ? "95vw" : "60vw",
+          }}
+          header={<>
+          <div style={{ display: "flex" }}>
+                      <EngineeringIcon fontSize="small" />
+                      <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
+                        Job Information
+                      </div>
+                      {isLoading && (
+                        <RotatingLines
+                          visible={true}
+                          height="20"
+                          width="20"
+                          strokeWidth="5"
+                        />
+                      )}
+                    </div>
+          </>}
+          onHide={() => {
+            if (!openDialog) return;
+            setOpenDialog(false);
+            handleReset();
+          }}
         >
           {/* <AnimatePresence mode="wait"> */}
-          <motion.div
+          {/* <motion.div
             key="modal"
             initial={{ opacity: 0, y: "-100vh" }}
             animate={{ opacity: 1, y: 0, x: 0 }}
@@ -2340,15 +2495,15 @@ const JobAssign = () => {
               alignItems: "center",
               minHeight: "100vh",
             }}
-          >
-            <Box sx={style}>
+          > */}
+          {/* <Box sx={style}>
               <Box
                 maxWidth="xl"
                 sx={{
                   //   display: "flex",
                   //   justifyContent: "space-between",
-                  maxHeight:isMobile?"78vh":"500px",
-                  width: isMobile ? "95vw" : "1100px",
+                  maxHeight:isMobile?"78vh":"100vh",
+                  width: isMobile ? "95vw" : "100vw",
                   overflow: "auto",
                   p: 0,
                   //background: "blue",
@@ -2374,7 +2529,8 @@ const JobAssign = () => {
                   // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
                   >
                     <div style={{ display: "flex" }}>
-                      <EngineeringIcon fontSize="small" />
+                      <Engineeri
+                      ngIcon fontSize="small" />
                       <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
                         Job Information
                       </div>
@@ -2404,16 +2560,16 @@ const JobAssign = () => {
                         stiffness: 200,
                       }}
                       animate={{ opacity: 1, x: 0 }}
-                    >
-                    {isMobile || (
-                      <Stepper activeStep={activeStep}>
-                        {/* showing the step label names */}
-                        {steps.map((label, index) => {
-                          // const labelProps = {};
-                          return (
-                            <Step sx={{ mb: 2 }} key={label}>
-                              <StepLabel>{label}</StepLabel>
-                              {/* <div>
+                    > */}
+          {isMobile || (
+            <Stepper activeStep={activeStep}>
+              {/* showing the step label names */}
+              {steps.map((label, index) => {
+                // const labelProps = {};
+                return (
+                  <Step sx={{ mb: 2 }} key={label}>
+                    <StepLabel>{label}</StepLabel>
+                    {/* <div>
                             {activeStep > index && (
                               <CheckCircleRoundedIcon
                                 fontSize="medium"
@@ -2421,141 +2577,161 @@ const JobAssign = () => {
                               />
                             )}
                           </div> */}
-                            </Step>
-                          );
-                        })}
-                      </Stepper>
-                    )}
-                    </motion.div>
-                    <AnimatePresence mode="wait">
-                      {/* showing the step content  IF THE activeStep ===0 then JobDetailForModal will be rendered along with the props*/}
-                      {activeStep === 0 && (
-                        <motion.div
-                          // key={activeStep}
-                          // initial={{ x: '100vw' }}
-                          // animate={{ x: 0 }}
-                          // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
-                          variants={variants}
-                          key={activeStep}
-                          initial="initial"
-                          animate="animate"
-                          exit="exit"
+                  </Step>
+                );
+              })}
+            </Stepper>
+          )}
+          {/* </motion.div> */}
+          {/* <AnimatePresence mode="wait"> */}
+          {/* showing the step content  IF THE activeStep ===0 then JobDetailForModal will be rendered along with the props*/}
+          {activeStep === 0 && (
+            <motion.div
+              // key={activeStep}
+              // initial={{ x: '100vw' }}
+              // animate={{ x: 0 }}
+              // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
+              variants={variants}
+              key={activeStep}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              <React.Fragment>
+                {isMobile && (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      marginBottom: "0.5rem",
+                    }}
+                  >
+                    <Chip
+                      size="small"
+                      icon={
+                        <Avatar
+                          sx={{
+                            bgcolor: "primary.main",
+                            width: 20,
+                            height: 20,
+                          }}
                         >
-                          <React.Fragment>
-                          {isMobile &&
-                          <div style={{display:"flex",justifyContent:"center",marginBottom:"0.5rem"}}>
-                            <Chip size="small"
-                              icon={<Avatar sx={{ bgcolor: 'primary.main', width: 20, height: 20 }}>{<>
-                                {<Typography sx={{color:"white"}}>1</Typography>}
-                              </>}</Avatar>}
-                              label="Job Details"/>
-                            </div>
+                          {
+                            <>
+                              {
+                                <Typography sx={{ color: "white" }}>
+                                  1
+                                </Typography>
+                              }
+                            </>
                           }
-                            <Grid container>
-                              <Grid item xs={12}>
-                                <Container maxWidth="md">
-                                  {/*  */}
-                                  <JobDetailForModal
-                                    assetGroup={assetGroup}
-                                    assetGroupList={assetGroupList}
-                                    // selectedOption={selectedOption}
-                                    task={task}
-                                    taskList={taskList}
-                                    // name={name}
-                                    approver={approver}
-                                    approverList={approverList}
-                                    weekdays={weekdays}
-                                    fromdate={fromdate}
-                                    todate={todate}
-                                    priority={priority}
-                                    setPriority={setPriority}
-                                    priorityList={priorityList}
-                                    tag={tag}
-                                    setAssetGroup={setAssetGroup}
-                                    setAssetGroupList={setAssetGroupList}
-                                    // setSelectedOption={setSelectedOption}
-                                    setTask={setTask}
-                                    setTaskList={setTaskList}
-                                    // setName={setName}
-                                    setApprover={setApprover}
-                                    setApproverList={setApproverList}
-                                    setWeekdays={setWeekdays}
-                                    setFromdate={setFromdate}
-                                    setTodate={setTodate}
-                                    setPriorityList={setPriorityList}
-                                    setTag={setTag}
-                                    // taskDropdownList={taskDropdownList}
-                                    // setTaskDropdownList={setTaskDropdownList}
-                                    toggleChecked={toggleChecked}
-                                    settoggleChecked={settoggleChecked}
-                                    currentAssetData={currentAssetData}
-                                    setCurrentAssetData={setCurrentAssetData}
-                                    severityText={severityText}
-                                    setSeverityText={setSeverityText}
-                                    severityType={severityType}
-                                    setSeverityType={setSeverityType}
-                                    snackbarOpen={snackbarOpen}
-                                    setSnackbarOpen={setSnackbarOpen}
-                                    userGroupMap={userGroupMap}
-                                    setUserGroupMap={setUserGroupMap}
-                                    currentJobName={currentJobName}
-                                    setCurrentJobName={setCurrentJobName}
-                                    currentTotalActivityDuration={
-                                      currentTotalActivityDuration
-                                    }
-                                    setCurrentTotalActivityDuration={
-                                      setCurrentTotalActivityDuration
-                                    }
-                                    tagList={tagList}
-                                    setTagList={setTagList}
-                                    currentAssetForSelectedTask={
-                                      currentAssetForSelectedTask
-                                    }
-                                    setCurrentAssetForSelectedTask={
-                                      setCurrentAssetForSelectedTask
-                                    }
-                                    currentActivityDetailsObject={
-                                      currentActivityDetailsObject
-                                    }
-                                    setCurrentActivityDetailsObject={
-                                      setCurrentActivityDetailsObject
-                                    }
-                                    assetDataFromDb={assetDataFromDb}
-                                    setAssetDataFromDb={setAssetDataFromDb}
-                                    allGroupedUsersData={allGroupedUsersData}
-                                    setAllGroupedUsersData={
-                                      setAllGroupedUsersData
-                                    }
-                                    setUserEditedActivityDetails={
-                                      setUserEditedActivityDetails
-                                    }
-                                    allUsersData={allUsersData}
-                                    setAllUsersData={setAllUsersData}
-                                    copytoallperformer={copytoallperformer}
-                                    setCopytoallperformer={
-                                      setCopytoallperformer
-                                    }
-                                    validationForJobDetailsForModal={
-                                      validationForJobDetailsForModal
-                                    }
-                                    setValidationForJobDetailsForModal={
-                                      setValidationForJobDetailsForModal
-                                    }
-                                    allAssetGroupData={allAssetGroupData}
-                                    setAllAssetGroupData={setAllAssetGroupData}
-                                    setIsLoading={setIsLoading}
-                                  />
-                                </Container>
-                              </Grid>
-                            </Grid>
-                            <Box
-                              sx={{
-                                display: "flex",
-                                flexDirection: "row",
-                                pt: 2,
-                              }}
-                            >
-                              {/* <Button
+                        </Avatar>
+                      }
+                      label="Job Details"
+                    />
+                  </div>
+                )}
+                <Grid container>
+                  <Grid item xs={12}>
+                    <Container maxWidth="md">
+                      {/*  */}
+                      <JobDetailForModal
+                        assetGroup={assetGroup}
+                        assetGroupList={assetGroupList}
+                        // selectedOption={selectedOption}
+                        task={task}
+                        taskList={taskList}
+                        // name={name}
+                        approver={approver}
+                        approverList={approverList}
+                        weekdays={weekdays}
+                        fromdate={fromdate}
+                        todate={todate}
+                        priority={priority}
+                        setPriority={setPriority}
+                        priorityList={priorityList}
+                        tag={tag}
+                        setAssetGroup={setAssetGroup}
+                        setAssetGroupList={setAssetGroupList}
+                        // setSelectedOption={setSelectedOption}
+                        setTask={setTask}
+                        setTaskList={setTaskList}
+                        // setName={setName}
+                        setApprover={setApprover}
+                        setApproverList={setApproverList}
+                        setWeekdays={setWeekdays}
+                        setFromdate={setFromdate}
+                        setTodate={setTodate}
+                        setPriorityList={setPriorityList}
+                        setTag={setTag}
+                        // taskDropdownList={taskDropdownList}
+                        // setTaskDropdownList={setTaskDropdownList}
+                        toggleChecked={toggleChecked}
+                        settoggleChecked={settoggleChecked}
+                        currentAssetData={currentAssetData}
+                        setCurrentAssetData={setCurrentAssetData}
+                        severityText={severityText}
+                        setSeverityText={setSeverityText}
+                        severityType={severityType}
+                        setSeverityType={setSeverityType}
+                        snackbarOpen={snackbarOpen}
+                        setSnackbarOpen={setSnackbarOpen}
+                        userGroupMap={userGroupMap}
+                        setUserGroupMap={setUserGroupMap}
+                        currentJobName={currentJobName}
+                        setCurrentJobName={setCurrentJobName}
+                        currentTotalActivityDuration={
+                          currentTotalActivityDuration
+                        }
+                        setCurrentTotalActivityDuration={
+                          setCurrentTotalActivityDuration
+                        }
+                        tagList={tagList}
+                        setTagList={setTagList}
+                        currentAssetForSelectedTask={
+                          currentAssetForSelectedTask
+                        }
+                        setCurrentAssetForSelectedTask={
+                          setCurrentAssetForSelectedTask
+                        }
+                        currentActivityDetailsObject={
+                          currentActivityDetailsObject
+                        }
+                        setCurrentActivityDetailsObject={
+                          setCurrentActivityDetailsObject
+                        }
+                        assetDataFromDb={assetDataFromDb}
+                        setAssetDataFromDb={setAssetDataFromDb}
+                        allGroupedUsersData={allGroupedUsersData}
+                        setAllGroupedUsersData={setAllGroupedUsersData}
+                        setUserEditedActivityDetails={
+                          setUserEditedActivityDetails
+                        }
+                        allUsersData={allUsersData}
+                        setAllUsersData={setAllUsersData}
+                        copytoallperformer={copytoallperformer}
+                        setCopytoallperformer={setCopytoallperformer}
+                        validationForJobDetailsForModal={
+                          validationForJobDetailsForModal
+                        }
+                        setValidationForJobDetailsForModal={
+                          setValidationForJobDetailsForModal
+                        }
+                        allAssetGroupData={allAssetGroupData}
+                        setAllAssetGroupData={setAllAssetGroupData}
+                        setIsLoading={setIsLoading}
+                      />
+                    </Container>
+                  </Grid>
+                </Grid>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "row",
+                    pt: 2,
+                  }}
+                >
+                  {/* <Button
                         color="inherit"
                         disabled={activeStep === 0}
                         onClick={handleBack}
@@ -2563,255 +2739,277 @@ const JobAssign = () => {
                       >
                         Back
                       </Button> */}
-                              <Box sx={{ flex: "1 1 auto" }} />
-                              {/* Button for going to nextStep */}
-                              <motion.div
-                                whileHover={{
-                                  scale: 1.1,
-                                  boxShadow: "0px 0px 8px rgb(255,255,255)",
-                                }}
-                              >
-                                <Button
-                                  type="submit"
-                                  variant="contained"
-                                  color="primary"
-                                  onClick={handleNext}
-                                >
-                                  {activeStep === steps.length - 1
-                                    ? "Finish"
-                                    : "Next"}
-                                </Button>
-                              </motion.div>
-                            </Box>
-                          </React.Fragment>
-                        </motion.div>
-                      )}
-                      {/* if the activeStep===1 then ActivityDetails will be rendered */}
-                      {activeStep === 1 && (
-                        <motion.div
-                          // key={activeStep}
-                          // initial={{ x: '100vw' }}
-                          // animate={{ x: 0 }}
-                          // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
-                          variants={variants}
-                          key={activeStep}
-                          initial="initial"
-                          animate="animate"
-                          exit="exit"
+                  <Box sx={{ flex: "1 1 auto" }} />
+                  {/* Button for going to nextStep */}
+                  <motion.div
+                    whileHover={{
+                      scale: 1.1,
+                      boxShadow: "0px 0px 8px rgb(255,255,255)",
+                    }}
+                  >
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      color="primary"
+                      onClick={handleNext}
+                    >
+                      {activeStep === steps.length - 1 ? "Finish" : "Next"}
+                    </Button>
+                  </motion.div>
+                </Box>
+              </React.Fragment>
+            </motion.div>
+          )}
+          {/* if the activeStep===1 then ActivityDetails will be rendered */}
+          {activeStep === 1 && (
+            <motion.div
+              // key={activeStep}
+              // initial={{ x: '100vw' }}
+              // animate={{ x: 0 }}
+              // exit={{ x: '-100vw', transition: { ease: 'easeInOut' } }}
+              variants={variants}
+              key={activeStep}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              <React.Fragment>
+                {isMobile && (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      marginBottom: "0.5rem",
+                    }}
+                  >
+                    <Chip
+                      size="small"
+                      icon={
+                        <Avatar
+                          sx={{
+                            bgcolor: "primary.main",
+                            width: 20,
+                            height: 20,
+                          }}
                         >
-                          <React.Fragment>
-                          {isMobile &&
-                          <div style={{display:"flex",justifyContent:"center",marginBottom:"0.5rem"}}>
-                            <Chip size="small"
-                              icon={<Avatar sx={{ bgcolor: 'primary.main', width: 20, height: 20 }}>{<>
-                                {<Typography sx={{color:"white"}}>2</Typography>}
-                              </>}</Avatar>}
-                              label="Activity Details"/>
-                            </div>
-                          }
-                            <div style={{ width: isMobile ? "92vw" : "" }}>
-                              <ActivityDetails
-                                currentActivityDetailsObject={
-                                  currentActivityDetailsObject
-                                } //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
-                                task={task}
-                                setCurrentActivityDetailsObject={
-                                  setCurrentActivityDetailsObject
-                                }
-                                // selectedOption={selectedOption}
-                                currentAssetForSelectedTask={
-                                  currentAssetForSelectedTask
-                                }
-                                userEditedActivityDetails={
-                                  userEditedActivityDetails
-                                }
-                                setUserEditedActivityDetails={
-                                  setUserEditedActivityDetails
-                                }
-                                approverList={activityApproverList}
-                                setApproverList={setActivityApproverList}
-                                performerList={performerList}
-                                setPerformerList={setPerformerList}
-                                fromdate={fromdate}
-                                todate={todate}
-                                toggleChecked={toggleChecked}
-                                userGroupMap={userGroupMap}
-                                allUsersData={allUsersData}
-                                copytoallperformer={copytoallperformer}
-                                setCopytoallperformer={setCopytoallperformer}
-                                validationForActivityDetails={
-                                  validationForActivityDetails
-                                }
-                                setSeverityText={setSeverityText}
-                                setSeverityType={setSeverityType}
-                                setSnackbarOpen={setSnackbarOpen}
-                                severityText={severityText}
-                                severityType={severityType}
-                                snackbarOpen={snackbarOpen}
-                                setIsLoading={setIsLoading}
-                                departmentMap={departmentMap}
-                                allGroupedUsersData={allGroupedUsersData}
-                                weekdays={weekdays}
-                                currentTotalActivityDuration={
-                                  currentTotalActivityDuration
-                                }
-                              />
-                            </div>
-                            <Box
-                              sx={{
-                                display: "flex",
-                                flexDirection: "row",
-                                pt: 2,
-                              }}
-                            >
-                              {/* Button for going tot the previous step */}
-                              <Button
-                                color="info"
-                                disabled={activeStep === 0}
-                                onClick={handleBack}
-                                sx={{ mr: 1 }}
-                              >
-                                Back
-                              </Button>
-                              <Box sx={{ flex: "1 1 auto" }} />
-
-                              {/* Button for going to nextStep */}
-                              <Button
-                                variant="contained"
-                                color="primary"
-                                onClick={handleNext}
-                              >
-                                {activeStep === steps.length - 1
-                                  ? "Finish"
-                                  : "Next"}
-                              </Button>
-                            </Box>
-                          </React.Fragment>
-                        </motion.div>
-                      )}
-                      {activeStep === 2 && (
-                        <React.Fragment>
-                        {isMobile &&
-                          <div style={{display:"flex",justifyContent:"center",marginBottom:"0.5rem"}}>
-                            <Chip size="small"
-                              icon={<Avatar sx={{ bgcolor: 'primary.main', width: 20, height: 20 }}>{<>
-                                {<Typography sx={{color:"white"}}>3</Typography>}
-                              </>}</Avatar>}
-                              label="Repeat Jobs"/>
-                            </div>
-                          }
-                          <Grid container>
-                            <Grid item xs={12}>
-                              <Container maxWidth="md">
-                                <Grid item xs={12}>
-                                  <Typography sx={{ mt: 2, mb: 1 }}>
-                                    Repeat?
-                                  </Typography>
-                                  <Checkbox
-                                    title="Repeat ?"
-                                    value={isRepeatChecked}
-                                    checked={isRepeatChecked}
-                                    onChange={(e) => {
-                                      setIsRepeatChecked(!isRepeatChecked);
-                                      // if(isRepeatChecked)
-                                      // {
-                                      //   setIsSaveDisabled(false)
-                                      // }
-                                    }}
-                                  />
-                                </Grid>
-                                {/* if isRepeatChecked is true then the RepeatJob jsx will be rendered */}
-                                {isRepeatChecked && (
-                                  <RepeatJob
-                                    fromdate={fromdate}
-                                    repeatJobDate={repeatJobDate}
-                                    setRepeatJobDate={setRepeatJobDate}
-                                    repeatInterval={repeatInterval}
-                                    setRepeatInterval={setRepeatInterval}
-                                    repeatHour={repeatHour}
-                                    setRepeatHour={setRepeatHour}
-                                    repeatMinute={repeatMinute}
-                                    setRepeatMinute={setRepeatMinute}
-                                    currentTotalActivityDuration={
-                                      currentTotalActivityDuration
-                                    }
-                                    weekdays={weekdays}
-                                    // validationsForRepeatJob={validationsForRepeatJob}
-                                  />
-                                )}
-                              </Container>
-                            </Grid>
-                          </Grid>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              flexDirection: "row",
-                              pt: 2,
-                            }}
-                          >
-                            <Button
-                              color="info"
-                              disabled={activeStep === 0}
-                              onClick={handleBack}
-                              sx={{ mr: 1 }}
-                            >
-                              Back
-                            </Button>
-                            <Box sx={{ flex: "1 1 auto" }} />
-                            {/* button for saving the job */}
-
-                            <Tooltip
-                              placement="left-end"
-                              title={
-                                isRepeatChecked &&
-                                Number(repeatInterval) === 0 &&
-                                Number(repeatMinute) === 0 &&
-                                Number(repeatHour) === 0
-                                  ? "Please enter repeat interval"
-                                  : "Save Job"
+                          {
+                            <>
+                              {
+                                <Typography sx={{ color: "white" }}>
+                                  2
+                                </Typography>
                               }
-                            >
-                              <Button
-                                variant="contained"
-                                color="success"
-                                onClick={handleSave}
-                                endIcon={<SaveIcon />}
-                                disabled={
-                                  //disabled when all the repeat intervals are in 0 state i.e no interval is given
-                                  isSaveDisabled ||
-                                  (isRepeatChecked &&
-                                    Number(repeatInterval) === 0 &&
-                                    Number(repeatMinute) === 0 &&
-                                    Number(repeatHour) === 0)
-                                }
-                              >
-                                Save
-                              </Button>
-                            </Tooltip>
-                            {/* {isSaveDisabled && <CircularProgress />} */}
-                            {/* showing progress while the data is posted */}
-                            {isSaveDisabled && (
-                              <RotatingLines
-                                visible={true}
-                                height="25"
-                                width="25"
-                                strokeWidth="5"
-                              />
-                            )}
-                          </Box>
-                        </React.Fragment>
-                      )}
-                    </AnimatePresence>
-                  </Box>
+                            </>
+                          }
+                        </Avatar>
+                      }
+                      label="Activity Details"
+                    />
+                  </div>
+                )}
+                <div style={{ width: isMobile ? "92vw" : "" }}>
+                  <ActivityDetails
+                    currentActivityDetailsObject={currentActivityDetailsObject} //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
+                    task={task}
+                    setCurrentActivityDetailsObject={
+                      setCurrentActivityDetailsObject
+                    }
+                    // selectedOption={selectedOption}
+                    currentAssetForSelectedTask={currentAssetForSelectedTask}
+                    userEditedActivityDetails={userEditedActivityDetails}
+                    setUserEditedActivityDetails={setUserEditedActivityDetails}
+                    approverList={activityApproverList}
+                    setApproverList={setActivityApproverList}
+                    performerList={performerList}
+                    setPerformerList={setPerformerList}
+                    fromdate={fromdate}
+                    todate={todate}
+                    toggleChecked={toggleChecked}
+                    userGroupMap={userGroupMap}
+                    allUsersData={allUsersData}
+                    copytoallperformer={copytoallperformer}
+                    setCopytoallperformer={setCopytoallperformer}
+                    validationForActivityDetails={validationForActivityDetails}
+                    setSeverityText={setSeverityText}
+                    setSeverityType={setSeverityType}
+                    setSnackbarOpen={setSnackbarOpen}
+                    severityText={severityText}
+                    severityType={severityType}
+                    snackbarOpen={snackbarOpen}
+                    setIsLoading={setIsLoading}
+                    departmentMap={departmentMap}
+                    allGroupedUsersData={allGroupedUsersData}
+                    weekdays={weekdays}
+                    currentTotalActivityDuration={currentTotalActivityDuration}
+                  />
+                </div>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "row",
+                    pt: 2,
+                  }}
+                >
+                  {/* Button for going tot the previous step */}
+                  <Button
+                    color="info"
+                    disabled={activeStep === 0}
+                    onClick={handleBack}
+                    sx={{ mr: 1 }}
+                  >
+                    Back
+                  </Button>
+                  <Box sx={{ flex: "1 1 auto" }} />
+
+                  {/* Button for going to nextStep */}
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleNext}
+                  >
+                    {activeStep === steps.length - 1 ? "Finish" : "Next"}
+                  </Button>
+                </Box>
+              </React.Fragment>
+            </motion.div>
+          )}
+          {activeStep === 2 && (
+            <React.Fragment>
+              {isMobile && (
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  <Chip
+                    size="small"
+                    icon={
+                      <Avatar
+                        sx={{ bgcolor: "primary.main", width: 20, height: 20 }}
+                      >
+                        {
+                          <>
+                            {<Typography sx={{ color: "white" }}>3</Typography>}
+                          </>
+                        }
+                      </Avatar>
+                    }
+                    label="Repeat Jobs"
+                  />
+                </div>
+              )}
+              <Grid container>
+                <Grid item xs={12}>
+                  <Container maxWidth="md">
+                    <Grid item xs={12}>
+                      <Typography sx={{ mt: 2, mb: 1 }}>Repeat?</Typography>
+                      <Checkbox
+                        title="Repeat ?"
+                        value={isRepeatChecked}
+                        checked={isRepeatChecked}
+                        onChange={(e) => {
+                          setIsRepeatChecked(!isRepeatChecked);
+                          // if(isRepeatChecked)
+                          // {
+                          //   setIsSaveDisabled(false)
+                          // }
+                        }}
+                      />
+                    </Grid>
+                    {/* if isRepeatChecked is true then the RepeatJob jsx will be rendered */}
+                    {isRepeatChecked && (
+                      <RepeatJob
+                        fromdate={fromdate}
+                        repeatJobDate={repeatJobDate}
+                        setRepeatJobDate={setRepeatJobDate}
+                        repeatInterval={repeatInterval}
+                        setRepeatInterval={setRepeatInterval}
+                        repeatHour={repeatHour}
+                        setRepeatHour={setRepeatHour}
+                        repeatMinute={repeatMinute}
+                        setRepeatMinute={setRepeatMinute}
+                        currentTotalActivityDuration={
+                          currentTotalActivityDuration
+                        }
+                        weekdays={weekdays}
+                        // validationsForRepeatJob={validationsForRepeatJob}
+                      />
+                    )}
+                  </Container>
+                </Grid>
+              </Grid>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "row",
+                  pt: 2,
+                }}
+              >
+                <Button
+                  color="info"
+                  disabled={activeStep === 0}
+                  onClick={handleBack}
+                  sx={{ mr: 1 }}
+                >
+                  Back
+                </Button>
+                <Box sx={{ flex: "1 1 auto" }} />
+                {/* button for saving the job */}
+
+                <Tooltip
+                  placement="left-end"
+                  title={
+                    isRepeatChecked &&
+                    Number(repeatInterval) === 0 &&
+                    Number(repeatMinute) === 0 &&
+                    Number(repeatHour) === 0
+                      ? "Please enter repeat interval"
+                      : "Save Job"
+                  }
+                >
+                  <Button
+                    variant="contained"
+                    color="success"
+                    onClick={handleSave}
+                    endIcon={<SaveIcon />}
+                    disabled={
+                      //disabled when all the repeat intervals are in 0 state i.e no interval is given
+                      isSaveDisabled ||
+                      (isRepeatChecked &&
+                        Number(repeatInterval) === 0 &&
+                        Number(repeatMinute) === 0 &&
+                        Number(repeatHour) === 0)
+                    }
+                  >
+                    Save
+                  </Button>
+                </Tooltip>
+                {/* {isSaveDisabled && <CircularProgress />} */}
+                {/* showing progress while the data is posted */}
+                {isSaveDisabled && (
+                  <RotatingLines
+                    visible={true}
+                    height="25"
+                    width="25"
+                    strokeWidth="5"
+                  />
+                )}
+              </Box>
+            </React.Fragment>
+          )}
+          {/* </AnimatePresence> */}
+          {/* </Box>
                 </DialogContent>
               </Box>
             </Box>
-          </motion.div>
+          </motion.div> */}
           {/* </AnimatePresence> */}
-        </Modal>
+        </Dialog>
 
         {/* This is the modal when the user clicks on any calendar event or listItem click */}
-        <Modal
+        {/* <Modal
           open={eventModalClick}
           // onClose={(event, reason) => handleEventDialogClose(event, reason)}
           aria-labelledby="modal-title"
@@ -2819,22 +3017,22 @@ const JobAssign = () => {
           disableEscapeKeyDown
           disableScrollLock
           sx={{ zIndex: 500 }}
-        >
-          <Box sx={style}>
+        > */}
+        {/* <Box sx={style}>
             <Box
               maxWidth="xl"
               sx={{
                 //   display: "flex",
                 //   justifyContent: "space-between",
-                maxHeight:isMobile?"70vh":"500px",
+                maxHeight: isMobile ? "70vh" : "500px",
                 width: isMobile ? "95vw" : "60rem",
                 overflow: "auto",
                 p: 0,
                 marginTop: "80px",
                 //background:"red"
               }}
-            >
-              {/* <DialogTitle
+            > */}
+        {/* <DialogTitle
                 sx={{
                   margin: "0.2rem 0 0 0",
                   p: 2,
@@ -2859,42 +3057,218 @@ const JobAssign = () => {
                   <CloseIcon />
                 </IconButton>
               </DialogTitle> */}
-              <DialogContent sx={{ padding: 0 }} dividers>
+        {/* <DialogContent sx={{ padding: 0 }} dividers>
                 <Box sx={{ width: "100%" }}>
                   <React.Fragment>
                     <Grid container>
                       <Grid item xs={12}>
-                        <Container maxWidth="md">
-                          {/* This is the EventModal jsx */}
-                          <EventModal
-                            eventJobDetails={eventJobDetails}
-                            setEventJobDetails={setEventJobDetails}
-                            approverList={activityApproverList}
-                            setApproverList={setActivityApproverList}
-                            tagList={tagList}
-                            setTagList={setTagList}
-                            priorityList={priorityList}
-                            allUsersData={allUsersData}
-                            setAllUsersData={setAllUsersData}
-                            setEventModalClick={setEventModalClick}
-                            setSnackbarOpen={setSnackbarOpen}
-                            setSeverityText={setSeverityText}
-                            setSeverityType={setSeverityType}
-                            refreshData={refreshData}
-                            setRefreshData={setRefreshData}
-                            weekdays={weekdays}
-                            setWeekdays={setWeekdays}
-                            setIsSaveDisabled={setIsSaveDisabled}
-                          />
-                        </Container>
-                      </Grid>
-                    </Grid>
-                  </React.Fragment>
-                </Box>
-              </DialogContent>
-            </Box>
-          </Box>
-        </Modal>
+                        <Container maxWidth="md"> */}
+        {/* This is the EventModal jsx */}
+        <Dialog
+          visible={eventModalClick}
+          maximizable
+          style={{
+            maxHeight: isMobile ? "78vh" : "",
+            width: isMobile ? "95vw" : "60vw",
+          }}
+          onHide={() => {
+            if (!eventModalClick) return;
+            setEventModalClick(false);
+          }}
+          header={
+            <div style={{ display: "flex" }}>
+              {" "}
+              {eventModalClick && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center", // Ensures both elements are vertically aligned
+                    flex: 1,
+                   // justifyContent: "space-between", // Makes sure Job Details is on the left, and the status chip is on the right
+                    marginRight: "1rem", // Space between Job Details and the buttons
+                  }}
+                >
+                  <div style={{ display: "flex" }}>
+                    <EngineeringIcon fontSize="small" />
+                    <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
+                      Job Details
+                    </div>
+                  </div>
+
+                  <div>
+                    {eventJobDetails.jobStatus &&
+                    eventJobDetails.jobStatus.toLowerCase() === "started" ? (
+                      <div style={{ marginLeft: "1rem" }}>
+                        {" "}
+                        {/* Add margin for spacing */}
+                        <Chip
+                          variant="contained"
+                          color="success"
+                          label="Job Started"
+                          size="small"
+                         
+                          icon={<PlayCircleOutlineIcon />}
+                        />
+                      </div>
+                    ) : (
+                      <div style={{ marginLeft: "1rem" }}>
+                        {" "}
+                        {/* Add margin for spacing */}
+                        <Chip
+                          variant="contained"
+                          size="small"
+                          color={
+                            eventJobDetails.jobStatus.toLowerCase() ===
+                            "rejected"
+                              ? "error"
+                              : eventJobDetails.jobStatus.toLowerCase() ===
+                                "completed"
+                              ? "success"
+                              : "info"
+                          }
+                          label={eventJobDetails.jobStatus}
+                          icon={
+                            eventJobDetails.jobStatus.toLowerCase() ===
+                            "rejected" ? (
+                              <DangerousIcon />
+                            ) : eventJobDetails.jobStatus.toLowerCase() ===
+                              "completed" ? (
+                              <CheckCircleIcon />
+                            ) : (
+                              <InfoIcon />
+                            )
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  columnGap: "1rem",
+                  justifyContent: "center",
+                 // margin: "0.7rem 0rem",
+                 marginRight: "1rem",
+                }}
+              >
+                {isLoading && (
+                  <RotatingLines
+                    visible={true}
+                    height="20"
+                    width="20"
+                    strokeWidth="5"
+                  />
+                )}
+
+                {/* <motion.div
+      whileHover={{
+        scale: 1.1,
+        boxShadow: "0px 0px 8px rgb(255, 255, 255)",
+      }}
+    > */}
+                <Button
+                  variant="contained"
+                  onClick={handleEventUpdateClick}
+                  disabled={
+                    isLoading || // The component is disabled if the data is still loading.
+                    eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
+                    (eventJobDetails.jobStatus &&
+                      eventJobDetails.jobStatus.toLowerCase() !==
+                        "not started") ||
+                    // Disabled if job status is present and not "not started".
+
+                    (eventJobDetails.weekdays === "5" &&
+                      (dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                        6 ||
+                        dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                          0)) ||
+                    // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
+
+                    (eventJobDetails.weekdays === "6" &&
+                      dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                    // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
+                  }
+                  startIcon={<PublishedWithChangesIcon />}
+                >
+                  Update
+                </Button>
+                {/* </motion.div> */}
+
+                {/* <motion.div
+      whileHover={{
+        scale: 1.1,
+        boxShadow: "0px 0px 8px rgb(255, 255, 255)",
+      }}
+    > */}
+                <Button
+                  onClick={() => {
+                    setConfirmationDialog(true);
+                  }}
+                  variant="contained"
+                  sx={{
+                    background: "red",
+                    "&:hover": {
+                      background: "darkred", // Change to the desired hover color
+                    },
+                  }}
+                  disabled={
+                    isLoading ||
+                    eventJobDetails.jobStatus === null ||
+                    (eventJobDetails.jobStatus &&
+                      eventJobDetails.jobStatus.toLowerCase() !==
+                        "not started") ||
+                    (eventJobDetails.weekdays === "5" &&
+                      (dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                        6 ||
+                        dayjs(eventJobDetails.scheduledJobStartTime).day() ===
+                          0)) ||
+                    (eventJobDetails.weekdays === "6" &&
+                      dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
+                  }
+                  startIcon={<DeleteIcon />}
+                >
+                  Delete
+                </Button>
+              </div>
+            </div>
+          }
+        >
+          <EventModal
+            eventJobDetails={eventJobDetails}
+            setEventJobDetails={setEventJobDetails}
+            approverList={activityApproverList}
+            setApproverList={setActivityApproverList}
+            tagList={tagList}
+            setTagList={setTagList}
+            priorityList={priorityList}
+            allUsersData={allUsersData}
+            setAllUsersData={setAllUsersData}
+            setEventModalClick={setEventModalClick}
+            setSnackbarOpen={setSnackbarOpen}
+            setSeverityText={setSeverityText}
+            setSeverityType={setSeverityType}
+            refreshData={refreshData}
+            setRefreshData={setRefreshData}
+            weekdays={weekdays}
+            setWeekdays={setWeekdays}
+            setIsSaveDisabled={setIsSaveDisabled}
+            confirmationDialog={confirmationDialog}
+            setConfirmationDialog={setConfirmationDialog}
+            handleEventUpdateClick={handleEventUpdateClick}
+          />
+        </Dialog>
+        {/* //                 </Container>
+        //               </Grid>
+        //             </Grid>
+        //           </React.Fragment>
+        //         </Box>
+        //       </DialogContent>
+        //     </Box>
+        //   </Box>
+        // </Modal> */}
       </>
     </Container>
   );

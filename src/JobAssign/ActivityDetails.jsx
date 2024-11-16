@@ -2,6 +2,7 @@
 import CancelIcon from '@mui/icons-material/Cancel';
 // Import CheckCircleIcon component from Material-UI icons
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { Tooltip as PrimeReactTooltip } from 'primereact/tooltip';
 // Import various components and utilities from Material-UI
 import {
   ButtonGroup,
@@ -48,7 +49,12 @@ import { Dropdown, Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 // Import custom UsersDropdown component
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 // Import utility functions from helper file
-import { createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration } from "./helper";
+import { areActivityIdsMatching, createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration } from "./helper";
+import { Skeleton } from 'primereact/skeleton';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
+import { useRef } from 'react';
+import { OverlayPanel } from 'primereact/overlaypanel';
 
 
 
@@ -97,7 +103,7 @@ const [allPerformersList,setAllperformersList]=useState([])
 const theme = useTheme();
 // Checking if the screen size is mobile based on theme breakpoints
 const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  
+const overlayPanelRef = useRef(null);
 
   
   useEffect(() => {
@@ -122,7 +128,7 @@ const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
 })
 
-setAllperformersList(fetched_performerList)
+//  setAllperformersList(fetched_performerList)
 setApproverList(fetched_approverList)//this is for activity reviewer
 // setAllDepartmentsList(departmentMap)
 // setCurrentActivityDetailsObject(currentAssetForSelectedTask.activityList)
@@ -131,15 +137,23 @@ setApproverList(fetched_approverList)//this is for activity reviewer
       currentAssetForSelectedTask &&
       currentAssetForSelectedTask.activityList
     ) {
-      if (!userEditedActivityDetails) {//* if the user has not edited the activityDetails Page then a fresh data will be populated
+
+      const changedJobStartTimestamp=checkActivityStartTimestamp(currentActivityDetailsObject,fromdate)
+      console.log('Same Time : ',changedJobStartTimestamp)
+      
+      if (!changedJobStartTimestamp) {//* if the user has  edited the start time then a fresh data will be populated
         // getAllPerformerAndApprover();
 // console.log("Fetched Activity List : ", currentAssetForSelectedTask);
         let updatedActivityList = fetchCurrentActivityList(//* fetching the activityList based on selected task
           currentAssetForSelectedTask.activityList,fromdate,weekdays
         );
+        const finalUpdatedListWithStatus= fetchStatus(updatedActivityList,fetched_performerList)//* this will get the status of each performer;
+
+        // console.log('Final Updated List With Status: ', finalUpdatedListWithStatus);
+
         // console.log("Updated Activity List : ", updatedActivityList);
         // JSON.stringify(updatedActivityList)
-        setCurrentActivityDetailsObject(updatedActivityList);
+        // setCurrentActivityDetailsObject(finalUpdatedListWithStatus);
       }
     }
     // if (toggleChecked || !toggleChecked) {
@@ -157,6 +171,142 @@ setApproverList(fetched_approverList)//this is for activity reviewer
     // }
   }, []);
 
+  const checkActivityStartTimestamp = (activityList, fromDate) => {
+    console.log('Current Activity List : ',activityList);
+    if (activityList.length === 0) {
+      console.warn("The activity list is empty.");
+      return false;
+    }
+  
+    const firstActivityStartTime = activityList[0]?.scheduledActivityStartTime;
+  
+    if (!firstActivityStartTime) {
+      console.warn("The first activity does not have a scheduled start time.");
+      return false;
+    }
+  
+    // Parse the timestamps for comparison
+    const fromDateParsed = dayjs(fromDate);
+    const startTimeParsed = dayjs(firstActivityStartTime);
+  
+    // Compare the entire timestamp
+    const isTimestampMatching = fromDateParsed.isSame(startTimeParsed);
+  
+    return isTimestampMatching;
+  };
+
+
+  const fetchStatus = async (updatedActivityList,performerList) => {
+    try {
+      const result = await getPerformerAndAssetStatus(updatedActivityList, performerList);
+      console.log("Resolved data:", result); // Update state with resolved data
+      if(result)
+      {
+       if(!areActivityIdsMatching(result, currentActivityDetailsObject))
+       {
+         setCurrentActivityDetailsObject(result);
+       }
+       else{
+        console.log("No change in Task data , Only the time is changed");
+        const updatedArray = currentActivityDetailsObject?.map((activity, index) => {
+          const updatedValues = result[index]; // Assuming result is an array of the same length
+          return {
+            ...activity, // Keep other properties from the original activity
+            assetStatusList: updatedValues.assetStatusList,
+            performerStatusList: updatedValues.performerStatusList,
+            scheduledActivityEndTime: updatedValues.scheduledActivityEndTime,
+            scheduledActivityStartTime: updatedValues.scheduledActivityStartTime,
+          };
+        });
+    
+        // Update state with the new array
+        setCurrentActivityDetailsObject(updatedArray);
+       }
+      }
+    } catch (error) {
+      console.error("Error fetching performer and asset status:", error);
+    }
+  };
+
+  const getPerformerAndAssetStatus = async (activityList,performers) => {
+    console.log('performers: ', performers);
+    const updatedActivityList = await Promise.all(
+      activityList.map(async (activity) => {
+        const { scheduledActivityStartTime, scheduledActivityEndTime,assetIDList,assetNameList } = activity;
+  
+        // Fire Promise.all to get the status of each performer
+        const performerArray = await Promise.all(
+          performers.map(async (performer) => {
+            const start = dayjs(scheduledActivityStartTime).format(
+              "YYYY-MM-DD HH:mm:ss.SSS"
+            );
+            const stop = dayjs(scheduledActivityEndTime).format(
+              "YYYY-MM-DD HH:mm:ss.SSS"
+            );
+            const performerStatus = await getPerformerAvailability(
+             
+              start,
+              stop, performer.userID,
+            );
+           
+            return{
+              userName: performer.userName,
+              userID: performer.userID,
+              status: performerStatus.length > 0 ? false : true,
+              performerUnavailablity:performerStatus,
+          };
+          })
+        );
+
+
+        const assetArray = await Promise.all(
+          assetIDList.map(async (asset,index) => {
+            const start = dayjs(scheduledActivityStartTime).format(
+              "YYYY-MM-DD HH:mm:ss.SSS"
+            );
+            const stop = dayjs(scheduledActivityEndTime).format(
+              "YYYY-MM-DD HH:mm:ss.SSS"
+            );
+            const assetStatus = await getAssetAvailability(
+              
+              start,
+              stop,asset
+            );
+          
+            return {
+              assetID: asset,
+              status: assetStatus.length > 0 ? false : true,
+              assetName: assetNameList[index],
+              assetUnavailablity:assetStatus
+            }
+  
+          
+          })
+        );
+
+
+  
+        // Update the activity with the new performerStatusList and assetStatusList
+        activity.performerStatusList = performerArray;
+        activity.assetStatusList = assetArray; // Set as required or implement your logic here
+        return activity;
+      })
+    );
+  
+    return updatedActivityList;
+  };
+  
+
+
+
+
+
+
+
+
+
+
+
 /**
  * This function is called when the user changes the performer dropdown value in the Activity Details table.
  * It will update the currentActivityDetailsObject state with the new performer value and check the availability of the performer for the given date and time.
@@ -168,7 +318,7 @@ setApproverList(fetched_approverList)//this is for activity reviewer
  */
 
   const handlePerformerChange = async (event, row, index) => {
-    setIsLoading(true)
+    // setIsLoading(true)
 // console.log("handlePerformerChange() called ");
 // console.log("Current Selected StartDate : ", fromdate);
 // console.log('Current row Details : ',row)
@@ -196,33 +346,33 @@ setApproverList(fetched_approverList)//this is for activity reviewer
     );
 // console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
     //The performer availability is based on its user id
-    let currentPerformerUserId = event.target.value; 
+    // let currentPerformerUserId = event.target.value; 
     // fetching the data whether the performer is available or not for a given start and stop
-    let performerAvailabilityList = await getPerformerAvailability(
-      start,
-      stop,
-      currentPerformerUserId
-    ); //The performer availability for the given time is getting checked
+    // let performerAvailabilityList = await getPerformerAvailability(
+    //   start,
+    //   stop,
+    //   currentPerformerUserId
+    // ); //The performer availability for the given time is getting checked
 // console.log("Fetched Performer List : ", performerAvailabilityList);
-    if (performerAvailabilityList) {
-      updatedObject.performerAvlReasons=performerAvailabilityList
-      if (performerAvailabilityList.length > 0) {//* A List of reasons is returned here for which the user is unavailable
-        updatedObject.available = false;//* hence false is injecting here when the list size is greater than 0
-      }
-      else
-      {
-        updatedObject.available = true;//* otherwise user is available
-      }
-    }
-    else
-    {
-      updatedObject.available = false;//* if no response is achieved then performer is unavailable by default
-    }
+    // if (performerAvailabilityList) {
+    //   updatedObject.performerAvlReasons=performerAvailabilityList
+    //   if (performerAvailabilityList.length > 0) {//* A List of reasons is returned here for which the user is unavailable
+    //     updatedObject.available = false;//* hence false is injecting here when the list size is greater than 0
+    //   }
+    //   else
+    //   {
+    //     updatedObject.available = true;//* otherwise user is available
+    //   }
+    // }
+    // else
+    // {
+    //   updatedObject.available = false;//* if no response is achieved then performer is unavailable by default
+    // }
 
     updatedList[index] = updatedObject;//updating the index for which the user selected the performer
     setCurrentActivityDetailsObject(updatedList);
-    setUserEditedActivityDetails(true);
-    setIsLoading(false)
+    // setUserEditedActivityDetails(true);
+    // setIsLoading(false)
   };
 
 /**
@@ -251,7 +401,7 @@ const handleApproverChange= (event, row, index) => {
  * @param {Object} row - The row of the activity details table for which the asset is being changed.
  * @param {Number} index - The index of the row in the currentActivityDetailsObject state.
  */
-const handleAssetChange = async(event, row, index) => {
+const handleAssetChange = (event, row, index) => {
   setIsLoading(true)
   const updatedList = [...currentActivityDetailsObject];
   const updatedObject = { ...updatedList[index] };
@@ -275,35 +425,35 @@ const handleAssetChange = async(event, row, index) => {
   );
 // console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
 // console.log('Current Asset Id : ',assetId)
-  if (assetId) {
-    const assetAvailableReasons = await getAssetAvailability(//* whether the asset is available for the given time is getting checked here
-      start,
-      stop,
-      assetId
-    );
+  // if (assetId) {
+  //   const assetAvailableReasons = await getAssetAvailability(//* whether the asset is available for the given time is getting checked here
+  //     start,
+  //     stop,
+  //     assetId
+  //   );
 
-    // console.log(
-    //   "Fetched Asset Availability reasons List : ",
-    //   assetAvailableReasons
-    // );
-    if (assetAvailableReasons) {
-      updatedObject.assetAvlReasons = assetAvailableReasons;
-      if (assetAvailableReasons.length > 0) {// a list of reasons is returned here for which the asset is unavailable
-        updatedObject.assetAvailable = false;//* if list size >1 then there are reasons for asset unavialability
-      } else {
-        updatedObject.assetAvailable = true;
-      }
-    }
-    else
-    {
-      updatedObject.assetAvailable = false;// by default false if response is not achieved
-    }
-  }
+  //   // console.log(
+  //   //   "Fetched Asset Availability reasons List : ",
+  //   //   assetAvailableReasons
+  //   // );
+  //   if (assetAvailableReasons) {
+  //     updatedObject.assetAvlReasons = assetAvailableReasons;
+  //     if (assetAvailableReasons.length > 0) {// a list of reasons is returned here for which the asset is unavailable
+  //       updatedObject.assetAvailable = false;//* if list size >1 then there are reasons for asset unavialability
+  //     } else {
+  //       updatedObject.assetAvailable = true;
+  //     }
+  //   }
+  //   else
+  //   {
+  //     updatedObject.assetAvailable = false;// by default false if response is not achieved
+  //   }
+  // }
   updatedList[index] = updatedObject;
   setCurrentActivityDetailsObject(updatedList);
 // console.log("Current updated List : ",updatedList)
 // console.log("Current Asset name list : ",row.assetNameList)
-  setUserEditedActivityDetails(true);
+  // setUserEditedActivityDetails(true);
   setIsLoading(false)
 };
 
@@ -614,7 +764,7 @@ const handleFilterChange=(row,index,radioValue)=>
           </Tooltip>
         </div> */}
       </div>
-
+{ currentActivityDetailsObject?.length>0 ?
       <TableContainer component={Paper} className="dataTableStyle" sx={{ mt: 2 }}>
         <Table sx={{ minWidth: 700 }} aria-label="customized table">
           <TableHead>
@@ -622,23 +772,23 @@ const handleFilterChange=(row,index,radioValue)=>
             <TableRow>
               <StyledTableCell align="center">Sequence</StyledTableCell>
               <StyledTableCell align="center">Activity Name</StyledTableCell>
-              <StyledTableCell align="center">User Available</StyledTableCell>
+              {/* <StyledTableCell align="center">User Available</StyledTableCell> */}
               <StyledTableCell align="center">Performer Type</StyledTableCell>
               <StyledTableCell align="center">Performer</StyledTableCell>
-              <StyledTableCell align="center">Apporover</StyledTableCell>
+              <StyledTableCell align="center">Approver</StyledTableCell>
               {/* {selectedOption === "UserGroup" ? (
                 <StyledTableCell align="center">User Group</StyledTableCell>
               ) : null}
               {selectedOption === "Department" ? (
                 <StyledTableCell align="center">Department</StyledTableCell>
               ) : null} */}
-              <StyledTableCell align="center">Asset Available</StyledTableCell>
+              {/* <StyledTableCell align="center">Asset Available</StyledTableCell> */}
               <StyledTableCell align="center">Select Asset</StyledTableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {/* iterating currentActivityDetailsObject to populate the subsequent data  */}
-            {currentActivityDetailsObject.map((row, index) => (
+            {currentActivityDetailsObject?.map((row, index) => (
               <StyledTableRow
                 key={index + 1}
                 //   {row.cellId}
@@ -670,53 +820,7 @@ const handleFilterChange=(row,index,radioValue)=>
                 <StyledTableCell align="center">
                   {row.activityName}
                 </StyledTableCell>
-                <StyledTableCell align="center">
-                  {row.filterSelection === "individuals" &&
-                  row.available &&
-                  row.performer.length > 0 ? (
-                    <CheckCircleIcon sx={{ color: "#10aa1d" }} />
-                  ) : row.performer?.length === 0 ? (
-                    <div>-</div>
-                  ) : (<div style={{width:"10%", cursor:"pointer"}}>
-                    <Tooltip
-   title={
-    <>
-      {row.performerAvlReasons.map((reason, index) => (//the list of reasons for which the user is unavailable will be shown here
-        
-        <div key={index}>
-          <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={"Performer busy 🡇"} />
-          <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId || ''}`} />
-          <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId || ''}`} />
-          {reason.assetId && (
-            <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId || ''}`} />
-          )}
-          <Chip
-            color="info"
-            sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-            label={`Start: ${formatDatetime( dayjs(reason.scheduleStart)) || ''}`}
-          />
-          <Chip
-            color="info"
-            sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-            label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop)) || ''}`}
-          />
-        </div>
-      ))}
-    </>
-  }
->
-                      <CancelIcon sx={{ color: "red" }} />
-                    </Tooltip>
-                  </div>
-                  
-                  )}
-
-                  {/* {
-                      row.filterSelection!=='individuals'&&row.groupOrDeptName?.length>0&& (
-                        <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                      )
-                  } */}
-                </StyledTableCell>
+                
                 <StyledTableCell align="center">
                   
                 <ButtonGroup
@@ -796,11 +900,12 @@ const handleFilterChange=(row,index,radioValue)=>
                     //   // disabled={!toggleChecked}
                     // />
                      <Dropdown
-                  options={allPerformersList}
+                  options={row.performerStatusList}
                   value={row.performer}
                   onChange={(event) => {
                     handlePerformerChange(event, row, index);
                   }}
+                  
                   
                    //className="w-full"
                    style={{maxWidth: isMobile?"160px":"250px" }}
@@ -817,29 +922,125 @@ const handleFilterChange=(row,index,radioValue)=>
                   // }}
                   // disabled={booleanSelfApproved}
                   itemTemplate={(option) => (
+                    <div style={{ display: "flex", alignItems: "center",justifyContent:"center" }}
+                    onMouseEnter={() => overlayPanelRef.current?.hide()}
+                    >
                     <div>
-                      <span style={{ fontWeight: "bold" }}>
+                      {row.filterSelection === "individuals" &&
+                      option.status ? (
+                        <CheckCircleIcon fontSize='small' sx={{ color: "#10aa1d",paddingRight:"5px" }} />
+                      ) : (
+                        <div style={{ width: "10%", cursor: "pointer" }}>
+                        {/* Cancel Icon to trigger OverlayPanel */}
+                        <CancelIcon
+                          fontSize="small"
+                          sx={{ color: "red", paddingRight: "5px" }}
+                          onMouseEnter={(e) => overlayPanelRef.current.show(e)}
+        // onMouseLeave={() => overlayPanelRef.current.hide()}
+                        />
+                  
+                        {/* OverlayPanel Popup */}
+                        <OverlayPanel ref={overlayPanelRef} style={{ width: "300px",overflow:"auto",maxHeight:"70vh" }}>
+                          <div>
+                            {option.performerUnavailablity?.map((reason, index) => (
+                              <div key={index} style={{ marginBottom: "10px" }}>
+                                {/* Unavailable Reason */}
+                               {index=== 0 && <Chip
+                  label={
+                    option.userName +
+                    " ( " +
+                    option.userID +
+                    " )"
+                  }
+                  // variant=""
+                  color="error"
+                  size="small"
+                  style={{ marginBottom: 10 }}
+                />
+                         }         <Chip
+                                 variant="outlined"
+                  color="error"
+                                  sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
+                                  label="Performer busy 🡇"
+                                />
+                                {/* Job Details */}
+                                {reason.jobId && (
+                                  <Chip
+                                    color="info"
+                                    sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
+                                    label={`Job ID: ${reason.jobId}`}
+                                  />
+                                )}
+                                {reason.actId && (
+                                  <Chip
+                                    color="info"
+                                    sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
+                                    label={`Activity ID: ${reason.actId}`}
+                                  />
+                                )}
+                                {reason.assetId && (
+                                  <Chip
+                                    color="info"
+                                    sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
+                                    label={`Asset ID: ${reason.assetId}`}
+                                  />
+                                )}
+                                {/* Schedule Details */}
+                                <Chip
+                                  color="info"
+                                  sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
+                                  label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`}
+                                />
+                                <Chip
+                                  color="info"
+                                  sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
+                                  label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </OverlayPanel>
+                      </div>
+                        
+                      )}
+                     
+                    </div>
+                    <div style={{ fontWeight: "bold" }}>
                         {option.userName}
-                      </span>
-                      {isMobile?"":<span>
+                      </div>
+                      {isMobile?"":<div>
                       {"( " + option.userID + " )"}
-                      </span>}
+                      </div>}
                     </div>
                   )}
+                  
+
+
+
                   valueTemplate={(option) =>
                     option ? (
-                      <div className="flex align-items-center">
-                        <span style={{ fontWeight: "bold" }}>
-                          {option.userName}
-                        </span>
-                        {isMobile?"":<span>
-                      {"( " + option.userID + " )"}
-                      </span>}
+                      <div style={{ display: "flex", alignItems: "center" }}>
+                        {/* Check if a performer with the given userID has a 'status' */}
+                        {option.status ? (
+                          <CheckCircleIcon fontSize='small'   sx={{ color: "#10aa1d",paddingRight:"5px" }} />
+                        ) : (
+                          <CancelIcon fontSize='small'  sx={{ color: "red" ,paddingRight:"5px" }} />
+                        )}
+                        {/* Display user details */}
+                        <div className="flex align-items-center">
+                          <span style={{ fontWeight: "bold" }}>{option.userName}</span>
+                          {!isMobile && (
+                            <span style={{ marginLeft: "5px" }}>
+                              {"( " + option.userID + " )"}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <span>Select Performer</span> // Display when no option is selected
                     )
                   }
+                  
                   optionLabel="userName"
                   filter
                   // optionLabel={"userName"}
@@ -1049,69 +1250,8 @@ const handleFilterChange=(row,index,radioValue)=>
                   </div>
                 </StyledTableCell>
 
-                {/* {selectedOption === "UserGroup" ? (
-                <StyledTableCell align="center">
-                  <Switch
-                    checked={checked}
-                    onChange={(event) => setChecked(event.target.checked)}
-                    inputProps={{ "aria-label": "controlled" }}
-                  />
-                </StyledTableCell>
-              ) : null} */}
-                {/* {selectedOption === "Department" ? (
-                <StyledTableCell align="center">
-                  <Switch
-                    checked={checked}
-                    onChange={(event) => setChecked(event.target.checked)}
-                    inputProps={{ "aria-label": "controlled" }}
-                  />
-                </StyledTableCell>
-              ) : null} */}
-                <StyledTableCell align="center">
-                  {/* {(row.assetAvailable && (
-                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  )) || <CancelIcon sx={{ color: "red" }} />} */}
-
-                  {/* rendering the icons based on whether the asset is available or not  */}
-                  {row.assetAvailable &&
-                  row.assetName &&
-                  row.assetName.length > 0 ? (
-                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  ) : row.assetName.length === 0 ? (
-                    <div>-</div>
-                  ) : (
-                    // Asset Unavailable reasons will  be populated here
-                    <Tooltip
-                    title={
-                     <>
-                       {row?.assetAvlReasons?.map((reason, index) => (
-                         
-                         <div key={index}>
-                           <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={"Performer busy 🡇"} />
-                           <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason?.jobId || ''}`} />
-                           <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason?.actId || ''}`} />
-                           {reason.assetId && (
-                             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason?.assetId || ''}`} />
-                           )}
-                           <Chip
-                             color="info"
-                             sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-                             label={`Start: ${formatDatetime(dayjs(reason?.scheduleStart)) || ''}`}
-                           />
-                           <Chip
-                             color="info"
-                             sx={{ fontWeight: "bold", fontSize: ".7rem" }}
-                             label={`Stop: ${formatDatetime(dayjs(reason?.scheduleStop)) || ''}`}
-                           />
-                         </div>
-                       ))}
-                     </>
-                   }
-                 >
-                    <CancelIcon sx={{ color: "red" }} />
-                    </Tooltip>
-                  )}
-                </StyledTableCell>
+             
+         
                 <StyledTableCell align="center">
                   {/* <FormControl
                     fullWidth
@@ -1149,8 +1289,123 @@ const handleFilterChange=(row,index,radioValue)=>
                   {/* Asset selection */}
                   <PrimeReactDropdown
           className="w-full"  value={row.assetName}  onChange={(event) => handleAssetChange(event, row, index)}
-            placeholder="Select Asset" filter options={row.assetNameList} 
+            placeholder="Select Asset" filter options={row.assetStatusList} 
             invalid={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
+            optionLabel="assetName"
+            optionValue="assetID"
+            itemTemplate={(option) => (
+              <div style={{ display: "flex", alignItems: "center" }}
+              onMouseEnter={() => overlayPanelRef.current?.hide()}
+              >
+                <div>
+                  {/* Check if the asset is available (status is true) */}
+                  {option.status ? (
+                    <CheckCircleIcon fontSize="small" sx={{ color: "#10aa1d", paddingRight: "5px" }} />
+                  ) : (
+                    // If not available, display the tooltip with the reasons
+                    // <Tooltip
+                    //   title={
+                    //     <>
+                    //       {option.assetUnavailablity?.map((reason, index) => (
+                    //         <div key={index}>
+                    //           <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label="Performer busy 🡇" />
+                    //           {reason.jobId && (
+                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId}`} />
+                    //           )}
+                    //           {reason.actId && (
+                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId}`} />
+                    //           )}
+                    //           {reason.assetId && (
+                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId}`} />
+                    //           )}
+                    //           {reason.scheduleStart && (
+                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`} />
+                    //           )}
+                    //           {reason.scheduleStop && (
+                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`} />
+                    //           )}
+                    //         </div>
+                    //       ))}
+                    //     </>
+                    //   }
+                    // >
+                    <div style={{ width: "10%", cursor: "pointer" }}>
+                    <CancelIcon
+                    fontSize="small"
+                    sx={{ color: "red", paddingRight: "5px" }}  
+                    onMouseEnter={(e) => overlayPanelRef.current?.show(e)}
+  // onMouseLeave={() => overlayPanelRef.current.hide()}
+                  />
+
+                  <OverlayPanel ref={overlayPanelRef} style={{ width: "300px",overflow:"auto",maxHeight:"70vh" }}>
+                  <>
+                                {/* Unavailable Reason */}
+                                {index=== 0 && <Chip
+                  label={
+                    option.assetName +
+                    " ( " +
+                    option.assetID +
+                    " )"
+                  }
+                  // variant=""
+                  color="error"
+                  size="small"
+                  style={{ marginBottom: 10 }}
+                />
+                         }    
+
+                          {option.assetUnavailablity?.map((reason, index) => (
+                            <div key={index}>
+                              <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label="Performer busy 🡇" variant='outlined'/>
+                              {reason.jobId && (
+                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId}`} />
+                              )}
+                              {reason.actId && (
+                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId}`} />
+                              )}
+                              {reason.assetId && (
+                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId}`} />
+                              )}
+                              {reason.scheduleStart && (
+                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`} />
+                              )}
+                              {reason.scheduleStop && (
+                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`} />
+                              )}
+                            </div>
+                          ))}
+                        </>
+                  </OverlayPanel>
+                  </div>
+
+                    // </Tooltip>
+                  )}
+                </div>
+                {/* Display asset name */}
+                <span style={{ fontWeight: "bold" }}>{option.assetName}</span>
+              </div>
+            )}
+
+            valueTemplate={(option) =>
+              option ? (
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  {/* Check if a performer with the given userID has a 'status' */}
+                  {option.status ? (
+                    <CheckCircleIcon fontSize='small'   sx={{ color: "#10aa1d",paddingRight:"5px" }} />
+                  ) : (
+                    <CancelIcon fontSize='small'  sx={{ color: "red" ,paddingRight:"5px" }} />
+                  )}
+                  {/* Display user details */}
+                  <div className="flex align-items-center">
+                    <span style={{ fontWeight: "bold" }}>{option.assetName}</span>
+                    
+                  </div>
+                </div>
+              ) : (
+                <span>Select Asset</span> // Display when no option is selected
+              )
+            }
+            
             disabled={row.assetIDList.length===0}
           />
                 </StyledTableCell>
@@ -1158,7 +1413,14 @@ const handleFilterChange=(row,index,radioValue)=>
             ))}
           </TableBody>
         </Table>
-      </TableContainer>
+      </TableContainer>:<div>
+      <DataTable value={[...Array(5)]} className="p-datatable-striped">
+    <Column field="code" style={{ width: '25%' }} body={<Skeleton />}></Column>
+    <Column field="name"  style={{ width: '25%' }} body={<Skeleton />}></Column>
+    <Column field="category"  style={{ width: '25%' }} body={<Skeleton />}></Column>
+    <Column field="quantity"  style={{ width: '25%' }} body={<Skeleton />}></Column>
+</DataTable>
+        </div>}
     </>
   );
 };

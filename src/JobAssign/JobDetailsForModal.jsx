@@ -33,6 +33,7 @@ import { getAllGroupId } from "./JobAssignAPI";
 
 
 
+
 //*The function  which will be finally returned
 const JobDetailForModal = ({
   assetGroup,
@@ -483,8 +484,8 @@ const JobDetailForModal = ({
     //   setFromDate(dayjs());
     //   return;
     // }
-    setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities time will change
-    setUserEditedActivityDetails(false);
+    // setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities time will change
+    // setUserEditedActivityDetails(false);
     setFromDate(newValue);
     // if (toggleChecked) {
     //   performerReset();
@@ -507,7 +508,7 @@ const JobDetailForModal = ({
         <Typography>Your details</Typography>
       </Grid> */}
 
-        <Grid item xs={12}>
+        <Grid item xs={12} >
           {/* <FormControl required fullWidth>
             <InputLabel id="demo-simple-select-required-label">
               Asset Group
