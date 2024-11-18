@@ -959,6 +959,8 @@ const JobPerformer = () => {
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
                                   expectedUpcomingActivities={upcomingDetails}
+                                  
+                                  allJobDetailsForTenant={allJobsForTenant}
                                 />
                               </TabPanel>
                               {/* tab panel of pending activities */}
@@ -1020,8 +1022,6 @@ const JobPerformer = () => {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
-                                  expectedUpcomingActivities={upcomingDetails}
-                                  allJobDetailsForTenant={allJobsForTenant}
                                 />
                               </TabPanel>
                             </TabContext>

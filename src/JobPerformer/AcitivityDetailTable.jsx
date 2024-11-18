@@ -61,7 +61,10 @@ import CustomDialog from "../components/shared/dialog/dialog.component"; // Comp
 import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt a token ID for authentication purposes
 
 // Importing job-related helper functions
-import { addJobDetailsInLocalStorage, addLocalVariablesForJob } from "./JobHelper"; // Function to add job details to local storage for persistence
+import {
+  addJobDetailsInLocalStorage,
+  addLocalVariablesForJob,
+} from "./JobHelper"; // Function to add job details to local storage for persistence
 
 // Importing API functions related to job management
 import {
@@ -81,7 +84,8 @@ export default function ActivityDetailTable({
   setUploadFileDisabled, //prop to change the rows which has disabled upload file button
   renderTrigger, //prop to hold a property which will trigger re-render of useEffect
   setRenderTrigger, //prop to change render trigger
-  allJobDetailsForTenant//prop to Fetch all job details for tenanat
+  allJobDetailsForTenant, //prop to Fetch all job details for tenanat,
+  expectedUpcomingActivities,
 }) {
   const [fileContent, setFileContent] = useState(null); //State to store file content
   const [fileUrl, setFileUrl] = useState(null); //state to store file url
@@ -94,11 +98,11 @@ export default function ActivityDetailTable({
   }); //state to hold badge value of individual, group and dept type
   const location = useLocation(); //React hook to find current location
   const [tableType, setTableType] = useState(null); //state to set table type
-  const [upcomingActivities,setUpcomingActivities]=useState(null)
+  const [upcomingActivities, setUpcomingActivities] = useState(null);
   // States to display confirmation dialog for stop button in groups
   const [openConfirmPopup, setOpenConfirmPopup] = useState(false); //state to show confirmation dialog
   const [confirmationRow, setConfirmationRow] = useState(null); //state to hold confirmation row
-  const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
+  // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
   const filteredRows = activityDetails.filter((row) => {
     if (activityDetails && activityDetails.length > 0) {
@@ -155,29 +159,34 @@ export default function ActivityDetailTable({
     // localStorage.setItem("approver", row.approver);
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId); //Function to fetch  job details based on job id
 
-    let jobInfo=addLocalVariablesForJob(jobdetails,row,version); //Function to add all neccessary details into the local storage
-    jobInfo={...jobInfo,"location": location.pathname,"groupType": row.performerType,"approver": row.approver}
-    navigate("/workflow/LogbookForm",{state:jobInfo}); //navigate to the logbook page
+    let jobInfo = addLocalVariablesForJob(jobdetails, row, version); //Function to add all neccessary details into the local storage
+    jobInfo = {
+      ...jobInfo,
+      location: location.pathname,
+      groupType: row.performerType,
+      approver: row.approver,
+    };
+    navigate("/workflow/LogbookForm", { state: jobInfo }); //navigate to the logbook page
   }
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
   }; //Function to update the filter
 
-  //Function to view upcoming activities based on click
-  const handleUpcomingInfo=(activityid,jobid)=>{
-    const foundJob=allJobDetailsForTenant.find((job)=>job.jobID===jobid)//find the required job from all jobs list
-    const foundActivity=foundJob.task.activityList.find((act)=>act.activityId===activityid)//find the required activity from the job's activity list
-    const foundActivitiesInSequence=foundJob.task.activityList.filter((act)=>act.sequence===foundActivity.sequence)//find all activities in the same sequence as the required activity
-    const checkIfAllActivitiesAreCompleted=foundActivitiesInSequence.every((act)=>act.actvityStatus==='Sent For Approval'||act.actvityStatus==='Review Started' || act.actvityStatus==='Completed')//Check if all activities in the sequence are completed or getting reviewed
-    if(checkIfAllActivitiesAreCompleted){//Then filter the activities in the upcoming sequence
-      let upcomingActivityList=foundJob.task.activityList.filter((act)=>act.sequence===foundActivity.sequence+1)
-      upcomingActivityList=[...upcomingActivityList,{...ActivitiesToPerform,}]
-      setExpectedUpcomingActivities(upcomingActivityList)
-      upcomingActivityList.forEach(obj => {
-        obj.jobName = foundJob.jobName;
-      });
-    }  
-    }
+  // //Function to view upcoming activities based on click
+  // const handleUpcomingInfo=(activityid,jobid)=>{
+  //   const foundJob=allJobDetailsForTenant.find((job)=>job.jobID===jobid)//find the required job from all jobs list
+  //   const foundActivity=foundJob.task.activityList.find((act)=>act.activityId===activityid)//find the required activity from the job's activity list
+  //   const foundActivitiesInSequence=foundJob.task.activityList.filter((act)=>act.sequence===foundActivity.sequence)//find all activities in the same sequence as the required activity
+  //   const checkIfAllActivitiesAreCompleted=foundActivitiesInSequence.every((act)=>act.actvityStatus==='Sent For Approval'||act.actvityStatus==='Review Started' || act.actvityStatus==='Completed')//Check if all activities in the sequence are completed or getting reviewed
+  //   if(checkIfAllActivitiesAreCompleted){//Then filter the activities in the upcoming sequence
+  //     let upcomingActivityList=foundJob.task.activityList.filter((act)=>act.sequence===foundActivity.sequence+1)
+  //     upcomingActivityList=[...upcomingActivityList,{...ActivitiesToPerform,}]
+  //     setExpectedUpcomingActivities(upcomingActivityList)
+  //     upcomingActivityList.forEach(obj => {
+  //       obj.jobName = foundJob.jobName;
+  //     });
+  //   }
+  //   }
   /**
    * Function called when a file is uploaded for an activity
    */
@@ -729,25 +738,25 @@ export default function ActivityDetailTable({
                   ) => (
                     <TableRow key={index}>
                       <TableCell align="center">
-                        <div style={{display:'flex',flexDirection:'row'}}>
-                        {(row.activityStatus==='Sent For Approval' || row.activityStatus==='Review Started') &&
+                        <div style={{ display: "flex", flexDirection: "row" }}>
+                          {/* {(row.activityStatus==='Sent For Approval' || row.activityStatus==='Review Started') &&
                           <Tooltip title="Expected Activities for the user" >
                             <IconButton onClick={()=>{handleUpcomingInfo(row.activityId,row.jobid)}}><VisibilityIcon style={{marginRight:'4px'}}/></IconButton>
                           </Tooltip>
 
-                        }
-                        <Tooltip title={row.jobid} placement="right">
-                          <Typography
-                            sx={{
-                              fontSize: "0.85rem",
-                              fontWeight: "600",
-                              whiteSpace: "pre-line",
-                              maxWidth: "9rem",
-                            }}
-                          >
-                            {row.jobname}
-                          </Typography>
-                        </Tooltip>
+                        } */}
+                          <Tooltip title={row.jobid} placement="right">
+                            <Typography
+                              sx={{
+                                fontSize: "0.85rem",
+                                fontWeight: "600",
+                                whiteSpace: "pre-line",
+                                maxWidth: "9rem",
+                              }}
+                            >
+                              {row.jobname}
+                            </Typography>
+                          </Tooltip>
                         </div>
                       </TableCell>
 
@@ -804,7 +813,7 @@ export default function ActivityDetailTable({
                                   "review start"
                                 ? "primary"
                                 : row.activityStatus.toLowerCase() ===
-                                  "sent for approvral"
+                                  "sent for approval"
                                 ? "success"
                                 : row.activityStatus.toLowerCase() ===
                                   "rejected"
@@ -944,7 +953,135 @@ export default function ActivityDetailTable({
                     </TableRow>
                   )
                 )}
-                
+                {/* Upcoming activities which are expected*/}
+                {expectedUpcomingActivities &&
+                  expectedUpcomingActivities.length > 0 &&
+                  expectedUpcomingActivities.map(
+                    (row, index) =>(
+                        <TableRow key={index}>
+                          <TableCell align="center">
+                            <Tooltip title={row.jobid} placement="right">
+                              <Typography
+                                sx={{
+                                  fontSize: "0.85rem",
+                                  fontWeight: "100",
+                                  color: "gray",
+                                  whiteSpace: "pre-line",
+                                  maxWidth: "9rem",
+                                }}
+                              >
+                                {row.jobname}
+                              </Typography>
+                            </Tooltip>
+                          </TableCell>
+
+                          <TableCell align="center">
+                            <div
+                              style={{ display: "flex", flexDirection: "row" }}
+                            >
+                              {/* activate the logbook only when the activity is started and logbook is not null */}
+
+                              <Tooltip title={row.logbook} placement="right">
+                                <Chip
+                                  size="small"
+                                  label={
+                                    <Typography
+                                      sx={{
+                                        fontSize: "0.85rem",
+                                        fontWeight: "80",
+                                        color: "gray",
+                                        whiteSpace: "pre-line",
+                                        maxWidth: "9rem",
+                                      }}
+                                    >
+                                      {row.activityName}
+                                    </Typography>
+                                  }
+                                />
+                              </Tooltip>
+                            </div>
+                          </TableCell>
+                          <TableCell align="center">
+                            {
+                              <>
+                                <p
+                                  style={{
+                                    margin: "0 0 4px 0",
+                                    padding: 0,
+                                    fontSize: "0.85rem",
+                                    fontWeight: "100",
+                                    color: "gray",
+                                  }}
+                                >
+                                  {/* <Typography
+                              sx={{
+                                fontSize: "0.85rem",
+                                fontWeight: "800",
+                                color:'gray',
+                                whiteSpace: "pre-line",
+                                maxWidth: "9rem",
+                              }}
+                            > */}
+                                  {row.scheduledStartTime}
+                                </p>
+                                <p
+                                  style={{
+                                    margin: "0 0 4px 0",
+                                    padding: 0,
+                                    fontSize: "0.85rem",
+                                    fontWeight: "100",
+                                    color: "gray",
+                                  }}
+                                >
+                                  {row.scheduledEndTime}
+                                </p>
+                              </>
+                            }
+                          </TableCell>
+
+                          <TableCell align="center">
+                            {
+                              // table cell to display activity status
+                              <Chip
+                                label={
+                                  <Typography
+                                    sx={{
+                                      fontSize: "0.85rem",
+                                      fontWeight: "100",
+                                      color: "gray",
+                                      whiteSpace: "pre-line",
+                                      maxWidth: "9rem",
+                                    }}
+                                  >
+                                    {row.activityStatus}
+                                  </Typography>
+                                }
+                                size="small"
+                                color={
+                                  //the color of the chip is changed based on activity status
+                                  row.activityStatus.toLowerCase() === "started"
+                                    ? "success"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "review start"
+                                    ? "primary"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "sent for approval"
+                                    ? "success"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "rejected"
+                                    ? "error"
+                                    : "default"
+                                }
+                              ></Chip>
+                            }
+                          </TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center">Upcoming...</TableCell>
+                        </TableRow>
+                      )
+                  )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -1132,7 +1269,7 @@ export default function ActivityDetailTable({
                                     "review start"
                                   ? "primary"
                                   : row.activityStatus.toLowerCase() ===
-                                    "sent for approvral"
+                                    "sent for approval"
                                   ? "success"
                                   : row.activityStatus.toLowerCase() ===
                                     "rejected"
@@ -1271,6 +1408,135 @@ export default function ActivityDetailTable({
                       </TableRow>
                     )
                 )}
+                {/* Upcoming activities which are expected*/}
+                {expectedUpcomingActivities &&
+                  expectedUpcomingActivities.length > 0 &&
+                  expectedUpcomingActivities.map(
+                    (row, index) =>(
+                        <TableRow key={index}>
+                          <TableCell align="center">
+                            <Tooltip title={row.jobid} placement="right">
+                              <Typography
+                                sx={{
+                                  fontSize: "0.85rem",
+                                  fontWeight: "100",
+                                  color: "gray",
+                                  whiteSpace: "pre-line",
+                                  maxWidth: "9rem",
+                                }}
+                              >
+                                {row.jobname}
+                              </Typography>
+                            </Tooltip>
+                          </TableCell>
+
+                          <TableCell align="center">
+                            <div
+                              style={{ display: "flex", flexDirection: "row" }}
+                            >
+                              {/* activate the logbook only when the activity is started and logbook is not null */}
+
+                              <Tooltip title={row.logbook} placement="right">
+                                <Chip
+                                  size="small"
+                                  label={
+                                    <Typography
+                                      sx={{
+                                        fontSize: "0.85rem",
+                                        fontWeight: "80",
+                                        color: "gray",
+                                        whiteSpace: "pre-line",
+                                        maxWidth: "9rem",
+                                      }}
+                                    >
+                                      {row.activityName}
+                                    </Typography>
+                                  }
+                                />
+                              </Tooltip>
+                            </div>
+                          </TableCell>
+                          <TableCell align="center">
+                            {
+                              <>
+                                <p
+                                  style={{
+                                    margin: "0 0 4px 0",
+                                    padding: 0,
+                                    fontSize: "0.85rem",
+                                    fontWeight: "100",
+                                    color: "gray",
+                                  }}
+                                >
+                                  {/* <Typography
+                              sx={{
+                                fontSize: "0.85rem",
+                                fontWeight: "800",
+                                color:'gray',
+                                whiteSpace: "pre-line",
+                                maxWidth: "9rem",
+                              }}
+                            > */}
+                                  {row.scheduledStartTime}
+                                </p>
+                                <p
+                                  style={{
+                                    margin: "0 0 4px 0",
+                                    padding: 0,
+                                    fontSize: "0.85rem",
+                                    fontWeight: "100",
+                                    color: "gray",
+                                  }}
+                                >
+                                  {row.scheduledEndTime}
+                                </p>
+                              </>
+                            }
+                          </TableCell>
+
+                          <TableCell align="center">
+                            {
+                              // table cell to display activity status
+                              <Chip
+                                label={
+                                  <Typography
+                                    sx={{
+                                      fontSize: "0.85rem",
+                                      fontWeight: "100",
+                                      color: "gray",
+                                      whiteSpace: "pre-line",
+                                      maxWidth: "9rem",
+                                    }}
+                                  >
+                                    {row.activityStatus}
+                                  </Typography>
+                                }
+                                size="small"
+                                color={
+                                  //the color of the chip is changed based on activity status
+                                  row.activityStatus.toLowerCase() === "started"
+                                    ? "success"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "review start"
+                                    ? "primary"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "sent for approval"
+                                    ? "success"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "rejected"
+                                    ? "error"
+                                    : "default"
+                                }
+                              ></Chip>
+                            }
+                          </TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center">Upcoming...</TableCell>
+                        </TableRow>
+                      )
+                  )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -1455,7 +1721,7 @@ export default function ActivityDetailTable({
                                     "review start"
                                   ? "primary"
                                   : row.activityStatus.toLowerCase() ===
-                                    "sent for approvral"
+                                    "sent for approval"
                                   ? "success"
                                   : row.activityStatus.toLowerCase() ===
                                     "rejected"
@@ -1593,6 +1859,135 @@ export default function ActivityDetailTable({
                       </TableRow>
                     )
                 )}
+                {/* Upcoming activities which are expected*/}
+                {expectedUpcomingActivities &&
+                  expectedUpcomingActivities.length > 0 &&
+                  expectedUpcomingActivities.map(
+                    (row, index) =>(
+                        <TableRow key={index}>
+                          <TableCell align="center">
+                            <Tooltip title={row.jobid} placement="right">
+                              <Typography
+                                sx={{
+                                  fontSize: "0.85rem",
+                                  fontWeight: "100",
+                                  color: "gray",
+                                  whiteSpace: "pre-line",
+                                  maxWidth: "9rem",
+                                }}
+                              >
+                                {row.jobname}
+                              </Typography>
+                            </Tooltip>
+                          </TableCell>
+
+                          <TableCell align="center">
+                            <div
+                              style={{ display: "flex", flexDirection: "row" }}
+                            >
+                              {/* activate the logbook only when the activity is started and logbook is not null */}
+
+                              <Tooltip title={row.logbook} placement="right">
+                                <Chip
+                                  size="small"
+                                  label={
+                                    <Typography
+                                      sx={{
+                                        fontSize: "0.85rem",
+                                        fontWeight: "80",
+                                        color: "gray",
+                                        whiteSpace: "pre-line",
+                                        maxWidth: "9rem",
+                                      }}
+                                    >
+                                      {row.activityName}
+                                    </Typography>
+                                  }
+                                />
+                              </Tooltip>
+                            </div>
+                          </TableCell>
+                          <TableCell align="center">
+                            {
+                              <>
+                                <p
+                                  style={{
+                                    margin: "0 0 4px 0",
+                                    padding: 0,
+                                    fontSize: "0.85rem",
+                                    fontWeight: "100",
+                                    color: "gray",
+                                  }}
+                                >
+                                  {/* <Typography
+                              sx={{
+                                fontSize: "0.85rem",
+                                fontWeight: "800",
+                                color:'gray',
+                                whiteSpace: "pre-line",
+                                maxWidth: "9rem",
+                              }}
+                            > */}
+                                  {row.scheduledStartTime}
+                                </p>
+                                <p
+                                  style={{
+                                    margin: "0 0 4px 0",
+                                    padding: 0,
+                                    fontSize: "0.85rem",
+                                    fontWeight: "100",
+                                    color: "gray",
+                                  }}
+                                >
+                                  {row.scheduledEndTime}
+                                </p>
+                              </>
+                            }
+                          </TableCell>
+
+                          <TableCell align="center">
+                            {
+                              // table cell to display activity status
+                              <Chip
+                                label={
+                                  <Typography
+                                    sx={{
+                                      fontSize: "0.85rem",
+                                      fontWeight: "100",
+                                      color: "gray",
+                                      whiteSpace: "pre-line",
+                                      maxWidth: "9rem",
+                                    }}
+                                  >
+                                    {row.activityStatus}
+                                  </Typography>
+                                }
+                                size="small"
+                                color={
+                                  //the color of the chip is changed based on activity status
+                                  row.activityStatus.toLowerCase() === "started"
+                                    ? "success"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "review start"
+                                    ? "primary"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "sent for approval"
+                                    ? "success"
+                                    : row.activityStatus.toLowerCase() ===
+                                      "rejected"
+                                    ? "error"
+                                    : "default"
+                                }
+                              ></Chip>
+                            }
+                          </TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center"></TableCell>
+                          <TableCell align="center">Upcoming...</TableCell>
+                        </TableRow>
+                      )
+                  )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -1647,10 +2042,10 @@ export default function ActivityDetailTable({
           "This particular activity was started by someone in the group. Are you sure you wish to stop this activity?"
         }
       />
-      <Modal open={Boolean(expectedUpcomingActivities)} onClose={()=>setExpectedUpcomingActivities(null)} >
+      {/* <Modal open={Boolean(expectedUpcomingActivities)} onClose={()=>setExpectedUpcomingActivities(null)} >
        
         <ActivitiesToPerform rows={expectedUpcomingActivities}/>
-        </Modal>
+        </Modal> */}
     </Box>
   );
 }
