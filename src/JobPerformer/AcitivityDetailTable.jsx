@@ -12,14 +12,15 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload"; // Icon for uploa
 import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group of users
 import PersonIcon from "@mui/icons-material/Person"; // Icon representing an individual user
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
-
+import VisibilityIcon from "@mui/icons-material/Visibility";
 // Importing Material-UI components for building the user interface
 import {
   Badge, // Component for displaying notifications
   Box, // A wrapper component that provides spacing
   Button, // Standard button component
   ButtonGroup, // Group of buttons
-  Chip, // Component for displaying small blocks of information
+  Chip,
+  Fab, // Component for displaying small blocks of information
   IconButton, // Button with an icon
   InputAdornment, // Component for adding adornments to input fields
   Modal, // Component for modal dialogs
@@ -34,7 +35,7 @@ import {
   Tooltip, // Component for displaying tooltips
   Typography, // Component for text styling
 } from "@mui/material"; // Importing Material-UI components
-import AddCircleIcon from '@mui/icons-material/AddCircle';//Mui's circle icon
+import AddCircleIcon from "@mui/icons-material/AddCircle"; //Mui's circle icon
 
 // Importing styled-components for custom styling
 import { styled } from "@mui/material/styles"; // Function for creating styled components
@@ -60,13 +61,14 @@ import CustomDialog from "../components/shared/dialog/dialog.component"; // Comp
 import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt a token ID for authentication purposes
 
 // Importing job-related helper functions
-import { addJobDetailsInLocalStorage } from "./JobHelper"; // Function to add job details to local storage for persistence
+import { addJobDetailsInLocalStorage, addLocalVariablesForJob } from "./JobHelper"; // Function to add job details to local storage for persistence
 
 // Importing API functions related to job management
 import {
   getJobDetailsBasedOnJobId, // Function to retrieve job details based on a specific job ID
   updateJobAndActivity, // Function to update job and activity information in the backend
 } from "./JobPerformerAPI"; // API for job performer-related functions
+import ActivitiesToPerform from "./ActivitiesToPerform";
 export default function ActivityDetailTable({
   activityDetails, //prop to hold activity details
   filter, //prop to filter activity details
@@ -79,6 +81,7 @@ export default function ActivityDetailTable({
   setUploadFileDisabled, //prop to change the rows which has disabled upload file button
   renderTrigger, //prop to hold a property which will trigger re-render of useEffect
   setRenderTrigger, //prop to change render trigger
+  allJobDetailsForTenant//prop to Fetch all job details for tenanat
 }) {
   const [fileContent, setFileContent] = useState(null); //State to store file content
   const [fileUrl, setFileUrl] = useState(null); //state to store file url
@@ -91,11 +94,11 @@ export default function ActivityDetailTable({
   }); //state to hold badge value of individual, group and dept type
   const location = useLocation(); //React hook to find current location
   const [tableType, setTableType] = useState(null); //state to set table type
-
+  const [upcomingActivities,setUpcomingActivities]=useState(null)
   // States to display confirmation dialog for stop button in groups
   const [openConfirmPopup, setOpenConfirmPopup] = useState(false); //state to show confirmation dialog
   const [confirmationRow, setConfirmationRow] = useState(null); //state to hold confirmation row
-
+  const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
   const filteredRows = activityDetails.filter((row) => {
     if (activityDetails && activityDetails.length > 0) {
@@ -142,23 +145,39 @@ export default function ActivityDetailTable({
     );
     const tenantId = getTenantID();
 
-    //LOCALSTORAGE NEEDED ONLY WHILE LOGBOOK IS ACCESSED FROM PERFORMER PAGE
-    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
-    localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
-    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
+    // //LOCALSTORAGE NEEDED ONLY WHILE LOGBOOK IS ACCESSED FROM PERFORMER PAGE
+    // localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
+    // localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
+    // localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
 
-    localStorage.setItem("location", location.pathname);
-    localStorage.setItem("groupType", row.performerType);
-    localStorage.setItem("approver", row.approver);
+    // localStorage.setItem("location", location.pathname);
+    // localStorage.setItem("groupType", row.performerType);
+    // localStorage.setItem("approver", row.approver);
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId); //Function to fetch  job details based on job id
 
-    addJobDetailsInLocalStorage(jobdetails); //Function to add all neccessary details into the local storage
-    navigate("/workflow/LogbookForm"); //navigate to the logbook page
+    let jobInfo=addLocalVariablesForJob(jobdetails,row,version); //Function to add all neccessary details into the local storage
+    jobInfo={...jobInfo,"location": location.pathname,"groupType": row.performerType,"approver": row.approver}
+    navigate("/workflow/LogbookForm",{state:jobInfo}); //navigate to the logbook page
   }
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
   }; //Function to update the filter
 
+  //Function to view upcoming activities based on click
+  const handleUpcomingInfo=(activityid,jobid)=>{
+    const foundJob=allJobDetailsForTenant.find((job)=>job.jobID===jobid)//find the required job from all jobs list
+    const foundActivity=foundJob.task.activityList.find((act)=>act.activityId===activityid)//find the required activity from the job's activity list
+    const foundActivitiesInSequence=foundJob.task.activityList.filter((act)=>act.sequence===foundActivity.sequence)//find all activities in the same sequence as the required activity
+    const checkIfAllActivitiesAreCompleted=foundActivitiesInSequence.every((act)=>act.actvityStatus==='Sent For Approval'||act.actvityStatus==='Review Started' || act.actvityStatus==='Completed')//Check if all activities in the sequence are completed or getting reviewed
+    if(checkIfAllActivitiesAreCompleted){//Then filter the activities in the upcoming sequence
+      let upcomingActivityList=foundJob.task.activityList.filter((act)=>act.sequence===foundActivity.sequence+1)
+      upcomingActivityList=[...upcomingActivityList,{...ActivitiesToPerform,}]
+      setExpectedUpcomingActivities(upcomingActivityList)
+      upcomingActivityList.forEach(obj => {
+        obj.jobName = foundJob.jobName;
+      });
+    }  
+    }
   /**
    * Function called when a file is uploaded for an activity
    */
@@ -245,16 +264,15 @@ export default function ActivityDetailTable({
     let startTime =
       data.activityActualstart !== "-" && data.activityActualstart !== null
         ? parseDateTime(data.activityActualstart)
-        : null;//parse the activity start time
+        : null; //parse the activity start time
     let stopTime =
       data.activityActualend !== "-" && data.activityActualend !== null
         ? parseDateTime(data.activityActualend)
-        : null;//parse the activity stop time
+        : null; //parse the activity stop time
 
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
-    if (data.activityStatus === "Started")
-      stopTime =
-        new Date(); //Update starttime or stop time based on activity status
+    if (data.activityStatus === "Started") stopTime = new Date();
+    //Update starttime or stop time based on activity status
     else startTime = new Date();
     let foundJob = null;
     jobDetails.forEach((job) => {
@@ -514,12 +532,11 @@ export default function ActivityDetailTable({
     let departmentbadgeValue = 0; //variable to store the count of department type activities, currently not used
     activityDetails.map((activity) => {
       if (activity.performerType === "Performer")
-        individualbadgeValue =
-          individualbadgeValue +
-          1; //add individual badge value based on performer type
+        individualbadgeValue = individualbadgeValue + 1;
+      //add individual badge value based on performer type
       else if (activity.performerType === "Group")
-        groupbadgeValue =
-          groupbadgeValue + 1; //add group badge value based on performer type
+        groupbadgeValue = groupbadgeValue + 1;
+      //add group badge value based on performer type
       else if (activity.performerType === "Department")
         departmentbadgeValue = departmentbadgeValue + 1; //add dept badge value based on performer type
     });
@@ -618,55 +635,87 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
                     <Typography className="MuiDatatableTableHeader-Font">
-                      Job Name 
+                      Job Name
                     </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Activity Name
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Activity Name
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    {/* Custom component to display table header in bold */}
-                    Scheduled Start vs Stop Time
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      {/* Custom component to display table header in bold */}
+                      Scheduled Start vs Stop Time
                     </Typography>
                   </BoldTableCell>
                   {/* <BoldTableCell align="center" >
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Activity Status
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Activity Status
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Actual Start vs Stop Time
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Actual Start vs Stop Time
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Attachment
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Attachment
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Remarks
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Remarks
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Action
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Action
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
@@ -680,6 +729,13 @@ export default function ActivityDetailTable({
                   ) => (
                     <TableRow key={index}>
                       <TableCell align="center">
+                        <div style={{display:'flex',flexDirection:'row'}}>
+                        {(row.activityStatus==='Sent For Approval' || row.activityStatus==='Review Started') &&
+                          <Tooltip title="Expected Activities for the user" >
+                            <IconButton onClick={()=>{handleUpcomingInfo(row.activityId,row.jobid)}}><VisibilityIcon style={{marginRight:'4px'}}/></IconButton>
+                          </Tooltip>
+
+                        }
                         <Tooltip title={row.jobid} placement="right">
                           <Typography
                             sx={{
@@ -692,6 +748,7 @@ export default function ActivityDetailTable({
                             {row.jobname}
                           </Typography>
                         </Tooltip>
+                        </div>
                       </TableCell>
 
                       <TableCell align="center">
@@ -773,7 +830,12 @@ export default function ActivityDetailTable({
 
                       <TableCell align="center">
                         {row.activityStatus === "Started" && (
-                          <Tooltip title={row.attachmentData?"Change File":"Upload File"} placement="top">
+                          <Tooltip
+                            title={
+                              row.attachmentData ? "Change File" : "Upload File"
+                            }
+                            placement="top"
+                          >
                             <IconButton
                               component="label"
                               variant="contained"
@@ -788,7 +850,11 @@ export default function ActivityDetailTable({
                                 else return false;
                               })} //disable upload button for the given row
                             >
-                              {row.attachmentData ?<AddCircleIcon color="secondary"/> :<CloudUploadIcon color="secondary" />}
+                              {row.attachmentData ? (
+                                <AddCircleIcon color="secondary" />
+                              ) : (
+                                <CloudUploadIcon color="secondary" />
+                              )}
                               <input
                                 type="file"
                                 style={{ display: "none" }}
@@ -878,6 +944,7 @@ export default function ActivityDetailTable({
                     </TableRow>
                   )
                 )}
+                
               </TableBody>
             </Table>
           </TableContainer>
@@ -905,55 +972,87 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
                     <Typography className="MuiDatatableTableHeader-Font">
-                      Job Name 
+                      Job Name
                     </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Activity Name
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Activity Name
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Scheduled Start vs Stop Time
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Scheduled Start vs Stop Time
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center" >
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Activity Status
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Activity Status
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Actual Start vs Stop Time
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Actual Start vs Stop Time
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center" ">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Attachment
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Attachment
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Remarks
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Remarks
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Action
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Action
                     </Typography>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
@@ -1059,7 +1158,13 @@ export default function ActivityDetailTable({
                         <TableCell align="center">
                           {/**Table cell to upload and download file for a given activity */}
                           {row.activityStatus === "Started" && (
-                            <Tooltip title={row.attachmentData?"Change File":"Upload File"}>
+                            <Tooltip
+                              title={
+                                row.attachmentData
+                                  ? "Change File"
+                                  : "Upload File"
+                              }
+                            >
                               <IconButton
                                 component="label"
                                 variant="contained"
@@ -1074,7 +1179,11 @@ export default function ActivityDetailTable({
                                   else return false;
                                 })}
                               >
-                                {row.attachmentData ?<AddCircleIcon color="secondary"/> :<CloudUploadIcon color="secondary" />}
+                                {row.attachmentData ? (
+                                  <AddCircleIcon color="secondary" />
+                                ) : (
+                                  <CloudUploadIcon color="secondary" />
+                                )}
                                 <input
                                   type="file"
                                   style={{ display: "none" }}
@@ -1189,51 +1298,83 @@ export default function ActivityDetailTable({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
                     <Typography className="MuiDatatableTableHeader-Font">
-                      Job Name 
+                      Job Name
                     </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Activity Name
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Activity Name
                     </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
                     {/* Custom component to display table header in bold */}
                     <Typography className="MuiDatatableTableHeader-Font">
-                    Scheduled Start vs Stop Time
+                      Scheduled Start vs Stop Time
                     </Typography>
                   </BoldTableCell>
 
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Activity Status
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Activity Status
                     </Typography>
                   </BoldTableCell>
                   {/* Custom component to display table header in bold */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Actual Start vs Stop Time
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Actual Start vs Stop Time
                     </Typography>
                   </BoldTableCell>
                   {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Attachment
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Attachment
                     </Typography>
                   </BoldTableCell>
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Remarks
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Remarks
                     </Typography>
                   </BoldTableCell>
 
-                  <BoldTableCell sx={{ padding: 1 }} align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    Action
+                  <BoldTableCell
+                    sx={{ padding: 1 }}
+                    align="center"
+                    className="MuiDatatableTableHeader"
+                  >
+                    <Typography className="MuiDatatableTableHeader-Font">
+                      Action
                     </Typography>
                   </BoldTableCell>
                 </TableRow>
@@ -1339,7 +1480,13 @@ export default function ActivityDetailTable({
 
                         <TableCell align="center">
                           {row.activityStatus === "Started" && (
-                            <Tooltip title={row.attachmentData?"Change File":"Upload File"}>
+                            <Tooltip
+                              title={
+                                row.attachmentData
+                                  ? "Change File"
+                                  : "Upload File"
+                              }
+                            >
                               <IconButton
                                 component="label"
                                 variant="contained"
@@ -1354,7 +1501,11 @@ export default function ActivityDetailTable({
                                   else return false;
                                 })}
                               >
-                                {row.attachmentData ?<AddCircleIcon color="secondary"/> :<CloudUploadIcon color="secondary" />}
+                                {row.attachmentData ? (
+                                  <AddCircleIcon color="secondary" />
+                                ) : (
+                                  <CloudUploadIcon color="secondary" />
+                                )}
                                 <input
                                   type="file"
                                   style={{ display: "none" }}
@@ -1496,6 +1647,10 @@ export default function ActivityDetailTable({
           "This particular activity was started by someone in the group. Are you sure you wish to stop this activity?"
         }
       />
+      <Modal open={Boolean(expectedUpcomingActivities)} onClose={()=>setExpectedUpcomingActivities(null)} >
+       
+        <ActivitiesToPerform rows={expectedUpcomingActivities}/>
+        </Modal>
     </Box>
   );
 }

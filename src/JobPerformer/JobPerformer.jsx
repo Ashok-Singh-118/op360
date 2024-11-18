@@ -21,7 +21,7 @@ import {
   Tooltip,
   Typography,
   styled,
-  tooltipClasses
+  tooltipClasses,
 } from "@mui/material";
 import { OverlayPanel } from "primereact/overlaypanel";
 import React, { useEffect, useRef, useState } from "react";
@@ -29,18 +29,17 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
 import { formatDatetime } from "../JobAssign/helper";
-import {
-  getUserDetailsByUserID
-} from "../UserModuleUpdated/UsermoduleApi";
+import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
 import AcitivityDetailTable from "./AcitivityDetailTable";
 import {
   fetchJobs,
   getPerformerStats,
-  updateEnforcedActivitiesDetails
+  updateEnforcedActivitiesDetails,
 } from "./JobPerformerAPI";
 import Stats from "./Stats";
+
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -82,6 +81,7 @@ const JobPerformer = () => {
   const [pendingActivityDetails, setPendingActivityDetails] = useState([]); //state to hold activity details of previous dates
   const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]); //state to hold  activity details of upcoming dates
   const [enforcedActivityDetails, setEnforcedActivityDetails] = useState([]); //state to hold enforced  activities, that is the activities which should be completed within  a certain time frame
+  const [reviewedActivityDetails, setReviewedActivityDetails] = useState([]);
   const [allActivityDetails, setAllActivityDetails] = useState([]); //state to hold all activity details
   const [jobData, setJobData] = useState(null); //state to hold all job details
   const [calenderData, setCalenderData] = useState([]); //state to hold all calendar data
@@ -108,6 +108,8 @@ const JobPerformer = () => {
   //const performer='ashok.singh@greenwave.co.in'
   const user = localStorage.getItem(REACT_APP_USERID); //Encrypted User taken from session storage
   const performer = decryptTokenId(user); //Decrypted user
+  const [upcomingDetails,setUpcomingDetails]=useState(null)//activities which will begin in near future
+  const [allJobsForTenant,setAllJobsForTenant]=useState(null)
   // const tenantid=localStorage.getItem("tenantId")
 
   /**
@@ -208,10 +210,11 @@ const JobPerformer = () => {
   const fetchData = async () => {
     try {
       const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
+      setAllJobsForTenant(allJobDetailsTenant)//Set all jobs for the given tenant
       const loggedInUser = getCurrentUser(); //Find current user
       const responsedata = await getUserDetailsByUserID(loggedInUser); //Find  user details based on user ID
       const responseUserGroupName = responsedata.group; //Find the group with which the user is associated with
-
+      
       let groups = "";
       responseUserGroupName.forEach((group) => {
         groups += group.groupName + ","; // Concatenate group names with a comma
@@ -229,24 +232,27 @@ const JobPerformer = () => {
       setJobData(data); //Set the job
       // const responsejobs = await getLast10JobDetails(userlist); //Function to fetch last ten job based on date
       // setJobDetails(responsejobs); //Set the jobs
-      console.log("Logged in user;",loggedInUser)
-      const responsejobs = allJobDetailsTenant?.filter((job) => {
-        // Filter activities for each job, keeping only those where the performer matches the logged-in user
-        const filteredActivities = job.task.activityList.filter((activity) => 
-          activity.performer.toLowerCase() === loggedInUser.toLowerCase() || 
-          responseUserGroupName.some((group) => 
-            group.groupName.toLowerCase().trim() === activity.groupOrDeptName.toLowerCase().trim()
-          )
-        );
-      
-        // If there are matching activities, update the job to keep only those activities
-        if (filteredActivities.length > 0) {
-          job.task.activityList = filteredActivities;
-          return true; // Keep this job in the responsejobs array
-        }
-      
-        return false; // Remove this job from the responsejobs array if no matching activities
-      })
+      const responsejobs = allJobDetailsTenant
+        ?.filter((job) => {
+          // Filter activities for each job, keeping only those where the performer matches the logged-in user
+          const filteredActivities = job.task.activityList.filter(
+            (activity) =>
+              activity.performer.toLowerCase() === loggedInUser.toLowerCase() ||
+              responseUserGroupName.some(
+                (group) =>
+                  group.groupName.toLowerCase().trim() ===
+                  activity.groupOrDeptName.toLowerCase().trim()
+              )
+          );
+
+          // If there are matching activities, update the job to keep only those activities
+          if (filteredActivities.length > 0) {
+            job.task.activityList = filteredActivities;
+            return true; // Keep this job in the responsejobs array
+          }
+
+          return false; // Remove this job from the responsejobs array if no matching activities
+        })
         .sort((a, b) => {
           // Sort jobs by the `scheduledJobStartTime`, make sure it's a valid Date
           const dateA = new Date(a.scheduledJobStartTime); // Use correct date field
@@ -258,9 +264,9 @@ const JobPerformer = () => {
           return new Date(job.scheduledJobStartTime) <= new Date();
         })
         .slice(0, 10); // Limit to the top 10 most recent jobs
-      
+
       console.log(responsejobs);
-      
+
       setJobDetails(responsejobs); //Set the jobs
       const responseStats = await getPerformerStats(userlist); //Fetch the data to be displayed on stats
       setStats(responseStats);
@@ -337,6 +343,7 @@ const JobPerformer = () => {
       let allActivities = [];
       let enforcedActivity = [];
       let calenderDetails = [];
+      let reviewedActivities = [];
 
       //iterate through the fetch job
       data.forEach((item) => {
@@ -425,21 +432,37 @@ const JobPerformer = () => {
           const twelveHoursAgo = new Date(
             currentDate.getTime() - 12 * 60 * 60 * 1000
           ); // Subtract 12 hours from the current date
-
           if (
-            scheduledStart.getTime() < twelveHoursAgo.getTime() //&&
-            //(activityActualstart === null || activityActualend === null)
+            activityStatus === "Review Started" ||
+            activityStatus === "Sent For Approval"
           ) {
-            pendingActivity = [...pendingActivity, jobDetail];
-          } //If the current activity is before 12 hours then add it to pending activity
-          const twelveHoursLater = new Date(
-            currentDate.getTime() + 12 * 60 * 60 * 1000
-          ); // Add 12 hours to the current date
-          if (
-            scheduledStart.getTime() >= twelveHoursAgo.getTime() &&
-            scheduledStart.getTime() < twelveHoursLater.getTime()
-          ) {
-            currentActivity = [...currentActivity, jobDetail]; //If the current activity is within 12 hours then add it to current activity
+            //If an activity is getting reviewed then keep it in a separate tab
+            reviewedActivities = [...reviewedActivities, jobDetail];
+          } else {
+            if (
+              scheduledStart.getTime() < twelveHoursAgo.getTime() //&&
+              //(activityActualstart === null || activityActualend === null)
+            ) {
+              pendingActivity = [...pendingActivity, jobDetail];
+            } //If the current activity is before 12 hours then add it to pending activity
+            const twelveHoursLater = new Date(
+              currentDate.getTime() + 12 * 60 * 60 * 1000
+            ); // Add 12 hours to the current date
+            if (
+              scheduledStart.getTime() >= twelveHoursAgo.getTime() &&
+              scheduledStart.getTime() < twelveHoursLater.getTime()
+            ) {
+              currentActivity = [...currentActivity, jobDetail]; //If the current activity is within 12 hours then add it to current activity
+            }
+            if (activity.enforce === true)
+              //add the enforced activities
+              enforcedActivity = [...enforcedActivity, jobDetail];
+            if (scheduledStart > twelveHoursLater) {
+              //add the upcoming activities
+              upcomingActivity = [...upcomingActivity, jobDetail];
+              const sevenDaysDate =
+                currentDate.getTime() + 7 * 24 * 60 * 60 * 1000;
+            }
           }
           //Update the calenderdetails array with current activity
           calenderDetails = [
@@ -466,7 +489,7 @@ const JobPerformer = () => {
                   ? "blue"
                   : activityStatus === "Started" ||
                     activityStatus === "Sent For Approval"
-                  ? "green"
+                  ? "orange"
                   : activityStatus === "Completed"
                   ? "green"
                   : activityStatus === "Review Started"
@@ -474,17 +497,17 @@ const JobPerformer = () => {
                   : "red",
             },
           ];
-          if (activity.enforce === true)
-            //add the enforced activities
-            enforcedActivity = [...enforcedActivity, jobDetail];
-          if (scheduledStart > twelveHoursLater) {
-            //add the upcoming activities
-            upcomingActivity = [...upcomingActivity, jobDetail];
-            const sevenDaysDate =
-              currentDate.getTime() + 7 * 24 * 60 * 60 * 1000;
-          }
         });
       });
+      let expectedActs=[]
+      /*For upcoming jobs whose previous jobs are sent for approval */
+      allJobDetailsTenant.map(currentJob=>{
+        currentJob.task.activityList.map((currentActivity,index)=>{if(currentActivity.sequence>1 && currentJob.task.activityList[index-1].actvityStatus==='Sent For Approval' && currentActivity.actvityStatus==='Not Started'){ expectedActs.push({...currentActivity,activityStatus: currentActivity.actvityStatus,scheduledStartTime: getFormattedDateTime(currentActivity.scheduledActivityStartTime),
+          scheduledEndTime: getFormattedDateTime(currentActivity.scheduledActivityEndTime),jobname:currentJob.jobName})}})
+      })
+      console.log("expectedActs",expectedActs)
+      setUpcomingDetails(expectedActs)
+
       if (calenderDetails.length === 0) {
         //reset the date based rows if  there are no activities
 
@@ -499,6 +522,7 @@ const JobPerformer = () => {
       setPendingActivityDetails(pendingActivity);
       setCalenderData(calenderDetails);
       setEnforcedActivityDetails(enforcedActivity);
+      setReviewedActivityDetails(reviewedActivities);
       handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
@@ -675,12 +699,12 @@ const JobPerformer = () => {
                         />
                       </Box>
                     ) : (
-                      <Box >
+                      <Box>
                         {/* render tabular view when date based rows is blank and showcalendar is false */}
                         {dateBasedRows.length === 0 ||
                         selectedDate === null ||
                         selectedDate === undefined ? (
-                          <Box >
+                          <Box>
                             <TabContext value={tabvalue}>
                               <Box
                                 sx={{ borderBottom: 1, borderColor: "divider" }}
@@ -689,7 +713,9 @@ const JobPerformer = () => {
                                   onChange={(event, newValue) =>
                                     setTabvalue(newValue)
                                   }
-                                  aria-label="lab API tabs example"
+                                  variant="scrollable"
+                                  scrollButtons="auto"
+                                  aria-label="scrollable auto tabs example"
                                 >
                                   {/* tab to show enforced activities */}
                                   {enforcedActivityDetails.length > 0 && (
@@ -732,7 +758,7 @@ const JobPerformer = () => {
                                               >
                                                 <InfoIcon />
                                               </IconButton>{" "}
-                                              Enforced Activity
+                                              Enforced Activities
                                             </Typography>
                                           </Badge>
                                         </div>
@@ -772,7 +798,7 @@ const JobPerformer = () => {
                                           >
                                             <InfoIcon />
                                           </IconButton>
-                                          Current Activity
+                                          Current Activities
                                         </Typography>
                                       </Badge>
                                     }
@@ -810,7 +836,7 @@ const JobPerformer = () => {
                                           >
                                             <InfoIcon />
                                           </IconButton>
-                                          Pending Activity
+                                          Pending Activities
                                         </Typography>
                                       </Badge>
                                     }
@@ -848,11 +874,48 @@ const JobPerformer = () => {
                                           >
                                             <InfoIcon />
                                           </IconButton>
-                                          Upcoming Activity
+                                          Upcoming Activities
                                         </Typography>
                                       </Badge>
                                     }
                                     value="4"
+                                  />
+                                  <Tab
+                                    label={
+                                      <Badge
+                                        badgeContent={
+                                          reviewedActivityDetails.length
+                                        }
+                                        color="info"
+                                      >
+                                        <Typography
+                                          sx={{
+                                            fontSize: "0.85rem",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          <IconButton
+                                            onClick={(e) => {
+                                              //display the definition of upcoming activity on click
+                                              e.stopPropagation();
+                                              op.current.toggle(e);
+
+                                              setCustomDialogHeader(
+                                                "Reviewed Activities"
+                                              );
+                                              setCustomDialogContent(
+                                                "The activities whose review is in progress"
+                                              );
+                                              setCustomDialogVisibility(true);
+                                            }}
+                                          >
+                                            <InfoIcon />
+                                          </IconButton>
+                                          Activities Getting Reviewed
+                                        </Typography>
+                                      </Badge>
+                                    }
+                                    value="5"
                                   />
                                 </TabList>
                               </Box>
@@ -875,6 +938,7 @@ const JobPerformer = () => {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
+                                  
                                 />
                               </TabPanel>
                               {/* tab panel of current activities */}
@@ -894,6 +958,7 @@ const JobPerformer = () => {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
+                                  expectedUpcomingActivities={upcomingDetails}
                                 />
                               </TabPanel>
                               {/* tab panel of pending activities */}
@@ -936,6 +1001,29 @@ const JobPerformer = () => {
                                   setUploadFileDisabled={setUploadFileDisabled}
                                 />
                               </TabPanel>
+                              {/* tab panel of activities getting reviewed */}
+                              <TabPanel value="5" sx={{ padding: 0 }}>
+                                <AcitivityDetailTable
+                                  tableType={tableType}
+                                  setBadgeValue={setBadgeValue}
+                                  setTableType={setTableType}
+                                  setRenderTrigger={setRenderTrigger}
+                                  renderTrigger={renderTrigger}
+                                  filter={filter}
+                                  setFilter={setFilter}
+                                  activityDetails={reviewedActivityDetails}
+                                  setActivityDetails={
+                                    setReviewedActivityDetails
+                                  }
+                                  jobDetails={jobData}
+                                  isDisabled={isDisabledButton}
+                                  setDisabled={setDisabledButton}
+                                  uploadFileDisabled={uploadFileDisabled}
+                                  setUploadFileDisabled={setUploadFileDisabled}
+                                  expectedUpcomingActivities={upcomingDetails}
+                                  allJobDetailsForTenant={allJobsForTenant}
+                                />
+                              </TabPanel>
                             </TabContext>
                           </Box>
                         ) : (
@@ -956,6 +1044,7 @@ const JobPerformer = () => {
                               setDisabled={setDisabledButton}
                               uploadFileDisabled={uploadFileDisabled}
                               setUploadFileDisabled={setUploadFileDisabled}
+                              
                             />
                           </Box>
                         )}
@@ -968,6 +1057,7 @@ const JobPerformer = () => {
           </Container>
         </Grid>
         {/* Stats Modal  to display the stats*/}
+
         <Stats
           open={statsModal}
           setOpen={setStatsModal}

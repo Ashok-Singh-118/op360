@@ -46,7 +46,7 @@ import { useNavigate } from "react-router-dom"; // Hook for navigation in React 
 
 // Importing utility functions for job handling
 import {
-  addJobDetailsInLocalStorage, // Function to add job details to local storage
+  addJobDetailsInLocalStorage, addLocalVariablesForJob, // Function to add job details to local storage
   deriveInitials, // Function to derive initials from a name
 } from "../JobPerformer/JobHelper";
 
@@ -175,32 +175,22 @@ export default function ActivityReviewTable({
       version
     ); //function to fetch the transctions made in  the logbook
 
-    localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId); //Store the activity id into the local storage
-    localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook); //store the logbook into the local storage
-    localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version); //store the version of the logbook into the session storage
+    // localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId); //Store the activity id into the local storage
+    // localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook); //store the logbook into the local storage
+    // localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version); //store the version of the logbook into the session storage
 
     const jobdetails = await getJobDetailsBasedOnJobId(
       row.jobID,
       getTenantID()
     ); //Function to fetch job information based on  job id
 
-    addJobDetailsInLocalStorage(jobdetails); //Function to store information of the job in local storage
+    const jobInfo= addLocalVariablesForJob(jobdetails,activity,version); //Function to store information of the job in local storage
 
     navigate(
       "/workflow/LogbookForm"
-      // {
-      // state: {
-      //   jobId: row.jobID,
-      //   activityId: activity.activityId,
-      //   userId: decryptTokenId(localStorage.getItem("username")), //Later on it will be changed dynamically
-      //   formName: activity.logbook,
-      //   versionNumber: version,
-      //   transactionData:
-      //     logbooktransaction.length > 0
-      //       ? logbooktransaction[logbooktransaction.length - 1]
-      //       : {}, //for the first time the transaction data is null
-      // },
-      // }
+      ,{
+        state:jobInfo
+      }
     );
 
     // navigate({pathname:"/LogbookForm",
