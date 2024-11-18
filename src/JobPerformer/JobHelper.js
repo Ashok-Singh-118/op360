@@ -6,7 +6,7 @@ import dayjs from "dayjs";
  * and stores them in localStorage with the corresponding keys
  * @param {Object} details - Object with job details
  */
-export async function addLocalVariablesForJob(details,activity,version) {
+export  function addLocalVariablesForJob(details,activity,version) {
   // Retrieve environment variables for keys
   const jobNameKey = process.env.REACT_APP_JOBNAME;
   const jobIdKey = process.env.REACT_APP_JOBID;

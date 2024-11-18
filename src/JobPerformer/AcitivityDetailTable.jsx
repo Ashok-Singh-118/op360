@@ -160,6 +160,7 @@ export default function ActivityDetailTable({
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId); //Function to fetch  job details based on job id
 
     let jobInfo = addLocalVariablesForJob(jobdetails, row, version); //Function to add all neccessary details into the local storage
+    console.log("Job info:",jobInfo)
     jobInfo = {
       ...jobInfo,
       location: location.pathname,
