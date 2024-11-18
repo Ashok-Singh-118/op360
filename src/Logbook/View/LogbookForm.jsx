@@ -66,6 +66,7 @@ import {
 import { updateJobTime } from "../../SelfJobCreation/SelfJobCreationAPI";
 import { updateActivityStatus } from "../../JobPerformer/JobPerformerAPI";
 import { updateJobStatus } from "../../ActivityReviewer/ActivityReviewerAPI";
+import LogbookSkeleton from "./LogbookSkeleton";
 
 // // creating the custom useInterval hook
 // function useInterval(callback, delay) {
@@ -2278,6 +2279,7 @@ function LogbookForm() {
   // console.log(muiStyles);
 
   return (
+    gridDataTest?.length>0 ? 
     <>
       <div style={{ marginLeft: "3rem" }}>
         {/* Above the div section is used for improved visibility */}
@@ -2886,7 +2888,10 @@ function LogbookForm() {
         {/* </Container> */}
       </div>
       <br />
-    </>
+    </> :
+<div> 
+  <LogbookSkeleton/>
+</div>
   );
 }
 
