@@ -505,7 +505,6 @@ const JobPerformer = () => {
         currentJob.task.activityList.map((currentActivity,index)=>{if(currentActivity.sequence>1 && currentActivity.performer.toLowerCase()===loggedInUser.toLowerCase() && currentJob.task.activityList[index-1].actvityStatus==='Sent For Approval' && currentActivity.actvityStatus==='Not Started'){ expectedActs.push({...currentActivity,activityStatus: currentActivity.actvityStatus,scheduledStartTime: getFormattedDateTime(currentActivity.scheduledActivityStartTime),
           scheduledEndTime: getFormattedDateTime(currentActivity.scheduledActivityEndTime),jobname:currentJob.jobName})}})
       })
-      console.log("expectedActs",expectedActs)
       setUpcomingDetails(expectedActs)
 
       if (calenderDetails.length === 0) {
