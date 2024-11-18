@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
 import loginVideo from "./loginVideo.mp4";
 import {
@@ -22,6 +22,7 @@ import {
   Checkbox,
   Tooltip,
 } from "@mui/material";
+import { motion } from "framer-motion";
 // Importing various Material UI components:
 // - Button: Material UI button component for clickable actions.
 // - Container: A wrapper to manage the layout and spacing of child components.
@@ -78,6 +79,7 @@ import { InputText } from "primereact/inputtext"; // Importing 'InputText' from 
 import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
 
 import { Dropdown } from "primereact/dropdown";
+import GreenwaveComponent from "./GreenwaveComponent";
 
 // This component handles user login for the application
 function Login() {
@@ -439,6 +441,67 @@ function Login() {
     handleTenantCheck(value); // Call debounced function with the new value
   };
 
+
+  // const GreenwaveComponent = () => {
+  //   const text = "by Greenwave Solutions Pvt Ltd";
+  
+  //   // Animation variants for each letter
+  //   const letterAnimation = {
+  //     hidden: { opacity: 0, x: 20 },
+  //     visible: (i) => ({
+  //       opacity: 1,
+  //       x: 0,
+  //       transition: {
+  //         duration: 0.4,
+  //         ease: "easeInOut",
+  //         delay: i * 0.1, // Stagger each letter's animation
+  //       },
+  //     }),
+  //   };
+  
+  //   return useMemo(() => (
+  //     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+  //       {/* Animated Text */}
+  //       <Typography
+  //                   sx={{ fontSize: "0.75rem", paddingLeft: ".15rem" }}
+  //                 >
+                    
+  //         {text.split("").map((char, index) => (
+  //           <motion.span
+  //             key={index}
+  //             custom={index}
+  //             initial="hidden"
+  //             animate="visible"
+  //             exit="hidden"
+  //             variants={letterAnimation}
+  //             style={{ display: "inline-block" }}
+  //           >
+  //             {char === " " ? "\u00A0" : char}
+  //           </motion.span>
+  //         ))}
+  //       </Typography>
+  
+  //       {/* Animated Logo */}
+  //       <motion.a
+  //         href="https://www.greenwave.co.in"
+  //         target="_blank"
+  //         initial={{ opacity: 0, scale: 0 }}
+  //         animate={{
+  //           opacity: 1,
+  //           scale: 1,
+  //           transition: { duration: 0.5, ease: "easeInOut", delay: text.length * 0.1 },
+  //         }}
+  //       >
+  //         <img
+  //           style={{ width: "30px", height: "30px" }}
+  //           src={Greenwavelogo}
+  //           alt="Greenwave Logo"
+  //         />
+  //       </motion.a>
+  //     </div>
+  //   ),[text.length]);
+  // };
+
   // The main component that returns a login form layout
   return (
     // A container with a maximum width of "lg" and no padding
@@ -780,18 +843,7 @@ function Login() {
                     justifyContent: "center",
                   }}
                 >
-                  <Typography
-                    sx={{ fontSize: "0.75rem", paddingLeft: ".15rem" }}
-                  >
-                    by Greenwave Solutions Pvt Ltd
-                  </Typography>
-                  <a href="https://www.greenwave.co.in" target="_blank" >
-                  <img
-                    style={{ width: "30px", height: "30px" }}
-                    src={Greenwavelogo} // Source of the company logo
-                    alt="Greenwave Logo" // No alternate text
-                  />
-                  </a>
+                 <GreenwaveComponent/>
                 </Box>
               </Card>
             </Grid>

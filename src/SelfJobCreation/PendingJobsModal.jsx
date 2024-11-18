@@ -34,7 +34,7 @@ import {
 
 import { createNewAutoJob, updateJobTime } from "./SelfJobCreationAPI"; // Importing API functions to create a new auto job and update job time from the SelfJobCreationAPI
 
-import { createAutoJob, setLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing a helper function to set local variables for the self-job creation process
+import { createAutoJob, getLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing a helper function to set local variables for the self-job creation process
 
 const style = {
   position: "absolute",
@@ -231,7 +231,7 @@ export default function PendingJobsModal({
           pendingJobDetailsForSelectedAsset.logbookversion
         );
         //Set LocalVariables
-        setLocalVariablesForSelfJob(
+        const lgbook_lv=getLocalVariablesForSelfJob(
           // A similar new job is getting created
           generateJobId,
           generateActivityId,
@@ -247,17 +247,9 @@ export default function PendingJobsModal({
         );
         navigate(
           "/workflow/LogbookForm"
-          // , {
-          // state: {
-          //   jobId: generateJobId,
-          //   activityId: generateActivityId,
-          //   // userId: "info@greenwave.co.in", //Later on it will be changed dynamically
-          //   userId: currentLogbookApprover,
-          //   formName: pendingJobDetailsForSelectedAsset.formname,
-          //   versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-          //   transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{},
-          // },
-          // }
+          , {
+          state: lgbook_lv
+          }
         );
       }
     } else {
@@ -336,7 +328,7 @@ export default function PendingJobsModal({
         pendingJobDetailsForSelectedAsset.logbookversion
       );
       //Set Localvariables
-      setLocalVariablesForSelfJob(
+     const lgbook_lv= getLocalVariablesForSelfJob(
         pendingJobDetailsForSelectedAsset.jobid,
         pendingJobDetailsForSelectedAsset.activityid,
         pendingJobDetailsForSelectedAsset.jobname,
@@ -364,16 +356,9 @@ export default function PendingJobsModal({
       );
       navigate(
         "/workflow/LogbookForm"
-        //   , {
-        //    state: {
-        //      jobId: pendingJobDetailsForSelectedAsset.jobid,
-        //      activityId: pendingJobDetailsForSelectedAsset.activityid,
-        //      userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
-        //      formName: pendingJobDetailsForSelectedAsset.formname,
-        //      versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-        //      transactionData: transactionData.length > 0 ? transactionData[transactionData.length-1]:{},
-        //    },
-        //  }
+          , {
+           state: lgbook_lv
+         }
       );
     } else {
       // console.log("Logbook not found ! ");

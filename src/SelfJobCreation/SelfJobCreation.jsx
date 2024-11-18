@@ -61,7 +61,7 @@ import {
   getUserDetailsByUserID, // Importing function to fetch user details by user ID
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing user-related API functions from updated User Module
 
-import { createAutoJob, setLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing helper functions for creating auto jobs and setting local variables in Self Job
+import { createAutoJob, getLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing helper functions for creating auto jobs and setting local variables in Self Job
 import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user
 
 // const Item = styled(Paper)(({ theme }) => ({
@@ -559,7 +559,7 @@ export default function SelfJobCreation() {
       localStorage.setItem("formName", currentLogbookInfo.formName);
       localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
       //Setting Local Variables
-      setLocalVariablesForSelfJob(
+     const lgbook_lv= getLocalVariablesForSelfJob(
         generateJobId,
         generateActivityId,
         currentAutoJobName,
@@ -574,17 +574,9 @@ export default function SelfJobCreation() {
       );
       navigate(
         "/workflow/LogbookForm"
-        //   , {
-        //   state: {
-        //     jobId: generateJobId,
-        //     activityId: generateActivityId,
-        //     // userID: "info@greenwave.co.in", //Later on it will be changed dynamically
-        //     userID: currentLogbookApprover,
-        //     formName: currentLogbookInfo.formName,
-        //     versionNumber: currentLogbookInfo.versionNumber,
-        //     transactionData: currentTransactionData.length > 0 ? currentTransactionData[currentTransactionData.length-1]:{},
-        //   },
-        // }
+          , {
+          state: lgbook_lv,
+        }
       );
     } else {
       setSnackbarMessage("Error initializing Autojob ! ");
