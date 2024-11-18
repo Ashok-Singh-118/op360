@@ -40,7 +40,6 @@ import {
 } from "./JobPerformerAPI";
 import Stats from "./Stats";
 
-
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
@@ -108,8 +107,8 @@ const JobPerformer = () => {
   //const performer='ashok.singh@greenwave.co.in'
   const user = localStorage.getItem(REACT_APP_USERID); //Encrypted User taken from session storage
   const performer = decryptTokenId(user); //Decrypted user
-  const [upcomingDetails,setUpcomingDetails]=useState(null)//activities which will begin in near future
-  const [allJobsForTenant,setAllJobsForTenant]=useState(null)
+  const [upcomingDetails, setUpcomingDetails] = useState(null); //activities which will begin in near future
+  const [allJobsForTenant, setAllJobsForTenant] = useState(null);
   // const tenantid=localStorage.getItem("tenantId")
 
   /**
@@ -210,11 +209,11 @@ const JobPerformer = () => {
   const fetchData = async () => {
     try {
       const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
-      setAllJobsForTenant(allJobDetailsTenant)//Set all jobs for the given tenant
+      setAllJobsForTenant(allJobDetailsTenant); //Set all jobs for the given tenant
       const loggedInUser = getCurrentUser(); //Find current user
       const responsedata = await getUserDetailsByUserID(loggedInUser); //Find  user details based on user ID
       const responseUserGroupName = responsedata.group; //Find the group with which the user is associated with
-      
+
       let groups = "";
       responseUserGroupName.forEach((group) => {
         groups += group.groupName + ","; // Concatenate group names with a comma
@@ -499,13 +498,33 @@ const JobPerformer = () => {
           ];
         });
       });
-      let expectedActs=[]
+      let expectedActs = [];
       /*For upcoming jobs whose previous jobs are sent for approval */
-      allJobDetailsTenant.map(currentJob=>{
-        currentJob.task.activityList.map((currentActivity,index)=>{if(currentActivity.sequence>1 && currentActivity.performer.toLowerCase()===loggedInUser.toLowerCase() && currentJob.task.activityList[index-1].actvityStatus==='Sent For Approval' && currentActivity.actvityStatus==='Not Started'){ expectedActs.push({...currentActivity,activityStatus: currentActivity.actvityStatus,scheduledStartTime: getFormattedDateTime(currentActivity.scheduledActivityStartTime),
-          scheduledEndTime: getFormattedDateTime(currentActivity.scheduledActivityEndTime),jobname:currentJob.jobName})}})
-      })
-      setUpcomingDetails(expectedActs)
+      allJobDetailsTenant.map((currentJob) => {
+        currentJob.task.activityList.map((currentActivity, index) => {
+          if (
+            currentActivity.sequence > 1 &&
+            currentActivity.performer.toLowerCase() ===
+              loggedInUser.toLowerCase() &&
+            currentJob.task.activityList[index - 1].actvityStatus ===
+              "Sent For Approval" &&
+            currentActivity.actvityStatus === "Not Started"
+          ) {
+            expectedActs.push({
+              ...currentActivity,
+              activityStatus: currentActivity.actvityStatus,
+              scheduledStartTime: getFormattedDateTime(
+                currentActivity.scheduledActivityStartTime
+              ),
+              scheduledEndTime: getFormattedDateTime(
+                currentActivity.scheduledActivityEndTime
+              ),
+              jobname: currentJob.jobName,
+            });
+          }
+        });
+      });
+      setUpcomingDetails(expectedActs);
 
       if (calenderDetails.length === 0) {
         //reset the date based rows if  there are no activities
@@ -842,6 +861,7 @@ const JobPerformer = () => {
                                     value="3"
                                   />
                                   {/* tab to show upcoming activities */}
+
                                   <Tab
                                     label={
                                       <Badge
@@ -879,43 +899,46 @@ const JobPerformer = () => {
                                     }
                                     value="4"
                                   />
-                                  <Tab
-                                    label={
-                                      <Badge
-                                        badgeContent={
-                                          reviewedActivityDetails.length
-                                        }
-                                        color="info"
-                                      >
-                                        <Typography
-                                          sx={{
-                                            fontSize: "0.85rem",
-                                            fontWeight: "600",
-                                          }}
+                                  {/* tab to show enforced activities */}
+                                  {reviewedActivityDetails.length > 0 && (
+                                    <Tab
+                                      label={
+                                        <Badge
+                                          badgeContent={
+                                            reviewedActivityDetails.length
+                                          }
+                                          color="info"
                                         >
-                                          <IconButton
-                                            onClick={(e) => {
-                                              //display the definition of upcoming activity on click
-                                              e.stopPropagation();
-                                              op.current.toggle(e);
-
-                                              setCustomDialogHeader(
-                                                "Reviewed Activities"
-                                              );
-                                              setCustomDialogContent(
-                                                "The activities whose review is in progress"
-                                              );
-                                              setCustomDialogVisibility(true);
+                                          <Typography
+                                            sx={{
+                                              fontSize: "0.85rem",
+                                              fontWeight: "600",
                                             }}
                                           >
-                                            <InfoIcon />
-                                          </IconButton>
-                                          Activities Getting Reviewed
-                                        </Typography>
-                                      </Badge>
-                                    }
-                                    value="5"
-                                  />
+                                            <IconButton
+                                              onClick={(e) => {
+                                                //display the definition of upcoming activity on click
+                                                e.stopPropagation();
+                                                op.current.toggle(e);
+
+                                                setCustomDialogHeader(
+                                                  "Reviewed Activities"
+                                                );
+                                                setCustomDialogContent(
+                                                  "The activities whose review is in progress"
+                                                );
+                                                setCustomDialogVisibility(true);
+                                              }}
+                                            >
+                                              <InfoIcon />
+                                            </IconButton>
+                                            Activities Getting Reviewed
+                                          </Typography>
+                                        </Badge>
+                                      }
+                                      value="5"
+                                    />
+                                  )}
                                 </TabList>
                               </Box>
                               {/* tab panel of enforced activities */}
@@ -937,7 +960,6 @@ const JobPerformer = () => {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
-                                  
                                 />
                               </TabPanel>
                               {/* tab panel of current activities */}
@@ -958,7 +980,6 @@ const JobPerformer = () => {
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
                                   expectedUpcomingActivities={upcomingDetails}
-                                  
                                   allJobDetailsForTenant={allJobsForTenant}
                                 />
                               </TabPanel>
@@ -1003,26 +1024,30 @@ const JobPerformer = () => {
                                 />
                               </TabPanel>
                               {/* tab panel of activities getting reviewed */}
-                              <TabPanel value="5" sx={{ padding: 0 }}>
-                                <AcitivityDetailTable
-                                  tableType={tableType}
-                                  setBadgeValue={setBadgeValue}
-                                  setTableType={setTableType}
-                                  setRenderTrigger={setRenderTrigger}
-                                  renderTrigger={renderTrigger}
-                                  filter={filter}
-                                  setFilter={setFilter}
-                                  activityDetails={reviewedActivityDetails}
-                                  setActivityDetails={
-                                    setReviewedActivityDetails
-                                  }
-                                  jobDetails={jobData}
-                                  isDisabled={isDisabledButton}
-                                  setDisabled={setDisabledButton}
-                                  uploadFileDisabled={uploadFileDisabled}
-                                  setUploadFileDisabled={setUploadFileDisabled}
-                                />
-                              </TabPanel>
+                              {reviewedActivityDetails.length > 0 && (
+                                <TabPanel value="5" sx={{ padding: 0 }}>
+                                  <AcitivityDetailTable
+                                    tableType={tableType}
+                                    setBadgeValue={setBadgeValue}
+                                    setTableType={setTableType}
+                                    setRenderTrigger={setRenderTrigger}
+                                    renderTrigger={renderTrigger}
+                                    filter={filter}
+                                    setFilter={setFilter}
+                                    activityDetails={reviewedActivityDetails}
+                                    setActivityDetails={
+                                      setReviewedActivityDetails
+                                    }
+                                    jobDetails={jobData}
+                                    isDisabled={isDisabledButton}
+                                    setDisabled={setDisabledButton}
+                                    uploadFileDisabled={uploadFileDisabled}
+                                    setUploadFileDisabled={
+                                      setUploadFileDisabled
+                                    }
+                                  />
+                                </TabPanel>
+                              )}
                             </TabContext>
                           </Box>
                         ) : (
@@ -1043,7 +1068,6 @@ const JobPerformer = () => {
                               setDisabled={setDisabledButton}
                               uploadFileDisabled={uploadFileDisabled}
                               setUploadFileDisabled={setUploadFileDisabled}
-                              
                             />
                           </Box>
                         )}
