@@ -2866,6 +2866,8 @@ const JobAssign = () => {
                     variant="contained"
                     color="primary"
                     onClick={handleNext}
+                    disabled={!currentActivityDetailsObject || (currentActivityDetailsObject?.length === 0 && activeStep === 1)}
+
                   >
                     {activeStep === steps.length - 1 ? "Finish" : "Next"}
                   </Button>
