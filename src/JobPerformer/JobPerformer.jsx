@@ -502,7 +502,7 @@ const JobPerformer = () => {
       let expectedActs=[]
       /*For upcoming jobs whose previous jobs are sent for approval */
       allJobDetailsTenant.map(currentJob=>{
-        currentJob.task.activityList.map((currentActivity,index)=>{if(currentActivity.sequence>1 && currentJob.task.activityList[index-1].actvityStatus==='Sent For Approval' && currentActivity.actvityStatus==='Not Started'){ expectedActs.push({...currentActivity,activityStatus: currentActivity.actvityStatus,scheduledStartTime: getFormattedDateTime(currentActivity.scheduledActivityStartTime),
+        currentJob.task.activityList.map((currentActivity,index)=>{if(currentActivity.sequence>1 && currentActivity.performer.toLowerCase()===loggedInUser.toLowerCase() && currentJob.task.activityList[index-1].actvityStatus==='Sent For Approval' && currentActivity.actvityStatus==='Not Started'){ expectedActs.push({...currentActivity,activityStatus: currentActivity.actvityStatus,scheduledStartTime: getFormattedDateTime(currentActivity.scheduledActivityStartTime),
           scheduledEndTime: getFormattedDateTime(currentActivity.scheduledActivityEndTime),jobname:currentJob.jobName})}})
       })
       console.log("expectedActs",expectedActs)
