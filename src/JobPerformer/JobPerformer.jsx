@@ -477,19 +477,19 @@ const JobPerformer = () => {
                 activityname: activityName,
                 date: getFormattedDate(
                   activity.scheduledActivityStartTime
-                ).toString(),
+                ).toString(),//format the starttime to display in the calendar
               },
               date: getFormattedDate(
                 activity.scheduledActivityStartTime
-              ).toString(),
+              ).toString(),//format the stop time to display in the calendar
               //color of the calendar event
               color:
                 activityStatus === "Not Started"
                   ? "blue"
-                  : activityStatus === "Started" ||
+                  : 
                     activityStatus === "Sent For Approval"
                   ? "orange"
-                  : activityStatus === "Completed"
+                  :activityStatus === "Started" || activityStatus === "Completed"
                   ? "green"
                   : activityStatus === "Review Started"
                   ? "orange"
@@ -500,15 +500,16 @@ const JobPerformer = () => {
       });
       let expectedActs = [];
       /*For upcoming jobs whose previous jobs are sent for approval */
-      allJobDetailsTenant.map((currentJob) => {
-        currentJob.task.activityList.map((currentActivity, index) => {
+      allJobDetailsTenant.map((currentJob) => {//Iterate through all jobs for the given tenant
+        currentJob?.task?.activityList?.map((currentActivity, index) => {
           if (
-            currentActivity.sequence > 1 &&
+            currentActivity?.sequence > 1 &&
             currentActivity.performer.toLowerCase() ===
               loggedInUser.toLowerCase() &&
-            currentJob.task.activityList[index - 1].actvityStatus ===
+            currentJob?.task?.activityList[index - 1]?.actvityStatus ===
               "Sent For Approval" &&
-            currentActivity.actvityStatus === "Not Started"
+            currentActivity?.actvityStatus === "Not Started"//check whether the activity status of the previous activity in the sequence is not started
+            //also check whether the current activity is not started then push the job details in the expectedActs array
           ) {
             expectedActs.push({
               ...currentActivity,

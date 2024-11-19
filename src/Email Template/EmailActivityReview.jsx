@@ -1,6 +1,6 @@
 import React from 'react'
 
-export default function EmailActivityReview() {
+export default function EmailActivityReview({data}) {
   const  ActivityReviewhtml=`<!DOCTYPE html>
 <html
   lang="en"
@@ -456,9 +456,7 @@ export default function EmailActivityReview() {
                                       "
                                     >
                                       <p style="margin: 0">
-                                        Lorem ipsum, dolor sit amet consectetur
-                                        adipisicing elit. Vel atque, facilis,
-                                        nihil et blanditiis.
+                                        You have an Activity to Review
                                       </p>
                                     </div>
                                   </td>
@@ -508,7 +506,7 @@ export default function EmailActivityReview() {
                                             border-radius: 10px;
                                             font-size: 0.7rem;
                                             color: black;">
-                                        #ReviewerName
+                                        ${data.task.activityList[0].approver}
                                       </p>
                                     </div>
                                   </td>
@@ -532,7 +530,7 @@ export default function EmailActivityReview() {
                                     <div align="left" class="alignment">
                                       <div>
                                         <a
-                                          href="https://www.google.com/"
+                                          href=${process.env.REACT_APP_HOME}
                                           target="_blank"
                                           class="btn" style="text-decoration: none;
                                           -webkit-text-size-adjust: none;
@@ -991,7 +989,7 @@ export default function EmailActivityReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder"
-                                      ># Job Id</span
+                                      >${data.jobID}</span
                                     >
                                   </h1>
                                 </td>
@@ -1140,7 +1138,7 @@ export default function EmailActivityReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder"
-                                      >#Job Name</span
+                                      >${data.jobName}</span
                                     >
                                   </h1>
                                 </td>
@@ -1289,7 +1287,7 @@ export default function EmailActivityReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder"
-                                      ># Activity Id
+                                      >${data.task.activityList[0].activityId}
                                     </span>
                                   </h1>
                                 </td>
@@ -1438,7 +1436,7 @@ export default function EmailActivityReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder">
-                                      #Activity Name
+                                      ${data.task.activityList[0].activityName}
                                     </span>
                                   </h1>
                                 </td>
@@ -1598,7 +1596,7 @@ export default function EmailActivityReview() {
                                       margin-bottom: 0;
                                     "
                                   >
-                                    <strong>Performer Name</strong>
+                                    <strong>User or Group To Perform</strong>
                                   </h1>
                                 </td>
                               </tr>
@@ -1634,10 +1632,7 @@ export default function EmailActivityReview() {
                                       line-height: 1.3rem;
                                     "
                                   >
-                                    <li>@ Name 11</li>
-                                    <li>@ Name 22</li>
-                                    <li>@ Name 33</li>
-                                    <li>@ Name 44</li>
+                                    <li>${data.task.activityList[0].performer?.length>0?data.task.activityList[0].performer:data.task.activityList[0].groupOrDeptName}</li>
                                   </ul>
                                 </td>
                               </tr>
