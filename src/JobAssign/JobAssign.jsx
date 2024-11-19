@@ -3171,6 +3171,7 @@ const JobAssign = () => {
         boxShadow: "0px 0px 8px rgb(255, 255, 255)",
       }}
     > */}
+    {!isMobile && <div style={{display:"flex",columnGap:"1rem"}}>
                 <Button
                   variant="contained"
                   onClick={handleEventUpdateClick}
@@ -3234,6 +3235,7 @@ const JobAssign = () => {
                 >
                   Delete
                 </Button>
+                </div>}
               </div>
             </div>
           }
