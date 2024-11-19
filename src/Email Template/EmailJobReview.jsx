@@ -1,6 +1,7 @@
 import React from "react";
 
-export default function EmailJobReview() {
+export default function EmailJobReview({data}) {
+  console.log("Data to mail",data)
   const jobReviewhtml = `<!DOCTYPE html>
 <html
   lang="en"
@@ -456,9 +457,7 @@ export default function EmailJobReview() {
                                       "
                                     >
                                       <p style="margin: 0">
-                                        "Lorem ipsum, dolor sit amet consectetur
-                                        adipisicing elit. Vel atque, facilis,
-                                        nihil et blanditiis."
+                                        "You have a Job to Review"
                                       </p>
                                     </div>
                                   </td>
@@ -508,8 +507,8 @@ export default function EmailJobReview() {
                                             border-radius: 10px;
                                             font-size: 0.7rem;
                                             color: black;">
-                                        #ReviewerName
-                                      </p>
+                                          ${data.approver}
+                                            </p>
                                     </div>
                                   </td>
                                 </tr>
@@ -532,7 +531,7 @@ export default function EmailJobReview() {
                                     <div align="left" class="alignment">
                                       <div>
                                         <a
-                                          href="https://www.google.com/"
+                                          href="${process.env.REACT_APP_HOME}"
                                           target="_blank"
                                           class="btn" style="text-decoration: none;
                                           -webkit-text-size-adjust: none;
@@ -991,7 +990,7 @@ export default function EmailJobReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder"
-                                      ># Job Id</span
+                                      >${data.jobID}</span
                                     >
                                   </h1>
                                 </td>
@@ -1140,7 +1139,7 @@ export default function EmailJobReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder"
-                                      >#Job Name</span
+                                      >${data.jobName}</span
                                     >
                                   </h1>
                                 </td>
@@ -1289,10 +1288,10 @@ export default function EmailJobReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder"
-                                      >#ScheduleStartTime
+                                      >${data.scheduledJobStartTime}
                                     </span>
                                     <span class="tinyMce-placeholder"
-                                      >#ScheduleStopTime
+                                      >${data.scheduledJobEndTime}
                                     </span>
                                   </h1>
                                 </td>
@@ -1442,10 +1441,10 @@ export default function EmailJobReview() {
                                     "
                                   >
                                     <span class="tinyMce-placeholder">
-                                      #ActualStartTime
+                                      ${data.actualJobStartTime}
                                     </span>
                                     <span class="tinyMce-placeholder">
-                                      #ActualStopTime
+                                      ${data.actualJobEndTime}
                                     </span>
                                   </h1>
                                 </td>
