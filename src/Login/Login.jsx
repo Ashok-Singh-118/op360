@@ -207,7 +207,6 @@ function Login() {
 
   // Method to handle login error
   const handleLoginError = () => {
-    console.log("handle error called");
     handleClick();
     setSnackbarText(
       "Failed to login. Check User ID and password and Tenant ID"
@@ -223,8 +222,6 @@ function Login() {
 
     if (tenant && tenant !== null) {
       const loggedInObject = await performLogin(username, password, tenant);
-
-      console.log("handleLogin :: ", loggedInObject);
 
       if (loggedInObject && loggedInObject !== null) {
         localStorage.setItem("savedTenant", tenant);
@@ -246,36 +243,6 @@ function Login() {
     setLoading(false);
   };
 
-  // // Main handleLogin function, now broken down into smaller methods
-  // const handleDirectLogin = async (username, password, tenantId) => {
-  //   if (!validateLoginInput(username, password)) return;
-
-  //   setLoading(true);
-  //   const loggedInObject = await performLogin(username, password, tenantId);
-
-  //   console.log("handleDirectLogin :: ", loggedInObject);
-
-  //   if (loggedInObject && loggedInObject !== null) {
-  //     localStorage.setItem("savedTenant", loggedInObject);
-
-  //     setLoginButtonText(`Logging in as ${tenantId} ...`);
-  //     await new Promise((resolve) => setTimeout(resolve, 2000));
-  //     setLoginButtonText("Log In");
-
-  //     setLoggedInUser(loggedInObject);
-
-  //     if (checkPasswordExpiry(loggedInObject)) {
-  //       setChangePasswordDialogOpen(true);
-  //     } else {
-  //       await navigateToHomePage(loggedInObject);
-  //     }
-  //   } else {
-  //     handleLoginError();
-  //   }
-
-  //   setLoading(false);
-  // };
-
   // Fetch user-wise tenants and show a dropdown if multiple tenants are present
   const fetchUserWiseTenant = async () => {
     const userWiseTenants = await userWiseTenant(username);
@@ -286,7 +253,6 @@ function Login() {
         setMultipleTenants(userWiseTenants);
         localStorage.removeItem("savedTenant");
         setTenant(tenantId);
-        console.log("fetchUserWiseTenant : tenantId :: ", tenantId);
         setOneTenantPresent(true);
         // setTenantDialogOpen(true);
         // if (password) {
@@ -401,8 +367,6 @@ function Login() {
   const handleTenantCheck = useCallback(
     debounce(async (username) => {
       const savedTenant = localStorage.getItem("savedTenant");
-      console.log("email field : savedTenant :: ", savedTenant);
-      console.log("email field : tenant :: ", tenant);
 
       const userWiseTenants = await userWiseTenant(username);
 
@@ -414,13 +378,11 @@ function Login() {
         setsnackbarSeverity("error");
         return;
       } else {
-        console.log("tenant : ", userWiseTenants);
         setMultipleTenants(userWiseTenants);
         setTenantDialogOpen(true);
       }
 
       if (savedTenant) {
-        // console.log("check : ", userWiseTenants);
         setTenantDialogOpen(false);
         return;
       }
@@ -441,10 +403,9 @@ function Login() {
     handleTenantCheck(value); // Call debounced function with the new value
   };
 
-
   // const GreenwaveComponent = () => {
   //   const text = "by Greenwave Solutions Pvt Ltd";
-  
+
   //   // Animation variants for each letter
   //   const letterAnimation = {
   //     hidden: { opacity: 0, x: 20 },
@@ -458,14 +419,14 @@ function Login() {
   //       },
   //     }),
   //   };
-  
+
   //   return useMemo(() => (
   //     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
   //       {/* Animated Text */}
   //       <Typography
   //                   sx={{ fontSize: "0.75rem", paddingLeft: ".15rem" }}
   //                 >
-                    
+
   //         {text.split("").map((char, index) => (
   //           <motion.span
   //             key={index}
@@ -480,7 +441,7 @@ function Login() {
   //           </motion.span>
   //         ))}
   //       </Typography>
-  
+
   //       {/* Animated Logo */}
   //       <motion.a
   //         href="https://www.greenwave.co.in"
@@ -648,16 +609,15 @@ function Login() {
                           // localStorage.setItem("savedTenant", selectedTenant);
                         }}
                         className="p-mt-2 p-dropdown"
-                        style={{ width: "100%",marginTop:"0.55rem" }}
+                        style={{ width: "100%", marginTop: "0.55rem" }}
                       />
                     ) : multipleTenants?.length === 1 ? (
                       <>
-                        {console.log("tenant fetched : ", multipleTenants)}
                         <Box
                           display="flex"
                           alignItems="center"
                           justifyContent="flex-star"
-                           marginTop="0.55rem"
+                          marginTop="0.55rem"
                         >
                           <Typography whiteSpace={"nowrap"}>
                             Tenant :{" "}
@@ -750,10 +710,6 @@ function Login() {
                               const checked = e.target.checked;
                               setIsChecked(checked); // Update checkbox state
                               if (checked) {
-                                console.log(
-                                  "setIsChecked : tenant :: ",
-                                  tenant
-                                );
                                 localStorage.setItem("savedTenant", tenant); // Save tenant if checked
                               }
                             }}
@@ -777,7 +733,6 @@ function Login() {
                     onChange={(e) => setPassword(e.target.value)} // Updates password when typing
                     InputLabelProps={{ shrink: true }} // Forces the label to stay above
                     onKeyDown={(e) => {
-                      console.log("password field : tenant :: ", tenant);
                       if (e.key === "Enter") {
                         // When "Enter" is pressed, it triggers login
                         handleLogin(
@@ -802,7 +757,6 @@ function Login() {
                       // cursor: loading ? "none" : "pointer", // Sets cursor to 'none' when loading is true, otherwise 'pointer'
                     }}
                     onClick={async () => {
-                      console.log("Login button : tenant :: ", tenant);
                       if (username && (!tenant || tenant == null)) {
                         // Call fetchUserWiseTenant if username is filled
                         fetchUserWiseTenant();
@@ -843,7 +797,7 @@ function Login() {
                     justifyContent: "center",
                   }}
                 >
-                 <GreenwaveComponent/>
+                  <GreenwaveComponent />
                 </Box>
               </Card>
             </Grid>
