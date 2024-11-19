@@ -13,6 +13,7 @@ import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group 
 import PersonIcon from "@mui/icons-material/Person"; // Icon representing an individual user
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import SaveAsIcon from '@mui/icons-material/SaveAs';
 // Importing Material-UI components for building the user interface
 import {
   Badge, // Component for displaying notifications
@@ -860,7 +861,7 @@ export default function ActivityDetailTable({
                               })} //disable upload button for the given row
                             >
                               {row.attachmentData ? (
-                                <AddCircleIcon color="secondary" />
+                                <SaveAsIcon color="secondary" />
                               ) : (
                                 <CloudUploadIcon color="secondary" />
                               )}
@@ -1317,7 +1318,7 @@ export default function ActivityDetailTable({
                                 })}
                               >
                                 {row.attachmentData ? (
-                                  <AddCircleIcon color="secondary" />
+                                  <SaveAsIcon color="secondary" />
                                 ) : (
                                   <CloudUploadIcon color="secondary" />
                                 )}
@@ -1768,7 +1769,7 @@ export default function ActivityDetailTable({
                                 })}
                               >
                                 {row.attachmentData ? (
-                                  <AddCircleIcon color="secondary" />
+                                  <SaveAsIcon color="secondary" />
                                 ) : (
                                   <CloudUploadIcon color="secondary" />
                                 )}
