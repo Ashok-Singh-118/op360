@@ -249,11 +249,11 @@ const LogbookReportView = () => {
       if (tenentUserData) {
         setTenentUserData(tenentUserData); // Save the tenant user data
       }
-      console.log("tenentUserData : ", tenentUserData); // Log the tenant user data
+      // console.log("tenentUserData : ", tenentUserData); // Log the tenant user data
       setTransactionData(data); // Save the transaction data
       setVisible(false); // Hide the loading spinner or modal
 
-      console.log("allTransactionData : ", data); // Log all transaction data
+      // console.log("allTransactionData : ", data); // Log all transaction data
 
       // Call a function to get additional information about the form
       forminfoByformNameAndVersion();
