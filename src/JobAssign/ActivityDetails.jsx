@@ -1087,48 +1087,65 @@ const handleFilterChange=(row,index,radioValue)=>
                   )}
   {/* if the filterSelection is of type group then the below field will br rendered */}
                   {row?.filterSelection?.toLowerCase() === "usergroup" && (
-                    <FormControl
+                    // <FormControl
+                    //   style={{ maxWidth: isMobile?"200px":"" }}
+                    //   error={
+                    //     validationForActivityDetails &&
+                    //     row?.filterSelection?.toLowerCase() === "usergroup" &&
+                    //     row.groupOrDeptName === ""
+                    //   }
+                    // >
+                    //   <InputLabel>Select Groups</InputLabel>
+                    //   <Select
+                    //     // labelId="demo-simple-select-label"
+                    //     // id="demo-simple-select"
+                    //     value={row.groupOrDeptName}
+                    //     label="UserGroups"
+                    //     open={false}
+                    //     // onChange={(event) => {
+                    //     //   handleGroupChange(event, row, index);
+                    //     // }}
+                    //   >
+                    //     {/* {row.activityUserGroupList?.length > 0 &&
+                    //       row?.activityUserGroupList?.map((itm, index) => (
+                    //         <MenuItem key={index} value={itm}
+                    //         component={motion.div}
+                    //         whileHover={{ scale: 1.1, originX: 0 }}
+                    //         transition={{ type: "spring", stiffness: 300 }}
+                    //         >
+                    //           {itm}
+                    //         </MenuItem>
+                    //       ))} */}
+                    //     {row.activityUserGroupList?.length > 0 && (
+                    //       <MenuItem
+                    //         key={0}
+                    //         value={row.activityUserGroupList[0]}
+                    //         // component={motion.div}
+                    //         // whileHover={{ scale: 1.1, originX: 0 }}
+                    //         // transition={{ type: "spring", stiffness: 300 }}
+                    //       >
+                    //         {row.activityUserGroupList[0]}
+                    //       </MenuItem>
+                    //     )}
+                    //   </Select>
+                    // </FormControl>
+
+                    <Dropdown
                       style={{ maxWidth: isMobile?"200px":"" }}
-                      error={
+                      value={row.groupOrDeptName}
+                      options={row?.activityUserGroupList}
+                      invalid={
                         validationForActivityDetails &&
                         row?.filterSelection?.toLowerCase() === "usergroup" &&
                         row.groupOrDeptName === ""
                       }
-                    >
-                      <InputLabel>Select Groups</InputLabel>
-                      <Select
-                        // labelId="demo-simple-select-label"
-                        // id="demo-simple-select"
-                        value={row.groupOrDeptName}
-                        label="UserGroups"
-                        open={false}
-                        // onChange={(event) => {
-                        //   handleGroupChange(event, row, index);
-                        // }}
-                      >
-                        {/* {row.activityUserGroupList?.length > 0 &&
-                          row?.activityUserGroupList?.map((itm, index) => (
-                            <MenuItem key={index} value={itm}
-                            component={motion.div}
-                            whileHover={{ scale: 1.1, originX: 0 }}
-                            transition={{ type: "spring", stiffness: 300 }}
-                            >
-                              {itm}
-                            </MenuItem>
-                          ))} */}
-                        {row.activityUserGroupList?.length > 0 && (
-                          <MenuItem
-                            key={0}
-                            value={row.activityUserGroupList[0]}
-                            // component={motion.div}
-                            // whileHover={{ scale: 1.1, originX: 0 }}
-                            // transition={{ type: "spring", stiffness: 300 }}
-                          >
-                            {row.activityUserGroupList[0]}
-                          </MenuItem>
-                        )}
-                      </Select>
-                    </FormControl>
+                      placeholder="Select Groups"
+                    //  itemTemplate={null}
+                    onClick={(e) => e.preventDefault()} 
+                      />
+                   
+                     
+                     
                   )}
                   {/* Copy Icon which is rendered when the first row performer is selected */}
                   {index===0 && (currentActivityDetailsObject[0].performer.length>0 || currentActivityDetailsObject[0].groupOrDeptName.length>0) && (<div>
