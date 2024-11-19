@@ -276,7 +276,7 @@ export default function ActivityReviewTable({
       if(jobToMailReviewer.jobStatus==='Sent For Approval')
           sendEmailNotificationsToReviewActivities(
         [jobToMailReviewer],
-        ['sreepriya.roy@greenwave.co.in']
+        [approver]
       );//function called to send mail to reviewer
     }
     setRenderTrigger(renderTrigger + 1); //update the trigger which call a useEffect on change
