@@ -8,15 +8,6 @@ const job = process.env.REACT_APP_JOBAPI;
 
 // Function to get logbook reports based on a date range and report name
 export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
-  console.log(
-    // Logging the URL being used to get data for debugging
-    `${logbook}/logbook/reportData/${decryptTokenId(
-      localStorage.getItem(process.env.REACT_APP_TENANTID)
-    )}?fromdate=${getFormattedDate(fromDate)}&todate=${getFormattedDate(
-      toDate
-    )}&reportName=${reportName}`
-  );
-
   try {
     // Making a GET request to the logbook API to fetch report data
     const response = await axios.get(
@@ -32,7 +23,7 @@ export const getLogbookReportsApi = async (fromDate, toDate, reportName) => {
         },
       }
     );
-    console.log("data : ", response.data); // Log the data received
+    // console.log("data : ", response.data); // Log the data received
     return response.data; // Return the report data
   } catch (error) {
     console.log(error); // Log any error that occurs
@@ -53,7 +44,7 @@ export const allLogbookReportsApi = async (creator) => {
         },
       }
     );
-    console.log("data : ", response.data); // Log the data received
+    // console.log("data : ", response.data); // Log the data received
     return response.data; // Return the list of reports
   } catch (error) {
     console.log(error); // Log any error that occurs
@@ -111,7 +102,7 @@ export const fetchAllFormInfoApi = async () => {
         },
       }
     );
-    console.log("response.data : ", response.data); // Log the data received
+    // console.log("response.data : ", response.data); // Log the data received
     return response.data; // Return the form information
   } catch (error) {
     console.error(error); // Log any error that occurs
@@ -166,13 +157,6 @@ export const getTransactionsByFormnameAndVersionBetweenDates = async (
   formattedToDate
 ) => {
   try {
-    console.log(
-      // Logging the URL being used to get data for debugging
-      `${logbook}/logbook/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
-        localStorage.getItem(process.env.REACT_APP_TENANTID)
-      )}?formName=${selectedLogbook}&version=${selectedVersion}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`
-    );
-
     // Making a GET request to fetch transactions by form name, version, and date range
     const response = await axios.get(
       `${logbook}/logbook/getTransactionsByFormnameAndVersionBetweenDates/${decryptTokenId(
@@ -284,12 +268,6 @@ export const getTransactionByJobidAndActivityidApi = async (
   jobId,
   activityId
 ) => {
-  // Log the URL to the console so we can see what we're requesting
-  console.log(
-    `${logbook}/logbook/getTransactionByJobidAndActivityid/${decryptTokenId(
-      localStorage.getItem(process.env.REACT_APP_TENANTID)
-    )}?jobId=${jobId}&activityId=${activityId}`
-  );
   try {
     // Send a request to get the transaction data
     const response = await axios.get(
@@ -303,8 +281,8 @@ export const getTransactionByJobidAndActivityidApi = async (
         },
       }
     );
-    // Log the data we received for debugging
-    console.log("response.data : => ", response.data);
+    // // Log the data we received for debugging
+    // console.log("response.data : => ", response.data);
     return response.data; // Return the data we received
   } catch (error) {
     console.error(error); // Log any errors that occur
@@ -315,12 +293,6 @@ export const getTransactionByJobidAndActivityidApi = async (
 // This function fetches PDF details using job ID and activity ID
 export const pdfDetailsApi = async (jobId, activityId) => {
   try {
-    // Log the URL we are hitting to get PDF details
-    console.log(
-      `${job}/jobs/pdfDetails/${decryptTokenId(
-        localStorage.getItem(process.env.REACT_APP_TENANTID)
-      )}?jobId=${jobId}&activityId=${activityId}`
-    );
     // Send a request to get PDF details
     const response = await axios.get(
       `${job}/jobs/pdfDetails/${decryptTokenId(
@@ -333,8 +305,6 @@ export const pdfDetailsApi = async (jobId, activityId) => {
         },
       }
     );
-    // Log the data we received
-    console.log("response.data : => ", response.data);
     return response.data; // Return the PDF details
   } catch (error) {
     console.error(error); // Log any errors
@@ -343,12 +313,6 @@ export const pdfDetailsApi = async (jobId, activityId) => {
 
 // This function gets the active form information
 export const getActiveFormInfoApi = async () => {
-  // Log the URL for fetching active form info
-  console.log(
-    `${logbook}/logbook/activeforminfo/${decryptTokenId(
-      localStorage.getItem(process.env.REACT_APP_TENANTID)
-    )}`
-  );
   try {
     // Send a request to get active form info
     const response = await axios.get(
@@ -370,12 +334,6 @@ export const getActiveFormInfoApi = async () => {
 
 // This function retrieves all users by tenant ID
 export const getUsersApi = async () => {
-  // Log the URL for fetching all users
-  console.log(
-    `${userModule}/usermodule/allusersbytenantid/${decryptTokenId(
-      localStorage.getItem(process.env.REACT_APP_TENANTID)
-    )}`
-  );
   try {
     // Send a request to get all users
     const response = await axios.get(
@@ -389,7 +347,6 @@ export const getUsersApi = async () => {
         },
       }
     );
-    console.log("/usermodule/allusersbytenantid/", response.data); // Log the list of users
     return response.data; // Return the list of users
   } catch (error) {
     console.error(error); // Log any errors
@@ -398,12 +355,6 @@ export const getUsersApi = async () => {
 
 // This function gets user-wise reports based on the creator's ID
 export const getUserWiseReportApi = async (creator) => {
-  // Log the URL for fetching user-wise report
-  console.log(
-    `${logbook}/logbook/userwisereport/${decryptTokenId(
-      localStorage.getItem(process.env.REACT_APP_TENANTID)
-    )}?userId=${creator}`
-  );
   try {
     // Send a request to get user-wise report
     const response = await axios.get(
@@ -417,7 +368,7 @@ export const getUserWiseReportApi = async (creator) => {
         },
       }
     );
-    console.log("response.data", response.data); // Log the report data
+    // console.log("response.data", response.data); // Log the report data
     return response.data; // Return the user-wise report data
   } catch (error) {
     console.error(error); // Log any errors
@@ -472,7 +423,7 @@ export const saveLogbookConfigApi = async (
         },
       }
     );
-    console.log("response : ", response); // Log the response we got back
+    // console.log("response : ", response); // Log the response we got back
     return response; // Return the response
   } catch (error) {
     console.error("error >: ", error); // Log any errors
@@ -495,7 +446,7 @@ export const updateSharedUserApi = async (reportName, sharedUserLists) => {
         },
       }
     );
-    console.log("response : ", response); // Log the response we got back
+    // console.log("response : ", response); // Log the response we got back
     return response; // Return the response
   } catch (error) {
     console.error("error >: ", error); // Log any errors
