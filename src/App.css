@@ -189,6 +189,7 @@ background-color: rgb(255, 0, 0) !important;
 
 
 
+
 /* Calender Style*/
 .fc .fc-toolbar-title {
   font-size: 1.2rem;
@@ -390,6 +391,18 @@ background-color: rgb(255, 0, 0) !important;
   }
   .css-1r9jet7{
     min-height: 0px !important;
+  }
+  #reviewer-dropdown{
+    max-width: 11rem !important;
+  }
+  #asset-group-dropdown{
+    max-width: 11rem !important;
+  }
+  #addLogbookAndAssetDropdown{
+    max-width: 50% !important;
+  }
+  #SelectLogbookForAddLogbookAndAssetDropdown{
+    max-width: 50% !important;
   }
   /* For DateTable */
   .tableHeaderSection-sm{

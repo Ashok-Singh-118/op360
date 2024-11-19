@@ -1688,6 +1688,8 @@ export default function TaskCreation({ dbTaskDetails }) {
     display: "flex",
     flexDirection: "column",
     justifyContent: "space-between",
+    alignItems:isMobile?"center":"",
+    width:isMobile?"11rem":""
   };
 
   // Objective: Handle tab change events based on asset logbook data availability.
@@ -1909,9 +1911,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                   <Stepper
                     ref={stepperRef} // Reference for the stepper component
                     style={{ flexBasis: "50rem" }} // Set the flex basis for the stepper
-                    linear // Ensure the steps are linear
+                    orientation="horizontal" // Ensure the steps are linear
+                   // orientation={isMobile ? "vertical" : "horizontal"}
                     className="forBorderRadius" // Class for custom styling
                     activeIndex={activeStep} // Set the current active step
+                    
                   >
                     <StepperPanel header="Task Creation">
                       {/* Panel for the task creation step */}
@@ -1923,9 +1927,10 @@ export default function TaskCreation({ dbTaskDetails }) {
                             {/* Form for task details */}
                             <div style={formGroupStyle}>
                               {/* Group for task name input */}
+                              {isMobile ||
                               <label htmlFor="task-name" style={labelStyle}>
                                 Task Name {/* Label for the task name input */}
-                              </label>
+                              </label>}
                               <TextField
                                 id="task-name" // Unique ID for the task name input
                                 label="Task Name" // Input label
@@ -1943,6 +1948,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                             <div style={formGroupStyle}>
                               {/* Group for selecting asset group */}
+                              {isMobile ||
                               <label
                                 htmlFor="asset-group-dropdown"
                                 style={labelStyle}
@@ -1950,6 +1956,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 Select an Asset Group{" "}
                                 {/* Label for asset group dropdown */}
                               </label>
+                              }
                               <Dropdown
                                 id="asset-group-dropdown" // Unique ID for the asset group dropdown
                                 value={selectedAssetGroup} // Controlled dropdown value
@@ -1970,6 +1977,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                             <div style={formGroupStyle}>
                               {/* Group for selecting reviewer */}
+                              {isMobile ||
                               <label
                                 htmlFor="reviewer-dropdown"
                                 style={labelStyle}
@@ -1977,6 +1985,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 Select a Reviewer{" "}
                                 {/* Label for reviewer dropdown */}
                               </label>
+                              }
                               <Dropdown
                                 id="reviewer-dropdown" // Unique ID for the reviewer dropdown
                                 value={selectedReviwer} // Controlled dropdown value
@@ -1986,7 +1995,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 filter // Enable filtering for dropdown options
                                 variant="filled" // Dropdown variant
                                 placeholder="Select a Reviewer" // Placeholder text
-                                className="w-full md:w-14rem" // Responsive width classes
+                                className="md:w-14rem sm:w-1rem" // Responsive width classes
                                 disabled={
                                   dbTaskDetails?.status === "Published" || // Disable dropdown based on task status
                                   dbTaskDetails?.status === "Pending"
@@ -1997,10 +2006,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                             <div style={formGroupStyle}>
                               {/* Group for description input */}
+                              {isMobile ||
                               <label htmlFor="description" style={labelStyle}>
                                 Description{" "}
                                 {/* Label for the description input */}
                               </label>
+                              }
                               <TextField
                                 id="description" // Unique ID for the description input
                                 label="Description" // Input label
@@ -2418,7 +2429,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     }
                     visible={dlgVisible} // Control visibility of sidebar
                     position="right" // Sidebar positioned on the right
-                    style={{ width: "28rem" }} // Width of the sidebar
+                    style={{ width: isMobile? "90%":"28rem" }} // Width of the sidebar
                     onHide={() => {
                       // Handler for closing the sidebar
                       if (!dlgVisible) return; // Prevent action if dialog is not visible
@@ -2744,11 +2755,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <div
                                   style={{
                                     display: "grid", // Grid layout for dropdowns
-                                    justifyItems: "center", // Center items in grid
+                                    justifyItems:isMobile?"start":"center", // Center items in grid
                                     marginTop: "1rem", // Margin on top
                                   }}
                                 >
                                   <Dropdown
+                                  id="addLogbookAndAssetDropdown"
                                     value={selectedGroups} // Controlled value for group dropdown
                                     onChange={(e) => setSelectedGroups(e.value)} // Update selected groups on change
                                     options={groupList} // Options for the dropdown
@@ -2766,6 +2778,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                     style={{ display: "inline-flex" }} // Inline flex for dropdowns
                                   >
                                     <Dropdown
+                                     id="SelectLogbookForAddLogbookAndAssetDropdown"
                                       value={selectedLogbooks} // Controlled value for logbook dropdown
                                       onChange={(e) =>
                                         setSelectedLogbooks(e.value)
