@@ -265,7 +265,7 @@ export default function ActivityReviewTable({
     }; 
     //update the job with the given activity
     await updateJobAndActivity(updatedJob);
-    approveOrRejectValue === "Completed" && updateJobStatus(job.jobID); //call the function which updates the job status when all activities are approved
+    approveOrRejectValue === "Completed" && await updateJobStatus(job.jobID); //call the function which updates the job status when all activities are approved
     
     //Send mail to reviewer if the job status is Sent For Approval
     if(approveOrRejectValue === "Completed")
@@ -273,7 +273,7 @@ export default function ActivityReviewTable({
       const allJobs=await geAllJobsByTenant()//Function call to fetch all jobs
       let jobToMailReviewer=allJobs.find((currentjob)=>currentjob.jobID===job.jobID)//Filter the job to send mail to the reviewer
       const approver = jobToMailReviewer.approver; //add the approver
-      if(jobToMailReviewer.status==='Sent For Approval')
+      if(jobToMailReviewer.jobStatus==='Sent For Approval')
           sendEmailNotificationsToReviewActivities(
         [jobToMailReviewer],
         [approver]

@@ -366,7 +366,7 @@ export default function ActivityDetailTable({
       const emailNotifications = await Promise.all(
         jobsToMail.map(async (data) => {
           try {
-            const finalMailHtml = createHtmlString(data, homePage);
+            let finalMailHtml = createHtmlString(data, homePage);
             // Remove the outer <div> tags from the HTML string
             finalMailHtml = finalMailHtml
               .replace(/^<div>/, "")
@@ -405,10 +405,9 @@ export default function ActivityDetailTable({
   const createHtmlString = (data, forwardLink) => {
     // Create a copy of the job data and add the forward link to it
     const updatedData = { ...data, forwardLink: forwardLink };
-
     // Render the EmailActivityReview component to a string using ReactDomServer
     const htmlData = ReactDOMServer.renderToString(
-      <EmailActivityReview data={updatedData} />
+      <EmailActivityReview data={updatedData}/>
     );
 
     // Return the rendered HTML string
