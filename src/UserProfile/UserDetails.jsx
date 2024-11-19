@@ -578,7 +578,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
       setNewUserName(user.userName);
       return;
     }
-    const updatedUser = { ...userObject, userName: newUserName };
+    const updatedUser = { ...userObject, userName: newUserName,modifiedBy:getCurrentUser() };
 
     const userUpdated = await saveUser(updatedUser); //updating the user
     if (userUpdated) {
