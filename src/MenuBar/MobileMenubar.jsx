@@ -408,26 +408,26 @@ export default function PersistentDrawerLeft() {
                     }}
                   >
                     {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                    {item.label === "Performer" ? (
+                    {item.path === "/workflow/performer" ? (
                       <MuiBadge badgeContent={performerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) : item.label === "Reports" ? (
+                    ) : item.path === "/workflow/reports" ? (
                       <MuiBadge badgeContent={allReportsLength} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) : item.label === "Task Reviewer" ? (
+                    ) : item.path === "/workflow/taskreview" ? (
                       <MuiBadge badgeContent={taskReviewerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) : item.label === "Activity Reviewer" ? (
+                    ) : item.path === "/workflow/activityReviewer" ? (
                       <MuiBadge
                         badgeContent={activityReviewerBadge}
                         color="info"
                       >
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
-                    ) : item.label === "Job Reviewer" ? (
+                    ) : item.path === "/workflow/jobreviewer" ? (
                       <MuiBadge badgeContent={jobReviewerBadge} color="info">
                         <FontAwesomeIcon icon={item.logo} />
                       </MuiBadge>
