@@ -774,6 +774,21 @@ const JobPerformer = () => {
                                                     true
                                                   );
                                                 }}
+                                                onMouseEnter={(e) => {
+                                                  //display the definition of current activity on click
+                                                  e.stopPropagation();
+                                                  op.current.toggle(e);
+                                                  setCustomDialogHeader(
+                                                    "Enforced Activity"
+                                                  );
+                                                  setCustomDialogContent(
+                                                    "The job having an enforced activity will get rejected if the activity is not stopped within scheduled duration"
+                                                  );
+                                                  setCustomDialogVisibility(
+                                                    true
+                                                  );
+                                                }}
+                                                onMouseLeave={(e)=>op.current.toggle(e)}
                                               >
                                                 <InfoIcon />
                                               </IconButton>{" "}
@@ -814,6 +829,20 @@ const JobPerformer = () => {
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
+                                            onMouseEnter={(e) => {
+                                              //display the definition of current activity on click
+                                              e.stopPropagation();
+                                              op.current.toggle(e);
+
+                                              setCustomDialogHeader(
+                                                "Current Activity"
+                                              );
+                                              setCustomDialogContent(
+                                                "The activities scheduled in current date"
+                                              );
+                                              setCustomDialogVisibility(true);
+                                            }}
+                                            onMouseLeave={(e)=>op.current.toggle(e)}
                                           >
                                             <InfoIcon />
                                           </IconButton>
@@ -852,6 +881,21 @@ const JobPerformer = () => {
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
+                                            onMouseEnter={(e) => {
+                                              //display the definition of current activity on click
+                                              //add the definition of pending activity on click
+                                              e.stopPropagation();
+                                              op.current.toggle(e);
+
+                                              setCustomDialogHeader(
+                                                "Pending Activity"
+                                              );
+                                              setCustomDialogContent(
+                                                "The activities scheduled in previous dates"
+                                              );
+                                              setCustomDialogVisibility(true);
+                                            }}
+                                            onMouseLeave={(e)=>op.current.toggle(e)}
                                           >
                                             <InfoIcon />
                                           </IconButton>
@@ -891,6 +935,20 @@ const JobPerformer = () => {
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
+                                            onMouseEnter={(e) => {
+                                              e.stopPropagation();
+                                              op.current.toggle(e);
+
+                                              setCustomDialogHeader(
+                                                "Upcoming Activity"
+                                              );
+                                              setCustomDialogContent(
+                                                "The activities scheduled in upcoming dates"
+                                              );
+                                              setCustomDialogVisibility(true);
+                                            }}
+                                            
+                                            onMouseLeave={(e)=>op.current.toggle(e)}
                                           >
                                             <InfoIcon />
                                           </IconButton>
@@ -930,6 +988,20 @@ const JobPerformer = () => {
                                                 );
                                                 setCustomDialogVisibility(true);
                                               }}
+                                              onMouseEnter={(e) => {
+                                                //display the definition of current activity on click
+                                                e.stopPropagation();
+                                                op.current.toggle(e);
+
+                                                setCustomDialogHeader(
+                                                  "Reviewed Activities"
+                                                );
+                                                setCustomDialogContent(
+                                                  "The activities whose review is in progress"
+                                                );
+                                                setCustomDialogVisibility(true);
+                                              }}
+                                              onMouseLeave={(e)=>op.current.toggle(e)}
                                             >
                                               <InfoIcon />
                                             </IconButton>
