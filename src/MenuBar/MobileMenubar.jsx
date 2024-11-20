@@ -160,7 +160,7 @@ export default function PersistentDrawerLeft() {
         ? data.filter(
             (task) =>
               task.reviewer ===
-                decryptTokenId(localStorage.getItem("username")) &&
+                userid &&
               task.status === "Pending"
           )
         : [];

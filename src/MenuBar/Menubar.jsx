@@ -221,14 +221,12 @@ export default function MiniDrawer({ children }) {
       data && data.length > 0
         ? data.filter(
             (task) =>
-              task.reviewer ===
-                decryptTokenId(localStorage.getItem("username")) &&
+              task.reviewer ===userid &&
               task.status === "Pending"
           )
         : [];
     //Filter the fetched data based on reviewer
     const tasksToReviewCount = filteredTask.length; //Find the length of tasks to be reviewed
-
     setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
   };
   const filteredLogbookreports = logbookReports?.filter((row) => {
