@@ -77,6 +77,8 @@ import { updateJobStatus } from "./ActivityReviewerAPI"; // Function to update j
 // Importing RemarksDialog component for displaying remarks
 import RemarksDialog from "./RemarksDialog"; // Component for displaying remarks dialog
 import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
+import { OverlayPanel } from "primereact/overlaypanel";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 
 // Defining styles for various components
 const styles = {
@@ -112,6 +114,8 @@ export default function ActivityReviewTable({
   const [activityHandleConfirm, setActivityHandleConfirm] = useState(null); //state to hold the activities to be updated
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null); //state to hold the approved or rejected status of an activity
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
+  const [modalInfo,setModalInfo]=useState(null)
+  const op=useRef(null)
   const navigate = useNavigate(); //React hook to navigate to a given page
 
   //function to fetch decrypted tenant from session storage
@@ -869,7 +873,20 @@ export default function ActivityReviewTable({
                             )}
                         </TableCell>
                         <TableCell align="center">
-                          <Typography>{activity.remarks}</Typography>
+                          {/* <Typography>{activity.remarks}</Typography> */}
+                          {activity.remarks &&
+                          <IconButton
+                            onClick={(e) => {
+                              setModalInfo({
+                                header: "Reviewer Remarks",
+                                content: activity.remarks,
+                              });
+                              op.current.toggle(e);
+                            }}
+                          >
+                            <VisibilityIcon />
+                          </IconButton>
+                          }
                         </TableCell>
                         <TableCell align="center">
                           {/* Button to start review if activity is sent for approval */}
@@ -949,6 +966,7 @@ export default function ActivityReviewTable({
           />
         </TableContainer>
       </Panel>
+      <OverlayPanel ref={op}>{modalInfo?.content}</OverlayPanel>
     </Box>
   );
 }
