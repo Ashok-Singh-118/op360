@@ -408,11 +408,11 @@ const ConfigureLogbook = () => {
                 collapsed={true}
                 header={"Logbook Save Query"}
               >
-                <PickListDemo
+                {/* <PickListDemo
                   data={sheetDetails}
                   textAreaValue={textAreaValue}
                   setTextAreaValue={setTextAreaValue}
-                ></PickListDemo>
+                ></PickListDemo> */}
               </Panel>
               <br></br>
               <Panel
