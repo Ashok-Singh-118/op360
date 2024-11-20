@@ -364,7 +364,7 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
-
+      console.log("Menu data:",menuData)
       SetMenuJson(menuData.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -415,8 +415,8 @@ export default function MiniDrawer({ children }) {
       const isSelected = location.pathname === item.path;
       // Return a React Fragment with a unique key
       return (
-        item.label !== "Admin" &&
-        item.label !== "My Profile" && (
+        item.path !== "/workflow/admin" &&
+        item.path !== "/workflow/userprofile" && (
           <React.Fragment key={index}>
             {/* // Render a ListItem component */}
             <ListItem
@@ -496,32 +496,32 @@ export default function MiniDrawer({ children }) {
                         }}
                       >
                         {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                        {item.label === "Performer" ? (
+                        {item.path === "/workflow/performer" ? (
                           <MuiBadge badgeContent={performerBadge} color="info">
                             <FontAwesomeIcon color="white" icon={item.logo} />
                           </MuiBadge>
-                        ) : item.label === "Reports" ? (
+                        ) : item.path === "/workflow/reports" ? (
                           <MuiBadge
                             badgeContent={allReportsLength}
                             color="info"
                           >
                             <FontAwesomeIcon color="white" icon={item.logo} />
                           </MuiBadge>
-                        ) : item.label === "Task Reviewer" ? (
+                        ) : item.path === "/workflow/taskreview" ? (
                           <MuiBadge
                             badgeContent={taskReviewerBadge}
                             color="info"
                           >
                             <FontAwesomeIcon color="white" icon={item.logo} />
                           </MuiBadge>
-                        ) : item.label === "Activity Reviewer" ? (
+                        ) : item.path === "/workflow/activityReviewer" ? (
                           <MuiBadge
                             badgeContent={activityReviewerBadge}
                             color="info"
                           >
                             <FontAwesomeIcon color="white" icon={item.logo} />
                           </MuiBadge>
-                        ) : item.label === "Job Reviewer" ? (
+                        ) : item.path === "/workflow/jobreviewer" ? (
                           <MuiBadge
                             badgeContent={jobReviewerBadge}
                             color="info"
@@ -780,7 +780,7 @@ export default function MiniDrawer({ children }) {
         }}
       >
         {menuItems?.map((menuItem, index) =>
-          menuItem.label === "My Profile" ? (
+          menuItem.path === "/workflow/userprofile" ? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
@@ -819,7 +819,7 @@ export default function MiniDrawer({ children }) {
                 />
               </Link>
             </Box>
-          ) : menuItem.label === "Admin" ? (
+          ) : menuItem.path === "/workflow/admin" ? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
