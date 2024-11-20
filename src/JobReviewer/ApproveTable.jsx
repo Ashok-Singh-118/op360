@@ -523,7 +523,7 @@ export default function ApproveTable({
                         row.jobStatus !== "Completed" &&
                         row.jobStatus !== "Rejected" && (
                           <Box sx={{ display: "flex", flexDirection: "row" }}>
-                            <Tooltip title="Completed" placement="top">
+                            <Tooltip title="Approve" placement="top">
                               <IconButton
                                 color="success"
                                 onClick={() =>
@@ -534,7 +534,7 @@ export default function ApproveTable({
                                 <DoneIcon />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title="Rejected" placement="top">
+                            <Tooltip title="Reject" placement="top">
                               <IconButton
                                 color="error"
                                 onClick={() =>
