@@ -36,7 +36,7 @@ import { useNavigate } from "react-router-dom"; // Hook for programmatic navigat
 
 // Importing API functions for handling job-related actions
 import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI"; // API call for reviewing jobs
-import { setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper"; // Helper function for setting local job variables
+import { getLocalVariablesForSelfJob, setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper"; // Helper function for setting local job variables
 
 // Importing a dialog component for displaying remarks
 import RemarksDialog from "./RemarksDialog"; // Component for showing remarks in a dialog
@@ -168,7 +168,7 @@ export default function SelfJobTable({
   async function handleLinkClick(row) {
     // localStorage.setItem("jobId", row.jobid);
     // localStorage.setItem("activityId", row.activityid);
-    setLocalVariablesForSelfJob(
+    const lv=getLocalVariablesForSelfJob(
       row.jobid,
       row.activityid,
       row.jobname,
@@ -182,7 +182,7 @@ export default function SelfJobTable({
       row.activityendtime,
       row.reviewstarttime
     );//call function to add details of the self  job into local storage
-    navigate("/workflow/LogbookForm");//navigate to logbook
+    navigate("/workflow/LogbookForm",{state:lv});//navigate to logbook
 
     // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
