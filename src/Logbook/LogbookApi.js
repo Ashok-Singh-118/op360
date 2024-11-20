@@ -119,7 +119,7 @@ export const getAllCellInfoByFormNameAndVersion = async (
   const url = `${process.env.REACT_APP_LOGBOOK}/logbook/forminfo/${formName}/versions/${versionNumber}/${tenantId}`;
 
   // Log the URL for debugging purposes
-  console.log("url => ", url);
+  console.log("url Form => ", url);
 
   try {
     // Make a GET request to the server to retrieve cell info data for the specified form and version

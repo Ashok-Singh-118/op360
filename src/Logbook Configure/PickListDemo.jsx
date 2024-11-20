@@ -1,0 +1,101 @@
+import React, { useState, useRef } from "react";
+import { InputTextarea } from "primereact/inputtextarea";
+import { ListBox } from "primereact/listbox";
+import { Divider } from "primereact/divider";
+
+// CustomComponent that accepts a list of data objects
+const PickListDemo = ({ data, textAreaValue, setTextAreaValue }) => {
+  // State to manage the text area value
+
+  const textAreaRef = useRef(null);
+
+  // Extracting cellInfo from the data and formatting it for ListBox
+  const listBoxData = data
+    .flatMap((item) => item.cellInfo)
+    .map((cell) => ({
+      label: `${cell.aliasId} (${cell.cellId})`,
+      value: cell.cellId,
+    }));
+
+  // Function to handle clicking a data label
+  const handleLabelClick = (value) => {
+    value = " {{" + value + " }} ";
+    const { selectionStart, selectionEnd } = textAreaRef.current;
+    const newValue =
+      textAreaValue.slice(0, selectionStart) +
+      value +
+      textAreaValue.slice(selectionEnd);
+    setTextAreaValue(newValue);
+    setTimeout(() => {
+      textAreaRef.current.setSelectionRange(
+        selectionStart + value.length,
+        selectionStart + value.length
+      );
+      textAreaRef.current.focus();
+    }, 0);
+  };
+
+  // Function to block the Enter key in the textarea
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault(); // Prevent adding new lines on Enter key press
+    }
+  };
+
+  return (
+    <div style={{ display: "flex", gap: "20px" }}>
+      <div>
+        <h4>Click on available cell to add in the SQL</h4>
+        <ListBox
+          options={listBoxData} // Use the transformed data
+          filter // Enable filtering
+          filterPlaceholder="Search..."
+          className="ListBoxStyle"
+          onChange={(e) => handleLabelClick(e.value)}
+          itemTemplate={(option) => (
+            <div
+              style={{
+                cursor: "pointer",
+                padding: "10px",
+                backgroundColor: "#e0f7fa", // Light blue background
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderRadius: "6px", // Rounded corners
+                marginBottom: "1px", // Add spacing between items
+              }}
+            >
+              <span>{option.label}</span>
+              <i
+                className="pi pi-angle-right"
+                style={{ fontSize: "16px" }}
+              ></i>{" "}
+              {/* PrimeReact right arrow icon */}
+            </div>
+          )}
+          //style={{ width: "250px", maxHeight: "400px", overflow: "auto" }} // Set max height and enable scrolling
+        />
+      </div>
+      <Divider layout="vertical" />
+      <div>
+        <h3>Sql Area</h3>
+        <InputTextarea
+          ref={textAreaRef}
+          value={textAreaValue}
+          placeholder="Please don't use newline in the query. Make sure the query is in a single line."
+          onChange={(e) => setTextAreaValue(e.target.value)}
+          onKeyDown={handleKeyDown} // Add event listener to block the Enter key
+          rows={28}
+          cols={30}
+          style={{
+            width: "700px",
+            resize: "none",
+            height: "400px", // Set the height to match the ListBox
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default PickListDemo;

@@ -1,16 +1,30 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
 import { ToggleButton } from "primereact/togglebutton";
 import { InputNumber } from "primereact/inputnumber";
 import { Button } from "primereact/button";
-import { Chip, Divider } from "@mui/material";
+import { Chip, Divider, Grid } from "@mui/material";
 
 import { FileUpload } from "primereact/fileupload";
 import { Calendar } from "primereact/calendar";
 import { InputTextarea } from "primereact/inputtextarea";
+import DropdownTable from "./DropdownTable"; // Import the DropdownTable component
+import ClearIcon from "@mui/icons-material/Clear";
 
-const FormDesign = ({ cell, setClickedCell, setVisible }) => {
+import { FloatLabel } from "primereact/floatlabel";
+import FileUploadComponent from "./FileUploadComponent";
+import { TabPanel, TabView } from "primereact/tabview";
+import { InputSwitch } from "primereact/inputswitch";
+
+const FormDesign = ({
+  cell,
+  setClickedCell,
+  setVisible,
+  clickedCellForIcon,
+  setClickedCellForIcon,
+}) => {
+  const fileUploadRef = useRef(null);
   // States and their setters
   const [cellName, setCellName] = useState("");
   // const [fieldType, setFieldType] = useState("Text");
@@ -22,6 +36,7 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
   const [rowSpan, setRowSpan] = useState(1);
   const [valueExpression, setValueExpression] = useState("");
   const [cellUpdateSQL, setCellUpdateSQL] = useState("");
+  const [desableExp, setDesableExp] = useState("");
   const [cellCSS, setCellCSS] = useState("");
   const [selectedFieldType, setSelectedFieldType] = useState(null);
   const [formValues, setFormValues] = useState({
@@ -57,20 +72,22 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
       setColSpan(cell.colSpan || 1);
       setRowSpan(cell.rowSpan || 1);
       setCellCSS(cell.cellCSS || "");
+      setDesableExp(cell.disabledExpression || "");
+      setCellUpdateSQL(cell.globalSql || "");
+      setValueExpression(cell.depSql || "");
 
-      // Initialize formValues based on the cell object or fallback to defaults
       setFormValues({
-        minVal: cell.numMinVal !== null ? cell.numMinVal : -999,
-        maxVal: cell.numMaxVal !== null ? cell.numMaxVal : 999,
+        value: cell.value || "",
+        minVal: cell.minVal !== null ? cell.minVal : -999,
+        maxVal: cell.maxVal !== null ? cell.maxVal : 999,
         datepattern: cell.datePattern || "dd/MM/yyyy",
-        imgHeight: cell.imgHeight !== null ? cell.imgHeight : 0,
-        imgWidth: cell.imgWidth !== null ? cell.imgWidth : 0,
+        imgHeight: cell.imgHeight !== null ? cell.imgHeight : 30,
+        imgWidth: cell.imgWidth !== null ? cell.imgWidth : 30,
         apiUrl: cell.apiUrl || "",
         apiBody: cell.apiBody || "",
         apiMethod: cell.apiMethod || null,
         buttonKey: cell.buttonKeyValue || "",
         selectedIcon: cell.buttonIcon || null,
-        // Additional fields
         numDecimalPoint:
           cell.numDecimalPoint !== null ? cell.numDecimalPoint : 0,
         dbColName: cell.dbColName || "",
@@ -96,13 +113,21 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
         buttonType: cell.buttonType || "",
         globalSql: cell.globalSql || "",
         fileContent: cell.fileContent || null,
-        drpItems: cell.drpItems || [],
+        dropDownFields: cell.dropDownFields || [],
+        dependentFields: cell.dependentFields || [],
         url: cell.url || "",
       });
 
-      // If there's an image path, set the preview for the image
-      if (cell.imagePath) {
+      // Convert fileContent to Base64 if it exists and set as imagePreview
+      if (cell.fileContent) {
+        // Convert Base64 string back to a usable format for image preview
+        setImagePreview(`data:image/*;base64,${cell.fileContent}`);
+      } else if (cell.imagePath) {
+        // Fallback to imagePath if available (assume it's a valid image URL or path)
         setImagePreview(cell.imagePath);
+      } else {
+        // Optionally handle a default or blank state
+        setImagePreview(null);
       }
     }
   }, [cell]);
@@ -117,6 +142,7 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
   const handleRowSpanChange = (e) => setRowSpan(e.value);
   const handleValueExpressionChange = (e) => setValueExpression(e.target.value);
   const handleCellUpdateSQLChange = (e) => setCellUpdateSQL(e.target.value);
+  const handleDesableExpChange = (e) => setDesableExp(e.target.value);
   const handleCellCSSChange = (e) => setCellCSS(e.target.value);
   const handleFieldChange = (e) => {
     setSelectedFieldType(e.value);
@@ -138,49 +164,104 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
     //   // datepattern: "dd/MM/yyyy",
     // });
   };
+  // Function to update Dropdown items
+
+  const updateDropdownItems = (newItems) => {
+    setFormValues({ ...formValues, dropDownFields: newItems });
+  };
   const validateJson = () => {
     try {
-      JSON.parse(formValues.apiUrl);
+      JSON.parse(formValues.apiBody);
       setIsJsonValid(true);
       console.log("JSON Valid");
     } catch (error) {
       setIsJsonValid(false);
-      console.log("JSON Valid");
+      console.log("JSON InValid");
     }
   };
+  // const handleImageUpload = (e) => {
+  //   const file = e.files[0];
+  //   const reader = new FileReader();
+
+  //   // Extract and store the image name with extension
+  //   // const imageNameWithExtension = file.name;
+  //   // console.log("Image name : ", imageNameWithExtension);
+  //   // setFormValues({ ...formValues, imagePath: imageNameWithExtension });
+
+  //   reader.onload = (event) => {
+  //     setImagePreview(event.target.result); // Set image preview URL
+  //     const imageNameWithExtension = file.name;
+  //     console.log("Image name : ", imageNameWithExtension);
+  //     setFormValues({
+  //       ...formValues,
+  //       imagePath: imageNameWithExtension,
+  //       image: file,
+  //     });
+
+  //     // setFormValues({ ...formValues, image: file });
+  //   };
+  //   reader.readAsDataURL(file);
+  // };
   const handleImageUpload = (e) => {
     const file = e.files[0];
     const reader = new FileReader();
+
     reader.onload = (event) => {
-      setImagePreview(event.target.result); // Set image preview URL
-      setFormValues({ ...formValues, image: file });
+      const base64String = event.target.result; // Base64 string
+      setFormValues({
+        ...formValues,
+        image: file,
+        fileContent: base64String.split(",")[1], // Store Base64 string in formValues
+        imagePath: file.name, // Store the file name with extension
+      });
+      setImagePreview(base64String); // Set image preview
     };
-    reader.readAsDataURL(file);
+
+    reader.readAsDataURL(file); // Read file as a Base64 encoded string
   };
 
+  const handleRemoveImage = () => {
+    setImagePreview(null);
+    setFormValues({ ...formValues, fileContent: null });
+    // Clear the file input field if using PrimeReact's FileUpload ref
+    if (fileUploadRef && fileUploadRef.current) {
+      fileUploadRef.current.clear();
+    }
+  };
+
+  // Save cell details and dropDownFields
   const saveCellDetails = () => {
     const updatedCell = {
       ...cell,
-      aliasId: cellName || cell.aliasId, // Override with 'cellName' if available, otherwise use existing 'aliasId'
-      colSpan: colSpan !== undefined ? colSpan : cell.colSpan, // Override with 'colSpan' if provided
-      rowSpan: rowSpan !== undefined ? rowSpan : cell.rowSpan, // Override with 'rowSpan'
-      fieldType: selectedFieldType || cell.fieldType, // Override 'fieldType' if selected
-      editable: editable !== undefined ? editable : cell.editable, // Override 'editable'
-      requiredField: required !== undefined ? required : cell.requiredField, // Override 'requiredField'
-      cellCSS: cellCSS || cell.cellCSS, // Override 'cellCSS'
-      url: formValues.url,
-      numMaxVal: formValues.maxVal,
-      numMinVal: formValues.minVal,
+      value: formValues.value || cell.value,
+      url: formValues.url || cell.url | "",
+      aliasId: cellName || cell.aliasId,
+      colSpan: colSpan !== undefined ? colSpan : cell.colSpan,
+      rowSpan: rowSpan !== undefined ? rowSpan : cell.rowSpan,
+      fieldType: selectedFieldType || cell.fieldType,
+      editable: editable, //!== undefined ? editable : cell.editable,
+      requiredField: required !== undefined ? required : cell.requiredField,
+      cellCSS: cellCSS || cell.cellCSS,
+      dropDownFields: formValues.dropDownFields, // Save dropDownFields
+      maxVal: formValues.maxVal,
+      minVal: formValues.minVal,
       datePattern: formValues.datepattern,
       buttonKeyValue: formValues.buttonKey,
       apiBody: formValues.apiBody,
       apiMethod: formValues.apiMethod,
       apiUrl: formValues.apiUrl,
+      imagePath: formValues.imagePath, // Save image name with extension
+      imgHeight: formValues.imgHeight, // Save imgHeight
+      imgWidth: formValues.imgWidth, // Save imgWidth
+      fileContent: formValues.fileContent, // Save image as byte array
+      globalSql: cellUpdateSQL,
+      depSql: valueExpression,
+      disabledExpression: desableExp,
     };
 
-    // Update the clicked cell with the new values
     setClickedCell(updatedCell);
-    setClickedCell(updatedCell);
+    setClickedCellForIcon(updatedCell);
+    console.log("Updated Cell : ", updatedCell);
     setVisible(false);
   };
 
@@ -211,31 +292,73 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
       case "Number":
         return (
           <>
-            <InputNumber
-              value={formValues.minVal}
-              onValueChange={(e) =>
-                setFormValues({ ...formValues, minVal: e.value })
-              }
-              placeholder="Min Value"
-              // mode="decimal"
-              showButtons
-              min={-999}
-              max={998}
-            />
-            <InputNumber
-              value={formValues.maxVal}
-              onValueChange={(e) =>
-                setFormValues({ ...formValues, maxVal: e.value })
-              }
-              placeholder="Max Value"
-              showButtons
-              min={-998}
-              max={999}
-            />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="Min Value">Min Value</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <InputNumber
+                  id="Min Value"
+                  value={formValues.minVal}
+                  onValueChange={(e) =>
+                    setFormValues({ ...formValues, minVal: e.value })
+                  }
+                  placeholder="Default : -999"
+                  // mode="decimal"
+                  showButtons
+                  min={-999}
+                  max={998}
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="Min Value">Max Value</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <InputNumber
+                  id="Max Value"
+                  value={formValues.maxVal}
+                  onValueChange={(e) =>
+                    setFormValues({ ...formValues, maxVal: e.value })
+                  }
+                  placeholder="Default : 999"
+                  showButtons
+                  min={-998}
+                  max={999}
+                />
+              </div>
+            </div>
           </>
         );
       case "Dropdown":
-        return <InputText placeholder="Add Dropdown Items" />;
+        return (
+          <DropdownTable
+            items={formValues.dropDownFields}
+            setItems={updateDropdownItems}
+          />
+        );
       case "Boolean":
         return (
           <></>
@@ -248,23 +371,59 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
         );
       case "Date":
         return (
-          <InputText
-            value={formValues.datepattern}
-            onChange={(e) =>
-              setFormValues({ ...formValues, datepattern: e.target.value })
-            }
-            placeholder="default : dd/MM/yyyy"
-          />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <div
+              className="p-field"
+              style={{ width: "25%", textAlign: "left" }}
+            >
+              <label htmlFor="Date Format">Date Format</label>
+            </div>
+            <div style={{ width: "65%" }}>
+              <InputText
+                id="Date Format"
+                value={formValues.datepattern}
+                onChange={(e) =>
+                  setFormValues({ ...formValues, datepattern: e.target.value })
+                }
+                placeholder="default : dd/MM/yyyy"
+              />
+            </div>
+          </div>
         );
       case "DateTime":
         return (
-          <InputText
-            value={formValues.datepattern}
-            onChange={(e) =>
-              setFormValues({ ...formValues, datepattern: e.target.value })
-            }
-            placeholder="default : dd/MM/yyyy hh:mm"
-          />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <div
+              className="p-field"
+              style={{ width: "25%", textAlign: "left" }}
+            >
+              <label htmlFor="Datetime Format">Datetime Format</label>
+            </div>
+            <div style={{ width: "65%" }}>
+              <InputText
+                id="Datetime Format"
+                value={formValues.datepattern}
+                onChange={(e) =>
+                  setFormValues({ ...formValues, datepattern: e.target.value })
+                }
+                placeholder="default : dd/MM/yyyy hh:mm"
+              />
+            </div>
+          </div>
         );
       case "Time":
         return (
@@ -278,125 +437,330 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
       case "Image":
         return (
           <>
-            <FileUpload
-              mode="basic"
-              accept="image/*"
-              maxFileSize={1000000}
-              customUpload
-              uploadHandler={handleImageUpload}
-            />
-            <InputNumber
-              value={formValues.imgHeight}
-              onValueChange={(e) =>
-                setFormValues({ ...formValues, imgHeight: e.value })
-              }
-              placeholder="Image Height"
-            />
-            <InputNumber
-              value={formValues.imgWidth}
-              onValueChange={(e) =>
-                setFormValues({ ...formValues, imgWidth: e.value })
-              }
-              placeholder="Image Width"
-            />
-            {imagePreview && (
-              <div>
-                <h5>Image Preview:</h5>
-                <img
-                  src={imagePreview}
-                  alt="Uploaded"
-                  style={{
-                    width: formValues.imgWidth
-                      ? `${formValues.imgWidth}px`
-                      : "auto",
-                    height: formValues.imgHeight
-                      ? `${formValues.imgHeight}px`
-                      : "auto",
-                  }}
-                />
+            {/* Conditionally render FileUpload if no file is uploaded */}
+            {!imagePreview && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginBottom: "10px",
+                }}
+              >
+                <div style={{ width: "25%", textAlign: "left" }}></div>
+                <div
+                  className="p-field"
+                  style={{ width: "65%", textAlign: "left" }}
+                >
+                  <FileUpload
+                    ref={fileUploadRef}
+                    mode="basic"
+                    accept="image/*"
+                    maxFileSize={1000000}
+                    customUpload
+                    uploadHandler={handleImageUpload}
+                  />
+                </div>
               </div>
             )}
+
+            {/* Conditionally render image preview and controls */}
+            {imagePreview && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginBottom: "10px",
+                }}
+              >
+                <div style={{ width: "25%", textAlign: "left" }}>
+                  <h5>Image Preview:</h5>
+                </div>
+                <div
+                  className="p-field"
+                  style={{ width: "65%", textAlign: "left" }}
+                >
+                  <div
+                    style={{ position: "relative", display: "inline-block" }}
+                  >
+                    <img
+                      src={imagePreview}
+                      alt="Uploaded"
+                      style={{
+                        width: formValues.imgWidth
+                          ? `${formValues.imgWidth}px`
+                          : "auto",
+                        height: formValues.imgHeight
+                          ? `${formValues.imgHeight}px`
+                          : "auto",
+                        border: "1px solid #ddd",
+                        borderRadius: "4px",
+                      }}
+                    />
+                    <ClearIcon
+                      onClick={handleRemoveImage}
+                      style={{
+                        position: "absolute",
+                        top: "5px",
+                        right: "3px",
+                        cursor: "pointer",
+                        fontSize: "24px",
+                        color: "#f00",
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="Min Value">Image Height</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <InputNumber
+                  id="image height"
+                  value={formValues.imgHeight}
+                  onValueChange={(e) =>
+                    setFormValues({ ...formValues, imgHeight: e.value })
+                  }
+                  showButtons
+                  // placeholder="Image Height"
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label>Image Width</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <InputNumber
+                  value={formValues.imgWidth}
+                  onValueChange={(e) =>
+                    setFormValues({ ...formValues, imgWidth: e.value })
+                  }
+                  placeholder="Image Width"
+                  showButtons
+                />
+              </div>
+            </div>
           </>
         );
       case "File":
         return (
-          <FileUpload
-            mode="basic"
-            onUpload={(e) => setFormValues({ ...formValues, file: e.files[0] })}
-          />
+          // <FileUpload
+          //   mode="basic"
+          //   onUpload={(e) => setFormValues({ ...formValues, file: e.files[0] })}
+          // />
+          <FileUploadComponent></FileUploadComponent>
         );
       case "API":
         return (
           <>
-            <Dropdown
-              options={[
-                { label: "GET", value: "GET" },
-                { label: "POST", value: "POST" },
-                { label: "PUT", value: "PUT" },
-                { label: "DELETE", value: "DELETE" },
-              ]}
-              value={formValues.apiMethod}
-              onChange={(e) =>
-                setFormValues({ ...formValues, apiMethod: e.value })
-              }
-              showClear
-              placeholder="select Request Type"
-            />
-            <InputTextarea
-              value={formValues.apiUrl}
-              onChange={(e) =>
-                setFormValues({ ...formValues, apiUrl: e.target.value })
-              }
-              placeholder="API URL"
-            />
-            <InputTextarea
-              value={formValues.apiBody}
-              onChange={(e) =>
-                setFormValues({ ...formValues, apiBody: e.target.value })
-              }
-              placeholder="API Body"
-            />
-            <Button
-              icon="pi pi-check"
-              label="Check JSON"
-              onClick={validateJson}
-              className="p-button-success"
-            />{" "}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="select Request Type">select Request Type</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <Dropdown
+                  options={[
+                    { label: "GET", value: "GET" },
+                    { label: "POST", value: "POST" },
+                    { label: "PUT", value: "PUT" },
+                    { label: "DELETE", value: "DELETE" },
+                  ]}
+                  value={formValues.apiMethod}
+                  onChange={(e) =>
+                    setFormValues({ ...formValues, apiMethod: e.value })
+                  }
+                  showClear
+                  placeholder="Request Type"
+                />
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="API URL">API URL</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <InputTextarea
+                  value={formValues.apiUrl}
+                  onChange={(e) =>
+                    setFormValues({ ...formValues, apiUrl: e.target.value })
+                  }
+                  placeholder="API URL"
+                />
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="API Body">API Body</label>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  width: "65%",
+                }}
+              >
+                <div>
+                  <InputTextarea
+                    value={formValues.apiBody}
+                    onChange={(e) =>
+                      setFormValues({ ...formValues, apiBody: e.target.value })
+                    }
+                    placeholder="API Body"
+                  />
+                </div>
+                <div>
+                  <Button
+                    icon="pi pi-check"
+                    label="Check JSON"
+                    onClick={validateJson}
+                    className="p-button-success"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Corrected */}
           </>
         );
       case "Button":
         return (
           <>
-            <Dropdown
-              value={formValues.selectedIcon}
-              options={[
-                { label: "Icon1", value: "Icon1" },
-                { label: "Icon2", value: "Icon2" },
-              ]}
-              onChange={(e) =>
-                setFormValues({ ...formValues, selectedIcon: e.value })
-              }
-              disabled={true}
-            />
-            <InputText
-              value={formValues.buttonKey}
-              onChange={(e) =>
-                setFormValues({ ...formValues, buttonKey: e.target.value })
-              }
-              placeholder="Button Key"
-            />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="Button">Icon</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <Dropdown
+                  value={formValues.selectedIcon}
+                  options={[
+                    { label: "Icon1", value: "Icon1" },
+                    { label: "Icon2", value: "Icon2" },
+                  ]}
+                  onChange={(e) =>
+                    setFormValues({ ...formValues, selectedIcon: e.value })
+                  }
+                  disabled={true}
+                />
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="Min Value">Button Key</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <InputText
+                  value={formValues.buttonKey}
+                  onChange={(e) =>
+                    setFormValues({ ...formValues, buttonKey: e.target.value })
+                  }
+                  placeholder="Button Key"
+                />
+              </div>
+            </div>
           </>
         );
       case "URL":
         return (
-          <InputText
-            value={formValues.url}
-            onChange={(e) =>
-              setFormValues({ ...formValues, url: e.target.value })
-            }
-            placeholder="Enter URL"
-          />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <div
+              className="p-field"
+              style={{ width: "25%", textAlign: "left" }}
+            >
+              <label htmlFor="Min Value">URL</label>
+            </div>
+            <div style={{ width: "65%" }}>
+              <InputText
+                value={formValues.url}
+                onChange={(e) =>
+                  setFormValues({ ...formValues, url: e.target.value })
+                }
+                placeholder="Enter URL"
+              />
+            </div>
+          </div>
         );
       default:
         return null;
@@ -406,119 +770,190 @@ const FormDesign = ({ cell, setClickedCell, setVisible }) => {
   return (
     <div className="p-fluid">
       {/* Basic Section */}
-      <Divider>
-        <Chip label="Basic" size="medium" />
-      </Divider>
-      <div className="p-field">
-        <label htmlFor="cellName">Cell Name</label>
-        <InputText
-          id="cellName"
-          value={cellName}
-          onChange={handleCellNameChange}
-        />
-      </div>
-      <div className="p-field">
-        <label htmlFor="fieldType">Field Type</label>
-        <Dropdown
-          value={selectedFieldType}
-          options={fieldTypes}
-          onChange={handleFieldChange}
-          placeholder="Select Field Type"
-        />
-      </div>
-      <div className="form-field">{renderDynamicField()}</div>
-      <div className="p-field">
-        <label htmlFor="editable">Editable</label>
-        <ToggleButton
-          id="editable"
-          checked={editable}
-          onChange={handleEditableChange}
-          onLabel="Yes"
-          offLabel="No"
-        />
-      </div>
-      <div className="p-field">
-        <label htmlFor="required">Required Field?</label>
-        <ToggleButton
-          id="required"
-          checked={required}
-          onChange={handleRequiredChange}
-          onLabel="Yes"
-          offLabel="No"
-        />
-      </div>
+      <TabView>
+        <TabPanel header="Basic">
+          {/* <Divider>
+            <Chip label="Basic" size="medium" />
+          </Divider> */}
+          {/* <Grid container spacing={2}></Grid> */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <div
+              className="p-field"
+              style={{ width: "25%", textAlign: "left" }}
+            >
+              <label htmlFor="cellName">Cell Name</label>
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              {/* <label htmlFor="cellName">Cell Name</label> */}
+              <InputText
+                id="cellName"
+                value={cellName}
+                onChange={handleCellNameChange}
+              />
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <div style={{ width: "25%", textAlign: "left" }}>
+              <label htmlFor="fieldType">Field Type</label>
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              <Dropdown
+                filter
+                value={selectedFieldType}
+                options={fieldTypes}
+                onChange={handleFieldChange}
+                placeholder="Select Field Type"
+              />
+            </div>
+          </div>
+          <div className="form-field">{renderDynamicField()}</div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <div
+              className="p-field"
+              style={{ width: "25%", textAlign: "left" }}
+            >
+              <label htmlFor="editable">Editable</label>
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              <InputSwitch
+                id="editable"
+                checked={editable}
+                onChange={handleEditableChange}
+                // onLabel="Yes"
+                // offLabel="No"
+              />
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              // marginBottom: "10px",
+            }}
+          >
+            <div
+              className="p-field"
+              style={{ width: "25%", textAlign: "left" }}
+            >
+              <label htmlFor="required">Required Field?</label>
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              <InputSwitch
+                id="required"
+                checked={required}
+                onChange={handleRequiredChange}
+                // onLabel="Yes"
+                // offLabel="No"
+              />
+            </div>
+          </div>
+        </TabPanel>
+        <TabPanel header="Advanced">
+          {/* Advanced Section */}
+          {/* <Divider>
+            <Chip label="Advanced" size="medium" />
+          </Divider> */}
 
-      {/* Advanced Section */}
-      <Divider>
-        <Chip label="Advanced" size="medium" />
-      </Divider>
-      <div className="p-field">
-        <label htmlFor="colSpan">ColSpan</label>
-        <InputNumber
-          id="colSpan"
-          value={colSpan}
-          onValueChange={handleColSpanChange}
-          min={1}
-          mode="decimal"
-          showButtons
-          max={100}
-        />
-      </div>
-      <div className="p-field">
-        <label htmlFor="rowSpan">RowSpan</label>
-        <InputNumber
-          id="rowSpan"
-          value={rowSpan}
-          onValueChange={handleRowSpanChange}
-          min={1}
-          mode="decimal"
-          showButtons
-          max={100}
-        />
-      </div>
+          {/* <div className="p-field">
+            <label htmlFor="colSpan">ColSpan</label>
+            <InputNumber
+              disabled={true}
+              id="colSpan"
+              value={colSpan}
+              onValueChange={handleColSpanChange}
+              min={1}
+              mode="decimal"
+              showButtons
+              max={100}
+            />
+          </div>
+          <div className="p-field">
+            <label htmlFor="rowSpan">RowSpan</label>
+            <InputNumber
+              disabled={true}
+              id="rowSpan"
+              value={rowSpan}
+              onValueChange={handleRowSpanChange}
+              min={1}
+              mode="decimal"
+              showButtons
+              max={100}
+            />
+          </div> */}
 
-      {/* Value Expression Section */}
-      <h4>Configure Value Expression</h4>
-      <div className="p-field">
-        <InputText
-          value={valueExpression}
-          onChange={handleValueExpressionChange}
-          placeholder="Please don't use newline in the query."
-        />
-      </div>
+          {/* Value Expression Section */}
+          <h4>Configure Value Expression</h4>
+          <div className="p-field">
+            <InputText
+              value={valueExpression}
+              onChange={handleValueExpressionChange}
+              placeholder="Please don't use newline in the query."
+            />
+          </div>
 
-      <h4>Configure All Cell Update SQL</h4>
-      <div className="p-field">
-        <InputText
-          value={cellUpdateSQL}
-          onChange={handleCellUpdateSQLChange}
-          placeholder="Please don't use newline in the query."
-        />
-      </div>
+          <h4>Configure All Cell Update SQL</h4>
+          <div className="p-field">
+            <InputText
+              value={cellUpdateSQL}
+              onChange={handleCellUpdateSQLChange}
+              placeholder="Please don't use newline in the query."
+            />
+          </div>
+          <h4>Disabled Condition</h4>
+          <div className="p-field">
+            <InputText
+              value={desableExp}
+              onChange={handleDesableExpChange}
+              placeholder="Please don't use newline in the query."
+            />
+          </div>
 
-      <div className="p-field">
-        <label htmlFor="autoRefresh">Auto Refresh Field?</label>
-        <ToggleButton
-          id="autoRefresh"
-          checked={autoRefresh}
-          onChange={handleAutoRefreshChange}
-          onLabel="Yes"
-          offLabel="No"
-        />
-      </div>
+          <div className="p-field">
+            <label htmlFor="autoRefresh">Auto Refresh Field?</label>
+            <ToggleButton
+              id="autoRefresh"
+              checked={autoRefresh}
+              onChange={handleAutoRefreshChange}
+              onLabel="Yes"
+              offLabel="No"
+            />
+          </div>
 
-      {/* Cell CSS Section */}
-      <h4>Cell CSS</h4>
+          {/* Cell CSS Section */}
+          <h4>Cell CSS</h4>
+          <div className="p-field">
+            <InputText
+              value={cellCSS}
+              onChange={handleCellCSSChange}
+              placeholder="text-align:center;"
+            />
+          </div>
+        </TabPanel>
+      </TabView>
       <div className="p-field">
-        <InputText
-          value={cellCSS}
-          onChange={handleCellCSSChange}
-          placeholder="text-align:center;"
-        />
-      </div>
-
-      <div className="p-field">
-        <Button label="Submit" onClick={saveCellDetails} />
+        <Button label="OK" onClick={saveCellDetails} />
       </div>
     </div>
   );

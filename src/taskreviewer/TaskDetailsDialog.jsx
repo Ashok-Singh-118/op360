@@ -80,9 +80,9 @@ export default function TaskDetailsDialog(props) {
           body: JSON.stringify(task),
         }
       );
-      console.log("After update:"+response.ok);
+      console.log("After update:" + response.ok);
       if (response.ok) {
-        return true
+        return true;
       } else {
         return false;
       }
@@ -91,13 +91,22 @@ export default function TaskDetailsDialog(props) {
       return false;
     }
   };
+  function formatDuration(rowData) {
+    const minutes = rowData.duration; // Get total minutes from rowData
+    const days = Math.floor(minutes / 1440); // Calculate total days
+    const hours = Math.floor((minutes % 1440) / 60); // Calculate remaining hours after extracting days
+    const mins = minutes % 60; // Calculate remaining minutes after extracting hours
 
+    // Return formatted duration string, including days, hours, and minutes
+    return `${days > 0 ? `${days}d ` : ""}${
+      hours > 0 ? `${hours}h ` : ""
+    }${mins}m`;
+  }
   // Update task status function
   const updateTaskStatus = (task) => {
     console.log(task);
     const status = fetchUpdateTaskStatus(task);
-     if(status !== undefined && status === true)
-      setTaskDialogVisible(false);
+    if (status !== undefined && status === true) setTaskDialogVisible(false);
     return status;
   };
   const handleApproveClick = async (task, updateTaskStatus) => {
@@ -259,6 +268,7 @@ export default function TaskDetailsDialog(props) {
                   backgroundColor: "black",
                   color: "white",
                 }}
+                body={formatDuration}
               ></Column>
             </DataTable>
           </>
