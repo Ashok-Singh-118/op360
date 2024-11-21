@@ -85,6 +85,7 @@ import {
 } from "./TaskAPI";
 // Importing TaskCreation component for creating tasks
 import TaskCreation from "./TaskCreation";
+import { ScrollTop } from "primereact/scrolltop";
 
 // Exporting TaskMaster component as the default export
 export default function TaskMaster() {
@@ -1172,7 +1173,8 @@ export default function TaskMaster() {
           )}
           <br />
           {isMobile && (
-            <Grid container spacing={2}>
+            <>
+            <Grid container spacing={2} sx={{marginBottom:"3.5rem"}}>
               <Grid
                 container
                 xs={12}
@@ -1331,7 +1333,7 @@ export default function TaskMaster() {
                                     alignItems: "center",
                                   }}
                                 >
-                                  <div style={{ display: "grid" }}>
+                                  <div style={{ display: "grid",justifyItems:"start" }}>
                                     <Typography
                                       variant="boby1"
                                       sx={{
@@ -1339,6 +1341,7 @@ export default function TaskMaster() {
                                         fontSize: "0.75rem",
                                         overflow: "hidden",
                                         textOverflow: "ellipsis",
+                                        width: "-webkit-fill-available"
                                       }}
                                     >
                                       {rowData.creator}
@@ -1418,6 +1421,7 @@ export default function TaskMaster() {
                                       sx={{
                                         textAlign: "center",
                                         fontSize: "0.75rem",
+                                        overflow:"hidden",textOverflow:"ellipsis"
                                       }}
                                     >
                                       {rowData.reviewer}
@@ -1537,7 +1541,7 @@ export default function TaskMaster() {
                                       //style={{ marginTop: "8px" }}
                                     />
                                   ) : (
-                                    <Chip
+                                    <Chip sx={{overflow:"hidden",textOverflow:"ellipsis"}}
                                       label={rowData.assetGroup}
                                       size="small"
                                       icon={<GroupsIcon />}
@@ -1576,6 +1580,8 @@ export default function TaskMaster() {
                 </Grid>
               )}
             </Grid>
+            <ScrollTop style={{marginBottom:"3rem"}}/>
+            </>
           )}
           {isMobile && ( // Check if on mobile device
             <AppBar
@@ -1586,7 +1592,7 @@ export default function TaskMaster() {
               <BottomNavigation showLabels>
                 <BottomNavigationAction
                   label="Add New Task" // Label for the button
-                  icon={<NoteAddIcon color="primary" />} // Icon for the button
+                  icon={<NoteAddIcon size="small" color="primary" />} // Icon for the button
                   onClick={() => {
                     setShowCreation(true); // Set to show task creation form
                   }}
