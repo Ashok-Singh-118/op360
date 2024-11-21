@@ -648,6 +648,9 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
+            {!filteredRows?.length>0&& 
+            <caption>No data available</caption>
+            }
               <TableHead>
                 <TableRow>
                   <BoldTableCell
@@ -1122,6 +1125,9 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
+            {!filteredRows?.length>0&& 
+            <caption>No data available</caption>
+            }
               <TableHead>
                 <TableRow>
                   <BoldTableCell
@@ -1587,6 +1593,9 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
+            {!filteredRows?.length>0&& 
+            <caption>No data available</caption>
+            }
               <TableHead>
                 <TableRow>
                   <BoldTableCell

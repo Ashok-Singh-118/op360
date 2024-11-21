@@ -58,7 +58,6 @@ import {
   // getCurrentUser ,
   // getCurrentUser ,
   getMenuDetails, // Function to get menu details
-  getNotStartedJobsCount, // Function to get count of not started jobs
 } from "./MenubarAPI"; // Menubar API functions
 
 import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
@@ -266,7 +265,7 @@ export default function MiniDrawer({ children }) {
     fetchData();
     allReportsSize();
     fetchActivitiesCount();
-    fetchJobsCount();
+    // fetchJobsCount();
     taskreviewcount();
     activityreviewercount();
     jobreviewercount();
@@ -277,11 +276,11 @@ export default function MiniDrawer({ children }) {
       fetchData();
       allReportsSize();
       fetchActivitiesCount();
-      fetchJobsCount();
+      // fetchJobsCount();
       taskreviewcount();
       activityreviewercount();
       jobreviewercount();
-      // fetchUserDetailsByUserId();
+      fetchUserDetailsByUserId();
     }, 5000);
     return () => clearInterval(interval);
   }, []);
@@ -345,10 +344,10 @@ export default function MiniDrawer({ children }) {
     );
     setPerformerBadge(activitycount);
   };
-  const fetchJobsCount = async () => {
-    const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
-    setAssignerBadge(jobcount);
-  };
+  // const fetchJobsCount = async () => {
+  //   const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
+  //   setAssignerBadge(jobcount);
+  // };
   /**
    *
    * Function to set data for the menubar
@@ -362,7 +361,7 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
-      console.log("Menu data:",menuData)
+      
       SetMenuJson(menuData.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -372,8 +371,11 @@ export default function MiniDrawer({ children }) {
   const handleLinkClick = async (path, label) => {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
-
-      navigate(path); //Navigates to the respective page
+      
+      if(path===window.location.pathname) 
+        navigate(0)//Navigates to the respective page
+      else
+        navigate(path)//Navigates to the respective pge
       setMenuShow(true);
       setOpenMenu(false); //Closes the menu which opens on username click
       setOpen(false); //closes the sidebar
@@ -1086,7 +1088,7 @@ export default function MiniDrawer({ children }) {
                 !logbookReports?.length > 0 &&
                 open &&(
                   <>
-                  {console.log("logbookReports :: ",logbookReports)}
+                 
                   <Chip
                     label="No Reports Found"
                     size="small"
