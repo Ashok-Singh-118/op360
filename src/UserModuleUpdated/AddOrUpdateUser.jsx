@@ -1760,8 +1760,22 @@ export default function AddOrUpdateUser() {
 
               <Dialog
                 header={
-                  "Add New " +
-                  (isGroupOrDepartmentEdit === 1 ? "Group" : "Department")
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <i
+                      className="pi pi-plus-circle"
+                      style={{ fontSize: "1.2rem" }}
+                    ></i>
+                    <span>
+                      Add New{" "}
+                      {isGroupOrDepartmentEdit === 1 ? "Group" : "Department"}
+                    </span>
+                  </div>
                 }
                 visible={isDialogOpen}
                 style={{ width: isMobile ? "95%" : "67vw" }}
