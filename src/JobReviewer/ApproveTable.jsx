@@ -257,6 +257,9 @@ export default function ApproveTable({
       >
         {/* collapsible table */}
         <Table aria-label="collapsible table" stickyHeader>
+        {!filteredRows?.length>0&& 
+            <caption>No data available</caption>
+            }
           {/* Table header */}
           <TableHead>
             <TableRow>
@@ -1094,6 +1097,7 @@ export default function ApproveTable({
                 </React.Fragment>
               );
             })}
+            
           </TableBody>
         </Table>
         {/* Dialog for remarks entry */}

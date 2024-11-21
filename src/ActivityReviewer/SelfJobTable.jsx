@@ -295,6 +295,9 @@ export default function SelfJobTable({
         >
           <Table aria-label="table" stickyHeader>
             {/* Table header */}
+            {!filteredRows?.length>0&& 
+            <caption>No data available</caption>
+            }
             <TableHead>
               <TableRow sx={{ width: "max-content" }}>
                 <TableCell align="center" className="MuiDatatableTableHeader">

@@ -522,6 +522,9 @@ export default function ActivityReviewTable({
         >
           <Table aria-label="table" stickyHeader>
             {/* Table head of the  table */}
+            {!filteredRows?.length>0&& 
+            <caption>No data available</caption>
+            }
             <TableHead>
               <TableRow>
                 <TableCell align="center" className="MuiDatatableTableHeader">
