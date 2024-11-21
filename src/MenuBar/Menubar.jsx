@@ -280,7 +280,7 @@ export default function MiniDrawer({ children }) {
       taskreviewcount();
       activityreviewercount();
       jobreviewercount();
-      // fetchUserDetailsByUserId();
+      fetchUserDetailsByUserId();
     }, 5000);
     return () => clearInterval(interval);
   }, []);
