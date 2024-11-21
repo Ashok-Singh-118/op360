@@ -1,5 +1,6 @@
 import axios from "axios"; // Import axios to make HTTP requests
 import { decryptTokenId } from "../helper/AuthService"; // Import a function to decrypt token IDs
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 
 // These are URLs for different parts of the application, stored in environment variables
 const logbook = process.env.REACT_APP_LOGBOOK;
@@ -202,12 +203,13 @@ export const pdfDownloadApi = async (
   toDate,
   index
 ) => {
+  const userid = await getCurrentUser();
   try {
     // Making a GET request to download a PDF report
     const response = await axios.get(
       `${logbook}/logbook/logbookPdf/${decryptTokenId(
         localStorage.getItem(process.env.REACT_APP_TENANTID)
-      )}`,
+      )}/${userid}`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`, // Sending the user's token
@@ -237,12 +239,13 @@ export const pdfDownloadApi = async (
 };
 // This function downloads a single PDF file based on the form name, version, and index.
 export const singlePdfDownloadApi = async (formName, version, index) => {
+  const userid = await getCurrentUser();
   try {
     // Send a request to get the PDF file
     const response = await axios.get(
       `${logbook}/logbook/singleLogbookPdf/${decryptTokenId(
         localStorage.getItem(process.env.REACT_APP_TENANTID)
-      )}`,
+      )}/${userid}`,
       {
         headers: {
           // Include the user's token for authorization
