@@ -39,7 +39,7 @@ import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // I
 import {
   //  getCurrentUser , // Commented out import for getting the current user
   getMenuDetails, // Import function for fetching menu details
-  getNotStartedJobsCount, // Import function for counting jobs that have not started
+  // getNotStartedJobsCount, // Import function for counting jobs that have not started
 } from "./MenubarAPI"; // Import functions from MenubarAPI module
 
 import { getAllTaskByTenantId } from "../Task/TaskAPI"; // Import function for fetching tasks by tenant ID
@@ -195,7 +195,7 @@ export default function PersistentDrawerLeft() {
     fetchData();
     allReportsSize();
     fetchActivitiesCount();
-    fetchJobsCount();
+    // fetchJobsCount();
     taskreviewcount();
     activityreviewercount();
     jobreviewercount();
@@ -206,7 +206,7 @@ export default function PersistentDrawerLeft() {
       fetchData();
     allReportsSize();
     fetchActivitiesCount();
-    fetchJobsCount();
+    // fetchJobsCount();
     taskreviewcount();
     activityreviewercount()
     jobreviewercount()
@@ -274,10 +274,10 @@ export default function PersistentDrawerLeft() {
     );
     setPerformerBadge(activitycount);
   };
-  const fetchJobsCount = async () => {
-    const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
-    setAssignerBadge(jobcount);
-  };
+  // const fetchJobsCount = async () => {
+  //   const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
+  //   setAssignerBadge(jobcount);
+  // };
   /**
    *
    * Function to set data for the menubar
@@ -301,8 +301,10 @@ export default function PersistentDrawerLeft() {
   const handleLinkClick = async (path, label) => {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
-
-      navigate(path);
+      if(path===window.location.pathname) 
+        navigate(0)//Navigates to the respective page
+      else
+        navigate(path);
       setMenuShow(true);
       setOpen(false);
     } else {
