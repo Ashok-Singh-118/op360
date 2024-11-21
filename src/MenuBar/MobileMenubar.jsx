@@ -9,8 +9,9 @@ import MenuIcon from "@mui/icons-material/Menu"; // Import the menu icon from Ma
 import {
   Avatar, // Import Avatar component for displaying user images
   Button, Chip, // Import Button component for clickable buttons
-  Collapse, // Import Collapse component for expandable content
+  Collapse, Link, MenuItem, // Import Collapse component for expandable content
   Badge as MuiBadge,
+  Popover,
   TextField, // Import Badge component and alias it as MuiBadge to avoid naming conflicts
   Tooltip, // Import Tooltip component for displaying additional information on hover
   useMediaQuery, // Import hook for handling media queries
@@ -48,8 +49,8 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Import function
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI"; // Import function for fetching activities to review
 import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // Import function for fetching jobs for performers
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // Import function for fetching jobs to review
-import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi"; // Import function for fetching user details by user ID
-
+import { getTenantID,getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi"; // Import function for fetching user details by user ID
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Get tenant ID from environment variables
 const REACT_APP_USERID = process.env.REACT_APP_USERID; // Get user ID from environment variables
 
@@ -141,7 +142,7 @@ export default function PersistentDrawerLeft() {
   const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
   const [filter, setFilter] = React.useState(""); //state to filter logbook reports of the current user
-
+  const [anchorEl, setAnchorEl] = React.useState(null);
   /*
    * function to set the length of all  reports of the current user
    */
@@ -149,6 +150,145 @@ export default function PersistentDrawerLeft() {
     const allReports = await allLogbookReportsApi(userid);
     setAllReportsLength(allReports?.length);
   };
+
+  const handleAvatarClick = (event) => {
+    setAnchorEl(event.currentTarget);
+    
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+  const CssTextField = styled(TextField)({
+    "& label.Mui-focused": {
+      color: "white",
+    },
+    "& label.MuiInputLabel-root": {
+      color: "white",
+    },
+    "& label..MuiInputLabel-filled": {
+      color: "white",
+    },
+    "& .MuiInput-underline:after": {
+      borderBottomColor: "#B2BAC2",
+    },
+    "& .MuiOutlinedInput-root": {
+      "& fieldset": {
+        borderColor: "#E0E3E7",
+      },
+      "&:hover fieldset": {
+        borderColor: "#B2BAC2",
+      },
+      "&.Mui-focused fieldset": {
+        borderColor: "#6F7E8C",
+      },
+    },
+  });
+
+  const renderUserAndAdmin = () => {
+    const menuItems = menuJson;
+
+    return (
+      <Box
+        sx={{
+          background: "#263238",
+        }}
+      >
+        {menuItems?.map((menuItem, index) =>
+          menuItem.path === "/workflow/userprofile" ? (
+            <Box key={index}>
+              <Link
+                href={menuItem.path}
+                style={{ textDecoration: "none", color: "black" }}
+                onClick={(event) => {
+                  event.preventDefault();
+
+                  menuItem?.path &&
+                    handleLinkClick(menuItem.path, menuItem.label);
+                }}
+              >
+                <MenuItem
+                  sx={{
+                    borderLeft:
+                      location.pathname === "/workflow/userprofile"
+                        ? " 5px solid #4097FF"
+                        : "none",
+                    background:
+                      location.pathname === "/workflow/userprofile"
+                        ? "#4a5b64"
+                        : "",
+                  }}
+                >
+                  <ListItemIcon>
+                    <FontAwesomeIcon color="white" icon={menuItem.logo} />
+                  </ListItemIcon>
+                  <Typography sx={{ color: "white" }}>
+                    {menuItem.label}
+                  </Typography>
+                </MenuItem>
+                <Divider
+                  sx={{
+                    borderColor: "#ffffff30",
+                    margin: "3px 0px !important",
+                  }}
+                />
+              </Link>
+            </Box>
+          ) : menuItem.path === "/workflow/admin" ? (
+            <Box key={index}>
+              <Link
+                href={menuItem.path}
+                style={{ textDecoration: "none", color: "black" }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  menuItem?.path &&
+                    handleLinkClick(menuItem.path, menuItem.label);
+                }}
+              >
+                <MenuItem
+                  sx={{
+                    borderLeft:
+                      location.pathname === "/workflow/admin"
+                        ? " 5px solid #4097FF"
+                        : "none",
+                    background:
+                      location.pathname === "/workflow/admin" ? "#4a5b64" : "",
+                  }}
+                >
+                  <ListItemIcon>
+                    <FontAwesomeIcon color="white" icon={menuItem.logo} />
+                  </ListItemIcon>
+                  <Typography sx={{ color: "white" }}>
+                    {menuItem.label}
+                  </Typography>
+                </MenuItem>
+                <Divider
+                  sx={{
+                    borderColor: "#ffffff30",
+                    margin: "3px 0px !important",
+                  }}
+                />
+              </Link>
+            </Box>
+          ) : null
+        )}
+        <MenuItem
+          onClick={() => {
+            const tenant = getTenantID();
+            handleLogout();
+            // navigate(`/?tenant=${tenant}`);
+            navigate(`/`);
+          }}
+        >
+          <ListItemIcon>
+            <LogoutIcon sx={{ color: "white" }} fontSize="small" />
+          </ListItemIcon>
+          <Typography sx={{ color: "white" }}>Logout</Typography>
+        </MenuItem>
+      </Box>
+    );
+  };
+
   /*
    * function to get the number of tasks to be reviewed by the user
    */
@@ -299,6 +439,7 @@ export default function PersistentDrawerLeft() {
   };
   // Function to handle link click
   const handleLinkClick = async (path, label) => {
+    setAnchorEl(null);
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
       if(path===window.location.pathname) 
@@ -345,212 +486,216 @@ export default function PersistentDrawerLeft() {
 
       // Return a React Fragment with a unique key
       return (
-        <React.Fragment key={index}>
-          {/* // Render a ListItem component */}
-          <ListItem
-            // Apply styles based on whether the item is selected
-            sx={{
-              borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-              background: isSelected ? "#e9eff7" : "inherit",
-            }}
-            // Add a class name for styling
-            className="menuTree scrollBarHide"
-          >
-            {/* // Check if the item has child items */}
-            {Array.isArray(item.items) &&
-              // Check if the openedChild array is not empty and if it contains the current item
-              (openedChild.length !== 0 &&
-              openedChild.some(
-                (currentitem) =>
-                  currentitem.label === item.label &&
-                  currentitem.parent === item.parent
-              ) ? (
-                // If the item is already opened, render a button to close it
-                <ListItemButton
-                  onClick={() => {
-                    setOpenedChild([]);
-                  }}
-                >
-                  <ExpandLess />
-                </ListItemButton>
-              ) : (
-                // If the item is not opened, render a button to open it
-                <ListItemButton
-                  onClick={() => {
-                    setOpenedChild([...openedChild, item]);
-                  }}
-                >
-                  <ExpandMore />
-                </ListItemButton>
-              ))}
-            {/* // Render a tooltip with the item label */}
-            <Tooltip placement="right" title={item.label}>
-              {/* // Render a ListItemButton with a custom style */}
-              <ListItemButton
-                sx={{
-                  minHeight: 48,
-                  justifyContent: open ? "initial" : "center",
-                  color: isSelected ? "#4097FF" : "",
-                  marginLeft: isSelected ? "-5px" : "",
-                }}
-              
-                // Handle click event to navigate to the item's path
-                onClick={() => handleLinkClick(item.path, item.label)}
-              >
-                {/* // Check if the item has a logo */}
-                {item.logo && (
-                  // Render a ListItemIcon with a custom style
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 0,
-                      mr: open ? 3 : "auto",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      color: isSelected ? "#4097FF" : "",
-                    }}
-                  >
-                    {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                    {item.path === "/workflow/performer" ? (
-                      <MuiBadge badgeContent={performerBadge} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.path === "/workflow/reports" ? (
-                      <MuiBadge badgeContent={allReportsLength} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.path === "/workflow/taskreview" ? (
-                      <MuiBadge badgeContent={taskReviewerBadge} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.path === "/workflow/activityReviewer" ? (
-                      <MuiBadge
-                        badgeContent={activityReviewerBadge}
-                        color="info"
-                      >
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : item.path === "/workflow/jobreviewer" ? (
-                      <MuiBadge badgeContent={jobReviewerBadge} color="info">
-                        <FontAwesomeIcon icon={item.logo} />
-                      </MuiBadge>
-                    ) : (
-                      <FontAwesomeIcon icon={item.logo} />
-                    )}
-                  </ListItemIcon>
-                )}
-                {/* // Render a ListItemText with a custom style */}
-                <ListItemText
-                  primary={
-                    // Check if the item label is one of the special cases
-                    item.label === "Performer-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Performer
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal"
-                          severity="info"
-                          value={performerBadge}
-                        ></Badge>
-                      </div>
-                    ) : item.label === "Job Assign-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Job Assign
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal "
-                          severity="info"
-                          value={assignerBadge}
-                        ></Badge>
-                      </div>
-                    ) : item.label === "Task Reviewer-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Task Reviewer
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal"
-                          severity="info"
-                          value={taskReviewerBadge}
-                        ></Badge>
-                      </div>
-                    ) : item.label === "Reports-notUsed" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          columnGap: "0.8rem",
-                        }}
-                      >
-                        Reports
-                        <Badge
-                          style={{
-                            minWidth: "1.1rem",
-                            height: "1.1rem",
-                            lineHeight: "1.1rem",
-                          }}
-                          size="normal"
-                          severity="info"
-                          value={allReportsLength}
-                        ></Badge>
-                      </div>
-                    ) : (
-                      item.label
-                    )
-                  }
-                  sx={{ opacity: open ? 1 : 0 }}
-                />
-              </ListItemButton>
-            </Tooltip>
-            {/* // Check if the item has child items */}
-            {Array.isArray(item.items) ? (
-              // Render a Collapse component with a custom style
-              <Collapse
-                in={openedChild.some(
+        item.path !== "/workflow/admin" &&
+        item.path !== "/workflow/userprofile" && (
+          <React.Fragment key={index}>
+            {/* // Render a ListItem component */}
+            <ListItem
+              // Apply styles based on whether the item is selected
+              sx={{
+                borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+                background: isSelected ? "#4a5b64" : "inherit",
+              }}
+              // Add a class name for styling
+              className="menuTree scrollBarHide"
+            >
+              {/* // Check if the item has child items */}
+              {Array.isArray(item.items) &&
+                // Check if the openedChild array is not empty and if it contains the current item
+                (openedChild.length !== 0 &&
+                openedChild.some(
                   (currentitem) =>
                     currentitem.label === item.label &&
                     currentitem.parent === item.parent
-                )}
-                timeout="auto"
-                unmountOnExit
-              >
-                {/* // Render a Container component with a custom style */}
-                <Container style={{ marginTop: "220px" }}>
-                  {/* // Render a List component with the child items */}
-                  <List>{renderTree(item.items)}</List>
-                </Container>
-              </Collapse>
-            ) : null}
-          </ListItem>
-        </React.Fragment>
+                ) ? (
+                  // If the item is already opened, render a button to close it
+                  <ListItemButton
+                    onClick={() => {
+                      setOpenedChild([]);
+                    }}
+                  >
+                    <ExpandLess />
+                  </ListItemButton>
+                ) : (
+                  // If the item is not opened, render a button to open it
+                  <ListItemButton
+                    onClick={() => {
+                      setOpenedChild([...openedChild, item]);
+                    }}
+                  >
+                    <ExpandMore />
+                  </ListItemButton>
+                ))}
+              {/* // Render a tooltip with the item label */}
+              <Tooltip placement="right" title={item.label}>
+                {/* // Render a ListItemButton with a custom style */}
+                <ListItemButton
+                  sx={{
+                    minHeight: 48,
+                    justifyContent: open ? "initial" : "center",
+                    color: isSelected ? "#4097FF" : "",
+                    marginLeft: isSelected ? "-5px" : "",
+                  }}
+                  // Handle click event to navigate to the item's path
+                  onClick={() => handleLinkClick(item.path, item.label)}
+                >
+                  {/* // Check if the item has a logo */}
+                  {item.logo && (
+                    // Render a ListItemIcon with a custom style
+                    <ListItemIcon
+                      sx={{
+                        minWidth: 0,
+                        mr: open ? 3 : "auto",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        color: isSelected ? "#4097FF" : "",
+                      }}
+                    >
+                      {/* // Render a FontAwesomeIcon with a badge based on the item label */}
+                      {item.path === "/workflow/performer" ? (
+                        <MuiBadge badgeContent={performerBadge} color="info">
+                          <FontAwesomeIcon color="white" icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.path === "/workflow/reports" ? (
+                        <MuiBadge badgeContent={allReportsLength} color="info">
+                          <FontAwesomeIcon color="white" icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.path === "/workflow/taskreview" ? (
+                        <MuiBadge badgeContent={taskReviewerBadge} color="info">
+                          <FontAwesomeIcon color="white" icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.path === "/workflow/activityReviewer" ? (
+                        <MuiBadge
+                          badgeContent={activityReviewerBadge}
+                          color="info"
+                        >
+                          <FontAwesomeIcon color="white" icon={item.logo} />
+                        </MuiBadge>
+                      ) : item.path === "/workflow/jobreviewer" ? (
+                        <MuiBadge badgeContent={jobReviewerBadge} color="info">
+                          <FontAwesomeIcon color="white" icon={item.logo} />
+                        </MuiBadge>
+                      ) : (
+                        <FontAwesomeIcon color="white" icon={item.logo} />
+                      )}
+                    </ListItemIcon>
+                  )}
+                  {/* // Render a ListItemText with a custom style */}
+                  <ListItemText
+                    primary={
+                      // Check if the item label is one of the special cases
+                      item.label === "Performer-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Performer
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal"
+                            severity="info"
+                            value={performerBadge}
+                          ></Badge>
+                        </div>
+                      ) : item.label === "Job Assign-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Job Assign
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal "
+                            severity="info"
+                            value={assignerBadge}
+                          ></Badge>
+                        </div>
+                      ) : item.label === "Task Reviewer-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Task Reviewer
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal"
+                            severity="info"
+                            value={taskReviewerBadge}
+                          ></Badge>
+                        </div>
+                      ) : item.label === "Reports-notUsed" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: "0.8rem",
+                          }}
+                        >
+                          Reports
+                          <Badge
+                            style={{
+                              minWidth: "1.1rem",
+                              height: "1.1rem",
+                              lineHeight: "1.1rem",
+                            }}
+                            size="normal"
+                            severity="info"
+                            value={allReportsLength}
+                          ></Badge>
+                        </div>
+                      ) : (
+                        <Typography sx={{ color: "#ffffffe8" }}>
+                          {item.label}
+                        </Typography>
+                      )
+                    }
+                    sx={{ opacity: open ? 1 : 0 }}
+                  />
+                </ListItemButton>
+              </Tooltip>
+              {/* // Check if the item has child items */}
+              {Array.isArray(item.items) ? (
+                // Render a Collapse component with a custom style
+                <Collapse
+                  in={openedChild.some(
+                    (currentitem) =>
+                      currentitem.label === item.label &&
+                      currentitem.parent === item.parent
+                  )}
+                  timeout="auto"
+                  unmountOnExit
+                >
+                  {/* // Render a Container component with a custom style */}
+                  <Container style={{ marginTop: "220px" }}>
+                    {/* // Render a List component with the child items */}
+                    <List>{renderTree(item.items)}</List>
+                  </Container>
+                </Collapse>
+              ) : null}
+            </ListItem>
+          </React.Fragment>
+        )
       );
     });
   };
@@ -589,11 +734,12 @@ export default function PersistentDrawerLeft() {
     <Box sx={{ display: "flex", height: "3rem" }}>
       <CssBaseline />
       {/* // App bar with fixed position and conditional styles based on 'open' state */}
+
       <AppBar
         position="fixed"
         open={open}
         sx={{
-          background: "white",
+          background: "#263238",
           boxShadow:
             "box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;",
         }}
@@ -607,44 +753,62 @@ export default function PersistentDrawerLeft() {
             edge="start"
             sx={[
               {
-                mr: 2,
+                mr: 1,
               },
               open && { display: "none" },
             ]}
           >
-            {menuShow && <MenuIcon />}
+            {menuShow && <MenuIcon sx={{ color: "white" }} />}
           </IconButton>
           {/* // App title with custom styles */}
-          <Typography
-            sx={{
-              fontSize: "0.65rem",
-              background: "#1976d2",
-              padding: "5px 10px",
-              borderRadius: "2rem",
-            }}
-            variant="h6"
-            noWrap
-            component="div"
-          >
-            Operations 360
-          </Typography>
-          {/* // User avatar with tooltip and conditional styles */}
-          <Tooltip title={newCurrentUser} placement="right">
-            <Avatar
+          {!open && (
+            <Typography
               sx={{
-                width: 25,
-                height: 25,
-                fontSize: "0.8rem",
-                background: "#4097FF",
-                color: "white",
-                marginLeft: "auto",
+                fontSize: "0.6rem",
+                background: "#e1f5fe2e",
+                padding: "5px 10px",
+                borderRadius: "2rem",
               }}
+              variant="h6"
+              noWrap
+              component="div"
             >
-              {convertToInitials(newCurrentUser)}
-            </Avatar>
-          </Tooltip>
+              Operations 360
+            </Typography>
+          )}
+          {/* // User avatar with tooltip and conditional styles */}
+
+          <Avatar
+            sx={{
+              width: 28,
+              height: 28,
+              fontSize: "0.75rem",
+              background: "#e1f5fe2e",
+              color: "white",
+              marginLeft: "auto",
+              //marginTop:"auto"
+            }}
+          >
+            {convertToInitials(newCurrentUser)}
+          </Avatar>
+
+          <IconButton onClick={handleAvatarClick}>
+             <MoreVertIcon sx={{ color: "white" }} /> 
+          </IconButton>
+
+          <Popover
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={handleMenuClose}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
+            sx={{ marginTop: "0.6rem", boxShadow: 0 }}
+          >
+            {renderUserAndAdmin()}
+          </Popover>
+
           {/* // Logout button with conditional styles and click handler */}
-          <Button
+          {/* <Button
             // disabled={!open}
             size="small"
             onClick={() => {
@@ -654,39 +818,44 @@ export default function PersistentDrawerLeft() {
             startIcon={<LogoutIcon />}
             // variant="outlined"
             color="error"
-          ></Button>
+          ></Button> */}
         </Toolbar>
       </AppBar>
       {/* // Drawer component with conditional styles and content */}
       <Drawer
         sx={{
+          //background: "#263238",
           width: drawerWidth,
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: drawerWidth,
             boxSizing: "border-box",
+            background: "#263238",
           },
         }}
         variant="persistent"
         anchor="left"
         open={open}
+        //className="muiMeunuBarZIndex"
       >
-        <DrawerHeader>
+        <DrawerHeader
+          sx={{ background: "#263238", borderRight: "1px solid #646464" }}
+        >
           {/* // Drawer close button with conditional icon based on direction */}
           <IconButton onClick={handleDrawerClose}>
             {theme.direction === "ltr" ? (
-              <ChevronLeftIcon />
+              <ChevronLeftIcon sx={{ color: "white" }} />
             ) : (
-              <ChevronRightIcon />
+              <ChevronRightIcon sx={{ color: "white" }} />
             )}
           </IconButton>
         </DrawerHeader>
-        <Divider />
+        <Divider sx={{ borderColor: "#646464" }} />
         {/* // List of menu items with conditional rendering based on 'menuJson' and 'logbookReports' states */}
-        <List>
+        <List sx={{ background: "#263238 !important" }}>
           {menuJson && logbookReports === null && renderTree(menuJson)}
         </List>
-        <List>
+        <List sx={{ background: "#263238 !important" }}>
           {logbookReports && (
             <Button
               onClick={() => {
@@ -697,35 +866,35 @@ export default function PersistentDrawerLeft() {
             </Button>
           )}
           {/* Logbook report items */}
-          {logbookReports && open && logbookReports?.length>0 && (
-            <TextField
-              label="Search Reports"
-              size="small"
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                // padding: "0px 10px",
-                margin: "0.5rem",
-              }}
-              onChange={(event) => setFilter(event.target.value)}
-              // fullWidth
-            ></TextField>
+          {logbookReports && open && logbookReports?.length > 0 && (
+            
+            <CssTextField
+                    size="small"
+                    sx={{ margin: "0.5rem" }}
+                    label="Search Reports"
+                    onChange={(event) => setFilter(event.target.value)}
+                    id="custom-css-outlined-input"
+                  />
           )}
-          {logbookReports && open && (
-            <Chip
-              label="No Logbook Found"
-              size="small"
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                // padding: "0px 10px",
-                margin: "0.5rem",
-              }}
-              // fullWidth
-            /> 
-          )}
+          {logbookReports &&
+                !logbookReports?.length > 0 &&
+                open &&(
+                  <>
+                 
+                  <Chip
+                    label="No Reports Found"
+                    size="small"
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      backgroundColor: "white",
+                      // padding: "0px 10px",
+                      margin: "0.5rem",
+                    }}
+                    // fullWidth
+                  /></>
+                )}
 
           {filteredLogbookreports &&
             filteredLogbookreports.map((itemLogbook, itemindex) => {
@@ -761,11 +930,11 @@ export default function PersistentDrawerLeft() {
                           color: isSelected ? "#4097FF" : "",
                         }}
                       >
-                        <FontAwesomeIcon icon="fa-solid fa-file-lines" />
+                        <FontAwesomeIcon color="white" icon="fa-solid fa-file-lines" />
                       </ListItemIcon>
                       <ListItemText
                         primary={itemLogbook.label}
-                        sx={{ opacity: open ? 1 : 0 }}
+                        sx={{ opacity: open ? 1 : 0,color:"white" }}
                       />
                     </ListItemButton>
                   </Tooltip>
@@ -773,9 +942,7 @@ export default function PersistentDrawerLeft() {
               );
             })}
         </List>
-        <div>
-          <Divider />
-        </div>
+        
       </Drawer>
       {/* // Main content area with conditional padding based on mobile device */}
       <Main open={open} sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
