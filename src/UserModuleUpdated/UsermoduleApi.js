@@ -231,11 +231,11 @@ export const fetchAllPageDetailsMap = async () => {
  * The group objects contain details about groups and their associations.
  */
 
-export const checkGroupAssociation = async (groupId) => {
+export const checkGroupAssociation = async (groupId,groupName) => {
   try {
     // console.log('URL : ',`${User_API}/usermodule/checkgroupexists/${getTenantID()}?groupId=${groupId}`)
     const response = await axios.get(
-      `${User_API}/users/groups/${groupId}/${getTenantID()}`,
+      `${User_API}/users/groups/${groupId}/${groupName}/${getTenantID()}`,
       {
         headers: {
           ////Authorization: "Basic " + encoded,
@@ -255,8 +255,11 @@ export const checkGroupAssociation = async (groupId) => {
       //   approverList.push(user.userId
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
-
-      return response.data;
+      console.log(response.data)
+      // if(response.data.length>0)
+      // {
+      return response.data.length > 0 ? response.data:false;//Blank String means there is no reason and the group can be modified
+      // }
     }
   } catch (error) {
     // console.error("Error fetching Group Association:", error);
@@ -299,7 +302,7 @@ export const checkDepartmentAssociation = async (deptId) => {
       //     )})
       // console.log("Current response for All Approvers  : ",approverList)
 
-      return response.data;
+      return response.data.length>0 ? response.data:false;//Blank String means there is no reason and the department can be modified
     }
   } catch (error) {
     // console.error("Error fetching Department Association:", error);

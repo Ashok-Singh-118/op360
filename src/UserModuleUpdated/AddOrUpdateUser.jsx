@@ -604,16 +604,17 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    const isGroupInvolved = await checkGroupAssociation(
-      trimmedGroup.groupID.toLowerCase()
+    const isGroupInvolvedReason = await checkGroupAssociation(
+      trimmedGroup.groupID.toLowerCase(),
+      trimmedGroup.groupName
     );
     //Lets say the group is already associated with any configuration, manipulating it will disturb the configuration of other modules
-    if (isGroupInvolved) {
+    if (isGroupInvolvedReason) {
       // console.log("Group already exists");
       const dataFound = { ...dataAlreadyExists, group: true };
       setDataAlreadyExists(dataFound);
       setSnackbarSeverity("error");
-      setSnackbarMessage("Group ID or Name already associated !");
+      setSnackbarMessage(isGroupInvolvedReason);
       setSnackbarOpen(true);
       return;
     }
@@ -743,6 +744,8 @@ export default function AddOrUpdateUser() {
    */
   const updateGroupRow = async () => {
     // console.log("updateGroupRow() called", newGroup);
+    //Check for group Association , if the group is asscociated it could not be updated
+   
     const trimmedGroup = {
       ...newGroup,
       groupID:
@@ -754,6 +757,20 @@ export default function AddOrUpdateUser() {
           ? newGroup.groupName.trim()
           : newGroup.groupName,
     };
+
+    const isGroupInvolvedReason = await checkGroupAssociation(
+      trimmedGroup.groupID,
+      trimmedGroup.groupName)
+
+    if (isGroupInvolvedReason) {
+      // console.log("Group already exists");
+      const dataFound = { ...dataAlreadyExists, group: true };
+      setDataAlreadyExists(dataFound);
+      setSnackbarSeverity("error");
+      setSnackbarMessage(isGroupInvolvedReason);
+      setSnackbarOpen(true);
+      return;
+    }
     // console.log("Trimmed Group : ",trimmedGroup)
     const success = await updateGroupDetails(trimmedGroup);
     if (success) {
@@ -829,6 +846,11 @@ export default function AddOrUpdateUser() {
     // console.log("Reset Group or Department called ");
     setNewGroup(createGroup("", "", "", "", true, tenant));
     setNewDepartment(createDepartment("", "", tenant));
+    setDataAlreadyExists({
+      userID: false,
+      group: false,
+      department: false,
+    })
     setEditMode(true);
   };
 
@@ -840,16 +862,16 @@ export default function AddOrUpdateUser() {
    */
   const deleteGroupRow = async () => {
     // console.log("deleteGroupRow() called");
-    let groupExists = false;
-    groupExists = await checkGroupAssociation(newGroup.groupID);
-    if (groupExists) {
+    // let groupExists = false;
+   const groupExistsReason = await checkGroupAssociation(newGroup.groupID,newGroup.groupName);
+    if (groupExistsReason) {
       setSnackbarSeverity("error");
-      setSnackbarMessage("Group already associated !");
+      setSnackbarMessage(groupExistsReason);
       setSnackbarOpen(true);
       return;
     } else {
       // console.log("Group Exists", groupExists);
-      if (groupExists ?? true) {
+      if (groupExistsReason ?? true) {
         setSnackbarSeverity("error");
         setSnackbarMessage("Error!");
         setSnackbarOpen(true);
@@ -888,15 +910,15 @@ export default function AddOrUpdateUser() {
   const deleteDepartmentRow = async () => {
     // console.log("deleteDepartmentRow() called");
 
-    let deptExists = false;
-    deptExists = await checkDepartmentAssociation(newDepartment.deptID);
-    if (deptExists) {
+    // let deptExists = false;
+   const deptExistsReason = await checkDepartmentAssociation(newDepartment.deptID);
+    if (deptExistsReason) {
       setSnackbarSeverity("error");
-      setSnackbarMessage("Department already associated !");
+      setSnackbarMessage(deptExistsReason);
       setSnackbarOpen(true);
       return;
     } else {
-      if (deptExists ?? true) {
+      if (deptExistsReason ?? true) {
         setSnackbarSeverity("error");
         setSnackbarMessage("Error!");
         setSnackbarOpen(true);
@@ -982,13 +1004,14 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    const isGroupInvolved = await checkGroupAssociation(
-      trimmedGroup.groupID.toLowerCase()
+    const isGroupInvolvedReason = await checkGroupAssociation(
+      trimmedGroup.groupID.toLowerCase(),
+      trimmedGroup.groupName.toLowerCase()
     );
-    if (isGroupInvolved) {
+    if (isGroupInvolvedReason) {
       // console.log("Group already exists");
       setSnackbarSeverity("error");
-      setSnackbarMessage("Group ID or Name already exists !");
+      setSnackbarMessage(isGroupInvolvedReason );
       setSnackbarOpen(true);
       return;
     }
@@ -1742,6 +1765,7 @@ export default function AddOrUpdateUser() {
                 }
                 visible={isDialogOpen}
                 style={{ width: isMobile ? "95%" : "67vw" }}
+                maximizable
                 onHide={() => {
                   setIsDialogOpen(false);
                   // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
@@ -1834,6 +1858,7 @@ export default function AddOrUpdateUser() {
                                       groupName: event.target.value,
                                     }));
                                   }}
+                                  invalid={dataAlreadyExists.group}
 
                                   //   invalid={true}
                                 />
