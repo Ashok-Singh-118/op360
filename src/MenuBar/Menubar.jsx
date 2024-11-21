@@ -361,7 +361,7 @@ export default function MiniDrawer({ children }) {
       //   },
       // });
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
-      console.log("Menu data:",menuData)
+      
       SetMenuJson(menuData.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -1088,7 +1088,7 @@ export default function MiniDrawer({ children }) {
                 !logbookReports?.length > 0 &&
                 open &&(
                   <>
-                  {console.log("logbookReports :: ",logbookReports)}
+                 
                   <Chip
                     label="No Reports Found"
                     size="small"
