@@ -213,7 +213,7 @@ export const getGroupByGroupId = async (groupId) => {
 export const getActiveLogbooksByAssetId = async (assetId, tenantId) => {
   try {
     // Define the API endpoint
-    const url = `${asset}/getactivelogbooksbyassetid/${assetId}/${tenantId}`;
+    const url = `${asset}/api/getactivelogbooksbyassetid/${assetId}/${tenantId}`;
 
     // Make the GET request
     const response = await axios.get(url, {
