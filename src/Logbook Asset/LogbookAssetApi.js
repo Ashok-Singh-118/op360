@@ -218,7 +218,7 @@ export const getActiveLogbooksByAssetId = async (assetId, tenantId) => {
     // Make the GET request
     const response = await axios.get(url, {
       headers: {
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Include authorization token in request headers.
       },
     });
 
