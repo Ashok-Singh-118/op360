@@ -57,7 +57,7 @@ import {
 } from "../Logbook/LogbookApi"; // Importing API functions from Logbook API
 
 import {
-  fetchAllUsers, // Importing function to fetch all users
+  fetchAllUsers, getTenantID, // Importing function to fetch all users
   getUserDetailsByUserID, // Importing function to fetch user details by user ID
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing user-related API functions from updated User Module
 
@@ -71,6 +71,8 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helpe
 //   textAlign: "center",
 //   color: theme.palette.text.secondary,
 // }));
+import { getActiveLogbooksByAssetId } from '../Logbook Asset/LogbookAssetApi';
+
 
 export default function SelfJobCreation() {
   const defaultTheme = createTheme(); // Directly create the theme
@@ -290,6 +292,9 @@ export default function SelfJobCreation() {
         setCurrentAssetInfo(scanStrAssetDetails);
       }
       const pendingJobDetails = await getpendingJobDetails(scanStr);
+      const logbookFormForAsset= await getActiveLogbooksByAssetId(scanStr,getTenantID());
+
+      const activeLogbookIdsForAsset=logbookFormForAsset?.map(logbook=>logbook.formID)
       // console.log("Pending Job Details : ", pendingJobDetails);
 
       setAssetIdScanError(false);
@@ -299,13 +304,15 @@ export default function SelfJobCreation() {
         setPendingJobDetailsForSelectedAsset(pendingJobDetails);
         setOpenPendingJobDlg(true);
       } else if (
-        scanStrAssetDetails.logbook &&
-        scanStrAssetDetails.logbook.length > 0
+        // scanStrAssetDetails.logbook &&
+        // scanStrAssetDetails.logbook.length > 0
+        activeLogbookIdsForAsset &&
+        activeLogbookIdsForAsset.length > 0
       ) {
         //setOpenMultipleLogbookModal(true)
-        if (scanStrAssetDetails.logbook.length === 1) {
+        if (activeLogbookIdsForAsset.length === 1) {
           // console.log("LogbookList Size is 1");
-          const currentLogbook = scanStrAssetDetails.logbook[0]; // It is returning the formId which is an integer(formID)
+          const currentLogbook = activeLogbookIdsForAsset[0]; // It is returning the formId which is an integer(formID)
           // console.log("Current Logbook : ", currentLogbook);
           if (allActiveFormsMap.get(currentLogbook)) {
             // console.log(
@@ -324,7 +331,7 @@ export default function SelfJobCreation() {
           // );
 
           const dropdownList = [];
-          scanStrAssetDetails.logbook.forEach((formId) => {
+          activeLogbookIdsForAsset.forEach((formId) => {
             if (allActiveFormsMap.get(formId)) {
               dropdownList.push(
                 // new formConstructor(

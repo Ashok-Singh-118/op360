@@ -87,6 +87,8 @@ export default function MultipleLogbookModal({
       if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
         // console.log("Pending Form Details : ",pendingLogBookFormDetails)
         setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
+        setCurrentLogbookInfo({})
+        
         setOpenPendingJobDlg(true);
         return;
       }
