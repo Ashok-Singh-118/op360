@@ -15,13 +15,14 @@ const DocumentForm = ({
   setGroup,
   documentId,
   setDocumentId,
-  formatId,
+  formatID,
   setFormatId,
+  disable,
 }) => {
   // const [department, setDepartment] = useState(null);
   // const [group, setGroup] = useState([]); // Change initial state to an array for multiselect
   // const [documentId, setDocumentId] = useState("");
-  // const [formatId, setFormatId] = useState("");
+  // const [formatID, setFormatId] = useState("");
 
   const [departments, setDepartments] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -155,6 +156,7 @@ const DocumentForm = ({
         <div className="p-field">
           <label htmlFor="documentId">Document ID *</label>
           <InputText
+            disabled={disable}
             id="documentId"
             value={documentId}
             onChange={(e) => setDocumentId(e.target.value)}
@@ -166,10 +168,11 @@ const DocumentForm = ({
       {/* Format ID Input */}
       <Grid item xs={6}>
         <div className="p-field">
-          <label htmlFor="formatId">Format ID *</label>
+          <label htmlFor="formatID">Format ID *</label>
           <InputText
-            id="formatId"
-            value={formatId}
+            disabled={disable}
+            id="formatID"
+            value={formatID}
             onChange={(e) => setFormatId(e.target.value)}
             placeholder="Enter Format ID"
           />
