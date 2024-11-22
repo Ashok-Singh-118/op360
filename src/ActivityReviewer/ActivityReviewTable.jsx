@@ -36,7 +36,6 @@ import Typography from "@mui/material/Typography"; // Component for displaying t
 
 import ReactDOMServer from "react-dom/server"; // For server-side rendering of React components
 
-
 // Importing PrimeReact button component
 import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact
 
@@ -46,7 +45,8 @@ import { useNavigate } from "react-router-dom"; // Hook for navigation in React 
 
 // Importing utility functions for job handling
 import {
-  addJobDetailsInLocalStorage, addLocalVariablesForJob, // Function to add job details to local storage
+  addJobDetailsInLocalStorage,
+  addLocalVariablesForJob, // Function to add job details to local storage
   deriveInitials, // Function to derive initials from a name
 } from "../JobPerformer/JobHelper";
 
@@ -114,8 +114,8 @@ export default function ActivityReviewTable({
   const [activityHandleConfirm, setActivityHandleConfirm] = useState(null); //state to hold the activities to be updated
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null); //state to hold the approved or rejected status of an activity
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
-  const [modalInfo,setModalInfo]=useState(null)
-  const op=useRef(null)
+  const [modalInfo, setModalInfo] = useState(null);
+  const op = useRef(null);
   const navigate = useNavigate(); //React hook to navigate to a given page
 
   //function to fetch decrypted tenant from session storage
@@ -165,7 +165,7 @@ export default function ActivityReviewTable({
   };
   //Function to navigate to logbook form
   async function handleLinkClick(row, activity) {
-    if(activity.logbook === null || activity.logbook === "") return;
+    if (activity.logbook === null || activity.logbook === "") return;
     const activeForms = await getAllActiveFormInfo(); //fetches all active forms
     let version = 0;
     activeForms.map((obj) => {
@@ -188,14 +188,11 @@ export default function ActivityReviewTable({
       getTenantID()
     ); //Function to fetch job information based on  job id
 
-    const jobInfo= addLocalVariablesForJob(jobdetails,activity,version); //Function to store information of the job in local storage
+    const jobInfo = addLocalVariablesForJob(jobdetails, activity, version); //Function to store information of the job in local storage
 
-    navigate(
-      "/workflow/LogbookForm"
-      ,{
-        state:jobInfo
-      }
-    );
+    navigate("/workflow/LogbookForm", {
+      state: jobInfo,
+    });
 
     // navigate({pathname:"/LogbookForm",
     //   state: "Hello"
@@ -266,22 +263,23 @@ export default function ActivityReviewTable({
         ...job.task,
         activityList: [{ ...updatedActivity }],
       },
-    }; 
+    };
     //update the job with the given activity
     await updateJobAndActivity(updatedJob);
-    approveOrRejectValue === "Completed" && await updateJobStatus(job.jobID); //call the function which updates the job status when all activities are approved
-    
+    approveOrRejectValue === "Completed" && (await updateJobStatus(job.jobID)); //call the function which updates the job status when all activities are approved
+
     //Send mail to reviewer if the job status is Sent For Approval
-    if(approveOrRejectValue === "Completed")
-    {
-      const allJobs=await geAllJobsByTenant()//Function call to fetch all jobs
-      let jobToMailReviewer=allJobs.find((currentjob)=>currentjob.jobID===job.jobID)//Filter the job to send mail to the reviewer
+    if (approveOrRejectValue === "Completed") {
+      const allJobs = await geAllJobsByTenant(); //Function call to fetch all jobs
+      let jobToMailReviewer = allJobs.find(
+        (currentjob) => currentjob.jobID === job.jobID
+      ); //Filter the job to send mail to the reviewer
       const approver = jobToMailReviewer.approver; //add the approver
-      if(jobToMailReviewer.jobStatus==='Sent For Approval')
-          sendEmailNotificationsToReviewActivities(
-        [jobToMailReviewer],
-        [approver]
-      );//function called to send mail to reviewer
+      if (jobToMailReviewer.jobStatus === "Sent For Approval")
+        sendEmailNotificationsToReviewActivities(
+          [jobToMailReviewer],
+          [approver]
+        ); //function called to send mail to reviewer
     }
     setRenderTrigger(renderTrigger + 1); //update the trigger which call a useEffect on change
   };
@@ -413,7 +411,7 @@ export default function ActivityReviewTable({
     // If all bytes match, return true
     return true;
   };
-  
+
   const downloadFile = (byteArray, fileName, mimeType) => {
     // Create Blob from byte array
     const blob = new Blob([byteArray], { type: mimeType });
@@ -456,7 +454,7 @@ export default function ActivityReviewTable({
       <Panel
         className="tabViewStyle forBorderRadius noPadding HeaderStyle"
         ref={ref}
-        style={{padding:"0"}}
+        style={{ padding: "0" }}
         header={
           <Box
             sx={{
@@ -465,7 +463,7 @@ export default function ActivityReviewTable({
               justifyContent: "flex-end",
               width: "100%",
               padding: "0.5rem 0rem",
-              marginLeft:"0.5rem"
+              marginLeft: "0.5rem",
             }}
           >
             {/* <Typography fontWeight="bold" sx={{ fontSize: "0.85rem" }}>
@@ -522,9 +520,7 @@ export default function ActivityReviewTable({
         >
           <Table aria-label="table" stickyHeader>
             {/* Table head of the  table */}
-            {!filteredRows?.length>0&& 
-            <caption>No data available</caption>
-            }
+            {!filteredRows?.length > 0 && <caption>No data available</caption>}
             <TableHead>
               <TableRow>
                 <TableCell align="center" className="MuiDatatableTableHeader">
@@ -545,7 +541,9 @@ export default function ActivityReviewTable({
 
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
-                  <span style={{display:"grid"}}><span>Schedule Start Time</span> <span>vs Stop Time</span></span>
+                    <span style={{ display: "grid" }}>
+                      <span>Schedule Start Time</span> <span>vs Stop Time</span>
+                    </span>
                   </Typography>
                 </TableCell>
                 {/* <TableCell align="center" className="MuiDatatableTableHeader">
@@ -556,8 +554,9 @@ export default function ActivityReviewTable({
 
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
-                    
-                    <span style={{display:"grid"}}><span>Actual Start Time</span> <span>vs Stop Time</span></span>
+                    <span style={{ display: "grid" }}>
+                      <span>Actual Start Time</span> <span>vs Stop Time</span>
+                    </span>
                   </Typography>
                 </TableCell>
                 {/* <TableCell align="center" className="MuiDatatableTableHeader">
@@ -608,9 +607,15 @@ export default function ActivityReviewTable({
                         <TableCell align="center">
                           <Tooltip title={activity.logbook}>
                             <div
-                              style={{ display: "flex", flexDirection: "row",justifyContent:"center" }}
+                              style={{
+                                display: "flex",
+                                flexDirection: "row",
+                                justifyContent: "center",
+                              }}
                             >
-                              {activity.actvityStatus === "Review Started" && activity.logbook!==null && activity.logbook!==""? (
+                              {activity.actvityStatus === "Review Started" &&
+                              activity.logbook !== null &&
+                              activity.logbook !== "" ? (
                                 <Chip
                                   label={activity.activityName}
                                   color="info"
@@ -622,7 +627,9 @@ export default function ActivityReviewTable({
                                 <Chip label={activity.activityName}></Chip>
                               )}
                               {activity.enforce === true && (
-                                <Badge color="warning" variant="dot"></Badge>
+                                <Tooltip title="Enforced" placement="right">
+                                  <Badge color="warning" variant="dot"></Badge>
+                                </Tooltip>
                               )}
                             </div>
                           </Tooltip>
@@ -877,19 +884,19 @@ export default function ActivityReviewTable({
                         </TableCell>
                         <TableCell align="center">
                           {/* <Typography>{activity.remarks}</Typography> */}
-                          {activity.remarks &&
-                          <IconButton
-                            onClick={(e) => {
-                              setModalInfo({
-                                header: "Reviewer Remarks",
-                                content: activity.remarks,
-                              });
-                              op.current.toggle(e);
-                            }}
-                          >
-                            <VisibilityIcon />
-                          </IconButton>
-                          }
+                          {activity.remarks && (
+                            <IconButton
+                              onClick={(e) => {
+                                setModalInfo({
+                                  header: "Reviewer Remarks",
+                                  content: activity.remarks,
+                                });
+                                op.current.toggle(e);
+                              }}
+                            >
+                              <VisibilityIcon />
+                            </IconButton>
+                          )}
                         </TableCell>
                         <TableCell align="center">
                           {/* Button to start review if activity is sent for approval */}

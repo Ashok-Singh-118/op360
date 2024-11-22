@@ -648,9 +648,9 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
-            {!filteredRows?.length>0&& 
-            <caption>No data available</caption>
-            }
+              {!filteredRows?.length > 0 && (
+                <caption>No data available</caption>
+              )}
               <TableHead>
                 <TableRow>
                   <BoldTableCell
@@ -791,7 +791,9 @@ export default function ActivityDetailTable({
                             </Tooltip>
                           )}
                           {row.enforce === true && (
-                            <Badge variant="dot" color="warning"></Badge>
+                            <Tooltip title="Enforced" placement="right">
+                              <Badge variant="dot" color="warning"></Badge>
+                            </Tooltip>
                           )}
                           {/**Badge to show if activity is enforced */}
                         </div>
@@ -1125,9 +1127,9 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
-            {!filteredRows?.length>0&& 
-            <caption>No data available</caption>
-            }
+              {!filteredRows?.length > 0 && (
+                <caption>No data available</caption>
+              )}
               <TableHead>
                 <TableRow>
                   <BoldTableCell
@@ -1261,7 +1263,9 @@ export default function ActivityDetailTable({
                               </Tooltip>
                             )}
                             {row.enforce === true && (
-                              <Badge variant="dot" color="warning"></Badge>
+                              <Tooltip title="Enforced" placement="right">
+                                <Badge variant="dot" color="warning"></Badge>
+                              </Tooltip>
                             )}
                           </div>
                         </TableCell>
@@ -1421,8 +1425,8 @@ export default function ActivityDetailTable({
                                 row.activityStatus === "Review Started" ||
                                 row.activityStatus === "Completed" ||
                                 (row.expectedStartTimeForBuffer &&
-                                row.expectedStartTimeForBuffer?.getTime() >
-                                  new Date().getTime())
+                                  row.expectedStartTimeForBuffer?.getTime() >
+                                    new Date().getTime())
                               }
                             >
                               <>
@@ -1593,9 +1597,9 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
-            {!filteredRows?.length>0&& 
-            <caption>No data available</caption>
-            }
+              {!filteredRows?.length > 0 && (
+                <caption>No data available</caption>
+              )}
               <TableHead>
                 <TableRow>
                   <BoldTableCell
@@ -1724,7 +1728,9 @@ export default function ActivityDetailTable({
                               </Tooltip>
                             )}
                             {row.enforce === true && (
-                              <Badge variant="dot" color="warning"></Badge>
+                              <Tooltip title="Enforced" placement="right">
+                                <Badge variant="dot" color="warning"></Badge>
+                              </Tooltip>
                             )}
                           </div>
                         </TableCell>
@@ -1885,8 +1891,8 @@ export default function ActivityDetailTable({
                                 row.activityStatus === "Review Started" ||
                                 row.activityStatus === "Completed" ||
                                 (row.expectedStartTimeForBuffer &&
-                                row.expectedStartTimeForBuffer?.getTime() >
-                                  new Date().getTime())
+                                  row.expectedStartTimeForBuffer?.getTime() >
+                                    new Date().getTime())
                               }
                             >
                               <>
