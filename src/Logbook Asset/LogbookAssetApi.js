@@ -208,3 +208,42 @@ export const getGroupByGroupId = async (groupId) => {
     return null; // Return null in case of an error.
   }
 };
+
+// Function to fetch active logbooks by asset ID and tenant ID
+export const getActiveLogbooksByAssetId = async (assetId, tenantId) => {
+  try {
+    // Define the API endpoint
+    const url = `/getactivelogbooksbyassetid/${assetId}/${tenantId}`;
+
+    // Make the GET request
+    const response = await axios.get(url, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    // Check if the status is 204 (No Content)
+    if (response.status === 204) {
+      console.log("No logbooks found for the given asset and tenant.");
+      return null; // Handle no content scenario
+    }
+
+    // Log and return the response data
+    console.log("Logbooks fetched successfully:", response.data);
+    return response.data;
+  } catch (error) {
+    // Handle errors
+    if (error.response) {
+      // Server responded with a status other than 2xx
+      console.error("Error fetching logbooks:", error.response.data);
+      console.error("Status code:", error.response.status);
+    } else if (error.request) {
+      // Request was made but no response received
+      console.error("No response received:", error.request);
+    } else {
+      // Something else caused an error
+      console.error("Error setting up the request:", error.message);
+    }
+    throw error; // Rethrow the error if needed for further handling
+  }
+};
