@@ -5,6 +5,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { Tooltip as PrimeReactTooltip } from 'primereact/tooltip';
 // Import various components and utilities from Material-UI
 import {
+  Avatar,
+  Badge,
   ButtonGroup,
   Chip,
   FormControl,
@@ -49,12 +51,13 @@ import { Dropdown, Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 // Import custom UsersDropdown component
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 // Import utility functions from helper file
-import { areActivityIdsMatching, createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration } from "./helper";
+import { areActivityIdsMatching, createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration, getInitials } from "./helper";
 import { Skeleton } from 'primereact/skeleton';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { useRef } from 'react';
 import { OverlayPanel } from 'primereact/overlaypanel';
+import UserValueTemplate from './UserValueTemplate';
 
 
 
@@ -734,7 +737,7 @@ const handleFilterChange=(row,index,radioValue)=>
       <div
         style={{
           display: "flex",
-          justifyContent: isMobile?"center":"flex-end",
+          justifyContent: isMobile ? "center" : "flex-end",
           alignItems: "center",
           marginTop: "10px",
         }}
@@ -746,10 +749,17 @@ const handleFilterChange=(row,index,radioValue)=>
           </span>
         </div> */}
         <div>
-          <Chip  sx={{fontWeight:"bold"}} color="info" icon={<TimelapseIcon/>} label={`Task Duration: ${formatDuration(currentTotalActivityDuration)}`}></Chip>
+          <Chip
+            sx={{ fontWeight: "bold" }}
+            color="info"
+            icon={<TimelapseIcon />}
+            label={`Task Duration: ${formatDuration(
+              currentTotalActivityDuration
+            )}`}
+          ></Chip>
         </div>
         {/* <div> */}
-          {/* Copy to All Performer
+        {/* Copy to All Performer
           <Checkbox
             checked={copytoallperformer}
             // onChange={(event) => {
@@ -759,108 +769,170 @@ const handleFilterChange=(row,index,radioValue)=>
             onChange={(event) => handleCopyToAllPerformers(event)}
             inputProps={{ "aria-label": "controlled" }}
           /> */}
-          {/* <Tooltip title="First row data will be copied to all activities"  placement="top-start">
+        {/* <Tooltip title="First row data will be copied to all activities"  placement="top-start">
           <Chip label="Copy to All Performer" color="primary" variant="outlined" onClick={handleCopyToAllPerformers} icon={<ContentCopyIcon/>} />
           </Tooltip>
         </div> */}
       </div>
-{ currentActivityDetailsObject?.length>0 ?
-      <TableContainer component={Paper} className="dataTableStyle" sx={{ mt: 2 }}>
-        <Table sx={{ minWidth: 700 }} aria-label="customized table">
-          <TableHead>
-            {/* Table Headers */}
-            <TableRow>
-              <StyledTableCell align="center">Sequence</StyledTableCell>
-              <StyledTableCell align="center">Activity Name</StyledTableCell>
-              {/* <StyledTableCell align="center">User Available</StyledTableCell> */}
-              <StyledTableCell align="center">Performer Type</StyledTableCell>
-              <StyledTableCell align="center">Performer</StyledTableCell>
-              <StyledTableCell align="center">Approver</StyledTableCell>
-              {/* {selectedOption === "UserGroup" ? (
+      {currentActivityDetailsObject?.length > 0 ? (
+        <TableContainer
+          component={Paper}
+          className="dataTableStyle"
+          sx={{ mt: 2 }}
+        >
+          <Table sx={{ minWidth: 700 }} aria-label="customized table">
+            <TableHead>
+              {/* Table Headers */}
+              <TableRow>
+                <StyledTableCell align="center">Sequence</StyledTableCell>
+                <StyledTableCell align="center">Activity Name</StyledTableCell>
+                {/* <StyledTableCell align="center">User Available</StyledTableCell> */}
+                <StyledTableCell align="center">Performer Type</StyledTableCell>
+                <StyledTableCell align="center" >
+                  <div style={{display:"flex",justifyContent: "center",alignItems:"center"}}>
+                  <span>Performer</span>
+                  {(currentActivityDetailsObject[0].performer.length > 0 ||
+                    currentActivityDetailsObject[0].groupOrDeptName.length >
+                      0) && (
+                    <div>
+                      <Tooltip
+                        title="Copy to all Performers"
+                        placement="top-start"
+                      >
+                        <IconButton
+                          color="primary"
+                          variant="outlined"
+                          onClick={handleCopyFirstRowPerformer}
+                        >
+                          <ContentCopyIcon />
+                        </IconButton>
+                      </Tooltip>
+                    </div>
+                  )}
+                  </div>
+                </StyledTableCell>
+                <StyledTableCell align="center">
+                <div style={{display:"flex",justifyContent: "center",alignItems:"center"}}>
+                <span>Approver</span>
+                { currentActivityDetailsObject[0].approver.length > 0 && (
+                          <div>
+                            <Tooltip
+                              title="Copy to all Approvers"
+                              placement="top-start"
+                            >
+                              <IconButton
+                                color="primary"
+                                variant="outlined"
+                                onClick={handleCopyFirstRowApprover}
+                              >
+                                <ContentCopyIcon />
+                              </IconButton>
+                            </Tooltip>
+                          </div>
+                        )}
+                        </div>
+                </StyledTableCell>
+
+                {/* {selectedOption === "UserGroup" ? (
                 <StyledTableCell align="center">User Group</StyledTableCell>
               ) : null}
               {selectedOption === "Department" ? (
                 <StyledTableCell align="center">Department</StyledTableCell>
               ) : null} */}
-              {/* <StyledTableCell align="center">Asset Available</StyledTableCell> */}
-              <StyledTableCell align="center">Select Asset</StyledTableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {/* iterating currentActivityDetailsObject to populate the subsequent data  */}
-            {currentActivityDetailsObject?.map((row, index) => (
-              <StyledTableRow
-                key={index + 1}
-                //   {row.cellId}
-              >
-              <StyledTableCell align="center" component="th" scope="row">
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-  <span style={{ fontWeight: "bold" }}>{row.sequence}</span> {/* Bold sequence */}
-  {/* showing the buffer if present */}
-  <Tooltip 
-    title={
-      // `Duration (minutes) : ${row.duration}` + 
-      (row.buffer === 0 ? "" : `Buffer (minutes) : ${row.buffer}`)
-    } 
-    placement="top-start"
-  >
-    <Chip 
-      size="small"
-      color="info"
-      icon={<WatchLaterIcon />}
-      label={row.duration}
-    />
-  </Tooltip>
-</div>
+                {/* <StyledTableCell align="center">Asset Available</StyledTableCell> */}
+                <StyledTableCell align="center">Select Asset</StyledTableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {/* iterating currentActivityDetailsObject to populate the subsequent data  */}
+              {currentActivityDetailsObject?.map((row, index) => (
+                <StyledTableRow
+                  key={index + 1}
+                  //   {row.cellId}
+                >
+                  <StyledTableCell align="center" component="th" scope="row">
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                      }}
+                    >
+                      <span style={{ fontWeight: "bold" }}>{row.sequence}</span>{" "}
+                      {/* Bold sequence */}
+                      {/* showing the buffer if present */}
+                      <Tooltip
+                        title={
+                          // `Duration (minutes) : ${row.duration}` +
+                          row.buffer === 0
+                            ? ""
+                            : `Buffer (minutes) : ${row.buffer}`
+                        }
+                        placement="top-start"
+                      >
+                        <Chip
+                          size="small"
+                          color="info"
+                          icon={<WatchLaterIcon />}
+                          label={row.duration}
+                        />
+                      </Tooltip>
+                    </div>
+                  </StyledTableCell>
 
-  
-</StyledTableCell>
+                  <StyledTableCell align="center">
+                    {row.activityName}
+                  </StyledTableCell>
 
+                  <StyledTableCell align="center">
+                    <ButtonGroup
+                    // value={
+                    //   row.filterSelection === null
+                    //     ? ""
+                    //     : row.filterSelection === undefined
+                    //     ? ""
+                    //     : row.filterSelection
+                    // }
 
-                <StyledTableCell align="center">
-                  {row.activityName}
-                </StyledTableCell>
-                
-                <StyledTableCell align="center">
-                  
-                <ButtonGroup
-      // value={
-      //   row.filterSelection === null
-      //     ? ""
-      //     : row.filterSelection === undefined
-      //     ? ""
-      //     : row.filterSelection
-      // }
-      
-      // onChange={(e,value) =>
-      //   handleFilterChange(row, index,value)
-      // }
-    >
-      <Tooltip title="Individuals">
-    <IconButton size="small"  onClick={() =>
-        handleFilterChange(row, index,'individuals')
-      }
-      color={row.filterSelection === 'individuals' ? 'primary' : 'default'}
-      >
-      <PersonIcon />
-    </IconButton>
-  </Tooltip>
+                    // onChange={(e,value) =>
+                    //   handleFilterChange(row, index,value)
+                    // }
+                    >
+                      <Tooltip title="Individuals">
+                        <IconButton
+                          size="small"
+                          onClick={() =>
+                            handleFilterChange(row, index, "individuals")
+                          }
+                          color={
+                            row.filterSelection === "individuals"
+                              ? "primary"
+                              : "default"
+                          }
+                        >
+                          <PersonIcon />
+                        </IconButton>
+                      </Tooltip>
 
-{row.activityUserGroupList.length>0 &&
-  <Tooltip title="Group"  >
-    <IconButton 
-    size="small" 
-    onClick={() =>
-      handleFilterChange(row, index,'usergroup')
-    }
-    color={row.filterSelection === 'usergroup' ? 'primary' : 'default'}
-    >
-      <GroupIcon />
-    </IconButton>
-  </Tooltip>}
+                      {row.activityUserGroupList.length > 0 && (
+                        <Tooltip title="Group">
+                          <IconButton
+                            size="small"
+                            onClick={() =>
+                              handleFilterChange(row, index, "usergroup")
+                            }
+                            color={
+                              row.filterSelection === "usergroup"
+                                ? "primary"
+                                : "default"
+                            }
+                          >
+                            <GroupIcon />
+                          </IconButton>
+                        </Tooltip>
+                      )}
 
-
-  {/* <Tooltip title="Department">
+                      {/* <Tooltip title="Department">
     <IconButton onClick={() =>
         handleFilterChange(row, index,'department')
       }
@@ -870,295 +942,384 @@ const handleFilterChange=(row,index,radioValue)=>
       <ApartmentIcon />
     </IconButton>
   </Tooltip> */}
-    </ButtonGroup>
+                    </ButtonGroup>
+                  </StyledTableCell>
 
-                </StyledTableCell>
-
-                <StyledTableCell align="center">
-                
-<div style={{display:"flex"}}>
-
-
-                  {row?.filterSelection === "individuals" && (
-                    // <UsersDropdown
-                    //   usersDropdownList={allPerformersList}
-                    //   selectedOption={row.performer}
-                    //   dropdownLabel={"Select performer"}
-                    //   handleDropdownChange={(event) => {
-                    //     // row.groupOrDeptName = null;
-                    //     // row.performerType = "Performer";
-                    //     // row.groupOrDept = false;
-                    //     handlePerformerChange(event, row, index);
-                    //   }}
-                    //   error={
-                    //     validationForActivityDetails &&
-                    //     row.performer === "" &&
-                    //     row?.filterSelection === "individuals"
-                    //   }
-                    //   currentRow={row}
-                    //   style={{ minWidth: "400px" }}
-                    //   // disabled={!toggleChecked}
-                    // />
-                     <Dropdown
-                  options={row.performerStatusList}
-                  value={row.performer}
-                  onChange={(event) => {
-                    handlePerformerChange(event, row, index);
-                  }}
-                  
-                  
-                   //className="w-full"
-                   style={{maxWidth: isMobile?"160px":"250px" }}
-                  optionValue='userID'
-                  placeholder="Select Performer"
-                     invalid={
-                        validationForActivityDetails &&
-                        row.performer === "" &&
-                        row?.filterSelection === "individuals"
-                      }
-                  // style={{
-                  //   // height: "30px",
-                  //   width: isMobile ? "6rem" : "10rem",
-                  // }}
-                  // disabled={booleanSelfApproved}
-                  itemTemplate={(option) => (
-                    <div style={{ display: "flex", alignItems: "center",justifyContent:"center" }}
-                    onMouseEnter={() => overlayPanelRef.current?.hide()}
-                    >
-                    <div>
-                      {row.filterSelection === "individuals" &&
-                      option.status ? (
-                        <CheckCircleIcon fontSize='small' sx={{ color: "#10aa1d",paddingRight:"5px" }} />
-                      ) : (
-                        <div style={{ width: "10%", cursor: "pointer" }}>
-                        {/* Cancel Icon to trigger OverlayPanel */}
-                        <CancelIcon
-                          fontSize="small"
-                          sx={{ color: "red", paddingRight: "5px" }}
-                          onMouseEnter={(e) => overlayPanelRef.current.show(e)}
-        // onMouseLeave={() => overlayPanelRef.current.hide()}
-                        />
-                  
-                        {/* OverlayPanel Popup */}
-                        <OverlayPanel ref={overlayPanelRef} style={{ width: "300px",overflow:"auto",maxHeight:"70vh" }}>
-                          <div>
-                            {option.performerUnavailablity?.map((reason, index) => (
-                              <div key={index} style={{ marginBottom: "10px" }}>
-                                {/* Unavailable Reason */}
-                               {index=== 0 && <Chip
-                  label={
-                    option.userName +
-                    " ( " +
-                    option.userID +
-                    " )"
-                  }
-                  // variant=""
-                  color="error"
-                  size="small"
-                  style={{ marginBottom: 10 }}
-                />
-                         }         <Chip
-                                 variant="outlined"
-                  color="error"
-                                  sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
-                                  label="Performer busy 🡇"
-                                />
-                                {/* Job Details */}
-                                {reason.jobId && (
-                                  <Chip
-                                    color="info"
-                                    sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
-                                    label={`Job ID: ${reason.jobId}`}
-                                  />
-                                )}
-                                {reason.actId && (
-                                  <Chip
-                                    color="info"
-                                    sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
-                                    label={`Activity ID: ${reason.actId}`}
-                                  />
-                                )}
-                                {reason.assetId && (
-                                  <Chip
-                                    color="info"
-                                    sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
-                                    label={`Asset ID: ${reason.assetId}`}
-                                  />
-                                )}
-                                {/* Schedule Details */}
-                                <Chip
-                                  color="info"
-                                  sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
-                                  label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`}
-                                />
-                                <Chip
-                                  color="info"
-                                  sx={{ fontWeight: "bold", fontSize: ".7rem", marginBottom: "5px" }}
-                                  label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`}
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        </OverlayPanel>
-                      </div>
-                        
-                      )}
-                     
-                    </div>
-                    <div style={{ fontWeight: "bold" }}>
-                        {option.userName}
-                      </div>
-                      {isMobile?"":<div>
-                      {"( " + option.userID + " )"}
-                      </div>}
-                    </div>
-                  )}
-                  
-
-
-
-                  valueTemplate={(option) =>
-                    option ? (
-                      <div style={{ display: "flex", alignItems: "center" }}>
-                        {/* Check if a performer with the given userID has a 'status' */}
-                        {option.status ? (
-                          <CheckCircleIcon fontSize='small'   sx={{ color: "#10aa1d",paddingRight:"5px" }} />
-                        ) : (
-                          <CancelIcon fontSize='small'  sx={{ color: "red" ,paddingRight:"5px" }} />
-                        )}
-                        {/* Display user details */}
-                        <div className="flex align-items-center">
-                          <span style={{ fontWeight: "bold" }}>{option.userName}</span>
-                          {!isMobile && (
-                            <span style={{ marginLeft: "5px" }}>
-                              {"( " + option.userID + " )"}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <span>Select Performer</span> // Display when no option is selected
-                    )
-                  }
-                  
-                  optionLabel="userName"
-                  filter
-                  // optionLabel={"userName"}
-                  clearIcon
-                  />
-                  )}
-                  {/* deprecated */}
-                  {row?.filterSelection?.toLowerCase() === "department" && (
-                    <FormControl
-                     style={{ maxWidth: isMobile?"200px":"" }}
-                      error={
-                        validationForActivityDetails &&
-                        row?.filterSelection?.toLowerCase() === "department" &&
-                        row.groupOrDeptName === ""
-                      }
-                    >
-                      <InputLabel>Select Departments</InputLabel>
-                      <Select
-                        // labelId="demo-simple-select-label"
-                        // id="demo-simple-select"
-                        value={row.groupOrDeptName}
-                        label="Departments"
-                        // onChange={(event) => {
-                        //  handleDepartmentchange(event,row,index)
-                        // }}
-                      >
-                        {
-                          row?.activityDepartment && (
-                            // departmentMap.map((itm, index) =>
-                            <MenuItem
-                              key={index}
-                              value={row?.groupOrDeptName}
-                              component={motion.div}
-                              whileHover={{ scale: 1.1, originX: 0 }}
-                              transition={{ type: "spring", stiffness: 300 }}
+                  <StyledTableCell align="center">
+                    <div style={{ display: "flex",justifyContent:"center" }}>
+                      {row?.filterSelection === "individuals" && (
+                        // <UsersDropdown
+                        //   usersDropdownList={allPerformersList}
+                        //   selectedOption={row.performer}
+                        //   dropdownLabel={"Select performer"}
+                        //   handleDropdownChange={(event) => {
+                        //     // row.groupOrDeptName = null;
+                        //     // row.performerType = "Performer";
+                        //     // row.groupOrDept = false;
+                        //     handlePerformerChange(event, row, index);
+                        //   }}
+                        //   error={
+                        //     validationForActivityDetails &&
+                        //     row.performer === "" &&
+                        //     row?.filterSelection === "individuals"
+                        //   }
+                        //   currentRow={row}
+                        //   style={{ minWidth: "400px" }}
+                        //   // disabled={!toggleChecked}
+                        // />
+                        <Dropdown
+                          options={row.performerStatusList}
+                          value={row.performer}
+                          onChange={(event) => {
+                            handlePerformerChange(event, row, index);
+                          }}
+                          //className="w-full"
+                          style={{ maxWidth: isMobile ? "160px" : "250px" }}
+                          optionValue="userID"
+                          placeholder="Select Performer"
+                          invalid={
+                            validationForActivityDetails &&
+                            row.performer === "" &&
+                            row?.filterSelection === "individuals"
+                          }
+                          // style={{
+                          //   // height: "30px",
+                          //   width: isMobile ? "6rem" : "10rem",
+                          // }}
+                          // disabled={booleanSelfApproved}
+                          itemTemplate={(option) => (
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                              onMouseEnter={() =>
+                                overlayPanelRef.current?.hide()
+                              }
                             >
-                              {row?.groupOrDeptName}
-                            </MenuItem>
-                          )
-                          // )
-                        }
-                      </Select>
-                    </FormControl>
-                  )}
-  {/* if the filterSelection is of type group then the below field will br rendered */}
-                  {row?.filterSelection?.toLowerCase() === "usergroup" && (
-                    // <FormControl
-                    //   style={{ maxWidth: isMobile?"200px":"" }}
-                    //   error={
-                    //     validationForActivityDetails &&
-                    //     row?.filterSelection?.toLowerCase() === "usergroup" &&
-                    //     row.groupOrDeptName === ""
-                    //   }
-                    // >
-                    //   <InputLabel>Select Groups</InputLabel>
-                    //   <Select
-                    //     // labelId="demo-simple-select-label"
-                    //     // id="demo-simple-select"
-                    //     value={row.groupOrDeptName}
-                    //     label="UserGroups"
-                    //     open={false}
-                    //     // onChange={(event) => {
-                    //     //   handleGroupChange(event, row, index);
-                    //     // }}
-                    //   >
-                    //     {/* {row.activityUserGroupList?.length > 0 &&
-                    //       row?.activityUserGroupList?.map((itm, index) => (
-                    //         <MenuItem key={index} value={itm}
-                    //         component={motion.div}
-                    //         whileHover={{ scale: 1.1, originX: 0 }}
-                    //         transition={{ type: "spring", stiffness: 300 }}
-                    //         >
-                    //           {itm}
-                    //         </MenuItem>
-                    //       ))} */}
-                    //     {row.activityUserGroupList?.length > 0 && (
-                    //       <MenuItem
-                    //         key={0}
-                    //         value={row.activityUserGroupList[0]}
-                    //         // component={motion.div}
-                    //         // whileHover={{ scale: 1.1, originX: 0 }}
-                    //         // transition={{ type: "spring", stiffness: 300 }}
-                    //       >
-                    //         {row.activityUserGroupList[0]}
-                    //       </MenuItem>
-                    //     )}
-                    //   </Select>
-                    // </FormControl>
+                              <div>
+                                {row.filterSelection === "individuals" &&
+                                option.status ? (
+                                  <CheckCircleIcon
+                                    fontSize="small"
+                                    sx={{
+                                      color: "#10aa1d",
+                                      paddingRight: "5px",
+                                    }}
+                                  />
+                                ) : (
+                                  <div
+                                    style={{ width: "10%", cursor: "pointer" }}
+                                  >
+                                    {/* Cancel Icon to trigger OverlayPanel */}
+                                    <CancelIcon
+                                      fontSize="small"
+                                      sx={{ color: "red", paddingRight: "5px" }}
+                                      onMouseEnter={(e) =>
+                                        overlayPanelRef.current.show(e)
+                                      }
+                                      // onMouseLeave={() => overlayPanelRef.current.hide()}
+                                    />
 
-                    <Dropdown
-                      style={{ maxWidth: isMobile?"200px":"" }}
-                      value={row.groupOrDeptName}
-                      options={row?.activityUserGroupList}
-                      invalid={
-                        validationForActivityDetails &&
-                        row?.filterSelection?.toLowerCase() === "usergroup" &&
-                        row.groupOrDeptName === ""
-                      }
-                      placeholder="Select Groups"
-                    //  itemTemplate={null}
-                    onClick={(e) => e.preventDefault()} 
-                      />
-                   
-                     
-                     
-                  )}
-                  {/* Copy Icon which is rendered when the first row performer is selected */}
-                  {index===0 && (currentActivityDetailsObject[0].performer.length>0 || currentActivityDetailsObject[0].groupOrDeptName.length>0) && (<div>
+                                    {/* OverlayPanel Popup */}
+                                    <OverlayPanel
+                                      ref={overlayPanelRef}
+                                      style={{
+                                        width: "300px",
+                                        overflow: "auto",
+                                        maxHeight: "70vh",
+                                      }}
+                                    >
+                                      <div>
+                                        {option.performerUnavailablity?.map(
+                                          (reason, index) => (
+                                            <div
+                                              key={index}
+                                              style={{ marginBottom: "10px" }}
+                                            >
+                                              {/* Unavailable Reason */}
+                                              {index === 0 && (
+                                                <Chip
+                                                  label={
+                                                    option.userName +
+                                                    " ( " +
+                                                    option.userID +
+                                                    " )"
+                                                  }
+                                                  // variant=""
+                                                  color="error"
+                                                  size="small"
+                                                  style={{ marginBottom: 10 }}
+                                                />
+                                              )}{" "}
+                                              <Chip
+                                                variant="outlined"
+                                                color="error"
+                                                sx={{
+                                                  fontWeight: "bold",
+                                                  fontSize: ".7rem",
+                                                  marginBottom: "5px",
+                                                }}
+                                                label="Performer busy 🡇"
+                                              />
+                                              {/* Job Details */}
+                                              {reason.jobId && (
+                                                <Chip
+                                                  color="info"
+                                                  sx={{
+                                                    fontWeight: "bold",
+                                                    fontSize: ".7rem",
+                                                    marginBottom: "5px",
+                                                  }}
+                                                  label={`Job ID: ${reason.jobId}`}
+                                                />
+                                              )}
+                                              {reason.actId && (
+                                                <Chip
+                                                  color="info"
+                                                  sx={{
+                                                    fontWeight: "bold",
+                                                    fontSize: ".7rem",
+                                                    marginBottom: "5px",
+                                                  }}
+                                                  label={`Activity ID: ${reason.actId}`}
+                                                />
+                                              )}
+                                              {reason.assetId && (
+                                                <Chip
+                                                  color="info"
+                                                  sx={{
+                                                    fontWeight: "bold",
+                                                    fontSize: ".7rem",
+                                                    marginBottom: "5px",
+                                                  }}
+                                                  label={`Asset ID: ${reason.assetId}`}
+                                                />
+                                              )}
+                                              {/* Schedule Details */}
+                                              <Chip
+                                                color="info"
+                                                sx={{
+                                                  fontWeight: "bold",
+                                                  fontSize: ".7rem",
+                                                  marginBottom: "5px",
+                                                }}
+                                                label={`Start: ${formatDatetime(
+                                                  dayjs(reason.scheduleStart)
+                                                )}`}
+                                              />
+                                              <Chip
+                                                color="info"
+                                                sx={{
+                                                  fontWeight: "bold",
+                                                  fontSize: ".7rem",
+                                                  marginBottom: "5px",
+                                                }}
+                                                label={`Stop: ${formatDatetime(
+                                                  dayjs(reason.scheduleStop)
+                                                )}`}
+                                              />
+                                            </div>
+                                          )
+                                        )}
+                                      </div>
+                                    </OverlayPanel>
+                                  </div>
+                                )}
+                              </div>
+                              <div style={{ fontWeight: "bold" }}>
+                                {option.userName}
+                              </div>
+                              {isMobile ? (
+                                ""
+                              ) : (
+                                <div>{"( " + option.userID + " )"}</div>
+                              )}
+                            </div>
+                          )}
+                          valueTemplate={(option) =>
+                            <UserValueTemplate
+                              option={option}
+                              defaultValue={"Performer"}
+                              statusVisible={true}
+                              />
+      //                       option ? (
+      //                         <div
+      //                           style={{
+      //                             display: "flex",
+      //                             alignItems: "center",
+      //                             columnGap:'.5rem'
+      //                           }}
+      //                         >
+      //                           {/* Check if a performer with the given userID has a 'status' */}
+                             
+      //                           {/* Display user details */}
+      //                           <Tooltip title={ <div className="flex align-items-center">
+      //                             {/* <span style={{ fontWeight: "bold" }}>
+      //                               {option.userName}
+      //                             </span> */}
+      //                             {
+      //                             // !isMobile && 
+      //                             (
+      //                               <span 
+      //                               // style={{ marginLeft: "5px" }}
+      //                               >
+      //                                 {"( " + option.userID + " )"}
+      //                               </span>
+      //                             )}
+      //                           </div>}>
+      //                           <Badge
+      //   overlap="circular"
+      //   anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
+      //   badgeContent=
+      //     {option.status ? (
+      //       <CheckCircleIcon
+      //         fontSize="small"
+      //         sx={{
+      //           color: "#10aa1d",
+      //           paddingRight: "5px",
+      //         }}
+      //       />
+      //     ) : (
+      //       <CancelIcon
+      //         fontSize="small"
+      //         sx={{ color: "red", paddingRight: "5px" }}
+      //       />
+      //     )}
+        
+      // >
+      //                           <Avatar sx={{ bgcolor: 'red', width: 24, height: 24,fontSize:'.7rem' }}>{getInitials(option.userName)}</Avatar>
+      //                           </Badge>
+
+      //                           </Tooltip>
+      //                           {option.userName}
+                               
+      //                         </div>
+      //                       ) : (
+      //                         <span>Select Performer</span> // Display when no option is selected
+      //                       )
+                          }
+                          optionLabel="userName"
+                          filter
+                          // optionLabel={"userName"}
+                          clearIcon
+                        />
+                      )}
+                      {/* deprecated */}
+                      {row?.filterSelection?.toLowerCase() === "department" && (
+                        <FormControl
+                          style={{ maxWidth: isMobile ? "200px" : "" }}
+                          error={
+                            validationForActivityDetails &&
+                            row?.filterSelection?.toLowerCase() ===
+                              "department" &&
+                            row.groupOrDeptName === ""
+                          }
+                        >
+                          <InputLabel>Select Departments</InputLabel>
+                          <Select
+                            // labelId="demo-simple-select-label"
+                            // id="demo-simple-select"
+                            value={row.groupOrDeptName}
+                            label="Departments"
+                            // onChange={(event) => {
+                            //  handleDepartmentchange(event,row,index)
+                            // }}
+                          >
+                            {
+                              row?.activityDepartment && (
+                                // departmentMap.map((itm, index) =>
+                                <MenuItem
+                                  key={index}
+                                  value={row?.groupOrDeptName}
+                                  component={motion.div}
+                                  whileHover={{ scale: 1.1, originX: 0 }}
+                                  transition={{
+                                    type: "spring",
+                                    stiffness: 300,
+                                  }}
+                                >
+                                  {row?.groupOrDeptName}
+                                </MenuItem>
+                              )
+                              // )
+                            }
+                          </Select>
+                        </FormControl>
+                      )}
+                      {/* if the filterSelection is of type group then the below field will br rendered */}
+                      {row?.filterSelection?.toLowerCase() === "usergroup" && (
+                        // <FormControl
+                        //   style={{ maxWidth: isMobile?"200px":"" }}
+                        //   error={
+                        //     validationForActivityDetails &&
+                        //     row?.filterSelection?.toLowerCase() === "usergroup" &&
+                        //     row.groupOrDeptName === ""
+                        //   }
+                        // >
+                        //   <InputLabel>Select Groups</InputLabel>
+                        //   <Select
+                        //     // labelId="demo-simple-select-label"
+                        //     // id="demo-simple-select"
+                        //     value={row.groupOrDeptName}
+                        //     label="UserGroups"
+                        //     open={false}
+                        //     // onChange={(event) => {
+                        //     //   handleGroupChange(event, row, index);
+                        //     // }}
+                        //   >
+                        //     {/* {row.activityUserGroupList?.length > 0 &&
+                        //       row?.activityUserGroupList?.map((itm, index) => (
+                        //         <MenuItem key={index} value={itm}
+                        //         component={motion.div}
+                        //         whileHover={{ scale: 1.1, originX: 0 }}
+                        //         transition={{ type: "spring", stiffness: 300 }}
+                        //         >
+                        //           {itm}
+                        //         </MenuItem>
+                        //       ))} */}
+                        //     {row.activityUserGroupList?.length > 0 && (
+                        //       <MenuItem
+                        //         key={0}
+                        //         value={row.activityUserGroupList[0]}
+                        //         // component={motion.div}
+                        //         // whileHover={{ scale: 1.1, originX: 0 }}
+                        //         // transition={{ type: "spring", stiffness: 300 }}
+                        //       >
+                        //         {row.activityUserGroupList[0]}
+                        //       </MenuItem>
+                        //     )}
+                        //   </Select>
+                        // </FormControl>
+
+                        <Dropdown
+                          style={{ maxWidth: isMobile ? "200px" : "" }}
+                          value={row.groupOrDeptName}
+                          options={row?.activityUserGroupList}
+                          invalid={
+                            validationForActivityDetails &&
+                            row?.filterSelection?.toLowerCase() ===
+                              "usergroup" &&
+                            row.groupOrDeptName === ""
+                          }
+                          placeholder="Select Groups"
+                          //  itemTemplate={null}
+                          onClick={(e) => e.preventDefault()}
+                        />
+                      )}
+                      {/* Copy Icon which is rendered when the first row performer is selected */}
+                      {/* {index===0 && (currentActivityDetailsObject[0].performer.length>0 || currentActivityDetailsObject[0].groupOrDeptName.length>0) && (<div>
 
 
                     <Tooltip title="Copy to all Performers"  placement="top-start">
           <IconButton color="primary" variant="outlined" onClick={handleCopyFirstRowPerformer}  ><ContentCopyIcon/></IconButton>
           </Tooltip>
-                  </div>)}
-</div>
-                </StyledTableCell>
-                <StyledTableCell align="center">
-                  {/* <FormControl required fullWidth>
+                  </div>)} */}
+                    </div>
+                  </StyledTableCell>
+                  <StyledTableCell align="center">
+                    {/* <FormControl required fullWidth>
                     <InputLabel id="demo-simple-select-required-label">
                       Select Approver
                     </InputLabel>
@@ -1188,15 +1349,14 @@ const handleFilterChange=(row,index,radioValue)=>
                       {approverList.length === 0 && <LinearProgress />}
                     </Select>
                   </FormControl> */}
-                  {/* <div  style={{marginTop:"40px"}}> */}
-                  <div style={{display:"flex"}} >
-                    {/* <IconButton>
+                    {/* <div  style={{marginTop:"40px"}}> */}
+                    <div style={{ display: "flex",justifyContent:"center" }}>
+                      {/* <IconButton>
                       <HowToRegIcon/>
                     </IconButton> */}
 
-
-                    {/* List of Approvers */}
-                  {/* <UsersDropdown
+                      {/* List of Approvers */}
+                      {/* <UsersDropdown
                     usersDropdownList={approverList}
                     selectedOption={row.approver}
                     dropdownLabel={"Select Approver"}
@@ -1208,69 +1368,88 @@ const handleFilterChange=(row,index,radioValue)=>
                     style={{ minWidth: "400px"}}
                   /> */}
 
-                  <Dropdown
-                  options={approverList}
-                  value={row.approver}
-                  onChange={(event) => {
-                    handleApproverChange(event, row, index);
-                  }}
-                   className="w-full"
-                  optionValue='userID'
-                  placeholder="Select Approver"
-                  invalid={validationForActivityDetails && row.approver === ""}
-                  style={{maxWidth: isMobile?"160px":"250px" }}
-                  // style={{
-                  //   // height: "30px",
-                  //   width: isMobile ? "6rem" : "10rem",
-                  // }}
-                  // disabled={booleanSelfApproved}
-                  itemTemplate={(option) => (
-                    <div>
-                      <span style={{ fontWeight: "bold" }}>
-                        {option.userName}
-                      </span>
-                      
-                      {isMobile?"":<span>
-                      {"( " + option.userID + " )"}
-                      </span>}
+                      <Dropdown
+                        options={approverList}
+                        value={row.approver}
+                        onChange={(event) => {
+                          handleApproverChange(event, row, index);
+                        }}
+                        className="w-full"
+                        optionValue="userID"
+                        placeholder="Select Approver"
+                        invalid={
+                          validationForActivityDetails && row.approver === ""
+                        }
+                        style={{ maxWidth: isMobile ? "160px" : "250px" }}
+                        // style={{
+                        //   // height: "30px",
+                        //   width: isMobile ? "6rem" : "10rem",
+                        // }}
+                        // disabled={booleanSelfApproved}
+                        itemTemplate={(option) => (
+                          <div>
+                            <span style={{ fontWeight: "bold" }}>
+                              {option.userName}
+                            </span>
+
+                            {isMobile ? (
+                              ""
+                            ) : (
+                              <span>{"( " + option.userID + " )"}</span>
+                            )}
+                          </div>
+                        )}
+                        valueTemplate={(option) =>
+                          // option ? (
+                          //   <div className="flex align-items-center">
+                          //     <span style={{ fontWeight: "bold" }}>
+                          //       {option.userName}
+                          //     </span>
+
+                          //     {isMobile ? (
+                          //       ""
+                          //     ) : (
+                          //       <span>{"( " + option.userID + " )"}</span>
+                          //     )}
+                          //   </div>
+                          // ) : (
+                          //   <span>Select Approver</span> // Display when no option is selected
+                          // )
+                          <UserValueTemplate
+                          option={option}
+                              defaultValue={"Approver"}
+                              statusVisible={false}
+                          />
+                        }
+                        optionLabel="userName"
+                        filter
+                        // optionLabel={"userName"}
+                        clearIcon
+                      />
+                      {/* </div> */}
+
+                      {/* {index === 0 &&
+                        currentActivityDetailsObject[0].approver.length > 0 && (
+                          <div>
+                            <Tooltip
+                              title="Copy to all Approvers"
+                              placement="top-start"
+                            >
+                              <IconButton
+                                color="primary"
+                                variant="outlined"
+                                onClick={handleCopyFirstRowApprover}
+                              >
+                                <ContentCopyIcon />
+                              </IconButton>
+                            </Tooltip>
+                          </div>
+                        )} */}
                     </div>
-                  )}
-                  valueTemplate={(option) =>
-                    option ? (
-                      <div className="flex align-items-center">
-                        <span style={{ fontWeight: "bold" }}>
-                          {option.userName}
-                        </span>
-                        
-                        {isMobile?"":<span>
-                      {"( " + option.userID + " )"}
-                      </span>}
-                      </div>
-                    ) : (
-                      <span>Select Approver</span> // Display when no option is selected
-                    )
-                  }
-                  optionLabel="userName"
-                  filter
-                  // optionLabel={"userName"}
-                  clearIcon
-                  />
-                  {/* </div> */}
+                  </StyledTableCell>
 
-                  {index===0 && currentActivityDetailsObject[0].approver.length>0 && (<div>
-
-
-<Tooltip title="Copy to all Approvers"  placement="top-start">
-<IconButton color="primary" variant="outlined" onClick={handleCopyFirstRowApprover}  ><ContentCopyIcon/></IconButton>
-</Tooltip>
-</div>)}
-                  </div>
-                </StyledTableCell>
-
-             
-         
-                <StyledTableCell align="center">
-                  {/* <FormControl
+                  <StyledTableCell align="center">
+                    {/* <FormControl
                     fullWidth
                     error={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
                   >
@@ -1290,154 +1469,253 @@ const handleFilterChange=(row,index,radioValue)=>
                       }
                       fullWidth
                     > */}
-                      {/* <MenuItem key={"Select One"} value={""}>
+                    {/* <MenuItem key={"Select One"} value={""}>
                         {"Select One"}
                       </MenuItem> */}
-                      {/* {row.assetNameList &&
+                    {/* {row.assetNameList &&
                         row.assetNameList.length > 0 &&
                         row.assetNameList.map((itm, index) => (
                           <MenuItem key={index} value={itm}>
                             {itm}
                           </MenuItem>
                         ))} */}
-                      {/* {row.assetNameList.length === 0 && <LinearProgress />} */}
+                    {/* {row.assetNameList.length === 0 && <LinearProgress />} */}
                     {/* </Select>
                   </FormControl> */}
-                  {/* Asset selection */}
-                  <PrimeReactDropdown
-          className="w-full"  value={row.assetName}  onChange={(event) => handleAssetChange(event, row, index)}
-            placeholder="Select Asset" filter options={row.assetStatusList} 
-            invalid={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
-            optionLabel="assetName"
-            optionValue="assetID"
-            itemTemplate={(option) => (
-              <div style={{ display: "flex", alignItems: "center" }}
-              onMouseEnter={() => overlayPanelRef.current?.hide()}
-              >
-                <div>
-                  {/* Check if the asset is available (status is true) */}
-                  {option.status ? (
-                    <CheckCircleIcon fontSize="small" sx={{ color: "#10aa1d", paddingRight: "5px" }} />
-                  ) : (
-                    // If not available, display the tooltip with the reasons
-                    // <Tooltip
-                    //   title={
-                    //     <>
-                    //       {option.assetUnavailablity?.map((reason, index) => (
-                    //         <div key={index}>
-                    //           <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label="Performer busy 🡇" />
-                    //           {reason.jobId && (
-                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId}`} />
-                    //           )}
-                    //           {reason.actId && (
-                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId}`} />
-                    //           )}
-                    //           {reason.assetId && (
-                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId}`} />
-                    //           )}
-                    //           {reason.scheduleStart && (
-                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`} />
-                    //           )}
-                    //           {reason.scheduleStop && (
-                    //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`} />
-                    //           )}
-                    //         </div>
-                    //       ))}
-                    //     </>
-                    //   }
-                    // >
-                    <div style={{ width: "10%", cursor: "pointer" }}>
-                    <CancelIcon
-                    fontSize="small"
-                    sx={{ color: "red", paddingRight: "5px" }}  
-                    onMouseEnter={(e) => overlayPanelRef.current?.show(e)}
-  // onMouseLeave={() => overlayPanelRef.current.hide()}
-                  />
+                    {/* Asset selection */}
+                    <PrimeReactDropdown
+                      className="w-full"
+                      value={row.assetName}
+                      onChange={(event) => handleAssetChange(event, row, index)}
+                      placeholder="Select Asset"
+                      filter
+                      options={row.assetStatusList}
+                      invalid={
+                        validationForActivityDetails &&
+                        row.assetName === "" &&
+                        row.assetIDList.length > 0
+                      }
+                      optionLabel="assetName"
+                      optionValue="assetID"
+                      itemTemplate={(option) => (
+                        <div
+                          style={{ display: "flex", alignItems: "center" }}
+                          onMouseEnter={() => overlayPanelRef.current?.hide()}
+                        >
+                          <div>
+                            {/* Check if the asset is available (status is true) */}
+                            {option.status ? (
+                              <CheckCircleIcon
+                                fontSize="small"
+                                sx={{ color: "#10aa1d", paddingRight: "5px" }}
+                              />
+                            ) : (
+                              // If not available, display the tooltip with the reasons
+                              // <Tooltip
+                              //   title={
+                              //     <>
+                              //       {option.assetUnavailablity?.map((reason, index) => (
+                              //         <div key={index}>
+                              //           <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label="Performer busy 🡇" />
+                              //           {reason.jobId && (
+                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId}`} />
+                              //           )}
+                              //           {reason.actId && (
+                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId}`} />
+                              //           )}
+                              //           {reason.assetId && (
+                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId}`} />
+                              //           )}
+                              //           {reason.scheduleStart && (
+                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`} />
+                              //           )}
+                              //           {reason.scheduleStop && (
+                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`} />
+                              //           )}
+                              //         </div>
+                              //       ))}
+                              //     </>
+                              //   }
+                              // >
+                              <div style={{ width: "10%", cursor: "pointer" }}>
+                                <CancelIcon
+                                  fontSize="small"
+                                  sx={{ color: "red", paddingRight: "5px" }}
+                                  onMouseEnter={(e) =>
+                                    overlayPanelRef.current?.show(e)
+                                  }
+                                  // onMouseLeave={() => overlayPanelRef.current.hide()}
+                                />
 
-                  <OverlayPanel ref={overlayPanelRef} style={{ width: "300px",overflow:"auto",maxHeight:"70vh" }}>
-                  <>
-                                {/* Unavailable Reason */}
-                                {index=== 0 && <Chip
-                  label={
-                    option.assetName +
-                    " ( " +
-                    option.assetID +
-                    " )"
-                  }
-                  // variant=""
-                  color="error"
-                  size="small"
-                  style={{ marginBottom: 10 }}
-                />
-                         }    
+                                <OverlayPanel
+                                  ref={overlayPanelRef}
+                                  style={{
+                                    width: "300px",
+                                    overflow: "auto",
+                                    maxHeight: "70vh",
+                                  }}
+                                >
+                                  <>
+                                    {/* Unavailable Reason */}
+                                    {index === 0 && (
+                                      <Chip
+                                        label={
+                                          option.assetName +
+                                          " ( " +
+                                          option.assetID +
+                                          " )"
+                                        }
+                                        // variant=""
+                                        color="error"
+                                        size="small"
+                                        style={{ marginBottom: 10 }}
+                                      />
+                                    )}
 
-                          {option.assetUnavailablity?.map((reason, index) => (
-                            <div key={index}>
-                              <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label="Performer busy 🡇" variant='outlined'/>
-                              {reason.jobId && (
-                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId}`} />
-                              )}
-                              {reason.actId && (
-                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId}`} />
-                              )}
-                              {reason.assetId && (
-                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId}`} />
-                              )}
-                              {reason.scheduleStart && (
-                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`} />
-                              )}
-                              {reason.scheduleStop && (
-                                <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`} />
-                              )}
+                                    {option.assetUnavailablity?.map(
+                                      (reason, index) => (
+                                        <div key={index}>
+                                          <Chip
+                                            color="error"
+                                            sx={{
+                                              fontWeight: "bold",
+                                              fontSize: ".7rem",
+                                            }}
+                                            label="Performer busy 🡇"
+                                            variant="outlined"
+                                          />
+                                          {reason.jobId && (
+                                            <Chip
+                                              color="info"
+                                              sx={{
+                                                fontWeight: "bold",
+                                                fontSize: ".7rem",
+                                              }}
+                                              label={`Job ID: ${reason.jobId}`}
+                                            />
+                                          )}
+                                          {reason.actId && (
+                                            <Chip
+                                              color="info"
+                                              sx={{
+                                                fontWeight: "bold",
+                                                fontSize: ".7rem",
+                                              }}
+                                              label={`Activity ID: ${reason.actId}`}
+                                            />
+                                          )}
+                                          {reason.assetId && (
+                                            <Chip
+                                              color="info"
+                                              sx={{
+                                                fontWeight: "bold",
+                                                fontSize: ".7rem",
+                                              }}
+                                              label={`Asset ID: ${reason.assetId}`}
+                                            />
+                                          )}
+                                          {reason.scheduleStart && (
+                                            <Chip
+                                              color="info"
+                                              sx={{
+                                                fontWeight: "bold",
+                                                fontSize: ".7rem",
+                                              }}
+                                              label={`Start: ${formatDatetime(
+                                                dayjs(reason.scheduleStart)
+                                              )}`}
+                                            />
+                                          )}
+                                          {reason.scheduleStop && (
+                                            <Chip
+                                              color="info"
+                                              sx={{
+                                                fontWeight: "bold",
+                                                fontSize: ".7rem",
+                                              }}
+                                              label={`Stop: ${formatDatetime(
+                                                dayjs(reason.scheduleStop)
+                                              )}`}
+                                            />
+                                          )}
+                                        </div>
+                                      )
+                                    )}
+                                  </>
+                                </OverlayPanel>
+                              </div>
+
+                              // </Tooltip>
+                            )}
+                          </div>
+                          {/* Display asset name */}
+                          <span style={{ fontWeight: "bold" }}>
+                            {option.assetName}
+                          </span>
+                        </div>
+                      )}
+                      valueTemplate={(option) =>
+                        option ? (
+                          <div
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            {/* Check if a performer with the given userID has a 'status' */}
+                            {option.status ? (
+                              <CheckCircleIcon
+                                fontSize="small"
+                                sx={{ color: "#10aa1d", paddingRight: "5px" }}
+                              />
+                            ) : (
+                              <CancelIcon
+                                fontSize="small"
+                                sx={{ color: "red", paddingRight: "5px" }}
+                              />
+                            )}
+                            {/* Display user details */}
+                            <div className="flex align-items-center">
+                              <span style={{ fontWeight: "bold" }}>
+                                {option.assetName}
+                              </span>
                             </div>
-                          ))}
-                        </>
-                  </OverlayPanel>
-                  </div>
-
-                    // </Tooltip>
-                  )}
-                </div>
-                {/* Display asset name */}
-                <span style={{ fontWeight: "bold" }}>{option.assetName}</span>
-              </div>
-            )}
-
-            valueTemplate={(option) =>
-              option ? (
-                <div style={{ display: "flex", alignItems: "center" }}>
-                  {/* Check if a performer with the given userID has a 'status' */}
-                  {option.status ? (
-                    <CheckCircleIcon fontSize='small'   sx={{ color: "#10aa1d",paddingRight:"5px" }} />
-                  ) : (
-                    <CancelIcon fontSize='small'  sx={{ color: "red" ,paddingRight:"5px" }} />
-                  )}
-                  {/* Display user details */}
-                  <div className="flex align-items-center">
-                    <span style={{ fontWeight: "bold" }}>{option.assetName}</span>
-                    
-                  </div>
-                </div>
-              ) : (
-                <span>Select Asset</span> // Display when no option is selected
-              )
-            }
-            
-            disabled={row.assetIDList.length===0}
-          />
-                </StyledTableCell>
-              </StyledTableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>:<div>
-      <DataTable value={[...Array(5)]} className="p-datatable-striped">
-    <Column field="code" style={{ width: '25%' }} body={<Skeleton />}></Column>
-    <Column field="name"  style={{ width: '25%' }} body={<Skeleton />}></Column>
-    <Column field="category"  style={{ width: '25%' }} body={<Skeleton />}></Column>
-    <Column field="quantity"  style={{ width: '25%' }} body={<Skeleton />}></Column>
-</DataTable>
-        </div>}
+                          </div>
+                        ) : (
+                          <span>Select Asset</span> // Display when no option is selected
+                        )
+                      }
+                      disabled={row.assetIDList.length === 0}
+                    />
+                  </StyledTableCell>
+                </StyledTableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      ) : (
+        <div>
+          <DataTable value={[...Array(5)]} className="p-datatable-striped">
+            <Column
+              field="code"
+              style={{ width: "25%" }}
+              body={<Skeleton />}
+            ></Column>
+            <Column
+              field="name"
+              style={{ width: "25%" }}
+              body={<Skeleton />}
+            ></Column>
+            <Column
+              field="category"
+              style={{ width: "25%" }}
+              body={<Skeleton />}
+            ></Column>
+            <Column
+              field="quantity"
+              style={{ width: "25%" }}
+              body={<Skeleton />}
+            ></Column>
+          </DataTable>
+        </div>
+      )}
     </>
   );
 };

@@ -498,5 +498,21 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
   
     return true; // All activityIds match
   }
+
+  export const getInitials = (username) => {
+    if (!username) {
+      // Check if username is not provided
+      return "NA"; // Return 'NA' if no username
+    }
+    const nameParts = username.split(" "); // Split the username by spaces
+    const slicePosition= nameParts.length > 2 ? nameParts.length:2;
+    const initials = nameParts.length > 1
+  ? nameParts[0].charAt(0).toUpperCase() + nameParts[nameParts.length - 1].charAt(0).toUpperCase()
+  : nameParts[0]?.charAt(0).toUpperCase() || "NA";
+
+return initials;
+// Return the initials or 'NA' if no valid initials
+  };
+  
   
       

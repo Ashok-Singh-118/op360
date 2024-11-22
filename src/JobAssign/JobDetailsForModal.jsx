@@ -30,6 +30,7 @@ import {
 import { getSelectedOptionTask } from "../userhome/UserGroupAPI";
 import { adjustForWeekdays, calculateTotalDuration } from "./helper";
 import { getAllGroupId } from "./JobAssignAPI";
+import UserValueTemplate from "./UserValueTemplate";
 
 
 
@@ -769,18 +770,22 @@ const JobDetailForModal = ({
                     </div>
                   )}
                   valueTemplate={(option) =>
-                    option ? (
-                      <div className="flex align-items-center">
-                        <span style={{ fontWeight: "bold" }}>
-                          {option.userName}
-                        </span>
-                        {isMobile?"":<span>
-                      {"( " + option.userID + " )"}
-                      </span>}
-                      </div>
-                    ) : (
-                      <span>Select Approver</span> // Display when no option is selected
-                    )
+                    // option ? (
+                    //   <div className="flex align-items-center">
+                    //     <span style={{ fontWeight: "bold" }}>
+                    //       {option.userName}
+                    //     </span>
+                    //     {isMobile?"":<span>
+                    //   {"( " + option.userID + " )"}
+                    //   </span>}
+                    //   </div>
+                    // ) : (
+                    //   <span>Select Approver</span> // Display when no option is selected
+                    <UserValueTemplate
+                    option={option}
+                    defaultValue={"Approver"}
+                    statusVisible={false}
+                    />
                   }
                   optionLabel="userName"
                   filter

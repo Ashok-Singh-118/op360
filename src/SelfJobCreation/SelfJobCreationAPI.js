@@ -36,7 +36,7 @@ const JOB_API = process.env.REACT_APP_JOBAPI;
  * @param {string} assetId - The ID of the asset to fetch logbooks for
  * @returns {Promise<Object[]>} A promise containing an array of logbook objects
  */
-export const getAssetLogbooks = async (assetId) => {
+ const getAssetLogbooks = async (assetId) => {
   try {
     const tenantId = getTenantID();
     // console.log('Current URL for scanStr Asset : ',`${JOB_API}/selfJob/assetlogbooks/${assetId}/${tenantId}`)

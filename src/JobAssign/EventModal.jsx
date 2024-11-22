@@ -58,6 +58,7 @@ import { fetchAllUsers, getTenantID } from "../UserModuleUpdated/UsermoduleApi";
 import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, formatDuration } from "./helper";  // Helper functions for job scheduling and duration calculations
 import { Dropdown } from "primereact/dropdown";
 import { EventSourcePolyfill } from "event-source-polyfill";
+import UserValueTemplate from "./UserValueTemplate";
 
 
 
@@ -813,20 +814,25 @@ export default function EventModal({
                   </div>
                 )}
                 valueTemplate={(option) =>
-                  option ? (
-                    <div className="flex align-items-center">
-                      <span style={{ fontWeight: "bold" }}>
-                        {option.userName}
-                      </span>
-                      {isMobile ? (
-                        ""
-                      ) : (
-                        <span>{"( " + option.userID + " )"}</span>
-                      )}
-                    </div>
-                  ) : (
-                    <span>Select Approver</span> // Display when no option is selected
-                  )
+                  // option ? (
+                  //   <div className="flex align-items-center">
+                  //     <span style={{ fontWeight: "bold" }}>
+                  //       {option.userName}
+                  //     </span>
+                  //     {isMobile ? (
+                  //       ""
+                  //     ) : (
+                  //       <span>{"( " + option.userID + " )"}</span>
+                  //     )}
+                  //   </div>
+                  // ) : (
+                  //   <span>Select Approver</span> // Display when no option is selected
+                  // )
+                  <UserValueTemplate
+                  option={option}
+                  defaultValue={"Approver"}
+                  statusVisible={false}
+                  />
                 }
                 optionLabel="userName"
                 filter
