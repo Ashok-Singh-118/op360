@@ -8,11 +8,15 @@ import { Dialog } from "primereact/dialog"; // Importing Dialog component from P
 import { Avatar } from "primereact/avatar"; // Importing Avatar component from PrimeReact for displaying user profile images.
 import { InputText } from "primereact/inputtext"; // Importing InputText component from PrimeReact for text input fields.
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Box,
   Chip,
   Container,
   Divider,
+  IconButton,
   Slide,
   Snackbar,
   Tooltip,
@@ -30,7 +34,9 @@ import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; /
 import { ProgressBar } from "primereact/progressbar"; // Importing ProgressBar component from PrimeReact for displaying progress indicators.
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi"; // Importing API function for fetching a list of all users.
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import HomeIcon from '@mui/icons-material/Home';
+import { FloatLabel } from "primereact/floatlabel";
 // This page helps user to create a coutomized repport using or selecting specific cells of a logbook and also shows tables of reports which the user created erlier.
 
 // This is the main part of our app where we configure reports.
@@ -323,6 +329,20 @@ export default function ReportConfigurator() {
         setsnackbarSeverity("error"); // Set the message to show it’s an error.
       }
     }
+  };
+
+  // Function to get initials from an email address
+  const getInitials = (email) => {
+    if (!email) {
+      // Check if email is not provided
+      return "NA"; // Return 'NA' if no email
+    }
+    const namePart = email?.split("@")[0]; // Get the part of email before '@'
+    const nameParts = namePart?.split("."); // Split the name part by '.'
+    const initials = nameParts
+      .map((part) => part.charAt(0).toUpperCase()) // Get the first character of each part and convert to uppercase
+      .join(""); // Join the initials together
+    return initials; // Return the initials
   };
 
   // Function to update the users who can see the report
@@ -649,22 +669,51 @@ export default function ReportConfigurator() {
               <div
                 style={{
                   display: "flex", // Arrange items in a flexible layout
-                  justifyContent: "space-evenly", // Evenly space the items
+                  justifyContent: "space-between", // Evenly space the items
                   alignItems: "center", // Center the items vertically
-                  flexDirection: "column", // Stack items vertically
-                  padding: "1rem", // Add some space inside the box
+                  alignContent:"center",
+                  //flexDirection: "column", // Stack items vertically
+                  padding: "0.5rem 0.5rem", // Add some space inside the box
+                 // background:"red"
                 }}
               >
+              <div style={{
+                  display: "flex", // Arrange items in a flexible layout
+                  //justifyContent: "space-evenly", // Evenly space the items
+                  alignItems: "center", // Center the items vertically
+              }}>
+                {/* Home button */}
+                <IconButton
+                  aria-label="home"
+                  onClick={() => {
+                    setShowReportConfig(false); // Hide report configuration
+                    fetchUserWiseReport(); // Fetch the user-wise report
+                    resetAllStates(); // Reset all states
+                  }}
+                >
+                  <HomeIcon color="primary" />
+                </IconButton>
                 {/* Title for selecting an active logbook */}
                 <Typography
-                  sx={{ padding: "0.2rem 0.5rem", fontWeight: "600" }}
+                  sx={{ padding: "0.2rem 0.2rem", fontWeight: "600",fontSize:"0.9rem" }}
                 >
                   Select Active Logbook
                 </Typography>
-                <Divider /> {/* A line that separates sections */}
-                {/* If there's no report configuration data, show a dropdown to select a logbook */}
-                {!showReportConfigWithData && (
+                {/* A line that separates sections */}
+                </div>
+                <div>
+                <div
+                  style={{
+                    display: "flex", // Arrange items in a flexible layout
+                    justifyContent: "space-evenly", // Evenly space the items
+                    alignItems: "center", // Center the items vertically
+                   
+                  }}
+                >
+                  {/* If a logbook is selected, display its name and version */}
+                  {!showReportConfigWithData && (
                   <Dropdown
+                  variant="filled"
                     value={selectedLogbookInfo} // Current selected logbook
                     filter // Allow users to filter options
                     onChange={(e) => {
@@ -686,253 +735,278 @@ export default function ReportConfigurator() {
                     placeholder="Select Active Logbook" // Placeholder text when no selection is made
                   />
                 )}
+                 
+                </div>
+                </div>
+                </div>
+                <Divider />
                 <div
                   style={{
                     display: "flex", // Arrange items in a flexible layout
-                    justifyContent: "space-evenly", // Evenly space the items
+                    justifyContent: "space-between", // Evenly space the items
                     alignItems: "center", // Center the items vertically
-                    marginTop: "1rem", // Space above this section
+                   padding:"0.5rem 0.7rem"
                   }}
                 >
-                  {/* If a logbook is selected, display its name and version */}
-                  {selectedLogbookInfo && (
+                {selectedLogbookInfo && (
                     <>
                       <Chip // A small box that displays information
                         sx={{ marginRight: "0.7rem" }}
-                        size="medium"
+                        //size="medium"
+                        
                         label={`Logbook Name: ${selectedLogbookInfo.formName}`} // Show logbook name
                       />
-                      <Chip
+                      <Chip  size="medium"
                         label={`Logbook Version: ${selectedLogbookInfo.versionNumber}`} // Show logbook version
                       />
                     </>
                   )}
-                </div>
-              </div>
+                  </div>
+                {/* If there's no report configuration data, show a dropdown to select a logbook */}
+               
+                
+              
               <div>
                 {/* Section for selecting columns */}
-                <div
-                  style={{
-                    display: "inline-block", // Make this section take up only as much space as it needs
-                    width: "100%", // Full width
-                    background: "#f7f4f4", // Light gray background color
-                    border: "1px solid #eeeeee", // Light gray border
-                  }}
-                >
-                  <Typography
-                    sx={{ padding: "0.8rem 0.5rem", fontWeight: "600" }}
-                  >
-                    Select Columns
-                  </Typography>
-                </div>
-
-                {/* Show a loading indicator if data is being loaded */}
-                {columnLoading ? (
-                  <ProgressBar
-                    mode="indeterminate" // Loading style
-                    style={{ height: "6px" }} // Height of the loading bar
-                  ></ProgressBar> // Show loading indicator
-                ) : (
-                  // If data is loaded, show checkboxes for each cell
-                  <div
-                    className="grid-container" // Style for grid layout
-                    style={{
-                      display: "grid", // Use grid layout
-                      gridTemplateColumns: "auto auto", // Two columns
-                      padding: "0.8rem 1rem", // Add some space inside
+                <Accordion defaultExpanded disableGutters>
+                  <AccordionSummary
+                    expandIcon={<ArrowDownwardIcon sx={{background: '#7f939c',
+  borderRadius: '50%',
+  padding: '3px',
+  color: 'white',}}/>}
+                    aria-controls="panel1-content"
+                    id="panel1-header"
+                    sx={{
+                      background: "#DBE0E9",
+                      margin: "0 !important",
+                      boxShadow: 0,
                     }}
                   >
-                    {/* Create a checkbox for each cell in cellData */}
-                    {cellData.map((cell, index) => (
-                      <div key={index} style={{ paddingBottom: "10px" }}>
-                        {showReportConfigWithData ? ( // If report data is being shown
-                          <Checkbox
-                            inputId={cell.cellId} // Unique identifier for the checkbox
-                            checked={selectedCells.some(
-                              (cel) => cel.cellId === cell.cellId // Check if this cell is selected
+                    <Typography sx={{ fontWeight: "600" }}>
+                      Select Columns
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails sx={{padding:0}}>
+                    {/* Show a loading indicator if data is being loaded */}
+                    {columnLoading ? (
+                      <ProgressBar
+                        mode="indeterminate" // Loading style
+                        style={{ height: "6px" }} // Height of the loading bar
+                      ></ProgressBar> // Show loading indicator
+                    ) : (
+                      // If data is loaded, show checkboxes for each cell
+                      <div
+                        className="grid-container" // Style for grid layout
+                        style={{
+                          display: "grid", // Use grid layout
+                          gridTemplateColumns: "auto auto", // Two columns
+                          padding: "0.8rem 1rem", // Add some space inside
+                        }}
+                      >
+                        {/* Create a checkbox for each cell in cellData */}
+                        {cellData.map((cell, index) => (
+                          <div key={index} style={{ paddingBottom: "10px" }}>
+                            {showReportConfigWithData ? ( // If report data is being shown
+                              <Checkbox
+                                inputId={cell.cellId} // Unique identifier for the checkbox
+                                checked={selectedCells.some(
+                                  (cel) => cel.cellId === cell.cellId // Check if this cell is selected
+                                )}
+                                disabled // Make it read-only
+                              />
+                            ) : (
+                              // Otherwise, allow selection
+                              <Checkbox
+                                inputId={cell.cellId} // Unique identifier for the checkbox
+                                checked={selectedCells.includes(cell)} // Check if this cell is selected
+                                onChange={(e) => {
+                                  // When the checkbox is changed
+                                  const checkedCells = [...selectedCells]; // Copy selected cells
+                                  if (e.checked) {
+                                    checkedCells.push(cell); // Add cell if checked
+                                  } else {
+                                    const index = checkedCells.indexOf(cell);
+                                    if (index !== -1) {
+                                      checkedCells.splice(index, 1); // Remove cell if unchecked
+                                    }
+                                  }
+                                  setSelectedCells(checkedCells); // Update selected cells
+                                  console.log("checkedCells : ", checkedCells); // Log the updated list
+                                  const reportDataList = checkedCells.map(
+                                    (cell) => ({
+                                      cellId: cell.cellId,
+                                      reportAliasId:
+                                        editedReportAliasIds[cell.cellId] ||
+                                        cell.aliasId, // Use edited alias if available
+                                      formAliasId: cell.aliasId,
+                                      fieldType: cell.fieldType,
+                                    })
+                                  );
+                                  console.log(
+                                    "reportDataList2 : ",
+                                    reportDataList
+                                  ); // Log the report data
+                                  setReportData(reportDataList); // Update report data
+                                }}
+                              />
                             )}
-                            disabled // Make it read-only
-                          />
-                        ) : (
-                          // Otherwise, allow selection
-                          <Checkbox
-                            inputId={cell.cellId} // Unique identifier for the checkbox
-                            checked={selectedCells.includes(cell)} // Check if this cell is selected
-                            onChange={(e) => {
-                              // When the checkbox is changed
-                              const checkedCells = [...selectedCells]; // Copy selected cells
-                              if (e.checked) {
-                                checkedCells.push(cell); // Add cell if checked
-                              } else {
-                                const index = checkedCells.indexOf(cell);
-                                if (index !== -1) {
-                                  checkedCells.splice(index, 1); // Remove cell if unchecked
-                                }
-                              }
-                              setSelectedCells(checkedCells); // Update selected cells
-                              console.log("checkedCells : ", checkedCells); // Log the updated list
-                              const reportDataList = checkedCells.map(
-                                (cell) => ({
-                                  cellId: cell.cellId,
-                                  reportAliasId:
-                                    editedReportAliasIds[cell.cellId] ||
-                                    cell.aliasId, // Use edited alias if available
-                                  formAliasId: cell.aliasId,
-                                  fieldType: cell.fieldType,
-                                })
-                              );
-                              console.log("reportDataList2 : ", reportDataList); // Log the report data
-                              setReportData(reportDataList); // Update report data
-                            }}
-                          />
-                        )}
-                        <label htmlFor={cell.cellId}>
-                          {" "}
-                          {/* Label for the checkbox */}
-                          {cell.aliasId}, {cell.cellId}{" "}
-                          {/* Show cell alias and ID */}
-                        </label>
+                            <label htmlFor={cell.cellId}>
+                              {" "}
+                              {/* Label for the checkbox */}
+                              {cell.aliasId}, {cell.cellId}{" "}
+                              {/* Show cell alias and ID */}
+                            </label>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+                    )}
+                  </AccordionDetails>
+                </Accordion>
               </div>
               {selectedCells.length > 0 && ( // If there are selected cells
-                <div>
-                  <div
-                    style={{
-                      display: "inline-block", // Make this section take up only as much space as it needs
-                      width: "100%", // Full width
-                      background: "#f7f4f4", // Light gray background color
-                      border: "1px solid #eeeeee", // Light gray border
-                    }}
-                  >
-                    <Typography
-                      sx={{ padding: "0.8rem 0.5rem", fontWeight: "600" }}
+                <>
+                  <Accordion defaultExpanded disableGutters>
+                    <AccordionSummary
+                      expandIcon={<ArrowDownwardIcon sx={{background: '#7f939c',
+  borderRadius: '50%',
+  padding: '3px',
+  color: 'white',}}/>}
+                      aria-controls="panel1-content"
+                      id="panel1-header"
+                      sx={{
+                        background: "#DBE0E9",
+                        margin: "0 !important",
+                        boxShadow: 0,
+                      }}
                     >
-                      Selected Cells
-                    </Typography>
-                  </div>
+                      <Typography sx={{ fontWeight: "600" }}>
+                        Selected Cells
+                      </Typography>
+                    </AccordionSummary>
 
-                  {/* Display selected cells in a table */}
-                  <DataTable
-                    value={selectedCells} // Data for the table
-                    tableStyle={{ fontSize: "0.8rem" }} // Style for the table
-                    className="UserInfoTableStyle" // Custom style class
-                  >
-                    <Column field="cellId" header="CellId" />{" "}
-                    {/* Column for CellId */}
-                    <Column field="aliasId" header="Form AliasId" />{" "}
-                    {/* Column for Form AliasId */}
-                    {showReportConfigWithData ? ( // If report configuration is shown
-                      <Column field="reportAliasId" header="Report AliasId" /> // Column for Report AliasId
-                    ) : (
-                      // Otherwise, allow editing
-                      <Column
-                        field="reportAliasId"
-                        header="Report AliasId"
-                        body={(
-                          rowData // Custom body rendering for the column
-                        ) => (
-                          <InputText
-                            type="text"
-                            value={
-                              editedReportAliasIds[rowData.cellId] !== undefined
-                                ? editedReportAliasIds[rowData.cellId] // Show edited value if available
-                                : rowData.aliasId // Otherwise, show alias
-                            }
-                            onChange={(e) => {
-                              // When the input changes
-                              console.log("hasEmptyFields : ", hasEmptyFields); // Log empty fields status
-                              const newValue = e.target.value; // Get new value
-                              setEditedReportAliasIds({
-                                // Update edited report alias IDs
-                                ...editedReportAliasIds,
-                                [rowData.cellId]: newValue, // Set new value for this cell
-                              });
-                              const reportDataList = selectedCells.map(
-                                (cell) => ({
-                                  cellId: cell.cellId,
-                                  reportAliasId:
-                                    editedReportAliasIds[cell.cellId] ||
-                                    cell.aliasId,
-                                  formAliasId: cell.aliasId,
-                                  fieldType: cell.fieldType,
-                                })
-                              );
-                              console.log("reportDataList : ", reportDataList); // Log the updated report data
-                              setReportData(reportDataList); // Update report data
-                              // Check if any fields are empty and update hasEmptyFields
-                              const isAnyFieldEmpty = selectedCells.some(
-                                (cell) => {
-                                  const value =
-                                    editedReportAliasIds[cell.cellId]; // Get value for this cell
-                                  return value === "" || value === undefined; // Check if it's empty
+                    {/* Display selected cells in a table */}
+                    <AccordionDetails sx={{padding:0}}>
+                      <DataTable
+                        value={selectedCells} // Data for the table
+                        tableStyle={{ fontSize: "0.8rem" }} // Style for the table
+                        className="UserInfoTableStyle" // Custom style class
+                      >
+                        <Column field="cellId" header="CellId" />{" "}
+                        {/* Column for CellId */}
+                        <Column field="aliasId" header="Form AliasId" />{" "}
+                        {/* Column for Form AliasId */}
+                        {showReportConfigWithData ? ( // If report configuration is shown
+                          <Column
+                            field="reportAliasId"
+                            header="Report AliasId"
+                          /> // Column for Report AliasId
+                        ) : (
+                          // Otherwise, allow editing
+                          <Column
+                            field="reportAliasId"
+                            header="Report AliasId"
+                            body={(
+                              rowData // Custom body rendering for the column
+                            ) => (
+                              <InputText
+                                type="text"
+                                value={
+                                  editedReportAliasIds[rowData.cellId] !==
+                                  undefined
+                                    ? editedReportAliasIds[rowData.cellId] // Show edited value if available
+                                    : rowData.aliasId // Otherwise, show alias
                                 }
-                              );
-                              setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
-                              setInputErrors(
-                                (prevErrors) =>
-                                  prevErrors.filter(
-                                    (id) => id !== rowData.cellId
-                                  ) // Remove errors for this cell
-                              );
-                              console.error("inputErrors : ", inputErrors); // Log input errors
-                            }}
-                            style={{
-                              width: "100%", // Full width input
-                              fontSize: "0.8rem", // Small font size
-                            }}
+                                onChange={(e) => {
+                                  // When the input changes
+                                  console.log(
+                                    "hasEmptyFields : ",
+                                    hasEmptyFields
+                                  ); // Log empty fields status
+                                  const newValue = e.target.value; // Get new value
+                                  setEditedReportAliasIds({
+                                    // Update edited report alias IDs
+                                    ...editedReportAliasIds,
+                                    [rowData.cellId]: newValue, // Set new value for this cell
+                                  });
+                                  const reportDataList = selectedCells.map(
+                                    (cell) => ({
+                                      cellId: cell.cellId,
+                                      reportAliasId:
+                                        editedReportAliasIds[cell.cellId] ||
+                                        cell.aliasId,
+                                      formAliasId: cell.aliasId,
+                                      fieldType: cell.fieldType,
+                                    })
+                                  );
+                                  console.log(
+                                    "reportDataList : ",
+                                    reportDataList
+                                  ); // Log the updated report data
+                                  setReportData(reportDataList); // Update report data
+                                  // Check if any fields are empty and update hasEmptyFields
+                                  const isAnyFieldEmpty = selectedCells.some(
+                                    (cell) => {
+                                      const value =
+                                        editedReportAliasIds[cell.cellId]; // Get value for this cell
+                                      return (
+                                        value === "" || value === undefined
+                                      ); // Check if it's empty
+                                    }
+                                  );
+                                  setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
+                                  setInputErrors(
+                                    (prevErrors) =>
+                                      prevErrors.filter(
+                                        (id) => id !== rowData.cellId
+                                      ) // Remove errors for this cell
+                                  );
+                                  console.error("inputErrors : ", inputErrors); // Log input errors
+                                }}
+                                style={{
+                                  width: "100%", // Full width input
+                                  fontSize: "0.8rem", // Small font size
+                                }}
+                              />
+                            )}
                           />
                         )}
-                      />
-                    )}
-                  </DataTable>
-                </div>
+                      </DataTable>
+                    </AccordionDetails>
+                  </Accordion>
+                </>
               )}
-              <div>
+              
                 {/* This is a container for our report preview section */}
-                <div
-                  style={{
-                    display: "flex", // We want to arrange items in a row
-                    alignItems: "center", // Center items vertically
-                    justifyContent: "space-between", // Space items evenly
-                    background: "#f7f4f4", // Light gray background
-                    border: "1px solid #eeeeee", // Light gray border around the box
-                    width: "100%", // Make it full width of the parent
-                  }}
-                >
+                <Accordion defaultExpanded disableGutters>
+                    <AccordionSummary
+                      expandIcon={<ArrowDownwardIcon sx={{background: '#7f939c',
+  borderRadius: '50%',
+  padding: '3px',
+  color: 'white',}}/>}
+                      aria-controls="panel1-content"
+                      id="panel1-header"
+                      sx={{
+                        background: "#DBE0E9",
+                        margin: "0 !important",
+                        boxShadow: 0,
+                      }}
+                    >
                   {/* This shows the title of the section */}
                   <Typography
-                    sx={{ padding: "0.8rem 0.5rem", fontWeight: "600" }} // Padding and bold text
+                    sx={{  fontWeight: "600" }} // Padding and bold text
                   >
                     Report Preview
                   </Typography>
-
+                  </AccordionSummary>
                   {/* This part lets the user enter the report name */}
-                  <div>
-                    <label htmlFor="reportName">Report Name : </label>
-                    <InputText
-                      id="reportName" // Unique ID for this input
-                      disabled={showReportConfigWithData} // Disable if there's existing report data
-                      value={reportName} // Current value of the report name
-                      onChange={(e) => {
-                        const newValue = e.target.value; // Get the new value from the input
-                        setReportName(newValue); // Update the report name in state
-                        setReportConfig({
-                          ...reportConfig, // Keep the previous config values
-                          reportName: newValue, // Update the report name in the config
-                        });
-                      }}
-                    />
-                  </div>
-                </div>
+                
                 {/* If we have report data to show, display the detailed DataTable */}
+                <AccordionDetails sx={{padding:0}}>
                 {showReportConfigWithData ? (
                   <DataTable
                     value={selectedCells} // Data to show in the table
                     tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
-                    className="UserInfoTableStyle" // Custom styles for the table
+                    className="UserInfoTableStyle " // Custom styles for the table
                   >
                     {/* This column shows the field name */}
                     <Column
@@ -1011,6 +1085,8 @@ export default function ReportConfigurator() {
                     />
                   </DataTable>
                 )}
+                </AccordionDetails>
+                </Accordion>
                 {/* This dialog box shows user information */}
                 <Dialog
                   header="User Information" // Title of the dialog
@@ -1022,36 +1098,41 @@ export default function ReportConfigurator() {
                   onHide={() => setDialogVisible(false)} // Function to close the dialog
                   footer={() => {
                     return (
-                      <Button
-                        label="Ok" // Button label
-                        icon="pi pi-check" // Check icon for the button
-                        onClick={() => {
-                          // When button is clicked, check if any user is selected
-                          if (selectedUsers && selectedUsers.length > 0) {
-                            setDialogVisible(false); // Close the dialog
-                            const emailSet = new Set(); // Create a set to store unique emails
-                            emailSet.add(creator); // Add the creator's email
-                            selectedUsers.forEach((user) => {
-                              emailSet.add(user.userID); // Add selected users' emails
-                            });
-                            const selectedUserEmails =
-                              Array.from(emailSet).join(","); // Join emails into a single string
-                            updateSharedUsers(reportName, selectedUserEmails); // Update shared users with the report
-                            console.error(
-                              "selectedUserEmails : : ===>> ",
-                              selectedUserEmails
-                            );
-                          } else {
-                            // If no user is selected, show an alert
-                            console.log("No userID selected"); // Log no selection
-                            handleClick(); // Trigger some alert function
-                            setSnackbarText("No user selected"); // Set the message for the alert
-                            setsnackbarSeverity("error"); // Set the alert type to error
-                            updateSharedUsers(reportName, creator); // Update with just the creator
-                            setDialogVisible(false); // Close the dialog
-                          }
-                        }}
-                      />
+                      <div style={{ alignItems: "center" }}>
+                        <Button
+                          label="Ok" // Button label
+                          size="small"
+                          raised
+                          rounded
+                          icon="pi pi-check" // Check icon for the button
+                          onClick={() => {
+                            // When button is clicked, check if any user is selected
+                            if (selectedUsers && selectedUsers.length > 0) {
+                              setDialogVisible(false); // Close the dialog
+                              const emailSet = new Set(); // Create a set to store unique emails
+                              emailSet.add(creator); // Add the creator's email
+                              selectedUsers.forEach((user) => {
+                                emailSet.add(user.userID); // Add selected users' emails
+                              });
+                              const selectedUserEmails =
+                                Array.from(emailSet).join(","); // Join emails into a single string
+                              updateSharedUsers(reportName, selectedUserEmails); // Update shared users with the report
+                              console.error(
+                                "selectedUserEmails : : ===>> ",
+                                selectedUserEmails
+                              );
+                            } else {
+                              // If no user is selected, show an alert
+                              console.log("No userID selected"); // Log no selection
+                              handleClick(); // Trigger some alert function
+                              setSnackbarText("No user selected"); // Set the message for the alert
+                              setsnackbarSeverity("error"); // Set the alert type to error
+                              updateSharedUsers(reportName, creator); // Update with just the creator
+                              setDialogVisible(false); // Close the dialog
+                            }
+                          }}
+                        />
+                      </div>
                     );
                   }}
                 >
@@ -1082,38 +1163,81 @@ export default function ReportConfigurator() {
                       filter // Enable filtering
                       filterPlaceholder="Search by name" // Placeholder for the search box
                       style={{ minWidth: "12rem" }} // Minimum width for the column
-                      field="userID" // Field to display
-                      header="userID" // Column header
+                      //field="userID" // Field to display
+                      body={(rowData) => (
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyItems: "start",
+                            columnGap: "0.5rem",
+                            alignItems: "center",
+                          }}
+                        >
+                          <Avatar
+                            style={{
+                              backgroundColor: "#546e7a", // Avatar background color
+                              color: "#ffffff", // Avatar text color
+                              width: 30, // Avatar width
+                              height: 30, // Avatar height
+                              fontSize: "0.7rem", // Avatar font size
+                            }}
+                            shape="circle" // Making avatar circular
+                          >
+                            {getInitials(rowData.userID)}{" "}
+                            {/*Function to get initials from creatorName */}
+                          </Avatar>
+                          {rowData.userID}
+                        </div>
+                      )}
+                      header="User ID" // Column header
                     />
                   </DataTable>
                 </Dialog>
-              </div>
+              
 
               {/* This section contains buttons for actions */}
               <div
                 style={{
                   padding: "0.5rem", // Padding around this section
                   display: "flex", // Arrange items in a row
-                  alignItems: "stretch", // Center and stretch items vertically
+                  //alignItems: "stretch", // Center and stretch items vertically
                   justifyContent: "space-between", // Space items evenly
+                  columnGap:"0.5rem",
+                  alignItems:"center",
+                  marginTop:"1rem"
                 }}
               >
-                {/* Back button */}
-                <Button
-                  icon="pi pi-arrow-left" // Icon for back button
-                  rounded // Round the button edges
-                  label="Back" // Button label
-                  size="small" // Small button size
-                  severity="secondary" // Color of the button
-                  aria-label="Cancel" // Accessibility label
-                  onClick={() => {
-                    setShowReportConfig(false); // Hide report configuration
-                    fetchUserWiseReport(); // Fetch the user-wise report
-                    resetAllStates(); // Reset all states
-                  }}
-                />
                 {/* Share button */}
-                <Button
+                
+                {/* Save Report button, only shows if there's no report data */}
+                <div style={{
+                  padding: "0.5rem", // Padding around this section
+                  display: "flex", // Arrange items in a row
+                  //alignItems: "stretch", // Center and stretch items vertically
+                  //justifyContent: "space-between", // Space items evenly
+                  columnGap:"0.5rem",
+                }}>
+                <FloatLabel>
+                  
+                  <InputText
+                   className="p-inputtext-sm"
+                    id="reportName" // Unique ID for this input
+                    disabled={showReportConfigWithData} // Disable if there's existing report data
+                    value={reportName} // Current value of the report name
+                   // placeholder="Report Name"
+                    onChange={(e) => {
+                      const newValue = e.target.value; // Get the new value from the input
+                      setReportName(newValue); // Update the report name in state
+                      setReportConfig({
+                        ...reportConfig, // Keep the previous config values
+                        reportName: newValue, // Update the report name in the config
+                      });
+                    }}
+                  />
+                  <label htmlFor="reportName">Report Name</label>
+                  </FloatLabel>
+                  <Button
+                  id="reportName"
                   label="Share" // Button label
                   aria-label="Share" // Accessibility label
                   size="small" // Small button size
@@ -1124,23 +1248,28 @@ export default function ReportConfigurator() {
                     setDialogVisible(true); // Show the dialog for sharing
                   }}
                 />
-                {/* Save Report button, only shows if there's no report data */}
+                
+                </div>
+                
+                <div>
                 {!showReportConfigWithData && (
-                  <div>
+                  <div >
                     <Button
                       label="Save Report" // Button label
                       aria-label="Save Report" // Accessibility label
                       size="small" // Small button size
                       severity="success" // Color of the button
                       rounded // Round the button edges
-                      icon="pi pi-send" // Send icon
+                      icon="pi pi-save" // Send icon
                       onClick={() => {
                         saveLogbookConfig(); // Function to save the report configuration
                       }}
                     />
                   </div>
                 )}
-              </div>
+                </div>
+                </div>
+               
             </Container>
           )}
           {/* Snackbar for showing error messages */}
