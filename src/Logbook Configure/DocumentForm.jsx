@@ -16,7 +16,7 @@ const DocumentForm = ({
   documentId,
   setDocumentId,
   formatID,
-  setFormatId,
+  setformatID,
   disable,
 }) => {
   // const [department, setDepartment] = useState(null);
@@ -173,7 +173,7 @@ const DocumentForm = ({
             disabled={disable}
             id="formatID"
             value={formatID}
-            onChange={(e) => setFormatId(e.target.value)}
+            onChange={(e) => setformatID(e.target.value)}
             placeholder="Enter Format ID"
           />
         </div>

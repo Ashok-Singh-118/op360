@@ -11,11 +11,17 @@ import { SpeedDial } from "primereact/speeddial";
 
 import AddIcon from "@mui/icons-material/Add";
 import ConfigureLogbook from "./ConfigureLogbook";
+import { updateFormActiveStatus } from "./ConfigureLogbookAPI";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 const LogbookMaster = () => {
   const [globalFilter, setGlobalFilter] = useState("");
   const isMobile = useMediaQuery("(max-width:600px)");
   const [showCreation, setShowCreation] = useState(false);
   const [allForms, setAllForms] = useState([]);
+  const [tableForm, setTableForm] = useState(null);
+  const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
+  const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
+  const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
 
   useEffect(() => {
     getAllForms();
@@ -44,35 +50,62 @@ const LogbookMaster = () => {
   );
 
   // Render the "View" column with an eye icon
-  const viewBodyTemplate = () => (
+  const viewBodyTemplate = (rowData) => (
     <Button
       icon="pi pi-eye"
       className="p-button-rounded p-button-info"
-      onClick={() => alert("View Logbook details")}
+      onClick={() => {
+        console.log("Form data : ", rowData);
+        setTableForm(rowData);
+        setShowCreation(true);
+      }}
     />
   );
 
   // Render the "Action" column with an InputSwitch
   const actionBodyTemplate = (rowData) => {
-    const handleToggle = (checked) => {
+    const handleToggle = async (checked) => {
       // If toggled to true, deactivate other versions of the same formName
+
       if (checked) {
-        setAllForms((prevData) =>
-          prevData.map((item) =>
-            item.formName === rowData.formName
-              ? { ...item, isActiveForm: item.formID === rowData.formID }
-              : item
-          )
-        );
+        const updateResponse = await updateFormActiveStatus(rowData, checked);
+        if (updateResponse?.status === 200) {
+          setAllForms((prevData) =>
+            prevData.map((item) =>
+              item.formName === rowData.formName
+                ? { ...item, isActiveForm: item.formID === rowData.formID }
+                : item
+            )
+          );
+          setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
+          setSnackbarText("Status Updated Successfully"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        } else {
+          setsnackbarSeverity("Error"); // Clear any previous snackbar severity (might need a value)
+          setSnackbarText("Database Error"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        }
       } else {
         // If toggled to false, simply update the current item
-        setAllForms((prevData) =>
-          prevData.map((item) =>
-            item.formID === rowData.formID
-              ? { ...item, isActiveForm: false }
-              : item
-          )
-        );
+        console.log("Checked in else : ", checked);
+        console.log("Rowdata in else : ", rowData);
+        const updateResponse = await updateFormActiveStatus(rowData, checked);
+        if (updateResponse?.status === 200) {
+          setAllForms((prevData) =>
+            prevData.map((item) =>
+              item.formID === rowData.formID
+                ? { ...item, isActiveForm: false }
+                : item
+            )
+          );
+          setsnackbarSeverity(); //reset to default snackbar severity (might need a value)
+          setSnackbarText("Status Updated Successfully"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        } else {
+          setsnackbarSeverity("error"); // reset to default snackbar severity (might need a value)
+          setSnackbarText("Database Error"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        }
       }
     };
 
@@ -199,14 +232,18 @@ const LogbookMaster = () => {
               <AddIcon /> {/* Icon for the add button */}
             </Fab>
           </Tooltip>
+          <div>
+            <SnackbarComponent
+              openPopup={snackbarOpen} // State to control snackbar open/close
+              setOpenPopup={setSnackbarOpen} // Function to update snackbar state
+              dialogMessage={snackbarText} // Message to display in the snackbar
+              snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
+            />
+          </div>
         </Container>
       ) : (
         <div>
-          <ConfigureLogbook
-          //   assetGroupId={assetGroupId} // Pass asset group ID to AssetCreation
-          //   assetGroupName={assetGroupName} // Pass asset group name to AssetCreation
-          //   allAssetGroups={groups} // Pass all asset groups to AssetCreation
-          />
+          <ConfigureLogbook tableForm={tableForm} />
         </div>
       )}
     </>

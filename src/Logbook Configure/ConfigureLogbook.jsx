@@ -22,8 +22,10 @@ import LogbookForm from "../Logbook/View/LogbookForm";
 import { Dialog } from "primereact/dialog";
 import CustomDialog from "../components/shared/dialog/dialog.component";
 import { getFormDetailbyFormName, saveLogbook } from "./ConfigureLogbookAPI";
+import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
 
-const ConfigureLogbook = () => {
+const ConfigureLogbook = ({ tableForm }) => {
+  console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
   const toast = useRef(null);
   const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
@@ -51,6 +53,7 @@ const ConfigureLogbook = () => {
     const [file] = files;
     uploadInvoice(file);
   };
+
   const uploadInvoice = async (invfile) => {
     const file = new FormData();
     file.append("file", invfile);
@@ -78,13 +81,48 @@ const ConfigureLogbook = () => {
   };
 
   useEffect(() => {
+    getCellDetailsByFormNameandVersion();
+  }, []);
+
+  useEffect(() => {
     if (allSheet && selectedSheet != null && allSheet[selectedSheet]) {
       setSheetDetails(allSheet[selectedSheet]);
       console.log("Sheet Name : ", selectedSheet);
-      console.log("Sheet Details : ", allSheet[selectedSheet]);
+      console.log("Sheet Details initalis : ", allSheet[selectedSheet]);
       getFormdetailsByFormName(selectedSheet);
     }
   }, [selectedSheet, allSheet]);
+
+  const getCellDetailsByFormNameandVersion = async () => {
+    if (tableForm !== null) {
+      const AllCellData = await getAllCellInfoByFormNameAndVersion(
+        tableForm.formName,
+        tableForm.versionNumber
+      );
+      console.log("inital Table sheet data : ", AllCellData);
+      if (AllCellData.length === 0) {
+        setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+        setSnackbarText("No Cell Found"); // Set success message for snackbar
+        setSnackbarOpen(true);
+      }
+      const updatedData = AllCellData.map((entry) => {
+        const { cellData, ...rest } = entry;
+        return { ...rest, cellInfo: cellData };
+      });
+
+      console.log("Table sheet data : ", updatedData);
+      const group_array = tableForm?.userGroup?.split(",");
+      setDepartment(tableForm?.department);
+      setGroup(group_array);
+      setDocumentId(tableForm?.documentId);
+      setformatID(tableForm?.formatID);
+      setDisable(true);
+      setExistingForm(tableForm);
+      setSheetDetails(updatedData);
+      setSelectedSheet(tableForm?.formName);
+    }
+  };
+
   const getFormdetailsByFormName = async (selectedSheet) => {
     const form = await getFormDetailbyFormName(selectedSheet);
     console.log("form data : ", form);
@@ -216,7 +254,7 @@ const ConfigureLogbook = () => {
       documentId: documentId,
       formatID: formatID,
       versionNumber: existingForm?.versionNumber + 1 || 1,
-      isActiveForm: true,
+      isActiveForm: false,
       tenantId: getTenantID(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
@@ -255,7 +293,7 @@ const ConfigureLogbook = () => {
       documentId: documentId,
       formatID: formatID,
       versionNumber: existingForm?.versionNumber,
-      isActiveForm: true,
+      isActiveForm: existingForm?.isActiveForm || false,
       tenantId: getTenantID(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
@@ -384,7 +422,7 @@ const ConfigureLogbook = () => {
   };
   return (
     <Container maxWidth="lg">
-      {!isFileUploaded ? (
+      {!isFileUploaded && tableForm === null ? (
         // Show file upload component if no file uploaded
         <FileUpload
           name="invoice"
@@ -399,7 +437,7 @@ const ConfigureLogbook = () => {
         // Show the main content after file upload
         <div>
           {/* Dropdown for selecting sheet */}
-          {sheetList.length > 0 && (
+          {sheetList.length > 0 && isFileUploaded && (
             <div className="mt-3">
               <Dropdown
                 id="sheetDropdown"
