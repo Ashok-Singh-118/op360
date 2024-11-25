@@ -648,7 +648,7 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
-              {!filteredRows?.length > 0 && (
+              {!filteredRows?.length > 0 &&!expectedUpcomingActivities?.length > 0  && (
                 <caption>No data available</caption>
               )}
               <TableHead>
@@ -1134,7 +1134,7 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
-              {!filteredRows?.length > 0 && (
+              {!filteredRows?.length > 0 &&!expectedUpcomingActivities?.length > 0  && (
                 <caption>No data available</caption>
               )}
               <TableHead>
@@ -1613,7 +1613,7 @@ export default function ActivityDetailTable({
             component={Paper}
           >
             <Table stickyHeader>
-              {!filteredRows?.length > 0 && (
+              {!filteredRows?.length > 0  &&!expectedUpcomingActivities?.length > 0  && (
                 <caption>No data available</caption>
               )}
               <TableHead>
