@@ -927,37 +927,55 @@ const JobDetailForModal = ({
         </Grid>
 
         <Grid item xs={12}>
-          <FormControl
-            fullWidth
-            error={validationForJobDetailsForModal && priority === ""}
-          >
-            {/* Priority Selection */}
-            <InputLabel id="demo-simple-select-required-label">
-              Priority
-            </InputLabel>
-            <Select
-            sx={{ color: priority.toLowerCase() === "critical" ? "#B80000" : priority.toLowerCase()==="normal"?"#610C9F":"#1B3C73" ,fontWeight:"bold"}}
-              labelId="demo-simple-select-required-label"
-              id="demo-simple-select-required"
-              label="Priority"
-              value={priority}
-              onChange={(event) => setPriority(event.target.value)}
-              title="Priority"
-            >
-              {priorityList.map((itm, index) => (
-                <MenuItem
-                  key={index}
-                  value={itm}
-                  component={motion.div}
-                  // whileHover={{ scale: 1.1, originX: 0 }}
-                  // transition={{ type: "spring", stiffness: 300 }}
-                  style={{ color: itm.toLowerCase() === "critical" ? "#B80000" : itm.toLowerCase()==="normal"?"#610C9F":"#1B3C73" ,fontWeight:"bold"}} 
-                >
-                  {itm}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+        <Dropdown
+    id="priority-dropdown"
+    value={priority}
+    options={priorityList}
+    onChange={(e) => setPriority(e.value)}
+    placeholder="Select a Priority"
+    // style={{
+    //   color:
+    //     priority.toLowerCase() === "critical"
+    //       ? "#B80000"
+    //       : priority.toLowerCase() === "normal"
+    //       ? "#610C9F"
+    //       : "#1B3C73",
+    //   fontWeight: "bold",
+    // }}
+
+    valueTemplate={(option) => (
+      <span
+        style={{
+          color:
+            option.toLowerCase() === "critical"
+              ? "#B80000"
+              : option.toLowerCase() === "normal"
+              ? "#610C9F"
+              : "#1B3C73",
+          fontWeight: "bold",
+        }}
+      >
+        {option}
+      </span>
+    )}
+    className="w-full"
+    optionLabel="label"
+    itemTemplate={(option) => (
+      <span
+        style={{
+          color:
+            option.toLowerCase() === "critical"
+              ? "#B80000"
+              : option.toLowerCase() === "normal"
+              ? "#610C9F"
+              : "#1B3C73",
+          fontWeight: "bold",
+        }}
+      >
+        {option}
+      </span>
+    )}
+  />
         </Grid>
 
         <Grid item xs={12}>
