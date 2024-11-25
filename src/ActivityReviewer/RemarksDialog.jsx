@@ -6,6 +6,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import * as React from 'react';
 export default function RemarksDialog(
 {
+  // props to open dialog,function to handle submit, function to handle cancel,props to write remarks
     open, setOpen,proceedButtonClick,remarks,setRemarks,confirmLabel,handleClose
 }
 ) {
@@ -18,15 +19,14 @@ export default function RemarksDialog(
     setOpen(false)
     proceedButtonClick()
   }
-  React.useEffect(()=>{console.log("Remarks",remarks)},[])
-
+ 
   return (
     <div >
     <React.Fragment>
       {/* <Button variant="outlined" onClick={handleClickOpen}>
         Open alert dialog
       </Button> */}
-     
+     {/* Dialog to write remarks */}
       <Dialog
         open={open}
         onClose={handleClose}

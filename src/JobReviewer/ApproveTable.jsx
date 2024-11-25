@@ -128,41 +128,41 @@ export default function ApproveTable({
   // };
   //Function to show logbook, called when a logbook is clicked
   async function handleLinkClick(row, activity) {
-    setShowLogbook(true);
-    setLogbookdata({ jobID: row.jobID, activityID: activity.activityId });
+    setShowLogbook(true);//state to show logbook is assigned with true
+    setLogbookdata({ jobID: row.jobID, activityID: activity.activityId });//the logbook data is filled
   }
   //Function to filter jobs based on input
   const handleFilterChange = (event) => {
-    setFilter(event.target.value);
+    setFilter(event.target.value);//change the filter value
   };
 
   /**
    * Function to update the job and remove the modal
    */
   const handleConfirm = () => {
-    setOpenDialog(false);
+    setOpenDialog(false);//state to remove remarks popup
 
-    handleApproveReject(jobHandleConfirm, valueHandleConfirm);
+    handleApproveReject(jobHandleConfirm, valueHandleConfirm);//function to approve/reject job
   };
   /**
    * Function to open a popup to confirm update in datebase
    */
   const handleDialogOpen = (job, approveOrRejectValue) => {
-    setDisabled([...isDisabled, job]);
-    setOpenDialog(true);
-    setJobHandleConfirm(job);
-    setValueHandleConfirm(approveOrRejectValue);
+    setDisabled([...isDisabled, job]);//set the jobs to be disabled
+    setOpenDialog(true);//open the remarks popup
+    setJobHandleConfirm(job);//set the job whose status is updated
+    setValueHandleConfirm(approveOrRejectValue);//set the value of the status, Completed,Rejected
     setConfirmLabel(
       approveOrRejectValue === "Completed" ? "Approve" : "Reject"
-    );
+    );//set the confirmation label
   };
   //Function to reset the states when a popup is closed
   const handleCancel = () => {
-    setOpenDialog(false);
-    setJobHandleConfirm(null);
-    setValueHandleConfirm(null);
-    setRemarks(null);
-    setConfirmLabel(null);
+    setOpenDialog(false);//set the state which opens the popup to false
+    setJobHandleConfirm(null);//set the state which holds the job to null
+    setValueHandleConfirm(null);//set the value which hold the status to null
+    setRemarks(null);//set the remarks to null
+    setConfirmLabel(null);//set the confirmation label in the popup to null
   };
   //Function to expand a job and display it's activities
   const handleRowClick = (index) => {
@@ -202,6 +202,7 @@ export default function ApproveTable({
   };
   //Function to approve or reject a job
   const handleApproveReject = (job, approveOrRejectValue) => {
+    //Update remarks, jobstatus and actual end time of the job
     const updatedJob = {
       ...job,
       remarks: remarks,
@@ -317,7 +318,7 @@ export default function ApproveTable({
                   <TableRow
                     sx={{ "& > *": { borderBottom: "none !important" } }}
                     style={{
-                      backgroundColor: isEvenRow ? "#f5f5f5" : "white",
+                      backgroundColor: isEvenRow ? "#f5f5f5" : "white",//modify thebackground color based on the row number
                       padding: "10px",
                     }}
                   >
@@ -325,12 +326,12 @@ export default function ApproveTable({
                       <IconButton
                         aria-label="expand row"
                         size="small"
-                        onClick={() => handleRowClick(index)}
+                        onClick={() => handleRowClick(index)}//Function called to expand the row
                       >
                         {openRows[index] ? (
-                          <KeyboardArrowDownIcon />
+                          <KeyboardArrowDownIcon />//change the icon if the row is expanded
                         ) : (
-                          <KeyboardArrowRightIcon />
+                          <KeyboardArrowRightIcon />//change the icon if the row is collapsed
                         )}
                       </IconButton>
                     </TableCell>
@@ -338,14 +339,17 @@ export default function ApproveTable({
                       <Tooltip title={row.jobID} placement="top">
                         <div style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent: "center"}}>
                           <Chip label={row.jobName}></Chip>
+                          {/* Show the job name in a chip */}
                           {row.task.activityList.find(
                             (act) => act.enforce === true
                           ) && <Tooltip title="Enforced" placement="right"><Badge variant="dot" color="warning"></Badge></Tooltip>}
+                        {/* Add a badge if any of the activity is enforced */}
                         </div>
                       </Tooltip>
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       <ActivityProgress activityList={row.task.activityList} />
+                      {/* Show the progress of the job using prime react's component*/}
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {row.groupId === null ? (
@@ -353,6 +357,7 @@ export default function ApproveTable({
                       ) : (
                         <Chip variant="filled" label={row.groupId} />
                       )}
+                      {/* Show the groupId in a chip if it is not null */}
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       <Chip
@@ -366,6 +371,7 @@ export default function ApproveTable({
                             : "warning"
                         }
                       />
+                      {/* Show the priority in a chip */}
                     </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {formatDatetime(row.scheduledJobStartTime)}
@@ -537,6 +543,7 @@ export default function ApproveTable({
                                 <DoneIcon />
                               </IconButton>
                             </Tooltip>
+                            {/* Display the button to approve the job if the job status is not completed or rejected */}
                             <Tooltip title="Reject" placement="top">
                               <IconButton
                                 color="error"
@@ -548,6 +555,8 @@ export default function ApproveTable({
                                 <CancelIcon />
                               </IconButton>
                             </Tooltip>
+                            {/* Display the button to reject the job if the job status is not completed or rejected */}
+                            
                           </Box>
                         )}
                     </TableCell>
@@ -564,6 +573,7 @@ export default function ApproveTable({
                          */}
                         <Box sx={{ margin: 0}}>
                           <Table size="small" aria-label="purchases">
+                            {/* Display the table headers */}
                             <TableHead>
                               <TableRow
                                 style={{
@@ -680,10 +690,12 @@ export default function ApproveTable({
                                 </TableCell>
                               </TableRow>
                             </TableHead>
+                            {/* Display the table body */}
                             <TableBody>
                               {row.task.activityList.map(
                                 (activity, activityIndex) => (
                                   <TableRow key={activityIndex}>
+                                    {/* Display the sequence of the given activity */}
                                     <TableCell
                                       sx={{
                                         ...styles.tableCell,
@@ -692,6 +704,7 @@ export default function ApproveTable({
                                     >
                                       {activity.sequence}
                                     </TableCell>
+                                    {/* Display the activity name of the given activity */}
                                     <TableCell
                                       sx={{
                                         ...styles.tableCell,
@@ -707,6 +720,7 @@ export default function ApproveTable({
                                         }
                                       />
                                     </TableCell>
+                                    {/* Display the performer or group or department name */}
                                     <TableCell align="center">
                                       <Tooltip
                                         placement="top"
@@ -728,6 +742,7 @@ export default function ApproveTable({
                                           }}
                                           overlap="circular"
                                           badgeContent={
+                                            // Show a person icon if performer type is performer
                                             activity.performerType ===
                                             "Performer" ? (
                                               <PersonIcon
@@ -738,6 +753,7 @@ export default function ApproveTable({
                                                 }}
                                               />
                                             ) : (
+                                              // Show a group icon if performer type is group or department
                                               <GroupIcon
                                                 sx={{
                                                   fontSize: "0.65rem",
@@ -747,6 +763,7 @@ export default function ApproveTable({
                                             )
                                           }
                                         >
+                                          {/* Show performer's/group's initials in an avatar*/}
                                           <Avatar
                                             //sizes={10}
                                             sx={{
@@ -764,15 +781,16 @@ export default function ApproveTable({
                                               activity.performer?.length > 0
                                                 ? deriveInitials(
                                                     activity.performer
-                                                  ) //function to derive initials
+                                                  ) //function to derive initials of the performer
                                                 : deriveInitials(
                                                     activity.groupOrDeptName
-                                                  ) //function to derive initials
+                                                  ) //function to derive initials of the group
                                             }
                                           </Avatar>
                                         </Badge>
                                       </Tooltip>
                                     </TableCell>
+                                    {/* Table cell to show the approver of the activity  */}
                                     <TableCell align="center">
                                       <Tooltip
                                         placement="top"
@@ -796,7 +814,7 @@ export default function ApproveTable({
                                             }}
                                           >
                                             {
-                                              deriveInitials(activity.approver) //function to derive initials
+                                              deriveInitials(activity.approver) //function to derive initials of the approver
                                             }
                                           </Avatar>
                                         </Badge>
@@ -829,6 +847,7 @@ export default function ApproveTable({
                                                     activity
                                                   );
                                                 }}
+                                                // Function called to view logbook
                                               />
                                             </Tooltip>
                                           ) : (
@@ -837,7 +856,9 @@ export default function ApproveTable({
                                               color="default"
                                               label={activity.logbook}
                                             />
+                                            // chip to display logbook
                                           )}
+
                                         </>
                                       )}
                                       {/* show blank if there is no logbook */}
@@ -859,13 +880,13 @@ export default function ApproveTable({
                                             padding: 0,
                                           }}
                                         >
-                                          {/* convert date time toa given format */}
+                                          {/* convert date time to a given format */}
                                           {formatDatetime(
                                             activity.scheduledActivityStartTime
                                           )}
                                         </p>
                                         <p style={{ margin: 0, padding: 0 }}>
-                                          {/* convert date time toa given format */}
+                                          {/* convert date time to a given format */}
                                           {formatDatetime(
                                             activity.scheduledActivityEndTime
                                           )}
@@ -948,12 +969,14 @@ export default function ApproveTable({
                                         
                                       /> */}
                                       <>
+                                      {/* Show activity status using primereact's button */}
                                         {activity.actvityStatus ===
                                         "Completed" ? (
                                           <MuiTooltip
                                             title="Completed"
                                             placement="right"
                                           >
+                                            {/* Display  the status using tooltip*/}
                                             <PrimeReactButton
                                               icon="pi pi-check"
                                               rounded
@@ -970,12 +993,13 @@ export default function ApproveTable({
                                               aria-label="Filter"
                                             />
                                           </MuiTooltip>
+                                          // {/* Display  the status using tooltip*/}
                                         ) : activity.actvityStatus ===
                                           "Rejected" ? (
                                           <MuiTooltip
                                             title="Rejected"
                                             placement="right"
-                                          >
+                                          >{/* Display  the status using tooltip*/}
                                             <PrimeReactButton
                                               icon="pi pi-times"
                                               rounded
@@ -992,12 +1016,13 @@ export default function ApproveTable({
                                               }}
                                             />
                                           </MuiTooltip>
+                                          
                                         ) : activity.actvityStatus ===
                                           "Sent For Approval" ? (
                                           <MuiTooltip
                                             title="Sent For Approval"
                                             placement="right"
-                                          >
+                                          >{/* Display  the status using tooltip*/}
                                             <PrimeReactButton
                                               icon="pi pi-send"
                                               rounded
@@ -1014,12 +1039,14 @@ export default function ApproveTable({
                                               }}
                                             />
                                           </MuiTooltip>
+                                          // {/* Show activity status using primereact's button */}
                                         ) : activity.actvityStatus ===
                                           "Started" ? (
                                           <MuiTooltip
                                             title="Started"
                                             placement="right"
-                                          >
+                                          >{/* Display  the status using tooltip*/}
+                                            {/* Show activity status using primereact's button */}
                                             <PrimeReactButton
                                               icon="pi pi-play"
                                               rounded
@@ -1038,6 +1065,9 @@ export default function ApproveTable({
                                           </MuiTooltip>
                                         ) : activity.actvityStatus ===
                                           "Review Started" ? (
+                                            // {/* Display  the status using tooltip*/}
+                                            // {/* Show activity status using primereact's button */}
+                                            
                                           <MuiTooltip
                                             title="Review Started"
                                             placement="right"
@@ -1060,6 +1090,9 @@ export default function ApproveTable({
                                           </MuiTooltip>
                                         ) : activity.actvityStatus ===
                                           "Not Started" ? (
+                                            // {/* Display  the status using tooltip*/}
+                                            // {/* Show activity status using primereact's button */}
+                                            
                                           <MuiTooltip
                                             title="Not Started"
                                             placement="right"
@@ -1100,7 +1133,7 @@ export default function ApproveTable({
             
           </TableBody>
         </Table>
-        {/* Dialog for remarks entry */}
+        {/* Dialog to input remarks while approving or rejecting the job */}
         <RemarksDialog
           setOpen={setOpenDialog}
           open={openDialog}
@@ -1115,13 +1148,14 @@ export default function ApproveTable({
       <Dialog
         visible={showLogbook}
         onHide={() => {
-          setShowLogbook(false);
-          setLogbookdata({});
+          setShowLogbook(false);//set the state to show logbook to false
+          setLogbookdata({});//set the logbook data to empty object
         }}
         maximizable
         blockScroll
       >
         <div>
+          {/* Display the logbook data using custom component*/}
           <LViewWithProps
             jobId={logbookdata.jobID}
             activityId={logbookdata.activityID}
