@@ -754,6 +754,7 @@ const JobDetailForModal = ({
                   // invalid={validationForActivityDetails && row.approver === ""}
                   disabled={assetGroup === ""}
                    className="w-full"
+                   invalid={validationForJobDetailsForModal && approver === ""}
                   // style={{
                   //   // height: "30px",
                   //   width: isMobile ? "6rem" : "10rem",
