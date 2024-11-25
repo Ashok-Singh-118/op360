@@ -385,8 +385,8 @@ const JobPerformer = () => {
           const jobDetail = {
             jobname: jobname,
             jobid: jobid,
-            scheduledStartTime: getFormattedDateTime(scheduledStartTime),
-            scheduledEndTime: getFormattedDateTime(scheduledEndTime),
+            scheduledStartTime: getFormattedDateTime(scheduledStartTime),//modify the scheduled start time in given format
+            scheduledEndTime: getFormattedDateTime(scheduledEndTime),//modify the scheduled stop time in given format
             activityName: activityName,
             approver: activity.approver,
             activityId: activityId,
@@ -402,31 +402,31 @@ const JobPerformer = () => {
             activitystart:
               activityActualstart !== null
                 ? formatDatetime(activityActualstart)
-                : "-",
+                : "-",//modify the actual start in given format
             activityend:
               activityActualend !== null
                 ? formatDatetime(activityActualend)
-                : "-",
+                : "-",//modify the actual end in given format
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
-            expectedStartTimeForBuffer: expectedStartTime,
+            expectedStartTimeForBuffer: expectedStartTime,//start time for buffered activities
             durationToStart:
               expectedStartTime &&
               expectedStartTime?.getTime() > new Date().getTime()
                 ? Math.floor(
                     (expectedStartTime?.getTime() - new Date().getTime()) / 1000
                   )
-                : 0,
+                : 0,//countdown time to start an activity
           };
           //Add the current activity to allactivities
           allActivities = [...allActivities, jobDetail];
           setAllActivityDetails(allActivities);
 
-          const currentDate = new Date();
+          const currentDate = new Date();//get the current date
 
-          const scheduledStart = new Date(scheduledStartTime);
+          const scheduledStart = new Date(scheduledStartTime);//format date of scheduled start
 
           const twelveHoursAgo = new Date(
             currentDate.getTime() - 12 * 60 * 60 * 1000
