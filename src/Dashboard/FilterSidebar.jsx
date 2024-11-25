@@ -136,8 +136,8 @@ export default function Dashboard() {
 
   // Function to update table data based on the selected logbooks and assets
   const updateTableData = () => {
-    //console.log("Selected Logbooks: ", selectedLogbook); // Log the selected logbooks
-    //console.log("Selected Assets : ", selectedAsset); // Log the selected assets
+    console.log("Selected Logbooks: ", selectedLogbook); // Log the selected logbooks
+    console.log("Selected Assets : ", selectedAsset); // Log the selected assets
 
     let finalTaskData = {}; // Initialize the final task data object
     let finalAssetData = {}; // Initialize the final asset data object
