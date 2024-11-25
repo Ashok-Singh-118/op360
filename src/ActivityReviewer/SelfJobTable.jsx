@@ -406,7 +406,7 @@ export default function SelfJobTable({
                           <Typography>{row.remarks}</Typography>
                       </TableCell>
                       <TableCell align="center">
-                        
+                        {/* If the status of the activity is Sent for approval then write the button name as start review */}
                         {row.status.trim().toLowerCase() ===
                           "sent for approval" && (
                           <Button
@@ -421,6 +421,8 @@ export default function SelfJobTable({
                             </Typography>
                           </Button>
                         )}
+                        {/* If the status of the activity is review started then keep buttons for approve and reject */}
+                        
                         {row.status.trim().toLowerCase() ===
                           "review started" && (
                           <Box
@@ -461,7 +463,7 @@ export default function SelfJobTable({
               })}
             </TableBody>
           </Table>
-          {/* Component to input remarks while confirming update */}
+          {/*Custom Component to input remarks while confirming update */}
           <RemarksDialog
             setOpen={setOpenDialog}
             open={openDialog}

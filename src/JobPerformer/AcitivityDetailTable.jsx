@@ -564,9 +564,9 @@ export default function ActivityDetailTable({
 
   // Function to display confirmation dialog for stop button in groups
   const handleProceed = () => {
-    handleStartButtonClick(confirmationRow);
-    setOpenConfirmPopup(false);
-    setConfirmationRow(null);
+    handleStartButtonClick(confirmationRow);//Function called to start or stop the activity
+    setOpenConfirmPopup(false);//close the confirmation popup
+    setConfirmationRow(null);//set the confirmation row to null
   };
 
   return (
@@ -781,7 +781,7 @@ export default function ActivityDetailTable({
                                 color="info"
                                 label={row.activityName}
                                 onClick={() => {
-                                  handleLinkClick(row);
+                                  handleLinkClick(row);//function to show logbook
                                 }}
                               />
                             </Tooltip>
@@ -814,9 +814,11 @@ export default function ActivityDetailTable({
                       {/**table cell to show activity status, the color of the chip is changed based on status */}
                       <TableCell align="center">
                         {
+                          // table cell to display activity status
                           <Chip
                             label={row.activityStatus}
                             size="small"
+                            // change color based on activity status
                             color={
                               row.activityStatus.toLowerCase() === "started"
                                 ? "success"
@@ -847,7 +849,7 @@ export default function ActivityDetailTable({
                           </>
                         }
                       </TableCell>
-
+                        {/* Table cell to upload and down a file */}
                       <TableCell align="center">
                         {row.activityStatus === "Started" && (
                           <Tooltip
@@ -855,11 +857,13 @@ export default function ActivityDetailTable({
                               row.attachmentData ? "Change File" : "Upload File"
                             }
                             placement="top"
-                          >
+                          >{/*Change button label based on file existence*/}
+
                             <IconButton
                               component="label"
                               variant="contained"
                               color="info"
+                              // disable the upload button if a file is getting uploaded
                               disabled={uploadFileDisabled.some((row) => {
                                 if (
                                   row.activityId ===
@@ -870,6 +874,7 @@ export default function ActivityDetailTable({
                                 else return false;
                               })} //disable upload button for the given row
                             >
+                              {/* change the upload icons based on what is uploaded */}
                               {row.attachmentData ? (
                                 <SaveAsIcon color="secondary" />
                               ) : (
@@ -879,7 +884,7 @@ export default function ActivityDetailTable({
                                 type="file"
                                 style={{ display: "none" }}
                                 onChange={(e) => {
-                                  handleFileUpload(e, row);
+                                  handleFileUpload(e, row);//Function called to upload the file
                                 }}
                               />
                             </IconButton>
@@ -907,20 +912,22 @@ export default function ActivityDetailTable({
                       </TableCell>
                       <TableCell align="center">
                         {/* <Typography>{row.remarks}</Typography> */}
+                        {/* Display an eye icon which will show remarks ,if remarks is present */}
                         {row?.remarks?.length > 0 && (
                           <IconButton
                             onClick={(e) => {
                               setModalInfo({
                                 header: "Reviewer Remarks",
                                 content: row.remarks,
-                              });
-                              op.current.toggle(e);
+                              });//set the modal info with the current remarks
+                              op.current.toggle(e);//toggle the useRef variable to display the overlay panel
                             }}
                           >
                             <VisibilityIcon />
                           </IconButton>
                         )}
                       </TableCell>
+                        {/* Table cell to show buttons to start or stop the activity */}
                       <TableCell align="center">
                         <div>
                           {/* style={{display:'flex', flexDirection:'row'}}> */}
@@ -939,9 +946,9 @@ export default function ActivityDetailTable({
                                 row.activityStatus === "Started" &&
                                 row.performerType === "Group"
                               ) {
-                                setOpenConfirmPopup(true);
-                                setConfirmationRow(row);
-                              } else handleStartButtonClick(row);
+                                setOpenConfirmPopup(true);//display confirm popup for activities performed by group
+                                setConfirmationRow(row);//update the state which holds the row data
+                              } else handleStartButtonClick(row);//directly call the function to start/stop the activity
                             }}
                             disabled={
                               //disable those rows whose activities are already submitted to the reviewer
@@ -950,12 +957,12 @@ export default function ActivityDetailTable({
                                   row.activityId === isDisabledRow.activityId &&
                                   row.jobid === isDisabledRow.jobid
                               ) ||
-                              row.activityStatus === "Sent For Approval" ||
-                              row.activityStatus === "Review Started" ||
-                              row.activityStatus === "Completed" ||
+                              row.activityStatus === "Sent For Approval" ||//disable button if activity is sent for approval
+                              row.activityStatus === "Review Started" ||//disable button if activity is getting reviewed
+                              row.activityStatus === "Completed" ||//disable button if activity is approved
                               (row.expectedStartTimeForBuffer &&
                                 row.expectedStartTimeForBuffer?.getTime() >
-                                  new Date().getTime())
+                                  new Date().getTime())//disable button during buffer time
                             }
                           >
                             <>
@@ -1253,7 +1260,7 @@ export default function ActivityDetailTable({
                                   color="info"
                                   label={row.activityName}
                                   onClick={() => {
-                                    handleLinkClick(row);
+                                    handleLinkClick(row);//function to show logbook
                                   }}
                                 />
                               </Tooltip>
@@ -1269,14 +1276,15 @@ export default function ActivityDetailTable({
                             )}
                           </div>
                         </TableCell>
+                        {/* Table cell to show schedued start and end time */}
                         <TableCell align="center">
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                                {row.scheduledStartTime}
+                                {row.scheduledStart}
                               </p>
                               <p style={{ margin: 0, padding: 0 }}>
-                                {row.scheduledEndTime}
+                                {row.scheduledEnd}
                               </p>
                             </>
                           }
@@ -1284,9 +1292,12 @@ export default function ActivityDetailTable({
 
                         <TableCell align="center">
                           {
+                            // table cell to display activity status
                             <Chip
                               label={row.activityStatus}
                               size="small"
+                            //the color of the chip is changed based on activity status
+                            
                               color={
                                 row.activityStatus.toLowerCase() === "started"
                                   ? "success"
@@ -1316,7 +1327,7 @@ export default function ActivityDetailTable({
                             </>
                           }
                         </TableCell>
-
+                          {/* Table cell to upload and down a file */}
                         <TableCell align="center">
                           {/**Table cell to upload and download file for a given activity */}
                           {row.activityStatus === "Started" && (
@@ -1341,6 +1352,7 @@ export default function ActivityDetailTable({
                                   else return false;
                                 })}
                               >
+                                {/* change the upload icons based on what is uploaded */}
                                 {row.attachmentData ? (
                                   <SaveAsIcon color="secondary" />
                                 ) : (
@@ -1368,7 +1380,7 @@ export default function ActivityDetailTable({
                                     handleDownloadFileClick(
                                       row.attachmentData,
                                       row.actFile
-                                    )
+                                    )//Function called to download the file
                                   }
                                 >
                                   <CloudDownloadIcon color="success" />
@@ -1378,14 +1390,15 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {/* <Typography>{row.remarks}</Typography> */}
+                          {/* Display an eye icon which will show remarks ,if remarks is present */}
                           {row?.remarks?.length > 0 && (
                             <IconButton
                               onClick={(e) => {
                                 setModalInfo({
                                   header: "Reviewer Remarks",
                                   content: row.remarks,
-                                });
-                                op.current.toggle(e);
+                                });//set the modal info with the current remarks
+                                op.current.toggle(e);//toggle the useRef variable to display the overlay panel
                               }}
                             >
                               <VisibilityIcon />
@@ -1421,12 +1434,12 @@ export default function ActivityDetailTable({
                                       isDisabledRow.activityId &&
                                     row.jobid === isDisabledRow.jobid
                                 ) ||
-                                row.activityStatus === "Sent For Approval" ||
-                                row.activityStatus === "Review Started" ||
-                                row.activityStatus === "Completed" ||
+                                row.activityStatus === "Sent For Approval" ||//disable button if activity is sent for approval
+                                row.activityStatus === "Review Started" ||//disable button if activity is getting reviewed
+                                row.activityStatus === "Completed" ||//disable button if activity is approved
                                 (row.expectedStartTimeForBuffer &&
                                   row.expectedStartTimeForBuffer?.getTime() >
-                                    new Date().getTime())
+                                    new Date().getTime())//disable button during buffer time
                               }
                             >
                               <>
@@ -1441,13 +1454,16 @@ export default function ActivityDetailTable({
                                 )}
                               </>
                             </Button>
+                            {/* Disable a timer for buffer time of the activity */}
                             <CountDownTimer duration={row.durationToStart} />
                           </div>
                         </TableCell>
                       </TableRow>
                     )
                 )}
-                {/* Upcoming activities which are expected*/}
+                {/* Upcoming activities which are expected
+                this activities are only to inform the user about upcoming activities, not used for any other purpose*/}
+                
                 {expectedUpcomingActivities &&
                   expectedUpcomingActivities.length > 0 &&
                   expectedUpcomingActivities.map((row, index) => (
@@ -1718,7 +1734,7 @@ export default function ActivityDetailTable({
                                   color="info"
                                   label={row.activityName}
                                   onClick={() => {
-                                    handleLinkClick(row);
+                                    handleLinkClick(row);//function to show logbook
                                   }}
                                 />
                               </Tooltip>
@@ -1734,14 +1750,15 @@ export default function ActivityDetailTable({
                             )}
                           </div>
                         </TableCell>
+                        {/* Table cell to show scheduled start and end time */}
                         <TableCell align="center">
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                                {row.scheduledStartTime}
+                                {row.scheduledStart}
                               </p>
                               <p style={{ margin: 0, padding: 0 }}>
-                                {row.scheduledEndTime}
+                                {row.scheduledEnd}
                               </p>
                             </>
                           }
@@ -1783,7 +1800,7 @@ export default function ActivityDetailTable({
                             </>
                           }
                         </TableCell>
-
+                          {/* Table cell to upload and down a file */}
                         <TableCell align="center">
                           {row.activityStatus === "Started" && (
                             <Tooltip
@@ -1806,7 +1823,7 @@ export default function ActivityDetailTable({
                                     return true;
                                   else return false;
                                 })}
-                              >
+                              >{/* change the upload icons based on what is uploaded */}
                                 {row.attachmentData ? (
                                   <SaveAsIcon color="secondary" />
                                 ) : (
@@ -1817,7 +1834,7 @@ export default function ActivityDetailTable({
                                   style={{ display: "none" }}
                                   onChange={(e) => {
                                     handleFileUpload(e, row);
-                                  }}
+                                  }}//function called to upload file
                                 />
                               </IconButton>
                             </Tooltip>
@@ -1835,7 +1852,7 @@ export default function ActivityDetailTable({
                                     handleDownloadFileClick(
                                       row.attachmentData,
                                       row.actFile
-                                    )
+                                    )//function called to download file
                                   }
                                 >
                                   <CloudDownloadIcon color="success" />
@@ -1845,20 +1862,22 @@ export default function ActivityDetailTable({
                         </TableCell>
                         <TableCell align="center">
                           {/* <Typography>{row.remarks}</Typography> */}
+                          {/* Display an eye icon which will show remarks ,if remarks is present */}
                           {row?.remarks?.length > 0 && (
                             <IconButton
                               onClick={(e) => {
                                 setModalInfo({
                                   header: "Reviewer Remarks",
                                   content: row.remarks,
-                                });
-                                op.current.toggle(e);
+                                });//set the modal info with the current remarks
+                                op.current.toggle(e);//toggle the useRef variable to display the overlay panel
                               }}
                             >
                               <VisibilityIcon />
                             </IconButton>
                           )}
                         </TableCell>
+                        {/* Table cell to show the button which can start or stop the activity */}
                         <TableCell align="center">
                           <div
                           // style={{display:'flex', flexDirection:'row'}}
@@ -1870,15 +1889,15 @@ export default function ActivityDetailTable({
                                 row.activityStatus === "Started"
                                   ? "inherit"
                                   : "success"
-                              }
+                              }//change the color based on activity status
                               onClick={() => {
                                 if (
                                   row.activityStatus === "Started" &&
                                   row.performerType === "Group"
                                 ) {
-                                  setOpenConfirmPopup(true);
-                                  setConfirmationRow(row);
-                                } else handleStartButtonClick(row);
+                                  setOpenConfirmPopup(true);//display confirm popup for activities performed by group
+                                  setConfirmationRow(row);//update the state which holds the row data
+                                } else handleStartButtonClick(row);//directly call the function to start/stop the activity
                               }}
                               disabled={
                                 isDisabled.some(
@@ -1887,12 +1906,12 @@ export default function ActivityDetailTable({
                                       isDisabledRow.activityId &&
                                     row.jobid === isDisabledRow.jobid
                                 ) ||
-                                row.activityStatus === "Sent For Approval" ||
-                                row.activityStatus === "Review Started" ||
-                                row.activityStatus === "Completed" ||
+                                row.activityStatus === "Sent For Approval" ||//disable button if activity is sent for approval
+                                row.activityStatus === "Review Started" ||//disable button if activity is getting reviewed
+                                row.activityStatus === "Completed" ||//disable button if activity is approved
                                 (row.expectedStartTimeForBuffer &&
                                   row.expectedStartTimeForBuffer?.getTime() >
-                                    new Date().getTime())
+                                    new Date().getTime())//disable the button in the buffer duration
                               }
                             >
                               <>
@@ -1908,12 +1927,14 @@ export default function ActivityDetailTable({
                               </>
                             </Button>
                             <CountDownTimer duration={row.durationToStart} />
+                            {/* display the countdown for the buffer time */}
                           </div>
                         </TableCell>
                       </TableRow>
                     )
                 )}
-                {/* Upcoming activities which are expected*/}
+                {/* Upcoming activities which are expected
+                this activities are only to inform the user about upcoming activities, not used for any other purpose*/}
                 {expectedUpcomingActivities &&
                   expectedUpcomingActivities.length > 0 &&
                   expectedUpcomingActivities.map((row, index) => (
@@ -1933,7 +1954,7 @@ export default function ActivityDetailTable({
                           </Typography>
                         </Tooltip>
                       </TableCell>
-
+                      {/* table cell to showactivity name */}
                       <TableCell align="center">
                         <div style={{ display: "flex", flexDirection: "row" }}>
                           {/* activate the logbook only when the activity is started and logbook is not null */}
@@ -1958,6 +1979,7 @@ export default function ActivityDetailTable({
                           </Tooltip>
                         </div>
                       </TableCell>
+                      {/* Table cell to show scheduled start time and scheduled end time */}
                       <TableCell align="center">
                         {
                           <>
@@ -2092,6 +2114,7 @@ export default function ActivityDetailTable({
           "This particular activity was started by someone in the group. Are you sure you wish to stop this activity?"
         }
       />
+      {/* Overlay panel to show information to the user */}
       <OverlayPanel ref={op}>{modalInfo?.content}</OverlayPanel>
     </Box>
   );

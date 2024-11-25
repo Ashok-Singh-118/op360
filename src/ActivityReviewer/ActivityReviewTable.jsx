@@ -613,6 +613,7 @@ export default function ActivityReviewTable({
                                 justifyContent: "center",
                               }}
                             >
+                              {/* if the activity status is review started then activate the logbook, if there is an active logbook present */}
                               {activity.actvityStatus === "Review Started" &&
                               activity.logbook !== null &&
                               activity.logbook !== "" ? (
@@ -626,6 +627,7 @@ export default function ActivityReviewTable({
                               ) : (
                                 <Chip label={activity.activityName}></Chip>
                               )}
+                              {/* if the activity is enforced then display a badge */}
                               {activity.enforce === true && (
                                 <Tooltip title="Enforced" placement="right">
                                   <Badge color="warning" variant="dot"></Badge>
@@ -671,6 +673,7 @@ export default function ActivityReviewTable({
                                 )
                               }
                             >
+                              {/* Display the initial of the performer or group name in Avatar */}
                               <Avatar
                                 sx={{
                                   bgcolor:
@@ -781,6 +784,7 @@ export default function ActivityReviewTable({
                                   }}
                                 />
                               </MuiTooltip>
+                              //If the activity status is Sent For Approval display one type of icon in activity status
                             ) : activity.actvityStatus ===
                               "Sent For Approval" ? (
                               <MuiTooltip
@@ -821,6 +825,8 @@ export default function ActivityReviewTable({
                                   }}
                                 />
                               </MuiTooltip>
+                              //If the activity status is Review Started display one type of icon in activity status
+                           
                             ) : activity.actvityStatus === "Review Started" ? (
                               <MuiTooltip
                                 title="Review Started"
@@ -842,6 +848,8 @@ export default function ActivityReviewTable({
                                   }}
                                 />
                               </MuiTooltip>
+                              //If the activity status is Not Started display one type of icon in activity status
+                           
                             ) : activity.actvityStatus === "Not Started" ? (
                               <MuiTooltip title="Not Started" placement="right">
                                 <PrimeReactButton
@@ -866,6 +874,7 @@ export default function ActivityReviewTable({
                           </>
                         </TableCell>
                         <TableCell align="center">
+                          {/* If actiivity status is review started then show cloud download icon to download the file */}
                           {activity.actvityStatus === "Review Started" &&
                             activity.activityFileData !== null &&
                             activity.activityFileData !== undefined && (
@@ -964,7 +973,7 @@ export default function ActivityReviewTable({
               })}
             </TableBody>
           </Table>
-          {/* component to add remarks when an activity is to be updated */}
+          {/*Custom component to add remarks when an activity is to be updated */}
           <RemarksDialog
             setOpen={setOpenDialog}
             open={openDialog}
@@ -976,6 +985,7 @@ export default function ActivityReviewTable({
           />
         </TableContainer>
       </Panel>
+      {/* Panel to display information on hover or on click */}
       <OverlayPanel ref={op}>{modalInfo?.content}</OverlayPanel>
     </Box>
   );
