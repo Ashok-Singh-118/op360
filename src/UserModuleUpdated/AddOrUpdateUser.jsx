@@ -2025,6 +2025,7 @@ export default function AddOrUpdateUser() {
                         </Grid>
                         <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                           <div id="group-table">
+                            {/* {"hello"+globalFilter} */}
                             <DataTable
                               paginator
                               rows={6}
@@ -2033,7 +2034,7 @@ export default function AddOrUpdateUser() {
                               showGridlines={isMobile ? true : false}
                               className="UserInfoTableStyle dataTableStyle HeaderColor"
                               value={allGroupMap}
-                              removableSort
+                              // removableSort
                               header={header}
                               globalFilter={globalFilter}
                               onRowClick={(e) => {
@@ -2061,7 +2062,7 @@ export default function AddOrUpdateUser() {
                                 <Column selectionMode="multiple"></Column>
                               )}
                               <Column
-                                //field="groupID"
+                                field="groupID"
                                 header="Group Id"
                                 sortable
                                 body={(rowData) => (
@@ -2069,7 +2070,7 @@ export default function AddOrUpdateUser() {
                                 )}
                               ></Column>
                               <Column
-                                //field="groupName"
+                                field="groupName"
                                 header="Group Name"
                                 body={(rowData) => (
                                   <Chip label={rowData.groupName} />
