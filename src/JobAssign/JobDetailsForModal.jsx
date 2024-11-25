@@ -944,6 +944,7 @@ const JobDetailForModal = ({
     // }}
 
     valueTemplate={(option) => (
+option ?
       <span
         style={{
           color:
@@ -956,10 +957,10 @@ const JobDetailForModal = ({
         }}
       >
         {option}
-      </span>
+      </span> :<div>Select a Priority</div>
     )}
     className="w-full"
-    optionLabel="label"
+   
     itemTemplate={(option) => (
       <span
         style={{
