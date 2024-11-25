@@ -4,6 +4,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"; // Icon for sho
 
 // Importing Material-UI components
 import {
+  Avatar,
   Badge, // For showing a small count on a component
   Chip, // For displaying a small piece of information
   Container, // For layout purposes
@@ -91,6 +92,20 @@ const AssetMasterTest = () => {
     }
   };
 
+    // Function to get initials from an email address
+    const getInitials = (email) => {
+      if (!email) {
+        // Check if email is not provided
+        return "NA"; // Return 'NA' if no email
+      }
+      const namePart = email?.split("@")[0]; // Get the part of email before '@'
+      const nameParts = namePart?.split("."); // Split the name part by '.'
+      const initials = nameParts
+        .map((part) => part.charAt(0).toUpperCase()) // Get the first character of each part and convert to uppercase
+        .join(""); // Join the initials together
+      return initials; // Return the initials
+    };
+
   // Function to render the header of the DataTable
   const renderHeader = () => {
     return (
@@ -158,7 +173,7 @@ const AssetMasterTest = () => {
           setAssetGroupName(rowData.groupName); // Set the selected asset group name
           setShowCreation(true); // Show the asset creation dialog
         }}
-        label={rowData.groupId} // Display the group ID as the label of the Chip
+        label={rowData.groupName} // Display the group ID as the label of the Chip
       />
     );
   };
@@ -239,7 +254,7 @@ const AssetMasterTest = () => {
         <Container maxWidth="lg">
           {" "}
           {/* Main container for the data table */}
-          <div >
+          <div>
             <DataTable
               removableSort // Allow sorting to be removed
               stripedRows // Apply striped row styles
@@ -262,7 +277,7 @@ const AssetMasterTest = () => {
                 <Chip
                   icon={<InfoOutlinedIcon />} // Icon for the Chip
                   size="small" // Set Chip size
-                  label="Click on Group ID to View/Modify Asset" // Tooltip text
+                  label="Click on Group Name to View/Modify Asset" // Tooltip text
                 />
               }
               className="UserInfoTableStyle dataTableStyle HeaderColor" // CSS classes for styling
@@ -271,14 +286,14 @@ const AssetMasterTest = () => {
               rows={10} // Number of rows to display
             >
               {/* Column definitions for the DataTable */}
-              <Column
+              {/* <Column
                 field="groupName" // Data field for this column
                 header="Group Name" // Column header text
                 sortable // Enable sorting for this column
-              />
+              /> */}
               <Column
-                field="groupId" // Data field for this column
-                header="Group ID" // Column header text
+                field="groupName" // Data field for this column
+                header="Group Name" // Column header text
                 body={groupIdTemplate} // Custom body rendering using groupIdTemplate
                 sortable // Enable sorting for this column
               />
@@ -286,6 +301,35 @@ const AssetMasterTest = () => {
                 field="createdBy" // Data field for this column
                 header="Created By" // Column header text
                 sortable // Enable sorting for this column
+                body={(rowData) => (
+                  <>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyItems: "center",
+                        padding: "0.2rem",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        columnGap: "0.5rem",
+                      }}
+                    >
+                      {/* <Avatar
+                        style={{
+                          backgroundColor: "#78909c",
+                          color: "#ffffff",
+                          width: 30,
+                          height: 30,
+                          fontSize: "1rem",
+                        }}
+                        shape="circle" 
+                      >
+                        
+                        {getInitials(rowData.createdBy)}
+                      </Avatar> */}
+                      {rowData.createdBy}
+                    </div>
+                  </>
+                )}
               />
               <Column
                 field="createdOn" // Data field for this column

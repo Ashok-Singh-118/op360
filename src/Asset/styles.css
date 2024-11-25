@@ -23,11 +23,25 @@
   }
   
   .treeViewContainer {
-    margin-top: 10px !important;
+    margin:0.7rem;
     
     
   }
-  
+  .noShadow{
+    box-shadow: none !important;
+  }
+  .LableCard {
+    background-color: #eceff1;
+    padding: 0.5em;
+    text-align: right;
+    vertical-align: middle;
+}
+.LableCardRightSide{
+  padding: 0.5em;
+}
+.CarddGap{
+  margin-bottom: 0.5rem;
+}
   .treeView {
     margin-top: 10px;
     border-radius: 12px; /* Adjust the border-radius to make it more "puffy" */
