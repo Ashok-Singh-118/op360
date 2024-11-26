@@ -1,44 +1,62 @@
-import dayGridPlugin from "@fullcalendar/daygrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import listPlugin from "@fullcalendar/list";
-import FullCalendar from "@fullcalendar/react";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import InfoIcon from "@mui/icons-material/Info";
-import TableChartIcon from "@mui/icons-material/TableChart";
-import ViewComfyIcon from "@mui/icons-material/ViewComfy";
-import { TabContext, TabList, TabPanel } from "@mui/lab";
+// Importing necessary plugins for FullCalendar functionality
+import dayGridPlugin from "@fullcalendar/daygrid"; // Plugin for day grid view
+import interactionPlugin from "@fullcalendar/interaction"; // Plugin for interaction features (drag, drop)
+import listPlugin from "@fullcalendar/list"; // Plugin for list view
+import FullCalendar from "@fullcalendar/react"; // Main FullCalendar component
+import timeGridPlugin from "@fullcalendar/timegrid"; // Plugin for time grid view
+
+// Importing Material UI icons for UI elements
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth"; // Icon for calendar month
+import InfoIcon from "@mui/icons-material/Info"; // Icon for information
+import TableChartIcon from "@mui/icons-material/TableChart"; // Icon for table chart
+import ViewComfyIcon from "@mui/icons-material/ViewComfy"; // Icon for comfy view
+
+// Importing components from Material UI for layout and styling
+import { TabContext, TabList, TabPanel } from "@mui/lab"; // Tab components for navigation
+
+// Importing various Material UI components
 import {
-  Badge,
-  Box,
-  Chip,
-  Container,
-  Fab,
-  Grid,
-  IconButton,
-  Paper,
-  Tab,
-  Tooltip,
-  Typography,
-  styled,
-  tooltipClasses,
+  Badge, // Component for displaying badges
+  Box, // Component for layout
+  Chip, // Component for displaying chips
+  Container, // Component for a fixed-width container
+  Fab, // Floating action button
+  Grid, // Component for grid layout
+  IconButton, // Button component with an icon
+  Paper, // Component for paper-like surfaces
+  Tab, // Tab component
+  Tooltip, // Component for tooltips
+  Typography, // Component for text
+  styled, // Utility for styled components
+  tooltipClasses, // Classes for tooltip styling
 } from "@mui/material";
+
+// Importing OverlayPanel from PrimeReact for overlay functionality
 import { OverlayPanel } from "primereact/overlaypanel";
-import React, { useEffect, useRef, useState } from "react";
+
+// Importing React and hooks for component functionality
+import React, { useEffect, useRef, useState } from "react"; // React and hooks for state and lifecycle management
+
+// Importing hooks from react-router-dom for navigation and location management
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
-import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
-import { formatDatetime } from "../JobAssign/helper";
-import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi";
-import { getCurrentUser } from "../UserModuleUpdated/helper";
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
-import AcitivityDetailTable from "./AcitivityDetailTable";
+
+// Importing API functions for fetching data related to user and jobs
+import { fetchAllotedPagesByUserId } from "../CommonAPI"; // Function to fetch allotted pages for a user
+import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI"; // Function to get all jobs by tenant
+import { formatDatetime } from "../JobAssign/helper"; // Helper function to format datetime
+import { getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi"; // Function to get user details by ID
+import { getCurrentUser } from "../UserModuleUpdated/helper"; // Function to get current user information
+import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Functions for token management
+
+// Importing custom components for displaying activity details and stats
+import AcitivityDetailTable from "./AcitivityDetailTable"; // Component for displaying activity details in a table
 import {
-  fetchJobs,
-  getPerformerStats,
-  updateEnforcedActivitiesDetails,
-} from "./JobPerformerAPI";
-import Stats from "./Stats";
+  fetchJobs, // Function to fetch jobs
+  getPerformerStats, // Function to get performer statistics
+  updateEnforcedActivitiesDetails, // Function to update enforced activities details
+} from "./JobPerformerAPI"; // API functions for job performer related actions
+
+import Stats from "./Stats"; // Component for displaying statistics
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -385,8 +403,8 @@ const JobPerformer = () => {
           const jobDetail = {
             jobname: jobname,
             jobid: jobid,
-            scheduledStartTime: getFormattedDateTime(scheduledStartTime),//modify the scheduled start time in given format
-            scheduledEndTime: getFormattedDateTime(scheduledEndTime),//modify the scheduled stop time in given format
+            scheduledStartTime: getFormattedDateTime(scheduledStartTime), //modify the scheduled start time in given format
+            scheduledEndTime: getFormattedDateTime(scheduledEndTime), //modify the scheduled stop time in given format
             activityName: activityName,
             approver: activity.approver,
             activityId: activityId,
@@ -402,31 +420,31 @@ const JobPerformer = () => {
             activitystart:
               activityActualstart !== null
                 ? formatDatetime(activityActualstart)
-                : "-",//modify the actual start in given format
+                : "-", //modify the actual start in given format
             activityend:
               activityActualend !== null
                 ? formatDatetime(activityActualend)
-                : "-",//modify the actual end in given format
+                : "-", //modify the actual end in given format
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
-            expectedStartTimeForBuffer: expectedStartTime,//start time for buffered activities
+            expectedStartTimeForBuffer: expectedStartTime, //start time for buffered activities
             durationToStart:
               expectedStartTime &&
               expectedStartTime?.getTime() > new Date().getTime()
                 ? Math.floor(
                     (expectedStartTime?.getTime() - new Date().getTime()) / 1000
                   )
-                : 0,//countdown time to start an activity
+                : 0, //countdown time to start an activity
           };
           //Add the current activity to allactivities
           allActivities = [...allActivities, jobDetail];
           setAllActivityDetails(allActivities);
 
-          const currentDate = new Date();//get the current date
+          const currentDate = new Date(); //get the current date
 
-          const scheduledStart = new Date(scheduledStartTime);//format date of scheduled start
+          const scheduledStart = new Date(scheduledStartTime); //format date of scheduled start
 
           const twelveHoursAgo = new Date(
             currentDate.getTime() - 12 * 60 * 60 * 1000
@@ -477,19 +495,19 @@ const JobPerformer = () => {
                 activityname: activityName,
                 date: getFormattedDate(
                   activity.scheduledActivityStartTime
-                ).toString(),//format the starttime to display in the calendar
+                ).toString(), //format the starttime to display in the calendar
               },
               date: getFormattedDate(
                 activity.scheduledActivityStartTime
-              ).toString(),//format the stop time to display in the calendar
+              ).toString(), //format the stop time to display in the calendar
               //color of the calendar event
               color:
                 activityStatus === "Not Started"
                   ? "blue"
-                  : 
-                    activityStatus === "Sent For Approval"
+                  : activityStatus === "Sent For Approval"
                   ? "orange"
-                  :activityStatus === "Started" || activityStatus === "Completed"
+                  : activityStatus === "Started" ||
+                    activityStatus === "Completed"
                   ? "green"
                   : activityStatus === "Review Started"
                   ? "orange"
@@ -500,7 +518,8 @@ const JobPerformer = () => {
       });
       let expectedActs = [];
       /*For upcoming jobs whose previous jobs are sent for approval */
-      allJobDetailsTenant.map((currentJob) => {//Iterate through all jobs for the given tenant
+      allJobDetailsTenant.map((currentJob) => {
+        //Iterate through all jobs for the given tenant
         currentJob?.task?.activityList?.map((currentActivity, index) => {
           if (
             currentActivity?.sequence > 1 &&
@@ -508,7 +527,7 @@ const JobPerformer = () => {
               loggedInUser.toLowerCase() &&
             currentJob?.task?.activityList[index - 1]?.actvityStatus ===
               "Sent For Approval" &&
-            currentActivity?.actvityStatus === "Not Started"//check whether the activity status of the previous activity in the sequence is not started
+            currentActivity?.actvityStatus === "Not Started" //check whether the activity status of the previous activity in the sequence is not started
             //also check whether the current activity is not started then push the job details in the expectedActs array
           ) {
             expectedActs.push({
@@ -603,6 +622,7 @@ const JobPerformer = () => {
                       justifyContent: "space-between",
                     }}
                   >
+                    {/* Chip to show the selected date */}
                     {!showCalendar && (
                       <Chip label={<>Jobs To Perform {selectedDate}</>} />
                     )}
@@ -612,6 +632,7 @@ const JobPerformer = () => {
                       sx={{ display: "flex", flexDirection: "column" }}
                     >
                       <Tooltip title="Calendar View On/Off" placement="top">
+                        {/* Toggle button to switch between calendar view and tabular view */}
                         <IconButton
                           color="primary"
                           onClick={() => {
@@ -642,7 +663,7 @@ const JobPerformer = () => {
                     >
                       View Stats
                     </Button> */}
-
+                    {/* Button to show stats  */}
                     <Fab
                       size="medium"
                       color="primary"
@@ -685,6 +706,7 @@ const JobPerformer = () => {
                         <FullCalendar
                           themeSystem="bootstrap5"
                           eventBackgroundColor="red"
+                          // Show jobname as event title and activity name in tooltip
                           eventContent={(inf) => (
                             <Tooltip
                               title={inf.event.extendedProps.activityname}
@@ -694,27 +716,28 @@ const JobPerformer = () => {
                           )}
                           height="68vh"
                           plugins={[
-                            dayGridPlugin,
-                            timeGridPlugin,
-                            interactionPlugin,
-                            listPlugin,
+                            dayGridPlugin, // For month view
+                            timeGridPlugin, // For week/day views
+                            interactionPlugin, // For user interaction capabilities (selecting, dragging)
+                            listPlugin, // For list view of events
                           ]}
+                          // Define the toolbar layout and buttons for navigation and view selection
                           headerToolbar={{
-                            left: "prev,next today",
-                            center: "title",
+                            left: "prev,next today", // Navigation buttons
+                            center: "title", // Center title of the current view
                             right:
-                              "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
+                              "dayGridMonth,timeGridWeek,timeGridDay,listMonth", // View selection buttons
                           }}
-                          initialView="dayGridMonth"
-                          selectMirror={true}
-                          dayMaxEvents={true}
+                          initialView="dayGridMonth" // Set the initial view to month view
+                          selectMirror={true} // Enable mirror selection for better user experience
+                          dayMaxEvents={true} // Allow the display of "more" when there are too many events in a day
                           eventClick={(event) =>
                             handleCalendarEventClick(event)
-                          }
+                          } //Function called on calendar event click
                           // eventsSet={(events) => setCurrentEvents(events)}
                           //initialEvents={calenderData}
-                          events={calenderData}
-                          dateClick={handleDateClick}
+                          events={calenderData} //show the events by using the state calendardata
+                          dateClick={handleDateClick} //function called on dateclick
                         />
                       </Box>
                     ) : (
@@ -776,7 +799,7 @@ const JobPerformer = () => {
                                                 }}
                                                 onMouseEnter={(e) => {
                                                   //display the definition of current activity on click
-                                                  e.stopPropagation();
+                                                  e.stopPropagation(); //Prevents the click event from propagating to the parent
                                                   op.current.toggle(e);
                                                   setCustomDialogHeader(
                                                     "Enforced Activity"
@@ -788,7 +811,9 @@ const JobPerformer = () => {
                                                     true
                                                   );
                                                 }}
-                                                onMouseLeave={(e)=>op.current.toggle(e)}
+                                                onMouseLeave={(e) =>
+                                                  op.current.toggle(e)
+                                                }
                                               >
                                                 <InfoIcon />
                                               </IconButton>{" "}
@@ -842,7 +867,9 @@ const JobPerformer = () => {
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
-                                            onMouseLeave={(e)=>op.current.toggle(e)}
+                                            onMouseLeave={(e) =>
+                                              op.current.toggle(e)
+                                            }
                                           >
                                             <InfoIcon />
                                           </IconButton>
@@ -895,7 +922,9 @@ const JobPerformer = () => {
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
-                                            onMouseLeave={(e)=>op.current.toggle(e)}
+                                            onMouseLeave={(e) =>
+                                              op.current.toggle(e)
+                                            }
                                           >
                                             <InfoIcon />
                                           </IconButton>
@@ -947,8 +976,9 @@ const JobPerformer = () => {
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
-                                            
-                                            onMouseLeave={(e)=>op.current.toggle(e)}
+                                            onMouseLeave={(e) =>
+                                              op.current.toggle(e)
+                                            }
                                           >
                                             <InfoIcon />
                                           </IconButton>
@@ -1001,7 +1031,9 @@ const JobPerformer = () => {
                                                 );
                                                 setCustomDialogVisibility(true);
                                               }}
-                                              onMouseLeave={(e)=>op.current.toggle(e)}
+                                              onMouseLeave={(e) =>
+                                                op.current.toggle(e)
+                                              }
                                             >
                                               <InfoIcon />
                                             </IconButton>
