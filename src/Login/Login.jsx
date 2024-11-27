@@ -156,7 +156,7 @@ function Login() {
   const validateLoginInput = (username, password) => {
     if (!username || !password) {
       handleClick();
-      setSnackbarText("User ID and password are required.");
+      setSnackbarText("Email and password are required.");
       setsnackbarSeverity("error");
       return false;
     }
@@ -208,9 +208,7 @@ function Login() {
   // Method to handle login error
   const handleLoginError = () => {
     handleClick();
-    setSnackbarText(
-      "Failed to login. Check User ID and password and Tenant ID"
-    );
+    setSnackbarText("Failed to login. Check Email and password and Tenant ID");
     setsnackbarSeverity("error");
   };
 
@@ -370,21 +368,27 @@ function Login() {
 
       const userWiseTenants = await userWiseTenant(username);
 
-      if (userWiseTenants.length === 0) {
-        setTenantDialogOpen(true);
-        setMultipleTenants([]);
-        handleClick();
-        setSnackbarText(`No Tenant found for Email : ${username}`);
-        setsnackbarSeverity("error");
-        return;
-      } else {
-        setMultipleTenants(userWiseTenants);
-        setTenantDialogOpen(true);
-      }
+      if (userWiseTenants) {
+        if (userWiseTenants.length === 0) {
+          setTenantDialogOpen(true);
+          setMultipleTenants([]);
+          handleClick();
+          setSnackbarText(`No Tenant found for Email : ${username}`);
+          setsnackbarSeverity("error");
+          return;
+        } else {
+          setMultipleTenants(userWiseTenants);
+          setTenantDialogOpen(true);
+        }
 
-      if (savedTenant) {
-        setTenantDialogOpen(false);
-        return;
+        if (savedTenant) {
+          setTenantDialogOpen(false);
+          return;
+        }
+      } else {
+        handleClick();
+        setSnackbarText(`No Tenant found for the Email : ${username}`);
+        setsnackbarSeverity("error");
       }
     }, 600), // Adjust debounce delay as needed
     []
