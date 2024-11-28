@@ -16,7 +16,8 @@ import { TabContext, TabList, TabPanel } from "@mui/lab"; // Tab components for 
 
 // Importing various Material UI components
 import {
-  Badge, // Component for displaying badges
+  AppBar,
+  Badge, BottomNavigation, BottomNavigationAction, // Component for displaying badges
   Box, // Component for layout
   Chip, // Component for displaying chips
   Container, // Component for a fixed-width container
@@ -28,7 +29,9 @@ import {
   Tooltip, // Component for tooltips
   Typography, // Component for text
   styled, // Utility for styled components
-  tooltipClasses, // Classes for tooltip styling
+  tooltipClasses,
+  useMediaQuery,
+  useTheme, // Classes for tooltip styling
 } from "@mui/material";
 
 // Importing OverlayPanel from PrimeReact for overlay functionality
@@ -128,7 +131,10 @@ const JobPerformer = () => {
   const [upcomingDetails, setUpcomingDetails] = useState(null); //activities which will begin in near future
   const [allJobsForTenant, setAllJobsForTenant] = useState(null);
   // const tenantid=localStorage.getItem("tenantId")
-
+  const [valueBottomNavigation,setBottomNavigation]=useState(0);
+  const theme = useTheme();
+  // Checking if the screen size is mobile based on theme breakpoints
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   /**
    *
    * Function called when a date is clicked or on interval call
@@ -611,51 +617,52 @@ const JobPerformer = () => {
       {/* Grid to wrap the calendar and tab */}
       <Grid container>
         <Grid item xs={12}>
-          <Container maxWidth="lg">
-            <Grid container spacing={1} mt={3}>
+          <Container maxWidth="lg" sx={{ padding: isMobile ? 0 : "" }}>
+            <Grid container spacing={1} mt={isMobile ? 1 : 3}>
               <Grid item xs={12}>
-                <PaddedPaper elevation={3}>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    {/* Chip to show the selected date */}
-                    {!showCalendar && (
-                      <Chip label={<>Jobs To Perform {selectedDate}</>} />
-                    )}
-                    {showCalendar && <Chip label="Calendar View" />}
+                {!isMobile && (
+                  <PaddedPaper elevation={3}>
                     <Box
-                      className="tooltipbox"
-                      sx={{ display: "flex", flexDirection: "column" }}
+                      sx={{
+                        display: "flex",
+                        flexDirection: "row",
+                        justifyContent: "space-between",
+                      }}
                     >
-                      <Tooltip title="Calendar View On/Off" placement="top">
-                        {/* Toggle button to switch between calendar view and tabular view */}
-                        <IconButton
-                          color="primary"
-                          onClick={() => {
-                            const newValue = !showCalendar;
-                            setshowCalendar(newValue);
-                            if (newValue === true) {
-                              setDateBasedRows([]);
-                              setSelectedDate(null);
-                            }
-                          }}
-                          aria-label="toggle calendar/table view"
-                        >
-                          {showCalendar ? (
-                            <TableChartIcon />
-                          ) : (
-                            <CalendarMonthIcon />
-                          )}
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
-                    {/* {showCalendar && (
+                      {/* Chip to show the selected date */}
+                      {!showCalendar && (
+                        <Chip label={<>Jobs To Perform {selectedDate}</>} />
+                      )}
+                      {showCalendar && <Chip label="Calendar View" />}
+                      <Box
+                        className="tooltipbox"
+                        sx={{ display: "flex", flexDirection: "column" }}
+                      >
+                        <Tooltip title="Calendar View On/Off" placement="top">
+                          {/* Toggle button to switch between calendar view and tabular view */}
+                          <IconButton
+                            color="primary"
+                            onClick={() => {
+                              const newValue = !showCalendar;
+                              setshowCalendar(newValue);
+                              if (newValue === true) {
+                                setDateBasedRows([]);
+                                setSelectedDate(null);
+                              }
+                            }}
+                            aria-label="toggle calendar/table view"
+                          >
+                            {showCalendar ? (
+                              <TableChartIcon />
+                            ) : (
+                              <CalendarMonthIcon />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                      {/* {showCalendar && (
                       <> */}
-                    {/* <Button
+                      {/* <Button
                       component="label"
                       variant="contained"
                       color="warning"
@@ -663,36 +670,73 @@ const JobPerformer = () => {
                     >
                       View Stats
                     </Button> */}
-                    {/* Button to show stats  */}
-                    <Fab
-                      size="medium"
-                      color="primary"
-                      variant="extended"
-                      sx={{
-                        position: "fixed",
-                        right: "3%",
-                        bottom: "8%",
-                      }}
-                      onClick={() => {
-                        setStatsModal(true);
-                      }}
-                    >
-                      <ViewComfyIcon sx={{ mr: 1 }} />
-                      View Stats
-                    </Fab>
+                      {/* Button to show stats  */}
 
-                    {/* <Button
-                      component="label"
-                      variant="contained"
-                      color="secondary"
-                      onClick={() => setShowLast10Jobs(true)}
-                    >
-                      View Jobs
-                    </Button> */}
-                    {/* </>
+                      {/* </>
                     )} */}
-                  </Box>
-                </PaddedPaper>
+                    </Box>
+                  </PaddedPaper>
+                )}
+                {!isMobile && (
+                  <Fab
+                    size="medium"
+                    color="primary"
+                    variant="extended"
+                    sx={{
+                      position: "fixed",
+                      right: "3%",
+                      bottom: "8%",
+                    }}
+                    onClick={() => {
+                      setStatsModal(true);
+                    }}
+                  >
+                    <ViewComfyIcon sx={{ mr: 1 }} />
+                    View Stats
+                  </Fab>
+                )}
+                {isMobile && ( // Check if on mobile device
+                  <AppBar
+                    position="fixed" // Fix position at the bottom
+                    color="primary" // Set color of the AppBar
+                    sx={{ top: "auto", bottom: 0 }} // Position at the bottom
+                  >
+                    <BottomNavigation
+                      showLabels
+                      value={valueBottomNavigation}
+                      onChange={(event, newValue) => {
+                        setBottomNavigation(newValue);
+                      }}
+                    >
+                      <BottomNavigationAction
+                        label={showCalendar ? "Calendar" : "Tabular"}
+                        icon={
+                          showCalendar ? (
+                            <CalendarMonthIcon />
+                          ) : (
+                            <TableChartIcon />
+                          )
+                        }
+                        onClick={() => {
+                          const newValue = !showCalendar;
+                          setshowCalendar(newValue);
+                          if (newValue === true) {
+                            setDateBasedRows([]);
+                            setSelectedDate(null);
+                          }
+                        }}
+                      />
+
+                      <BottomNavigationAction
+                        label="View Stats" // Label for the button
+                        icon={<ViewComfyIcon size="small" />} // Icon for the button
+                        onClick={() => {
+                          setStatsModal(true);
+                        }}
+                      />
+                    </BottomNavigation>
+                  </AppBar>
+                )}
               </Grid>
               <Grid item xs={12}>
                 <PaddedPaper
@@ -747,7 +791,7 @@ const JobPerformer = () => {
                         selectedDate === null ||
                         selectedDate === undefined ? (
                           <Box>
-                            <TabContext value={tabvalue}>
+                            <TabContext value={tabvalue} >
                               <Box
                                 sx={{ borderBottom: 1, borderColor: "divider" }}
                               >
@@ -758,6 +802,7 @@ const JobPerformer = () => {
                                   variant="scrollable"
                                   scrollButtons="auto"
                                   aria-label="scrollable auto tabs example"
+                                  
                                 >
                                   {/* tab to show enforced activities */}
                                   {enforcedActivityDetails.length > 0 && (
