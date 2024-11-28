@@ -354,7 +354,9 @@ export default function AddOrUpdateUser() {
       !userDetails.group ||
       userDetails.group.length === 0 ||
       userDetails.department.length === 0 ||
-      !validateEmail(userDetails.userID)
+      !validateEmail(userDetails.userID) ||
+      (
+        userDetails?.department?.deptID?.length === 0)
     ) {
       return false;
     }
@@ -409,7 +411,7 @@ export default function AddOrUpdateUser() {
 
     const validTab1 = checkTabVablidationsforFirstTab(); //* checking validations for the first tab
     // console.log("Tab 1 was valid ? ", validTab1);
-    // console.log("Current User Details : ", userDetails);
+    console.log("Current User Details : ", userDetails);
 
     // the user has assigned some pages to the user but not selected the homepage in that case an alert will be shown
     if (

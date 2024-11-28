@@ -3,7 +3,7 @@ import UserDetails from "./UserDetails"; // Importing UserDetails component
 //import PasswordChangeForm from "./PasswordChange" // (Commented out) Potential import for password change form
 import { Button } from "primereact/button"; // Importing Button component from PrimeReact
 
-import { Box, Card, Container, Tab, Tabs, useMediaQuery, useTheme } from "@mui/material"; // Importing various MUI components like Box, Card, Container, Tab, and Tabs
+import { Box, Card, Chip, Container, Tab, Tabs, useMediaQuery, useTheme } from "@mui/material"; // Importing various MUI components like Box, Card, Container, Tab, and Tabs
 //icon
 import LockResetIcon from "@mui/icons-material/LockReset"; // Importing LockReset icon from MUI
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts"; // Importing ManageAccounts icon from MUI
@@ -20,6 +20,7 @@ import {
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing API functions for changing user password, checking old password, getting tenant ID, and fetching user details by user ID
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import { extendTokenExpiration } from "../helper/AuthService";
+import LoginIcon from '@mui/icons-material/Login';
 
 export default function UserProfile() {
   const [currentUser, setCurrentUser] = useState({}); // State to hold the current user's details, initialized as an empty object
@@ -269,6 +270,10 @@ export default function UserProfile() {
 
               {oldPswdVerified && (
                 <div>
+
+<div style={{display:"flex",justifyContent:"flex-end" ,paddingBottom:"1rem"}}>
+                  <Chip size="small" color="success"   sx={{ fontSize: '0.65rem' }} icon={<LoginIcon />}  label="You will be redirected to Login page after successful password change" />
+                  </div>
                   <div className="card flex justify-content-center" style={{flexDirection: "column",alignItems: "center"}}>
                     <Password
                       variant="filled"
@@ -301,7 +306,7 @@ export default function UserProfile() {
                     />
                     &nbsp;
                   </div>
-                  
+                     
                   <div className="card flex justify-content-center">
                     <Button
                       label="Submit"
@@ -323,8 +328,11 @@ export default function UserProfile() {
                       size="small"
                       onClick={handleReset}
                     />
+                    
                   </div>
+                 
                 </div>
+                
               )}
             </TabPanel>
           </TabContext>
