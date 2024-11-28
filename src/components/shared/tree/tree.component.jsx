@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TreeItem } from "@mui/x-tree-view/TreeItem";
+import { TreeItem, treeItemClasses } from "@mui/x-tree-view/TreeItem";
 import { TreeView } from "@mui/x-tree-view/TreeView";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -9,6 +9,17 @@ const CustomTreeView = ({ data, handleNodeClick, handleContextMenu }) => {
     if (node.children && node.children.length > 0) {
       return (
         <TreeItem
+          sx={{
+            [`& .${treeItemClasses.group}`]: {
+              borderLeft: "1px dashed rgba(0, 0, 0, 0.4)",
+            },
+            [`& .${treeItemClasses.iconContainer}`]: {
+              borderRadius: "50%",
+              padding: "0px 9.6px",
+              //borderLeft: "1px dashed rgba(0, 0, 0, 0.4)",
+              background: "rgba(25, 118, 210, 0.25)",
+            },
+          }}
           key={node.id}
           nodeId={node.id}
           label={node.assetName}
@@ -21,6 +32,17 @@ const CustomTreeView = ({ data, handleNodeClick, handleContextMenu }) => {
     } else {
       return (
         <TreeItem
+          sx={{
+            [`& .${treeItemClasses.group}`]: {
+              borderLeft: "1px dashed rgba(0, 0, 0, 0.4)",
+            },
+            [`& .${treeItemClasses.iconContainer}`]: {
+              borderRadius: "50%",
+              padding: "0px 9.6px",
+              //borderLeft: "1px dashed rgba(0, 0, 0, 0.4)",
+              background: "rgba(25, 118, 210, 0.25)",
+            },
+          }}
           key={node.id}
           nodeId={node.id}
           label={node.assetName}

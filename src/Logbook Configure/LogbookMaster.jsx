@@ -1,36 +1,66 @@
 import React, { useEffect, useState } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import { Container, Typography, Paper, Box, Tooltip, Fab } from "@mui/material";
+import { Container, Typography, Paper, Box, Tooltip, Fab, Avatar, LinearProgress } from "@mui/material";
 import { useMediaQuery } from "@mui/material";
 import { InputText } from "primereact/inputtext";
 import { InputSwitch } from "primereact/inputswitch";
 import { Button } from "primereact/button";
 import { getAllFormInfo } from "../Logbook/LogbookApi";
 import { SpeedDial } from "primereact/speeddial";
-
+import {Chip as MuiChip} from '@mui/material';
 import AddIcon from "@mui/icons-material/Add";
 import ConfigureLogbook from "./ConfigureLogbook";
+import { updateFormActiveStatus } from "./ConfigureLogbookAPI";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import { Tag } from "primereact/tag";
+import { Chip } from "primereact/chip";
+import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
+import { ProgressBar } from "primereact/progressbar";
 const LogbookMaster = () => {
   const [globalFilter, setGlobalFilter] = useState("");
   const isMobile = useMediaQuery("(max-width:600px)");
   const [showCreation, setShowCreation] = useState(false);
   const [allForms, setAllForms] = useState([]);
-
+  const [tableForm, setTableForm] = useState(null);
+  const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
+  const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
+  const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
+  const [loader, setLoader] = useState(false);
   useEffect(() => {
+    setLoader(true);
     getAllForms();
+    
   }, []);
 
   const getAllForms = async () => {
+    
     const allForms = await getAllFormInfo();
     if (allForms) {
       setAllForms(allForms);
+      
     }
+    setLoader(false);
+  };
+   // Function to get initials from an email address
+   const getInitials = (email) => {
+    if (!email) {
+      // Check if email is not provided
+      return "NA"; // Return 'NA' if no email
+    }
+    const namePart = email?.split("@")[0]; // Get the part of email before '@'
+    const nameParts = namePart?.split("."); // Split the name part by '.'
+    const initials = nameParts
+      .map((part) => part.charAt(0).toUpperCase()) // Get the first character of each part and convert to uppercase
+      .join(""); // Join the initials together
+    return initials; // Return the initials
   };
 
   // Render the "Status" column with colored labels
   const activeStatusBodyTemplate = (rowData) => (
-    <span
+    
+    <>
+    {/* <span
       style={{
         display: "inline-block",
         padding: "5px 10px",
@@ -40,39 +70,150 @@ const LogbookMaster = () => {
       }}
     >
       {rowData.isActiveForm ? "Active" : "Inactive"}
-    </span>
+    </span> */}
+    <Tag
+              rounded // Styling for rounded tag
+              style={{ fontWeight: "600", fontSize: "0.72rem" }} // Custom styles for tag
+              value={rowData.isActiveForm ? "Active" : "Inactive"} // Setting the tag value to the user status
+              severity={
+                //Conditional severity based on the task status
+                rowData.isActiveForm === true
+                  ? "success"
+                  : "danger"
+              }
+            ></Tag>
+            </>
+  );
+  const departmentBodyTemplate = (rowData) => (
+    <>
+      <Tooltip title={rowData.department} placement="top">
+        <MuiChip
+          sx={{
+            //fontSize: "0.72rem",
+            //marginRight: "0.1rem",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            maxWidth: "7rem",
+            backgroundColor: "#e5e7eb",
+            color: "#4b5563",
+          }}
+          size="small"
+          icon={
+            <PeopleAltIcon
+              sx={{
+                color: "#4b5563 !important",
+                fontSize: "0.9rem !important",
+              }}
+            />
+          }
+          //size="small"
+          label={rowData.department}
+        />
+      </Tooltip>
+    </>
+  );
+  const createInfoBodyTemplate = (rowData) => (
+     <div
+          style={{
+            display: "flex",
+             columnGap: "0.5rem",
+            alignItems: "center",
+             marginLeft: "1rem",
+             justifyContent:"center"
+          }}
+        >
+          <div>
+            <Tooltip placement="top" title={<>
+              <Typography>{rowData.userId}</Typography>
+            </>}>
+              
+                <Avatar
+                  sizes=""
+                  sx={{
+                    marginLeft: "auto",
+                    bgcolor: "#0097a7",
+                    fontSize: "0.95rem",
+                    width: 32,
+                    height: 32,
+                  }}
+                >
+                 
+                  {getInitials(rowData.createdUser)}
+                </Avatar>
+              
+            </Tooltip>
+          </div>
+          <div style={{ display: "grid", justifyItems: "start" }}>
+            <Typography sx={{ textAlign:"left",fontSize: "0.87rem",overflow:"hidden",textOverflow:"ellipsis",width:"10rem" }}>
+              {rowData.createdUser}
+            </Typography>
+            
+             <Typography sx={{ textAlign:"left",fontSize: "0.8rem",overflow:"hidden",textOverflow:"ellipsis",width:"10rem" }}>
+              {rowData.userId}
+            </Typography> 
+          </div>
+        </div>
   );
 
   // Render the "View" column with an eye icon
-  const viewBodyTemplate = () => (
+  const viewBodyTemplate = (rowData) => (
     <Button
-      icon="pi pi-eye"
+      icon="pi pi-pencil"
+      rounded text  
+      style={{background:"#e3f2fd"}}
       className="p-button-rounded p-button-info"
-      onClick={() => alert("View Logbook details")}
+      onClick={() => {
+        console.log("Form data : ", rowData);
+        setTableForm(rowData);
+        setShowCreation(true);
+      }}
     />
   );
 
   // Render the "Action" column with an InputSwitch
   const actionBodyTemplate = (rowData) => {
-    const handleToggle = (checked) => {
+    const handleToggle = async (checked) => {
       // If toggled to true, deactivate other versions of the same formName
+
       if (checked) {
-        setAllForms((prevData) =>
-          prevData.map((item) =>
-            item.formName === rowData.formName
-              ? { ...item, isActiveForm: item.formID === rowData.formID }
-              : item
-          )
-        );
+        const updateResponse = await updateFormActiveStatus(rowData, checked);
+        if (updateResponse?.status === 200) {
+          setAllForms((prevData) =>
+            prevData.map((item) =>
+              item.formName === rowData.formName
+                ? { ...item, isActiveForm: item.formID === rowData.formID }
+                : item
+            )
+          );
+          setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
+          setSnackbarText("Status Updated Successfully"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        } else {
+          setsnackbarSeverity("Error"); // Clear any previous snackbar severity (might need a value)
+          setSnackbarText("Database Error"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        }
       } else {
         // If toggled to false, simply update the current item
-        setAllForms((prevData) =>
-          prevData.map((item) =>
-            item.formID === rowData.formID
-              ? { ...item, isActiveForm: false }
-              : item
-          )
-        );
+        console.log("Checked in else : ", checked);
+        console.log("Rowdata in else : ", rowData);
+        const updateResponse = await updateFormActiveStatus(rowData, checked);
+        if (updateResponse?.status === 200) {
+          setAllForms((prevData) =>
+            prevData.map((item) =>
+              item.formID === rowData.formID
+                ? { ...item, isActiveForm: false }
+                : item
+            )
+          );
+          setsnackbarSeverity(); //reset to default snackbar severity (might need a value)
+          setSnackbarText("Status Updated Successfully"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        } else {
+          setsnackbarSeverity("error"); // reset to default snackbar severity (might need a value)
+          setSnackbarText("Database Error"); // Set success message for snackbar
+          setSnackbarOpen(true);
+        }
       }
     };
 
@@ -90,12 +231,11 @@ const LogbookMaster = () => {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        marginBottom: 2,
+        margin: "0rem 0.8rem",
       }}
     >
-      <Typography variant="h6" component="div">
-        Manage Logbooks
-      </Typography>
+      
+      <h4 className="mx-0 my-1">Manage Logbooks</h4>
       <span className="p-input-icon-left">
         <i className="pi pi-search" />
         <InputText
@@ -112,43 +252,86 @@ const LogbookMaster = () => {
     <>
       {!showCreation ? (
         <Container maxWidth="lg">
-          <Paper elevation={3} sx={{ padding: 2 }}>
+          <Paper elevation={2} >
             <DataTable
-              size="small"
+              //size="small"
+              className="UserInfoTableStyle HeaderColor dataTableStyle"
               value={allForms}
               paginator
               rows={10}
               removableSort
+              stripedRows
               globalFilter={globalFilter}
               header={header}
               responsiveLayout="scroll"
-              className="p-datatable-gridlines"
+              emptyMessage={
+                loader ? <>
+                <LinearProgress />
+                </> :"No Data Available"
+                
+              }
+              //className="p-datatable-gridlines"
             >
+            <Column
+                field="userId"
+                header="Created By"
+                headerStyle={{ textAlign: "center" }}
+                body={createInfoBodyTemplate}
+                bodyStyle={{
+                  minWidth: "12rem", // Set minimum width for the column
+                  //textAlign: "center",
+                //background:"red"
+                 
+                }}
+              ></Column>
               <Column
                 field="formID"
                 header="Form ID"
                 sortable
                 headerStyle={{ textAlign: "center" }}
+                bodyStyle={{
+                  minWidth: "5.8rem", // Set minimum width for the column
+                  textAlign: "center",
+                 
+                }}
               ></Column>
               <Column
                 field="formName"
                 header="Form Name"
                 sortable
+                headerStyle={{ textAlign: "center", Width: "10rem" }}
+                bodyStyle={{
+                  maxWidth: "10rem", // Set minimum width for the column
+                  textAlign: "center",
+                 
+                }}
+              ></Column>
+              <Column
+                field="versionNumber"
+                header="Version"
                 headerStyle={{ textAlign: "center" }}
+                bodyStyle={{
+                  minWidth: "5rem", // Set minimum width for the column
+                  textAlign: "center",
+                 
+                }}
+              ></Column>
+              <Column
+                field="department"
+                header="Department"
+                headerStyle={{ textAlign: "center" }}
+                body={departmentBodyTemplate}
               ></Column>
               <Column
                 field="documentId"
                 header="Document ID"
                 headerStyle={{ textAlign: "center" }}
               ></Column>
-              <Column
-                field="department"
-                header="Department"
-                headerStyle={{ textAlign: "center" }}
-              ></Column>
-              <Column
-                field="versionNumber"
-                header="Version"
+              
+              
+               <Column
+                field="formatID"
+                header="Format ID"
                 headerStyle={{ textAlign: "center" }}
               ></Column>
               <Column
@@ -157,23 +340,33 @@ const LogbookMaster = () => {
                 body={activeStatusBodyTemplate}
                 sortable
                 headerStyle={{ textAlign: "center" }}
+                bodyStyle={{
+                  minWidth: "5rem", // Set minimum width for the column
+                  textAlign: "center",
+                  
+                }}
               ></Column>
-              <Column
-                field="userId"
-                header="Created By"
-                headerStyle={{ textAlign: "center" }}
-              ></Column>
+              
               <Column
                 body={viewBodyTemplate}
                 header="View"
                 headerStyle={{ textAlign: "center" }}
-                bodyStyle={{ textAlign: "center" }}
+                bodyStyle={{
+                  minWidth: "5rem", // Set minimum width for the column
+                  textAlign: "center",
+                  
+                }}
               ></Column>
               <Column
                 body={actionBodyTemplate}
                 header="Action"
+                bodyStyle={{
+                  minWidth: "5rem", // Set minimum width for the column
+                  textAlign: "center",
+                  
+                }}
                 headerStyle={{ textAlign: "center" }}
-                bodyStyle={{ textAlign: "center" }}
+                //bodyStyle={{  }}
               ></Column>
             </DataTable>
           </Paper>
@@ -199,14 +392,18 @@ const LogbookMaster = () => {
               <AddIcon /> {/* Icon for the add button */}
             </Fab>
           </Tooltip>
+          <div>
+            <SnackbarComponent
+              openPopup={snackbarOpen} // State to control snackbar open/close
+              setOpenPopup={setSnackbarOpen} // Function to update snackbar state
+              dialogMessage={snackbarText} // Message to display in the snackbar
+              snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
+            />
+          </div>
         </Container>
       ) : (
         <div>
-          <ConfigureLogbook
-          //   assetGroupId={assetGroupId} // Pass asset group ID to AssetCreation
-          //   assetGroupName={assetGroupName} // Pass asset group name to AssetCreation
-          //   allAssetGroups={groups} // Pass all asset groups to AssetCreation
-          />
+          <ConfigureLogbook tableForm={tableForm} />
         </div>
       )}
     </>

@@ -4,6 +4,7 @@ import {
   Box,
   Chip,
   Collapse,
+  Divider,
   Grid,
   IconButton,
   Modal,
@@ -18,6 +19,8 @@ import {
   Tooltip,
   Typography,
   styled,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material"; // Import Material UI components
 import { green, orange, red } from "@mui/material/colors"; // Import color utilities from Material UI
 import React, { useEffect, useState } from "react"; // Import React and useEffect hook
@@ -39,6 +42,7 @@ const BoldTableCell = styled(TableCell)(({ theme }) => ({
   backgroundColor: "black", // Set background color to black
   color: "white", // Set text color to white
 }));
+
 
 // // Defining styles for various components using a styles object
 // const styles = {
@@ -98,6 +102,10 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
     }));
     return convertedArray; // Return the converted array
   };
+
+  const theme = useTheme();
+  // Checking if the screen size is mobile based on theme breakpoints
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   // Function to convert object to array for pie chart
   const convertPieChartToArray = (obj) => {
@@ -179,261 +187,316 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       aria-labelledby="stats-modal"
       aria-describedby="stats-modal-description"
       sx={{
-        marginLeft: "10%",
-        display: "flex",
+        marginLeft: isMobile?"5%":"10%",
+        display: isMobile?"":"flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        width: "80%",
+        width: isMobile?"95":"80%",
+        height: isMobile?"95":"80%",
+        overflow:"auto",
+        
       }}
     >
       <>
-        <Grid container spacing={1} mt={3}>
-          {/* Grid items for displaying job and activity counts */}
+        <Grid container spacing={2} mt={3}>
+          {/* Pending Card */}
           <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-            <PaddedPaper
-              elevation={3}
-              sx={{ display: "flex", flexDirection: "row", height: "55px" }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-              >
-                <Typography sx={{ marginRight: "1rem" }}>Pending</Typography>
-
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  columnGap="1.2rem"
-                  sx={{ width: "100%" }}
+            <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
+              <Grid container xs={12}>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <Typography>Pending</Typography>
+                </Grid>
+                <Grid
+                  item
+                  xs={6}
+                  sx={{
+                    padding: "0.1rem",
+                    alignItems: "center",
+                    alignContent: "center",
+                    justifyContent: "flex-end",
+                    justifyItems: "flex-end",
+                  }}
                 >
-                  {/* Badges for low, normal, and critical priority jobs */}
-                  <Tooltip title="Low Priority Job">
-                    <Badge
-                      color="info"
-                      sx={{ fontSize: "2rem" }}
-                      badgeContent={data?.criticalitycount?.low}
-                      showZero
-                    ></Badge>
-                  </Tooltip>
-                  <Tooltip title="Normal Priority Job">
-                    <Badge
-                      color="success"
-                      badgeContent={data?.criticalitycount?.normal}
-                      showZero
-                    ></Badge>
-                  </Tooltip>
-                  <Tooltip title="Critical Priority Job">
-                    <Badge
-                      color="error"
-                      badgeContent={data?.criticalitycount?.critical}
-                      showZero
-                    ></Badge>
-                  </Tooltip>
-                </Stack>
-              </div>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    columnGap="1.2rem"
+                    //sx={{ width: "100%" }}
+                  >
+                    {/* Badges for low, normal, and critical priority jobs */}
+                    <Tooltip title="Low Priority Job">
+                      <Badge
+                        color="info"
+                        //sx={{ fontSize: "10rem" }}
+                        badgeContent={data?.criticalitycount?.low}
+                        showZero
+                      ></Badge>
+                    </Tooltip>
+                    <Tooltip title="Normal Priority Job">
+                      <Badge
+                        color="success"
+                        badgeContent={data?.criticalitycount?.normal}
+                        showZero
+                      ></Badge>
+                    </Tooltip>
+                    <Tooltip title="Critical Priority Job">
+                      <Badge
+                        color="error"
+                        badgeContent={data?.criticalitycount?.critical}
+                        showZero
+                      ></Badge>
+                    </Tooltip>
+                  </Stack>
+                </Grid>
+              </Grid>
             </PaddedPaper>
-          </Grid>
-          {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-            <PaddedPaper
-              elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
-            >
-              <Typography>Approved</Typography>
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-            <PaddedPaper
-              elevation={3}
-              // sx={{ display: "flex", justifyContent: "center" }}
-            >
-              <Typography>Rejected</Typography>
-            </PaddedPaper>
-          </Grid>
-          {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper
-              elevation={3}
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography>Job</Typography>
-              <Avatar
-                sx={{
-                  bgcolor: orange[500],
-                  width: 24,
-                  height: 24,
-                  // marginLeft: 10,
-                }}
-              >
-                {data?.jobCountBasedOnStatus?.notstarted}
-              </Avatar>
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper
-              elevation={3}
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography>Activity</Typography>
-              <Avatar
-                sx={{
-                  bgcolor: orange[500],
-                  width: 24,
-                  height: 24,
-                  // marginLeft: 10,
-                }}
-              >
-                {data?.activityCountBasedOnStatus?.notstarted}
-              </Avatar>
-            </PaddedPaper>
-          </Grid>
-          {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper
-              elevation={3}
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography>Job</Typography>
-              <Avatar
-                sx={{
-                  bgcolor: green[500],
-                  width: 24,
-                  height: 24,
-                  // marginLeft: 10,
-                }}
-              >
-                {data?.jobCountBasedOnStatus?.approved}
-              </Avatar>
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper
-              elevation={3}
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography>Activity</Typography>
-              <Avatar
-                sx={{
-                  bgcolor: green[500],
-                  width: 24,
-                  height: 24,
-                  // marginLeft: 10,
-                }}
-              >
-                {data?.activityCountBasedOnStatus?.approved}
-              </Avatar>
-            </PaddedPaper>
-          </Grid>
-          {/* More grid items for displaying job and activity counts */}
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper
-              elevation={3}
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography>Job</Typography>
-              <Avatar
-                sx={{
-                  bgcolor: red[500],
-                  width: 24,
-                  height: 24,
-                  // marginLeft: 10,
-                }}
-              >
-                {data?.jobCountBasedOnStatus?.rejected}
-              </Avatar>
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper
-              elevation={3}
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography>Activity</Typography>
-              <Avatar
-                sx={{
-                  bgcolor: red[500],
-                  width: 24,
-                  height: 24,
-                  // marginLeft: 10,
-                }}
-              >
-                {data?.activityCountBasedOnStatus?.rejected}
-              </Avatar>
-            </PaddedPaper>
-          </Grid>
-          {/* Grid items for displaying horizontal graphs */}
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper elevation={3}>
-              <HorizontalGraph dataset={pendingjobs} />
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper elevation={3}>
-              <JobPieChart
-                dataset={todaysActivities}
-                label={"Today's Glance"}
-                nullvalue={"No activity to display"}
-              />
-            </PaddedPaper>
-          </Grid>
-          {/* More grid items for displaying horizontal graphs */}
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper elevation={3}>
-              <HorizontalGraph dataset={approvedjobs} />
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper elevation={3}>
-              <JobPieChart
-                label={"Approved Activity"}
-                dataset={approvedActivities}
-                nullvalue={"No activity to display"}
-              />
-            </PaddedPaper>
-          </Grid>
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper elevation={3}>
-              <HorizontalGraph dataset={rejectedjobs} />
-            </PaddedPaper>
-          </Grid>
 
-          <Grid item xs={6} sm={6} md={2} lg={2} xl={2}>
-            <PaddedPaper elevation={3}>
-              <JobPieChart
+            <PaddedPaper elevation={3} sx={{ borderRadius: 2, mt: 1 }}>
+              <Grid container xs={12}>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      //justifyContent: "space-between",
+                      columnGap: "0.5rem",
+                    }}
+                  >
+                    <Typography>Job</Typography>
+                    <Avatar
+                      sx={{
+                        bgcolor: orange[600],
+                        width: 24,
+                        height: 24,
+                        fontSize: "0.95rem",
+                        // marginLeft: 10,
+                      }}
+                    >
+                      {data?.jobCountBasedOnStatus?.notstarted}
+                    </Avatar>
+                  </div>
+                </Grid>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <div
+                    //elevation={3}
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      columnGap: "0.5rem",
+                    }}
+                  >
+                    <Typography sx={{ marginLeft: "0.5rem" }}>
+                      Activity
+                    </Typography>
+                    <Avatar
+                      sx={{
+                        bgcolor: orange[500],
+                        width: 24,
+                        height: 24,
+                        fontSize: "0.95rem",
+                      }}
+                    >
+                      {data?.activityCountBasedOnStatus?.notstarted}
+                    </Avatar>
+                  </div>
+                </Grid>
+                <Grid
+                  item
+                  xs={6}
+                  sx={{ padding: "0.1rem", borderRight: "1px solid #eeeeee" }}
+                >
+                  <HorizontalGraph dataset={pendingjobs} />
+                </Grid>
+
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <JobPieChart
+                    dataset={todaysActivities}
+                    label={"Today's Glance"}
+                    nullvalue={"No activity to display"}
+                  />
+                </Grid>
+              </Grid>
+            </PaddedPaper>
+          </Grid>
+          {/* Approved Card */}
+          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
+            <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
+              <Grid container xs={12}>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <Typography>Approved</Typography>
+                </Grid>
+                <Grid
+                  item
+                  xs={6}
+                  sx={{
+                    padding: "0.1rem",
+                    alignItems: "center",
+                    alignContent: "center",
+                    justifyContent: "flex-end",
+                    justifyItems: "flex-end",
+                  }}
+                ></Grid>
+              </Grid>
+            </PaddedPaper>
+
+            <PaddedPaper elevation={3} sx={{ borderRadius: 2, mt: 1 }}>
+              <Grid container xs={12}>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      //justifyContent: "space-between",
+                      columnGap: "0.5rem",
+                    }}
+                  >
+                    <Typography>Job</Typography>
+                    <Avatar
+                      sx={{
+                        bgcolor: green[600],
+                        width: 24,
+                        height: 24,
+                        fontSize: "0.95rem",
+                        // marginLeft: 10,
+                      }}
+                    >
+                      {data?.jobCountBasedOnStatus?.approved}
+                    </Avatar>
+                  </div>
+                </Grid>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <div
+                    //elevation={3}
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      columnGap: "0.5rem",
+                    }}
+                  >
+                    <Typography sx={{ marginLeft: "0.5rem" }}>
+                      Activity
+                    </Typography>
+                    <Avatar
+                      sx={{
+                        bgcolor: green[500],
+                        width: 24,
+                        height: 24,
+                        fontSize: "0.95rem",
+                      }}
+                    >
+                      {data?.activityCountBasedOnStatus?.approved}
+                    </Avatar>
+                  </div>
+                </Grid>
+                <Grid
+                  item
+                  xs={6}
+                  sx={{ padding: "0.1rem", borderRight: "1px solid #eeeeee" }}
+                >
+                  <HorizontalGraph dataset={approvedjobs} />
+                </Grid>
+
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <JobPieChart
+                    label={"Approved Activity"}
+                    dataset={approvedActivities}
+                    nullvalue={"No activity to display"}
+                  />
+                </Grid>
+              </Grid>
+            </PaddedPaper>
+          </Grid>
+          {/* Rejected Card */}
+          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
+            <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
+              <Grid container xs={12}>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <Typography>Rejected</Typography>
+                </Grid>
+                <Grid
+                  item
+                  xs={6}
+                  sx={{
+                    padding: "0.1rem",
+                    alignItems: "center",
+                    alignContent: "center",
+                    justifyContent: "flex-end",
+                    justifyItems: "flex-end",
+                  }}
+                ></Grid>
+              </Grid>
+            </PaddedPaper>
+
+            <PaddedPaper elevation={3} sx={{ borderRadius: 2, mt: 1 }}>
+              <Grid container xs={12}>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      //justifyContent: "space-between",
+                      columnGap: "0.5rem",
+                    }}
+                  >
+                    <Typography>Job</Typography>
+                    <Avatar
+                      sx={{
+                        bgcolor: red[600],
+                        width: 24,
+                        height: 24,
+                        fontSize: "0.95rem",
+                        // marginLeft: 10,
+                      }}
+                    >
+                      {data?.jobCountBasedOnStatus?.rejected}
+                    </Avatar>
+                  </div>
+                </Grid>
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                  <div
+                    //elevation={3}
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      columnGap: "0.5rem",
+                    }}
+                  >
+                    <Typography sx={{ marginLeft: "0.5rem" }}>
+                      Activity
+                    </Typography>
+                    <Avatar
+                      sx={{
+                        bgcolor: red[500],
+                        width: 24,
+                        height: 24,
+                        fontSize: "0.95rem",
+                      }}
+                    >
+                      {data?.activityCountBasedOnStatus?.rejected}
+                    </Avatar>
+                  </div>
+                </Grid>
+                <Grid
+                  item
+                  xs={6}
+                  sx={{ padding: "0.1rem", borderRight: "1px solid #eeeeee" }}
+                >
+                               <HorizontalGraph dataset={rejectedjobs} />
+
+                </Grid>
+
+                <Grid item xs={6} sx={{ padding: "0.1rem" }}>
+                <JobPieChart
                 label={"Rejected Activity"}
                 dataset={rejectedActivities}
                 nullvalue={"No activity to display"}
               />
+                </Grid>
+              </Grid>
             </PaddedPaper>
           </Grid>
+          
         </Grid>
         <br />
         {/* Table for displaying job details */}

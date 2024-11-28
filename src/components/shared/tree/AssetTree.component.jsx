@@ -3,7 +3,7 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import { TreeItem } from "@mui/x-tree-view/TreeItem";
+import { TreeItem, treeItemClasses } from "@mui/x-tree-view/TreeItem";
 import { TreeView } from "@mui/x-tree-view/TreeView";
 
 const AssetTree = (props) => {
@@ -34,7 +34,17 @@ const AssetTree = (props) => {
           borderRadius: "12px",
           overflow: "hidden",
           transition: "box-shadow 0.3s ease-in-out",
-        }}
+        
+            [`& .${treeItemClasses.group}`]: {
+              borderLeft: "1px dashed rgba(0, 0, 0, 0.4)",
+            },
+            [`& .${treeItemClasses.iconContainer}`]: {
+              borderRadius: "50%",
+              padding: "0px 9.6px",
+              //borderLeft: "1px dashed rgba(0, 0, 0, 0.4)",
+              background: "rgba(25, 118, 210, 0.25)",
+            },
+          }}
         aria-label="rich object"
         defaultCollapseIcon={<ExpandMoreIcon/>}
         defaultExpanded={["root"]}

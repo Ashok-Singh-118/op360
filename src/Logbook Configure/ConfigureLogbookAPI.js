@@ -57,3 +57,33 @@ export const getFormDetailbyFormName = async (formName) => {
       console.log(error);
     }
   };
+
+  export const updateFormActiveStatus = async (datalocal,isDeactivateOtherVersion) => {
+    // const file = new FormData();
+    // file.append("file", invfile);
+    const tenantId = getTenantID();
+    console.log(
+      "link save form : ",
+      `${process.env.REACT_APP_LOGBOOK}/logbook/updateStatus/${tenantId}?isDeactivateOtherVersion=${isDeactivateOtherVersion}`
+    );
+    try {
+      const response = await axios.put(
+        `${process.env.REACT_APP_LOGBOOK}/logbook/updateStatus/${tenantId}?isDeactivateOtherVersion=${isDeactivateOtherVersion}`,
+        datalocal,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+
+      // const sheetList = Object.keys(response.data);
+      // setAllSheet(response.data);
+      // setSheetList(sheetList); // Set the sheet list from response
+      console.log("Save API Response : ", response.data);
+      // console.log("Keys : ", sheetList);
+      return response.data;
+    } catch (error) {
+      console.log(error);
+    }
+  };
