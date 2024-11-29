@@ -16,6 +16,9 @@ import { FloatLabel } from "primereact/floatlabel";
 import FileUploadComponent from "./FileUploadComponent";
 import { TabPanel, TabView } from "primereact/tabview";
 import { InputSwitch } from "primereact/inputswitch";
+import { Fieldset } from "primereact/fieldset";
+import { Avatar } from "primereact/avatar";
+import { SelectButton } from "primereact/selectbutton";
 
 const FormDesign = ({
   cell,
@@ -32,6 +35,9 @@ const FormDesign = ({
   const [editable, setEditable] = useState(false);
   const [required, setRequired] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
+  const options = ["SQL", "Expression"];
+  const [disabledExpType, setDisabledExpType] = useState(options[0]);
+  const [depExpressionType, setDepExpressionType] = useState(options[0]);
   const [colSpan, setColSpan] = useState(1);
   const [rowSpan, setRowSpan] = useState(1);
   const [valueExpression, setValueExpression] = useState("");
@@ -72,9 +78,9 @@ const FormDesign = ({
       setColSpan(cell.colSpan || 1);
       setRowSpan(cell.rowSpan || 1);
       setCellCSS(cell.cellCSS || "");
-      setDesableExp(cell.disabledExpression || "");
-      setCellUpdateSQL(cell.globalSql || "");
-      setValueExpression(cell.depSql || "");
+      setDesableExp(cell.disableExpressionLogic || "");
+      setCellUpdateSQL(cell.globalExpressionLogic || "");
+      setValueExpression(cell.depExpressionLogic || "");
 
       setFormValues({
         value: cell.value || "",
@@ -91,7 +97,7 @@ const FormDesign = ({
         numDecimalPoint:
           cell.numDecimalPoint !== null ? cell.numDecimalPoint : 0,
         dbColName: cell.dbColName || "",
-        depSql: cell.depSql || "",
+        depExpressionLogic: cell.depExpressionLogic || "",
         imagePath: cell.imagePath || "",
         componentCss: cell.componentCss || "",
         saveSql: cell.saveSql || "",
@@ -101,7 +107,7 @@ const FormDesign = ({
           cell.refreshInterval !== null ? cell.refreshInterval : 0,
         versionNumber: cell.versionNumber || 0,
         expressionField: cell.expressionField || false,
-        disabledExpression: cell.disabledExpression || null,
+        disableExpressionLogic: cell.disableExpressionLogic || null,
         disabledExpType: cell.disabledExpType || false,
         pollStartExpType: cell.pollStartExpType || false,
         pollStartExpression: cell.pollStartExpression || null,
@@ -111,7 +117,7 @@ const FormDesign = ({
         buttonLogic: cell.buttonLogic || "",
         buttonClassName: cell.buttonClassName || "",
         buttonType: cell.buttonType || "",
-        globalSql: cell.globalSql || "",
+        globalExpressionLogic: cell.globalExpressionLogic || "",
         fileContent: cell.fileContent || null,
         dropDownFields: cell.dropDownFields || [],
         dependentFields: cell.dependentFields || [],
@@ -138,6 +144,8 @@ const FormDesign = ({
   const handleEditableChange = (e) => setEditable(e.value);
   const handleRequiredChange = (e) => setRequired(e.value);
   const handleAutoRefreshChange = (e) => setAutoRefresh(e.value);
+  const handleDepExpressionTypeChnage = (e) => setDepExpressionType(e.value);
+  const handleDisabledExpressionTypeChange = (e) => setDisabledExpType(e.value);
   const handleColSpanChange = (e) => setColSpan(e.value);
   const handleRowSpanChange = (e) => setRowSpan(e.value);
   const handleValueExpressionChange = (e) => setValueExpression(e.target.value);
@@ -254,9 +262,9 @@ const FormDesign = ({
       imgHeight: formValues.imgHeight, // Save imgHeight
       imgWidth: formValues.imgWidth, // Save imgWidth
       fileContent: formValues.fileContent, // Save image as byte array
-      globalSql: cellUpdateSQL,
-      depSql: valueExpression,
-      disabledExpression: desableExp,
+      globalExpressionLogic: cellUpdateSQL,
+      depExpressionLogic: valueExpression,
+      disableExpressionLogic: desableExp,
     };
 
     setClickedCell(updatedCell);
@@ -871,84 +879,259 @@ const FormDesign = ({
           </div>
         </TabPanel>
         <TabPanel header="Advanced">
-          {/* Advanced Section */}
-          {/* <Divider>
-            <Chip label="Advanced" size="medium" />
-          </Divider> */}
-
-          {/* <div className="p-field">
-            <label htmlFor="colSpan">ColSpan</label>
-            <InputNumber
-              disabled={true}
-              id="colSpan"
-              value={colSpan}
-              onValueChange={handleColSpanChange}
-              min={1}
-              mode="decimal"
-              showButtons
-              max={100}
-            />
-          </div>
-          <div className="p-field">
-            <label htmlFor="rowSpan">RowSpan</label>
-            <InputNumber
-              disabled={true}
-              id="rowSpan"
-              value={rowSpan}
-              onValueChange={handleRowSpanChange}
-              min={1}
-              mode="decimal"
-              showButtons
-              max={100}
-            />
+          {/* Value Expression Section */}
+          {/* <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              // marginBottom: "2px",
+            }}
+          >
+            <div style={{ width: "25%", textAlign: "left" }}>
+              <h4>Configure Value Expression</h4>
+            </div>
+            <div>
+              <ToggleButton
+                id="autoRefresh"
+                checked={autoRefresh}
+                onChange={handleAutoRefreshChange}
+                onLabel="SQL"
+                offLabel="EXP"
+              />
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              <InputText
+                value={valueExpression}
+                onChange={handleValueExpressionChange}
+                placeholder="Please don't use newline in the query."
+              />
+            </div>
           </div> */}
 
-          {/* Value Expression Section */}
-          <h4>Configure Value Expression</h4>
-          <div className="p-field">
-            <InputText
-              value={valueExpression}
-              onChange={handleValueExpressionChange}
-              placeholder="Please don't use newline in the query."
-            />
+          {/* All Cell Update SQL Section */}
+          {/* <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              // marginBottom: "10px",
+            }}
+          >
+            <div style={{ width: "25%", textAlign: "left" }}>
+              <h4>Configure All Cell Update SQL</h4>
+            </div>
+            <div>
+              <ToggleButton
+                id="autoRefresh"
+                checked={autoRefresh}
+                onChange={handleAutoRefreshChange}
+                onLabel="SQL"
+                offLabel="EXP"
+              />
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              <InputText
+                value={cellUpdateSQL}
+                onChange={handleCellUpdateSQLChange}
+                placeholder="Please don't use newline in the query."
+              />
+            </div>
+          </div> */}
+
+          {/* Disabled Condition Section */}
+          {/* <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              // marginBottom: "10px",
+            }}
+          >
+            <div style={{ width: "25%", textAlign: "left" }}>
+              <h4>Disabled Condition</h4>
+            </div>
+            <div>
+              <ToggleButton
+                id="autoRefresh"
+                checked={autoRefresh}
+                onChange={handleAutoRefreshChange}
+                onLabel="SQL"
+                offLabel="EXP"
+              />
+            </div>
+
+            <div className="p-field" style={{ width: "65%" }}>
+              <Fieldset legend={legendTemplate}>
+                <InputText
+                  value={desableExp}
+                  onChange={handleDesableExpChange}
+                  placeholder="Please don't use newline in the query."
+                />
+              </Fieldset>
+            </div>
+          </div> */}
+
+          <div>
+            <Fieldset
+              legend={"Configure Value Expression"}
+              toggleable
+              style={{ marginBottom: "10px" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-end",
+                  justifyContent: "space-between",
+                  flexDirection: "column",
+
+                  // marginBottom: "2px",
+                }}
+              >
+                {/* <div style={{ width: "25%", textAlign: "left" }}>
+                  <h4>Configure Value Expression</h4>
+                </div> */}
+                <div
+                  className="card flex justify-content-center"
+                  style={{ marginBottom: ".5rem" }}
+                >
+                  <SelectButton
+                    style={{ width: "15rem" }}
+                    // id="autoRefresh"
+                    value={depExpressionType}
+                    onChange={handleDepExpressionTypeChnage}
+                    // onLabel="SQL"
+                    // offLabel="Expression"
+                    options={options}
+                  />
+                </div>
+                <div className="p-field" style={{ width: "100%" }}>
+                  <InputTextarea
+                    value={valueExpression}
+                    onChange={handleValueExpressionChange}
+                    placeholder="Please don't use newline in the query."
+                    rows={5}
+                  />
+                </div>
+              </div>
+            </Fieldset>
           </div>
 
-          <h4>Configure All Cell Update SQL</h4>
-          <div className="p-field">
-            <InputText
-              value={cellUpdateSQL}
-              onChange={handleCellUpdateSQLChange}
-              placeholder="Please don't use newline in the query."
-            />
+          <div>
+            <Fieldset
+              legend={"Configure All Cell Update SQL"}
+              toggleable
+              style={{ marginBottom: "10px" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  // marginBottom: "10px",
+                }}
+              >
+                {/* <div>
+                  <ToggleButton
+                    id="autoRefresh"
+                    checked={autoRefresh}
+                    onChange={handleAutoRefreshChange}
+                    onLabel="SQL"
+                    offLabel="Expression"
+                  />
+                </div> */}
+
+                <div className="p-field" style={{ width: "100%" }}>
+                  <InputTextarea
+                    value={cellUpdateSQL}
+                    onChange={handleCellUpdateSQLChange}
+                    placeholder="Please don't use newline in the query."
+                    rows={5}
+                  />
+                </div>
+              </div>
+            </Fieldset>
           </div>
-          <h4>Disabled Condition</h4>
-          <div className="p-field">
-            <InputText
-              value={desableExp}
-              onChange={handleDesableExpChange}
-              placeholder="Please don't use newline in the query."
-            />
+          <div>
+            <Fieldset
+              legend={"Disabled Condition"}
+              toggleable
+              style={{ marginBottom: "10px" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-end",
+                  justifyContent: "space-between",
+                  // marginBottom: "10px",
+                }}
+              >
+                <div style={{ marginBottom: ".5rem" }}>
+                  <SelectButton
+                    style={{ width: "15rem" }}
+                    // id="autoRefresh"
+                    value={disabledExpType}
+                    onChange={handleDisabledExpressionTypeChange}
+                    // onLabel="SQL"
+                    // offLabel="Expression"
+                    options={options}
+                  />
+                </div>
+
+                <div className="p-field" style={{ width: "100%" }}>
+                  <InputTextarea
+                    value={desableExp}
+                    onChange={handleDesableExpChange}
+                    placeholder="Please don't use newline in the query."
+                    rows={5}
+                  />
+                </div>
+              </div>
+            </Fieldset>
           </div>
 
-          <div className="p-field">
-            <label htmlFor="autoRefresh">Auto Refresh Field?</label>
-            <ToggleButton
-              id="autoRefresh"
-              checked={autoRefresh}
-              onChange={handleAutoRefreshChange}
-              onLabel="Yes"
-              offLabel="No"
-            />
+          {/* Auto Refresh Field Section */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              // marginBottom: "10px",
+            }}
+          >
+            <div style={{ width: "25%", textAlign: "left" }}>
+              <label htmlFor="autoRefresh">Auto Refresh Field?</label>
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              <ToggleButton
+                id="autoRefresh"
+                checked={autoRefresh}
+                onChange={handleAutoRefreshChange}
+                onLabel="Yes"
+                offLabel="No"
+              />
+            </div>
           </div>
 
           {/* Cell CSS Section */}
-          <h4>Cell CSS</h4>
-          <div className="p-field">
-            <InputText
-              value={cellCSS}
-              onChange={handleCellCSSChange}
-              placeholder="text-align:center;"
-            />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ width: "25%", textAlign: "left" }}>
+              <h4>Cell CSS</h4>
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              <InputText
+                value={cellCSS}
+                onChange={handleCellCSSChange}
+                placeholder="text-align:center;"
+              />
+            </div>
           </div>
         </TabPanel>
       </TabView>

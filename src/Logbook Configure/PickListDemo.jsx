@@ -47,6 +47,10 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue }) => {
       <div>
         <h4>Click on available cell to add in the SQL</h4>
         <ListBox
+          style={{
+            height: "400px", // Set the height to match the ListBox
+            overflow: "scroll",
+          }}
           options={listBoxData} // Use the transformed data
           filter // Enable filtering
           filterPlaceholder="Search..."

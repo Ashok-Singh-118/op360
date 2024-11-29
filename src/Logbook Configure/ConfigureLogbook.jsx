@@ -85,10 +85,20 @@ const ConfigureLogbook = ({ tableForm }) => {
   }, []);
 
   useEffect(() => {
+    console.log("Updated Sheet Details:", sheetDetails);
+  }, [sheetDetails]);
+
+  useEffect(() => {
     if (allSheet && selectedSheet != null && allSheet[selectedSheet]) {
       setSheetDetails(allSheet[selectedSheet]);
       console.log("Sheet Name : ", selectedSheet);
       console.log("Sheet Details initalis : ", allSheet[selectedSheet]);
+      setDepartment();
+      setGroup();
+      setDocumentId("");
+      setformatID("");
+      setDisable(false);
+      setExistingForm();
       getFormdetailsByFormName(selectedSheet);
     }
   }, [selectedSheet, allSheet]);
@@ -111,7 +121,9 @@ const ConfigureLogbook = ({ tableForm }) => {
       });
 
       console.log("Table sheet data : ", updatedData);
+      console.log("Actual Object  : ", tableForm);
       const group_array = tableForm?.userGroup?.split(",");
+      console.log("Group Array : ", group_array);
       setDepartment(tableForm?.department);
       setGroup(group_array);
       setDocumentId(tableForm?.documentId);
@@ -274,8 +286,8 @@ const ConfigureLogbook = ({ tableForm }) => {
   };
   const handleDontChangeVersion = async () => {
     // Reset states
-    console.log("Version Not Change");
-    console.log("Version Changed");
+    console.log("Version Not Change : ", group);
+    // console.log("Version Changed");
     console.log("Final Sheet Details: ", sheetDetails);
     const loggedinuserDetails = await getUserDetailsByUserID(getCurrentUser());
     // console.log("details : ", loggedinuserDetails);
@@ -475,7 +487,7 @@ const ConfigureLogbook = ({ tableForm }) => {
               <br></br>
               <Panel toggleable headerTemplate={headerTemplate}>
                 <FormGrid
-                  data={sheetDetails}
+                  sheetDetails={sheetDetails}
                   setSheetDetails={setSheetDetails}
                 />
               </Panel>
