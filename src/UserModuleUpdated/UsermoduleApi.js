@@ -418,9 +418,9 @@ export const getTransactionsDataByUserId = async (userId) => {
 
 export const saveUser = async (userDetails) => {
   try {
-    const userDetails1={...userDetails,active:"true"}
-    console.log('UserDetails : ',userDetails1)
-    const response = await axios.post(`${User_API}/users/`, userDetails1, {
+    // const userDetails1={...userDetails,active:"true"}
+    // console.log('UserDetails : ',userDetails1)
+    const response = await axios.post(`${User_API}/users/`, userDetails, {
       headers: {
         ////Authorization: "Basic " + encoded,
         Authorization: `Bearer ${localStorage.getItem("token")}`,
