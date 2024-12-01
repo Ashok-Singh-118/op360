@@ -1,14 +1,26 @@
 import React, { useEffect, useState } from "react";
 import { Calendar } from "primereact/calendar"; // Calendar component to select dates
 import { Button } from "primereact/button"; // Button component for actions like search
-import { useLocation } from "react-router-dom"; // Hook to get the current route information
+import { useLocation, useNavigate } from "react-router-dom"; // Hook to get the current route information
 import {
   allLogbookReportsApi,
   getLogbookReportsApi,
 } from "./LogbookReportsApi"; // API functions for fetching logbook reports
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Helper functions for token management
 import axios from "axios"; // Library to make HTTP requests
-import { AppBar, BottomNavigation, BottomNavigationAction, Box, Chip, Container, Divider, Fab, Typography, useMediaQuery, useTheme } from "@mui/material"; // Material-UI components for layout and styling
+import {
+  AppBar,
+  BottomNavigation,
+  BottomNavigationAction,
+  Box,
+  Chip,
+  Container,
+  Divider,
+  Fab,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material"; // Material-UI components for layout and styling
 import { Sidebar } from "primereact/sidebar"; // Sidebar component for extra UI elements
 import SearchIcon from "@mui/icons-material/Search"; // Search icon for the button
 import LogbookReportsTable from "./LogbookReportsTable"; // Custom table component for logbook reports
@@ -18,6 +30,8 @@ import ContentPasteSearchIcon from "@mui/icons-material/ContentPasteSearch"; // 
 export default function ReportView() {
   // Decrypt the username from the session storage (this is who created the reports)
   const creator = decryptTokenId(localStorage.getItem("username"));
+
+  const navigate = useNavigate();
 
   // States to manage data and user selections
   const [allLogbookReportNames, setAllLogbookReportNames] = useState([]); // Stores all distinct logbook report names
@@ -86,42 +100,42 @@ export default function ReportView() {
       <div>
         {/* Floating Action Button (FAB) for triggering the sidebar */}
         {isMobile || (
-        <Fab
-          size="small"
-          color="inherit"
-          sx={{
-            position: "fixed", // Places the button at a fixed position on the screen
-            left: "94%", // Positioned on the right side of the screen
-            top: "5%", // Positioned near the top of the screen
-          }}
-          onClick={() => {
-            console.log("visible ", visible); // Logs the current state of sidebar visibility
-            setVisible(true); // Opens the sidebar when clicked
-          }}
-        >
-          <SearchIcon /> {/* Search icon inside the button */}
-        </Fab>
-        )} 
+          <Fab
+            size="small"
+            color="inherit"
+            sx={{
+              position: "fixed", // Places the button at a fixed position on the screen
+              left: "94%", // Positioned on the right side of the screen
+              top: "5%", // Positioned near the top of the screen
+            }}
+            onClick={() => {
+              console.log("visible ", visible); // Logs the current state of sidebar visibility
+              setVisible(true); // Opens the sidebar when clicked
+            }}
+          >
+            <SearchIcon /> {/* Search icon inside the button */}
+          </Fab>
+        )}
         {/* Bottom navigation for mobile view */}
-      {isMobile && (
-        <AppBar
-          position="fixed" // Fix the position at the bottom
-          color="primary" // Primary color for the app bar
-          sx={{ top: "auto", bottom: 0 }} // Position at the bottom
-        >
-          <BottomNavigation showLabels>
-            {/* Navigation action for search */}
-            <BottomNavigationAction
-              label="Search" // Label for the navigation action
-              onClick={() => {
-                console.log("visible ", visible); // Logs the current state of sidebar visibility
-                setVisible(true); // Opens the sidebar when clicked
-              }}
-              icon={<ContentPasteSearchIcon />} // Icon for the navigation action
-            />
-          </BottomNavigation>
-        </AppBar>
-      )}
+        {isMobile && (
+          <AppBar
+            position="fixed" // Fix the position at the bottom
+            color="primary" // Primary color for the app bar
+            sx={{ top: "auto", bottom: 0 }} // Position at the bottom
+          >
+            <BottomNavigation showLabels>
+              {/* Navigation action for search */}
+              <BottomNavigationAction
+                label="Search" // Label for the navigation action
+                onClick={() => {
+                  console.log("visible ", visible); // Logs the current state of sidebar visibility
+                  setVisible(true); // Opens the sidebar when clicked
+                }}
+                icon={<ContentPasteSearchIcon />} // Icon for the navigation action
+              />
+            </BottomNavigation>
+          </AppBar>
+        )}
 
         {/* Sidebar component that slides in from the right side of the screen */}
         <Sidebar
@@ -223,37 +237,45 @@ export default function ReportView() {
         sx={{ padding: "0 !important", background: "white" }} // Removes padding and sets a white background
       >
         {/* If there are reports available, display the table; otherwise show 'No Data Present' */}
-        {allLogbookReports.length > 0 ? (
-          <>
-            {/* Header section for the report view with a title and selected report name */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between", // Spaces the title and report name apart
-                padding: "0.3rem 1rem", // Adds padding around the elements
-              }}
+        {allLogbookReports ? (
+          allLogbookReports.length > 0 ? (
+            <>
+              {/* Header section for the report view with a title and selected report name */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between", // Spaces the title and report name apart
+                  padding: "0.3rem 1rem", // Adds padding around the elements
+                }}
+              >
+                <Typography sx={{ padding: "0.8rem 1rem", fontWeight: "600" }}>
+                  Logbook Report View {/* Title */}
+                </Typography>
+                <Chip color="default" label={reportName} />{" "}
+                {/* Chip displaying the report name */}
+              </div>
+              <Divider /> {/* Line divider between header and the table */}
+              {/* Custom table component to show the logbook reports */}
+              <LogbookReportsTable
+                reportName={reportName}
+                allLogbookReports={allLogbookReports}
+              />
+            </>
+          ) : (
+            // If no data is present, show a message in the center
+            <Box
+              display={"flex"}
+              alignItems={"center"}
+              justifyContent={"center"}
             >
-              <Typography sx={{ padding: "0.8rem 1rem", fontWeight: "600" }}>
-                Logbook Report View {/* Title */}
+              <Typography variant="h5" color={"red"}>
+                No Data Present {/* Error message if there are no reports */}
               </Typography>
-              <Chip color="default" label={reportName} />{" "}
-              {/* Chip displaying the report name */}
-            </div>
-            <Divider /> {/* Line divider between header and the table */}
-            {/* Custom table component to show the logbook reports */}
-            <LogbookReportsTable
-              reportName={reportName}
-              allLogbookReports={allLogbookReports}
-            />
-          </>
+            </Box>
+          )
         ) : (
-          // If no data is present, show a message in the center
-          <Box display={"flex"} alignItems={"center"} justifyContent={"center"}>
-            <Typography variant="h5" color={"red"}>
-              No Data Present {/* Error message if there are no reports */}
-            </Typography>
-          </Box>
+          navigate("/restricted")
         )}
       </Container>
     </>
