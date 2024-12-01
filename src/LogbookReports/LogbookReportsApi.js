@@ -238,7 +238,12 @@ export const pdfDownloadApi = async (
   }
 };
 // This function downloads a single PDF file based on the form name, version, and index.
-export const singlePdfDownloadApi = async (formName, version, index) => {
+export const singlePdfDownloadApi = async (
+  formName,
+  version,
+  activityId,
+  jobId
+) => {
   const userid = await getCurrentUser();
   try {
     // Send a request to get the PDF file
@@ -255,7 +260,8 @@ export const singlePdfDownloadApi = async (formName, version, index) => {
           // These are the extra details we want to include in the request
           formName,
           version,
-          index,
+          activityId,
+          jobId,
         },
         responseType: "blob", // We expect a blob (binary data) back
       }
