@@ -1959,6 +1959,124 @@ const JobAssign = () => {
       </Box>
     );
   }
+
+
+ // Passing as props
+  const repeatJobProps = {
+    fromdate,
+    repeatJobDate,
+    setRepeatJobDate,
+    repeatInterval,
+    setRepeatInterval,
+    repeatHour,
+    setRepeatHour,
+    repeatMinute,
+    setRepeatMinute,
+    currentTotalActivityDuration,
+    weekdays,
+  };
+
+
+  const jobDetailsProps = {
+    assetGroup,
+    assetGroupList,
+    task,
+    taskList,
+    approver,
+    approverList,
+    weekdays,
+    fromdate,
+    todate,
+    priority,
+    setPriority,
+    priorityList,
+    tag,
+    setAssetGroup,
+    setAssetGroupList,
+    setTask,
+    setTaskList,
+    setApprover,
+    setApproverList,
+    setWeekdays,
+    setFromdate,
+    setTodate,
+    setPriorityList,
+    setTag,
+    toggleChecked,
+    settoggleChecked,
+    currentAssetData,
+    setCurrentAssetData,
+    severityText,
+    setSeverityText,
+    severityType,
+    setSeverityType,
+    snackbarOpen,
+    setSnackbarOpen,
+    userGroupMap,
+    setUserGroupMap,
+    currentJobName,
+    setCurrentJobName,
+    currentTotalActivityDuration,
+    setCurrentTotalActivityDuration,
+    tagList,
+    setTagList,
+    currentAssetForSelectedTask,
+    setCurrentAssetForSelectedTask,
+    currentActivityDetailsObject,
+    setCurrentActivityDetailsObject,
+    assetDataFromDb,
+    setAssetDataFromDb,
+    allGroupedUsersData,
+    setAllGroupedUsersData,
+    setUserEditedActivityDetails,
+    allUsersData,
+    setAllUsersData,
+    copytoallperformer,
+    setCopytoallperformer,
+    validationForJobDetailsForModal,
+    setValidationForJobDetailsForModal,
+    allAssetGroupData,
+    setAllAssetGroupData,
+    setIsLoading,
+  };
+
+  const activityDetailsProps = {
+    currentActivityDetailsObject, // List of activity details objects to save the job with activities to the database
+    task,
+    setCurrentActivityDetailsObject,
+    currentAssetForSelectedTask,
+    userEditedActivityDetails,
+    setUserEditedActivityDetails,
+    approverList: activityApproverList,
+    setApproverList: setActivityApproverList,
+    performerList,
+    setPerformerList,
+    fromdate,
+    todate,
+    toggleChecked,
+    userGroupMap,
+    allUsersData,
+    copytoallperformer,
+    setCopytoallperformer,
+    validationForActivityDetails,
+    setSeverityText,
+    setSeverityType,
+    setSnackbarOpen,
+    severityText,
+    severityType,
+    snackbarOpen,
+    setIsLoading,
+    departmentMap,
+    allGroupedUsersData,
+    weekdays,
+    currentTotalActivityDuration,
+  };
+  
+  
+  
+ 
+  
+  
   return (
     <Container
       maxWidth="lg"
@@ -2636,90 +2754,8 @@ const JobAssign = () => {
                     <Container maxWidth="md">
                       {/*  */}
                       <JobDetailForModal
-                        assetGroup={assetGroup}
-                        assetGroupList={assetGroupList}
-                        // selectedOption={selectedOption}
-                        task={task}
-                        taskList={taskList}
-                        // name={name}
-                        approver={approver}
-                        approverList={approverList}
-                        weekdays={weekdays}
-                        fromdate={fromdate}
-                        todate={todate}
-                        priority={priority}
-                        setPriority={setPriority}
-                        priorityList={priorityList}
-                        tag={tag}
-                        setAssetGroup={setAssetGroup}
-                        setAssetGroupList={setAssetGroupList}
-                        // setSelectedOption={setSelectedOption}
-                        setTask={setTask}
-                        setTaskList={setTaskList}
-                        // setName={setName}
-                        setApprover={setApprover}
-                        setApproverList={setApproverList}
-                        setWeekdays={setWeekdays}
-                        setFromdate={setFromdate}
-                        setTodate={setTodate}
-                        setPriorityList={setPriorityList}
-                        setTag={setTag}
-                        // taskDropdownList={taskDropdownList}
-                        // setTaskDropdownList={setTaskDropdownList}
-                        toggleChecked={toggleChecked}
-                        settoggleChecked={settoggleChecked}
-                        currentAssetData={currentAssetData}
-                        setCurrentAssetData={setCurrentAssetData}
-                        severityText={severityText}
-                        setSeverityText={setSeverityText}
-                        severityType={severityType}
-                        setSeverityType={setSeverityType}
-                        snackbarOpen={snackbarOpen}
-                        setSnackbarOpen={setSnackbarOpen}
-                        userGroupMap={userGroupMap}
-                        setUserGroupMap={setUserGroupMap}
-                        currentJobName={currentJobName}
-                        setCurrentJobName={setCurrentJobName}
-                        currentTotalActivityDuration={
-                          currentTotalActivityDuration
-                        }
-                        setCurrentTotalActivityDuration={
-                          setCurrentTotalActivityDuration
-                        }
-                        tagList={tagList}
-                        setTagList={setTagList}
-                        currentAssetForSelectedTask={
-                          currentAssetForSelectedTask
-                        }
-                        setCurrentAssetForSelectedTask={
-                          setCurrentAssetForSelectedTask
-                        }
-                        currentActivityDetailsObject={
-                          currentActivityDetailsObject
-                        }
-                        setCurrentActivityDetailsObject={
-                          setCurrentActivityDetailsObject
-                        }
-                        assetDataFromDb={assetDataFromDb}
-                        setAssetDataFromDb={setAssetDataFromDb}
-                        allGroupedUsersData={allGroupedUsersData}
-                        setAllGroupedUsersData={setAllGroupedUsersData}
-                        setUserEditedActivityDetails={
-                          setUserEditedActivityDetails
-                        }
-                        allUsersData={allUsersData}
-                        setAllUsersData={setAllUsersData}
-                        copytoallperformer={copytoallperformer}
-                        setCopytoallperformer={setCopytoallperformer}
-                        validationForJobDetailsForModal={
-                          validationForJobDetailsForModal
-                        }
-                        setValidationForJobDetailsForModal={
-                          setValidationForJobDetailsForModal
-                        }
-                        allAssetGroupData={allAssetGroupData}
-                        setAllAssetGroupData={setAllAssetGroupData}
-                        setIsLoading={setIsLoading}
+                       
+                        {...jobDetailsProps}
                       />
                     </Container>
                   </Grid>
@@ -2809,38 +2845,8 @@ const JobAssign = () => {
                 )}
                 <div style={{ width: isMobile ? "92vw" : "" }}>
                   <ActivityDetails
-                    currentActivityDetailsObject={currentActivityDetailsObject} //This is the list of actitvity details object that will be finally used to save that job with the activities to the database
-                    task={task}
-                    setCurrentActivityDetailsObject={
-                      setCurrentActivityDetailsObject
-                    }
-                    // selectedOption={selectedOption}
-                    currentAssetForSelectedTask={currentAssetForSelectedTask}
-                    userEditedActivityDetails={userEditedActivityDetails}
-                    setUserEditedActivityDetails={setUserEditedActivityDetails}
-                    approverList={activityApproverList}
-                    setApproverList={setActivityApproverList}
-                    performerList={performerList}
-                    setPerformerList={setPerformerList}
-                    fromdate={fromdate}
-                    todate={todate}
-                    toggleChecked={toggleChecked}
-                    userGroupMap={userGroupMap}
-                    allUsersData={allUsersData}
-                    copytoallperformer={copytoallperformer}
-                    setCopytoallperformer={setCopytoallperformer}
-                    validationForActivityDetails={validationForActivityDetails}
-                    setSeverityText={setSeverityText}
-                    setSeverityType={setSeverityType}
-                    setSnackbarOpen={setSnackbarOpen}
-                    severityText={severityText}
-                    severityType={severityType}
-                    snackbarOpen={snackbarOpen}
-                    setIsLoading={setIsLoading}
-                    departmentMap={departmentMap}
-                    allGroupedUsersData={allGroupedUsersData}
-                    weekdays={weekdays}
-                    currentTotalActivityDuration={currentTotalActivityDuration}
+                    
+                    {...activityDetailsProps}
                   />
                 </div>
                 <Box
@@ -2923,19 +2929,7 @@ const JobAssign = () => {
                     {/* if isRepeatChecked is true then the RepeatJob jsx will be rendered */}
                     {isRepeatChecked && (
                       <RepeatJob
-                        fromdate={fromdate}
-                        repeatJobDate={repeatJobDate}
-                        setRepeatJobDate={setRepeatJobDate}
-                        repeatInterval={repeatInterval}
-                        setRepeatInterval={setRepeatInterval}
-                        repeatHour={repeatHour}
-                        setRepeatHour={setRepeatHour}
-                        repeatMinute={repeatMinute}
-                        setRepeatMinute={setRepeatMinute}
-                        currentTotalActivityDuration={
-                          currentTotalActivityDuration
-                        }
-                        weekdays={weekdays}
+                        {...repeatJobProps}
                         // validationsForRepeatJob={validationsForRepeatJob}
                       />
                     )}
