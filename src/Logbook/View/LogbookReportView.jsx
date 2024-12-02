@@ -322,26 +322,31 @@ const LogbookReportView = () => {
         formattedToDate,
         currentIndex
       );
-      if (!response) {
+      if (!response || !response.data) {
         setsnackbarSeverity("error");
         setSnackbarText("Error downloading PDF");
         setErrorOpen(true); // Show Snackbar
         return;
       } else {
-        // console.log("response : ", response); // Log the response from the PDF download API
-        const fileName = generateFilename(selectedLogbook); // Generate a filename for the PDF
-        const blob = new Blob([response.data], { type: "application/pdf" }); // Create a Blob from the response data
-        const url = window.URL.createObjectURL(blob); // Create a URL for the Blob
-        const link = document.createElement("a"); // Create an anchor element for downloading
-        link.href = url; // Set the link's href to the Blob URL
-        link.setAttribute("download", fileName); // Set the download attribute to the generated filename
-        document.body.appendChild(link); // Append the link to the document body
-        link.click(); // Simulate a click on the link to trigger the download
-        window.URL.revokeObjectURL(url); // Clean up the Blob URL
-        document.body.removeChild(link); // Remove the link from the document
+        // // console.log("response : ", response); // Log the response from the PDF download API
+        // const fileName = generateFilename(selectedLogbook); // Generate a filename for the PDF
+        // const blob = new Blob([response.data], { type: "application/pdf" }); // Create a Blob from the response data
+        // const url = window.URL.createObjectURL(blob); // Create a URL for the Blob
+        // const link = document.createElement("a"); // Create an anchor element for downloading
+        // link.href = url; // Set the link's href to the Blob URL
+        // link.setAttribute("download", fileName); // Set the download attribute to the generated filename
+        // document.body.appendChild(link); // Append the link to the document body
+        // link.click(); // Simulate a click on the link to trigger the download
+        // window.URL.revokeObjectURL(url); // Clean up the Blob URL
+        // document.body.removeChild(link); // Remove the link from the document
+        return;
       }
     } catch (error) {
+      // Log errors and display Snackbar
       console.error("Error downloading PDF:", error); // Log any errors that occur during download
+      setsnackbarSeverity("error");
+      setSnackbarText("An error occurred while downloading the PDF");
+      setErrorOpen(true);
     }
   };
 

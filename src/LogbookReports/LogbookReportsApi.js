@@ -233,6 +233,7 @@ export const pdfDownloadApi = async (
     document.body.appendChild(link); // Add the link to the document
     link.click(); // Simulate a click to download the file
     document.body.removeChild(link); // Remove the link after downloading
+    return response;
   } catch (error) {
     console.error(error); // Log any error that occurs
   }
