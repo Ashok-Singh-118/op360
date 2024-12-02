@@ -1073,18 +1073,18 @@ export default function EventModal({
                       <StyledTableCell align="center">
                         Activity Name
                       </StyledTableCell>
-                      <StyledTableCell align="center">
+                      {/* <StyledTableCell align="center">
                         User Available
-                      </StyledTableCell>
+                      </StyledTableCell> */}
                       <StyledTableCell align="center">
                         Performer
                       </StyledTableCell>
                       <StyledTableCell align="center">
                         Approver
                       </StyledTableCell>
-                      <StyledTableCell align="center">
+                      {/* <StyledTableCell align="center">
                         Asset Available
-                      </StyledTableCell>
+                      </StyledTableCell> */}
                       <StyledTableCell align="center">
                         Select Asset
                       </StyledTableCell>
@@ -1179,14 +1179,14 @@ export default function EventModal({
                             <Chip color="primary" label={row.activityName} />
                           </div>
                         </StyledTableCell>
-                        <StyledTableCell align="center">
+                        {/* <StyledTableCell align="center">
                         {
                           (row.available && (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
                   )) || 
                   <CancelIcon  sx={{ color: "red" }} 
                   />}
-                        </StyledTableCell>
+                        </StyledTableCell> */}
 
                         <StyledTableCell align="center">
                           {row.groupOrDept === false && (
@@ -1323,15 +1323,15 @@ export default function EventModal({
                       />
                         </StyledTableCell>
 
-                        <StyledTableCell align="center" >
+                        {/* <StyledTableCell align="center" >
                           {
                           (row.assetAvailable && (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
                   )) || 
                   <CancelIcon  sx={{ color: "red" }} 
                   />}
-                          {/* <CheckCircleIcon /> */}
-                        </StyledTableCell>
+                        
+                        </StyledTableCell> */}
                         <StyledTableCell align="center">
                           {/* <FormControl
                             fullWidth
