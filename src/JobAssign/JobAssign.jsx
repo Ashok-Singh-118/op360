@@ -2073,6 +2073,30 @@ const JobAssign = () => {
   };
   
   
+  const eventJobProps = {
+    eventJobDetails,
+    setEventJobDetails,
+    approverList: activityApproverList,
+    setApproverList: setActivityApproverList,
+    tagList,
+    setTagList,
+    priorityList,
+    allUsersData,
+    setAllUsersData,
+    setEventModalClick,
+    setSnackbarOpen,
+    setSeverityText,
+    setSeverityType,
+    refreshData,
+    setRefreshData,
+    weekdays,
+    setWeekdays,
+    setIsSaveDisabled,
+    confirmationDialog,
+    setConfirmationDialog,
+    handleEventUpdateClick
+  };
+
   
  
   
@@ -3235,27 +3259,7 @@ const JobAssign = () => {
           }
         >
           <EventModal
-            eventJobDetails={eventJobDetails}
-            setEventJobDetails={setEventJobDetails}
-            approverList={activityApproverList}
-            setApproverList={setActivityApproverList}
-            tagList={tagList}
-            setTagList={setTagList}
-            priorityList={priorityList}
-            allUsersData={allUsersData}
-            setAllUsersData={setAllUsersData}
-            setEventModalClick={setEventModalClick}
-            setSnackbarOpen={setSnackbarOpen}
-            setSeverityText={setSeverityText}
-            setSeverityType={setSeverityType}
-            refreshData={refreshData}
-            setRefreshData={setRefreshData}
-            weekdays={weekdays}
-            setWeekdays={setWeekdays}
-            setIsSaveDisabled={setIsSaveDisabled}
-            confirmationDialog={confirmationDialog}
-            setConfirmationDialog={setConfirmationDialog}
-            handleEventUpdateClick={handleEventUpdateClick}
+            {...eventJobProps}
           />
         </Dialog>
         {/* //                 </Container>
