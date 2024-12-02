@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";  // React hooks for component lifecycle and state management
 
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";  // Icon for indicating completion
+import CancelIcon from '@mui/icons-material/Cancel';
 import DeleteIcon from "@mui/icons-material/Delete";  // Icon for delete action
 import {
   Chip,  // Component to display tags or status chips
@@ -100,7 +101,7 @@ export default function EventModal({
   setIsSaveDisabled,
   confirmationDialog,
   setConfirmationDialog,
-  handleEventUpdateClick,
+  handleEventUpdateClick,allUsersData
   // weekdays,
   // setWeekdays
 }) {
@@ -135,6 +136,7 @@ export default function EventModal({
   useEffect(() => {
     const tenantId = getTenantID();
     const JOB_API = process.env.REACT_APP_JOBAPI;
+    // console.log('Event : ',eventJobDetails)
  
     // Function to create a new EventSource
     const createEventSource = () => {
@@ -1078,7 +1080,7 @@ export default function EventModal({
                         Performer
                       </StyledTableCell>
                       <StyledTableCell align="center">
-                        Apporover
+                        Approver
                       </StyledTableCell>
                       <StyledTableCell align="center">
                         Asset Available
@@ -1178,51 +1180,73 @@ export default function EventModal({
                           </div>
                         </StyledTableCell>
                         <StyledTableCell align="center">
-                          <CheckCircleIcon />
+                        {
+                          (row.available && (
+                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
+                  )) || 
+                  <CancelIcon  sx={{ color: "red" }} 
+                  />}
                         </StyledTableCell>
 
                         <StyledTableCell align="center">
                           {row.groupOrDept === false && (
-                            <FormControl required fullWidth disabled>
-                              <InputLabel id="demo-simple-select-required-label">
-                                Select Performer
-                              </InputLabel>
-                              <Select
-                                size="small"
-                                labelId="demo-simple-select-required-label"
-                                id="demo-simple-select-required"
-                                label="Select performer"
-                                value={row.performer}
-                                // onChange={(event) => {
-                                //   handlePerformerChange(event, row, index);
-                                // }}
-                                title="Select performer"
-                                //   disabled={elem.disabled}
-                                required={true}
-                                fullWidth
-                                // error={
-                                //   toggleChecked &&
-                                //   validationForActivityDetails &&
-                                //   row.performer === ""
-                                // }
-                              >
-                                {/* {performerList.map((itm, index) => (
-                        <MenuItem key={index} value={itm.userValue}>
-                          <span style={{ fontWeight: "bold" }}>
-                            {itm.userName}
-                          </span>
-                          {" " + itm.userValue}
-                        </MenuItem>
-                      ))}
-                      {performerList.length === 0 && <LinearProgress />} */}
-                                <MenuItem
-                                  key={row.performer}
-                                  value={row.performer}
-                                >
-                                  {row.performer}
-                                </MenuItem>
-                              </Select>
-                            </FormControl>
+                      //       <FormControl required fullWidth disabled>
+                      //         <InputLabel id="demo-simple-select-required-label">
+                      //           Select Performer
+                      //         </InputLabel>
+                      //         <Select
+                      //           size="small"
+                      //           labelId="demo-simple-select-required-label"
+                      //           id="demo-simple-select-required"
+                      //           label="Select performer"
+                      //           value={row.performer}
+                      //           // onChange={(event) => {
+                      //           //   handlePerformerChange(event, row, index);
+                      //           // }}
+                      //           title="Select performer"
+                      //           //   disabled={elem.disabled}
+                      //           required={true}
+                      //           fullWidth
+                      //           // error={
+                      //           //   toggleChecked &&
+                      //           //   validationForActivityDetails &&
+                      //           //   row.performer === ""
+                      //           // }
+                      //         >
+                      //           {/* {performerList.map((itm, index) => (
+                      //   <MenuItem key={index} value={itm.userValue}>
+                      //     <span style={{ fontWeight: "bold" }}>
+                      //       {itm.userName}
+                      //     </span>
+                      //     {" " + itm.userValue}
+                      //   </MenuItem>
+                      // ))}
+                      // {performerList.length === 0 && <LinearProgress />} */}
+                      //           <MenuItem
+                      //             key={row.performer}
+                      //             value={row.performer}
+                      //           >
+                      //             {row.performer}
+                      //           </MenuItem>
+                      //         </Select>
+                      //       </FormControl>
+                      <Dropdown
+                      placeholder="Select Performer"
+                      // options={performerList}
+                      value={row.performer}
+                      disabled
+                     optionValue="userID"
+                         optionLabel="userName"
+                      options={allUsersData.filter(user => 
+                        user.allotedPages.some(data => data.page.toLowerCase() === 'performer')
+                      )}
+                      valueTemplate={(option) =>
+                        <UserValueTemplate
+                          option={option}
+                          defaultValue={"Performer"}
+                          statusVisible={false}
+                          />}
+                      />
                           )}
 
                           {row.groupOrDept === true && (
@@ -1279,54 +1303,37 @@ export default function EventModal({
                           )}
                         </StyledTableCell>
                         <StyledTableCell align="center">
-                          <FormControl required fullWidth>
-                            <InputLabel id="demo-simple-select-required-label">
-                              Select Approver
-                            </InputLabel>
-                            <Select
-                              size="small"
-                              labelId="demo-simple-select-required-label"
-                              id="demo-simple-select-required"
-                              label="Select Approver"
-                              value={row.approver}
-                              // onChange={(event) => {
-                              //   handleApproverChange(event, row, index);
-                              // }}
-                              title="Select Approver"
-                              //   disabled={elem.disabled}
-                              required={true}
-                              fullWidth
-                              disabled
-                              //inputProps={{ readOnly: true }}
-                              // error={
-                              //   validationForActivityDetails && row.approver === ""
-                              // }
-                            >
-                              {/* {approverList.length > 0 &&
-                        approverList.map((itm, index) => (
-                          <MenuItem key={index} value={itm.userValue}>
-                            <span style={{ fontWeight: "bold" }}>
-                              {itm.userName}
-                            </span>
-                            {" " + itm.userValue}
-                          </MenuItem>
-                        ))}
-                      {approverList.length === 0 && <LinearProgress />} */}
-                              <MenuItem key={row.approver} value={row.approver}>
-                                {row.approver}
-                              </MenuItem>
-                            </Select>
-                          </FormControl>
+                        <Dropdown
+                      placeholder="Select Approver"
+                      // options={performerList}
+                      value={row.approver}
+                      disabled
+                      options={allUsersData.filter(user => 
+                        user.allotedPages.some(data => data.page.toLowerCase() === 'activity reviewer')
+                  
+                      )}
+                        optionValue="userID"
+                         optionLabel="userName"
+                      valueTemplate={(option) =>
+                        <UserValueTemplate
+                          option={option}
+                          defaultValue={"Approver"}
+                          statusVisible={false}
+                          />}
+                      />
                         </StyledTableCell>
 
-                        <StyledTableCell align="center">
-                          {/* {(row.assetAvailable && (
+                        <StyledTableCell align="center" >
+                          {
+                          (row.assetAvailable && (
                     <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  )) || <CancelIcon sx={{ color: "red" }} />} */}
-                          <CheckCircleIcon />
+                  )) || 
+                  <CancelIcon  sx={{ color: "red" }} 
+                  />}
+                          {/* <CheckCircleIcon /> */}
                         </StyledTableCell>
                         <StyledTableCell align="center">
-                          <FormControl
+                          {/* <FormControl
                             fullWidth
                             disabled
                             // error={validationForActivityDetails && row.assetName === ""}
@@ -1356,7 +1363,15 @@ export default function EventModal({
                                 {row.assetName}
                               </MenuItem>
                             </Select>
-                          </FormControl>
+                          </FormControl> */}
+                           <Dropdown
+                      placeholder="Select Asset"
+                      // options={performerList}
+                      value={row.assetName}
+                      disabled
+                      options={[row.assetName]
+                      }
+                      />
                         </StyledTableCell>
                       </StyledTableRow>
                     ))}

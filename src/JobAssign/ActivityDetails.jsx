@@ -32,7 +32,7 @@ import dayjs from "dayjs";
 // Import React and useState, useEffect hooks
 import React, { useEffect, useState } from "react";
 // Import API functions for availability checks
-import { getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
+import { getAssetAvailability, getPerformerAndAssetStatus, getPerformerAvailability } from "./JobAssignAPI";
 
 // Import ContentCopyIcon component from Material-UI icons
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -231,73 +231,7 @@ setApproverList(fetched_approverList)//this is for activity reviewer
     }
   };
 
-  const getPerformerAndAssetStatus = async (activityList,performers) => {
-    console.log('performers: ', performers);
-    const updatedActivityList = await Promise.all(
-      activityList.map(async (activity) => {
-        const { scheduledActivityStartTime, scheduledActivityEndTime,assetIDList,assetNameList } = activity;
   
-        // Fire Promise.all to get the status of each performer
-        const performerArray = await Promise.all(
-          performers.map(async (performer) => {
-            const start = dayjs(scheduledActivityStartTime).format(
-              "YYYY-MM-DD HH:mm:ss.SSS"
-            );
-            const stop = dayjs(scheduledActivityEndTime).format(
-              "YYYY-MM-DD HH:mm:ss.SSS"
-            );
-            const performerStatus = await getPerformerAvailability(
-             
-              start,
-              stop, performer.userID,
-            );
-           
-            return{
-              userName: performer.userName,
-              userID: performer.userID,
-              status: performerStatus.length > 0 ? false : true,
-              performerUnavailablity:performerStatus,
-          };
-          })
-        );
-
-
-        const assetArray = await Promise.all(
-          assetIDList.map(async (asset,index) => {
-            const start = dayjs(scheduledActivityStartTime).format(
-              "YYYY-MM-DD HH:mm:ss.SSS"
-            );
-            const stop = dayjs(scheduledActivityEndTime).format(
-              "YYYY-MM-DD HH:mm:ss.SSS"
-            );
-            const assetStatus = await getAssetAvailability(
-              
-              start,
-              stop,asset
-            );
-          
-            return {
-              assetID: asset,
-              status: assetStatus.length > 0 ? false : true,
-              assetName: assetNameList[index],
-              assetUnavailablity:assetStatus
-            }
-  
-          
-          })
-        );
-
-
-  
-        // Update the activity with the new performerStatusList and assetStatusList
-        activity.performerStatusList = performerArray;
-        activity.assetStatusList = assetArray; // Set as required or implement your logic here
-        return activity;
-      })
-    );
-  
-    return updatedActivityList;
-  };
   
 
 
