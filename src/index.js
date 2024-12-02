@@ -5,10 +5,17 @@ import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 
 
-//Disable all consoles
+const logsVisible=process.env.REACT_APP_LOGS_ENV;
+console.log('Current ENV : ',logsVisible);
+console.log('Current PROD ENV : ',process.env.REACT_APP_PROD);
+console.log('Current PROD DEV : ',process.env.REACT_APP_DEV);
+// //Disable all consoles
+if(logsVisible==='production')
+{
 console.log = () => {};
 console.warn = () => {};
 console.error = () => {};
+}
 
 
 const root = ReactDOM.createRoot(document.getElementById("root"));

@@ -1371,7 +1371,7 @@ const JobAssign = () => {
       "toMailList in sendEmailNotificationsForAssignedJobs",
       toMailList
     );
-    const homePage = process.env.REACT_APP_HOME;
+    const homePage = process.env.REACT_APP_LOGS_ENV==='production' ? process.env.REACT_APP_PROD  : process.env.REACT_APP_DEV;
 
     // toMailList.push("Suraj.Shaw@greenwave.co.in")
 
