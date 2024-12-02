@@ -233,12 +233,18 @@ export const pdfDownloadApi = async (
     document.body.appendChild(link); // Add the link to the document
     link.click(); // Simulate a click to download the file
     document.body.removeChild(link); // Remove the link after downloading
+    return response;
   } catch (error) {
     console.error(error); // Log any error that occurs
   }
 };
 // This function downloads a single PDF file based on the form name, version, and index.
-export const singlePdfDownloadApi = async (formName, version, index) => {
+export const singlePdfDownloadApi = async (
+  formName,
+  version,
+  activityId,
+  jobId
+) => {
   const userid = await getCurrentUser();
   try {
     // Send a request to get the PDF file
@@ -255,7 +261,8 @@ export const singlePdfDownloadApi = async (formName, version, index) => {
           // These are the extra details we want to include in the request
           formName,
           version,
-          index,
+          activityId,
+          jobId,
         },
         responseType: "blob", // We expect a blob (binary data) back
       }

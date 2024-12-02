@@ -102,7 +102,8 @@ const LViewWithProps = ({ jobId, activityId }) => {
       const response = await singlePdfDownloadApi(
         gridData.formName,
         gridData.formversion,
-        0
+        gridData.activityId,
+        gridData.jobId
       );
 
       // Generate a custom filename for the downloaded PDF
