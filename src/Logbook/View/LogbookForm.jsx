@@ -2,14 +2,9 @@ import {
   Box,
   Button,
   Checkbox,
-  Container,
-  FormControl,
   Grid,
-  InputLabel,
-  MenuItem,
   Modal,
   Paper,
-  Select,
   Table,
   TableBody,
   TableCell,
@@ -29,12 +24,29 @@ import {
 //   TimePicker,
 // } from "@mui/x-date-pickers";
 // import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import dayjs from "dayjs";
-import React, { useEffect } from "react";
-import { useState } from "react";
-import { Calendar } from "primereact/calendar";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import { useRef } from "react";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
+import dayjs from "dayjs";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { updateJobStatus } from "../../ActivityReviewer/ActivityReviewerAPI";
+import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
+import DateField from "../../components/shared/DateField/DateField.component";
+import DateTimeField from "../../components/shared/DateField/DateTimeField.component";
+import TimeField from "../../components/shared/DateField/TimeField.component";
+import Dropdown from "../../components/shared/Dropdown/Dropdown.component";
+import Image from "../../components/shared/Image/Image.component";
+import Label from "../../components/shared/Label/Label.component";
+import LabelApi from "../../components/shared/LabelApi/LabelApi.component";
+import NumberBox from "../../components/shared/NumberBox/NumberBox.component";
+import InputTextBox from "../../components/shared/TextBox/InputTextBox.component";
+import {
+  decryptTokenId,
+  extendTokenExpiration,
+} from "../../helper/AuthService";
+import { updateActivityStatus } from "../../JobPerformer/JobPerformerAPI";
+import { updateJobTime } from "../../SelfJobCreation/SelfJobCreationAPI";
 import {
   SaveTransaction,
   getAllCellInfoByFormNameAndVersion,
@@ -45,51 +57,30 @@ import {
   getQueryResultForGlobalCellUpdate,
   getRestData,
 } from "../LogbookApi";
-import Image from "../../components/shared/Image/Image.component";
-import InputTextBox from "../../components/shared/TextBox/InputTextBox.component";
-import TextBox from "../../components/shared/Label/Label.component";
-import Dropdown from "../../components/shared/Dropdown/Dropdown.component";
-import DateField from "../../components/shared/DateField/DateField.component";
-import DateTimeField from "../../components/shared/DateField/DateTimeField.component";
-import TimeField from "../../components/shared/DateField/TimeField.component";
-import Label from "../../components/shared/Label/Label.component";
-import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
-import NumberBox from "../../components/shared/NumberBox/NumberBox.component";
-import LabelApi from "../../components/shared/LabelApi/LabelApi.component";
-import { useLocation, useNavigate } from "react-router-dom";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
-import {
-  decryptTokenId,
-  extendTokenExpiration,
-} from "../../helper/AuthService";
-import { updateJobTime } from "../../SelfJobCreation/SelfJobCreationAPI";
-import { updateActivityStatus } from "../../JobPerformer/JobPerformerAPI";
-import { updateJobStatus } from "../../ActivityReviewer/ActivityReviewerAPI";
 import LogbookSkeleton from "./LogbookSkeleton";
 
-// // creating the custom useInterval hook
-// function useInterval(callback, delay) {
-//   // Creating a ref
-//   const savedCallback = useRef();
-
-//   // To remember the latest callback .
-//   useEffect(() => {
-//     savedCallback.current = callback;
-//   }, [callback]);
-
-//   // combining the setInterval and
-//   //clearInterval methods based on delay.
-//   useEffect(() => {
-//     function func() {
-//       savedCallback.current();
-//     }
-//     if (delay !== null) {
-//       let id = setInterval(func, delay);
-//       return () => clearInterval(id);
-//     }
-//   }, [delay]);
-// }
+/**
+ * LogbookForm Component
+ *
+ * This component is responsible for rendering a dynamic form that allows users to input,
+ * edit, and save various types of data entries. It fetches cell information based on the
+ * provided form name and version number, and displays this data in a grid format using
+ * Material-UI components for styling and layout.
+ *
+ * Key Features:
+ * - Dynamic rendering of form fields based on the fetched data, supporting various field types
+ *   such as text, dropdowns, dates, comments, and images.
+ * - Modal dialogs for displaying change history and confirming changes before saving.
+ * - State management for handling form data, transaction history, pagination, and modal visibility.
+ * - Event handlers to manage user interactions, including input changes, checkbox toggling,
+ *   and button clicks.
+ * - Integration with API functions to fetch and save data, ensuring that the form remains
+ *   up-to-date with the backend.
+ * - Pagination for managing large sets of transaction history and remarks, enhancing user experience.
+ *
+ * This component is designed to be part of a larger application, such as a logbook or data
+ * entry system, where tracking changes and maintaining a history of transactions is essential.
+ */
 function LogbookForm({ logData }) {
   console.log("logdata : ", logData);
   const navigate = useNavigate();
@@ -111,8 +102,8 @@ function LogbookForm({ logData }) {
   // console.log("User Id in Logbook : ", state.userId);
   // console.log("transactionData ", transactionData);
 
-  const [gridDataTest, setGridDataTest] = useState([]);
-  const [colTot, setColTot] = useState();
+  const [gridDataTest, setGridDataTest] = useState([]); //to store the overall JSOn Structure of the Logbook
+  const [colTot, setColTot] = useState(); //total column  number of the Logbook
   const [open, setOpen] = useState(false);
   const [cellObj, setCellObj] = useState({});
   const [remarkDiag, setRemarkDiag] = useState(false);
@@ -120,7 +111,7 @@ function LogbookForm({ logData }) {
   const [cellChanges, setCellChanges] = useState([]);
   const [newTransacData, setNewTransacData] = useState({});
   // const [transactionData, setTransactionData] = useState(state.transactionData);
-  const [transactionData, setTransactionData] = useState({});
+  const [transactionData, setTransactionData] = useState({}); //to store the transaction data
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [pageRemarksTable, setPageRemarksTable] = React.useState(0);
@@ -135,6 +126,12 @@ function LogbookForm({ logData }) {
   // ]);
   const [pollObj, setPollObj] = useState([]);
 
+  /**
+   * Retrieves the tenant ID from session storage, decrypts it, and returns it along
+   * with the user ID in the same object.
+   * @returns {{tenant: string, userId: string}} Object containing the decrypted
+   * tenant ID and user ID.
+   */
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
     console.log("Tenant Varaible from env : ", env_tenant);
@@ -150,6 +147,14 @@ function LogbookForm({ logData }) {
   };
   const userId = getTenantID().userId;
 
+  /**
+   * Updates the boolean value (tickVal) of a specific cell in the grid data test.
+   *
+   * @param {Object} e - The event object from the boolean input change.
+   * @param {Object} elem - The element representing the cell whose value is being updated.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   */
   const onBooleanChange = (e, elem, gridDataTest, setGridDataTest) => {
     setGridDataTest((prevArray) => {
       return prevArray.map((item) => ({
@@ -167,6 +172,15 @@ function LogbookForm({ logData }) {
     });
   };
 
+  /**
+   * Updates the value of a specific cell in the grid data test based on the date
+   * change event from the date picker component.
+   *
+   * @param {Object} e - The event object from the date picker component.
+   * @param {Object} elem - The element representing the cell whose value is being updated.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   */
   const onDateChange = (e, elem, gridDataTest, setGridDataTest) => {
     console.log("date picker event - ", e);
     // console.log("date picker event - ", e["$D"], e["$M"], e["$y"]);
@@ -203,6 +217,15 @@ function LogbookForm({ logData }) {
     });
   };
 
+  /**
+   * Updates the value of a specific cell in the grid data test based on the date
+   * and time change event from the date time picker component.
+   *
+   * @param {Object} e - The event object from the date time picker component.
+   * @param {Object} elem - The element representing the cell whose value is being updated.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   */
   const onDateTimeChange = (e, elem, gridDataTest, setGridDataTest) => {
     console.log("date time picker event - ", e);
     // console.log("picker - ", e["$d"]);
@@ -233,6 +256,15 @@ function LogbookForm({ logData }) {
     });
   };
 
+  /**
+   * Updates the value of a specific cell in the grid data test based on the change event
+   * from the comment text area component.
+   *
+   * @param {Object} e - The event object from the comment text area component.
+   * @param {Object} elem - The element representing the cell whose value is being updated.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   */
   const onCommentChange = (e, elem, gridDataTest, setGridDataTest) => {
     setGridDataTest((prevArray) => {
       return prevArray.map((item) => ({
@@ -250,6 +282,19 @@ function LogbookForm({ logData }) {
     });
   };
 
+  /**
+   * Handles number input changes for a specific cell in the grid data.
+   * Updates the cell value, evaluates and executes any global or dependent
+   * expression logic, and handles enabling or disabling of cells based on
+   * expression logic.
+   *
+   * @param {Object} e - The event object from the input component.
+   * @param {Object} elem - The element representing the cell whose value is being updated.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   * @param {Object} pollObj - The polling object for additional operations.
+   * @param {Function} setPollObj - The state updater function to update the polling object.
+   */
   const onNumberChange = async (
     e,
     elem,
@@ -289,13 +334,13 @@ function LogbookForm({ logData }) {
     await setGridDataTest(updatedGridDataTest);
 
     if (elem.globalExpressionLogic) {
-      // Get SQL query result
+      // Get proper sql query in string format after replacing cell ID (eg : {{_2_3}} --> value of cell _2_3)
       const sql = await findSQL(
         elem.globalExpressionLogic,
         elem,
         updatedGridDataTest
       );
-      const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+      const sqltest = await getQueryResultForGlobalCellUpdate(sql); //use to execute the sql and get the result from the
       console.log("sql query => ", sql, "sql result => ", sqltest);
 
       // Update cell values based on SQL test result
@@ -459,6 +504,23 @@ function LogbookForm({ logData }) {
     }
   };
 
+  /**
+   * Handles the text change event for a specific cell in the grid data test.
+   *
+   * Updates the cell value in the gridDataTest based on the event value. If global
+   * expression logic is provided, it retrieves the SQL query result and updates cell
+   * values accordingly. It also handles dependent fields by fetching their SQL results
+   * and updating their values or dropdown options. Additionally, it evaluates disable
+   * expressions to update the disabled state of cells. If polling logic is defined,
+   * it adjusts the auto-refresh state based on start and stop expressions.
+   *
+   * @param {Object} e - The event object from the text input change.
+   * @param {Object} elem - The element representing the cell whose value is being updated.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   * @param {Array} pollObj - The polling object array for managing auto-refresh intervals.
+   * @param {Function} setPollObj - The state updater function to update the polling object.
+   */
   const onTextChange = async (
     e,
     elem,
@@ -776,6 +838,17 @@ function LogbookForm({ logData }) {
     }
   };
 
+  /**
+   * Handles cell value changes in the grid data test and updates the values
+   * of dependent cells based on expression logic.
+   *
+   * @param {Object} e - The event object from the input component.
+   * @param {Object} elem - The element representing the cell whose value is being updated.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   * @param {Object} pollObj - The polling object for additional operations.
+   * @param {Function} setPollObj - The state updater function to update the polling object.
+   */
   const onCellValueChange = async (
     e,
     elem,
@@ -981,6 +1054,16 @@ function LogbookForm({ logData }) {
     }
   };
 
+  /**
+   * Finds and replaces all occurrences of {{cellId}} in the given SQL
+   * string with the actual value of the cellId in the provided gridData.
+   * Returns the modified SQL string.
+   *
+   * @param {String} sql The SQL string to modify.
+   * @param {Object} elem The logbook form element.
+   * @param {Array} gridData The logbook form data.
+   * @returns {String} The modified SQL string.
+   */
   async function findSQL(sql, elem, gridData) {
     try {
       while (sql?.includes("{{")) {
@@ -1004,6 +1087,20 @@ function LogbookForm({ logData }) {
     }
   }
 
+  /**
+   * Finds and returns the value of a cell identified by `cellId` within the provided `gridData`.
+   *
+   * Iterates through the `gridData` structure to locate the cell with the matching `cellId`.
+   * If the cell is found and its `fieldType` is "Number", returns the numeric value as a
+   * number. Otherwise, returns the value as a string, handling null values and escaping
+   * single quotes by doubling them. If `cellId` starts with "lv_", retrieves the value
+   * from the `state` object instead.
+   *
+   * @param {String} cellId - The identifier of the cell whose value is to be found.
+   * @param {Object} elem - The element representing additional data for processing.
+   * @param {Array} gridData - The data structure containing cell information.
+   * @returns {Number|String} - The numeric value or string representation of the cell's value.
+   */
   function findCellValue(cellId, elem, gridData) {
     for (let rowNum = 0; rowNum < gridData.length; rowNum++) {
       let rowData = gridData[rowNum];
@@ -1041,6 +1138,25 @@ function LogbookForm({ logData }) {
     }
   }
 
+  /**
+   * Handles the "Save" button click event for the grid data test.
+   *
+   * This function takes care of comparing the current cell values with the previous
+   * saved values and records the changes in the `cellChanges` state variable. It
+   * also updates the `newTransacData` state variable with the latest cell values.
+   *
+   * @param {Object} e - The event object from the input component.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setRemarkDiag - The state updater function to open the remark dialog.
+   * @param {Object} transactionData - The transaction data object containing previous save data.
+   * @param {Function} setCellChanges - The state updater function to set the cell changes data.
+   * @param {Function} setNewTransacData - The state updater function to set the new transaction data.
+   * @param {Function} setTransactionData - The state updater function to set the transaction data.
+   * @param {String} jobId - The job identifier.
+   * @param {String} activityId - The activity identifier.
+   * @param {String} formName - The form name.
+   * @param {String} versionNumber - The form version number.
+   */
   const handleSave = async (
     e,
     gridDataTest,
@@ -1173,10 +1289,30 @@ function LogbookForm({ logData }) {
     },
   }));
 
+  /**
+   * Creates an object representing a transaction data entry.
+   *
+   * @param {string} transactionId - The unique identifier for the transaction.
+   * @param {string} timestamp - The timestamp of the transaction.
+   * @param {string} userid - The user ID associated with the transaction.
+   * @param {number} value - The value of the transaction.
+   * @param {string} reason - The reason or description for the transaction.
+   * @returns {Object} An object containing transactionId, timestamp, userid, value, and reason.
+   */
   function createData(transactionId, timestamp, userid, value, reason) {
     return { transactionId, timestamp, userid, value, reason };
   }
 
+  /**
+   * Handles the opening of the edit history dialog box.
+   * @param {event} e - The event that triggered the opening of the dialog box.
+   * @param {function} setOpen - Sets the state of the dialog box to open.
+   * @param {function} setCellObj - Sets the state of the cell object.
+   * @param {object} elem - The cell object to be edited.
+   * @param {function} setCellHistoryRows - Sets the state of the cell edit history rows.
+   * @param {string} jobId - The ID of the job.
+   * @param {string} activityId - The ID of the activity.
+   */
   const handleOpen = async (
     e,
     setOpen,
@@ -1205,6 +1341,12 @@ function LogbookForm({ logData }) {
     setCellHistoryRows(rows);
     // console.log(rows);
   };
+
+  /**
+   * Handles the closing of the edit history dialog box.
+   * @param {event} e - The event that triggered the closing of the dialog box.
+   * @param {function} setOpen - Sets the state of the dialog box to closed.
+   */
   const handleClose = (e, setOpen) => {
     setOpen(false);
   };
@@ -1221,6 +1363,13 @@ function LogbookForm({ logData }) {
     p: 4,
   };
 
+  /**
+   * Updates the remarks for a given cell change in the cellChanges state array.
+   *
+   * @param {Object} e - The event object from the text input change.
+   * @param {Object} row - The cell change object to be updated.
+   * @param {Function} setCellChanges - The state updater function to update the cellChanges.
+   */
   const onRemarksChange = (e, row, setCellChanges) => {
     setCellChanges((prevArray) => {
       return prevArray.map((item) => {
@@ -1232,14 +1381,45 @@ function LogbookForm({ logData }) {
     });
   };
 
+  /**
+   * Handles the closing of the remark dialog box.
+   * @param {event} e - The event that triggered the closing of the dialog box.
+   * @param {function} setRemarkDiag - Sets the state of the dialog box to closed.
+   */
   const handleRemarkClose = (e, setRemarkDiag) => {
     setRemarkDiag(false);
   };
 
+  /**
+   * Creates an object representing changes made to a cell.
+   *
+   * @param {string} cellId - The identifier of the cell that was changed.
+   * @param {*} oldValue - The previous value of the cell before the change.
+   * @param {*} newValue - The new value of the cell after the change.
+   * @param {string} remarks - Additional remarks or comments about the change.
+   * @returns {Object} An object containing cellId, oldValue, newValue, and remarks.
+   */
   function createCellChangesData(cellId, oldValue, newValue, remarks) {
     return { cellId, oldValue, newValue, remarks };
   }
 
+  /**
+   * Handles the "Save as Draft" button click event.
+   *
+   * This function takes care of preparing the transaction data object with the
+   * current cell values and remarks, and then calls the SaveTransaction API to
+   * save the transaction as a draft.
+   *
+   * @param {Object} e - The event object from the input component.
+   * @param {Array} cellChanges - The array of cell change objects.
+   * @param {Function} setRemarkDiag - The state updater function to open or close the remark dialog.
+   * @param {String} jobId - The job identifier.
+   * @param {String} activityId - The activity identifier.
+   * @param {String} formName - The form name.
+   * @param {String} versionNumber - The form version number.
+   * @param {String} userId - The user identifier.
+   * @param {Object} newTransacData - The transaction data object containing cell values and remarks.
+   */
   const handleSaveAsDraft = async (
     e,
     cellChanges,
@@ -1252,6 +1432,7 @@ function LogbookForm({ logData }) {
     newTransacData
   ) => {
     // console.log(cellChanges);
+    //generate random transaction
     const tId = `T${new Date()
       .toISOString()
       .replace(/[-:T.Z]/g, "")
@@ -1265,7 +1446,7 @@ function LogbookForm({ logData }) {
       newTransacData[key.cellId].remarks = key.remarks;
     });
     // console.log(newTransacData);
-
+    //here userRemarsks is a single line remarks
     const userRemarks = cellChanges.reduce(
       (acc, { cellId, oldValue, newValue }) => {
         if (!oldValue && newValue !== null)
@@ -1298,10 +1479,25 @@ function LogbookForm({ logData }) {
     };
 
     setRemarkDiag(false);
-    const status = await SaveTransaction(obj);
+    const status = await SaveTransaction(obj); //save the transaction to DB as draft
     console.log(status);
   };
 
+  /**
+   * Handles the save and close functionality.
+   * It saves the changes made to the logbook data to the database and then navigates to the previous page.
+   * @param {event} e - The event that triggered the function.
+   * @param {Array} gridDataTest - The grid data array containing cell information.
+   * @param {Array} cellChanges - The array of cell changes made by the user.
+   * @param {Function} setRemarkDiag - The state updater function to open the remark dialog.
+   * @param {String} jobId - The job identifier.
+   * @param {String} activityId - The activity identifier.
+   * @param {String} formName - The form name.
+   * @param {String} versionNumber - The form version number.
+   * @param {String} userId - The user identifier.
+   * @param {Object} newTransacData - The new transaction data object.
+   * @param {Function} navigate - The navigate function from react-router-dom to navigate to the previous page.
+   */
   const handleSaveClose = async (
     e,
     gridDataTest,
@@ -1362,7 +1558,7 @@ function LogbookForm({ logData }) {
     };
 
     setRemarkDiag(false);
-    const status = await SaveTransaction(obj);
+    const status = await SaveTransaction(obj); //api calling to save the transaction history
     console.log(status);
     if (status === 200) {
       const formInfo = await getFormInfoByFormName(formName);
@@ -1383,13 +1579,14 @@ function LogbookForm({ logData }) {
       console.log("saveSQLResult", saveSQLResult);
 
       if (jobId.substring(0, 2) === "AJ") {
+        //if block, for the Auto JOB
         const autoJob = {
           jobid: jobId,
           activityid: activityId,
         };
 
         console.log("autoJob", autoJob);
-        const success = await updateJobTime(autoJob);
+        const success = await updateJobTime(autoJob); //update the status for the auto job and activity as 'success' and change the update time
         console.log("Success ? ", success);
       }
 
@@ -1398,6 +1595,7 @@ function LogbookForm({ logData }) {
       const groupType = state["groupType"];
 
       if (jobId[0] === "J" && location === "/workflow/performer") {
+        //if block for the Regular Job
         const tenantid = getTenantID().tenant;
         const activity = {
           actualstop: new Date(),
@@ -1409,8 +1607,8 @@ function LogbookForm({ logData }) {
           tenantid: tenantid,
           activityid: activityId,
         };
-        const res = await updateActivityStatus(activity);
-        const jobStatus = await updateJobStatus(jobId);
+        const res = await updateActivityStatus(activity); //update the status for the activity by the api calling
+        const jobStatus = await updateJobStatus(jobId); //update the status for the job by the api calling
         console.log("res => ", res);
       }
 
@@ -1422,10 +1620,22 @@ function LogbookForm({ logData }) {
       // localStorage.removeItem(process.env.REACT_APP_ACTIVITYID);
       // localStorage.removeItem(process.env.REACT_APP_FORMNAME);
       // localStorage.removeItem(process.env.REACT_APP_VERSIONNUMBER);
-      navigate(-1);
+
+      navigate(-1); //navigate to the previous page
     }
   };
 
+  /**
+   * Handles dependent cell updates for a specific cell in the grid data test.
+   * If the cell is of type API, it evaluates the start expression and if true, fetches the API data.
+   * If the cell is of type Dropdown, it fetches the query result and updates the dropdown fields.
+   * If the cell is of type Number, it fetches the query result and updates the cell value.
+   * If the cell is of type Expression, it evaluates the expression and updates the cell value.
+   * Additionally, it evaluates disable expressions to update the disabled state of cells.
+   * @param {Object} itm - The element representing the cell whose dependent cells are being updated.
+   * @param {Array} updatedGridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   */
   const onDepenedentCellUpdate = async (
     // cell,
     itm,
@@ -1539,6 +1749,25 @@ function LogbookForm({ logData }) {
     }
   };
 
+  /**
+   * Handles the update of dependent fields for a given cell in the grid data.
+   *
+   * This function iterates over the dependent fields of the specified cell and
+   * updates their values based on the provided logic. It utilizes the
+   * `onDepenedentCellUpdate` function to perform the updates. The updated grid
+   * data is then set using the provided state updater function.
+   *
+   * @param {Object} cell - The cell object containing information about the cell
+   * and its dependent fields.
+   * @param {Array} updatedGridDataTest - The current grid data array containing
+   * cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the
+   * grid data.
+   * @param {Array} pollObj - The polling object array for managing auto-refresh
+   * intervals.
+   * @param {Function} setPollObj - The state updater function to update the
+   * polling object.
+   */
   const onPassiveFieldChange = async (
     cell,
     updatedGridDataTest,
@@ -1579,6 +1808,29 @@ function LogbookForm({ logData }) {
     // setGridDataTest(updatedGridDataTest);
   };
 
+  /**
+   * Handles button click events for cells in the grid data.
+   *
+   * This function is used to manage button click events for cells in the grid
+   * data. It takes in the button element, the current grid data, and the state
+   * updater functions for the grid data and polling object. It utilizes the
+   * `findSQL` function to find the SQL query logic associated with the button
+   * element and the `getQueryResultForGlobalCellUpdate` function to retrieve the
+   * SQL query result. It then updates the cell values in the grid data based on
+   * the query result and updates the polling object accordingly.
+   *
+   * @param {Object} e - The event object from the button component.
+   * @param {Object} elem - The button element object containing information about
+   * the button.
+   * @param {Array} gridDataTest - The current grid data array containing cell
+   * information.
+   * @param {Function} setGridDataTest - The state updater function to update the
+   * grid data.
+   * @param {Array} pollObj - The polling object array for managing auto-refresh
+   * intervals.
+   * @param {Function} setPollObj - The state updater function to update the
+   * polling object.
+   */
   const handleButtonClick = async (
     e,
     elem,
@@ -1726,6 +1978,20 @@ function LogbookForm({ logData }) {
     }
   };
 
+  /**
+   * Handles the download button click event for extracting and downloading a file
+   * based on the SQL query results. The function retrieves a Base64-encoded file
+   * content from the database using an SQL query, decodes it, and checks the file
+   * signature to determine its type. Depending on the file type, it triggers a
+   * download of the file with the appropriate MIME type and filename extension.
+   *
+   * @param {Object} e - The event object from the button click.
+   * @param {Object} elem - The element representing the current cell or context.
+   * @param {Array} gridDataTest - The current grid data array containing cell information.
+   * @param {Function} setGridDataTest - The state updater function to update the grid data.
+   * @param {Object} pollObj - The polling object for additional operations.
+   * @param {Function} setPollObj - The state updater function to update the polling object.
+   */
   const handleDownloadButton = async (
     e,
     elem,
@@ -1801,6 +2067,15 @@ function LogbookForm({ logData }) {
     }
   };
 
+  /**
+   * Checks if the given byte array matches the specified signature.
+   *
+   * Iterates through the byte array and compares each byte with the corresponding byte in the signature.
+   *
+   * @param {Uint8Array} byteArray - The byte array to check.
+   * @param {number[]} signature - The signature to compare against.
+   * @returns {boolean} - Returns true if the byte array matches the signature, false otherwise.
+   */
   const checkSignature = (byteArray, signature) => {
     for (let i = 0; i < signature.length; i++) {
       if (byteArray[i] !== signature[i]) {
@@ -1810,6 +2085,14 @@ function LogbookForm({ logData }) {
     return true;
   };
 
+  /**
+   * Downloads a file by creating a Blob from the given byte array
+   * and triggering a download using a temporary anchor element.
+   *
+   * @param {Uint8Array} byteArray - The byte array representing the file content.
+   * @param {string} fileName - The name of the file to be saved.
+   * @param {string} mimeType - The MIME type of the file.
+   */
   const downloadFile = (byteArray, fileName, mimeType) => {
     const blob = new Blob([byteArray], { type: mimeType });
 
@@ -1832,19 +2115,53 @@ function LogbookForm({ logData }) {
     document.body.removeChild(link);
   };
 
+  /**
+   * Handles the change of page in the DataGrid.
+   *
+   * @param {React.ChangeEvent<unknown>} event - The event that triggered the change of page.
+   * @param {number} newPage - The new page number.
+   * @param {function} setPage - The state updater function to update the page number.
+   */
   const handleChangePage = (event, newPage, setPage) => {
     setPage(newPage);
   };
 
+  /**
+   * Handles the change in the number of rows per page in a paginated table.
+   *
+   * Updates the rowsPerPage state with the new value selected by the user and
+   * resets the current page to the first page.
+   *
+   * @param {React.ChangeEvent<unknown>} event - The event that triggered the change in rows per page.
+   * @param {function} setRowsPerPage - The state updater function to update the number of rows per page.
+   * @param {function} setPage - The state updater function to reset the page number to the first page.
+   */
   const handleChangeRowsPerPage = (event, setRowsPerPage, setPage) => {
     setRowsPerPage(+event.target.value);
     setPage(0);
   };
 
+  /**
+   * Handles the change of page in the remarks table.
+   *
+   * @param {React.ChangeEvent<unknown>} event - The event that triggered the change of page.
+   * @param {number} newPage - The new page number.
+   * @param {function} setPage - The state updater function to update the page number.
+   */
   const handleChangePageRemarksTable = (event, newPage, setPage) => {
     setPage(newPage);
   };
 
+  /**
+   * Handles the change in the number of rows per page in the remarks table.
+   *
+   * Updates the rowsPerPage state with the new value selected by the user and
+   * resets the current page to the first page.
+   *
+   * @param {React.ChangeEvent<unknown>} event - The event that triggered the change in rows per page.
+   * @param {function} setRowsPerPage - The state updater function to update the number of rows per page.
+   * @param {function} setPage - The state updater function to reset the page number to the first page.
+   */
   const handleChangeRowsPerPageRemarksTable = (
     event,
     setRowsPerPage,
@@ -1864,6 +2181,13 @@ function LogbookForm({ logData }) {
   // }) {
 
   useEffect(() => {
+    /**
+     * Fetches the cell information based on the form name and version number.
+     * If logData is available, it is used. Otherwise, it fetches the cell information
+     * from the server and updates the state with the retrieved data.
+     *
+     * @returns {Promise<void>} - A promise that resolves when the data is fetched and the state is updated.
+     */
     async function fetchData() {
       extendTokenExpiration();
       let data = [];
@@ -1889,6 +2213,14 @@ function LogbookForm({ logData }) {
         let arr = Array.from({ length: rows }, () => new Array(cols).fill(0));
         // console.table(arr);
 
+        /**
+         * Fills the given 2D array with a value of 1 at the positions
+         * corresponding to the cell's row and column span.
+         *
+         * @param {number} corX - The starting row index in the 2D array.
+         * @param {number} corY - The starting column index in the 2D array.
+         * @param {Object} cell - The cell object containing the row and column span.
+         */
         function arrayFilling(corX, corY, cell) {
           for (let k = 0; k < cell.rowSpan; k++) {
             for (let l = 0; l < cell.colSpan; l++) {
@@ -2214,6 +2546,7 @@ function LogbookForm({ logData }) {
           //     }
           //   });
           // });
+          // console.log("Data for the gridDataTest => ", data);
           setGridDataTest(data);
           // setGridDataCopy(data);
           // const maxCol = Math.max(
@@ -2316,6 +2649,7 @@ function LogbookForm({ logData }) {
                   ...convertCssStringToMuiStyles(elem.cellCSS),
                 }}
               >
+                {/* This icon will render only if the cell has transaction data */}
                 {Object.keys(transactionData).length !== 0 &&
                   elem.editable &&
                   elem.fieldType !== "Image" && (
@@ -2683,6 +3017,7 @@ function LogbookForm({ logData }) {
           )}
         </Grid>
         <br />
+        {/* modal to show cell transaction history of a particular cell in table format */}
         <Modal
           open={open}
           onClose={(e) => handleClose(e, setOpen)}
@@ -2697,6 +3032,7 @@ function LogbookForm({ logData }) {
             {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
               Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
             </Typography> */}
+            {/* table of particular cell transaction history */}
             <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 440 }}>
               <Table
                 stickyHeader
@@ -2754,6 +3090,7 @@ function LogbookForm({ logData }) {
             />
           </Box>
         </Modal>
+        {/* modal to show cell transaction history for confirmations before the DB save transaction of all cell in table format  */}
         <Modal
           open={remarkDiag}
           onClose={(e) => handleRemarkClose(e, setRemarkDiag)}
@@ -2768,6 +3105,7 @@ function LogbookForm({ logData }) {
             {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
               Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
             </Typography> */}
+            {/* table of All cell transaction history before save*/}
             <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 400 }}>
               <Table
                 stickyHeader
@@ -2850,6 +3188,7 @@ function LogbookForm({ logData }) {
                 alignItems: "center",
               }}
             >
+              {/* button to save the data to the database as draft */}
               <Button
                 variant="contained"
                 color="primary"
@@ -2876,6 +3215,7 @@ function LogbookForm({ logData }) {
                 Save as Draft
               </Button>
 
+              {/* button for the save the all transactions and close the logbook */}
               <Button
                 variant="contained"
                 color="primary"
@@ -2912,6 +3252,7 @@ function LogbookForm({ logData }) {
   ) : (
     <div>
       <LogbookSkeleton />
+      {/* If Logbook takes time to load, show a skeleton component */}
     </div>
   );
 }
