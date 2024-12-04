@@ -22,6 +22,7 @@ import { SelectButton } from "primereact/selectbutton";
 import { Accordion, AccordionTab } from "primereact/accordion";
 import "./FormDesign.css";
 import PickListDemo from "./PickListDemo";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 
 const FormDesign = ({
   cell,
@@ -41,13 +42,21 @@ const FormDesign = ({
   const options = ["SQL", "Expression"];
   const [disabledExpType, setDisabledExpType] = useState(options[0]);
   const [depExpressionType, setDepExpressionType] = useState(options[0]);
+  const [pollStopExpType, setPollStopExpType] = useState(options[0]);
+  const [pollStartExpType, setPollStartExpType] = useState(options[0]);
   const [colSpan, setColSpan] = useState(1);
   const [rowSpan, setRowSpan] = useState(1);
   const [valueExpression, setValueExpression] = useState("");
+  const [pollStopExpressionLogic, setPollStopExpressionLogic] = useState("");
+  const [pollStartExpressionLogic, setPollStartExpressionLogic] = useState("");
   const [cellUpdateSQL, setCellUpdateSQL] = useState("");
   const [desableExp, setDesableExp] = useState("");
   const [cellCSS, setCellCSS] = useState("");
   const [selectedFieldType, setSelectedFieldType] = useState(null);
+  const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
+  const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
+  const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
+
   const [formValues, setFormValues] = useState({
     // minVal: cell.numMinVal || -999, // Default value for minVal
     // maxVal: cell.numMaxVal || 999,
@@ -84,6 +93,13 @@ const FormDesign = ({
       setDesableExp(cell.disableExpressionLogic || "");
       setCellUpdateSQL(cell.globalExpressionLogic || "");
       setValueExpression(cell.depExpressionLogic || "");
+      setDepExpressionType(cell.depExpressionType || "SQL");
+      setDisabledExpType(cell.disabledExpType || "SQL");
+      setPollStartExpType(cell.pollStartExpType || "SQL");
+      setPollStopExpType(cell.setPollStopExpType || "SQL");
+      setPollStartExpressionLogic(cell.pollStartExpressionLogic || "");
+      setPollStopExpressionLogic(cell.pollStopExpressionLogic || "");
+      setAutoRefresh(cell.autoRefresh || false);
 
       setFormValues({
         value: cell.value || "",
@@ -100,18 +116,17 @@ const FormDesign = ({
         numDecimalPoint:
           cell.numDecimalPoint !== null ? cell.numDecimalPoint : 0,
         dbColName: cell.dbColName || "",
-        depExpressionLogic: cell.depExpressionLogic || "",
+        // depExpressionLogic: cell.depExpressionLogic || "",
         imagePath: cell.imagePath || "",
         componentCss: cell.componentCss || "",
         saveSql: cell.saveSql || "",
         ajaxUpdateStr: cell.ajaxUpdateStr || "",
-        autoRefresh: cell.autoRefresh || false,
-        refreshInterval:
-          cell.refreshInterval !== null ? cell.refreshInterval : 0,
+        // autoRefresh: cell.autoRefresh || false,
+        pollInterval: cell.pollInterval !== null ? cell.pollInterval : 0,
         versionNumber: cell.versionNumber || 0,
         expressionField: cell.expressionField || false,
         disableExpressionLogic: cell.disableExpressionLogic || null,
-        disabledExpType: cell.disabledExpType || false,
+        // disabledExpType: cell.disabledExpType || false,
         pollStartExpType: cell.pollStartExpType || false,
         pollStartExpression: cell.pollStartExpression || null,
         pollStopExpType: cell.pollStopExpType || false,
@@ -125,6 +140,8 @@ const FormDesign = ({
         dropDownFields: cell.dropDownFields || [],
         dependentFields: cell.dependentFields || [],
         url: cell.url || "",
+        // depExpressionType: cell.depExpressionType || depExpressionType || "SQL",
+        // disabledExpType: cell.disabledExpType || disabledExpType || "SQL",
       });
 
       // Convert fileContent to Base64 if it exists and set as imagePreview
@@ -187,10 +204,15 @@ const FormDesign = ({
     try {
       JSON.parse(formValues.apiBody);
       setIsJsonValid(true);
+      setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Valid JSON"); // Set success message for snackbar
+      setSnackbarOpen(true);
       console.log("JSON Valid");
     } catch (error) {
       setIsJsonValid(false);
-      console.log("JSON InValid");
+      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Invalid JSON"); // Set success message for snackbar
+      setSnackbarOpen(true);
     }
   };
   // const handleImageUpload = (e) => {
@@ -271,12 +293,21 @@ const FormDesign = ({
       globalExpressionLogic: cellUpdateSQL,
       depExpressionLogic: valueExpression,
       disableExpressionLogic: desableExp,
+      depExpressionType: depExpressionType || "SQL",
+      disabledExpType: disabledExpType || "SQL",
+      pollStartExpType: pollStartExpType || "SQL",
+      pollStopExpType: pollStopExpType || "SQL",
+      pollStopExpressionLogic: pollStopExpressionLogic,
+      pollStartExpressionLogic: pollStartExpressionLogic,
+      autoRefresh: autoRefresh,
+      pollInterval: formValues.pollInterval || 0,
     };
 
     setClickedCell(updatedCell);
     setClickedCellForIcon(updatedCell);
     console.log("Updated Cell : ", updatedCell);
     setVisible(false);
+    // setClickedCell(null);
   };
 
   const renderDynamicField = () => {
@@ -1012,13 +1043,15 @@ const FormDesign = ({
                         borderRadius: "4px",
                       }}
                       value={depExpressionType}
-                      onChange={(e) => setDepExpressionType(e.value)}
+                      onChange={(e) => {
+                        setDepExpressionType(e.value);
+                      }}
                       options={options}
                       className="p-button-raised"
                     />
                   </div>
                   <div className="p-field">
-                    {!cell.dependentFields && (
+                    {cell?.dependentFields?.length === 0 && (
                       <InputTextarea
                         value={valueExpression}
                         onChange={handleValueExpressionChange}
@@ -1031,13 +1064,14 @@ const FormDesign = ({
                         }}
                       />
                     )}
-                    {cell.dependentFields && (
-                      <PickListDemo
-                        depData={cell.dependentFields}
-                        textAreaValue={valueExpression}
-                        setTextAreaValue={setValueExpression}
-                      ></PickListDemo>
-                    )}
+                    {/* {cell?.dependentFields !== null &&
+                      cell?.dependentFields?.length !== 0 && (
+                        <PickListDemo
+                          depData={cell?.dependentFields}
+                          textAreaValue={valueExpression}
+                          setTextAreaValue={setValueExpression}
+                        ></PickListDemo>
+                      )} */}
                   </div>
                 </div>
               </AccordionTab>
@@ -1173,9 +1207,9 @@ const FormDesign = ({
                 <div style={{ width: "65%" }}>
                   <InputNumber
                     id="Min Value"
-                    value={formValues.minVal}
+                    value={formValues.pollInterval}
                     onValueChange={(e) =>
-                      setFormValues({ ...formValues, minVal: e.value })
+                      setFormValues({ ...formValues, pollInterval: e.value })
                     }
                     placeholder="Default : 0"
                     // mode="decimal"
@@ -1218,33 +1252,34 @@ const FormDesign = ({
                             width: "15rem", // Reduced width for a smaller area
                             borderRadius: "4px",
                           }}
-                          value={depExpressionType}
-                          onChange={(e) => setDepExpressionType(e.value)}
+                          value={pollStartExpType}
+                          onChange={(e) => setPollStartExpType(e.value)}
                           options={options}
                           className="p-button-raised"
                         />
                       </div>
                       <div className="p-field">
-                        {!cell.dependentFields && (
-                          <InputTextarea
-                            value={valueExpression}
-                            onChange={handleValueExpressionChange}
-                            placeholder="Write your query here (avoid newlines)"
-                            rows={5}
-                            style={{
-                              borderRadius: "8px",
-                              border: "1px solid #ddd",
-                              boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                            }}
-                          />
-                        )}
-                        {cell.dependentFields && (
+                        <InputTextarea
+                          value={pollStartExpressionLogic}
+                          onChange={(e) =>
+                            setPollStartExpressionLogic(e.target.value)
+                          }
+                          placeholder="Write your query here (avoid newlines)"
+                          rows={5}
+                          style={{
+                            borderRadius: "8px",
+                            border: "1px solid #ddd",
+                            boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                          }}
+                        />
+
+                        {/* {cell.dependentFields && (
                           <PickListDemo
                             depData={cell.dependentFields}
                             textAreaValue={valueExpression}
                             setTextAreaValue={setValueExpression}
                           ></PickListDemo>
-                        )}
+                        )} */}
                       </div>
                     </div>
                   </AccordionTab>
@@ -1280,16 +1315,18 @@ const FormDesign = ({
                             width: "15rem", // Reduced width for a smaller area
                             borderRadius: "4px",
                           }}
-                          value={disabledExpType}
-                          onChange={handleDisabledExpressionTypeChange}
+                          value={pollStopExpType}
+                          onChange={(e) => setPollStopExpType(e.value)}
                           options={options}
                           className="p-button-raised"
                         />
                       </div>
                       <div className="p-field">
                         <InputTextarea
-                          value={desableExp}
-                          onChange={handleDesableExpChange}
+                          value={pollStopExpressionLogic}
+                          onChange={(e) =>
+                            setPollStopExpressionLogic(e.target.value)
+                          }
                           placeholder="Write your disabled condition here"
                           rows={5}
                           style={{
@@ -1328,6 +1365,14 @@ const FormDesign = ({
       </TabView>
       <div className="p-field">
         <Button label="OK" onClick={saveCellDetails} />
+      </div>
+      <div>
+        <SnackbarComponent
+          openPopup={snackbarOpen} // State to control snackbar open/close
+          setOpenPopup={setSnackbarOpen} // Function to update snackbar state
+          dialogMessage={snackbarText} // Message to display in the snackbar
+          snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
+        />
       </div>
     </div>
   );

@@ -67,9 +67,9 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
       console.log("Selected Cells Main : ", Array.from(selectedCells).length);
       console.log("Selected Cells Main Not Length : ", selectedCells);
 
-      if (Array.from(selectedCells).length === 0) {
-        return;
-      }
+      // if (Array.from(selectedCells).length === 0) {
+      //   return;
+      // }
 
       const selectedCellObjects = Array.from(selectedCells)
         .map((cellId) => {
@@ -177,6 +177,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
   };
 
   useEffect(() => {
+    console.log("clicked Cell In UseEffect : ", clickedCell);
     if (clickedCell) {
       const updatedData = sheetDetails.map((form) => ({
         ...form,
@@ -547,6 +548,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
           style={{ width: "50vw" }}
           onHide={() => {
             setVisible(false);
+            setClickedCell(null);
             handleCancelCopyMode();
           }}
         >

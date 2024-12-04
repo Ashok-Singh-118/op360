@@ -273,16 +273,16 @@ const ConfigureLogbook = ({ tableForm }) => {
 
     console.log("Final Form Object versionchange:", formObject);
 
-    const response = await saveLogbook(formObject, false);
-    if (response?.status === 200) {
-      setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
-      setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
-      setSnackbarOpen(true); // Open the snackbar to show the message
-    } else {
-      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-      setSnackbarText("Database Error"); // Set success message for snackbar
-      setSnackbarOpen(true);
-    }
+    // const response = await saveLogbook(formObject, false);
+    // if (response?.status === 200) {
+    //   setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
+    //   setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
+    //   setSnackbarOpen(true); // Open the snackbar to show the message
+    // } else {
+    //   setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+    //   setSnackbarText("Database Error"); // Set success message for snackbar
+    //   setSnackbarOpen(true);
+    // }
   };
   const handleDontChangeVersion = async () => {
     // Reset states
