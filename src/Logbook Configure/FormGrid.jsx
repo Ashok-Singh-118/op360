@@ -34,6 +34,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
 
   const [visible, setVisible] = useState(false);
   const [clickedCell, setClickedCell] = useState(null);
+  const [toggledCell, setToggledCell] = useState(null);
   const [clickedCellForIcon, setClickedCellForIcon] = useState(null);
   const [copyMode, setCopyMode] = useState(false);
   const [copiedCell, setCopiedCell] = useState(null);
@@ -45,6 +46,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
   const [selectedCells, setSelectedCells] = useState(new Set());
 
   const handleCheckboxChange = (e, cell) => {
+    console.log("Checked Cell : ", cell);
     const updatedSelectedCells = new Set(selectedCells);
 
     if (e.checked) {
@@ -60,15 +62,65 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
   // Function to handle when the switch is toggled off
   const handleSwitchOff = () => {
     if (checkIfAnySwitchIsOn(switchStates)) {
-      // If no switch is on, print selected cells
-      const selectedCellObjects = Array.from(selectedCells).map((cellId) => {
-        // Find the full cell data by cellId
-        return sheetDetails
-          .flatMap((form) => form.cellInfo)
-          .find((cell) => cell.cellId === cellId);
-      });
+      console.log("States : ", switchStates);
+
+      console.log("Selected Cells Main : ", Array.from(selectedCells).length);
+      console.log("Selected Cells Main Not Length : ", selectedCells);
+
+      if (Array.from(selectedCells).length === 0) {
+        return;
+      }
+
+      const selectedCellObjects = Array.from(selectedCells)
+        .map((cellId) => {
+          const cell = sheetDetails
+            .flatMap((form) => form.cellInfo)
+            .find((cell) => cell.cellId === cellId);
+
+          // Add dependent: true if the cell exists and matches the condition
+          if (cell) {
+            return {
+              ...cell,
+              dependent: true,
+            };
+          }
+          return null; // Handle cases where the cell is not found
+        })
+        .filter(Boolean); // Remove any null values from the resulting array
 
       console.log("Selected Cells:", selectedCellObjects);
+
+      const updatedSheetDetailsWithDependentFields = sheetDetails.map(
+        (form) => {
+          return {
+            ...form,
+            cellInfo: form.cellInfo.map((cell) => {
+              if (cell.cellId === switchStates.toggledCellId) {
+                // Update dependentFields and dependent only for toggledCellId
+                return {
+                  ...cell,
+                  dependentFields: selectedCellObjects,
+                  // dependent: true, // Set `dependent` to true for toggled cell
+                };
+              } else if (selectedCells.has(cell.cellId)) {
+                // Set `dependent: true` for other selected cells without modifying `dependentFields`
+                return {
+                  ...cell,
+                  dependent: true,
+                };
+              }
+              return cell; // Return the original object if no condition matches
+            }),
+          };
+        }
+      );
+
+      console.log(
+        "updatedSheetDetailsWithDependentFields ",
+        updatedSheetDetailsWithDependentFields
+      );
+
+      setSheetDetails(updatedSheetDetailsWithDependentFields);
       setSelectedCells(new Set());
     }
   };
@@ -208,49 +260,52 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
 
                   {!copyMode && (
                     <>
-                      <i
-                        className="pi pi-clone"
-                        style={{
-                          position: "absolute",
-                          top: "5px",
-                          right: "5px",
-                          cursor: "pointer",
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleCopyCell(cell);
-                        }}
-                      ></i>
-
-                      <i
-                        className="pi pi-cog"
-                        onClick={() => {
-                          if (copyMode) {
-                            // handlePasteCell(cell);
-                          } else {
-                            setClickedCell(cell);
-                            // setClickedCellForIcon(cell);
-                            setVisible(true);
-                            console.log("Clicked Cell : ", cell);
-                          }
-                        }}
-                        style={{
-                          position: "absolute",
-                          top: "30px",
-                          right: "5px",
-                          cursor: "pointer",
-                        }}
-                        // onClick={(e) => {
-                        //   e.stopPropagation();
-                        //   handleCopyCell(cell);
-                        // }}
-                      ></i>
+                      {!showCheckbox && (
+                        <i
+                          className="pi pi-clone"
+                          style={{
+                            position: "absolute",
+                            top: "5px",
+                            right: "5px",
+                            cursor: "pointer",
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCopyCell(cell);
+                          }}
+                        ></i>
+                      )}
+                      {!showCheckbox && (
+                        <i
+                          className="pi pi-cog"
+                          onClick={() => {
+                            if (copyMode) {
+                              // handlePasteCell(cell);
+                            } else {
+                              setClickedCell(cell);
+                              // setClickedCellForIcon(cell);
+                              setVisible(true);
+                              console.log("Clicked Cell : ", cell);
+                            }
+                          }}
+                          style={{
+                            position: "absolute",
+                            top: "30px",
+                            right: "5px",
+                            cursor: "pointer",
+                          }}
+                          // onClick={(e) => {
+                          //   e.stopPropagation();
+                          //   handleCopyCell(cell);
+                          // }}
+                        ></i>
+                      )}
 
                       <InputSwitch
                         checked={switchStates[cell.cellId] || false} // Default to false if not set
                         size="small"
                         disabled={
-                          showCheckbox && cell.cellId !== clickedCell?.cellId
+                          showCheckbox && cell.cellId !== toggledCell?.cellId
                         }
                         style={{
                           position: "absolute",
@@ -262,10 +317,25 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                           const newSwitchStates = {
                             ...switchStates,
                             [cell.cellId]: e.value, // Update state for this specific cell
+                            toggledCellId: cell.cellId,
                           };
                           setSwitchStates(newSwitchStates);
-                          setClickedCell(cell);
+                          setToggledCell(cell);
                           // Check if any switch is on, update showCheckbox accordingly
+                          const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
+
+                          if (
+                            cell.dependentFields &&
+                            Array.isArray(cell.dependentFields)
+                          ) {
+                            cell.dependentFields.forEach((field) => {
+                              if (field.cellId) {
+                                updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
+                              }
+                            });
+                          }
+                          setSelectedCells(updatedSelectedCells);
+
                           setShowCheckbox(
                             checkIfAnySwitchIsOn(newSwitchStates)
                           );
@@ -305,7 +375,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                       />
                     )}
 
-                  {showCheckbox && cell.cellId !== clickedCell?.cellId && (
+                  {showCheckbox && cell.cellId !== toggledCell?.cellId && (
                     <Checkbox
                       checked={selectedCells.has(cell.cellId)} // Check if cell is selected
                       style={{

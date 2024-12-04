@@ -1,21 +1,30 @@
 import React, { useEffect, useState } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import { Container, Typography, Paper, Box, Tooltip, Fab, Avatar, LinearProgress } from "@mui/material";
+import {
+  Container,
+  Typography,
+  Paper,
+  Box,
+  Tooltip,
+  Fab,
+  Avatar,
+  LinearProgress,
+} from "@mui/material";
 import { useMediaQuery } from "@mui/material";
 import { InputText } from "primereact/inputtext";
 import { InputSwitch } from "primereact/inputswitch";
 import { Button } from "primereact/button";
 import { getAllFormInfo } from "../Logbook/LogbookApi";
 import { SpeedDial } from "primereact/speeddial";
-import {Chip as MuiChip} from '@mui/material';
+import { Chip as MuiChip } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import ConfigureLogbook from "./ConfigureLogbook";
 import { updateFormActiveStatus } from "./ConfigureLogbookAPI";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import { Tag } from "primereact/tag";
 import { Chip } from "primereact/chip";
-import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
+import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import { ProgressBar } from "primereact/progressbar";
 const LogbookMaster = () => {
   const [globalFilter, setGlobalFilter] = useState("");
@@ -30,26 +39,23 @@ const LogbookMaster = () => {
   useEffect(() => {
     setLoader(true);
     getAllForms();
-    
   }, []);
 
   const getAllForms = async () => {
-    
     const allForms = await getAllFormInfo();
     if (allForms) {
       setAllForms(allForms);
-      
     }
     setLoader(false);
   };
-   // Function to get initials from an email address
-   const getInitials = (email) => {
+  // Function to get initials from an email address
+  const getInitials = (email) => {
     if (!email) {
       // Check if email is not provided
       return "NA"; // Return 'NA' if no email
     }
     const namePart = email?.split("@")[0]; // Get the part of email before '@'
-    const nameParts = namePart?.split("."); // Split the name part by '.'
+    const nameParts = namePart?.split(" "); // Split the name part by '.'
     const initials = nameParts
       .map((part) => part.charAt(0).toUpperCase()) // Get the first character of each part and convert to uppercase
       .join(""); // Join the initials together
@@ -58,9 +64,8 @@ const LogbookMaster = () => {
 
   // Render the "Status" column with colored labels
   const activeStatusBodyTemplate = (rowData) => (
-    
     <>
-    {/* <span
+      {/* <span
       style={{
         display: "inline-block",
         padding: "5px 10px",
@@ -71,18 +76,16 @@ const LogbookMaster = () => {
     >
       {rowData.isActiveForm ? "Active" : "Inactive"}
     </span> */}
-    <Tag
-              rounded // Styling for rounded tag
-              style={{ fontWeight: "600", fontSize: "0.72rem" }} // Custom styles for tag
-              value={rowData.isActiveForm ? "Active" : "Inactive"} // Setting the tag value to the user status
-              severity={
-                //Conditional severity based on the task status
-                rowData.isActiveForm === true
-                  ? "success"
-                  : "danger"
-              }
-            ></Tag>
-            </>
+      <Tag
+        rounded // Styling for rounded tag
+        style={{ fontWeight: "600", fontSize: "0.72rem" }} // Custom styles for tag
+        value={rowData.isActiveForm ? "Active" : "Inactive"} // Setting the tag value to the user status
+        severity={
+          //Conditional severity based on the task status
+          rowData.isActiveForm === true ? "success" : "danger"
+        }
+      ></Tag>
+    </>
   );
   const departmentBodyTemplate = (rowData) => (
     <>
@@ -113,54 +116,73 @@ const LogbookMaster = () => {
     </>
   );
   const createInfoBodyTemplate = (rowData) => (
-     <div
-          style={{
-            display: "flex",
-             columnGap: "0.5rem",
-            alignItems: "center",
-             marginLeft: "1rem",
-             justifyContent:"center"
+    <div
+      style={{
+        display: "flex",
+        columnGap: "0.5rem",
+        alignItems: "center",
+        marginLeft: "1rem",
+        justifyContent: "center",
+      }}
+    >
+      <div>
+        <Tooltip
+          placement="top"
+          title={
+            <>
+              <Typography>{rowData.userId}</Typography>
+            </>
+          }
+        >
+          <Avatar
+            sizes=""
+            sx={{
+              marginLeft: "auto",
+              bgcolor: "#0097a7",
+              fontSize: "0.95rem",
+              width: 32,
+              height: 32,
+            }}
+          >
+            {getInitials(rowData.createdUser)}
+          </Avatar>
+        </Tooltip>
+      </div>
+      <div style={{ display: "grid", justifyItems: "start" }}>
+        <Typography
+          sx={{
+            textAlign: "left",
+            fontSize: "0.87rem",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            width: "10rem",
           }}
         >
-          <div>
-            <Tooltip placement="top" title={<>
-              <Typography>{rowData.userId}</Typography>
-            </>}>
-              
-                <Avatar
-                  sizes=""
-                  sx={{
-                    marginLeft: "auto",
-                    bgcolor: "#0097a7",
-                    fontSize: "0.95rem",
-                    width: 32,
-                    height: 32,
-                  }}
-                >
-                 
-                  {getInitials(rowData.createdUser)}
-                </Avatar>
-              
-            </Tooltip>
-          </div>
-          <div style={{ display: "grid", justifyItems: "start" }}>
-            <Typography sx={{ textAlign:"left",fontSize: "0.87rem",overflow:"hidden",textOverflow:"ellipsis",width:"10rem" }}>
-              {rowData.createdUser}
-            </Typography>
-            
-             <Typography sx={{ textAlign:"left",fontSize: "0.8rem",overflow:"hidden",textOverflow:"ellipsis",width:"10rem" }}>
-              {rowData.userId}
-            </Typography> 
-          </div>
-        </div>
+          {rowData.createdUser}
+        </Typography>
+
+        <Typography
+          sx={{
+            textAlign: "left",
+            fontSize: "0.8rem",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            width: "10rem",
+          }}
+        >
+          {rowData.userId}
+        </Typography>
+      </div>
+    </div>
   );
 
   // Render the "View" column with an eye icon
   const viewBodyTemplate = (rowData) => (
     <Button
       icon="pi pi-pencil"
-      rounded text  
-      style={{background:"#e3f2fd"}}
+      rounded
+      text
+      style={{ background: "#e3f2fd" }}
       className="p-button-rounded p-button-info"
       onClick={() => {
         console.log("Form data : ", rowData);
@@ -234,7 +256,6 @@ const LogbookMaster = () => {
         margin: "0rem 0.8rem",
       }}
     >
-      
       <h4 className="mx-0 my-1">Manage Logbooks</h4>
       <span className="p-input-icon-left">
         <i className="pi pi-search" />
@@ -252,7 +273,7 @@ const LogbookMaster = () => {
     <>
       {!showCreation ? (
         <Container maxWidth="lg">
-          <Paper elevation={2} >
+          <Paper elevation={2}>
             <DataTable
               //size="small"
               className="UserInfoTableStyle HeaderColor dataTableStyle"
@@ -265,14 +286,17 @@ const LogbookMaster = () => {
               header={header}
               responsiveLayout="scroll"
               emptyMessage={
-                loader ? <>
-                <LinearProgress />
-                </> :"No Data Available"
-                
+                loader ? (
+                  <>
+                    <LinearProgress />
+                  </>
+                ) : (
+                  "No Data Available"
+                )
               }
               //className="p-datatable-gridlines"
             >
-            <Column
+              <Column
                 field="userId"
                 header="Created By"
                 headerStyle={{ textAlign: "center" }}
@@ -280,8 +304,7 @@ const LogbookMaster = () => {
                 bodyStyle={{
                   minWidth: "12rem", // Set minimum width for the column
                   //textAlign: "center",
-                //background:"red"
-                 
+                  //background:"red"
                 }}
               ></Column>
               <Column
@@ -292,7 +315,6 @@ const LogbookMaster = () => {
                 bodyStyle={{
                   minWidth: "5.8rem", // Set minimum width for the column
                   textAlign: "center",
-                 
                 }}
               ></Column>
               <Column
@@ -303,7 +325,6 @@ const LogbookMaster = () => {
                 bodyStyle={{
                   maxWidth: "10rem", // Set minimum width for the column
                   textAlign: "center",
-                 
                 }}
               ></Column>
               <Column
@@ -313,7 +334,6 @@ const LogbookMaster = () => {
                 bodyStyle={{
                   minWidth: "5rem", // Set minimum width for the column
                   textAlign: "center",
-                 
                 }}
               ></Column>
               <Column
@@ -327,9 +347,8 @@ const LogbookMaster = () => {
                 header="Document ID"
                 headerStyle={{ textAlign: "center" }}
               ></Column>
-              
-              
-               <Column
+
+              <Column
                 field="formatID"
                 header="Format ID"
                 headerStyle={{ textAlign: "center" }}
@@ -343,10 +362,9 @@ const LogbookMaster = () => {
                 bodyStyle={{
                   minWidth: "5rem", // Set minimum width for the column
                   textAlign: "center",
-                  
                 }}
               ></Column>
-              
+
               <Column
                 body={viewBodyTemplate}
                 header="View"
@@ -354,7 +372,6 @@ const LogbookMaster = () => {
                 bodyStyle={{
                   minWidth: "5rem", // Set minimum width for the column
                   textAlign: "center",
-                  
                 }}
               ></Column>
               <Column
@@ -363,7 +380,6 @@ const LogbookMaster = () => {
                 bodyStyle={{
                   minWidth: "5rem", // Set minimum width for the column
                   textAlign: "center",
-                  
                 }}
                 headerStyle={{ textAlign: "center" }}
                 //bodyStyle={{  }}

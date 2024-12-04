@@ -492,7 +492,7 @@ const ConfigureLogbook = ({ tableForm }) => {
                 />
               </Panel>
               <br></br>
-              <Panel
+              {/* <Panel
                 toggleable={true}
                 collapsed={true}
                 header={`Logbook Table Query`}
@@ -531,7 +531,7 @@ const ConfigureLogbook = ({ tableForm }) => {
                   />
                 </div>
               </Panel>
-              <br></br>
+              <br></br> */}
               <Panel
                 toggleable={true}
                 collapsed={true}
@@ -543,12 +543,7 @@ const ConfigureLogbook = ({ tableForm }) => {
                   setTextAreaValue={setTextAreaValue}
                 ></PickListDemo> */}
               </Panel>
-              <br></br>
-              <Panel
-                toggleable={true}
-                collapsed={true}
-                header={"Row Delete Statement"}
-              ></Panel>
+
               <br></br>
               <Button
                 onClick={handleSave}

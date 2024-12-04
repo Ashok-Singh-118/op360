@@ -4,23 +4,31 @@ import { ListBox } from "primereact/listbox";
 import { Divider } from "primereact/divider";
 
 // CustomComponent that accepts a list of data objects
-const PickListDemo = ({ data, textAreaValue, setTextAreaValue }) => {
+const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
   // State to manage the text area value
 
   const textAreaRef = useRef(null);
 
   // Extracting cellInfo from the data and formatting it for ListBox
-  const listBoxData = data
-    .flatMap((item) => item.cellInfo)
-    .map((cell) => ({
-      label: `${cell.aliasId} (${cell.cellId})`,
-      value: cell.cellId,
+  let listBoxData = null;
+  if (data) {
+    listBoxData = data
+      .flatMap((item) => item.cellInfo)
+      .map((cell) => ({
+        label: `${cell.aliasId} (${cell.cellId})`,
+        value: cell.cellId,
+      }));
+  } else {
+    listBoxData = depData?.map((item) => ({
+      label: `${item.aliasId} (${item.cellId})`,
+      value: item.cellId,
     }));
+  }
 
   // Function to handle clicking a data label
   const handleLabelClick = (value) => {
     value = " {{" + value + " }} ";
-    const { selectionStart, selectionEnd } = textAreaRef.current;
+    const { selectionStart, selectionEnd } = textAreaRef?.current;
     const newValue =
       textAreaValue.slice(0, selectionStart) +
       value +
