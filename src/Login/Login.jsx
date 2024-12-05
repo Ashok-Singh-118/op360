@@ -815,7 +815,7 @@ function Login() {
                     width: "100%",
                     height: "100%",
                     borderLeft: "1px solid #d6d6d6", // Adds a border on the left
-                    borderBottom: "1px solid #f9f9fb",
+                    // borderBottom: "1px solid #f9f9fb",
                   }}
                 >
                   <video
