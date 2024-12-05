@@ -1302,12 +1302,18 @@ export default function MiniDrawer({ children }) {
         {isMobile && <MobileMenubar />}
 
         {/* Main content area */}
-        <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
-          {/* Drawer header */}
-          <DrawerHeader />
-          {/* Child components */}
-          {children}
-        </Box>
+        <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: isMobile ? 2 : 3,
+          transition: "margin 0.3s ease-out",
+          marginLeft: open ? `${drawerWidth}px` : 0,
+        }}
+      >
+        <DrawerHeader />
+        {children}
+      </Box>
       </Box>
     </>
   );
