@@ -7,6 +7,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft"; // Left chevron i
 import ChevronRightIcon from "@mui/icons-material/ChevronRight"; // Right chevron icon
 import LogoutIcon from "@mui/icons-material/Logout"; // Logout icon
 import MenuIcon from "@mui/icons-material/Menu"; // Menu icon
+import { motion } from "framer-motion";
 
 // Importing Material-UI components
 import {
@@ -416,7 +417,13 @@ export default function MiniDrawer({ children }) {
       // Return a React Fragment with a unique key
       return (
         item.path !== "/workflow/admin" &&
-        item.path !== "/workflow/userprofile" && (
+        item.path !== "/workflow/userprofile" && ( <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.1, duration: 0.3 }}
+        >
+
           <React.Fragment key={index}>
             {/* // Render a ListItem component */}
             <ListItem
@@ -766,6 +773,7 @@ export default function MiniDrawer({ children }) {
               ) : null}
             </ListItem>
           </React.Fragment>
+          </motion.div>
         )
       );
     });
