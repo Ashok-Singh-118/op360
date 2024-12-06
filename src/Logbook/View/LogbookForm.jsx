@@ -2,6 +2,7 @@ import {
   Box,
   Button,
   Checkbox,
+  Container,
   Grid,
   Modal,
   Paper,
@@ -116,6 +117,10 @@ function LogbookForm({ logData }) {
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [pageRemarksTable, setPageRemarksTable] = React.useState(0);
   const [rowsPerPageTable, setRowsPerPageTable] = React.useState(10);
+  const [gridProperties, setGridPropertes] = useState({
+    maxColNum: 0,
+    occupiedGrid: [],
+  });
 
   // const [pollObj, setPollObj] = useState([
   // {
@@ -2210,7 +2215,7 @@ function LogbookForm({ logData }) {
 
         const rows = data?.length;
         const cols = maxCol;
-        let arr = Array.from({ length: rows }, () => new Array(cols).fill(0));
+        // let arr = Array.from({ length: rows }, () => new Array(cols).fill(0));
         // console.table(arr);
 
         /**
@@ -2221,126 +2226,129 @@ function LogbookForm({ logData }) {
          * @param {number} corY - The starting column index in the 2D array.
          * @param {Object} cell - The cell object containing the row and column span.
          */
-        function arrayFilling(corX, corY, cell) {
-          for (let k = 0; k < cell.rowSpan; k++) {
-            for (let l = 0; l < cell.colSpan; l++) {
-              arr[corX + k][corY + l] = 1;
-            }
-            // console.log("+++++++");
-          }
-        }
+        // function arrayFilling(corX, corY, cell) {
+        //   for (let k = 0; k < cell.rowSpan; k++) {
+        //     if (corX + k >= arr.length) return;
+        //     for (let l = 0; l < cell.colSpan; l++) {
+        //       //  if(arr.length<corX + k)
+        //       arr[corX + k][corY + l] = 1;
+        //     }
 
-        data?.forEach((i) => {
-          i.cellData?.forEach((j) => {
-            const numbers = j.cellId.match(/\d+/g).map(Number);
-            let corX = numbers[0] - 1;
-            let corY = numbers[1] - 1;
-            // console.log(corX, corY);
-            arrayFilling(corX, corY, j);
-          });
-          // console.log("+++++++");
-          // console.log(indexI);
-        });
+        //     // console.log("+++++++");
+        //   }
+        // }
 
-        console.table(arr);
+        // data?.forEach((i) => {
+        //   i.cellData?.forEach((j) => {
+        //     const numbers = j.cellId.match(/\d+/g).map(Number);
+        //     let corX = numbers[0] - 1;
+        //     let corY = numbers[1] - 1;
+        //     // console.log(corX, corY);
+        //     arrayFilling(corX, corY, j);
+        //   });
+        //   // console.log("+++++++");
+        //   // console.log(indexI);
+        // });
 
-        for (let i = 0; i < arr.length; i++) {
-          for (let j = 0; j < arr[i].length; j++) {
-            if (arr[i][j] === 0) {
-              const obj = {
-                cellId: `_${i + 1}_${j + 1}`,
-                aliasId: " ",
-                colSpan: arr[i].length - j,
-                rowSpan: 1,
-                value: null,
-                fieldType: "Text",
-                // drpItems: [],
-                dropDownFields: [],
-                // selDropItem: null,
-                date: "",
-                datepattern: "",
-                // numVal: 0,
-                minVal: -999,
-                maxVal: 999,
-                decimalPoints: 2,
-                // index: 0,
-                editable: false,
-                // dbColName: null,
-                dependent: false,
-                dependentFields: [],
-                // depSql: "",
-                depExpressionLogic: "",
-                // currentCursorPosition: 0,
-                // currentCursorComponent: null,
-                // imagePath: null,
-                imgHeight: 30,
-                imgWidth: 30,
-                cellCSS: "text-align:center;",
-                // saveSql: "",
-                // tickVal: false,
-                requiredfield: false,
-                // isexpression: false,
-                disableExpression: "",
-                disableExpressionLogic: "",
-                disabled: false,
-                disabledExpType: false,
-                // cellUpdateQuery: null,
-                // pollable: false,
-                pollInterval: 0,
-                // stopPolling: false,
-                pollStartExpType: false,
-                pollStartExpressionLogic: "",
-                pollStartExpression: null,
-                pollStopExpType: false,
-                pollStopExpressionLogic: "",
-                pollStopExpression: null,
-                // refreshStarted: false,
-                apiMethod: null,
-                apiUrl: null,
-                apiBody: null,
-                // validJSON: false,
-                // checked: false,
-                // toggleBtn: false,
-                // globalTextArea: "",
-                // logicField: null,
-                expressionType: false,
-                depExpressionType: "",
-                // updateStr: null,
-                // done: false,
-                // componentCss: null,
-                // ajaxUpdateStr: "",
-                autoRefresh: false,
-                // refreshInterval: 0,
-                // versionNumber: 0,
-                // expressionField: false,
-                rowNum: i + 1,
-                colNum: -1,
-                buttonIcon: null,
-                buttonKeyValue: null,
-                // buttonArguments: "",
-                buttonLogic: null,
-                buttonClassName: null,
-                buttonType: null,
-                // globalSql: null,
-                // dropDownFields: [],
-                // numDecimalPoint: 2,
-                // cellCss:
-                //   "text-align:center;background: #530f67; color:white; font-weight:bold;",
-                // colsSpan: arr[i].length - j,
-                // disabledExpType: false,
-                // requiredField: false,
-                // datePattern: "dd/MM/yyyy",
-                // updateQuery: null,
-                // tickValue: false,
-                // cellDropItem: null,
-                globalExpressionLogic: "",
-                fileContent: "",
-              };
-              data[i]?.cellData.push(obj);
-              break;
-            }
-          }
-        }
+        // console.table(arr);
+
+        // for (let i = 0; i < arr.length; i++) {
+        //   for (let j = 0; j < arr[i].length; j++) {
+        //     if (arr[i][j] === 0) {
+        //       const obj = {
+        //         cellId: `_${i + 1}_${j + 1}`,
+        //         aliasId: " ",
+        //         colSpan: arr[i].length - j,
+        //         rowSpan: 1,
+        //         value: null,
+        //         fieldType: "Text",
+        //         // drpItems: [],
+        //         dropDownFields: [],
+        //         // selDropItem: null,
+        //         date: "",
+        //         datepattern: "",
+        //         // numVal: 0,
+        //         minVal: -999,
+        //         maxVal: 999,
+        //         decimalPoints: 2,
+        //         // index: 0,
+        //         editable: false,
+        //         // dbColName: null,
+        //         dependent: false,
+        //         dependentFields: [],
+        //         // depSql: "",
+        //         depExpressionLogic: "",
+        //         // currentCursorPosition: 0,
+        //         // currentCursorComponent: null,
+        //         // imagePath: null,
+        //         imgHeight: 30,
+        //         imgWidth: 30,
+        //         cellCSS: "text-align:center;",
+        //         // saveSql: "",
+        //         // tickVal: false,
+        //         requiredfield: false,
+        //         // isexpression: false,
+        //         disableExpression: "",
+        //         disableExpressionLogic: "",
+        //         disabled: false,
+        //         disabledExpType: false,
+        //         // cellUpdateQuery: null,
+        //         // pollable: false,
+        //         pollInterval: 0,
+        //         // stopPolling: false,
+        //         pollStartExpType: false,
+        //         pollStartExpressionLogic: "",
+        //         pollStartExpression: null,
+        //         pollStopExpType: false,
+        //         pollStopExpressionLogic: "",
+        //         pollStopExpression: null,
+        //         // refreshStarted: false,
+        //         apiMethod: null,
+        //         apiUrl: null,
+        //         apiBody: null,
+        //         // validJSON: false,
+        //         // checked: false,
+        //         // toggleBtn: false,
+        //         // globalTextArea: "",
+        //         // logicField: null,
+        //         expressionType: false,
+        //         depExpressionType: "",
+        //         // updateStr: null,
+        //         // done: false,
+        //         // componentCss: null,
+        //         // ajaxUpdateStr: "",
+        //         autoRefresh: false,
+        //         // refreshInterval: 0,
+        //         // versionNumber: 0,
+        //         // expressionField: false,
+        //         rowNum: i + 1,
+        //         colNum: -1,
+        //         buttonIcon: null,
+        //         buttonKeyValue: null,
+        //         // buttonArguments: "",
+        //         buttonLogic: null,
+        //         buttonClassName: null,
+        //         buttonType: null,
+        //         // globalSql: null,
+        //         // dropDownFields: [],
+        //         // numDecimalPoint: 2,
+        //         // cellCss:
+        //         //   "text-align:center;background: #530f67; color:white; font-weight:bold;",
+        //         // colsSpan: arr[i].length - j,
+        //         // disabledExpType: false,
+        //         // requiredField: false,
+        //         // datePattern: "dd/MM/yyyy",
+        //         // updateQuery: null,
+        //         // tickValue: false,
+        //         // cellDropItem: null,
+        //         globalExpressionLogic: "",
+        //         fileContent: "",
+        //       };
+        //       data[i]?.cellData.push(obj);
+        //       break;
+        //     }
+        //   }
+        // }
 
         const transactData = await getAllTransactions(
           jobId,
@@ -2558,6 +2566,7 @@ function LogbookForm({ logData }) {
           // setColTot(() =>
           //   data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
           // );
+          fillCell(logData);
         }
       } else {
         console.log("Logbook not found ! ");
@@ -2567,6 +2576,44 @@ function LogbookForm({ logData }) {
 
     fetchData();
   }, []);
+
+  const fillCell = (logData) => {
+    console.log("in cell Fill : ", logData);
+    if (logData) {
+      const maxColNum = Math.max(
+        ...logData.flatMap((item) => item.cellData.map((cell) => cell.colNum))
+      );
+      const maxRowNum = Math.max(
+        ...logData.flatMap((item) => item.cellData.map((cell) => cell.rowNum))
+      );
+      const occupiedGrid = Array.from({ length: maxRowNum }, () =>
+        Array(maxColNum).fill(false)
+      );
+
+      logData.forEach((form) => {
+        form.cellData.forEach((cell) => {
+          // Mark cells as occupied based on their rowNum and colNum
+          for (let i = 0; i < cell.rowSpan; i++) {
+            for (let j = 0; j < cell.colSpan; j++) {
+              const rowIndex = cell.rowNum - 1 + i;
+              const colIndex = cell.colNum - 1 + j;
+
+              // Check if the indices are within bounds
+              if (rowIndex < maxRowNum && colIndex < maxColNum) {
+                occupiedGrid[rowIndex][colIndex] = true;
+              }
+            }
+          }
+        });
+      });
+
+      setGridPropertes({
+        ...gridProperties,
+        occupiedGrid: occupiedGrid,
+        maxColNum: maxColNum,
+      });
+    }
+  };
 
   // useInterval(
   //   async () => {
@@ -2634,105 +2681,120 @@ function LogbookForm({ logData }) {
     <>
       <div style={{ marginLeft: "3rem" }}>
         {/* Above the div section is used for improved visibility */}
-        {/* <Container maxWidth="lg" sx={{ padding: "0" }}> */}
-        <Grid style={containerStyle}>
-          {gridDataTest.map((item, index) =>
-            item.cellData.map((elem, ind) => (
-              <Paper
-                key={elem.cellId}
-                sx={{
-                  padding: "0.8rem",
-                  fontSize: "0.8rem",
-                  gridColumn: `span ${elem.colSpan}`,
-                  gridRow: `span ${elem.rowSpan}`,
-                  alignContent: "center",
-                  ...convertCssStringToMuiStyles(elem.cellCSS),
-                }}
-              >
-                {/* This icon will render only if the cell has transaction data */}
-                {Object.keys(transactionData).length !== 0 &&
-                  elem.editable &&
-                  elem.fieldType !== "Image" && (
-                    <AccessTimeIcon
-                      onClick={(e) =>
-                        handleOpen(
-                          e,
-                          setOpen,
-                          setCellObj,
-                          elem,
-                          setCellHistoryRows,
-                          jobId,
-                          activityId
-                        )
-                      }
+        <Container maxWidth="xl" sx={{ padding: "0" }}>
+          <Grid style={containerStyle}>
+            {gridDataTest.map((item, index) =>
+              item.cellData.map((elem, ind) => (
+                <Paper
+                  key={elem.cellId}
+                  sx={{
+                    padding: "0.8rem",
+                    fontSize: "0.8rem",
+                    gridColumn: `span ${elem.colSpan}`,
+                    gridRow: `span ${elem.rowSpan}`,
+                    alignContent: "center",
+                    ...convertCssStringToMuiStyles(elem.cellCSS),
+                  }}
+                >
+                  {/* This icon will render only if the cell has transaction data */}
+                  {Object.keys(transactionData).length !== 0 &&
+                    elem.editable &&
+                    elem.fieldType !== "Image" && (
+                      <AccessTimeIcon
+                        onClick={(e) =>
+                          handleOpen(
+                            e,
+                            setOpen,
+                            setCellObj,
+                            elem,
+                            setCellHistoryRows,
+                            jobId,
+                            activityId
+                          )
+                        }
+                      />
+                    )}
+                  {elem.fieldType === "Image" && (
+                    <Image
+                      elem={elem}
+                      height={elem.imgHeight}
+                      width={elem.imgWidth}
                     />
                   )}
-                {elem.fieldType === "Image" && (
-                  <Image
-                    elem={elem}
-                    height={elem.imgHeight}
-                    width={elem.imgWidth}
-                  />
-                )}
-                {elem.fieldType === "File" && (
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    startIcon={<DownloadForOfflineIcon />}
-                    // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                    onClick={(e) =>
-                      handleDownloadButton(
-                        e,
-                        elem,
-                        gridDataTest,
-                        setGridDataTest,
-                        pollObj,
-                        setPollObj
-                      )
-                    }
-                  >
-                    Download
-                  </Button>
-                )}
-                {elem.fieldType === "Button" && (
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                    onClick={(e) =>
-                      handleButtonClick(
-                        e,
-                        elem,
-                        gridDataTest,
-                        setGridDataTest,
-                        pollObj,
-                        setPollObj
-                      )
-                    }
-                    // onClick={(e) =>
-                    //   handleSave(
-                    //     e,
-                    //     gridDataTest,
-                    //     setRemarkDiag,
-                    //     transactionData,
-                    //     setCellChanges,
-                    //     setNewTransacData
-                    //     // gridDataCopy
-                    //   )
-                    // }
-                  >
-                    {elem.buttonKeyValue}
-                  </Button>
-                )}
-                {!elem.editable &&
-                  elem.fieldType !== "Image" &&
-                  elem.fieldType !== "Button" &&
-                  elem.fieldType !== "API" && (
-                    // <Typography title={elem.aliasId} variant="h6">
-                    //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
-                    //   {elem.value ? elem.value : elem.aliasId}
-                    // </Typography>
-                    <Label
+                  {elem.fieldType === "File" && (
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      startIcon={<DownloadForOfflineIcon />}
+                      // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                      onClick={(e) =>
+                        handleDownloadButton(
+                          e,
+                          elem,
+                          gridDataTest,
+                          setGridDataTest,
+                          pollObj,
+                          setPollObj
+                        )
+                      }
+                    >
+                      Download
+                    </Button>
+                  )}
+                  {elem.fieldType === "Button" && (
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                      onClick={(e) =>
+                        handleButtonClick(
+                          e,
+                          elem,
+                          gridDataTest,
+                          setGridDataTest,
+                          pollObj,
+                          setPollObj
+                        )
+                      }
+                      // onClick={(e) =>
+                      //   handleSave(
+                      //     e,
+                      //     gridDataTest,
+                      //     setRemarkDiag,
+                      //     transactionData,
+                      //     setCellChanges,
+                      //     setNewTransacData
+                      //     // gridDataCopy
+                      //   )
+                      // }
+                    >
+                      {elem.buttonKeyValue}
+                    </Button>
+                  )}
+                  {!elem.editable &&
+                    elem.fieldType !== "Image" &&
+                    elem.fieldType !== "Button" &&
+                    elem.fieldType !== "API" && (
+                      // <Typography title={elem.aliasId} variant="h6">
+                      //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
+                      //   {elem.value ? elem.value : elem.aliasId}
+                      // </Typography>
+                      <Label
+                        // title={elem.aliasId}
+                        // value={elem.value}
+                        elem={elem}
+                        pollObj={pollObj}
+                        setPollObj={setPollObj}
+                        gridDataTest={gridDataTest}
+                        setGridDataTest={setGridDataTest}
+                        findSQL={findSQL}
+                        getQueryResultForGlobalCellUpdate={
+                          getQueryResultForGlobalCellUpdate
+                        }
+                      />
+                    )}
+                  {elem.fieldType === "API" && (
+                    <LabelApi
                       // title={elem.aliasId}
                       // value={elem.value}
                       elem={elem}
@@ -2745,507 +2807,523 @@ function LogbookForm({ logData }) {
                         getQueryResultForGlobalCellUpdate
                       }
                     />
+                    // <Typography title={elem.aliasId} variant="h6">
+                    //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId}  */}
+                    //   {elem.value}
+                    // </Typography>
                   )}
-                {elem.fieldType === "API" && (
-                  <LabelApi
-                    // title={elem.aliasId}
-                    // value={elem.value}
-                    elem={elem}
-                    pollObj={pollObj}
-                    setPollObj={setPollObj}
-                    gridDataTest={gridDataTest}
-                    setGridDataTest={setGridDataTest}
-                    findSQL={findSQL}
-                    getQueryResultForGlobalCellUpdate={
-                      getQueryResultForGlobalCellUpdate
-                    }
-                  />
-                  // <Typography title={elem.aliasId} variant="h6">
-                  //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId}  */}
-                  //   {elem.value}
-                  // </Typography>
-                )}
-                {elem.editable && elem.fieldType === "Text" && (
-                  <InputTextBox
-                    // label={elem.aliasId}
-                    // value={elem.value}
-                    // disabled={elem.disabled}
-                    // required={elem.requiredfield}
-                    elem={elem}
-                    onTextChange={(e) =>
-                      onTextChange(
-                        e,
-                        elem,
-                        gridDataTest,
-                        setGridDataTest,
-                        pollObj,
-                        setPollObj
-                      )
-                    }
-                    // onValueTextChange={(e) =>
-                    //   onValueTextChange(
-                    //     e,
-                    //     elem,
-                    //     gridDataTest,
-                    //     setGridDataTest,
-                    //     pollObj,
-                    //     setPollObj
-                    //   )
-                    // }
-                  />
-                )}
-                {elem.editable && elem.fieldType === "CommentBox" && (
-                  // <TextField
-                  //   fullWidth
-                  //   label={elem.aliasId}
-                  //   multiline
-                  //   rows={4} // Adjust the number of rows as needed
-                  //   defaultValue={elem.value ? elem.value : ""}
-                  //   // value={elem.value ? elem.value : ""}
-                  //   onChange={(e) =>
-                  //     onCommentChange(e, elem, gridDataTest, setGridDataTest)
-                  //   }
-                  //   // onBlur={() => onCellValueChange(col)}
-                  //   required={elem.requiredfield}
-                  // />
-                  <CommentBox
-                    label={elem.aliasId}
-                    value={elem.value}
-                    onCommentChange={(e) =>
-                      onCommentChange(e, elem, gridDataTest, setGridDataTest)
-                    }
-                    required={elem.requiredfield}
-                  />
-                )}
-                {elem.editable && elem.fieldType === "Number" && (
-                  // <TextField
-                  //   fullWidth
-                  //   label={elem.aliasId}
-                  //   type="number" // Use type "text" to allow input of numbers and decimals
-                  //   defaultValue={elem.value ? elem.value : ""}
-                  //   // value={elem.numVal ? elem.numVal : ""}
-                  //   // onChange={handleInputChange}
-                  //   // onBlur={() => onCellValueChange(col)}
-                  //   disabled={elem.disabled}
-                  //   required={elem.requiredfield}
-                  //   InputProps={{
-                  //     inputProps: {
-                  //       max: elem.maxVal,
-                  //       min: elem.minVal,
-                  //     },
-                  //   }}
-                  // />
-                  <NumberBox
-                    label={elem.aliasId}
-                    value={elem.value}
-                    disabled={elem.disabled}
-                    onNumberChange={(e) =>
-                      onNumberChange(e, elem, gridDataTest, setGridDataTest)
-                    }
-                    required={elem.requiredfield}
-                    max={elem.maxVal}
-                    min={elem.minVal}
-                  />
-                )}
-                {elem.editable && elem.fieldType === "Dropdown" && (
-                  // <FormControl fullWidth>
-                  //   <InputLabel>Select One</InputLabel>
-                  //   <Select
-                  //     value={elem.value || ""} // Make sure to handle null values appropriately
-                  //     label="Select One"
-                  //     onChange={(e) =>
-                  //       onCellValueChange(
-                  //         e,
-                  //         elem,
-                  //         gridDataTest,
-                  //         setGridDataTest,
-                  //         pollObj,
-                  //         setPollObj
-                  //       )
-                  //     }
-                  //     title={elem.aliasId}
-                  //     disabled={elem.disabled}
-                  //     required={elem.requiredfield}
-                  //     autoWidth
-                  //     // onClick={() => test(elem, setGridDataTest)}
-                  //   >
-                  //     {/* <MenuItem value="" disabled>
-                  //       Select One
-                  //     </MenuItem> */}
-                  //     {elem.drpItems.map((itm) => (
-                  //       <MenuItem key={itm.itemValue} value={itm.itemValue}>
-                  //         {itm.itemLabel}
-                  //       </MenuItem>
-                  //     ))}
-                  //   </Select>
-                  // </FormControl>
-                  <Dropdown
-                    elem={elem}
-                    onCellValueChange={(e) =>
-                      onCellValueChange(
-                        e,
-                        elem,
-                        gridDataTest,
-                        setGridDataTest,
-                        pollObj,
-                        setPollObj
-                      )
-                    }
-                  />
-                )}
-                {elem.editable && elem.fieldType === "Date" && (
-                  // <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  //   <DatePicker
-                  //     label="Date picker"
-                  //     defaultValue={dayjs(elem.date)}
-                  //     // value={dayjs(elem.date) || null}
-                  //     onChange={(e) =>
-                  //       onDateChange(e, elem, gridDataTest, setGridDataTest)
-                  //     }
-                  //     // renderInput={(params) => (
-                  //     //   <TextField {...params} required={elem.requiredfield} />
-                  //     // )}
-                  //     disabled={!elem.editable || elem.disabled}
-                  //     format={
-                  //       elem.datepattern.trim() === ""
-                  //         ? "DD-MM-YYYY"
-                  //         : elem.datepattern.replaceAll("/", "-").toUpperCase()
-                  //     }
-                  //     openTo="day"
-                  //   />
-                  // </LocalizationProvider>
-                  // // <Calendar
-                  // //   value={elem.date}
-                  // //   onChange={(e) =>
-                  // //     onDateChange(e, elem, gridDataTest, setGridDataTest)
-                  // //   }
-                  // //   showIcon
-                  // // />
-                  <DateField
-                    elem={elem}
-                    onDateChange={(e) =>
-                      onDateChange(e, elem, gridDataTest, setGridDataTest)
-                    }
-                  />
-                )}
-                {elem.editable && elem.fieldType === "DateTime" && (
-                  // <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  //   <DateTimePicker
-                  //     defaultValue={dayjs(elem.date) || null}
-                  //     label="Date picker"
-                  //     // value={dayjs(elem.date) || null}
-                  //     // onChange={handleChange}
-                  //     // renderInput={(params) => <TextField {...params} />}
-                  //     required={elem.requiredfield}
-                  //     disabled={!elem.editable || elem.disabled}
-                  //     openTo="year"
-                  //     format={
-                  //       elem.datepattern.trim() === ""
-                  //         ? "DD-MM-YYYY HH:mm:ss"
-                  //         : elem.datepattern
-                  //             .split(" ")[0]
-                  //             .toUpperCase()
-                  //             .replaceAll("/", "-")
-                  //             .concat(" HH:mm:ss")
-                  //     }
-                  //   />
-                  // </LocalizationProvider>
-                  <DateTimeField
-                    elem={elem}
-                    onDateTimeChange={(e) =>
-                      onDateTimeChange(e, elem, gridDataTest, setGridDataTest)
-                    }
-                  />
-                )}
-                {elem.fieldType === "Time" && (
-                  // <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  //   <TimePicker
-                  //     defaultValue={dayjs(elem.date) || null}
-                  //     // value={dayjs(elem.date) || null}
-                  //     // onChange={handleChange}
-                  //     // renderInput={(params) => <TextField {...params} />}
-                  //     required={elem.requiredfield}
-                  //     disabled={!elem.editable || elem.disabled}
-                  //     openTo="hours"
-                  //     format="HH:mm"
-                  //   />
-                  // </LocalizationProvider>
-                  <TimeField elem={elem} />
-                )}
+                  {elem.editable && elem.fieldType === "Text" && (
+                    <InputTextBox
+                      // label={elem.aliasId}
+                      // value={elem.value}
+                      // disabled={elem.disabled}
+                      // required={elem.requiredfield}
+                      elem={elem}
+                      onTextChange={(e) =>
+                        onTextChange(
+                          e,
+                          elem,
+                          gridDataTest,
+                          setGridDataTest,
+                          pollObj,
+                          setPollObj
+                        )
+                      }
+                      // onValueTextChange={(e) =>
+                      //   onValueTextChange(
+                      //     e,
+                      //     elem,
+                      //     gridDataTest,
+                      //     setGridDataTest,
+                      //     pollObj,
+                      //     setPollObj
+                      //   )
+                      // }
+                    />
+                  )}
+                  {elem.editable && elem.fieldType === "CommentBox" && (
+                    // <TextField
+                    //   fullWidth
+                    //   label={elem.aliasId}
+                    //   multiline
+                    //   rows={4} // Adjust the number of rows as needed
+                    //   defaultValue={elem.value ? elem.value : ""}
+                    //   // value={elem.value ? elem.value : ""}
+                    //   onChange={(e) =>
+                    //     onCommentChange(e, elem, gridDataTest, setGridDataTest)
+                    //   }
+                    //   // onBlur={() => onCellValueChange(col)}
+                    //   required={elem.requiredfield}
+                    // />
+                    <CommentBox
+                      label={elem.aliasId}
+                      value={elem.value}
+                      onCommentChange={(e) =>
+                        onCommentChange(e, elem, gridDataTest, setGridDataTest)
+                      }
+                      required={elem.requiredfield}
+                    />
+                  )}
+                  {elem.editable && elem.fieldType === "Number" && (
+                    // <TextField
+                    //   fullWidth
+                    //   label={elem.aliasId}
+                    //   type="number" // Use type "text" to allow input of numbers and decimals
+                    //   defaultValue={elem.value ? elem.value : ""}
+                    //   // value={elem.numVal ? elem.numVal : ""}
+                    //   // onChange={handleInputChange}
+                    //   // onBlur={() => onCellValueChange(col)}
+                    //   disabled={elem.disabled}
+                    //   required={elem.requiredfield}
+                    //   InputProps={{
+                    //     inputProps: {
+                    //       max: elem.maxVal,
+                    //       min: elem.minVal,
+                    //     },
+                    //   }}
+                    // />
+                    <NumberBox
+                      label={elem.aliasId}
+                      value={elem.value}
+                      disabled={elem.disabled}
+                      onNumberChange={(e) =>
+                        onNumberChange(e, elem, gridDataTest, setGridDataTest)
+                      }
+                      required={elem.requiredfield}
+                      max={elem.maxVal}
+                      min={elem.minVal}
+                    />
+                  )}
+                  {elem.editable && elem.fieldType === "Dropdown" && (
+                    // <FormControl fullWidth>
+                    //   <InputLabel>Select One</InputLabel>
+                    //   <Select
+                    //     value={elem.value || ""} // Make sure to handle null values appropriately
+                    //     label="Select One"
+                    //     onChange={(e) =>
+                    //       onCellValueChange(
+                    //         e,
+                    //         elem,
+                    //         gridDataTest,
+                    //         setGridDataTest,
+                    //         pollObj,
+                    //         setPollObj
+                    //       )
+                    //     }
+                    //     title={elem.aliasId}
+                    //     disabled={elem.disabled}
+                    //     required={elem.requiredfield}
+                    //     autoWidth
+                    //     // onClick={() => test(elem, setGridDataTest)}
+                    //   >
+                    //     {/* <MenuItem value="" disabled>
+                    //       Select One
+                    //     </MenuItem> */}
+                    //     {elem.drpItems.map((itm) => (
+                    //       <MenuItem key={itm.itemValue} value={itm.itemValue}>
+                    //         {itm.itemLabel}
+                    //       </MenuItem>
+                    //     ))}
+                    //   </Select>
+                    // </FormControl>
+                    <Dropdown
+                      elem={elem}
+                      onCellValueChange={(e) =>
+                        onCellValueChange(
+                          e,
+                          elem,
+                          gridDataTest,
+                          setGridDataTest,
+                          pollObj,
+                          setPollObj
+                        )
+                      }
+                    />
+                  )}
+                  {elem.editable && elem.fieldType === "Date" && (
+                    // <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    //   <DatePicker
+                    //     label="Date picker"
+                    //     defaultValue={dayjs(elem.date)}
+                    //     // value={dayjs(elem.date) || null}
+                    //     onChange={(e) =>
+                    //       onDateChange(e, elem, gridDataTest, setGridDataTest)
+                    //     }
+                    //     // renderInput={(params) => (
+                    //     //   <TextField {...params} required={elem.requiredfield} />
+                    //     // )}
+                    //     disabled={!elem.editable || elem.disabled}
+                    //     format={
+                    //       elem.datepattern.trim() === ""
+                    //         ? "DD-MM-YYYY"
+                    //         : elem.datepattern.replaceAll("/", "-").toUpperCase()
+                    //     }
+                    //     openTo="day"
+                    //   />
+                    // </LocalizationProvider>
+                    // // <Calendar
+                    // //   value={elem.date}
+                    // //   onChange={(e) =>
+                    // //     onDateChange(e, elem, gridDataTest, setGridDataTest)
+                    // //   }
+                    // //   showIcon
+                    // // />
+                    <DateField
+                      elem={elem}
+                      onDateChange={(e) =>
+                        onDateChange(e, elem, gridDataTest, setGridDataTest)
+                      }
+                    />
+                  )}
+                  {elem.editable && elem.fieldType === "DateTime" && (
+                    // <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    //   <DateTimePicker
+                    //     defaultValue={dayjs(elem.date) || null}
+                    //     label="Date picker"
+                    //     // value={dayjs(elem.date) || null}
+                    //     // onChange={handleChange}
+                    //     // renderInput={(params) => <TextField {...params} />}
+                    //     required={elem.requiredfield}
+                    //     disabled={!elem.editable || elem.disabled}
+                    //     openTo="year"
+                    //     format={
+                    //       elem.datepattern.trim() === ""
+                    //         ? "DD-MM-YYYY HH:mm:ss"
+                    //         : elem.datepattern
+                    //             .split(" ")[0]
+                    //             .toUpperCase()
+                    //             .replaceAll("/", "-")
+                    //             .concat(" HH:mm:ss")
+                    //     }
+                    //   />
+                    // </LocalizationProvider>
+                    <DateTimeField
+                      elem={elem}
+                      onDateTimeChange={(e) =>
+                        onDateTimeChange(e, elem, gridDataTest, setGridDataTest)
+                      }
+                    />
+                  )}
+                  {elem.fieldType === "Time" && (
+                    // <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    //   <TimePicker
+                    //     defaultValue={dayjs(elem.date) || null}
+                    //     // value={dayjs(elem.date) || null}
+                    //     // onChange={handleChange}
+                    //     // renderInput={(params) => <TextField {...params} />}
+                    //     required={elem.requiredfield}
+                    //     disabled={!elem.editable || elem.disabled}
+                    //     openTo="hours"
+                    //     format="HH:mm"
+                    //   />
+                    // </LocalizationProvider>
+                    <TimeField elem={elem} />
+                  )}
 
-                {elem.editable && elem.fieldType === "Boolean" && (
-                  <Checkbox
-                    title={elem.aliasId}
-                    checked={elem.tickVal || false}
-                    onChange={(e) =>
-                      onBooleanChange(e, elem, gridDataTest, setGridDataTest)
-                    }
-                    required={elem.requiredfield}
-                    // disabled={!elem.editable || elem.disabled}
-                  />
-                )}
-              </Paper>
-            ))
-          )}
-          {logData === undefined && (
-            <div style={{ margin: "1rem 0" }}>
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<CheckCircleIcon />}
-                // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                onClick={async (e) =>
-                  handleSave(
-                    e,
-                    gridDataTest,
-                    setRemarkDiag,
-                    transactionData,
-                    setCellChanges,
-                    setNewTransacData,
-                    setTransactionData,
-                    jobId,
-                    activityId,
-                    formName,
-                    versionNumber
-                    // gridDataCopy
-                  )
+                  {elem.editable && elem.fieldType === "Boolean" && (
+                    <Checkbox
+                      title={elem.aliasId}
+                      checked={elem.tickVal || false}
+                      onChange={(e) =>
+                        onBooleanChange(e, elem, gridDataTest, setGridDataTest)
+                      }
+                      required={elem.requiredfield}
+                      // disabled={!elem.editable || elem.disabled}
+                    />
+                  )}
+                </Paper>
+              ))
+            )}
+            {gridProperties?.occupiedGrid.map((row, rowIndex) =>
+              row.map((isOccupied, colIndex) => {
+                if (!isOccupied) {
+                  return (
+                    <Paper
+                      key={`empty-${rowIndex}-${colIndex}`}
+                      elevation={0} // No shadow for empty cells
+                      sx={{
+                        gridColumn: `span ${colIndex + 1}`,
+                        gridRow: `span ${rowIndex + 1}`,
+                        gridColumnStart: colIndex + 1,
+                        gridRowStart: rowIndex + 1,
+                        padding: "35px",
+                        textAlign: "center",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        position: "relative",
+                        border: "2px",
+                        // backgroundColor: "red", // Light background for empty cells
+                        boxShadow: 2,
+                      }}
+                    />
+                  );
                 }
-              >
-                Save
-              </Button>
-            </div>
-          )}
-        </Grid>
-        <br />
-        {/* modal to show cell transaction history of a particular cell in table format */}
-        <Modal
-          open={open}
-          onClose={(e) => handleClose(e, setOpen)}
-          aria-labelledby="modal-modal-title"
-          aria-describedby="modal-modal-description"
-          disableScrollLock={true}
-        >
-          <Box sx={style}>
-            <Typography id="modal-modal-title" variant="h6" component="h2">
-              Change History for {cellObj.aliasId} {cellObj.cellId}
-            </Typography>
-            {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
-              Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
-            </Typography> */}
-            {/* table of particular cell transaction history */}
-            <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 440 }}>
-              <Table
-                stickyHeader
-                sx={{ minWidth: 700 }}
-                aria-label="customized table"
-              >
-                <TableHead>
-                  <TableRow>
-                    <StyledTableCell>TransactionId</StyledTableCell>
-                    <StyledTableCell align="right">Timestamp</StyledTableCell>
-                    <StyledTableCell align="right">User</StyledTableCell>
-                    <StyledTableCell align="right">Value</StyledTableCell>
-                    <StyledTableCell align="right">
-                      Change Reason
-                    </StyledTableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {cellHistoryRows
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map((row) => (
-                      <StyledTableRow key={row.transactionId}>
-                        <StyledTableCell component="th" scope="row">
-                          {row.transactionId}
-                        </StyledTableCell>
-                        <StyledTableCell align="right">
-                          {row.timestamp}
-                        </StyledTableCell>
-                        <StyledTableCell align="right">
-                          {row.userid}
-                        </StyledTableCell>
-                        <StyledTableCell align="right">
-                          {row.value}
-                        </StyledTableCell>
-                        <StyledTableCell align="right">
-                          {row.reason}
-                        </StyledTableCell>
-                      </StyledTableRow>
-                    ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <TablePagination
-              rowsPerPageOptions={[10, 25, 100]}
-              component="div"
-              count={cellHistoryRows.length}
-              rowsPerPage={rowsPerPage}
-              page={page}
-              onPageChange={(event, newPage) =>
-                handleChangePage(event, newPage, setPage)
-              }
-              onRowsPerPageChange={(event) =>
-                handleChangeRowsPerPage(event, setRowsPerPage, setPage)
-              }
-            />
-          </Box>
-        </Modal>
-        {/* modal to show cell transaction history for confirmations before the DB save transaction of all cell in table format  */}
-        <Modal
-          open={remarkDiag}
-          onClose={(e) => handleRemarkClose(e, setRemarkDiag)}
-          aria-labelledby="modal-modal-title"
-          aria-describedby="modal-modal-description"
-          disableScrollLock={true}
-        >
-          <Box sx={style}>
-            <Typography id="modal-modal-title" variant="h6" component="h2">
-              Confirm Changes
-            </Typography>
-            {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
-              Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
-            </Typography> */}
-            {/* table of All cell transaction history before save*/}
-            <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 400 }}>
-              <Table
-                stickyHeader
-                sx={{ minWidth: 700 }}
-                aria-label="customized table"
-              >
-                <TableHead>
-                  <TableRow>
-                    <StyledTableCell>Cell Id</StyledTableCell>
-                    <StyledTableCell align="left">Old Value</StyledTableCell>
-                    <StyledTableCell align="left">New Value</StyledTableCell>
-                    <StyledTableCell align="center">Remarks</StyledTableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {cellChanges
-                    .slice(
-                      pageRemarksTable * rowsPerPageTable,
-                      pageRemarksTable * rowsPerPageTable + rowsPerPageTable
+                return null; // Return null for occupied spaces
+              })
+            )}
+            {logData === undefined && (
+              <div style={{ margin: "1rem 0" }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  startIcon={<CheckCircleIcon />}
+                  // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                  onClick={async (e) =>
+                    handleSave(
+                      e,
+                      gridDataTest,
+                      setRemarkDiag,
+                      transactionData,
+                      setCellChanges,
+                      setNewTransacData,
+                      setTransactionData,
+                      jobId,
+                      activityId,
+                      formName,
+                      versionNumber
+                      // gridDataCopy
                     )
-                    .map((row) => (
-                      <StyledTableRow key={row.cellId}>
-                        <StyledTableCell component="th" scope="row">
-                          {row.cellId}
-                        </StyledTableCell>
-                        <StyledTableCell align="left">
-                          {row.oldValue}
-                        </StyledTableCell>
-                        <StyledTableCell align="left">
-                          {row.newValue}
-                        </StyledTableCell>
-                        <StyledTableCell align="center">
-                          <TextField
-                            label="Enter Remarks" //{elem.aliasId}
-                            // value={elem.value ? elem.value : ""}
-                            defaultValue={row.remarks ? row.remarks : ""}
-                            multiline
-                            rows={1}
-                            variant="outlined"
-                            onChange={(e) =>
-                              onRemarksChange(e, row, setCellChanges)
-                            }
-                            // onBlur={() => onCellValueChange(col)}
-                            type="text"
-                            //   disabled={elem.disabled}
-                            //   required={elem.requiredfield}
-                          />
-                        </StyledTableCell>
-                      </StyledTableRow>
-                    ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <TablePagination
-              rowsPerPageOptions={[10, 25, 100]}
-              component="div"
-              count={cellChanges.length}
-              rowsPerPage={rowsPerPageTable}
-              page={pageRemarksTable}
-              onPageChange={(event, newPage) =>
-                handleChangePageRemarksTable(
-                  event,
-                  newPage,
-                  setPageRemarksTable
-                )
-              }
-              onRowsPerPageChange={(event) =>
-                handleChangeRowsPerPageRemarksTable(
-                  event,
-                  setRowsPerPageTable,
-                  setPageRemarksTable
-                )
-              }
-            />
-            <Box
-              sx={{
-                mt: 2,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              {/* button to save the data to the database as draft */}
-              <Button
-                variant="contained"
-                color="primary"
-                // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                onClick={(e) =>
-                  handleSaveAsDraft(
-                    e,
-                    // gridDataTest,
-                    // setRemarkDiag,
-                    // transactionData,
-                    // setCellChanges
-                    cellChanges,
-                    setRemarkDiag,
-                    jobId,
-                    activityId,
-                    formName,
-                    versionNumber,
-                    userId,
-                    newTransacData
-                    // gridDataCopy
-                  )
+                  }
+                >
+                  Save
+                </Button>
+              </div>
+            )}
+          </Grid>
+          <br />
+          {/* modal to show cell transaction history of a particular cell in table format */}
+          <Modal
+            open={open}
+            onClose={(e) => handleClose(e, setOpen)}
+            aria-labelledby="modal-modal-title"
+            aria-describedby="modal-modal-description"
+            disableScrollLock={true}
+          >
+            <Box sx={style}>
+              <Typography id="modal-modal-title" variant="h6" component="h2">
+                Change History for {cellObj.aliasId} {cellObj.cellId}
+              </Typography>
+              {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
+              Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
+            </Typography> */}
+              {/* table of particular cell transaction history */}
+              <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 440 }}>
+                <Table
+                  stickyHeader
+                  sx={{ minWidth: 700 }}
+                  aria-label="customized table"
+                >
+                  <TableHead>
+                    <TableRow>
+                      <StyledTableCell>TransactionId</StyledTableCell>
+                      <StyledTableCell align="right">Timestamp</StyledTableCell>
+                      <StyledTableCell align="right">User</StyledTableCell>
+                      <StyledTableCell align="right">Value</StyledTableCell>
+                      <StyledTableCell align="right">
+                        Change Reason
+                      </StyledTableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {cellHistoryRows
+                      .slice(
+                        page * rowsPerPage,
+                        page * rowsPerPage + rowsPerPage
+                      )
+                      .map((row) => (
+                        <StyledTableRow key={row.transactionId}>
+                          <StyledTableCell component="th" scope="row">
+                            {row.transactionId}
+                          </StyledTableCell>
+                          <StyledTableCell align="right">
+                            {row.timestamp}
+                          </StyledTableCell>
+                          <StyledTableCell align="right">
+                            {row.userid}
+                          </StyledTableCell>
+                          <StyledTableCell align="right">
+                            {row.value}
+                          </StyledTableCell>
+                          <StyledTableCell align="right">
+                            {row.reason}
+                          </StyledTableCell>
+                        </StyledTableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              <TablePagination
+                rowsPerPageOptions={[10, 25, 100]}
+                component="div"
+                count={cellHistoryRows.length}
+                rowsPerPage={rowsPerPage}
+                page={page}
+                onPageChange={(event, newPage) =>
+                  handleChangePage(event, newPage, setPage)
                 }
-              >
-                Save as Draft
-              </Button>
-
-              {/* button for the save the all transactions and close the logbook */}
-              <Button
-                variant="contained"
-                color="primary"
-                // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                onClick={(e) =>
-                  handleSaveClose(
-                    e,
-                    gridDataTest,
-                    // setRemarkDiag,
-                    // transactionData,
-                    // setCellChanges
-                    cellChanges,
-                    setRemarkDiag,
-                    jobId,
-                    activityId,
-                    formName,
-                    versionNumber,
-                    userId,
-                    newTransacData,
-                    navigate
-                    // gridDataCopy
-                  )
+                onRowsPerPageChange={(event) =>
+                  handleChangeRowsPerPage(event, setRowsPerPage, setPage)
                 }
-              >
-                Save & Close
-              </Button>
+              />
             </Box>
-          </Box>
-        </Modal>
-        {/* </Container> */}
+          </Modal>
+          {/* modal to show cell transaction history for confirmations before the DB save transaction of all cell in table format  */}
+          <Modal
+            open={remarkDiag}
+            onClose={(e) => handleRemarkClose(e, setRemarkDiag)}
+            aria-labelledby="modal-modal-title"
+            aria-describedby="modal-modal-description"
+            disableScrollLock={true}
+          >
+            <Box sx={style}>
+              <Typography id="modal-modal-title" variant="h6" component="h2">
+                Confirm Changes
+              </Typography>
+              {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
+              Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
+            </Typography> */}
+              {/* table of All cell transaction history before save*/}
+              <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 400 }}>
+                <Table
+                  stickyHeader
+                  sx={{ minWidth: 700 }}
+                  aria-label="customized table"
+                >
+                  <TableHead>
+                    <TableRow>
+                      <StyledTableCell>Cell Id</StyledTableCell>
+                      <StyledTableCell align="left">Old Value</StyledTableCell>
+                      <StyledTableCell align="left">New Value</StyledTableCell>
+                      <StyledTableCell align="center">Remarks</StyledTableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {cellChanges
+                      .slice(
+                        pageRemarksTable * rowsPerPageTable,
+                        pageRemarksTable * rowsPerPageTable + rowsPerPageTable
+                      )
+                      .map((row) => (
+                        <StyledTableRow key={row.cellId}>
+                          <StyledTableCell component="th" scope="row">
+                            {row.cellId}
+                          </StyledTableCell>
+                          <StyledTableCell align="left">
+                            {row.oldValue}
+                          </StyledTableCell>
+                          <StyledTableCell align="left">
+                            {row.newValue}
+                          </StyledTableCell>
+                          <StyledTableCell align="center">
+                            <TextField
+                              label="Enter Remarks" //{elem.aliasId}
+                              // value={elem.value ? elem.value : ""}
+                              defaultValue={row.remarks ? row.remarks : ""}
+                              multiline
+                              rows={1}
+                              variant="outlined"
+                              onChange={(e) =>
+                                onRemarksChange(e, row, setCellChanges)
+                              }
+                              // onBlur={() => onCellValueChange(col)}
+                              type="text"
+                              //   disabled={elem.disabled}
+                              //   required={elem.requiredfield}
+                            />
+                          </StyledTableCell>
+                        </StyledTableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              <TablePagination
+                rowsPerPageOptions={[10, 25, 100]}
+                component="div"
+                count={cellChanges.length}
+                rowsPerPage={rowsPerPageTable}
+                page={pageRemarksTable}
+                onPageChange={(event, newPage) =>
+                  handleChangePageRemarksTable(
+                    event,
+                    newPage,
+                    setPageRemarksTable
+                  )
+                }
+                onRowsPerPageChange={(event) =>
+                  handleChangeRowsPerPageRemarksTable(
+                    event,
+                    setRowsPerPageTable,
+                    setPageRemarksTable
+                  )
+                }
+              />
+              <Box
+                sx={{
+                  mt: 2,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                {/* button to save the data to the database as draft */}
+                <Button
+                  variant="contained"
+                  color="primary"
+                  // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                  onClick={(e) =>
+                    handleSaveAsDraft(
+                      e,
+                      // gridDataTest,
+                      // setRemarkDiag,
+                      // transactionData,
+                      // setCellChanges
+                      cellChanges,
+                      setRemarkDiag,
+                      jobId,
+                      activityId,
+                      formName,
+                      versionNumber,
+                      userId,
+                      newTransacData
+                      // gridDataCopy
+                    )
+                  }
+                >
+                  Save as Draft
+                </Button>
+
+                {/* button for the save the all transactions and close the logbook */}
+                <Button
+                  variant="contained"
+                  color="primary"
+                  // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                  onClick={(e) =>
+                    handleSaveClose(
+                      e,
+                      gridDataTest,
+                      // setRemarkDiag,
+                      // transactionData,
+                      // setCellChanges
+                      cellChanges,
+                      setRemarkDiag,
+                      jobId,
+                      activityId,
+                      formName,
+                      versionNumber,
+                      userId,
+                      newTransacData,
+                      navigate
+                      // gridDataCopy
+                    )
+                  }
+                >
+                  Save & Close
+                </Button>
+              </Box>
+            </Box>
+          </Modal>
+        </Container>
       </div>
       <br />
     </>

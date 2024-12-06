@@ -63,6 +63,7 @@ import ButtonHover from "./Test Ground/HoverTypography";
 import BasicDemo from "./Test Ground/BasicDemo";
 import FileUploadComponent from "./Logbook Configure/FileUploadComponent";
 import LogbookMaster from "./Logbook Configure/LogbookMaster";
+import GridPlayGround from "./Logbook Configure/GridPlayGround";
 
 
 export default function WrappedRoutes() {
@@ -143,7 +144,7 @@ export default function WrappedRoutes() {
               <Route path="/ActivityCarousel" element={<ActivityCarousel />} />
               <Route path="/AssetOrUserTableContainer" element={<AssetOrUserTableContainer />} />
               <Route path="/ConfigureLogbook" element={<LogbookMaster />} />
-              <Route path="/GridTest" element={<GridTest />} />
+              <Route path="/GridPlayGround" element={<GridPlayGround />} />
               <Route path="/FileUploadComponent" element={<FileUploadComponent />} />
               {/* <Route path="/snap" element={<BasicDemo />} /> */}
               <Route path="/LogbookMaster" element={<LogbookMaster />} />

@@ -30,6 +30,9 @@ const FormDesign = ({
   setVisible,
   clickedCellForIcon,
   setClickedCellForIcon,
+  setShowCheckbox,
+  setSwitchStates,
+  setToggledCell,
 }) => {
   const fileUploadRef = useRef(null);
   // States and their setters
@@ -307,6 +310,10 @@ const FormDesign = ({
     setClickedCellForIcon(updatedCell);
     console.log("Updated Cell : ", updatedCell);
     setVisible(false);
+    setClickedCell(null);
+    setToggledCell(null);
+    setSwitchStates({});
+    setShowCheckbox(false);
     // setClickedCell(null);
   };
 
@@ -1064,14 +1071,14 @@ const FormDesign = ({
                         }}
                       />
                     )}
-                    {/* {cell?.dependentFields !== null &&
+                    {cell?.dependentFields !== null &&
                       cell?.dependentFields?.length !== 0 && (
                         <PickListDemo
                           depData={cell?.dependentFields}
                           textAreaValue={valueExpression}
                           setTextAreaValue={setValueExpression}
                         ></PickListDemo>
-                      )} */}
+                      )}
                   </div>
                 </div>
               </AccordionTab>

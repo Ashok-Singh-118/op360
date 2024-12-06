@@ -70,6 +70,15 @@ const ConfigureLogbook = ({ tableForm }) => {
       );
 
       const sheetList = Object.keys(response.data);
+      if (sheetList.length === 0) {
+        console.log("Upload Excel Only");
+        setIsFileUploaded(false);
+        //     setSheetList([]);
+        // setSelectedSheet(null);
+        // setSheetDetails([]);
+        // setDelOpen(false);
+        return;
+      }
       setAllSheet(response.data);
       setSheetList(sheetList); // Set the sheet list from response
       console.log("log Response : ", response.data);
@@ -433,7 +442,7 @@ const ConfigureLogbook = ({ tableForm }) => {
     );
   };
   return (
-    <Container maxWidth="lg">
+    <Container maxWidth="xl" sx={{ marginLeft: "45px" }}>
       {!isFileUploaded && tableForm === null ? (
         // Show file upload component if no file uploaded
         <FileUpload
@@ -486,10 +495,12 @@ const ConfigureLogbook = ({ tableForm }) => {
               </Panel>
               <br></br>
               <Panel toggleable headerTemplate={headerTemplate}>
-                <FormGrid
-                  sheetDetails={sheetDetails}
-                  setSheetDetails={setSheetDetails}
-                />
+                <div className="LogbookGridStyle" style={{ overflow: "auto" }}>
+                  <FormGrid
+                    sheetDetails={sheetDetails}
+                    setSheetDetails={setSheetDetails}
+                  />
+                </div>
               </Panel>
               <br></br>
               {/* <Panel
@@ -598,7 +609,7 @@ const ConfigureLogbook = ({ tableForm }) => {
           proceedButtonText={"YES"} // Text for the proceed button
           proceedButtonClick={handleDelete} // Function to call on proceed
           cancelButtonText={"NO"} // Text for the cancel button
-          content={"Do you want to chnage the version number ?"}
+          // content={"Do you want to chnage the version number ?"}
         />
         <CustomDialog
           open={verChnageOpen} // State to control dialog open/close

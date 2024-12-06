@@ -44,6 +44,49 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
   const [switchStates, setSwitchStates] = useState({});
   const [showCheckbox, setShowCheckbox] = useState(false); // Controls Checkbox visibility
   const [selectedCells, setSelectedCells] = useState(new Set());
+  const [gridProperties, setGridPropertes] = useState({
+    maxColNum: 0,
+    occupiedGrid: [],
+  });
+
+  useEffect(() => {
+    const maxColNum = Math.max(
+      ...sheetDetails.flatMap((item) =>
+        item.cellInfo.map((cell) => cell.colNum)
+      )
+    );
+    const maxRowNum = Math.max(
+      ...sheetDetails.flatMap((item) =>
+        item.cellInfo.map((cell) => cell.rowNum)
+      )
+    );
+    const occupiedGrid = Array.from({ length: maxRowNum }, () =>
+      Array(maxColNum).fill(false)
+    );
+
+    sheetDetails.forEach((form) => {
+      form.cellInfo.forEach((cell) => {
+        // Mark cells as occupied based on their rowNum and colNum
+        for (let i = 0; i < cell.rowSpan; i++) {
+          for (let j = 0; j < cell.colSpan; j++) {
+            const rowIndex = cell.rowNum - 1 + i;
+            const colIndex = cell.colNum - 1 + j;
+
+            // Check if the indices are within bounds
+            if (rowIndex < maxRowNum && colIndex < maxColNum) {
+              occupiedGrid[rowIndex][colIndex] = true;
+            }
+          }
+        }
+      });
+    });
+
+    setGridPropertes({
+      ...gridProperties,
+      occupiedGrid: occupiedGrid,
+      maxColNum: maxColNum,
+    });
+  }, []);
 
   const handleCheckboxChange = (e, cell) => {
     console.log("Checked Cell : ", cell);
@@ -57,10 +100,11 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
 
     console.log("selected Note : ", updatedSelectedCells);
     setSelectedCells(updatedSelectedCells);
+    handleSwitchOff(updatedSelectedCells);
   };
 
   // Function to handle when the switch is toggled off
-  const handleSwitchOff = () => {
+  const handleSwitchOff = (selectedCells) => {
     if (checkIfAnySwitchIsOn(switchStates)) {
       console.log("States : ", switchStates);
 
@@ -121,7 +165,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
       );
 
       setSheetDetails(updatedSheetDetailsWithDependentFields);
-      setSelectedCells(new Set());
+      // setSelectedCells(new Set());
     }
   };
 
@@ -129,14 +173,6 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
   const checkIfAnySwitchIsOn = (updatedSwitchStates) => {
     return Object.values(updatedSwitchStates).includes(true);
   };
-
-  const maxColNum = Math.max(
-    ...sheetDetails.flatMap((item) => item.cellInfo.map((cell) => cell.colNum))
-  );
-  console.log("maxColSpan : ", maxColNum);
-  const maxRowNum = Math.max(
-    ...sheetDetails.flatMap((item) => item.cellInfo.map((cell) => cell.rowNum))
-  );
 
   const handleCopyCell = (cell) => {
     setCopiedCell(cell);
@@ -178,7 +214,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
 
   useEffect(() => {
     console.log("clicked Cell In UseEffect : ", clickedCell);
-    if (clickedCell) {
+    if (clickedCell && !toggledCell) {
       const updatedData = sheetDetails.map((form) => ({
         ...form,
         cellInfo: form.cellInfo.map((cell) =>
@@ -217,7 +253,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: `repeat(${maxColNum}, 1fr)`,
+            gridTemplateColumns: `repeat(${gridProperties?.maxColNum}, 1fr)`,
             gap: 0.2,
             padding: "1px",
           }}
@@ -227,14 +263,13 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
               const parsedStyles = parseCssString(cell.cellCSS);
 
               const isPasted = pastedCells.has(cell.cellId);
-              const isClicked = clickedCells.has(cell.cellId); // Check if cell is clicked
+              const isClicked = clickedCells.has(cell.cellId);
 
               return (
                 <Paper
                   key={`${formIndex}-${cellIndex}`}
                   elevation={3}
                   sx={{
-                    // cursor: "pointer",
                     gridColumn: `span ${cell.colSpan}`,
                     gridRow: `span ${cell.rowSpan}`,
                     padding: "20px",
@@ -246,19 +281,8 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                     ...parsedStyles,
                     ...(isPasted ? { backgroundColor: "#c8e6c9" } : {}),
                   }}
-                  // onClick={() => {
-                  //   if (copyMode) {
-                  //     // handlePasteCell(cell);
-                  //   } else {
-                  //     setClickedCell(cell);
-                  //     // setClickedCellForIcon(cell);
-                  //     setVisible(true);
-                  //     console.log("Clicked Cell : ", cell);
-                  //   }
-                  // }}
                 >
                   {`${cell.aliasId}(${cell.cellId})`}
-
                   {!copyMode && (
                     <>
                       {!showCheckbox && (
@@ -336,7 +360,10 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                             });
                           }
                           setSelectedCells(updatedSelectedCells);
-
+                          console.log(
+                            "cell for check box fill : ",
+                            updatedSelectedCells
+                          );
                           setShowCheckbox(
                             checkIfAnySwitchIsOn(newSwitchStates)
                           );
@@ -349,7 +376,8 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
 
                           // If switch is turned off, handle the selected cells logic
                           if (!e.value) {
-                            handleSwitchOff();
+                            // handleSwitchOff();
+                            setSelectedCells(new Set());
                           }
                         }}
                       />
@@ -375,6 +403,34 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                         }}
                       />
                     )}
+
+                  {showCheckbox && cell.cellId === toggledCell?.cellId && (
+                    <i
+                      className="pi pi-cog"
+                      onClick={() => {
+                        if (copyMode) {
+                          // handlePasteCell(cell);
+                        } else {
+                          setClickedCell(cell);
+                          // setClickedCellForIcon(cell);
+                          setVisible(true);
+                          console.log("Clicked Cell : ", cell);
+                          setToggledCell(null);
+                          // handleSwitchOff();
+                        }
+                      }}
+                      style={{
+                        position: "absolute",
+                        top: "30px",
+                        right: "5px",
+                        cursor: "pointer",
+                      }}
+                      // onClick={(e) => {
+                      //   e.stopPropagation();
+                      //   handleCopyCell(cell);
+                      // }}
+                    ></i>
+                  )}
 
                   {showCheckbox && cell.cellId !== toggledCell?.cellId && (
                     <Checkbox
@@ -533,6 +589,35 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
               );
             })
           )}
+          {gridProperties?.occupiedGrid.map((row, rowIndex) =>
+            row.map((isOccupied, colIndex) => {
+              if (!isOccupied) {
+                return (
+                  <Paper
+                    key={`empty-${rowIndex}-${colIndex}`}
+                    elevation={0} // No shadow for empty cells
+                    sx={{
+                      gridColumn: `span ${colIndex + 1}`,
+                      gridRow: `span ${rowIndex + 1}`,
+                      gridColumnStart: colIndex + 1,
+                      gridRowStart: rowIndex + 1,
+                      padding: "35px",
+                      textAlign: "center",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      position: "relative",
+                      border: "2px",
+                      // borderColor: "black",
+                      //backgroundColor: "red", // Light background for empty cells
+                      boxShadow: 2,
+                    }}
+                  />
+                );
+              }
+              return null; // Return null for occupied spaces
+            })
+          )}
         </Box>
         <Dialog
           header={
@@ -549,6 +634,9 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
           onHide={() => {
             setVisible(false);
             setClickedCell(null);
+            setToggledCell(null);
+            setSwitchStates({});
+            setShowCheckbox(false);
             handleCancelCopyMode();
           }}
         >
@@ -558,6 +646,9 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
             setVisible={setVisible}
             setClickedCellForIcon={setClickedCellForIcon}
             clickedCellForIcon={clickedCellForIcon}
+            setShowCheckbox={setShowCheckbox}
+            setSwitchStates={setSwitchStates}
+            setToggledCell={setToggledCell}
           />
         </Dialog>
       </div>

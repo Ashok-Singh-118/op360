@@ -89,9 +89,9 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
         />
       </div>
       <Divider layout="vertical" />
-      <div>
+      <div style={{ width: "100%" }}>
         <h3>Sql Area</h3>
-        <InputTextarea
+        {/* <InputTextarea
           ref={textAreaRef}
           value={textAreaValue}
           placeholder="Please don't use newline in the query. Make sure the query is in a single line."
@@ -100,11 +100,12 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
           rows={28}
           cols={30}
           style={{
-            width: "700px",
+            minWidth: "100%",
             resize: "none",
             height: "400px", // Set the height to match the ListBox
+            // backgroundColor: "red",
           }}
-        />
+        /> */}
       </div>
     </div>
   );
