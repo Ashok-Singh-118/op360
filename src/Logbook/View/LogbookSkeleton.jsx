@@ -5,7 +5,7 @@ import { Skeleton } from "primereact/skeleton";
 
 const LogbookSkeleton = () => {
     return (
-        <Container maxWidth="xl">
+        <Container maxWidth="lg" sx={{marginLeft:"3rem"}}>
         <DataTable value={[...Array(12)]} className="p-datatable-striped">
         <Column field="code" style={{ width: '20%' }} body={<Skeleton />}></Column>
         <Column field="name"  style={{ width: '20%' }} body={<Skeleton />}></Column>

@@ -5,8 +5,8 @@ import { Box, Typography } from "@mui/material";
 // Dummy data for demonstration
 
 const chartSetting = {
-  //width: 150,
-  height: "120",
+  width: 250,
+  height: 180,
 };
 
 const valueFormatter = (value) => `${value} Jobs`;

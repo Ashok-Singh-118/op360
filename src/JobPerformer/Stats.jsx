@@ -28,7 +28,8 @@ import HorizontalGraph from "./HorizontalGraph"; // Import HorizontalGraph compo
 import JobPieChart from "./JobPiechart"; // Import JobPieChart component
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"; // Icon for downward arrow
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight"; // Icon for rightward arrow
-
+import { Card } from "primereact/card";
+import CancelIcon from '@mui/icons-material/Cancel';
 // Styled Paper component with padding
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -192,14 +193,45 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        width: isMobile?"95":"80%",
-        height: isMobile?"95":"80%",
+        width: isMobile?"95%":"80%",
+        height: isMobile?"95%":"90%",
         overflow:"auto",
-        
+        marginTop:isMobile?"auto":""
       }}
     >
+    
       <>
-        <Grid container spacing={2} mt={3}>
+        <Grid container spacing={2} mt={isMobile?0:3}>
+        {isMobile?
+        <Grid item xs={12} sm={12} md={4} lg={4} xl={4} >
+        <PaddedPaper elevation={3} sx={{ borderRadius: 2,padding:1 }}>
+        <Grid container xs={12}>
+                <Grid item xs={6} sx={{ padding: "0.1rem" ,display:"flex",alignItems:"center"}}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      //justifyContent: "space-between",
+                     // columnGap: "0.5rem",
+                    }}
+                  >
+                    <Typography sx={{verticalAlign:"middle",background:"#02b2af",padding:"5px 15px",color:"white",fontSize:"0.85rem",borderRadius:"2rem"}}>Stats</Typography>
+                    
+                  </div>
+                </Grid>
+                <Grid item xs={6} sx={{display:"flex",justifyContent:"flex-end !important", padding: "0.1rem" }}>
+                <IconButton onClick={handleClose}>
+                <CancelIcon />
+                </IconButton>
+                </Grid>
+                
+
+                
+              </Grid>
+          
+          </PaddedPaper>
+        </Grid>
+        :""}
           {/* Pending Card */}
           <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
             <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
@@ -500,7 +532,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
         </Grid>
         <br />
         {/* Table for displaying job details */}
-
+{!isMobile?
         <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
           <Table>
             <TableHead>
@@ -640,7 +672,10 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             </TableBody>
           </Table>
         </TableContainer>
+        :""
+}
       </>
+      
     </Modal>
   );
 }
