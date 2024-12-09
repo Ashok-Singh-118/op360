@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import "./index.css";
 
 import reportWebVitals from "./reportWebVitals";
-import {  RotatingTriangles } from "react-loader-spinner";
+import {  RotatingTriangles, ThreeDots } from "react-loader-spinner";
 
 
 const logsVisible=process.env.REACT_APP_LOGS_ENV;
@@ -27,7 +27,7 @@ const Loading = () => (
       backgroundColor: '#f0f0f0', // Optional: Add a background color
     }}
   >
-    <RotatingTriangles
+    <ThreeDots
       visible={true}
       height="80"
       width="80"
