@@ -1,8 +1,9 @@
-import React from "react";
+import React, { Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
-import App from "./App";
+
 import reportWebVitals from "./reportWebVitals";
+import {  RotatingTriangles } from "react-loader-spinner";
 
 
 const logsVisible=process.env.REACT_APP_LOGS_ENV;
@@ -16,12 +17,34 @@ console.log = () => {};
 console.warn = () => {};
 console.error = () => {};
 }
+const Loading = () => (
+  <div
+    style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: '100vh',
+      backgroundColor: '#f0f0f0', // Optional: Add a background color
+    }}
+  >
+    <RotatingTriangles
+      visible={true}
+      height="80"
+      width="80"
+      color="#4fa94d"
+      ariaLabel="rotating-triangles-loading"
+    />
+  </div>
+);
 
 
+const App = React.lazy(() => import('./App')); // Lazy load your main App component
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   // <React.StrictMode>
-  <App />
+  <Suspense fallback={<Loading />}>
+      <App />
+    </Suspense>
   //  </React.StrictMode>
 );
 
