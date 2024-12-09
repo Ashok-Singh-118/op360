@@ -214,7 +214,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
 
   useEffect(() => {
     console.log("clicked Cell In UseEffect : ", clickedCell);
-    if (clickedCell && !toggledCell) {
+    if (clickedCell) {
       const updatedData = sheetDetails.map((form) => ({
         ...form,
         cellInfo: form.cellInfo.map((cell) =>
@@ -377,6 +377,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                           // If switch is turned off, handle the selected cells logic
                           if (!e.value) {
                             // handleSwitchOff();
+                            setSwitchStates({});
                             setSelectedCells(new Set());
                           }
                         }}
@@ -638,6 +639,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
             setSwitchStates({});
             setShowCheckbox(false);
             handleCancelCopyMode();
+            setSelectedCells(new Set());
           }}
         >
           <FormDesign
@@ -649,6 +651,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
             setShowCheckbox={setShowCheckbox}
             setSwitchStates={setSwitchStates}
             setToggledCell={setToggledCell}
+            setSelectedCells={setSelectedCells}
           />
         </Dialog>
       </div>

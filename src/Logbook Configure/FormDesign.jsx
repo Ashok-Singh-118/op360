@@ -33,6 +33,7 @@ const FormDesign = ({
   setShowCheckbox,
   setSwitchStates,
   setToggledCell,
+  setSelectedCells,
 }) => {
   const fileUploadRef = useRef(null);
   // States and their setters
@@ -310,10 +311,11 @@ const FormDesign = ({
     setClickedCellForIcon(updatedCell);
     console.log("Updated Cell : ", updatedCell);
     setVisible(false);
-    setClickedCell(null);
-    setToggledCell(null);
+    // setClickedCell(null);
+    // setToggledCell(null);
     setSwitchStates({});
     setShowCheckbox(false);
+    setSelectedCells(new Set());
     // setClickedCell(null);
   };
 
@@ -1022,11 +1024,23 @@ const FormDesign = ({
               <AccordionTab
                 header={
                   <div style={{ display: "flex", alignItems: "center" }}>
-                    <i
-                      className="pi pi-sliders-h"
-                      style={{ marginRight: "10px" }}
-                    />
-                    Configure Value Expression
+                    {selectedFieldType === "Dropdown" ? (
+                      <>
+                        <i
+                          className="pi pi-list"
+                          style={{ marginRight: "10px" }}
+                        />
+                        Dropdown SQL
+                      </>
+                    ) : (
+                      <>
+                        <i
+                          className="pi pi-sliders-h"
+                          style={{ marginRight: "10px" }}
+                        />
+                        Configure Value Expression
+                      </>
+                    )}
                   </div>
                 }
               >
@@ -1058,7 +1072,8 @@ const FormDesign = ({
                     />
                   </div>
                   <div className="p-field">
-                    {cell?.dependentFields?.length === 0 && (
+                    {(cell?.dependentFields?.length === 0 ||
+                      cell?.dependentFields === null) && (
                       <InputTextarea
                         value={valueExpression}
                         onChange={handleValueExpressionChange}
