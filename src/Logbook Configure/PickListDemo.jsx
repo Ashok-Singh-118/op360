@@ -63,7 +63,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
           filter // Enable filtering
           filterPlaceholder="Search..."
           className="ListBoxStyle"
-          // onChange={(e) => handleLabelClick(e.value)}
+          onChange={(e) => handleLabelClick(e.value)}
           itemTemplate={(option) => (
             <div
               style={{
@@ -91,7 +91,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
       <Divider layout="vertical" />
       <div style={{ width: "100%" }}>
         <h3>Sql Area</h3>
-        {/* <InputTextarea
+        <InputTextarea
           ref={textAreaRef}
           value={textAreaValue}
           placeholder="Please don't use newline in the query. Make sure the query is in a single line."
@@ -105,7 +105,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
             height: "400px", // Set the height to match the ListBox
             // backgroundColor: "red",
           }}
-        /> */}
+        />
       </div>
     </div>
   );

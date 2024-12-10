@@ -23,6 +23,7 @@ import { Dialog } from "primereact/dialog";
 import CustomDialog from "../components/shared/dialog/dialog.component";
 import { getFormDetailbyFormName, saveLogbook } from "./ConfigureLogbookAPI";
 import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
+import PickListAPI from "./PickListAPI";
 
 const ConfigureLogbook = ({ tableForm }) => {
   console.log("tableForm : ", tableForm);
@@ -548,11 +549,16 @@ const ConfigureLogbook = ({ tableForm }) => {
                 collapsed={true}
                 header={"Logbook Save Query"}
               >
-                {/* <PickListDemo
+                <PickListDemo
                   data={sheetDetails}
                   textAreaValue={textAreaValue}
                   setTextAreaValue={setTextAreaValue}
-                ></PickListDemo> */}
+                ></PickListDemo>
+                {/* <PickListAPI
+                  data={sheetDetails}
+                  textAreaValue={textAreaValue}
+                  setTextAreaValue={setTextAreaValue}
+                ></PickListAPI> */}
               </Panel>
 
               <br></br>

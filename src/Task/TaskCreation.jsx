@@ -81,6 +81,7 @@ import {
   fetchAllUsers, // Function to fetch all user details.
   getAllGroupDetails, // Function to fetch all group details.
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing user module-related API functions from the UsermoduleApi module.
+import CustomNode from "./CustomNode";
 
 export default function TaskCreation({ dbTaskDetails }) {
   // Main function component for Task Creation, takes dbTaskDetails as a prop.
@@ -154,6 +155,10 @@ export default function TaskCreation({ dbTaskDetails }) {
   const theme = useTheme(); // Hook to access the current theme settings.
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Hook to detect if the screen size is mobile based on the theme's breakpoints.
 
+  const nodeTypes = {
+    customNode: CustomNode,
+  };
+
   // Objective: This useEffect is used to handle browser unload confirmation and fetch initial task details, group information, and logbook data from APIs.
 
   useEffect(() => {
@@ -206,6 +211,7 @@ export default function TaskCreation({ dbTaskDetails }) {
 
         const nodesData = dbTaskDetails.activityList?.map((activity) => ({
           id: activity.activityId, // Assign activityId to node ID.
+          type: "customNode",
           data: { label: activity.activityName, sequence: activity.sequence }, // Set node label and sequence from activity data.
           position: { x: activity.xPos, y: activity.yPos }, // Set node position based on activity's xPos and yPos.
         }));
@@ -1212,6 +1218,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     if (activityName?.trim() && activityId?.trim()) {
       const newNode = {
         id: activityId,
+        type: "customNode",
         data: { label: activityName, sequence: 1 },
         position: { x: x, y: y },
       };
@@ -1688,8 +1695,8 @@ export default function TaskCreation({ dbTaskDetails }) {
     display: "flex",
     flexDirection: "column",
     justifyContent: "space-between",
-    alignItems:isMobile?"center":"",
-    width:isMobile?"11rem":""
+    alignItems: isMobile ? "center" : "",
+    width: isMobile ? "11rem" : "",
   };
 
   // Objective: Handle tab change events based on asset logbook data availability.
@@ -1912,10 +1919,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                     ref={stepperRef} // Reference for the stepper component
                     style={{ flexBasis: "50rem" }} // Set the flex basis for the stepper
                     orientation="horizontal" // Ensure the steps are linear
-                   // orientation={isMobile ? "vertical" : "horizontal"}
+                    // orientation={isMobile ? "vertical" : "horizontal"}
                     className="forBorderRadius" // Class for custom styling
                     activeIndex={activeStep} // Set the current active step
-                    
                   >
                     <StepperPanel header="Task Creation">
                       {/* Panel for the task creation step */}
@@ -1927,10 +1933,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                             {/* Form for task details */}
                             <div style={formGroupStyle}>
                               {/* Group for task name input */}
-                              {isMobile ||
-                              <label htmlFor="task-name" style={labelStyle}>
-                                Task Name {/* Label for the task name input */}
-                              </label>}
+                              {isMobile || (
+                                <label htmlFor="task-name" style={labelStyle}>
+                                  Task Name{" "}
+                                  {/* Label for the task name input */}
+                                </label>
+                              )}
                               <TextField
                                 id="task-name" // Unique ID for the task name input
                                 label="Task Name" // Input label
@@ -1948,15 +1956,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                             <div style={formGroupStyle}>
                               {/* Group for selecting asset group */}
-                              {isMobile ||
-                              <label
-                                htmlFor="asset-group-dropdown"
-                                style={labelStyle}
-                              >
-                                Select an Asset Group{" "}
-                                {/* Label for asset group dropdown */}
-                              </label>
-                              }
+                              {isMobile || (
+                                <label
+                                  htmlFor="asset-group-dropdown"
+                                  style={labelStyle}
+                                >
+                                  Select an Asset Group{" "}
+                                  {/* Label for asset group dropdown */}
+                                </label>
+                              )}
                               <Dropdown
                                 id="asset-group-dropdown" // Unique ID for the asset group dropdown
                                 value={selectedAssetGroup} // Controlled dropdown value
@@ -1977,15 +1985,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                             <div style={formGroupStyle}>
                               {/* Group for selecting reviewer */}
-                              {isMobile ||
-                              <label
-                                htmlFor="reviewer-dropdown"
-                                style={labelStyle}
-                              >
-                                Select a Reviewer{" "}
-                                {/* Label for reviewer dropdown */}
-                              </label>
-                              }
+                              {isMobile || (
+                                <label
+                                  htmlFor="reviewer-dropdown"
+                                  style={labelStyle}
+                                >
+                                  Select a Reviewer{" "}
+                                  {/* Label for reviewer dropdown */}
+                                </label>
+                              )}
                               <Dropdown
                                 id="reviewer-dropdown" // Unique ID for the reviewer dropdown
                                 value={selectedReviwer} // Controlled dropdown value
@@ -2006,12 +2014,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                             <div style={formGroupStyle}>
                               {/* Group for description input */}
-                              {isMobile ||
-                              <label htmlFor="description" style={labelStyle}>
-                                Description{" "}
-                                {/* Label for the description input */}
-                              </label>
-                              }
+                              {isMobile || (
+                                <label htmlFor="description" style={labelStyle}>
+                                  Description{" "}
+                                  {/* Label for the description input */}
+                                </label>
+                              )}
                               <TextField
                                 id="description" // Unique ID for the description input
                                 label="Description" // Input label
@@ -2057,6 +2065,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                           style={{ height: "62vh", backgroundColor: "#F8F8F8" }} // Set height and background color for the React Flow container
                         >
                           <ReactFlow
+                            nodeTypes={nodeTypes}
                             nodes={nodes} // Nodes for the React Flow diagram
                             edges={edges} // Edges for the React Flow diagram
                             onNodesChange={onNodesChange} // Callback for changes to nodes
@@ -2429,7 +2438,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     }
                     visible={dlgVisible} // Control visibility of sidebar
                     position="right" // Sidebar positioned on the right
-                    style={{ width: isMobile? "90%":"28rem" }} // Width of the sidebar
+                    style={{ width: isMobile ? "90%" : "28rem" }} // Width of the sidebar
                     onHide={() => {
                       // Handler for closing the sidebar
                       if (!dlgVisible) return; // Prevent action if dialog is not visible
@@ -2755,12 +2764,12 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <div
                                   style={{
                                     display: "grid", // Grid layout for dropdowns
-                                    justifyItems:isMobile?"start":"center", // Center items in grid
+                                    justifyItems: isMobile ? "start" : "center", // Center items in grid
                                     marginTop: "1rem", // Margin on top
                                   }}
                                 >
                                   <Dropdown
-                                  id="addLogbookAndAssetDropdown"
+                                    id="addLogbookAndAssetDropdown"
                                     value={selectedGroups} // Controlled value for group dropdown
                                     onChange={(e) => setSelectedGroups(e.value)} // Update selected groups on change
                                     options={groupList} // Options for the dropdown
@@ -2778,7 +2787,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                     style={{ display: "inline-flex" }} // Inline flex for dropdowns
                                   >
                                     <Dropdown
-                                     id="SelectLogbookForAddLogbookAndAssetDropdown"
+                                      id="SelectLogbookForAddLogbookAndAssetDropdown"
                                       value={selectedLogbooks} // Controlled value for logbook dropdown
                                       onChange={(e) =>
                                         setSelectedLogbooks(e.value)

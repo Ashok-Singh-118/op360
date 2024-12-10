@@ -10,6 +10,7 @@ import ReactFlow, {
 } from "reactflow";
 import "./reactflow.css";
 import { TextField, Button, Box } from "@mui/material";
+import CustomNode from "./CustomNode";
 
 // Utility Functions
 const calculateNodeSequences = (nodes, edges) => {
@@ -88,12 +89,17 @@ const hasCycle = (nodes, edges, newEdge) => {
   return dfs(source);
 };
 
+const nodeTypes = {
+  customNode: CustomNode,
+};
+
 const DeleteEdgeDrop = () => {
   const activityconnections = [];
   const acticityList = [];
 
   const nodesData = acticityList.map((activity) => ({
     id: activity.activityId,
+    type: "customNode",
     data: { label: activity.activityName },
     position: { x: activity.xPos, y: activity.yPos },
   }));
@@ -191,6 +197,7 @@ const DeleteEdgeDrop = () => {
     if (nodeName.trim() && nodeId.trim()) {
       const newNode = {
         id: nodeId,
+        type: "customNode",
         data: { label: nodeName, sequence: 1 },
         position: { x: Math.random() * 400, y: Math.random() * 400 },
       };
@@ -264,6 +271,7 @@ const DeleteEdgeDrop = () => {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         snapToGrid
+        nodeTypes={nodeTypes}
         onReconnect={onReconnect}
         onReconnectStart={onReconnectStart}
         onReconnectEnd={onReconnectEnd}

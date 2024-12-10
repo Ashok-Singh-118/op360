@@ -408,10 +408,14 @@ const FormDesign = ({
         );
       case "Dropdown":
         return (
-          <DropdownTable
-            items={formValues.dropDownFields}
-            setItems={updateDropdownItems}
-          />
+          <>
+            {valueExpression.trim() === "" && (
+              <DropdownTable
+                items={formValues.dropDownFields}
+                setItems={updateDropdownItems}
+              />
+            )}
+          </>
         );
       case "Boolean":
         return (

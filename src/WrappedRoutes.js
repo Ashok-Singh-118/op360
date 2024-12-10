@@ -146,7 +146,7 @@ export default function WrappedRoutes() {
               <Route path="/ConfigureLogbook" element={<LogbookMaster />} />
               <Route path="/GridPlayGround" element={<GridPlayGround />} />
               <Route path="/FileUploadComponent" element={<FileUploadComponent />} />
-              {/* <Route path="/snap" element={<BasicDemo />} /> */}
+              <Route path="/snap" element={<DeleteEdgeDrop />} />
               <Route path="/LogbookMaster" element={<LogbookMaster />} />
 
             </Routes>
