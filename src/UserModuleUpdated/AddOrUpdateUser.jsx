@@ -208,7 +208,17 @@ export default function AddOrUpdateUser() {
       group: [],
       allotedPages: [],
       g360AllottedPageList: [],
-      workflowAllottedPageList: [],
+      //by default My Profile page is added
+      workflowAllottedPageList: [{
+        aliasName: "My Profile",
+        page: "My Profile",
+        pageLogo: "fa-solid fa-address-card",
+        pageUrl: "/workflow/userprofile",
+        sequence: "15",
+        source: "Workflow",
+        tenantId: null
+      }
+      ],
       allG360PageList: new Set(),
       allWorkflowPageList: new Set(),
     });
